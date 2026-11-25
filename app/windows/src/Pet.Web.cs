@@ -70,6 +70,7 @@ namespace CrossPet
             // 前台换成 / 离开桌面：Win+D「显示桌面」不一定发前台切换事件，这里兜一下（见 ZOrderRule.Top）
             var shell = Native.ForegroundIsShell();
             if (shell != frontIsShell) { frontIsShell = shell; ApplyLayer(); }
+            KeepTopmost();   // 真实置顶位被清掉了的补回来（1.4.1 用户反馈：总有一只浮不上来）
             // 多模型宿主（DeepSeek Harness、WorkBuddy、ZCode，以及接了别家接口的 Claude Code、Codex）里换了模型：
             // 它正在前台的话马上换成那个模型的角色
             if (HostRoutesChanged()) FollowForeground("host");

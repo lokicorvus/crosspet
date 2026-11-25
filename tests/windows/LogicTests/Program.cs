@@ -184,6 +184,11 @@ static class Program
         Check("置顶：跟着 AI，AI 在前台或刚干完活", ZOrderRule.Top("ai", true, false));
         Check("置顶：跟着 AI，普通程序在前台时不置顶（不挡你）", !ZOrderRule.Top("ai", false, false));
         Check("置顶：跟着 AI，前台是桌面 / 任务栏时置顶（没在用程序，挡不着谁）", ZOrderRule.Top("ai", false, true));
+        // 真实置顶位被清掉了要补（1.4.1 用户反馈：9 只里总有一只切回 AI 后浮不上来）
+        Check("补置顶：该置顶、没藏着、真实位没了：补", ZOrderRule.Reraise(true, false, false));
+        Check("补置顶：真实位还在：不动", !ZOrderRule.Reraise(true, false, true));
+        Check("补置顶：藏着（全屏、快捷键）：不补，藏着就该不置顶", !ZOrderRule.Reraise(true, true, false));
+        Check("补置顶：本来就不该置顶（跟着 AI 时前台是普通程序）：不补", !ZOrderRule.Reraise(false, false, false));
         var rn = new DateTime(2026, 10, 21, 4, 0, 0, DateTimeKind.Utc);
         var r1 = new RenderRestartState(0, rn).Next(rn);
         Check("渲染恢复：首次失败允许第 1 次重启", r1?.Attempts == 1);

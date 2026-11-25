@@ -24,5 +24,10 @@ namespace CrossPet
         /// 桌面会把不置顶的她和别的窗口一起盖住，一直不出来（loki 实测：开 Chrome 再 Win+D 她就没了）</summary>
         public static bool Top(string mode, bool aiActive, bool frontIsShell) =>
             mode == "always" || (mode == "ai" && (aiActive || frontIsShell));
+
+        /// <summary>该置顶、没藏着，系统里的真实置顶位（WS_EX_TOPMOST）却没了：要重新置顶。
+        /// 层级逻辑只比较记下来的 Topmost，真实位被清掉以后没人补，那一只就一直沉在别的窗口后面
+        /// （1.4.1 用户反馈：「跟着 AI」+ 9 只桌宠，切回 AI 程序后总有一只浮不上来，截一次屏才回来、又换另一只掉队）</summary>
+        public static bool Reraise(bool wantTop, bool hidden, bool realTop) => wantTop && !hidden && !realTop;
     }
 }

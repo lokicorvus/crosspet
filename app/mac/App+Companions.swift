@@ -240,9 +240,19 @@ extension App {
     }
 
     /// 主桌宠页面的网页进程崩了：额外那几只没人管了（不会再收到列表、状态），全部关掉，重新载入主桌宠页面，
-    /// 载入完（didStartProvisionalNavigation / didFinish）照常对齐。开关关着、也没有额外窗口时和以前一样什么都不做
+    /// 载入完（didStartProvisionalNavigation / didFinish）照常对齐。
+    /// 只开一只时以前什么都不做：页面空白、她就不见了，只剩菜单栏图标（1.4.1 用户反馈「闪退」，崩溃报告 0 份）。现在也重新载入；
+    /// 一分钟里崩到第 4 次就不再载入，免得一直崩一直载
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        guard webView === web, multiPetsOn || !companions.isEmpty || !leavingCompanions.isEmpty else { return }
+        guard webView === web else { return }
+        let now = Date()
+        pageCrashes = pageCrashes.filter { now.timeIntervalSince($0) < 60 } + [now]
+        guard pageCrashes.count <= 3 else { appLog("桌宠页面的网页进程一分钟里退出了 \(pageCrashes.count) 次，不再重新载入"); return }
+        guard multiPetsOn || !companions.isEmpty || !leavingCompanions.isEmpty else {
+            appLog("桌宠页面的网页进程退出了，重新载入")
+            web.reload()
+            return
+        }
         appLog("桌宠页面的网页进程退出了，关掉额外的桌宠、重新载入")
         for c in Array(companions.values) + leavingCompanions { c.close() }
         pageGathering = false

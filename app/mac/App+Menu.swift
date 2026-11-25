@@ -89,7 +89,9 @@ extension App {
             add(menu, "开发者控制台…", #selector(openDevConsole))
         }
         add(menu, "回到右下角", #selector(resetPosition))
-        add(menu, hotkeyLabel.map { "暂时隐藏（\($0)）" } ?? "暂时隐藏", #selector(toggleHidden))
+        // 藏着时（只能从菜单栏图标打开菜单）写成「取消隐藏」，不然看不出来怎么叫她回来（1.4.x 用户反馈：暂时隐藏之后不出来了）
+        let hideTitle = userHidden ? "取消隐藏" : "暂时隐藏"
+        add(menu, hotkeyLabel.map { "\(hideTitle)（\($0)）" } ?? hideTitle, #selector(toggleHidden))
         menu.addItem(.separator())
         add(menu, "退出 CrossPet", #selector(quit))
         return menu
