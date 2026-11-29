@@ -601,7 +601,7 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
             inst._mark_launched()
             self.assertEqual((data / "launcher").resolve(), wrapper.resolve())
 
-    def test_antigravity_quota_cache_daemon_and_turn_triggers(self):
+    def test_antigravity_quota_daemon_and_turn_triggers(self):
         from app.linux import app as linux_app
 
         class _StubWM:
@@ -683,16 +683,15 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
             self.assertFalse(quota.AntigravityQuota.antigravity_tick_due(27.0, None, has_live=True))
             self.assertTrue(quota.AntigravityQuota.antigravity_tick_due(28.0, None, has_live=True))
 
-            # 2. Disk cache save/load/clear + stale push before Antigravity starts
+            # 2. In-memory stale fallback (no disk cache file written, matching baseline)
+            inst._push_agy_stale()
+            self.assertTrue(any("setQuota('gemini', null)" in c for c in js_calls), js_calls)
+            self.assertFalse((data / "agy-quota-cache.json").exists())
             sample = {"text": "Gemini 5小时 剩余 98%", "low": False, "bars": []}
-            inst._save_agy_cache(sample, 1700000000.0)
-            loaded = inst._load_agy_cache()
-            self.assertEqual(loaded, (sample, 1700000000.0))
-            inst.agy_last = loaded
+            inst.agy_last = (sample, 1700000000.0)
+            js_calls.clear()
             inst._push_agy_stale()
             self.assertTrue(any('"source": "stale"' in c and "setQuota('gemini'" in c for c in js_calls), js_calls)
-            inst._clear_agy_cache()
-            self.assertIsNone(inst._load_agy_cache())
 
             # 3. Daemon hub watcher triggers immediate query on appear and marks stale on disappear
             refresh_calls: list[str] = []

@@ -29,7 +29,6 @@ from .notebook_scan import scan_all as scan_notebook_history
 from .paths import (
     ConfigStore,
     Ledger,
-    _atomic_write_text,
     app_log,
     current_version,
     data_dir,
@@ -198,9 +197,7 @@ class CrossPetApp:
         self.last_gpt_quota = "还没读过"
 
         self.agy_port: tuple[int, int] | None = None
-        self.agy_last: tuple[dict[str, Any], float] | None = (
-            self._load_agy_cache() if self.config.get_bool("agyQuota", False) else None
-        )
+        self.agy_last: tuple[dict[str, Any], float] | None = None
         self.agy_live = False
         self.agy_live_at = 0.0
         self.agy_busy_at: float | None = None
@@ -946,8 +943,6 @@ class CrossPetApp:
         except Exception as exc:
             app_log(f"首次读取状态出错：{exc!r}")
         self.refresh_codex_quota("now")
-        if self.agy_last is not None and self.config.get_bool("agyQuota", False):
-            self._push_agy_stale()
         self.refresh_antigravity_quota("now")
         self.refresh_plugins(tell_pet=True)
         if self.companions_forwarding:
@@ -2098,38 +2093,6 @@ class CrossPetApp:
 
     # ---- Quota ----
 
-    @property
-    def agy_cache_file(self) -> Path:
-        return self.root / "agy-quota-cache.json"
-
-    def _load_agy_cache(self) -> tuple[dict[str, Any], float] | None:
-        try:
-            obj = json.loads(self.agy_cache_file.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            return None
-        if not isinstance(obj, dict):
-            return None
-        q = obj.get("quota")
-        at = obj.get("at")
-        if isinstance(q, dict) and isinstance(at, (int, float)) and not isinstance(at, bool) and at > 0:
-            return q, float(at)
-        return None
-
-    def _save_agy_cache(self, quota_obj: dict[str, Any], at: float) -> None:
-        try:
-            _atomic_write_text(
-                self.agy_cache_file,
-                json.dumps({"quota": quota_obj, "at": float(at)}, ensure_ascii=False),
-            )
-        except OSError:
-            pass
-
-    def _clear_agy_cache(self) -> None:
-        try:
-            self.agy_cache_file.unlink()
-        except OSError:
-            pass
-
     def _check_antigravity_daemon(self) -> None:
         if not self.ready or not self.config.get_bool("agyQuota", False):
             return
@@ -2293,7 +2256,6 @@ class CrossPetApp:
                     self.agy_port = (pid, ok_port)
                     self.agy_last = (parsed, now_ts)
                     self.agy_live = True
-                    self._save_agy_cache(parsed, now_ts)
                     self.quota_js("gemini", f"setQuota('gemini', {json.dumps(parsed, ensure_ascii=False)})")
                 else:
                     self.agy_port = None
@@ -3064,7 +3026,6 @@ class CrossPetApp:
                         self.agy_last = None
                         self.agy_live = False
                         self.agy_pending_force = False
-                        self._clear_agy_cache()
                         self.quota_js("gemini", "setQuota('gemini', null)")
             elif key == "hideHotkey" and isinstance(val, str) and val in ("off", "p", "h"):
                 self.config.set("hideHotkey", val)
