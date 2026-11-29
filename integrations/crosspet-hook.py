@@ -6,6 +6,7 @@
     python3 crosspet-hook.py <角色id> <事件名>  # 事件 JSON 里不带事件名的（Antigravity）
     python3 crosspet-hook.py workbuddy          # 一个程序里能用好几家模型（WorkBuddy、ZCode、Hermes Agent）：按模型选角色
     python3 crosspet-hook.py trae               # TRAE（字节）：事件里没有模型名，默认由豆包来演
+    python3 crosspet-hook.py qoder              # Qoder（阿里）：无法确认事件有无模型名，默认由Qwen来演
     python3 crosspet-hook.py --ensure           # 只确保桌宠在跑（没开着就打开；用户手动退出过或关了这个功能就不管）
 钩子事件 JSON 从 stdin 传入。认得 Claude Code、Codex、DeepSeek Harness、Gemini CLI、Antigravity 的事件。
 
@@ -593,14 +594,14 @@ try:
 except Exception:
     pass
 
-# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Kimi Code、OpenCode）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
+# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
 # 写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
-MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "kimi", "opencode", "trae", "ccgui")
+MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui")
 # ZCode 默认用智谱的 GLM；Qwen Code、Kimi Code 默认用自家的模型。它们只在会话开始时告诉模型名，
 # 之后的事件按会话 id 查当时记下的模型
 # TRAE 的钩子事件里一直没有模型名（2026-11 TRAE CN 3.4 实测），只能按默认：字节自家的豆包
-HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "kimi": "kimi", "trae": "doubao"}
+HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "kimi": "kimi", "trae": "doubao", "qoder": "qwen"}
 characters_dir = app_data / "characters"
 
 
@@ -852,6 +853,10 @@ elif name in ("PermissionRequest",):
     pose = "asking"  # 等你授权（Codex、Kimi Code）
 elif name in ("PermissionResult",):
     pose = "thinking"  # 你点了同意 / 拒绝（Kimi Code）：回去接着干
+elif name in ("Elicitation",):
+    pose = "asking"  # 等你填信息（Qoder CN）
+elif name in ("ElicitationResult",):
+    pose = "thinking"  # 填完了：回去接着干
 elif name in ("Notification",):
     kind = str(event.get("notification_type", "")).lower()
     message = str(event.get("message", "")).lower()
