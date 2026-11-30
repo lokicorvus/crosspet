@@ -598,10 +598,10 @@ except Exception:
 # 写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
 MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui")
-# ZCode 默认用智谱的 GLM；Qwen Code、Kimi Code 默认用自家的模型。它们只在会话开始时告诉模型名，
+# ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
 # 之后的事件按会话 id 查当时记下的模型
 # TRAE 的钩子事件里一直没有模型名（2026-11 TRAE CN 3.4 实测），只能按默认：字节自家的豆包
-HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "kimi": "kimi", "trae": "doubao", "qoder": "qwen"}
+HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao"}
 characters_dir = app_data / "characters"
 
 
@@ -724,6 +724,12 @@ if character in MULTI_MODEL_HOSTS:
     # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
     if mapped and not installed(mapped):
         mapped = None
+    # 认不出的模型（Qoder 促销期把匿名模型 HungerG 放首位等）：有自家默认模型的宿主由自家角色演，
+    # 状态仍记在该角色名下；没有默认模型的纯聚合宿主（workbuddy / hermes…）仍由当前角色来演
+    if not mapped:
+        default_model = HOST_DEFAULT_MODEL.get(host, None)
+        own = character_for_model(default_model) if default_model else None
+        mapped = own if installed(own) else None
     character = mapped or "current"
     event["model"] = model
     if model:
