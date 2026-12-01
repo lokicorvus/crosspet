@@ -16,7 +16,7 @@
   // 这些姿态不算干活；「等你回答」（asking）算
   const WORKING_EXCLUDED = new Set(['idle', 'sleeping', 'happy', 'proud', 'tired'])
   // 跑在终端里的客户端
-  const CLI_CLIENTS = new Set(['claude-cli', 'codex', 'deepseek', 'gemini', 'qwen', 'kimi', 'grok', 'hermes'])
+   const CLI_CLIENTS = new Set(['claude-cli', 'codex', 'deepseek', 'gemini', 'qwen', 'kimi', 'grok', 'hermes', 'qoder'])
   // 没有 client 的旧条目（key 是 角色@角色）：这些角色默认接入的是命令行客户端
   // （claude → Claude Code 命令行、gpt → codex，其余同名命令行）
   const LEGACY_CLI_CHARACTERS = new Set(['claude', 'gpt', 'deepseek', 'gemini', 'qwen', 'grok'])
@@ -107,7 +107,8 @@
   // 「AI 程序开着就在」（rest:'open'）：程序开着、还没会话时出哪个角色。
   // 上次在这个程序里的角色（rememberClients 记的）优先，没记过用程序默认的角色，客户端名本身是角色名（deepseek、gemini……）也算；
   // Cursor、WorkBuddy、ZCode 这类多模型的程序没记过就不知道是谁，返回 null（开始对话后再出）。没装的角色不算
-  const CLIENT_DEFAULT_CHARACTER = { 'claude-desktop': 'claude', 'claude-cli': 'claude', codex: 'gpt', antigravity: 'gemini' }
+  const CLIENT_DEFAULT_CHARACTER = { 'claude-desktop': 'claude', 'claude-cli': 'claude', codex: 'gpt', antigravity: 'gemini',
+    qoder: 'qwen', zcode: 'glm', qwen: 'qwen', kimi: 'kimi', trae: 'doubao' }
   function clientCharacter(client, remembered, validCharacters) {
     for (const ch of [(remembered || {})[client], CLIENT_DEFAULT_CHARACTER[client], client]) if (ch && validCharacters.has(ch)) return ch
     return null
