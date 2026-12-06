@@ -194,8 +194,10 @@
   //   集合来的每个角色只有一只，外壳按角色认她的窗口（收编时 key 变了，窗口和位置不变）
   // - 解散时收编着的客户端还在干活：她不走，转成干活冒出来的那只（via 'work'）留着，不说 bye 再冒一次
   // - workPets 为 false（开关关着、只是集合）：不冒干活的那几只，已站着的干活那只走；集合来的照样收编、解散就走
+  // - swapped：主桌宠这一刻刚从 from 换成 to。to 的那只因此要走、from 的那只因此要来（open 下两个程序都开着）：
+  //   是同一个位置换人，来的那只接着用走的那只的窗口（id），不算走也不算新来
   // - quota：同一角色只有一只为 true；主桌宠是这个角色时都为 false
-  function decide({ nowMs, clients, claimKey, mainCharacter, inAI, rest, gathered, running, coveredByStandIn, prev, workPets = true, characterOf }) {
+  function decide({ nowMs, clients, claimKey, mainCharacter, inAI, rest, gathered, running, coveredByStandIn, prev, workPets = true, characterOf, swapped }) {
     const p = prev || {}
     const covered = coveredByStandIn || new Set()
     const open = rest === 'open'
@@ -313,6 +315,13 @@
       if ((!open && !c.working) || blocked(c) || taken.has(c.key)) continue
       taken.add(c.key)
       kept.push({ key: c.key, character: c.character, client: c.client, via: 'work', quota: false })
+    }
+
+    // 主桌宠换了角色，空出来的和新冒的是一对：就地换人（1.4.1 反馈：切到 Antigravity，却是 GPT 新冒出来打招呼）
+    if (swapped) {
+      const old = (p.pets || []).find(x => x.character === swapped.to && x.via === 'work' && x.id && leaving.includes(x.key))
+      const fresh = kept.find(x => x.character === swapped.from && x.via === 'work' && !x.id)
+      if (old && fresh) { fresh.id = old.id; leaving.splice(leaving.indexOf(old.key), 1) }
     }
 
     // 额度：同一角色只有先出现的那只显示；主桌宠是这个角色时都不显示

@@ -1624,8 +1624,35 @@ def codex_warnings() -> list:
     return warn
 
 
+PROBE_SECONDS = 4   # 诊断里要开别的程序的几项（查版本、问 WSL）一共最多等这么久：反馈窗口最多等 6 秒
+
+
+def start_probes(*fns):
+    """同时开跑几项慢检查，返回 get(第几项) → (跑完了没有, 结果)。没跑完的不等（守护线程，脚本结束就丢下）"""
+    import threading
+    deadline = time.monotonic() + PROBE_SECONDS
+    results, threads = {}, []
+
+    def work(i, fn):
+        try:
+            results[i] = fn()
+        except Exception:
+            results[i] = None
+
+    for i, fn in enumerate(fns):
+        t = threading.Thread(target=work, args=(i, fn), daemon=True)
+        t.start()
+        threads.append(t)
+
+    def get(i):
+        threads[i].join(max(0, deadline - time.monotonic()))
+        return i in results, results.get(i)
+    return get
+
+
 def diagnose() -> str:
     import platform
+    probe = start_probes(claude_cli_version, codex_programs, wsl_codex_homes)
     L = [f"接入工具：Python {platform.python_version()}（{short(sys.executable)}），数据目录 {short(SUPPORT)}，状态目录 {short(STATE_DIR)}"]
     inst = installed()
     L.append(f"已接入：{', '.join(inst) or '无'}；想一直接着：{', '.join(sorted(wanted())) or '无'}")
@@ -1640,16 +1667,18 @@ def diagnose() -> str:
         L.append(f"  settings 里的接口：{host}，模型 {env.get('ANTHROPIC_MODEL', '默认')}")
     except Exception:
         pass
-    v = claude_cli_version()
-    L.append(f"  终端 claude 版本 {'.'.join(map(str, v)) if v else '没找到'}；最近消息：标准钩子 {seen('claude-hooks')}，mod {seen('claude-mod')}")
+    done, v = probe(0)
+    L.append(f"  终端 claude 版本 {'.'.join(map(str, v)) if v else '没找到' if done else '没查完'}；最近消息：标准钩子 {seen('claude-hooks')}，mod {seen('claude-mod')}")
     if (HOME / ".cc-switch").exists():
         L.append("  装了 CC Switch")
     # Codex
     L.append(f"[Codex] hooks.json：{file_state(CODEX_HOOKS, lambda: has_hooks(CODEX_HOOKS))}；目录里其他文件 {'有' if found(CODEX_HOOKS.parent, '', ('hooks.json',), quiet=True) else '没有（Codex 可能没在这里运行过）'}")
     L.append(f"  config.toml {'在' if (CODEX_HOOKS.parent / 'config.toml').exists() else '不在'}；环境变量 {env_line('CODEX_HOME')}；终端配置里设了 CODEX_HOME：{'、'.join(shell_profile_mentions('CODEX_HOME')) or '无'}")
-    progs = codex_programs()
-    L.append("  codex 程序（GPT 额度向它查）：" + ("；".join(short(Path(p.split("（")[0])) + "（" + p.split("（", 1)[1] for p in progs) if progs else "没找到——GPT 额度显示不了"))
-    w = wsl_codex_homes()
+    done, progs = probe(1)
+    L.append("  codex 程序（GPT 额度向它查）：" + ("；".join(short(Path(p.split("（")[0])) + "（" + p.split("（", 1)[1] for p in progs) if progs else "没找到——GPT 额度显示不了" if done else "没查完"))
+    done, w = probe(2)
+    if not done:
+        L.append("  WSL：没查完")
     if w:
         L.append(f"  WSL：{'；'.join(w)}")
     L.append(f"  最近消息：{seen('codex')}")

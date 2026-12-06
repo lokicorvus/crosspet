@@ -134,7 +134,7 @@ namespace CrossPet
             ApplyDock();
         }
         /// <summary>AI 在干活 / 等你回答 / 刚干完（10 秒内）：跑出来</summary>
-        bool DockBusy() => DockBusy(lastPose.Values, dockedAt, DateTime.UtcNow);
+        bool DockBusy() => DockBusy(lastPose.Where(kv => DockRule.Counts(kv.Key, current, CompanionsForwarding, ReactTo(current))).Select(kv => kv.Value), dockedAt, DateTime.UtcNow);
         void UpdateDock()
         {
             if (dock == null) return;

@@ -80,6 +80,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var lastPose: [String: (pose: String, at: Date)] = [:]   // 各角色最近一次状态（判断 AI 在不在干活）
 
     // 贴边 用的
+    var reactTo: [String: Any] = [:]   // 各角色 character.json 里的 reactTo（代演谁）
     var dock: String?            // "left" / "right"
     var dockOut = false          // 跑出来了
     var dockHover = false

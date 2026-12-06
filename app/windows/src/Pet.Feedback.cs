@@ -155,11 +155,11 @@ namespace CrossPet
                             o[id] = Store.Json.DeserializeObject(petsRaw) as string ?? "网页没有回应";
                             break;
                         case "diag":
-                            // 诊断要跑 python，卡住的话整份反馈都等不来：最多等 3 秒，到点先写「诊断超时」（跑完的结果留着下次用）
+                            // 诊断要跑 python，卡住的话整份反馈都等不来：最多等 6 秒（页面点发送后最多等 8 秒），到点先写「诊断超时」（跑完的结果留着下次用）
                             if (diagText == "" && File.Exists(Store.Python))
                             {
                                 var run = Task.Run(() => { var t = RunIntegrate("diagnose").Item1.Trim(); diagText = t; return t; });
-                                o[id] = await Task.WhenAny(run, Task.Delay(3000)) == run ? run.Result : "诊断超时（3 秒内没跑完）";
+                                o[id] = await Task.WhenAny(run, Task.Delay(6000)) == run ? run.Result : "诊断超时（6 秒内没跑完）";
                             }
                             else o[id] = diagText;
                             break;

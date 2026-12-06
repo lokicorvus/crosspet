@@ -95,6 +95,7 @@ extension App {
         guard let json = try? JSONSerialization.data(withJSONObject: ["characters": chars]),
               let arg = String(data: json, encoding: .utf8) else { return }
         manifestJSON = arg
+        reactTo = chars.compactMapValues { ($0 as? [String: Any])?["reactTo"] }
         js("init(\(arg))")
         companionsJS("init(\(arg))")   // 额外那几只也换上新的清单（换衣服、改名后）
         devJS("boot(\(arg))")

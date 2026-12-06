@@ -270,12 +270,15 @@ namespace CrossPet
         }
 
         List<(string id, string name)> characters = new List<(string id, string name)>();   // 可切换的角色（不含彩蛋）
+        Dictionary<string, object> reactTo = new Dictionary<string, object>();   // 各角色 character.json 里的 reactTo（代演谁，见 web/stand-in.js）
+        object ReactTo(string id) => id != null && reactTo.TryGetValue(id, out var r) ? r : null;
         public void LoadCharacters()
         {
             ++followEventGeneration;
             var m = Store.Manifest();
             ManifestJson = Store.Json.Serialize(m);
             var chars = (Dictionary<string, object>)m["characters"];
+            reactTo = chars.ToDictionary(kv => kv.Key, kv => kv.Value is Dictionary<string, object> d && d.TryGetValue("reactTo", out var r) ? r : null);
             characters = chars.Where(kv => !IsEgg(kv.Value))
                               .Select(kv => (kv.Key, (kv.Value as Dictionary<string, object>)?["name"] as string ?? kv.Key)).ToList();
             if (!characters.Any(c => c.id == current)) current = characters.FirstOrDefault().id ?? "claude";

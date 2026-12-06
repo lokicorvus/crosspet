@@ -110,8 +110,9 @@ namespace CrossPet
             menu.Items.Add(Item("回到右下角", Recenter));
             // 藏着时（只能从托盘打开菜单）写成「取消隐藏」、点了叫她回来。以前一直是「暂时隐藏」、点了还是藏着，
             // 只有快捷键、「回到右下角」、双击托盘能叫回来，看不出来（1.4.0 用户反馈：暂时隐藏之后不出来了）
-            var hideTitle = userHidden ? "取消隐藏" : "暂时隐藏";
-            menu.Items.Add(Item(HotkeyLabel != null ? $"{hideTitle}（{HotkeyLabel}）" : hideTitle, () => SetUserHidden(!userHidden)));
+            var hiddenNow = concealed;   // 按打开菜单这一刻算：点托盘会让全屏程序退到后面，点下去时她可能已经自己出来了
+            var hideTitle = hiddenNow ? "取消隐藏" : "暂时隐藏";
+            menu.Items.Add(Item(HotkeyLabel != null ? $"{hideTitle}（{HotkeyLabel}）" : hideTitle, () => SetUserHidden(!hiddenNow)));
             Sep();
             menu.Items.Add(Item("退出 CrossPet", UserQuit));
         }

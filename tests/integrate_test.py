@@ -7,6 +7,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -86,6 +87,23 @@ class IntegrationTests(unittest.TestCase):
             first = integrate.load_json(p)
             integrate.merge_hooks(p, template)
             self.assertEqual(first, integrate.load_json(p))
+
+    def test_codex_interrupt_timeout_within_codex_limit(self):
+        # Codex 只给 Interrupt 钩子最多 3 秒，写 5 秒会在它的钩子页面报「加载问题」
+        hooks = integrate.load_json(integrate.REPO / 'integrations/codex/hooks.json')['hooks']
+        self.assertEqual([h['timeout'] for g in hooks['Interrupt'] for h in g['hooks']], [3])
+
+    def test_diagnose_does_not_wait_for_slow_probes(self):
+        # 查版本要开别的程序，慢的机器上会拖过反馈窗口的时限：到点写「没查完」，别的内容照样有
+        with mock.patch.object(integrate, 'codex_programs', lambda: time.sleep(5)), \
+             mock.patch.object(integrate, 'claude_cli_version', lambda: None), \
+             mock.patch.object(integrate, 'PROBE_SECONDS', .2):
+            t = time.monotonic()
+            text = integrate.diagnose()
+        self.assertLess(time.monotonic() - t, 3)
+        self.assertIn('[Codex]', text)
+        self.assertIn('没查完', text)
+        self.assertIn('[Grok Build]', text)
 
     # ---- Qwen Code ----
     # 每条事件必须是同一个命令：Windows 上 load_template 靠「命令以 macOS 那串开头」来改写成随包 Python，

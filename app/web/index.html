@@ -1942,6 +1942,7 @@ function updateCompanions() {
   const r = Companions.decide({
     nowMs, clients, claimKey: claim.key, mainCharacter: main, inAI: Companions.inAISoftware({ foreground, clients, nowMs }),
     rest: multiPets.rest, gathered, running: runningKeys, coveredByStandIn: covered, prev: companionsState, workPets: multiPets.on, characterOf,
+    swapped: from && from !== main ? { from, to: main } : null,
   })
   // 新来的那只的 id 不能和别的撞：集合接管了干活那只后 id 留着旧 key，那个客户端之后可能又冒一只同 key 的。
   // 这一轮刚走的那几只的 id 也不复用（外壳正让她说 bye）

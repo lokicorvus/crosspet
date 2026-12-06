@@ -671,6 +671,22 @@ test("swapMain：没有 to 的那只、或者 from 已经站着 → 不对调", 
   assert.equal(C.swapMain(both, { from: 'claude', to: 'gpt', gathered: ['gpt'] }).state, both)
 })
 
+test("rest:'open' 两个程序都开着、都没会话：主桌宠跟着前台从 GPT 换成 Gemini → Gemini 那只就地换成 GPT，不走一只再冒一只（1.4.1 反馈：开 Antigravity 却是 GPT 跑出来报到）", () => {
+  const base = { ...openBase, claimKey: null, clients: [], running: new Set(['gpt@codex', 'gemini@antigravity']), characterOf: { codex: 'gpt', antigravity: 'gemini' } }
+  const state = { pets: [{ id: 'gemini@antigravity', key: 'gemini@antigravity', character: 'gemini', client: 'antigravity', via: 'work', quota: true }] }
+  const a = run({ ...base, mainCharacter: 'gemini', prev: state, swapped: { from: 'gpt', to: 'gemini' } })
+  assert.deepEqual(a.pets.map(p => [p.id, p.key, p.character]), [['gemini@antigravity', 'gpt@codex', 'gpt']])
+  assert.deepEqual(a.leaving, [])
+  // 再换回来：还是同一个窗口
+  const b = run({ ...base, t: 1000, mainCharacter: 'gpt', prev: a.state, swapped: { from: 'gemini', to: 'gpt' } })
+  assert.deepEqual(b.pets.map(p => [p.id, p.key, p.character]), [['gemini@antigravity', 'gemini@antigravity', 'gemini']])
+  assert.deepEqual(b.leaving, [])
+  // 原来的角色程序没开着：没有要补的，Gemini 那只照旧走
+  const c = run({ ...base, running: new Set(['gemini@antigravity']), mainCharacter: 'gemini', prev: state, swapped: { from: 'gpt', to: 'gemini' } })
+  assert.deepEqual(c.pets, [])
+  assert.deepEqual(c.leaving, ['gemini@antigravity'])
+})
+
 // ---- rest:'open' + 旧钩子（会话没写 client，key 是 角色@角色）----
 // 用户没在「接入 AI」里点「更新」时，Codex、Claude 桌面写的会话还是旧格式。程序开着补的那只不能另算一只
 

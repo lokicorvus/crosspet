@@ -58,6 +58,15 @@ test('第二步的选项：ChatGPT 桌面版紧跟 Codex，最后是不确定', 
   assert.deepEqual(P.followOptions('gone', facts()), [])
 })
 
+test('诊断超时、出错、是空的：写出真正的原因，不说成「没有这一家」（1.4.1 三份 Windows 反馈都被盖掉了）', () => {
+  const card = diag => JSON.stringify(P.buildCard({ kind: 'action', target: 'codex', still: 'now', text: '没反应', attach: true, facts: facts({ diag }) }))
+  assert.match(card('诊断超时（6 秒内没跑完）'), /诊断超时/)
+  assert.match(card('诊断出错：KeyError: x'), /诊断出错：KeyError/)
+  assert.match(card(''), /诊断没有结果/)
+  // 诊断跑完了、确实没有这一家，才这么说
+  assert.match(card('接入工具：Python 3.12\n[Claude] 配置目录 ~/.claude'), /诊断里没有这一家/)
+})
+
 test('接入诊断只切出这一家', () => {
   const c = P.sliceDiag(DIAG, 'codex')
   assert.match(c, /\[Codex\]/)

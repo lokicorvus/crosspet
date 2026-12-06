@@ -43,9 +43,13 @@ namespace CrossPet
         bool HotKeyHook(int msg, IntPtr wParam)
         {
             if (msg != 0x0312 || wParam.ToInt32() != HotKeyId) return false;   // WM_HOTKEY
-            SetUserHidden(!userHidden);
+            ToggleHidden();
             return true;
         }
+        /// <summary>快捷键、菜单「暂时隐藏 / 取消隐藏」：只要她现在藏着（不管是你藏的还是因为全屏自动藏的）就叫出来，不然藏起来。
+        /// 以前只看是不是你藏的：截图、全屏时她已经自动藏着，这时按快捷键想叫她，反而记成「你要藏」，
+        /// 退出全屏也不出来（1.4.1 用户反馈：Ctrl+Alt+P 有概率叫不出来）</summary>
+        void ToggleHidden() => SetUserHidden(!concealed);
         void SetUserHidden(bool hidden)
         {
             userHidden = hidden;

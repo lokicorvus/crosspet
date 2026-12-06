@@ -249,7 +249,7 @@ namespace CrossPet
             Client = newClient; Quota = newQuota; Label = newLabel;
             if (!ready) return;
             if (roleChanged) Js($"setRole('companion', {RoleInfoJson})");   // 页面按新的 label 改小字
-            if (characterChanged) Js($"setCharacter({Pet.Q(Character)})");   // 噗一下换成她、说登场招呼
+            if (characterChanged) Js($"setCharacter({Pet.Q(Character)}, true)");   // 噗一下换成她。只有和主桌宠对调才会走到这里：她是被换下来的，不是新来的，不说登场招呼
             if (clientChanged) pet.FeedCompanion(this);
             else if (quotaChanged)
             {
@@ -459,6 +459,11 @@ namespace CrossPet
             {
                 Native.BringToTop(hwnd);
                 Pet.LogReraise($"额外那只（{Id}）");
+            }
+            else if (ZOrderRule.Lower(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
+            {
+                Native.DropFromTop(hwnd);
+                Pet.LogReraise($"额外那只（{Id}）", lower: true);
             }
         }
 

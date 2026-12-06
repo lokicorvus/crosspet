@@ -145,7 +145,14 @@
     return String(renderRaw(id, raw, kind, target, n, sections)).slice(0, n.text)   // 每段都有上限，整张卡才缩得进 19000 字节
   }
   function renderRaw(id, raw, kind, target, n, sections) {
-    if (id === 'diag') return sliceDiag(raw, hostOf(target)) || '（诊断里没有这一家）'
+    if (id === 'diag') {
+      const own = sliceDiag(raw, hostOf(target))
+      if (own) return own
+      // 一段「[某家]」都没有：诊断没跑完（超时、出错），把它写的原因原样带上
+      const text = String(raw || '').trim()
+      if (!/^\[/m.test(text)) return text ? text.slice(0, 500) : '（诊断没有结果）'
+      return '（诊断里没有这一家）'
+    }
     if (id === 'log') return filterLog(raw, kind, n.log)
     if (id === 'seen') return formatSeen(raw)
     if (id === 'page') return formatPage(raw, n.ledger)
