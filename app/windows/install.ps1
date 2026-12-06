@@ -32,6 +32,13 @@ function InPlace($dir) {
 
 try {
     if ($Update) { New-Item -ItemType Directory -Path (Split-Path $log) -Force | Out-Null }
+    $setupLocation = Join-Path $env:LOCALAPPDATA 'CrossPet\windows-install-path.txt'
+    if (Test-Path -LiteralPath $setupLocation) {
+        $setupExe = [IO.File]::ReadAllText($setupLocation).Trim()
+        if ($setupExe -and (Test-Path -LiteralPath $setupExe -PathType Leaf)) {
+            throw '检测到 Setup 版，请使用新版 CrossPet-Windows-Setup.exe 更新，不能用 ZIP 脚本覆盖。'
+        }
+    }
     if ($Update -and -not $Target) {
         # 1.4.0 及以前的旧版不传 -Target：看是哪个 CrossPet.exe 叫起的这个脚本（它这时多半还没退完），就装回它那里。
         # 它已经退出、看不到了，就照旧装到 Programs\CrossPet

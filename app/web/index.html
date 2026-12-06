@@ -63,6 +63,8 @@ html.aura-off #aura, html.aura-off .aura-rings { display: none; }
 #fx.rest { opacity: 0; transition: opacity 1.2s; }
 /* 看不见（被挡住、锁屏）：所有动画暂停 */
 html.frozen *, html.frozen *::before, html.frozen *::after { animation-play-state: paused !important; }
+/* Windows 透明窗口空闲时停止持续合成；保留姿态、眨眼及其他交互。 */
+html.win-idle-motion #body, html.win-idle-motion #aura { animation-play-state: paused; }
 /* 多会话：每个正在干活的对话一张小卡片，放在桌宠两侧 / 四个角 */
 #cards { position: absolute; inset: 0; pointer-events: none; }
 .scard { position: absolute; width: 66px; height: 56px; transition: left .35s ease, top .35s ease, opacity .35s ease, transform .35s ease; opacity: 0; transform: scale(.6); }
@@ -887,10 +889,12 @@ function show(p, urgent) {
   if (TRANSIENT[p]) revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, TRANSIENT[p])
 }
 
-// ---- 由 Swift 调用 ----
-function init(m) {
+// ---- 由桌面外壳调用 ----
+const windowsHost = !!window.chrome?.webview
+function init(m, initialCharacter) {
   manifest = m
-  for (const c of Object.values(m.characters))
+  // Windows 的立绘经过宿主逐个读盘；首帧交给 setPose，贴边图由 preloadEdges 预热。
+  if (!windowsHost) for (const c of Object.values(m.characters))
     for (const list of Object.values(c.poses)) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }   // 预加载失败也报（页面里的监听收不到）
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
@@ -903,7 +907,8 @@ function init(m) {
     const want = role === 'companion' && roleInfo?.character
     if (want && roleInfo?.parked) document.body.classList.add('parked')
     if (want && manifest.characters[want] && !manifest.characters[want].egg) setCharacter(want, !!roleInfo?.parked)
-    else setCharacter(Object.keys(m.characters).sort().find(k => !m.characters[k].egg), true)
+    else setCharacter(m.characters[initialCharacter] && !m.characters[initialCharacter].egg
+      ? initialCharacter : Object.keys(m.characters).sort().find(k => !m.characters[k].egg), true)
   } else { $('caption').textContent = char().name; syncMini() }   // 换衣服时外壳重新 init：小帮手也换成这套的
   sendStoredFriendship()
   askNotebookBackfill()
@@ -1325,6 +1330,7 @@ function applyFxRate() {
   const fps = pageHidden ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
   document.documentElement.classList.toggle('frozen', pageHidden)
+  document.documentElement.classList.toggle('win-idle-motion', windowsHost && fxResting)
   if (fps === fxFps && (fps === 0 || fxClock)) return
   // 停过表（藏起来、闲着歇了）再开：从停下时的那一帧接着走，不一下子跳过停着的那段
   if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of document.querySelectorAll('#fx svg, #cards svg')) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }

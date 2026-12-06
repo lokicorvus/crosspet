@@ -30,7 +30,7 @@ namespace CrossPet
             var missing = InstallCheck.Missing(Store.Install);
             if (missing.Count == 0) return true;
             Store.Log("安装不完整，缺少：" + string.Join("、", missing));
-            var pkg = InstallCheck.RepairPackage(Path.Combine(Path.GetTempPath(), "CrossPet-update"));
+            var pkg = Store.SetupManaged ? null : InstallCheck.RepairPackage(Path.Combine(Path.GetTempPath(), "CrossPet-update"));
             var what = $"CrossPet 的安装不完整（缺少 {string.Join("、", missing)}），多半是上次更新没装完。";
             if (pkg != null)
             {

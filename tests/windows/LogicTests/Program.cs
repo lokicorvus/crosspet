@@ -34,6 +34,26 @@ static class Program
         Check("结尾是点", !SpritePath.TryResolve(root, "/characters/claude./idle.webp", out file, out mime));
         Check("控制字符", !SpritePath.TryResolve(root, "/characters/claude/a%00.webp", out file, out mime));
 
+        var assetTemp = Path.Combine(Path.GetTempPath(), "crosspet-assets-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var bundled = Path.Combine(assetTemp, "install", "characters");
+            var custom = Path.Combine(assetTemp, "data", "characters");
+            var builtin = Directory.CreateDirectory(Path.Combine(bundled, "claude")).FullName;
+            Directory.CreateDirectory(Path.Combine(custom, "CLAUDE"));
+            var own = Directory.CreateDirectory(Path.Combine(custom, "可萝")).FullName;
+            var folders = CharacterFolders.Index(bundled, custom);
+            Check("内置角色从安装目录读，不采用旧的同名副本", folders.Count == 2 && folders["claude"] == builtin);
+            Check("自定义角色从用户数据目录读", folders["可萝"] == own);
+            Check("没有自定义角色目录仍能读取内置角色", CharacterFolders.Index(bundled, custom + "-missing").Count == 1);
+            Check("内置立绘不回退到旧副本", SpritePath.TryResolveCharacter(bundled, custom, "/characters/claude/idle.webp", out file, out mime)
+                && file == Path.Combine(builtin, "idle.webp"));
+            Check("自定义立绘从数据目录读取", SpritePath.TryResolveCharacter(bundled, custom, "/characters/%E5%8F%AF%E8%90%9D/idle.webp", out file, out mime)
+                && file == Path.Combine(own, "idle.webp"));
+            Check("双目录读取也拒绝路径跳转", !SpritePath.TryResolveCharacter(bundled, custom, "/characters/%2E%2E/idle.webp", out file, out mime));
+        }
+        finally { if (Directory.Exists(assetTemp)) Directory.Delete(assetTemp, true); }
+
         // 藏起来时鼠标穿透（WS_EX_TRANSPARENT = 0x20）：只动这一位，别的样式原样保留
         const int layered = 0x80000, noActivate = 0x08000000, toolWindow = 0x80, transparent = 0x20;
         int ex = layered | noActivate | toolWindow;

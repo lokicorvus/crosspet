@@ -57,8 +57,9 @@ namespace CrossPet
                     latestRelease = (tag, url);
                     lastUpdateCheck = $"{DateTime.Now:MM-dd HH:mm} 最新 {tag}";
                     updateZip = null;
-                    if (fromPage) updateZip = $"https://github.com/{Repo}/releases/download/{tag}/CrossPet-Windows.zip";   // 包名固定（一键更新按名字找）
-                    else if (body.TryGetValue("assets", out var a) && a is object[] assets)
+                    // Setup 版交给新版 Setup 更新，旧 ZIP 更新器会整体替换目录并删掉卸载器。
+                    if (!Store.SetupManaged && fromPage) updateZip = $"https://github.com/{Repo}/releases/download/{tag}/CrossPet-Windows.zip";
+                    else if (!Store.SetupManaged && body != null && body.TryGetValue("assets", out var a) && a is object[] assets)
                         foreach (var asset in assets.OfType<Dictionary<string, object>>())
                             if (asset.TryGetValue("name", out var n) && n as string == "CrossPet-Windows.zip" &&
                                 asset.TryGetValue("browser_download_url", out var d) && d is string dl &&
@@ -152,7 +153,8 @@ namespace CrossPet
                 tags.Sort((x, y) => Newer(x, y) ? -1 : Newer(y, x) ? 1 : 0);
                 foreach (var t in tags)
                 {
-                    var head = new HttpRequestMessage(HttpMethod.Head, $"https://github.com/{Repo}/releases/download/{t}/CrossPet-Windows.zip");
+                    var asset = Store.SetupManaged ? "CrossPet-Windows-Setup.exe" : "CrossPet-Windows.zip";
+                    var head = new HttpRequestMessage(HttpMethod.Head, $"https://github.com/{Repo}/releases/download/{t}/{asset}");
                     var r = await http.SendAsync(head);
                     if (r.IsSuccessStatusCode) return t;
                 }

@@ -15,14 +15,19 @@ namespace CrossPet
         public static readonly string State = Env("CROSSPET_STATE_DIR") ?? Path.Combine(Data, "state");
         public static readonly string Codex = Env("CODEX_HOME") ??
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
-        public static string Characters => Path.Combine(Data, "characters");
+        public static string Characters => Path.Combine(Data, "characters");   // 仅供用户添加角色
+        public static string BundledCharacters => Path.Combine(Install, "characters");
+        public static string CharacterRoot(string id) => Directory.Exists(Path.Combine(BundledCharacters, id)) ? BundledCharacters : Characters;
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
         public static string AppMap => Path.Combine(Data, "windows-apps.json");
         public static string Python => Path.Combine(Install, "python", "python.exe");
         public static string Version => ReadText(Path.Combine(Install, "VERSION"))?.Trim() ?? "0";
+        public static bool SetupManaged => string.Equals(
+            ReadText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossPet", "windows-install-path.txt"))?.Trim(),
+            Path.Combine(Install, "CrossPet.exe"), StringComparison.OrdinalIgnoreCase);
 
         // 网页从两个虚拟域名读文件：程序自带的网页 https://crosspet.app/（安装目录\web，文件夹映射）
-        // 和角色立绘 https://crosspet.data/characters/…（数据目录，用户可以改；程序自己读文件交出去，见 SpriteResources）
+        // 和角色立绘 https://crosspet.data/characters/…（内置或自定义；程序自己读文件交出去，见 SpriteResources）
         public const string AppHost = "crosspet.app", DataHost = "crosspet.data";
         public static string PageUrl(string page) => $"https://{AppHost}/{page}";
 
@@ -73,7 +78,7 @@ namespace CrossPet
         public static Dictionary<string, object> Names => (Dictionary<string, object>)Settings["names"];
 
         /// <summary>
-        /// 和 macOS 版一样：内置角色每次启动整份覆盖（这样更新后能拿到新立绘），用户自己加的角色文件夹不动；
+        /// 内置角色直接从安装目录读；用户数据目录只提供额外角色。
         /// 钩子脚本复制到数据目录；前台程序 → 角色的对照表第一次才放，之后用户改了就留着。
         /// </summary>
         public static void SyncResources()
@@ -81,17 +86,6 @@ namespace CrossPet
             Directory.CreateDirectory(Characters);
             Directory.CreateDirectory(State);
             Directory.CreateDirectory(Path.Combine(Data, "events"));   // 钩子 / 插件的事件记录（反馈用）；Claude Code 的 mod 只能写文件、不能建文件夹
-            var src = Path.Combine(Install, "characters");
-            foreach (var dir in Directory.GetDirectories(src))
-            {
-                var dst = Path.Combine(Characters, Path.GetFileName(dir));
-                try { if (Directory.Exists(dst)) Directory.Delete(dst, true); CopyDir(dir, dst); }
-                catch (Exception e) { Log("同步角色失败 " + dir + ": " + e.Message); }
-            }
-            // 下面这些复制失败（文件被别的程序占着）只记一笔：旧的那份还能用，不能因为一个说明文件把桌宠拦在启动前
-            // （更新失败回退后重开旧版本，characters\LICENSE.md 还被占着，整个启动就失败了）
-            foreach (var md in Directory.GetFiles(src, "*.md"))
-                try { File.Copy(md, Path.Combine(Characters, Path.GetFileName(md)), true); } catch (Exception e) { Log("同步说明文件失败 " + md + ": " + e.Message); }
             // 1.3.4 测试版 1 把网页同步到了 数据目录\web（后来不这么做了）：删掉这份用不上的拷贝
             try { var web = Path.Combine(Data, "web"); if (Directory.Exists(web)) Directory.Delete(web, true); } catch { }
             var hook = Path.Combine(Install, "integrations", "crosspet-hook.py");
@@ -115,14 +109,6 @@ namespace CrossPet
                     if (added.Count > 0) try { WriteJson(AppMap, mine); } catch (Exception e) { Log("更新程序对照表失败: " + e.Message); }
                 }
             }
-        }
-
-        static void CopyDir(string from, string to)
-        {
-            Directory.CreateDirectory(to);
-            foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
-            foreach (var d in Directory.GetDirectories(from))
-                if (!string.Equals(Path.GetFileName(d), "raw", StringComparison.OrdinalIgnoreCase)) CopyDir(d, Path.Combine(to, Path.GetFileName(d)));
         }
 
         /// <summary>扫描 characters/&lt;id&gt;/：character.json + 立绘；和 macOS 版 loadCharacters 一样的规则</summary>
@@ -155,7 +141,7 @@ namespace CrossPet
         public static Dictionary<string, object> Manifest()
         {
             var chars = new Dictionary<string, object>();
-            var dirs = Directory.GetDirectories(Characters).OrderBy(d => d, StringComparer.Ordinal).ToList();
+            var dirs = CharacterFolders.Index(BundledCharacters, Characters).OrderBy(kv => kv.Key, StringComparer.Ordinal).Select(kv => kv.Value).ToList();
             SkinChoices = new Dictionary<string, List<(string, string)>>();
             var skinSprites = new Dictionary<string, (Dictionary<string, List<string>>, string, string)>();
             var skinInfo = new Dictionary<string, Dictionary<string, object>>();

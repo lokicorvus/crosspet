@@ -231,7 +231,15 @@ def ensure_pet() -> str:
         if handle:
             kernel32.CloseHandle(handle)
             return "已经在跑"
-        exe = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local"))) / "Programs/CrossPet/CrossPet.exe"
+        local = Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local")))
+        exe = local / "Programs/CrossPet/CrossPet.exe"
+        try:
+            location = (local / "CrossPet/windows-install-path.txt").read_text(encoding="utf-8-sig").strip()
+            chosen = Path(location)
+            if chosen.is_absolute() and chosen.name.lower() == "crosspet.exe" and chosen.is_file():
+                exe = chosen
+        except (OSError, ValueError):
+            pass
         if not exe.exists():
             return f"不打开：没找到 {exe}"
         # 一律交给已经在跑的资源管理器去打开（和从开始菜单打开一样），不由钩子直接启动：

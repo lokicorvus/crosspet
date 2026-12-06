@@ -1,8 +1,9 @@
-param([switch]$Interactive)
+param([switch]$Interactive, [string]$Target, [switch]$CleanupOnly)
 $ErrorActionPreference = 'Stop'
 $exitCode = 0
 $transcribing = $false
-$destination = Join-Path $env:LOCALAPPDATA 'Programs\CrossPet'
+$destination = if ($Target) { [IO.Path]::GetFullPath($Target) } else { Join-Path $env:LOCALAPPDATA 'Programs\CrossPet' }
+if ($Target -and -not $CleanupOnly) { throw '自定义目录请使用 Windows 设置中的卸载入口。' }
 $data = Join-Path $env:LOCALAPPDATA 'CrossPet'
 $log = Join-Path $data 'uninstall.log'
 try {
@@ -23,7 +24,7 @@ try {
         }
         $env:PYTHONUTF8 = '1'
         $env:CROSSPET_DATA_DIR = $data
-        foreach ($target in @('claude-hooks', 'claude-mod', 'codex', 'deepseek', 'gemini', 'antigravity', 'workbuddy', 'zcode', 'hermes', 'qwen', 'kimi', 'trae', 'ccgui')) {
+        foreach ($target in @('claude-hooks', 'claude-mod', 'codex', 'deepseek', 'gemini', 'antigravity', 'workbuddy', 'zcode', 'hermes', 'qwen', 'kimi', 'cursor', 'grok', 'opencode', 'trae', 'ccgui')) {
             & $python $integrator uninstall $target
             if ($LASTEXITCODE -ne 0) { throw "撤销 $target 的接入失败，程序文件已保留。" }
         }
@@ -41,6 +42,7 @@ try {
                 if ($value.Contains($exe)) { Remove-ItemProperty -Path $run -Name $name }
             }
         }
+        if ($CleanupOnly) { return }   # Setup.exe 的卸载器负责清理自己安装的文件和快捷方式
         # Missing/redirected Start Menu directories must not prevent application removal.
         $programs = [Environment]::GetFolderPath('Programs')
         if (![string]::IsNullOrWhiteSpace($programs)) {

@@ -220,7 +220,8 @@ class HookTraeTests(unittest.TestCase):
         (c / 'character.json').write_text('{}', encoding='utf-8')
         (c / 'idle.webp').write_bytes(b'x')
     def fire(self, character, event, trae=True):
-        env = dict(os.environ, CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state), HOME=str(self.home))
+        env = dict(os.environ, CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state),
+                   HOME=str(self.home), USERPROFILE=str(self.home))
         for k in ('TRAE_PROJECT_DIR', 'GROK_HOOK_EVENT', 'ANTHROPIC_MODEL', 'ANTHROPIC_BASE_URL'):
             env.pop(k, None)
         if trae:
