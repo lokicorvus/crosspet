@@ -218,6 +218,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             self, selector: #selector(appActivated(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(appTerminated(_:)),
+            name: NSWorkspace.didTerminateApplicationNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(spaceChanged(_:)),
             name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)
         // 看不见时停动画：窗口被完全挡住、屏幕休眠、锁屏（锁屏时会话失活）

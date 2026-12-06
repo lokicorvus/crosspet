@@ -500,8 +500,15 @@ ledger_info["client"] = client   # 上面 Grok 可能把宿主换掉了，以这
 # 从门禁到状态、模型路由、会话卡片写完共用一把宿主锁。只锁 turn_gate 会留下
 # 「工具已获准 → Stop 写完 → 旧工具才替换状态」的窗口。写完会话再关句柄；异常退出也会释放。
 def event_lock(owner: str):
-    state_dir.mkdir(parents=True, exist_ok=True)
-    lock = open(state_dir / f".{owner}-events.lock", "a+b")
+    try:
+        state_dir.mkdir(parents=True, exist_ok=True)
+        lock = open(state_dir / f".{owner}-events.lock", "a+b")
+    except PermissionError:
+        # Windows 上 TRAE 的沙箱不让写 %LOCALAPPDATA%\CrossPet\state（#61）：在 TRAE 的钩子日志里留句怎么办
+        if os.environ.get("TRAE_SANDBOX_SBOX_ID"):
+            print(f"CrossPet：TRAE 沙箱不让写 {state_dir}。请在 TRAE 设置 → Hooks 里把「Hooks 命令运行方式」改成不用沙箱，"
+                  "或在 设置 → 对话流 → 自定义沙箱配置 里允许读写这个文件夹", file=sys.stderr)
+        raise
     try:
         deadline = time.monotonic() + .75
         while True:

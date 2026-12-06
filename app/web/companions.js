@@ -32,6 +32,25 @@
     return s && (s.pose === 'asking' || (s.pose === 'thinking' && MODEL_CALL.has(s.event))) ? CLI_RECENT : STUCK_AFTER
   }
 
+  // 桌面 AI 程序整个关掉了（外壳看到它的进程都没了，#60）：它最后那份「还在干活」的状态不会再等来结束事件，
+  // 以前要等 3～10 分钟兜底她才回待机。quitAt：客户端 → 关掉的时刻（秒）。这之前写的、还没结束的状态当成这一轮已结束；
+  // 之后又来的新事件（程序又打开了）照常。没变就返回原来那份
+  function endedByQuit(s, quitAt) {
+    const at = s && s.client && quitAt && quitAt[s.client]
+    if (!at || Number(s.ts || 0) > at || !s.pose || s.event === 'Stop' || s.event === 'SessionEnd') return s
+    if (s.pose === 'idle' || s.pose === 'sleeping') return s
+    return { ...s, pose: 'idle', event: 'SessionEnd' }
+  }
+  function endSessionsByQuit(map, quitAt) {
+    if (!map) return map
+    let out = map
+    for (const [id, e] of Object.entries(map)) {
+      const ended = endedByQuit(e, quitAt)
+      if (ended !== e) { if (out === map) out = { ...map }; out[id] = ended }
+    }
+    return out
+  }
+
   function isWorking(s, ageMs) {
     if (!s.pose || WORKING_EXCLUDED.has(s.pose)) return false
     if (s.event === 'Stop' || s.event === 'SessionEnd') return false
@@ -107,7 +126,7 @@
   // 「AI 程序开着就在」（rest:'open'）：程序开着、还没会话时出哪个角色。
   // 上次在这个程序里的角色（rememberClients 记的）优先，没记过用程序默认的角色，客户端名本身是角色名（deepseek、gemini……）也算；
   // Cursor、WorkBuddy、ZCode 这类多模型的程序没记过就不知道是谁，返回 null（开始对话后再出）。没装的角色不算
-  const CLIENT_DEFAULT_CHARACTER = { 'claude-desktop': 'claude', 'claude-cli': 'claude', codex: 'gpt', antigravity: 'gemini' }
+  const CLIENT_DEFAULT_CHARACTER = { 'claude-desktop': 'claude', 'claude-cli': 'claude', codex: 'gpt', antigravity: 'gemini', trae: 'doubao', zcode: 'glm' }   // trae、zcode 和外壳里宿主的默认角色一致（#60）
   function clientCharacter(client, remembered, validCharacters) {
     for (const ch of [(remembered || {})[client], CLIENT_DEFAULT_CHARACTER[client], client]) if (ch && validCharacters.has(ch)) return ch
     return null
@@ -312,6 +331,7 @@
     STUCK_AFTER, LEAVE_AFTER, CLI_RECENT, CLAIM_STICK, CLAIM_FRESH,
     WORKING_EXCLUDED, CLI_CLIENTS,
     isCli, stuckAfter, clientsOf, mainClaim, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
+    endedByQuit, endSessionsByQuit,
   }
   root.Companions = api
   if (typeof module !== 'undefined') module.exports = api

@@ -586,6 +586,10 @@ test('clientCharacter：上次在里面的角色 > 程序默认的角色 > 客�
   assert.equal(C.clientCharacter('antigravity', {}, valid), 'gemini')
   assert.equal(C.clientCharacter('deepseek', {}, valid), 'deepseek')
   assert.equal(C.clientCharacter('cursor', { cursor: 'grok' }, valid), null)   // 记着的角色没装
+  const more = new Set(['doubao', 'glm', 'gpt'])   // TRAE、Z Code 没记着角色时按宿主默认的出（#60）
+  assert.equal(C.clientCharacter('trae', {}, more), 'doubao')
+  assert.equal(C.clientCharacter('zcode', {}, more), 'glm')
+  assert.equal(C.clientCharacter('trae', { trae: 'gpt' }, more), 'gpt')
 })
 
 test('rememberClients：每个客户端记最近有动静的那个角色；没变就返回原来那份', () => {
@@ -688,4 +692,38 @@ test("rest:'open' 旧钩子：主桌宠 Claude 占着旧会话 claude@claude，C
   const base = { ...openBase, mainCharacter: 'claude', claimKey: 'claude@claude', characterOf: { 'claude-desktop': 'claude' } }
   const a = run({ ...base, running: new Set(['claude@claude-desktop']), clients: cl(0, sess('claude', undefined, 'running', 2, 0)) })
   assert.deepEqual(keys(a), [])
+})
+
+test('endedByQuit：桌面 AI 关掉前还在干活的状态当成结束；关掉后的新事件、已经结束的、别的客户端不动（#60）', () => {
+  const quitAt = { antigravity: 1000 }
+  const thinking = { pose: 'thinking', event: 'PreInvocation', ts: 990, client: 'antigravity' }
+  const ended = C.endedByQuit(thinking, quitAt)
+  assert.equal(ended.pose, 'idle')
+  assert.equal(ended.event, 'SessionEnd')
+  assert.equal(ended.client, 'antigravity')
+  assert.equal(thinking.pose, 'thinking')   // 不改原来那份
+  const later = { pose: 'thinking', event: 'PreInvocation', ts: 1001, client: 'antigravity' }
+  assert.equal(C.endedByQuit(later, quitAt), later)
+  const done = { pose: 'proud', event: 'Stop', ts: 990, client: 'antigravity' }
+  assert.equal(C.endedByQuit(done, quitAt), done)
+  const other = { pose: 'running', event: 'PreToolUse', ts: 990, client: 'codex' }
+  assert.equal(C.endedByQuit(other, quitAt), other)
+  const noClient = { pose: 'running', event: 'PreToolUse', ts: 990 }
+  assert.equal(C.endedByQuit(noClient, quitAt), noClient)
+  assert.equal(C.endedByQuit(thinking, {}), thinking)
+  assert.equal(C.endedByQuit(null, quitAt), null)
+})
+
+test('endSessionsByQuit：只换掉关掉的客户端里还在干活的会话；都不用换时返回原来那份', () => {
+  const map = {
+    a: { pose: 'asking', event: 'Notification', ts: 900, client: 'trae' },
+    b: { pose: 'running', event: 'PreToolUse', ts: 900, client: 'codex' },
+  }
+  const out = C.endSessionsByQuit(map, { trae: 950 })
+  assert.equal(out.a.pose, 'idle')
+  assert.equal(out.b, map.b)
+  assert.equal(map.a.pose, 'asking')
+  assert.equal(C.endSessionsByQuit(map, { cursor: 950 }), map)
+  const s = C.clientsOf({ doubao: out }, 960_000)
+  assert.equal(s.find(c => c.key === 'doubao@trae')?.working ?? false, false)
 })

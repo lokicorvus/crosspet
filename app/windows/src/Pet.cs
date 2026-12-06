@@ -114,6 +114,7 @@ namespace CrossPet
             Every(TimeSpan.FromMilliseconds(300), Poll);
             Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(); RefreshCodexQuota(CodexWhy.Tick); });
             Every(TimeSpan.FromSeconds(3), WatchClaudeConfig);
+            Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 桌面 AI 程序整个关掉了：还在干活的状态当作结束（#60）
             Every(TimeSpan.FromSeconds(5), () => PushRunning());   // 多桌宠：在跑的 AI 程序（开关关着、没在集合时直接返回）
             // 锁屏时动画全停（看不见还在画，白白耗电）
             SystemEvents.SessionSwitch += (_, e) =>

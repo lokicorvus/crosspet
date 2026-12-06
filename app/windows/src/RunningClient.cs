@@ -1,3 +1,7 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
 namespace CrossPet
 {
     static class RunningClient
@@ -14,9 +18,18 @@ namespace CrossPet
                 case "claude.exe": return hasWindow ? "claude-desktop" : null;
                 case "codex.exe":
                 case "chatgpt.exe": return "codex";
-                case "antigravity.exe": return "antigravity";
+                case "antigravity.exe":
+                case "antigravity ide.exe":
+                case "agy.exe": return "antigravity";   // 新版 Antigravity 改了程序名（#60）
                 default: return mapped;
             }
+        }
+
+        /// <summary>上次在、这次不在了的客户端（整个程序关掉了，#60）。第一次扫（before 为 null）不算谁关掉了</summary>
+        public static List<string> Quit(HashSet<string> before, HashSet<string> now)
+        {
+            if (before == null) return new List<string>();
+            return before.Where(c => !now.Contains(c)).OrderBy(c => c, StringComparer.Ordinal).ToList();
         }
     }
 }

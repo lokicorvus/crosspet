@@ -453,18 +453,32 @@ extension App {
     /// （和钩子写的接入名一致）。同一个程序里可能跑着好几个模型的角色（Codex 接了 DeepSeek 接口就是 deepseek@codex），
     /// 所以每个客户端都和所有角色配一遍
     func runningKeys() -> [String] {
-        var clients = Set<String>()
-        for a in NSWorkspace.shared.runningApplications {
-            guard let b = a.bundleIdentifier else { continue }
-            if b == Self.claudeDesktopBundle { clients.insert("claude-desktop") }
-            // 新的「ChatGPT」就是改了名的 Codex 程序（包名还是 com.openai.codex）；旧的聊天版改叫 ChatGPT Classic（com.openai.chat），里面没有 Codex、
-            // 普通聊天也没接入，但开着时也算 codex：和 Codex 算同一只，不然「程序开着就在」时多一只永远不动的 GPT
-            else if b == "com.openai.codex" || b == "com.openai.chat" { clients.insert("codex") }
-            else if b == "com.google.antigravity" { clients.insert("antigravity") }
-            else if let host = hostApp(b) { clients.insert(host) }
-            else if let ch = appToCharacter[b] { clients.insert(ch) }
-        }
+        let clients = runningClients()
         return clients.flatMap { cl in characterIds.map { "\($0)@\(cl)" } }.sorted()
+    }
+
+    func runningClients() -> Set<String> {
+        Set(NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }.compactMap { $0.bundleIdentifier.flatMap(clientOf) })
+    }
+
+    func clientOf(_ b: String) -> String? {
+        if b == Self.claudeDesktopBundle { return "claude-desktop" }
+        // 新的「ChatGPT」就是改了名的 Codex 程序（包名还是 com.openai.codex）；旧的聊天版改叫 ChatGPT Classic（com.openai.chat），里面没有 Codex、
+        // 普通聊天也没接入，但开着时也算 codex：和 Codex 算同一只，不然「程序开着就在」时多一只永远不动的 GPT
+        if b == "com.openai.codex" || b == "com.openai.chat" { return "codex" }
+        if b == "com.google.antigravity" { return "antigravity" }
+        return hostApp(b) ?? appToCharacter[b]
+    }
+
+    /// 桌面 AI 程序整个关掉了（同一个客户端的程序一个都不剩，#60）：告诉主桌宠和额外那几只的页面（clientQuit），
+    /// 它最后那份还在干活的状态当成这一轮结束，她马上回待机。以前不会再有「结束」事件，要等 3～10 分钟兜底。单只、多只都看
+    @objc func appTerminated(_ note: Notification) {
+        guard ready, let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              let b = app.bundleIdentifier, let client = clientOf(b), !runningClients().contains(client) else { return }
+        appLog("程序关掉了：\(client)，还没结束的状态当作结束")
+        let code = "clientQuit(\(quote(client)))"
+        js(code)
+        for c in companions.values { c.js(code) }
     }
 
     func pushRunning(force: Bool = false) {

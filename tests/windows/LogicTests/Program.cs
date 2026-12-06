@@ -289,6 +289,11 @@ static class Program
         Check("在跑的程序：Codex 算 codex", RunningClient.Of("codex.exe", "gpt", true) == "codex");
         Check("在跑的程序：有窗口的 Claude 是桌面，没窗口的不算", RunningClient.Of("claude.exe", "claude", true) == "claude-desktop" && RunningClient.Of("claude.exe", "claude", false) == null);
         Check("在跑的程序：Antigravity、其余按对照表", RunningClient.Of("antigravity.exe", "gemini", true) == "antigravity" && RunningClient.Of("workbuddy.exe", "workbuddy", true) == "workbuddy");
+        Check("在跑的程序：新版 Antigravity 的程序名也算 antigravity（#60）", RunningClient.Of("antigravity ide.exe", "gemini", true) == "antigravity" && RunningClient.Of("agy.exe", "gemini", true) == "antigravity");
+        Check("程序关掉了：上次在、这次不在的才算；第一次扫不算（#60）",
+            RunningClient.Quit(null, new HashSet<string> { "codex" }).Count == 0
+            && string.Join(",", RunningClient.Quit(new HashSet<string> { "antigravity", "codex", "trae" }, new HashSet<string> { "codex" })) == "antigravity,trae"
+            && RunningClient.Quit(new HashSet<string> { "codex" }, new HashSet<string> { "codex", "cursor" }).Count == 0);
         // 让开：鼠标在她身上按一下 Ctrl 让开，松开键也保持，鼠标离开才回来；不在她身上按 Ctrl 不算
         Check("让开：在她身上按 Ctrl → 让开", YieldRule.Next(false, true, true));
         Check("让开：不在她身上按 Ctrl → 不让开", !YieldRule.Next(false, false, true));

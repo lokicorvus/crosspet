@@ -768,6 +768,9 @@ def trae(install: bool) -> None:
             if "version" not in data:
                 save_json(d / "hooks.json", {"version": 1, **data})
         print("  → 还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」，然后新开对话生效；默认由豆包来演")
+        if os.name == "nt":   # 沙箱只许写临时目录，钩子一碰 %LOCALAPPDATA%\CrossPet\state 就被拦（#61）
+            print("  → Windows 上还要把 TRAE「设置 → Hooks → Hooks 命令运行方式」改成不用沙箱，\n"
+                  "    或在「设置 → 对话流 → 自定义沙箱配置」里允许读写 %LOCALAPPDATA%\\CrossPet\\state")
     else:
         for d in TRAE_HOMES:
             f = d / "hooks.json"
