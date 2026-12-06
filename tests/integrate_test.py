@@ -189,6 +189,22 @@ class IntegrationTests(unittest.TestCase):
     def test_qoder_registered_as_target(self):
         self.assertIn('qoder', integrate.TARGETS)
         self.assertEqual(integrate.SEEN_KEY['qoder'], 'qoder')
+    def test_qoder_only_writes_where_installed(self):
+        # ~/.qoder-cn 里只有别的工具放的 skills：没装国内版，不写；桌面版的 ~/.qoder 照写，原有设置保留
+        with tempfile.TemporaryDirectory() as tmp:
+            cn, intl = Path(tmp) / '.qoder-cn', Path(tmp) / '.qoder'
+            (cn / 'skills').mkdir(parents=True)
+            (intl / 'logs').mkdir(parents=True)
+            (intl / 'settings.json').write_text('{"enabledPlugins": {"a": true}}', encoding='utf-8')
+            with mock.patch.object(integrate, 'QODER_HOMES', (cn, intl)), mock.patch.dict(os.environ):
+                os.environ.pop('QODERCN_CONFIG_DIR', None)
+                integrate.qoder(True)
+                self.assertFalse((cn / 'settings.json').exists())
+                self.assertTrue(integrate.has_hooks(intl / 'settings.json'))
+                integrate.qoder(False)
+            self.assertEqual(integrate.load_json(intl / 'settings.json')['enabledPlugins'], {'a': True})
+            self.assertFalse(integrate.has_hooks(intl / 'settings.json'))
+
     def test_qoder_template_covers_events_the_hook_understands(self):
         for event in integrate.load_json(integrate.REPO / 'integrations/qoder/hooks.json')['hooks']:
             self.assertIn(event, integrate.load_json(integrate.REPO / 'integrations/qwen/hooks.json')['hooks'])

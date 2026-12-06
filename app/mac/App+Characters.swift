@@ -133,8 +133,16 @@ extension App {
         if bundle == "com.todesktop.230313mzl4w4u92" { return "cursor" }
         if bundle == "cn.trae.app" { return "trae" }   // TRAE 国内版
         if bundle == "com.zhukunpenglinyutong.ccgui" { return "ccgui" }
+        if Self.isQoder(bundle) { return "qoder" }
         if bundle == "com.minimax.agent" { return "minimax" }   // MiniMax Code 桌面版
         return nil
+    }
+
+    /// Qoder 桌面版。国际版是 com.qoder.app，国内版是 com.qodercn.app；IDE 没装过，按名字里带 qoder 认（推测）。
+    /// QoderWork 是另一个产品、没接；安装器、操作电脑的小工具、子进程不算，不然 Qoder 关了它们还在，会以为 Qoder 还开着
+    static func isQoder(_ bundle: String) -> Bool {
+        let b = bundle.lowercased()
+        return b.contains("qoder") && !["qoderwork", "installer", "helper", "computer", "connector", "dock"].contains { b.contains($0) }
     }
 
     func hostCharacter(_ id: String) -> String {

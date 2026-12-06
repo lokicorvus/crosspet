@@ -747,8 +747,8 @@ def qwen(install: bool) -> None:
 # ---- Qoder CN ----
 # 个人设置在 ~/.qoder-cn/settings.json，钩子写在里面的 hooks 字段：格式和 Claude Code 一样
 #（type: "command"，matcher 空或 "*" 匹配全部，也支持正则）。
-# 用户配置目录可用 QODERCN_CONFIG_DIR 挪走；~/.qoder 一般是 Qoder IDE 的目录（没有 CLI 的 settings.json），
-# 一并兼容：接入时只写存在的目录，撤销时两个都清。
+# 用户配置目录可用 QODERCN_CONFIG_DIR 挪走；~/.qoder 是国际版的（桌面版和命令行共用 settings.json，同一套钩子）。
+# 接入时只写装过的那个，撤销时两个都清。里面只有 skills 不算装过：给各家 AI 统一装技能的工具会凭空建这个文件夹
 QODER_HOMES = (HOME / ".qoder-cn", HOME / ".qoder")
 
 
@@ -760,13 +760,13 @@ def qoder_dirs() -> list:
 def qoder(install: bool) -> None:
     dirs = qoder_dirs()
     if install:
-        dirs = [d for d in dirs if found(d, "Qoder CLI CN", ("settings.json",), quiet=True)]
+        dirs = [d for d in dirs if found(d, "Qoder", ("settings.json", "skills"), quiet=True)]
         if not dirs:
-            print("  没找到 Qoder CLI CN 的配置（~/.qoder-cn 或 ~/.qoder），请先安装并打开一次 Qoder CLI 再接入")
+            print("  没找到 Qoder 的配置（~/.qoder 或 ~/.qoder-cn），请先安装并打开一次 Qoder 再接入")
             return
         for d in dirs:
             merge_hooks(d / "settings.json", REPO / "integrations/qoder/hooks.json")
-        print("  → 新开的 Qoder CLI 会话生效（钩子在会话开始时读配置）")
+        print("  → 新开的 Qoder 对话生效，桌面版和命令行都有效；没反应就完全退出 Qoder 再打开")
     else:
         for d in dirs:
             remove_hooks(d / "settings.json")
@@ -1763,7 +1763,7 @@ def status() -> None:
     print("ZCode               :", "已接入" if has_zcode() else "未接入")
     print("Hermes Agent        :", "已接入" if has_hermes() else "未接入")
     print("Qwen Code           :", "已接入" if has_hooks(QWEN_SETTINGS) else "未接入")
-    print("Qoder CLI CN        :", "已接入" if any(has_hooks(d / "settings.json") for d in qoder_dirs()) else "未接入")
+    print("Qoder               :", "已接入" if any(has_hooks(d / "settings.json") for d in qoder_dirs()) else "未接入")
     print("Kimi Code           :", "已接入" if has_kimi() else "未接入")
     print("Cursor              :", "已接入" if has_cursor() else "未接入")
     print("CC GUI              :", "已接入" if has_ccgui() else "未接入")
