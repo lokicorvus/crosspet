@@ -122,6 +122,12 @@ class IntegrationTests(unittest.TestCase):
             self.assertTrue(integrate.has_hooks(p))
             integrate.remove_hooks(p)
             self.assertEqual(integrate.load_json(p), {'theme': 'dark', 'hooks': {'Stop': [{'hooks': [other]}]}})
+    def test_qoder_registered_as_target(self):
+        self.assertIn('qoder', integrate.TARGETS)
+        self.assertEqual(integrate.SEEN_KEY['qoder'], 'qoder')
+    def test_qoder_template_covers_events_the_hook_understands(self):
+        for event in integrate.load_json(integrate.REPO / 'integrations/qoder/hooks.json')['hooks']:
+            self.assertIn(event, integrate.load_json(integrate.REPO / 'integrations/qwen/hooks.json')['hooks'])
     def test_qwen_registered_as_target(self):
         self.assertIn('qwen', integrate.TARGETS)
         self.assertEqual(integrate.SEEN_KEY['qwen'], 'qwen')

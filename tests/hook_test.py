@@ -98,6 +98,17 @@ class HookModelHostTests(unittest.TestCase):
         self.add_character('glm')
         self.fire('qwen', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'glm-4.6', 'source': 'startup'})
         self.assertEqual(self.read('qwen-host.json')['character'], 'glm')
+    # Qoder 认不出的模型（促销期的匿名模型）由千问来演（#57）；只限 Qoder，ZCode 等认不出的照旧由当前角色来演
+    def test_unknown_model_in_qoder_is_played_by_qwen(self):
+        self.add_character('qwen')
+        self.fire('qoder', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
+        self.assertEqual(self.read('qoder-host.json')['character'], 'qwen')
+        self.assertEqual(self.read('qwen-state.json')['event'], 'SessionStart')
+    def test_unknown_model_in_zcode_still_goes_to_current(self):
+        self.add_character('glm')
+        self.fire('zcode', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
+        self.assertIsNone(self.read('zcode-host.json')['character'])
+        self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
     # Qwen Code 的工具 id（来自它自带的 docs/features/hooks.md 和工具名常量）：常用的都要演对动作
     def test_qwen_code_tool_ids_map_to_poses(self):
         self.add_character('qwen')

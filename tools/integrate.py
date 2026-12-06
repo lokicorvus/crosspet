@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """把 CrossPet 接入各个 AI（或撤销）。install.sh / uninstall.sh 调用它，也可以单独用：
 
-    python3 tools/integrate.py install   claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | kimi | cursor | grok | opencode | trae | ccgui
-    python3 tools/integrate.py uninstall claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | kimi | cursor | grok | opencode | trae | ccgui
+    python3 tools/integrate.py install   claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui
+    python3 tools/integrate.py uninstall claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui
     python3 tools/integrate.py status
 
 原则：
@@ -744,6 +744,33 @@ def qwen(install: bool) -> None:
         remove_hooks(QWEN_SETTINGS)
 
 
+# ---- Qoder CN ----
+# 个人设置在 ~/.qoder-cn/settings.json，钩子写在里面的 hooks 字段：格式和 Claude Code 一样
+#（type: "command"，matcher 空或 "*" 匹配全部，也支持正则）。
+# 用户配置目录可用 QODERCN_CONFIG_DIR 挪走；~/.qoder 一般是 Qoder IDE 的目录（没有 CLI 的 settings.json），
+# 一并兼容：接入时只写存在的目录，撤销时两个都清。
+QODER_HOMES = (HOME / ".qoder-cn", HOME / ".qoder")
+
+
+def qoder_dirs() -> list:
+    env = os.environ.get("QODERCN_CONFIG_DIR")
+    return [Path(env)] if env else list(QODER_HOMES)
+
+
+def qoder(install: bool) -> None:
+    dirs = qoder_dirs()
+    if install:
+        dirs = [d for d in dirs if found(d, "Qoder CLI CN", ("settings.json",), quiet=True)]
+        if not dirs:
+            print("  没找到 Qoder CLI CN 的配置（~/.qoder-cn 或 ~/.qoder），请先安装并打开一次 Qoder CLI 再接入")
+            return
+        for d in dirs:
+            merge_hooks(d / "settings.json", REPO / "integrations/qoder/hooks.json")
+        print("  → 新开的 Qoder CLI 会话生效（钩子在会话开始时读配置）")
+    else:
+        for d in dirs:
+            remove_hooks(d / "settings.json")
+
 # ---- TRAE（字节）----
 # 全局钩子在 <配置目录>/hooks.json：国内版 ~/.trae-cn，国际版 ~/.trae（国际版没实测）。格式和 Claude Code 一样，外面多一个 "version": 1。
 # 钩子默认不跑：要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」。命令默认在沙箱里跑，能写 /tmp。
@@ -1289,7 +1316,23 @@ def ccgui(install: bool) -> None:
         ccgui_atomic(registry, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
 
 
-TARGETS = {"claude-hooks": claude_hooks, "claude-mod": claude_mod, "codex": codex, "deepseek": deepseek, "gemini": gemini, "antigravity": antigravity, "workbuddy": workbuddy, "zcode": zcode, "hermes": hermes, "qwen": qwen, "kimi": kimi, "cursor": cursor, "grok": grok, "opencode": opencode, "trae": trae, "ccgui": ccgui}
+TARGETS = {"claude-hooks": claude_hooks, 
+           "claude-mod": claude_mod, 
+           "codex": codex, 
+           "deepseek": deepseek, 
+           "gemini": gemini, 
+           "antigravity": antigravity, 
+           "workbuddy": workbuddy, 
+           "zcode": zcode, 
+           "hermes": hermes, 
+           "qwen": qwen, 
+           "qoder": qoder,
+           "kimi": kimi, 
+           "cursor": cursor, 
+           "grok": grok, 
+           "opencode": opencode, 
+           "trae": trae, 
+           "ccgui": ccgui}
 
 
 def has_hooks(p: Path) -> bool:
@@ -1314,6 +1357,7 @@ def installed() -> list:
     if has_zcode() and found(ZCODE_HOME, "", ("cli",), quiet=True): result.append("zcode")
     if has_hermes(): result.append("hermes")
     if has_hooks(QWEN_SETTINGS) and found(QWEN_SETTINGS.parent, "", ("settings.json",), quiet=True): result.append("qwen")
+    if any(has_hooks(d / "settings.json") for d in qoder_dirs()) and any(found(d, "", ("settings.json",), quiet=True) for d in qoder_dirs()): result.append("qoder")
     if has_cursor() and found(CURSOR_HOOKS.parent, "", ("hooks.json",), quiet=True): result.append("cursor")
     if has_grok(): result.append("grok")
     if has_kimi() and found(KIMI_HOME, "", ("config.toml",), quiet=True): result.append("kimi")
@@ -1352,8 +1396,23 @@ def plugin_status(ids=None, bundled: Path = None, plugin_dir: Path = None, state
         running = None
     return [{"id": "deepseek", "label": "DeepSeek Harness", "bundled": _plugin_version(bundled),
              "installed": _plugin_version(plugin_dir / "lib/index.js"), "running": running}]
-SEEN_KEY = {"claude-hooks": "claude", "claude-mod": "claude-mod", "codex": "gpt", "deepseek": "deepseek", "gemini": "gemini",
-            "antigravity": "antigravity", "workbuddy": "workbuddy", "zcode": "zcode", "hermes": "hermes", "qwen": "qwen", "kimi": "kimi", "cursor": "cursor", "grok": "grok", "opencode": "opencode", "trae": "trae", "ccgui": "ccgui"}
+SEEN_KEY = {"claude-hooks": "claude", 
+            "claude-mod": "claude-mod", 
+            "codex": "gpt", 
+            "deepseek": "deepseek", 
+            "gemini": "gemini",
+            "antigravity": "antigravity", 
+            "workbuddy": "workbuddy", 
+            "zcode": "zcode", 
+            "hermes": "hermes", 
+            "qwen": "qwen", 
+            "qoder": "qoder",
+            "kimi": "kimi", 
+            "cursor": "cursor", 
+            "grok": "grok", 
+            "opencode": "opencode", 
+            "trae": "trae", 
+            "ccgui": "ccgui"}
 
 
 def short(p) -> str:
@@ -1552,6 +1611,9 @@ def diagnose() -> str:
     # 其他
     L.append(f"[Gemini CLI] {file_state(GEMINI_SETTINGS, lambda: has_hooks(GEMINI_SETTINGS))}；最近消息 {seen('gemini')}")
     L.append(f"[Qwen Code] {file_state(QWEN_SETTINGS, lambda: has_hooks(QWEN_SETTINGS))}；最近消息 {seen('qwen')}")
+    for d in qoder_dirs():
+        L.append(f"[Qoder CN] {file_state(d / 'settings.json', lambda d=d: has_hooks(d / 'settings.json'))}；最近消息 {seen('qoder')}")
+    L.append(f"  Qoder 环境变量 {env_line('QODERCN_CONFIG_DIR')}")
     L.append(f"[Kimi Code] {file_state(KIMI_CONFIG, has_kimi)}；环境变量 {env_line('KIMI_CODE_HOME')}；最近消息 {seen('kimi')}")
     L.append(f"[Cursor] {file_state(CURSOR_HOOKS, has_cursor)}；最近消息 {seen('cursor')}")
     L.append(f"[CC GUI] {file_state(CCGUI_HOME / 'plugins.json', has_ccgui)}；最近消息 {seen('ccgui')}")
@@ -1610,6 +1672,7 @@ def status() -> None:
     print("ZCode               :", "已接入" if has_zcode() else "未接入")
     print("Hermes Agent        :", "已接入" if has_hermes() else "未接入")
     print("Qwen Code           :", "已接入" if has_hooks(QWEN_SETTINGS) else "未接入")
+    print("Qoder CLI CN        :", "已接入" if any(has_hooks(d / "settings.json") for d in qoder_dirs()) else "未接入")
     print("Kimi Code           :", "已接入" if has_kimi() else "未接入")
     print("Cursor              :", "已接入" if has_cursor() else "未接入")
     print("CC GUI              :", "已接入" if has_ccgui() else "未接入")
