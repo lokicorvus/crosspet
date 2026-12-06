@@ -62,6 +62,7 @@
 | **CC GUI**（聚合多个 CLI） | ✅ 按当前模型 | ✅ 统一插件事件（真实桌面会话待验证） | — |
 | **Grok**（xAI Grok Build） | — | ✅ 钩子（待实测） | — |
 | **豆包**（TRAE；豆包客户端；别家程序里的豆包模型） | ✅ 按当前模型 | ✅ TRAE 钩子（默认由豆包来演）；豆包客户端没有接口，切过去只换形象 | — |
+| **MiniMax**（MiniMax Code 桌面版；别家程序里的 MiniMax 模型） | ✅ 按当前模型 | ✅ MiniMax Code 钩子（默认由 MiniMax 来演；Windows 未实测） | — |
 
 Cursor 里用哪家的模型，她就换成哪家的角色（每个对话各算各的）；Cursor 自家的 Composer、Auto 这类认不出的模型由当前角色来演，想固定成某个角色，可以在 `~/.cursor/hooks.json` 里本桥每条命令末尾加上角色 id，后续刷新会保留。运行 `python3 tools/integrate.py install cursor`，新开会话生效。使用前需要先打开 CrossPet，当前 Cursor 桥不会自动拉起已退出的桌宠。具体范围见[接入教程](docs/接入教程.md#cursor)。
 

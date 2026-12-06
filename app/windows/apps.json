@@ -14,5 +14,6 @@
   "ccgui.exe": "ccgui",
   "trae.exe": "trae",
   "trae cn.exe": "trae",
-  "qoder cn.exe": "qoder"
+  "qoder cn.exe": "qoder",
+  "minimax code.exe": "minimax"
 }

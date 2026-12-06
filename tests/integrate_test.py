@@ -122,6 +122,52 @@ class IntegrationTests(unittest.TestCase):
             self.assertTrue(integrate.has_hooks(p))
             integrate.remove_hooks(p)
             self.assertEqual(integrate.load_json(p), {'theme': 'dark', 'hooks': {'Stop': [{'hooks': [other]}]}})
+    # MiniMax Code：用户级钩子 ~/.minimax/hooks.json，顶层 "enabled": true 才跑；撤销后 "hooks" 字段要留着（它要求一直有）
+    def test_minimax_install_turns_switch_on_and_keeps_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / '.minimax'; (home / 'v2').mkdir(parents=True)
+            cfg = home / 'hooks.json'
+            other = {'type': 'command', 'command': 'echo mine'}
+            cfg.write_text(json.dumps({'hooks': {'Stop': [{'hooks': [other]}]}}), encoding='utf-8')
+            with mock.patch.object(integrate, 'MINIMAX_HOME', home), mock.patch.object(integrate, 'MINIMAX_HOOKS', cfg), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                integrate.minimax(True)
+                integrate.minimax(True)   # 再接一次不重复
+                data = integrate.load_json(cfg)
+                self.assertIs(data['enabled'], True)
+                self.assertEqual(set(data['hooks']), set(integrate.load_json(integrate.REPO / 'integrations/minimax/hooks.json')['hooks']))
+                self.assertEqual(sum(integrate.ours(g) for g in data['hooks']['Stop']), 1)
+                self.assertIn({'hooks': [other]}, data['hooks']['Stop'])
+                self.assertTrue(integrate.has_minimax())
+                self.assertIn('minimax', integrate.installed())
+                integrate.minimax(False)
+                self.assertEqual(integrate.load_json(cfg)['hooks'], {'Stop': [{'hooks': [other]}]})
+                self.assertFalse(integrate.has_minimax())
+    def test_minimax_install_respects_switch_turned_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / '.minimax'; (home / 'v2').mkdir(parents=True)
+            cfg = home / 'hooks.json'
+            cfg.write_text(json.dumps({'enabled': False, 'hooks': {}}), encoding='utf-8')
+            with mock.patch.object(integrate, 'MINIMAX_HOME', home), mock.patch.object(integrate, 'MINIMAX_HOOKS', cfg), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                integrate.minimax(True)
+            self.assertIs(integrate.load_json(cfg)['enabled'], False)
+            self.assertIn('总开关', out.getvalue())
+            # 只有 CrossPet 自己的东西（或者目录都没有）：不算装过 MiniMax Code
+            with mock.patch.object(integrate, 'MINIMAX_HOME', Path(tmp) / 'none'), \
+                    mock.patch.object(integrate, 'MINIMAX_HOOKS', Path(tmp) / 'none' / 'hooks.json'), contextlib.redirect_stdout(io.StringIO()):
+                integrate.minimax(True)
+            self.assertFalse((Path(tmp) / 'none' / 'hooks.json').exists())
+    def test_minimax_template_uses_its_events_and_hook_knows_them(self):
+        events = {'SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse',
+                  'SubagentStart', 'SubagentStop', 'Stop', 'PreCompact', 'PostCompact'}   # MiniMax Code 3.1 的 PLUGIN_HOOK_EVENTS
+        doc = integrate.load_json(integrate.REPO / 'integrations/minimax/hooks.json')
+        self.assertIs(doc['enabled'], True)
+        self.assertLessEqual(set(doc['hooks']), events)
+        hook = (integrate.REPO / 'integrations/crosspet-hook.py').read_text(encoding='utf-8')
+        for event in doc['hooks']:
+            self.assertIn(f'"{event}"', hook, event)
+        self.assertEqual(integrate.SEEN_KEY['minimax'], 'minimax')
     def test_qoder_registered_as_target(self):
         self.assertIn('qoder', integrate.TARGETS)
         self.assertEqual(integrate.SEEN_KEY['qoder'], 'qoder')

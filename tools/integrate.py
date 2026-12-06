@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """把 CrossPet 接入各个 AI（或撤销）。install.sh / uninstall.sh 调用它，也可以单独用：
 
-    python3 tools/integrate.py install   claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui
-    python3 tools/integrate.py uninstall claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui
+    python3 tools/integrate.py install   claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui | minimax
+    python3 tools/integrate.py uninstall claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui | minimax
     python3 tools/integrate.py status
 
 原则：
@@ -771,6 +771,64 @@ def qoder(install: bool) -> None:
         for d in dirs:
             remove_hooks(d / "settings.json")
 
+# ---- MiniMax Code（桌面版）----
+# 用户级钩子在 <数据目录>/hooks.json，数据目录默认 ~/.minimax（MiniMax Code 设置里可以挪走，挪走的暂不支持）。
+# 格式和 Claude Code 一样，但顶层要有 "enabled": true 才跑（是总开关，MiniMax Code 设置 → Hooks 里也能开关）；不用另外信任。
+# 命令在 macOS 上用 sh 跑，Windows 上用 cmd 跑（和 Antigravity 一样要多包一层引号）。工具名是它自己的（bash、read、write……），
+# 事件里带当前模型名：按模型选角色，默认由 MiniMax 来演（crosspet-hook.py minimax）
+MINIMAX_HOME = HOME / ".minimax"
+MINIMAX_HOOKS = MINIMAX_HOME / "hooks.json"
+
+
+def minimax(install: bool) -> None:
+    if install:
+        if not found(MINIMAX_HOME, "MiniMax Code", ("hooks.json",)):
+            return
+        data = load_json(MINIMAX_HOOKS)
+        hooks = data.setdefault("hooks", {})
+        for event in list(hooks):
+            kept = without_ours(hooks[event])
+            if kept:
+                hooks[event] = kept
+            else:
+                del hooks[event]
+        template = load_template(REPO / "integrations/minimax/hooks.json", via_cmd=True)
+        for event, groups in template["hooks"].items():
+            hooks[event] = hooks.get(event, []) + groups
+        # 总开关：文件里还没有就打开；你在 MiniMax Code 里明确关掉过（false）就不动，提醒一句
+        off = data.get("enabled") is False
+        if "enabled" not in data:
+            data["enabled"] = True
+        backup(MINIMAX_HOOKS)
+        save_json(MINIMAX_HOOKS, data)
+        print(f"  已写入 {MINIMAX_HOOKS}")
+        if off:
+            print("  → 你在 MiniMax Code 里关掉了钩子总开关：要在它的设置 → Hooks 里打开才会生效")
+        print("  → 新开的 MiniMax Code 对话生效；默认由 MiniMax 来演")
+    elif MINIMAX_HOOKS.exists():
+        # 不用 remove_hooks：它在没有钩子时会删掉 "hooks" 字段，MiniMax Code 要求这个字段一直在，不然整份配置报错
+        data = load_json(MINIMAX_HOOKS)
+        hooks = data.get("hooks", {})
+        changed = False
+        for event in list(hooks):
+            kept = without_ours(hooks[event])
+            if kept != hooks[event]:
+                changed = True
+                if kept:
+                    hooks[event] = kept
+                else:
+                    del hooks[event]
+        if changed:
+            data["hooks"] = hooks
+            backup(MINIMAX_HOOKS)
+            save_json(MINIMAX_HOOKS, data)
+            print(f"  已从 {MINIMAX_HOOKS} 移除 CrossPet 钩子")
+
+
+def has_minimax() -> bool:
+    return has_hooks(MINIMAX_HOOKS)
+
+
 # ---- TRAE（字节）----
 # 全局钩子在 <配置目录>/hooks.json：国内版 ~/.trae-cn，国际版 ~/.trae（国际版没实测）。格式和 Claude Code 一样，外面多一个 "version": 1。
 # 钩子默认不跑：要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」。命令默认在沙箱里跑，能写 /tmp。
@@ -1332,7 +1390,8 @@ TARGETS = {"claude-hooks": claude_hooks,
            "grok": grok, 
            "opencode": opencode, 
            "trae": trae, 
-           "ccgui": ccgui}
+           "ccgui": ccgui,
+           "minimax": minimax}
 
 
 def has_hooks(p: Path) -> bool:
@@ -1364,6 +1423,7 @@ def installed() -> list:
     if has_opencode(): result.append("opencode")
     if has_trae(): result.append("trae")
     if has_ccgui(): result.append("ccgui")
+    if has_minimax() and found(MINIMAX_HOME, "", ("hooks.json",), quiet=True): result.append("minimax")
     return result
 
 
@@ -1412,7 +1472,8 @@ SEEN_KEY = {"claude-hooks": "claude",
             "grok": "grok", 
             "opencode": "opencode", 
             "trae": "trae", 
-            "ccgui": "ccgui"}
+            "ccgui": "ccgui",
+            "minimax": "minimax"}
 
 
 def short(p) -> str:
@@ -1627,6 +1688,7 @@ def diagnose() -> str:
     L.append(f"[ZCode] {file_state(ZCODE_CONFIG, has_zcode)}；最近消息 {seen('zcode')}")
     for d in TRAE_HOMES:
         L.append(f"[TRAE] {file_state(d / 'hooks.json', lambda: has_hooks(d / 'hooks.json'))}；最近消息 {seen('trae')}")
+    L.append(f"[MiniMax Code] {file_state(MINIMAX_HOOKS, has_minimax)}；最近消息 {seen('minimax')}")
     hermes_on = HERMES_CONFIG.exists() and re.search(r"^\s+-\s*crosspet\s*$", HERMES_CONFIG.read_text(encoding="utf-8"), re.M)
     L.append(f"[Hermes] {short(HERMES_HOME)}（{'在' if HERMES_HOME.exists() else '不在'}），插件 {'在' if has_hermes() else '不在'}，"
              f"config.yaml 里启用 {'是' if hermes_on else '否'}；"
@@ -1676,6 +1738,7 @@ def status() -> None:
     print("Kimi Code           :", "已接入" if has_kimi() else "未接入")
     print("Cursor              :", "已接入" if has_cursor() else "未接入")
     print("CC GUI              :", "已接入" if has_ccgui() else "未接入")
+    print("MiniMax Code        :", "已接入" if has_minimax() else "未接入")
     print("Grok Build          :", "已接入" if has_grok() else "未接入")
     print("OpenCode            :", "已接入" if has_opencode() else "未接入")
 

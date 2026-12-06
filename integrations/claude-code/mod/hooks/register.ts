@@ -32,6 +32,7 @@ function characterForUrl(url: string): string | undefined {
   if (u.includes('bigmodel.cn') || u.includes('z.ai') || u.includes('zhipu')) return 'glm'
   if (u.includes('moonshot') || u.includes('kimi')) return 'kimi'
   if (u.includes('x.ai')) return 'grok'
+  if (u.includes('minimax')) return 'minimax'   // api.minimaxi.com、api.minimax.io 的 Anthropic 兼容接口
   return undefined
 }
 function characterForModel(model: string): string | undefined {
@@ -41,6 +42,7 @@ function characterForModel(model: string): string | undefined {
   if (/qwen|dashscope|bailian|tongyi/.test(m)) return 'qwen'
   if (/kimi|moonshot/.test(m)) return 'kimi'
   if (m.includes('doubao')) return 'doubao'
+  if (m.includes('minimax') || m.startsWith('abab')) return 'minimax'
   if (m.includes('grok')) return 'grok'
   if (m.includes('deepseek')) return 'deepseek'
   if (/claude|anthropic|opus|sonnet|haiku/.test(m)) return 'claude'

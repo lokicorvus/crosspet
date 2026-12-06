@@ -2,6 +2,7 @@
 
 ## 未发布
 
+- 新增：接入 MiniMax Code（MiniMax 的桌面版 AI 助手）：干活时桌宠跟着读文件、写代码、跑命令、搜索、生图生视频、派小帮手，等你回答、等你批准时举手等你。按当前模型换角色，默认由 MiniMax 来演；切到 MiniMax Code 时也换成她。在设置「接入 AI」里打开，或运行 `python3 tools/integrate.py install minimax`，写进 `~/.minimax/hooks.json` 并打开它的钩子总开关（你在它的设置里明确关掉过就不动），新开的对话生效。别的程序（DeepSeek Harness、Claude Code 增强版、Cursor、多模型宿主）里用 MiniMax 的模型时也换成她。Windows 上还没实测
 - 新增：接入 Qoder CLI（阿里 Qoder CN 的命令行）：按当前模型换角色，认不出的模型（比如促销期的匿名模型）由千问来演；等你填信息时举手等你。运行 `python3 tools/integrate.py install qoder` 或在设置「接入 AI」里打开，写进 `~/.qoder-cn/settings.json`，新开的会话生效。还没实测（感谢 @Julian-Yu，#57）
 - 修复（macOS）：只开一只桌宠时，她的网页进程意外退出后页面就空了，她不见了、只剩菜单栏图标，像是闪退（崩溃报告里也查不到 CrossPet）。现在和多桌宠时一样自动重新载入（一分钟里退出超过 3 次就不再载入，记录里留一行）
 - 改进：用「暂时隐藏」藏起来以后，右键托盘 / 菜单栏图标里这一项变成「取消隐藏」，点一下她就回来。以前藏着时那一项还是「暂时隐藏」（Windows 上点了也不出来），只有快捷键、「回到右下角」或双击托盘能叫回来，不容易发现（感谢用户反馈）

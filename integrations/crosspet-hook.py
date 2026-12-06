@@ -7,6 +7,7 @@
     python3 crosspet-hook.py workbuddy          # 一个程序里能用好几家模型（WorkBuddy、ZCode、Hermes Agent）：按模型选角色
     python3 crosspet-hook.py trae               # TRAE（字节）：事件里没有模型名，默认由豆包来演
     python3 crosspet-hook.py qoder              # Qoder（阿里）：无法确认事件有无模型名，默认由Qwen来演
+    python3 crosspet-hook.py minimax            # MiniMax Code（桌面版）：按当前模型选角色，默认由 MiniMax 来演
     python3 crosspet-hook.py --ensure           # 只确保桌宠在跑（没开着就打开；用户手动退出过或关了这个功能就不管）
 钩子事件 JSON 从 stdin 传入。认得 Claude Code、Codex、DeepSeek Harness、Gemini CLI、Antigravity 的事件。
 
@@ -627,14 +628,14 @@ try:
 except Exception:
     pass
 
-# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
+# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
 # 写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
-MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui")
+MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax")
 # ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
 # 之后的事件按会话 id 查当时记下的模型
 # TRAE 的钩子事件里一直没有模型名（2026-11 TRAE CN 3.4 实测），只能按默认：字节自家的豆包
-HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao"}
+HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao", "minimax": "minimax"}
 characters_dir = app_data / "characters"
 
 
@@ -649,6 +650,8 @@ def character_for_model(model: str):
         return "kimi"
     if "doubao" in m:   # 火山方舟的 doubao-seed-…、doubao-1.5-pro-…
         return "doubao"
+    if "minimax" in m or m.startswith("abab"):   # MiniMax-M2.5、minimax/minimax-m2（OpenRouter）；abab6.5s-chat 是它的老模型
+        return "minimax"
     if "grok" in m:   # xAI 的 grok-4.7、OpenRouter 的 x-ai/grok-…
         return "grok"
     if "deepseek" in m:
@@ -729,7 +732,7 @@ def installed(c) -> bool:
 # 另外看环境变量里的模型名和接口地址
 SELF_HOSTS = ("claude", "gpt")
 # 宿主名同时也是角色名的：它们的 <名字>-sessions.json 被多会话状态占用，记模型要另开一个文件（见 remember_session_model）
-NAMED_HOSTS = SELF_HOSTS + ("qwen", "kimi")
+NAMED_HOSTS = SELF_HOSTS + ("qwen", "kimi", "minimax")
 if character in SELF_HOSTS:
     host = character
     # 先看事件里的模型名（Claude Code 会话开始时给的、Codex 每条都给的，是实际要用的那个）；
@@ -810,6 +813,15 @@ def pose_for_tool(t: str) -> str:
     # 画图：Codex 内置 image_gen 工具，或用脚本 image_gen.py 生成
     if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or "image_gen" in tool_input:
         return "drawing"
+    # MiniMax Code 自带的生图、生视频（image_synthesize、gen_videos、batch_text_to_video……）
+    if t in ("image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"):
+        return "drawing"
+    # MiniMax Code：看图 / 看视频 / 听音频（images_understand……）、在本地代码里语义搜索、代码审查，都算看资料；
+    # 派给别的智能体的活（assignment_create……）算派小帮手（名字里的 create 别当成写文件）
+    if t.endswith("_understand") or t in ("workspace_semantic_search", "code_review"):
+        return "reading"
+    if t.startswith("assignment_"):
+        return "delegating"
     # Hermes Agent：在本地找文件 / 翻历史会话 / 看终端输出 / 看图，都算看资料（名字里带 search，别当成上网搜）
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"

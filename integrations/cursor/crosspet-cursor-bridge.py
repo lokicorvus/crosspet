@@ -149,6 +149,8 @@ def character_for_model(model):
         return 'kimi'
     if 'doubao' in m:
         return 'doubao'
+    if 'minimax' in m or m.startswith('abab'):
+        return 'minimax'
     if 'grok' in m:
         return 'grok'
     if 'deepseek' in m:
