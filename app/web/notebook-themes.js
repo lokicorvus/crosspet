@@ -20,6 +20,7 @@
     wave: '<path d="M1 9c2-3 4-3 6 0s4 3 6 0M1 13c2-3 4-3 6 0s4 3 6 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="11" cy="4" r="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/>',
     coin: '<circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="6" y="6" width="4" height="4" fill="none" stroke="currentColor" stroke-width="1.3"/>',
     bubble: '<path d="M3.5 2.5h9a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H8l-3.2 2.6V11.5H3.5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2z" fill="currentColor"/>',
+    clapper: '<rect x="1.5" y="7.2" width="13" height="7.3" rx="1" fill="currentColor"/><path d="M1.2 6.1 13.5 2.8l.6 2.1L1.8 8.2z" fill="currentColor"/>',
     sparkle: '<path d="M8 1l1.4 5.6L15 8l-5.6 1.4L8 15l-1.4-5.6L1 8l5.6-1.4z" fill="currentColor"/>',
   }
   const svg = (k, cls = '') => `<svg viewBox="0 0 16 16" class="${cls}" aria-hidden="true">${ICON[k]}</svg>`
@@ -253,6 +254,30 @@
           ${sparkle4(116, 72, .45, '#8fd3dc', 'tw', .4)}${sparkle4(26, 18, .4, '#b9b2ea', 'tw', 1.2)}
         </svg>`,
     },
+    minimax: {
+      icon: 'clapper', notes: ['第一镜，开拍！', null, null], sign: '今天也在认真收集好声音～',
+      bg: () => {
+        let holes = ''
+        for (let y = 10; y < 720; y += 22) holes += `<rect x="5" y="${y}" width="8" height="11" rx="2"/>`
+        return `<svg width="364" height="720" style="left:0;top:0"><rect width="18" height="720" fill="#f6c9d3" opacity=".5"/><g fill="#fffaf8">${holes}</g>
+          <g fill="none" stroke="#f3a98a" stroke-width="1.2" opacity=".5"><path d="M40 668c20-10 40 10 60 0s40 10 60 0 40 10 60 0"/><path d="M70 684c20-10 40 10 60 0s40 10 60 0"/></g></svg>`
+      },
+      head: () => `<svg style="position:absolute;right:-4px;top:-12px;width:126px;height:96px" viewBox="0 0 126 96">
+          <defs><linearGradient id="mmconch" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe0c8"/><stop offset="1" stop-color="#f08a5d"/></linearGradient></defs>
+          <g transform="translate(52 10) rotate(6)">
+            <rect x="0" y="22" width="60" height="40" rx="4" fill="#3d3440"/>
+            <g fill="#fff" opacity=".85"><rect x="7" y="32" width="46" height="1.6"/><rect x="7" y="42" width="30" height="1.6"/><rect x="7" y="52" width="38" height="1.6"/></g>
+            <g transform="rotate(-12 0 20)"><rect x="0" y="9" width="60" height="10" rx="1.5" fill="#3d3440"/>
+              <g fill="#fff">${[0, 1, 2, 3].map(i => `<path d="M${5 + i * 14} 9h7l-5 10h-7z"/>`).join('')}</g></g>
+          </g>
+          <g transform="translate(8 44)">
+            <path d="M14 40 2 50l18-4z" fill="#f6b48f" stroke="#e0704a" stroke-width="1.2" stroke-linejoin="round"/>
+            <circle cx="24" cy="30" r="17" fill="url(#mmconch)" stroke="#e0704a" stroke-width="1.3"/>
+            <path d="M24 30m0-3a3 3 0 1 1-3 3a6.5 6.5 0 1 1 6.5 6.5a10.5 10.5 0 1 1-10.5-10.5" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+          </g>
+          ${sparkle4(22, 20, .45, '#f6a77f', 'tw', .4)}${sparkle4(118, 84, .4, '#f08aa0', 'tw', 1.2)}
+        </svg>`,
+    },
   }
 
   let hid = 0
@@ -314,6 +339,19 @@
         <rect x="14" y="14" width="336" height="572" rx="14" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7"/></svg>
         <div class="cv-label"><span class="cv-icon">${svg('bubble')}</span><span class="cv-title">备忘录</span><span class="cv-sub">DOUBAO · 收到收到</span></div>`
     },
+    minimax: () => {
+      let holes = ''
+      for (let x = 8; x < 364; x += 24) holes += `<rect x="${x}" y="8" width="12" height="9" rx="2"/><rect x="${x}" y="583" width="12" height="9" rx="2"/>`
+      return `<svg class="cv-art" viewBox="0 0 364 600" preserveAspectRatio="xMidYMid slice">
+        <rect width="364" height="25" fill="#3d3440" opacity=".85"/><rect y="575" width="364" height="25" fill="#3d3440" opacity=".85"/>
+        <g fill="#fff3ef">${holes}</g>
+        <g fill="none" stroke="#ffffff" stroke-width="1.6" opacity=".45"><path d="M24 120c30-16 60 16 90 0s60 16 90 0"/><path d="M160 196c30-16 60 16 90 0s60 16 90 0"/><path d="M40 500c30-16 60 16 90 0s60 16 90 0 60 16 90 0"/></g>
+        <g transform="translate(236 404)" opacity=".55"><path d="M26 74 0 98l38-10z" fill="#ffffff"/><circle cx="48" cy="50" r="38" fill="#ffffff"/>
+          <path d="M48 50m0-6a6 6 0 1 1-6 6a13 13 0 1 1 13 13a22 22 0 1 1-22-22" fill="none" stroke="#f08a5d" stroke-width="3" stroke-linecap="round"/></g>
+        ${sparkle4(70, 410, .8, '#ffffff', 'tw', .2)}${sparkle4(300, 120, .6, '#ffe0c8', 'tw', .9)}${sparkle4(120, 250, .5, '#ffffff', 'tw', 1.5)}
+        <rect x="14" y="34" width="336" height="532" rx="10" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="6 5" opacity=".6"/></svg>
+        <div class="cv-label"><span class="cv-icon">${svg('clapper')}</span><span class="cv-title">海螺场记本</span><span class="cv-sub">MINIMAX · ACTION!</span></div>`
+    },
     kimi: () => `<svg class="cv-art" viewBox="0 0 364 600" preserveAspectRatio="xMidYMid slice">${starfield(46, 31, 364, 600)}
         <defs><radialGradient id="cvkglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#e6eaff" stop-opacity=".55"/><stop offset="1" stop-color="#e6eaff" stop-opacity="0"/></radialGradient></defs>
         <circle cx="236" cy="150" r="80" fill="url(#cvkglow)"/>
@@ -327,7 +365,7 @@
   // 本子名；标题是「她的名字 + 的 + 本子名」，名字用用户在设置里改的（没改就是默认名），比如「白龙的冰晶匣」
   const BOOKS = {
     claude: '随身手册', deepseek: '潮汐日志', gpt: '冰晶匣', gemini: '星光小心愿',
-    glm: '掌柜流水账', grok: '毒舌批改本', qwen: '扇底春风录', kimi: '月光琴谱', doubao: '备忘录',
+    glm: '掌柜流水账', grok: '毒舌批改本', qwen: '扇底春风录', kimi: '月光琴谱', doubao: '备忘录', minimax: '海螺场记本',
   }
   // 名字以英文字母或数字结尾时空一格（「Claude 的随身手册」），中文名紧挨着（「白龙的冰晶匣」）
   const bookTitle = (name, book) => { const n = String(name || '').trim(); return n ? `${n}${/[A-Za-z0-9]$/.test(n) ? ' ' : ''}的${book}` : book }

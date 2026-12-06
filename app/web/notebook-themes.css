@@ -148,6 +148,15 @@ body { padding: calc(36px * var(--z, 1)) calc(22px * var(--z, 1)) calc(30px * va
 .t-doubao .stat { border-color: #e2def6; background: #fff; box-shadow: 0 1px 0 #ecebfb; }
 .t-doubao .ms li.new .badge { background: #6a5ad8; color: #fff; }
 
+/* ======================= MiniMax：海螺场记本（小赖字体，珊瑚粉到橙，像她的头发；左边一条胶片） ======================= */
+.t-minimax { --title-font: "Xiaolai", "Kaiti SC", serif; --hand: "Xiaolai", "Kaiti SC", serif; --label-font: "Xiaolai", serif; --label-size: 13px; --title-size: 19px; --note: #d9486a; --note-size: 15px; --radius: 18px;
+  --paper: radial-gradient(80% 40% at 100% 0%, #ffe3d4, transparent 70%), linear-gradient(180deg, #fffaf8, #fdf1ef 60%, #fbe8e6); --paper-solid: #fffaf8;
+  --ink: #4a2f36; --muted: #a8878e; --accent: #e0527a; --num: #cf3f66; --title: #c23a5e;
+  --tile: #ffffff; --line: #f5dde0; --line-strong: #efc8cf; --tint: #fdecee; --badge-bg: #fbe1e6; --avatar-ring: #f6a77f;
+  --rule: linear-gradient(90deg, transparent, #f08aa0 30%, #f6a77f 70%, transparent); }
+.t-minimax .stat { border-color: #f5dde0; background: #fff; box-shadow: 0 1px 0 #fdecee; }
+.t-minimax .ms li.new .badge { background: #e0527a; color: #fff; }
+
 /* ======================= Kimi：月光琴谱（小赖字体） ======================= */
 .t-kimi { --title-font: "Xiaolai", "Kaiti SC", serif; --hand: "Xiaolai", "Kaiti SC", serif; --label-font: "Xiaolai", serif; --label-size: 13px; --title-size: 22px; --note: #6b5bb5; --note-size: 15px; --radius: 18px;
   --paper: radial-gradient(70% 40% at 90% 0%, #dfe4fb, transparent 70%), linear-gradient(180deg, #f7f8fe, #eef0fb 60%, #e6e9f8); --paper-solid: #f7f8fe;
@@ -273,6 +282,9 @@ body { padding: calc(36px * var(--z, 1)) calc(22px * var(--z, 1)) calc(30px * va
 .t-doubao { --cover-bg: radial-gradient(70% 45% at 20% 15%, #9b8df5, transparent 60%), linear-gradient(165deg, #7566dc, #5b6fd4 45%, #3fa9c4 100%); --cover-ink: #ffffff; }
 .t-doubao .cv-label { top: 50%; }
 .t-doubao .cv-title { text-shadow: 0 2px 0 #3b2f9a55; }
+.t-minimax { --cover-bg: radial-gradient(70% 45% at 25% 18%, #ffb09a, transparent 60%), linear-gradient(165deg, #ef6f8e, #f0807a 45%, #f5a25f 100%); --cover-ink: #ffffff; }
+.t-minimax .cv-label { top: 44%; }
+.t-minimax .cv-title { text-shadow: 0 2px 0 #b0304f55; }
 
 /* ================= 第二页「朋友们的留言」 =================
    两页叠在同一个格子里（高度取高的那页，翻页时窗口不跳）；#root.p2 显示第二页。翻页时一张纸从右往左翻过去（.flip，同打开时的纸） */
@@ -342,6 +354,7 @@ body { padding: calc(36px * var(--z, 1)) calc(22px * var(--z, 1)) calc(30px * va
 .w-qwen { --wf: "Zhi Mang Xing", "Kaiti SC", serif; --wc: #3e4c9c; --ws: 17px; }
 .w-kimi { --wf: "Xiaolai", "Kaiti SC", serif; --wc: #5a4fb0; --ws: 15px; }
 .w-doubao { --wf: "ZCOOL KuaiLe", sans-serif; --wc: #6a5ad8; --ws: 15px; }
+.w-minimax { --wf: "Xiaolai", "Kaiti SC", serif; --wc: #d9486a; --ws: 15px; }
 .w-other { --wf: "Kaiti SC", "STKaiti", "KaiTi", cursive; --wc: var(--ink); --ws: 15px; }
 .t-gemini [class*="w-"], .t-grok [class*="w-"] { --wc-dark: color-mix(in srgb, var(--wc) 45%, #fff); }
 .t-gemini .ln, .t-gemini .chat > span:not(.when), .t-gemini .cameo span, .t-gemini .stamp,
