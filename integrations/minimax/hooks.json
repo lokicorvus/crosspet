@@ -1,0 +1,137 @@
+{
+  "enabled": true,
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "name": "CrossPet",
+            "command": "python3 \"$HOME/Library/Application Support/CrossPet/crosspet-hook.py\" minimax",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

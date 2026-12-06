@@ -36,6 +36,8 @@ namespace CrossPet
             SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
 
         /// <summary>重新放到最顶层（不抢焦点、不挪位置）。别的置顶窗口激活后会盖过来，每次前台切换都调一次</summary>
+        /// <summary>窗口现在真的置顶着没有（WS_EX_TOPMOST），不看程序自己记的</summary>
+        public static bool IsTopmost(IntPtr hwnd) => (GetWindowLong(hwnd, GWL_EXSTYLE) & 0x00000008) != 0;
         public static void BringToTop(IntPtr hwnd) =>
             SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
@@ -73,7 +75,7 @@ namespace CrossPet
             var root = GetAncestor(front, 2); if (root != IntPtr.Zero) front = root;   // GA_ROOT
             var cls = new StringBuilder(64); GetClassName(front, cls, 64);
             GetWindowThreadProcessId(front, out var pid);
-            if (ZOrderRule.TuckBelow(cls.ToString(), pid == MyPid))   // 桌面、任务栏、自己的菜单下面不插（见 ZOrderRule）
+            if (ZOrderRule.TuckBelow(cls.ToString(), pid == MyPid, IsTopmost(front)))   // 桌面、任务栏、自己的菜单下面不插（见 ZOrderRule）
                 SetWindowPos(hwnd, front, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
         }
 

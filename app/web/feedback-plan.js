@@ -16,15 +16,15 @@
   ]
   const STILL = [{ id: 'now', label: '还在' }, { id: 'recent', label: '刚过去（几分钟内）' }, { id: 'earlier', label: '更早' }]
   const AI_NAMES = { codex: 'Codex', 'claude-hooks': 'Claude Code', 'claude-mod': 'Claude Code（增强版）', deepseek: 'DeepSeek Harness', antigravity: 'Antigravity',
-    gemini: 'Gemini CLI', qwen: 'Qwen Code', kimi: 'Kimi Code', workbuddy: 'WorkBuddy', zcode: 'ZCode', hermes: 'Hermes Agent', grok: 'Grok Build', opencode: 'OpenCode', trae: 'TRAE', ccgui: 'CC GUI' }
+    gemini: 'Gemini CLI', qwen: 'Qwen Code', qoder: 'Qoder', kimi: 'Kimi Code', workbuddy: 'WorkBuddy', zcode: 'ZCode', hermes: 'Hermes Agent', grok: 'Grok Build', opencode: 'OpenCode', trae: 'TRAE', ccgui: 'CC GUI', minimax: 'MiniMax Code' }
   const QUOTA_NAMES = { gpt: 'GPT（Codex）额度', gemini: 'Gemini（Antigravity）额度', deepseek: 'DeepSeek 余额', claude: 'Claude 额度' }
   // 接入 → 它的状态写在哪个角色名下（多模型宿主认不出的模型写 current）、轮次和换模型记录用的宿主名（<宿主>-turns.json / -host.json）
   const STATE_OF = { codex: 'gpt', 'claude-hooks': 'claude', 'claude-mod': 'claude', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini',
-    qwen: 'qwen', kimi: 'kimi', workbuddy: 'current', zcode: 'glm', hermes: 'current', grok: 'grok', opencode: 'current', trae: 'doubao', ccgui: 'current' }
+    qwen: 'qwen', qoder: 'qwen', kimi: 'kimi', workbuddy: 'current', zcode: 'glm', hermes: 'current', grok: 'grok', opencode: 'current', trae: 'doubao', ccgui: 'current', minimax: 'minimax' }
   const HOST_OF = { codex: 'gpt', 'claude-hooks': 'claude', 'claude-mod': 'claude', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini',
-    qwen: 'qwen', kimi: 'kimi', workbuddy: 'workbuddy', zcode: 'zcode', hermes: 'hermes', grok: 'grok', opencode: 'opencode', trae: 'trae', ccgui: 'ccgui' }
+    qwen: 'qwen', qoder: 'qoder', kimi: 'kimi', workbuddy: 'workbuddy', zcode: 'zcode', hermes: 'hermes', grok: 'grok', opencode: 'opencode', trae: 'trae', ccgui: 'ccgui', minimax: 'minimax' }
   const DIAG_HEADING = { codex: '[Codex]', 'claude-hooks': '[Claude]', 'claude-mod': '[Claude]', deepseek: '[DeepSeek Harness]', gemini: '[Gemini CLI]',
-    qwen: '[Qwen Code]', kimi: '[Kimi Code]', antigravity: '[Antigravity]', zcode: '[ZCode]', hermes: '[Hermes]', workbuddy: '[WorkBuddy]', grok: '[Grok Build]', opencode: '[OpenCode]', trae: '[TRAE]', ccgui: '[CC GUI]' }
+    qwen: '[Qwen Code]', qoder: '[Qoder CN]', kimi: '[Kimi Code]', antigravity: '[Antigravity]', zcode: '[ZCode]', hermes: '[Hermes]', workbuddy: '[WorkBuddy]', grok: '[Grok Build]', opencode: '[OpenCode]', trae: '[TRAE]', ccgui: '[CC GUI]', minimax: '[MiniMax Code]' }
   const TITLES = { window: '窗口', displays: '显示器', front: '前台', hidden: '藏起来的原因', page: '网页自报', renderRestart: '渲染重启记录', crashes: '崩溃报告',
     install: '安装', log: '相关日志', updateLog: '更新日志', seen: '最近收到消息', diag: '接入诊断', petEvents: '桌宠收到事件后的处理', switches: '最近换角色',
     settings: '设置', characters: '角色文件夹', perf: '性能', dpi: '缩放和画布', pets: '多桌宠' }
@@ -145,7 +145,14 @@
     return String(renderRaw(id, raw, kind, target, n, sections)).slice(0, n.text)   // 每段都有上限，整张卡才缩得进 19000 字节
   }
   function renderRaw(id, raw, kind, target, n, sections) {
-    if (id === 'diag') return sliceDiag(raw, hostOf(target)) || '（诊断里没有这一家）'
+    if (id === 'diag') {
+      const own = sliceDiag(raw, hostOf(target))
+      if (own) return own
+      // 一段「[某家]」都没有：诊断没跑完（超时、出错），把它写的原因原样带上
+      const text = String(raw || '').trim()
+      if (!/^\[/m.test(text)) return text ? text.slice(0, 500) : '（诊断没有结果）'
+      return '（诊断里没有这一家）'
+    }
     if (id === 'log') return filterLog(raw, kind, n.log)
     if (id === 'seen') return formatSeen(raw)
     if (id === 'page') return formatPage(raw, n.ledger)

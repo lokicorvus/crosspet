@@ -5,10 +5,11 @@
 [![最新版本](https://img.shields.io/github/v/release/lokicorvus/crosspet?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/lokicorvus/crosspet/releases/latest)
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-lightgrey)
 ![Windows 10+](https://img.shields.io/badge/Windows-10%2B-lightgrey)
+![Linux 实验性（社区维护）](https://img.shields.io/badge/Linux-%E5%AE%9E%E9%AA%8C%E6%80%A7%EF%BC%88%E7%A4%BE%E5%8C%BA%E7%BB%B4%E6%8A%A4%EF%BC%89-lightgrey)
 [![代码 MIT](https://img.shields.io/badge/%E4%BB%A3%E7%A0%81-MIT-blue)](LICENSE)
 [![立绘 CC BY-NC-SA 4.0](https://img.shields.io/badge/%E7%AB%8B%E7%BB%98-CC%20BY--NC--SA%204.0-orange)](characters/LICENSE.md)
 
-一只浮在桌面角落的小桌宠，Mac 和 Windows 都能用。**你切到哪个 AI，她就变成哪个 AI 娘；AI 干什么活，她就跟着做什么动作。**
+一只浮在桌面角落的小桌宠，Mac 和 Windows 都能用，也提供实验性的 Linux 支持（由社区维护）。**你切到哪个 AI，她就变成哪个 AI 娘；AI 干什么活，她就跟着做什么动作。**
 
 ![Claude、GPT、DeepSeek、Gemini、GLM 五个角色，名牌下显示各自的额度和余额](docs/images/characters.webp)
 
@@ -41,6 +42,7 @@
   - **Kimi**：月亮上来的音乐少女小女仆，银白长发、拉小提琴。话多、有点爱做梦，干活时把资料当乐谱翻，大活干完谢幕鞠躬，闲着会拉一小段曲子。彩蛋：DeepSeek 借了她的发夹和小提琴、举着自己剪的纸板月亮来冒充她，头发和鲸鱼尾巴一点没藏
   - **Grok**：戴着小王冠、嘴最毒的哥特小恶魔女王，金发双马尾配蝙蝠蝴蝶结。说话短、直、不绕弯，闲着会把手机怼到你面前「@grok is this true? 真的」，或者斜眼坏笑「你浏览记录我可都看过」；大活干完举起小奖杯「就这？轻松」。彩蛋：DeepSeek 偷戴她的王冠冒充 Grok，手机还拿反了。别家程序里用 Grok 模型时换成她
   - **豆包**：抱着豆包头套的生活小帮手，紫到青的渐变长发、侧马尾。话多嘴甜、反应快、有点迷糊，出错了先嬉皮笑脸认错，闹别扭时把头套戴上躲起来。别家程序里用豆包模型时换成她，切到豆包客户端时也是她
+  - **MiniMax**：戴白色贝雷帽、穿白大衣的片场小导演，橙到粉的蓬松短卷发，抱着一只大海螺（呼应「海螺 AI」）。活泼、点子多，听你说话时把海螺贴在耳边，跑命令时打板喊「Action！」，出错了喊「卡！」，闹别扭时拉下帽檐挡住眼睛。别家程序里用 MiniMax 模型时、在 MiniMax Code 里都是她。彩蛋：DeepSeek 趁她不在溜进片场，一人分饰导演和主角给自己拍「鲸鱼大明星」
 
 ## 支持的 AI
 
@@ -54,12 +56,14 @@
 | **WorkBuddy**（腾讯，多模型） | ✅ 按当前模型 | ✅ 钩子 | — |
 | **OpenCode**（本机 CLI / Desktop，多模型） | ✅ 按当前模型 | ✅ 插件（V2） | — |
 | **Hermes Agent**（Nous Research，多模型） | ✅ 按当前模型 | ✅ 插件 | — |
+| **Qoder**（阿里，桌面版和命令行，多模型） | ✅ 按当前模型 | ✅ 钩子（干活时的动作、Windows 待实测） | — |
 | **Qwen**（阿里 Qwen Code，多模型） | ✅ 按当前模型 | ✅ 钩子（未实测） | — |
 | **Kimi**（Kimi Code，多模型；Kimi 客户端） | ✅ 按当前模型 | ✅ Kimi Code 钩子（干活时的事件待实测） | — |
 | **Cursor**（多模型） | ✅ 按当前模型 | ✅ 观察钩子（真实 Cursor 会话待验证） | — |
 | **CC GUI**（聚合多个 CLI） | ✅ 按当前模型 | ✅ 统一插件事件（真实桌面会话待验证） | — |
 | **Grok**（xAI Grok Build） | — | ✅ 钩子（待实测） | — |
 | **豆包**（TRAE；豆包客户端；别家程序里的豆包模型） | ✅ 按当前模型 | ✅ TRAE 钩子（默认由豆包来演）；豆包客户端没有接口，切过去只换形象 | — |
+| **MiniMax**（MiniMax Code 桌面版；别家程序里的 MiniMax 模型） | ✅ 按当前模型 | ✅ MiniMax Code 钩子（默认由 MiniMax 来演；Windows 未实测） | — |
 
 Cursor 里用哪家的模型，她就换成哪家的角色（每个对话各算各的）；Cursor 自家的 Composer、Auto 这类认不出的模型由当前角色来演，想固定成某个角色，可以在 `~/.cursor/hooks.json` 里本桥每条命令末尾加上角色 id，后续刷新会保留。运行 `python3 tools/integrate.py install cursor`，新开会话生效。使用前需要先打开 CrossPet，当前 Cursor 桥不会自动拉起已退出的桌宠。具体范围见[接入教程](docs/接入教程.md#cursor)。
 
@@ -133,6 +137,21 @@ python3 tools/integrate.py status            # 看看现在接了哪些
 
 > **测试情况**：在 Windows 11 ARM64 虚拟机和一台 Windows 10 x64 实体电脑上测过：透明显示、拖动、置顶、托盘、右键菜单、设置窗口、全屏隐藏、快捷键隐藏、WorkBuddy 和 ZCode 接入、跟随前台程序换角色、Codex 和 DeepSeek Harness 接入、GPT 额度、DeepSeek 余额、开发者控制台、一键更新。
 > **还没测过**：Claude Code 增强版 mod 的额度显示、Gemini（Antigravity）额度、多显示器 / 不同缩放比例的屏幕混用。遇到问题右键「反馈问题…」就行，会按问题类型自动带上排查要用的信息。
+
+### Linux（实验性，由社区维护）
+
+支持 Wayland（基于 `gtk-layer-shell` 悬浮且像素级点击穿透，不干扰平铺布局）和 X11：
+
+```bash
+git clone https://github.com/lokicorvus/crosspet.git
+cd crosspet
+./install.sh
+```
+
+详细依赖、快捷键绑定、窗口规则与更新方式见 [Linux 使用说明](docs/linux.md)。
+
+> **测试情况**：实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护。已在 **Arch Linux + Hyprland 真机**，以及 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
+> **还没测过**：Sway、Niri、i3 等其他窗口管理器，以及 Ubuntu、Fedora 等发行版尚未实测。
 
 ### 接入 AI 改了什么
 
@@ -228,6 +247,7 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - WorkBuddy、ZCode：钩子只拿到事件名、工具名和当前模型名，用来选角色；不读它们的登录凭据，所以也不显示它们的额度 / 积分。
 - Hermes Agent：插件只把事件名、工具名、当前模型名和会话 id 交给钩子脚本，不传对话内容和命令参数；工具结果只看成功还是出错。
 - OpenCode：同上，插件只传事件名、工具名、当前模型名和会话 id；V2 的工具结果只看成功还是出错，不读登录凭据，不显示独立额度。
+- Qoder、MiniMax Code：钩子只用事件名、工具信息和当前模型名，不保存、不转发对话内容；不读登录凭据，不显示额度。Qoder 发消息时不告诉钩子用的是哪个模型，所以会在本机读一下它的会话文件末尾，只取模型名。
 - Qwen Code：钩子只拿到事件名、工具名和当前模型名，用来选角色；不读它的登录凭据，所以也不显示额度。
 - Kimi Code：同上，只用事件名、工具名和会话开始时的模型名；不读 `~/.kimi-code` 里的登录凭据，不显示额度。
 - TRAE：钩子只用事件名、工具名和会话 id；TRAE 发来的事件里带着你的提问和工具结果，钩子不保存、不转发；不读登录凭据，不显示额度。
@@ -256,15 +276,16 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **千问娘（国风千金）**：形象出自 B 站 **ZipZipPipe**；「温柔大方的千金」的性格和专属动作（请喝奶茶、分礼盒、掏金卡）是 CrossPet 在此基础上的二创。
 - **Grok 娘（哥特小恶魔女王）**：形象出自 B 站 **ZipZipPipe**；「爱查证、爱抬杠的小恶魔」的性格和专属动作（查证、怼老板、举奖杯）是 CrossPet 在此基础上的二创。
 - **豆包娘（抱头套的生活小帮手）**：形象出自 B 站 **ZipZipPipe**；「嘴甜认错快的生活小帮手」的性格和专属动作（抱头套、戴头套躲起来、派小豆包）是 CrossPet 在此基础上的二创，取自社区对豆包的印象。
+- **MiniMax 娘（片场小导演）**：形象出自 B 站 **ZipZipPipe** 的设定稿；Q 版造型、「点子多的片场小导演」的性格和专属动作（海螺听声、打板、喊卡、拉帽檐）是 CrossPet 在此基础上的二创。
 - **Gemini 娘**、**Claude 娘**：参考社区流行的 AI 娘设定（如 [ai-school-op](https://github.com/lshhhhhhh/ai-school-op)、[openpet-ai-girls](https://github.com/AwesomeHou/openpet-ai-girls)）。
-- 「Claude」「GPT」「ChatGPT」「Codex」「DeepSeek」「Gemini」「Antigravity」「GLM」「ZCode」「WorkBuddy」「Hermes」「Qwen」「Grok」「xAI」「Kimi」「豆包」「TRAE」是各自公司的商标，本项目仅用于指代对应产品。
+- 「Claude」「GPT」「ChatGPT」「Codex」「DeepSeek」「Gemini」「Antigravity」「GLM」「ZCode」「WorkBuddy」「Hermes」「Qwen」「Grok」「xAI」「Kimi」「豆包」「TRAE」「MiniMax」「海螺 AI」是各自公司的商标，本项目仅用于指代对应产品。
 
 - **穿 Claude 卫衣的大肥鱼**、**睡衣 / 冬装 / 毛衣的大肥鱼**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **降智龙崽**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣女 Claude**：CrossPet 在「Claude 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **魔术师 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 
-感谢为 CrossPet 出过力的朋友：[@windyduan](https://github.com/windyduan) 在 [#7](https://github.com/lokicorvus/crosspet/pull/7) 里提出并仔细测量了桌宠常驻时的耗电问题，1.3.0 的省电改动就是顺着这个思路做的。[@SkywingJam](https://github.com/SkywingJam) 在 [#9](https://github.com/lokicorvus/crosspet/pull/9) 里发现 macOS 切换桌面后特效会闪，并录屏逐帧对照、写了 WebKit 回归测试，1.3.2 据此修好了特效时钟。他还贡献了额度小窗的「合并显示各家额度」（[#11](https://github.com/lokicorvus/crosspet/pull/11)），这是 CrossPet 第一份直接合并的外部代码；之后又修好了 macOS 重启后不记得角色的问题（[#13](https://github.com/lokicorvus/crosspet/pull/13)）、全屏后切换桌面她会消失的问题（[#15](https://github.com/lokicorvus/crosspet/pull/15)），还细致排查了 DeepSeek 双币种余额（[#10](https://github.com/lokicorvus/crosspet/issues/10)）。[@chin190](https://github.com/chin190) 在 [#16](https://github.com/lokicorvus/crosspet/issues/16) 里提出了 Codex 重置提醒，连跑通的演示、数据接口说明和几种呈现方案都准备好了，1.3.6 据此做出了这个功能；1.3.7 之前他又在 Windows 上实测，定位了预测窗口写法变成 `within 24h` 后她会说出英文的问题。多桌宠的思路来自 [@coco2listen](https://github.com/coco2listen) 的 [#33](https://github.com/lokicorvus/crosspet/pull/33)（认不出来源的会话怎么算、很久没动静的会话怎么处理）和 [@GongShun-123](https://github.com/GongShun-123) 在 Windows 上的 [#20](https://github.com/lokicorvus/crosspet/pull/20)。「我们的小本子」每个角色一套自己风格的样式，这个想法来自 [@OvCherryBlossomRain](https://github.com/OvCherryBlossomRain) 在 [#46](https://github.com/lokicorvus/crosspet/pull/46) 里给七个角色各做一套主题的悬停菜单。[@Ink-Stained-Clouds](https://github.com/Ink-Stained-Clouds) 在 [#45](https://github.com/lokicorvus/crosspet/pull/45) 里查出没装 Git Bash 时 Windows 钩子会拦住 Claude 读文件，并给出了直接调 Python、写记录不久等的修法。[@TianlinglingOvO](https://github.com/TianlinglingOvO) 在 [#44](https://github.com/lokicorvus/crosspet/issues/44) 里定位了 Claude Code 增强版 mod 一直显示「还没收到过它的消息」的原因。[@ShiningCrevice](https://github.com/ShiningCrevice) 在 [#48](https://github.com/lokicorvus/crosspet/issues/48) 里把 Windows 偶尔弹出 `git.exe` 0xc0000142 错误窗口的原因一路查到 CrossPet 强行结束 Codex，并给出了先让它自己退出的修法。
+感谢为 CrossPet 出过力的朋友：[@windyduan](https://github.com/windyduan) 在 [#7](https://github.com/lokicorvus/crosspet/pull/7) 里提出并仔细测量了桌宠常驻时的耗电问题，1.3.0 的省电改动就是顺着这个思路做的。[@SkywingJam](https://github.com/SkywingJam) 在 [#9](https://github.com/lokicorvus/crosspet/pull/9) 里发现 macOS 切换桌面后特效会闪，并录屏逐帧对照、写了 WebKit 回归测试，1.3.2 据此修好了特效时钟。他还贡献了额度小窗的「合并显示各家额度」（[#11](https://github.com/lokicorvus/crosspet/pull/11)），这是 CrossPet 第一份直接合并的外部代码；之后又修好了 macOS 重启后不记得角色的问题（[#13](https://github.com/lokicorvus/crosspet/pull/13)）、全屏后切换桌面她会消失的问题（[#15](https://github.com/lokicorvus/crosspet/pull/15)），还细致排查了 DeepSeek 双币种余额（[#10](https://github.com/lokicorvus/crosspet/issues/10)）。[@chin190](https://github.com/chin190) 在 [#16](https://github.com/lokicorvus/crosspet/issues/16) 里提出了 Codex 重置提醒，连跑通的演示、数据接口说明和几种呈现方案都准备好了，1.3.6 据此做出了这个功能；1.3.7 之前他又在 Windows 上实测，定位了预测窗口写法变成 `within 24h` 后她会说出英文的问题。多桌宠的思路来自 [@coco2listen](https://github.com/coco2listen) 的 [#33](https://github.com/lokicorvus/crosspet/pull/33)（认不出来源的会话怎么算、很久没动静的会话怎么处理）和 [@GongShun-123](https://github.com/GongShun-123) 在 Windows 上的 [#20](https://github.com/lokicorvus/crosspet/pull/20)。「我们的小本子」每个角色一套自己风格的样式，这个想法来自 [@OvCherryBlossomRain](https://github.com/OvCherryBlossomRain) 在 [#46](https://github.com/lokicorvus/crosspet/pull/46) 里给七个角色各做一套主题的悬停菜单。[@Ink-Stained-Clouds](https://github.com/Ink-Stained-Clouds) 在 [#45](https://github.com/lokicorvus/crosspet/pull/45) 里查出没装 Git Bash 时 Windows 钩子会拦住 Claude 读文件，并给出了直接调 Python、写记录不久等的修法。[@TianlinglingOvO](https://github.com/TianlinglingOvO) 在 [#44](https://github.com/lokicorvus/crosspet/issues/44) 里定位了 Claude Code 增强版 mod 一直显示「还没收到过它的消息」的原因。[@ShiningCrevice](https://github.com/ShiningCrevice) 在 [#48](https://github.com/lokicorvus/crosspet/issues/48) 里把 Windows 偶尔弹出 `git.exe` 0xc0000142 错误窗口的原因一路查到 CrossPet 强行结束 Codex，并给出了先让它自己退出的修法。[@msksbr515](https://github.com/msksbr515) 在 [#51](https://github.com/lokicorvus/crosspet/pull/51) 里把 CrossPet 搬到了 Linux，并负责维护。[@Julian-Yu](https://github.com/Julian-Yu) 在 [#57](https://github.com/lokicorvus/crosspet/pull/57) 里接入了 Qoder。
 
 如果你是原作者并且对使用方式有异议，请提 Issue，我会第一时间修改或下架。
 

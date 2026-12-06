@@ -28,8 +28,8 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 .ask { font-size: 12px; font-weight: 600; margin: 0 0 5px; }
 .ask em { font-style: normal; font-weight: 400; color: var(--warn); margin-left: 4px; font-size: 11px; }
 .ask.optional em { color: var(--muted); }
-input[type=text] { width: 100%; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; }
-input[type=text]:focus { outline: none; border-color: var(--accent); }
+#text { display: block; resize: vertical; width: 100%; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 7px; padding: 6px 9px; }
+#text:focus { outline: none; border-color: var(--accent); }
 .attach { display: flex; align-items: flex-start; gap: 7px; margin: 10px 0 0; color: var(--muted); font-size: 12px; }
 .attach input { margin: 2px 0 0; accent-color: var(--accent); }
 .attach a { color: var(--accent); cursor: pointer; text-decoration: none; white-space: nowrap; }
@@ -66,7 +66,7 @@ body.sent .done { display: block; }
   <div id="followBox" class="hidden"><div class="q"><span class="n" id="followN">2</span><span id="followQ"></span></div><div class="chips" id="follow"></div></div>
   <div id="stillBox" class="hidden"><div class="q"><span class="n" id="stillN">3</span>问题现在还在吗？</div><div class="chips" id="still"></div></div>
   <div id="textBox" class="hidden"><div class="q" id="ask"><span class="n" id="textN">4</span>一句话说说<em>必填</em></div>
-    <input type="text" id="text" maxlength="200"></div>
+    <textarea id="text" rows="3" maxlength="200"></textarea></div>
   <label class="attach"><input type="checkbox" id="attach" checked>
     <span>附上排查这类问题要用的信息（只有开关、时间和记录，不含对话和密钥；路径里的用户名会被隐去）
       <a id="peek">看看会发什么</a></span></label>
@@ -169,7 +169,7 @@ function onSent(ok, message) {
 }
 
 $('text').oninput = () => { $('msg').classList.remove('err'); refresh() }
-$('text').onkeydown = e => { if (e.key === 'Enter' && !$('send').disabled) $('send').click() }
+// 回车只换行，不发送：以前一按就发，打字上屏、想换行时都会误发（群友反馈）
 $('attach').onchange = () => refresh()
 // 链接在勾选框的 <label> 里：不拦住默认动作的话，点它会顺带把「附上」的勾取消掉
 $('peek').onclick = e => { e.preventDefault(); $('preview').classList.toggle('hidden'); refresh() }

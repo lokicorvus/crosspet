@@ -586,6 +586,10 @@ test('clientCharacter：上次在里面的角色 > 程序默认的角色 > 客�
   assert.equal(C.clientCharacter('antigravity', {}, valid), 'gemini')
   assert.equal(C.clientCharacter('deepseek', {}, valid), 'deepseek')
   assert.equal(C.clientCharacter('cursor', { cursor: 'grok' }, valid), null)   // 记着的角色没装
+  const more = new Set(['doubao', 'glm', 'gpt'])   // TRAE、Z Code 没记着角色时按宿主默认的出（#60）
+  assert.equal(C.clientCharacter('trae', {}, more), 'doubao')
+  assert.equal(C.clientCharacter('zcode', {}, more), 'glm')
+  assert.equal(C.clientCharacter('trae', { trae: 'gpt' }, more), 'gpt')
 })
 
 test('rememberClients：每个客户端记最近有动静的那个角色；没变就返回原来那份', () => {
@@ -667,6 +671,22 @@ test("swapMain：没有 to 的那只、或者 from 已经站着 → 不对调", 
   assert.equal(C.swapMain(both, { from: 'claude', to: 'gpt', gathered: ['gpt'] }).state, both)
 })
 
+test("rest:'open' 两个程序都开着、都没会话：主桌宠跟着前台从 GPT 换成 Gemini → Gemini 那只就地换成 GPT，不走一只再冒一只（1.4.1 反馈：开 Antigravity 却是 GPT 跑出来报到）", () => {
+  const base = { ...openBase, claimKey: null, clients: [], running: new Set(['gpt@codex', 'gemini@antigravity']), characterOf: { codex: 'gpt', antigravity: 'gemini' } }
+  const state = { pets: [{ id: 'gemini@antigravity', key: 'gemini@antigravity', character: 'gemini', client: 'antigravity', via: 'work', quota: true }] }
+  const a = run({ ...base, mainCharacter: 'gemini', prev: state, swapped: { from: 'gpt', to: 'gemini' } })
+  assert.deepEqual(a.pets.map(p => [p.id, p.key, p.character]), [['gemini@antigravity', 'gpt@codex', 'gpt']])
+  assert.deepEqual(a.leaving, [])
+  // 再换回来：还是同一个窗口
+  const b = run({ ...base, t: 1000, mainCharacter: 'gpt', prev: a.state, swapped: { from: 'gemini', to: 'gpt' } })
+  assert.deepEqual(b.pets.map(p => [p.id, p.key, p.character]), [['gemini@antigravity', 'gemini@antigravity', 'gemini']])
+  assert.deepEqual(b.leaving, [])
+  // 原来的角色程序没开着：没有要补的，Gemini 那只照旧走
+  const c = run({ ...base, running: new Set(['gemini@antigravity']), mainCharacter: 'gemini', prev: state, swapped: { from: 'gpt', to: 'gemini' } })
+  assert.deepEqual(c.pets, [])
+  assert.deepEqual(c.leaving, ['gemini@antigravity'])
+})
+
 // ---- rest:'open' + 旧钩子（会话没写 client，key 是 角色@角色）----
 // 用户没在「接入 AI」里点「更新」时，Codex、Claude 桌面写的会话还是旧格式。程序开着补的那只不能另算一只
 
@@ -688,4 +708,38 @@ test("rest:'open' 旧钩子：主桌宠 Claude 占着旧会话 claude@claude，C
   const base = { ...openBase, mainCharacter: 'claude', claimKey: 'claude@claude', characterOf: { 'claude-desktop': 'claude' } }
   const a = run({ ...base, running: new Set(['claude@claude-desktop']), clients: cl(0, sess('claude', undefined, 'running', 2, 0)) })
   assert.deepEqual(keys(a), [])
+})
+
+test('endedByQuit：桌面 AI 关掉前还在干活的状态当成结束；关掉后的新事件、已经结束的、别的客户端不动（#60）', () => {
+  const quitAt = { antigravity: 1000 }
+  const thinking = { pose: 'thinking', event: 'PreInvocation', ts: 990, client: 'antigravity' }
+  const ended = C.endedByQuit(thinking, quitAt)
+  assert.equal(ended.pose, 'idle')
+  assert.equal(ended.event, 'SessionEnd')
+  assert.equal(ended.client, 'antigravity')
+  assert.equal(thinking.pose, 'thinking')   // 不改原来那份
+  const later = { pose: 'thinking', event: 'PreInvocation', ts: 1001, client: 'antigravity' }
+  assert.equal(C.endedByQuit(later, quitAt), later)
+  const done = { pose: 'proud', event: 'Stop', ts: 990, client: 'antigravity' }
+  assert.equal(C.endedByQuit(done, quitAt), done)
+  const other = { pose: 'running', event: 'PreToolUse', ts: 990, client: 'codex' }
+  assert.equal(C.endedByQuit(other, quitAt), other)
+  const noClient = { pose: 'running', event: 'PreToolUse', ts: 990 }
+  assert.equal(C.endedByQuit(noClient, quitAt), noClient)
+  assert.equal(C.endedByQuit(thinking, {}), thinking)
+  assert.equal(C.endedByQuit(null, quitAt), null)
+})
+
+test('endSessionsByQuit：只换掉关掉的客户端里还在干活的会话；都不用换时返回原来那份', () => {
+  const map = {
+    a: { pose: 'asking', event: 'Notification', ts: 900, client: 'trae' },
+    b: { pose: 'running', event: 'PreToolUse', ts: 900, client: 'codex' },
+  }
+  const out = C.endSessionsByQuit(map, { trae: 950 })
+  assert.equal(out.a.pose, 'idle')
+  assert.equal(out.b, map.b)
+  assert.equal(map.a.pose, 'asking')
+  assert.equal(C.endSessionsByQuit(map, { cursor: 950 }), map)
+  const s = C.clientsOf({ doubao: out }, 960_000)
+  assert.equal(s.find(c => c.key === 'doubao@trae')?.working ?? false, false)
 })

@@ -7,6 +7,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 from pathlib import Path
@@ -87,6 +88,23 @@ class IntegrationTests(unittest.TestCase):
             integrate.merge_hooks(p, template)
             self.assertEqual(first, integrate.load_json(p))
 
+    def test_codex_interrupt_timeout_within_codex_limit(self):
+        # Codex 只给 Interrupt 钩子最多 3 秒，写 5 秒会在它的钩子页面报「加载问题」
+        hooks = integrate.load_json(integrate.REPO / 'integrations/codex/hooks.json')['hooks']
+        self.assertEqual([h['timeout'] for g in hooks['Interrupt'] for h in g['hooks']], [3])
+
+    def test_diagnose_does_not_wait_for_slow_probes(self):
+        # 查版本要开别的程序，慢的机器上会拖过反馈窗口的时限：到点写「没查完」，别的内容照样有
+        with mock.patch.object(integrate, 'codex_programs', lambda: time.sleep(5)), \
+             mock.patch.object(integrate, 'claude_cli_version', lambda: None), \
+             mock.patch.object(integrate, 'PROBE_SECONDS', .2):
+            t = time.monotonic()
+            text = integrate.diagnose()
+        self.assertLess(time.monotonic() - t, 3)
+        self.assertIn('[Codex]', text)
+        self.assertIn('没查完', text)
+        self.assertIn('[Grok Build]', text)
+
     # ---- Qwen Code ----
     # 每条事件必须是同一个命令：Windows 上 load_template 靠「命令以 macOS 那串开头」来改写成随包 Python，
     # 写法稍有出入就改写不到，接上去等于没接
@@ -122,6 +140,74 @@ class IntegrationTests(unittest.TestCase):
             self.assertTrue(integrate.has_hooks(p))
             integrate.remove_hooks(p)
             self.assertEqual(integrate.load_json(p), {'theme': 'dark', 'hooks': {'Stop': [{'hooks': [other]}]}})
+    # MiniMax Code：用户级钩子 ~/.minimax/hooks.json，顶层 "enabled": true 才跑；撤销后 "hooks" 字段要留着（它要求一直有）
+    def test_minimax_install_turns_switch_on_and_keeps_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / '.minimax'; (home / 'v2').mkdir(parents=True)
+            cfg = home / 'hooks.json'
+            other = {'type': 'command', 'command': 'echo mine'}
+            cfg.write_text(json.dumps({'hooks': {'Stop': [{'hooks': [other]}]}}), encoding='utf-8')
+            with mock.patch.object(integrate, 'MINIMAX_HOME', home), mock.patch.object(integrate, 'MINIMAX_HOOKS', cfg), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                integrate.minimax(True)
+                integrate.minimax(True)   # 再接一次不重复
+                data = integrate.load_json(cfg)
+                self.assertIs(data['enabled'], True)
+                self.assertEqual(set(data['hooks']), set(integrate.load_json(integrate.REPO / 'integrations/minimax/hooks.json')['hooks']))
+                self.assertEqual(sum(integrate.ours(g) for g in data['hooks']['Stop']), 1)
+                self.assertIn({'hooks': [other]}, data['hooks']['Stop'])
+                self.assertTrue(integrate.has_minimax())
+                self.assertIn('minimax', integrate.installed())
+                integrate.minimax(False)
+                self.assertEqual(integrate.load_json(cfg)['hooks'], {'Stop': [{'hooks': [other]}]})
+                self.assertFalse(integrate.has_minimax())
+    def test_minimax_install_respects_switch_turned_off(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp) / '.minimax'; (home / 'v2').mkdir(parents=True)
+            cfg = home / 'hooks.json'
+            cfg.write_text(json.dumps({'enabled': False, 'hooks': {}}), encoding='utf-8')
+            with mock.patch.object(integrate, 'MINIMAX_HOME', home), mock.patch.object(integrate, 'MINIMAX_HOOKS', cfg), \
+                    contextlib.redirect_stdout(io.StringIO()) as out:
+                integrate.minimax(True)
+            self.assertIs(integrate.load_json(cfg)['enabled'], False)
+            self.assertIn('总开关', out.getvalue())
+            # 只有 CrossPet 自己的东西（或者目录都没有）：不算装过 MiniMax Code
+            with mock.patch.object(integrate, 'MINIMAX_HOME', Path(tmp) / 'none'), \
+                    mock.patch.object(integrate, 'MINIMAX_HOOKS', Path(tmp) / 'none' / 'hooks.json'), contextlib.redirect_stdout(io.StringIO()):
+                integrate.minimax(True)
+            self.assertFalse((Path(tmp) / 'none' / 'hooks.json').exists())
+    def test_minimax_template_uses_its_events_and_hook_knows_them(self):
+        events = {'SessionStart', 'SessionEnd', 'UserPromptSubmit', 'PreToolUse', 'PermissionRequest', 'PostToolUse',
+                  'SubagentStart', 'SubagentStop', 'Stop', 'PreCompact', 'PostCompact'}   # MiniMax Code 3.1 的 PLUGIN_HOOK_EVENTS
+        doc = integrate.load_json(integrate.REPO / 'integrations/minimax/hooks.json')
+        self.assertIs(doc['enabled'], True)
+        self.assertLessEqual(set(doc['hooks']), events)
+        hook = (integrate.REPO / 'integrations/crosspet-hook.py').read_text(encoding='utf-8')
+        for event in doc['hooks']:
+            self.assertIn(f'"{event}"', hook, event)
+        self.assertEqual(integrate.SEEN_KEY['minimax'], 'minimax')
+    def test_qoder_registered_as_target(self):
+        self.assertIn('qoder', integrate.TARGETS)
+        self.assertEqual(integrate.SEEN_KEY['qoder'], 'qoder')
+    def test_qoder_only_writes_where_installed(self):
+        # ~/.qoder-cn 里只有别的工具放的 skills：没装国内版，不写；桌面版的 ~/.qoder 照写，原有设置保留
+        with tempfile.TemporaryDirectory() as tmp:
+            cn, intl = Path(tmp) / '.qoder-cn', Path(tmp) / '.qoder'
+            (cn / 'skills').mkdir(parents=True)
+            (intl / 'logs').mkdir(parents=True)
+            (intl / 'settings.json').write_text('{"enabledPlugins": {"a": true}}', encoding='utf-8')
+            with mock.patch.object(integrate, 'QODER_HOMES', (cn, intl)), mock.patch.dict(os.environ):
+                os.environ.pop('QODERCN_CONFIG_DIR', None)
+                integrate.qoder(True)
+                self.assertFalse((cn / 'settings.json').exists())
+                self.assertTrue(integrate.has_hooks(intl / 'settings.json'))
+                integrate.qoder(False)
+            self.assertEqual(integrate.load_json(intl / 'settings.json')['enabledPlugins'], {'a': True})
+            self.assertFalse(integrate.has_hooks(intl / 'settings.json'))
+
+    def test_qoder_template_covers_events_the_hook_understands(self):
+        for event in integrate.load_json(integrate.REPO / 'integrations/qoder/hooks.json')['hooks']:
+            self.assertIn(event, integrate.load_json(integrate.REPO / 'integrations/qwen/hooks.json')['hooks'])
     def test_qwen_registered_as_target(self):
         self.assertIn('qwen', integrate.TARGETS)
         self.assertEqual(integrate.SEEN_KEY['qwen'], 'qwen')

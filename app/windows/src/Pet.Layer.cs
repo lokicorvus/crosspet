@@ -99,7 +99,8 @@ namespace CrossPet
             surfacing = true;
             try
             {
-                await Eval("sink()");
+                // 页面卡住时 sink() 可能一直不返回：最多等 1.5 秒，不然 surfacing 一直是 true，她再也不重算层级
+                await Task.WhenAny(Eval("sink()"), Task.Delay(1500));
                 await Task.Delay(50);
                 Host.Topmost = true;
                 Raise();
@@ -108,7 +109,35 @@ namespace CrossPet
             {
                 surfacing = false;
                 Js("surface()");
+                SyncCompanionWindows();   // 额外那几只刚才是按「不置顶」对的：现在跟着浮上来，不等下次切前台
             }
+        }
+
+        /// <summary>每次轮询（0.3 秒）对一遍每只的真实置顶位：该置顶却被清掉了就补回来（见 ZOrderRule.Reraise），不该置顶却还置顶着就取消（见 ZOrderRule.Lower）</summary>
+        void KeepTopmost()
+        {
+            if (Host == null || hwnd == IntPtr.Zero) return;
+            if (ZOrderRule.Reraise(Host.Topmost && !surfacing, concealed, Native.IsTopmost(hwnd)))
+            {
+                Native.BringToTop(hwnd);
+                LogReraise("主桌宠");
+            }
+            else if (!surfacing && ZOrderRule.Lower(Host.Topmost, concealed, Native.IsTopmost(hwnd)))
+            {
+                Native.DropFromTop(hwnd);
+                LogReraise("主桌宠", lower: true);
+            }
+            foreach (var c in AllCompanions) c.KeepTopmost();
+        }
+        static readonly Dictionary<string, DateTime> lastReraiseLog = new Dictionary<string, DateTime>();
+        /// <summary>补过一次置顶就记一行（同一只一分钟最多一行），以后看记录知道多常发生、在什么时候</summary>
+        internal static void LogReraise(string who, bool lower = false)
+        {
+            var now = DateTime.UtcNow;
+            if (lastReraiseLog.TryGetValue(who, out var t) && (now - t).TotalMinutes < 1) return;
+            lastReraiseLog[who] = now;
+            Store.Log(lower ? $"{who}不该置顶、实际还置顶着（前台 {Native.ForegroundExe()}），取消置顶"
+                : $"{who}应该置顶、实际没置顶（前台 {Native.ForegroundExe()}），补回最上层");
         }
     }
 }

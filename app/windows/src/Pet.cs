@@ -114,6 +114,7 @@ namespace CrossPet
             Every(TimeSpan.FromMilliseconds(300), Poll);
             Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(); RefreshCodexQuota(CodexWhy.Tick); });
             Every(TimeSpan.FromSeconds(3), WatchClaudeConfig);
+            Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 桌面 AI 程序整个关掉了：还在干活的状态当作结束（#60）
             Every(TimeSpan.FromSeconds(5), () => PushRunning());   // 多桌宠：在跑的 AI 程序（开关关着、没在集合时直接返回）
             // 锁屏时动画全停（看不见还在画，白白耗电）
             SystemEvents.SessionSwitch += (_, e) =>
@@ -269,12 +270,15 @@ namespace CrossPet
         }
 
         List<(string id, string name)> characters = new List<(string id, string name)>();   // 可切换的角色（不含彩蛋）
+        Dictionary<string, object> reactTo = new Dictionary<string, object>();   // 各角色 character.json 里的 reactTo（代演谁，见 web/stand-in.js）
+        object ReactTo(string id) => id != null && reactTo.TryGetValue(id, out var r) ? r : null;
         public void LoadCharacters()
         {
             ++followEventGeneration;
             var m = Store.Manifest();
             ManifestJson = Store.Json.Serialize(m);
             var chars = (Dictionary<string, object>)m["characters"];
+            reactTo = chars.ToDictionary(kv => kv.Key, kv => kv.Value is Dictionary<string, object> d && d.TryGetValue("reactTo", out var r) ? r : null);
             characters = chars.Where(kv => !IsEgg(kv.Value))
                               .Select(kv => (kv.Key, (kv.Value as Dictionary<string, object>)?["name"] as string ?? kv.Key)).ToList();
             if (!characters.Any(c => c.id == current)) current = characters.FirstOrDefault().id ?? "claude";

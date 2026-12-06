@@ -162,12 +162,13 @@ static class Program
         Check("全屏：最大化的无边框程序（只有可拖边框，如 Electron）不算全屏", ZOrderRule.JustMaximized(true, unchecked((int)0x96040000)));
         Check("全屏：浏览器 F11 / 视频全屏（去掉了标题栏和边框）算全屏", !ZOrderRule.JustMaximized(false, unchecked((int)0x96000000)));
         Check("全屏：最大化的无边框弹出窗口（部分游戏、播放器）算全屏", !ZOrderRule.JustMaximized(true, unchecked((int)0x91000000)));
-        Check("层级：前台是普通程序，插到它下面", ZOrderRule.TuckBelow("Chrome_WidgetWin_1", false));
-        Check("层级：前台是桌面（Progman），不插", !ZOrderRule.TuckBelow("Progman", false));
-        Check("层级：前台是桌面（WorkerW），不插", !ZOrderRule.TuckBelow("WorkerW", false));
-        Check("层级：前台是任务栏，不插", !ZOrderRule.TuckBelow("Shell_TrayWnd", false) && !ZOrderRule.TuckBelow("Shell_SecondaryTrayWnd", false));
-        Check("层级：前台是 CrossPet 自己（右键菜单、设置窗口），不插", !ZOrderRule.TuckBelow("WindowsForms10.Window.808.app.0.1", true));
-        Check("层级：取不到类名，不插", !ZOrderRule.TuckBelow("", false) && !ZOrderRule.TuckBelow(null, false));
+        Check("层级：前台是普通程序，插到它下面", ZOrderRule.TuckBelow("Chrome_WidgetWin_1", false, false));
+        Check("层级：前台是桌面（Progman），不插", !ZOrderRule.TuckBelow("Progman", false, false));
+        Check("层级：前台是桌面（WorkerW），不插", !ZOrderRule.TuckBelow("WorkerW", false, false));
+        Check("层级：前台是任务栏，不插", !ZOrderRule.TuckBelow("Shell_TrayWnd", false, false) && !ZOrderRule.TuckBelow("Shell_SecondaryTrayWnd", false, false));
+        Check("层级：前台是 CrossPet 自己（右键菜单、设置窗口），不插", !ZOrderRule.TuckBelow("WindowsForms10.Window.808.app.0.1", true, false));
+        Check("层级：取不到类名，不插", !ZOrderRule.TuckBelow("", false, false) && !ZOrderRule.TuckBelow(null, false, false));
+        Check("层级：前台程序自己置顶着，不插到它下面（会把她也变成置顶）", !ZOrderRule.TuckBelow("Chrome_WidgetWin_1", false, true));
         // 记录文件（反馈用）：一行一个 JSON，超过 240 行截回 200 行（docs/架构.md「记录」）
         var line = Ledger.Line(new Dictionary<string, object> { ["char"] = "gpt", ["ev"] = "Pre\"Tool\nUse", ["ok"] = true, ["n"] = 3 });
         var parsed = JsonDocument.Parse(line).RootElement;
@@ -184,6 +185,22 @@ static class Program
         Check("置顶：跟着 AI，AI 在前台或刚干完活", ZOrderRule.Top("ai", true, false));
         Check("置顶：跟着 AI，普通程序在前台时不置顶（不挡你）", !ZOrderRule.Top("ai", false, false));
         Check("置顶：跟着 AI，前台是桌面 / 任务栏时置顶（没在用程序，挡不着谁）", ZOrderRule.Top("ai", false, true));
+        // 真实置顶位被清掉了要补（1.4.1 用户反馈：9 只里总有一只切回 AI 后浮不上来）
+        Check("补置顶：该置顶、没藏着、真实位没了：补", ZOrderRule.Reraise(true, false, false));
+        Check("补置顶：真实位还在：不动", !ZOrderRule.Reraise(true, false, true));
+        Check("补置顶：藏着（全屏、快捷键）：不补，藏着就该不置顶", !ZOrderRule.Reraise(true, true, false));
+        Check("补置顶：本来就不该置顶（跟着 AI 时前台是普通程序）：不补", !ZOrderRule.Reraise(false, false, false));
+        // 反过来：不该置顶却还置顶着，要取消（1.4.1 用户反馈：改成普通窗口还是盖在最上面）
+        Check("取消置顶：不该置顶、真实位还在：取消", ZOrderRule.Lower(false, false, true));
+        Check("取消置顶：藏着（全屏、快捷键）、真实位还在：取消", ZOrderRule.Lower(true, true, true));
+        Check("取消置顶：该置顶：不动", !ZOrderRule.Lower(true, false, true));
+        Check("取消置顶：真实位已经没了：不动", !ZOrderRule.Lower(false, false, false) && !ZOrderRule.Lower(false, true, false));
+        // 主桌宠贴边：谁干活她才跑出来（1.4.1 用户反馈：GPT、Claude 干活，贴着边的 DeepSeek 也出来）
+        Check("贴边：只有一只时谁干活都跑出来", DockRule.Counts("gpt", "deepseek", false, null));
+        Check("贴边：多桌宠时别的角色干活不跑出来", !DockRule.Counts("gpt", "deepseek", true, null));
+        Check("贴边：多桌宠时自己干活、没有对应角色的模型（由她演）跑出来", DockRule.Counts("deepseek", "deepseek", true, null) && DockRule.Counts("current", "deepseek", true, null));
+        Check("贴边：多桌宠时她代演的 AI 干活也跑出来", DockRule.Counts("gpt", "mine", true, "*") && DockRule.Counts("gpt", "mine", true, "gpt")
+            && DockRule.Counts("gpt", "mine", true, new object[] { "claude", "gpt" }) && !DockRule.Counts("kimi", "mine", true, new object[] { "claude", "gpt" }));
         var rn = new DateTime(2026, 10, 21, 4, 0, 0, DateTimeKind.Utc);
         var r1 = new RenderRestartState(0, rn).Next(rn);
         Check("渲染恢复：首次失败允许第 1 次重启", r1?.Attempts == 1);
@@ -284,6 +301,11 @@ static class Program
         Check("在跑的程序：Codex 算 codex", RunningClient.Of("codex.exe", "gpt", true) == "codex");
         Check("在跑的程序：有窗口的 Claude 是桌面，没窗口的不算", RunningClient.Of("claude.exe", "claude", true) == "claude-desktop" && RunningClient.Of("claude.exe", "claude", false) == null);
         Check("在跑的程序：Antigravity、其余按对照表", RunningClient.Of("antigravity.exe", "gemini", true) == "antigravity" && RunningClient.Of("workbuddy.exe", "workbuddy", true) == "workbuddy");
+        Check("在跑的程序：新版 Antigravity 的程序名也算 antigravity（#60）", RunningClient.Of("antigravity ide.exe", "gemini", true) == "antigravity" && RunningClient.Of("agy.exe", "gemini", true) == "antigravity");
+        Check("程序关掉了：上次在、这次不在的才算；第一次扫不算（#60）",
+            RunningClient.Quit(null, new HashSet<string> { "codex" }).Count == 0
+            && string.Join(",", RunningClient.Quit(new HashSet<string> { "antigravity", "codex", "trae" }, new HashSet<string> { "codex" })) == "antigravity,trae"
+            && RunningClient.Quit(new HashSet<string> { "codex" }, new HashSet<string> { "codex", "cursor" }).Count == 0);
         // 让开：鼠标在她身上按一下 Ctrl 让开，松开键也保持，鼠标离开才回来；不在她身上按 Ctrl 不算
         Check("让开：在她身上按 Ctrl → 让开", YieldRule.Next(false, true, true));
         Check("让开：不在她身上按 Ctrl → 不让开", !YieldRule.Next(false, false, true));

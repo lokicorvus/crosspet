@@ -63,6 +63,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var agySession: URLSession?
     var agyPort: (pid: Int32, port: Int)?
     var agyLast: (quota: [String: Any], at: Date)?   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
+    var pageCrashes: [Date] = []   // 主桌宠页面的网页进程最近几次退出的时间（见 webViewWebContentProcessDidTerminate）
 
     // 快捷键隐藏 用的
     var userHidden = false {
@@ -79,6 +80,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var lastPose: [String: (pose: String, at: Date)] = [:]   // 各角色最近一次状态（判断 AI 在不在干活）
 
     // 贴边 用的
+    var reactTo: [String: Any] = [:]   // 各角色 character.json 里的 reactTo（代演谁）
     var dock: String?            // "left" / "right"
     var dockOut = false          // 跑出来了
     var dockHover = false
@@ -216,6 +218,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(appActivated(_:)),
             name: NSWorkspace.didActivateApplicationNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(
+            self, selector: #selector(appTerminated(_:)),
+            name: NSWorkspace.didTerminateApplicationNotification, object: nil)
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(spaceChanged(_:)),
             name: NSWorkspace.activeSpaceDidChangeNotification, object: nil)

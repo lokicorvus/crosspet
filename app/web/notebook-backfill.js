@@ -12,6 +12,7 @@
     if (m.includes('qwen') || m.includes('dashscope') || m.includes('bailian') || m.includes('tongyi') || m === 'coder-model') return 'qwen'
     if (m.includes('kimi') || m.includes('moonshot')) return 'kimi'
     if (m.includes('doubao')) return 'doubao'
+    if (m.includes('minimax') || m.startsWith('abab')) return 'minimax'
     if (m.includes('grok')) return 'grok'
     if (m.includes('deepseek')) return 'deepseek'
     if (m.includes('claude') || m.includes('anthropic')) return 'claude'

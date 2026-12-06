@@ -155,7 +155,7 @@ extension App {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2) { finish("网页没有回应") }
             case "diag":
                 if diagText.isEmpty, pythonReady, integrateScript != nil {
-                    // 诊断要跑 python，卡住的话整份反馈都等不来：最多等 3 秒，到点先写「诊断超时」
+                    // 诊断要跑 python，卡住的话整份反馈都等不来：最多等 6 秒（页面点发送后最多等 8 秒），到点先写「诊断超时」
                     group.enter()
                     var answered = false
                     let finish = { (text: String) in if !answered { answered = true; out["diag"] = text; group.leave() } }
@@ -165,7 +165,7 @@ extension App {
                             finish(self?.diagText ?? "")
                         }
                     }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { finish("诊断超时（3 秒内没跑完）") }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 6) { finish("诊断超时（6 秒内没跑完）") }
                 } else { out[id] = diagText }
             default:
                 if id.hasPrefix("events:") { out[id] = Ledger.tail(eventsDir.appendingPathComponent("\(id.dropFirst(7)).jsonl"), 200) }

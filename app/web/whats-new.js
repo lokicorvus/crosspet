@@ -4,6 +4,10 @@
 // 设计见 docs/superpowers/specs/2026-10-16-whats-new-design.md；测试 tests/whats_new.test.js
 ;(function (root) {
   const LIST = [
+    { version: '1.4.2', items: [
+      { icon: '🐚', title: '新角色：MiniMax', text: '抱着大海螺的片场小导演：白色贝雷帽、橙到粉的蓬松短卷发，活泼、点子多，跑命令时打板喊「Action！」，大活干完拿海螺当喇叭宣布「年度大片出炉！」。用 MiniMax 的模型时她来演。她在桌面上时，DeepSeek 偶尔会溜进片场给自己拍大片……', go: { tab: 'character' } },
+      { icon: '🔌', title: '接入 MiniMax Code、Qoder', text: 'MiniMax Code 和 Qoder（阿里，国际版、国内版都行）里干活时她也会跟着动，按当前模型换角色。在「接入 AI」页点一下就好，新开的对话生效。', go: { tab: 'ai' } },
+    ] },
     { version: '1.4.1', items: [
       { icon: '🫘', title: '新角色：豆包', text: '抱着豆包头套的生活小帮手：紫到青的渐变长发、侧马尾，话多嘴甜、反应快，出错了先「我错了我错了，嘿嘿」，闹别扭时把头套戴上躲起来。用豆包的模型时（TRAE、DeepSeek Harness、WorkBuddy、OpenCode、Cursor 里）她来演。她在桌面上时，DeepSeek 偶尔会偷戴她的头套来冒充……', go: { tab: 'character' } },
       { icon: '🧸', title: '迷你小帮手', text: '她脚边多了一个 Q 版的自己，跟着她思考、干活、睡觉、欢呼。两个 AI 升到「好朋友」时会互送小帮手，送了就一直留在她身边，最多 6 个围着她。不想要可以在「角色」页关掉，或者只显示她自己的。', go: { tab: 'character', key: 'showMinis' } },

@@ -4,10 +4,19 @@
   "chatgpt.exe": "gpt",
   "deepseek harness.exe": "deepseek",
   "antigravity.exe": "gemini",
+  "antigravity ide.exe": "gemini",
+  "agy.exe": "gemini",
   "workbuddy ai.exe": "workbuddy",
   "workbuddy.exe": "workbuddy",
   "zcode.exe": "zcode",
   "cursor.exe": "cursor",
   "ccgui-next.exe": "ccgui",
-  "ccgui.exe": "ccgui"
+  "ccgui.exe": "ccgui",
+  "trae.exe": "trae",
+  "trae cn.exe": "trae",
+  "qoder.exe": "qoder",
+  "qoder cn.exe": "qoder",
+  "qodercn.exe": "qoder",
+  "qoder cn ide.exe": "qoder",
+  "minimax code.exe": "minimax"
 }

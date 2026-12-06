@@ -36,8 +36,8 @@ function makeEnv(html) {
     let shownAt = 0, pending = null, thinkTimer = null, revertTimer = null, stuckTimer = null
     let characterGeneration = 0, characterTimer = null, characterTarget = null
     let lastActive = Date.now(), egg = null, multi = null, shakingUntil = 0, updatingNow = false, farewellLine = null
-    let sulking = false, codexBusyAt = null
-    const charState = {}, quota = {}, seenTool = {}, lastTrouble = {}, pendingCelebration = {}, sessions = {}
+    let sulking = false, codexBusyAt = null, arrivingTimer = null
+    const charState = {}, quota = {}, seenTool = {}, lastTrouble = {}, pendingCelebration = {}, sessions = {}, clientQuitAt = {}
     const DWELL = 2500, BACK_TO_THINKING = 1500, LISTEN_TO_THINKING = 1800, STUCK_AFTER = 180000
     const TRANSIENT = { happy:5000, proud:6000, oops:4000, surprised:3000, pat:4000 }
     const NOT_WORKING = new Set(['idle','sleeping','asking','tired','hungry','happy','proud','oops','surprised'])
@@ -51,7 +51,7 @@ function makeEnv(html) {
       elements.set(id,el);return el
     }
     const $=element, active=element('a'),spare=element('b')
-    const document={documentElement:{style:{setProperty(){}}}}
+    const document={documentElement:{style:{setProperty(){}}},body:element('body')}
     const CrossFx={CW:250,CH:300,surroundings:p=>'FX:'+p,named:{}},window={CrossFx}
     const char=()=>manifest.characters[charId]
     const pick=a=>a[0],linesOf=p=>[charId+':'+p]
@@ -69,7 +69,7 @@ function makeEnv(html) {
     function hook(id,p,event,extra={}){applyCharState(id,{pose:p,event,ts:Date.now()/1000,...extra})}
     function playsByClient(){return false}function updateCompanions(){}function noteNotebookEvent(){}
   `
-  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','show','arrivalGreeting','setCharacter','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
+  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','show','arrivalGreeting','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
   vm.runInContext(setup + '\n' + funcs, context)
   const run = code => vm.runInContext(code, context)
   run(`hook('grok','idle','SessionStart');hook('claude','idle','SessionStart')`)
@@ -231,8 +231,10 @@ async function revealWaitsForImage(html) {
   e.run(`var decodeDone; active.complete = false; active.src = 'new.webp'; active.decode = () => new Promise(r => { decodeDone = () => { active.complete = true; r() } })`)
   e.run(`setCharacter('grok', true)`); e.advance(330 + 200); await flush()
   const hiddenWhileLoading = e.run(`$('stage').classList.contains('swap')`)
+  const textHiddenWhileLoading = e.run(`document.body.classList.contains('arriving')`)   // 名字、气泡跟着人一起出来（#59）
   e.run(`if (decodeDone) decodeDone()`); await flush()
   const shownAfterLoad = !e.run(`$('stage').classList.contains('swap')`)
+  const textShownAfterLoad = !e.run(`document.body.classList.contains('arriving')`)
   // 一直加载不完：最多等 1.5 秒也要露出来
   const e2 = makeEnv(html)
   e2.run(`active.complete = false; active.src = 'stuck.webp'; active.decode = () => new Promise(() => {})`)
@@ -240,13 +242,14 @@ async function revealWaitsForImage(html) {
   const stillHidden = e2.run(`$('stage').classList.contains('swap')`)
   e2.advance(200); await flush()
   const shownByCap = !e2.run(`$('stage').classList.contains('swap')`)
-  return { hiddenWhileLoading, shownAfterLoad, stillHidden, shownByCap }
+  return { hiddenWhileLoading, shownAfterLoad, stillHidden, shownByCap, textHiddenWhileLoading, textShownAfterLoad }
 }
 ;(async () => {
   const html = fs.readFileSync(page, 'utf8').replace(/\r\n/g, '\n')
   const r = await revealWaitsForImage(html)
   const check = (name, ok, error) => { current.results.push(ok ? { name, passed: true } : { name, passed: false, error }); if (ok) current.passed++; else current.failed++ }
   check('reveal_waits_for_new_image', r.hiddenWhileLoading && r.shownAfterLoad, `stage revealed before the new image loaded: ${JSON.stringify(r)}`)
+  check('name_and_bubble_wait_for_figure', r.textHiddenWhileLoading && r.textShownAfterLoad, `name/bubble not in step with the figure: ${JSON.stringify(r)}`)
   check('reveal_gives_up_after_1500ms', r.stillHidden && r.shownByCap, `stage reveal cap wrong: ${JSON.stringify(r)}`)
   const failed = current.results.filter(item => !item.passed)
   console.log(JSON.stringify({file: page, passed: current.passed, failed: current.failed, failures: failed}, null, 2))

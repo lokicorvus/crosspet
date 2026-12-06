@@ -177,7 +177,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         client = newClient; quota = newQuota; label = newLabel
         guard ready else { return }
         if roleChanged { js("setRole('companion', \(roleInfoJSON))") }   // 页面按新的 label 改小字
-        if characterChanged { js("setCharacter(\(app.quote(character)))") }   // 噗一下换成她、说登场招呼
+        if characterChanged { js("setCharacter(\(app.quote(character)), true)") }   // 噗一下换成她。只有和主桌宠对调才会走到这里：她是被换下来的，不是新来的，不说登场招呼
         if clientChanged { app.feedCompanion(self) }
         else if quotaChanged {
             if quota { app.quotaCodes(character).forEach { js($0) } } else { js("setQuota(\(app.quote(character)), null)") }

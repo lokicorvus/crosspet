@@ -249,7 +249,7 @@ namespace CrossPet
             Client = newClient; Quota = newQuota; Label = newLabel;
             if (!ready) return;
             if (roleChanged) Js($"setRole('companion', {RoleInfoJson})");   // 页面按新的 label 改小字
-            if (characterChanged) Js($"setCharacter({Pet.Q(Character)})");   // 噗一下换成她、说登场招呼
+            if (characterChanged) Js($"setCharacter({Pet.Q(Character)}, true)");   // 噗一下换成她。只有和主桌宠对调才会走到这里：她是被换下来的，不是新来的，不说登场招呼
             if (clientChanged) pet.FeedCompanion(this);
             else if (quotaChanged)
             {
@@ -450,6 +450,22 @@ namespace CrossPet
 
         /// <summary>重新放到最顶层（主桌宠 Raise 时一起）</summary>
         public void Raise() { if (!closed && !concealedShown && Host.Topmost && hwnd != IntPtr.Zero) Native.BringToTop(hwnd); }
+
+        /// <summary>主桌宠每次轮询叫一次：该置顶却被清掉了真实置顶位就补回来（见 ZOrderRule.Reraise）</summary>
+        public void KeepTopmost()
+        {
+            if (closed || hwnd == IntPtr.Zero) return;
+            if (ZOrderRule.Reraise(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
+            {
+                Native.BringToTop(hwnd);
+                Pet.LogReraise($"额外那只（{Id}）");
+            }
+            else if (ZOrderRule.Lower(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
+            {
+                Native.DropFromTop(hwnd);
+                Pet.LogReraise($"额外那只（{Id}）", lower: true);
+            }
+        }
 
         /// <summary>全屏隐藏、快捷键隐藏、显示层级跟着主桌宠（Pet.SyncCompanionWindows 调）：藏起来用「隐身」（不透明度 0、鼠标穿透、取消置顶），
         /// 和主桌宠的 SetConcealed 一样不 Hide / Show</summary>

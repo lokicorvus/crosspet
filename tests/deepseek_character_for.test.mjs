@@ -46,6 +46,11 @@ test('豆包：模型名里带 doubao 认出来换成 doubao', async () => {
     assert.equal(await hostCharacterFor(provider, model), 'doubao', `${provider}/${model}`)
   }
 })
+test('MiniMax：模型名里带 minimax 或老模型 abab 换成 minimax', async () => {
+  for (const [provider, model] of [['', 'MiniMax-M2.5'], ['openrouter', 'minimax/minimax-m2'], ['minimax', 'abab6.5s-chat']]) {
+    assert.equal(await hostCharacterFor(provider, model), 'minimax', `${provider}/${model}`)
+  }
+})
 test('认不出的还是由 DeepSeek 自己来演', async () => {
   assert.equal(await hostCharacterFor('some-gateway', 'mystery-model-1'), 'deepseek')
 })

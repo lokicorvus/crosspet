@@ -33,6 +33,8 @@ html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-
 #stage.swap { transform: scale(.9) translateY(4%); opacity: 0; }
 /* 额外那只先在屏幕外备着（Windows 预开窗口，见 prepareThen）：整页不显示，登场时 arriveNow() 再噗一下出来 */
 body.parked { visibility: hidden; }
+/* 新立绘还没淡入时，气泡和名字也先不露：不然「XX到！」悬在半空、人慢半拍才出来（#59） */
+body.arriving #bubble, body.arriving #foot { visibility: hidden; }
 /* 让开：鼠标在她身上时按一下 ⌥（Windows 是 Ctrl），她变透明、鼠标穿过她点到后面；鼠标离开她就回来（外壳判断，调 setYield） */
 body { transition: opacity .15s ease; }
 html.yield body { opacity: .25; }
@@ -325,6 +327,7 @@ function characterTimeout(fn, ms, owner = charId, generation = characterGenerati
 }
 let lastActive = Date.now()
 const charState = {}, quota = {}, seenTool = {}, lastTrouble = {}
+const clientQuitAt = {}   // 关掉了的桌面 AI 程序（客户端）→ 关掉的时刻（秒），见 clientQuit
 
 const char = () => manifest.characters[charId]
 // 当前角色是不是也在响应 id 这个 AI 的事件（character.json 的 reactTo；代码里叫“代演 standIn”，见 stand-in.js）：
@@ -890,12 +893,17 @@ function show(p, urgent) {
 // ---- 由 Swift 调用 ----
 function init(m) {
   manifest = m
-  for (const c of Object.values(m.characters))
-    for (const list of Object.values(c.poses)) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }   // 预加载失败也报（页面里的监听收不到）
+  // 预加载失败也报（页面里的监听收不到）。额外那只只演她自己：只预加载她的立绘。以前每个窗口都把所有角色的几百张全读一遍，
+  // 集合时一下开七八个窗口就是几千次读文件，人物要用的那几张排在后面，卡好几秒（#59）
+  const own = role === 'companion' && roleInfo?.character
+  for (const [id, c] of Object.entries(m.characters)) {
+    if (own && id !== own) continue
+    for (const list of Object.values(c.poses)) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }
+  }
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
   if (characterTarget && manifest.characters[characterTarget]) return
-  if (characterTarget) { ++characterGeneration; clearTimeout(characterTimer); characterTimer = null; characterTarget = null; $('stage').classList.remove('swap') }
+  if (characterTarget) { ++characterGeneration; clearTimeout(characterTimer); characterTimer = null; characterTarget = null; revealStage() }
   if (!charId || !manifest.characters[charId]) {
     // 额外那只：直接换上外壳要的角色、不 quiet（噗一下、说登场招呼）。不能先悄悄换上排第一的：
     // 她正好是排第一的那个时，外壳接着的 setCharacter(同一个) 就成了空操作，没有噗也没有招呼
@@ -953,13 +961,33 @@ function arriveNow() {
   stage.classList.add('swap')
   void stage.offsetWidth
   stage.style.transition = ''
+  holdForArrival()
   document.body.classList.remove('parked')
   const p = $('poof'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go')
   setTimeout(() => {
-    stage.classList.remove('swap')
+    // 先换上答到的图、说好话（气泡藏着），图解码好了人、名字、气泡一起出来（#59）
     const c = char()
     if (c) arrivalGreeting(charId, c, busyNow())
+    whenImagesReady(revealStage)
   }, 330)
+}
+// 换上的立绘解码好了再调 fn（最多等 1.5 秒）。没加载完的 <img> 换了地址后浏览器先接着显示上一张：只等一下的话，Windows
+// （立绘由外壳异步读文件交给网页，常常更慢）会先露出换之前的衣服，再突然变成新的
+function whenImagesReady(fn) {
+  const loading = [active, spare, $('blink')].filter(i => i.src && !i.complete)
+  if (!loading.length) return void setTimeout(fn, 60)
+  let done = false
+  const go = () => { if (!done) { done = true; fn() } }
+  Promise.all(loading.map(i => i.decode().catch(() => {}))).then(go)
+  setTimeout(go, 1500)
+}
+function revealStage() { $('stage').classList.remove('swap'); document.body.classList.remove('arriving') }
+// 藏起名字、气泡等新立绘；兜底 2.5 秒后一定露出来（换角色中途被别的打断、没走到 revealStage 时，气泡不能一直藏着）
+let arrivingTimer = null
+function holdForArrival() {
+  document.body.classList.add('arriving')
+  clearTimeout(arrivingTimer)
+  arrivingTimer = setTimeout(() => document.body.classList.remove('arriving'), 2500)
 }
 
 function setCharacter(id, quiet) {
@@ -986,11 +1014,12 @@ function setCharacter(id, quiet) {
   const stage = $('stage')
   const p = $('poof'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go')
   stage.classList.add('swap')
+  holdForArrival()   // 名字、气泡跟着新立绘一起出来（#59）
   characterTimer = setTimeout(() => {
     if (generation !== characterGeneration) return
     characterTimer = null
     characterTarget = null
-    if (!manifest.characters[id]) { $('stage').classList.remove('swap'); return }
+    if (!manifest.characters[id]) { revealStage(); return }
     dropTimers()   // 冒烟这 0.33 秒里，上一个角色的事件可能又排了新的
     endMulti()
     lastActive = Date.now()
@@ -1012,18 +1041,8 @@ function setCharacter(id, quiet) {
     if (id === 'gpt') characterTimeout(announceReset, 2000)   // 不是 GPT 时攒下的重置提醒，切过来再说
     const pend = pendingCelebration[id]
     if (pend && Date.now() - pend.at < 10 * 60 * 1000) characterTimeout(() => celebrate(id, pend.ev), 1200)
-    // 新立绘加载好再淡入，避免先看到空白
-    // 没加载完的 <img> 换了地址后浏览器先接着显示上一张：只等 0.16 秒的话，Windows（立绘由外壳异步读文件交给网页，常常更慢）
-    // 会先露出换之前的衣服，再突然变成新的。所以等新图解码好再淡入，最多等 1.5 秒
-    const reveal = () => stage.classList.remove('swap')
-    const loading = [active, spare, $('blink')].filter(i => i.src && !i.complete)
-    if (!loading.length) characterTimeout(reveal, 60)
-    else {
-      let done = false
-      const go = () => { if (done) return; done = true; if (charId === id && generation === characterGeneration) reveal() }
-      Promise.all(loading.map(i => i.decode().catch(() => {}))).then(go)
-      setTimeout(go, 1500)
-    }
+    // 新立绘加载好再淡入，避免先看到空白（名字、气泡一起出来）
+    whenImagesReady(() => { if (charId === id && generation === characterGeneration) revealStage() })
   }, 330)
 }
 
@@ -1382,7 +1401,7 @@ const SESSION_FLIP = 1500    // 左右两帧多久换一次
 let multi = null             // 正在演：{ side, flipTimer, cards: Map(会话id → {el, pose, shownAt, pending}), order: [会话id] }
 
 function setSessions(id, map) {
-  sessions[id] = map || {}
+  sessions[id] = Companions.endSessionsByQuit(map || {}, clientQuitAt)
   updateCompanions()   // 先算主桌宠占着哪个客户端，refreshMulti 只演那个客户端的会话
   refreshMulti()
 }
@@ -1554,6 +1573,7 @@ function diagnosePets(windows) {
 }
 function applyCharState(id, s) {
   noteNotebookEvent(id === 'current' ? charId : id, s)
+  s = Companions.endedByQuit(s, clientQuitAt)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）
   if (id === 'current') { playCharState(charId, s); return }
@@ -1747,11 +1767,27 @@ function stopCompanions() {
   resetFriendship()
 }
 function setForeground(f) { foreground = f && typeof f === 'object' ? { ...f } : null; updateCompanions() }
+// 由外壳调：某个桌面 AI 程序整个关掉了（它的进程都没了，#60）。它最后那份还在干活的状态不会再等来「结束」，
+// 记下时刻（clientQuitAt），这之前这个客户端没结束的状态都当这一轮结束了（Companions.endedByQuit），她马上回待机，不用等 3～10 分钟兜底
+function clientQuit(client) {
+  if (!client) return
+  clientQuitAt[client] = Date.now() / 1000
+  for (const id of Object.keys(sessions)) sessions[id] = Companions.endSessionsByQuit(sessions[id], clientQuitAt)
+  let mine = false
+  for (const id of Object.keys(charState)) {
+    const ended = Companions.endedByQuit(charState[id], clientQuitAt)
+    if (ended !== charState[id]) { charState[id] = ended; if (id === charId) mine = true }
+  }
+  updateCompanions()
+  refreshMulti()
+  if (mine && !egg && !multi && pose && !NOT_WORKING.has(pose)) { clearTimeout(thinkTimer); clearTimeout(stuckTimer); show('idle', true); say('') }
+}
 function setRunning(keys) { runningKeys = Array.isArray(keys) ? new Set(keys) : null; updateCompanions() }
 // 由外壳调：按客户端的状态（<角色>@<客户端>-state.json，开关打开时才交）。
 // 主桌宠只演她占着的那个客户端；还没占着任何客户端（她这个角色还没有会话）时照旧演。代演（reactTo）的角色各客户端都由她演
 function applyClientState(character, client, s) {
   if (!companionsActive() || !s || !character || !client) return
+  s = Companions.endedByQuit(s, clientQuitAt)
   clientStateSeen[character] = true
   updateCompanions()
   const key = character + '@' + client
@@ -1906,6 +1942,7 @@ function updateCompanions() {
   const r = Companions.decide({
     nowMs, clients, claimKey: claim.key, mainCharacter: main, inAI: Companions.inAISoftware({ foreground, clients, nowMs }),
     rest: multiPets.rest, gathered, running: runningKeys, coveredByStandIn: covered, prev: companionsState, workPets: multiPets.on, characterOf,
+    swapped: from && from !== main ? { from, to: main } : null,
   })
   // 新来的那只的 id 不能和别的撞：集合接管了干活那只后 id 留着旧 key，那个客户端之后可能又冒一只同 key 的。
   // 这一轮刚走的那几只的 id 也不复用（外壳正让她说 bye）

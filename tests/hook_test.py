@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -98,6 +99,100 @@ class HookModelHostTests(unittest.TestCase):
         self.add_character('glm')
         self.fire('qwen', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'glm-4.6', 'source': 'startup'})
         self.assertEqual(self.read('qwen-host.json')['character'], 'glm')
+    # Qoder 认不出的模型（促销期的匿名模型）由千问来演（#57）；只限 Qoder，ZCode 等认不出的照旧由当前角色来演
+    def test_unknown_model_in_qoder_is_played_by_qwen(self):
+        self.add_character('qwen')
+        self.fire('qoder', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
+        self.assertEqual(self.read('qoder-host.json')['character'], 'qwen')
+        self.assertEqual(self.read('qwen-state.json')['event'], 'SessionStart')
+    def test_qoder_model_names_pick_their_characters(self):
+        # 0.6.2 自带模型的显示名；没读到模型表时报的是内部代号
+        for who in ('qwen', 'glm', 'kimi', 'deepseek', 'minimax'):
+            self.add_character(who)
+        for model, who in {'Qwen4-Max': 'qwen', 'GLM-5.3-Flash': 'glm', 'Kimi-K3.1-Pro': 'kimi', 'DeepSeek-V4-Pro': 'deepseek',
+                           'MiniMax-M3.1-Flash': 'minimax', 'Auto': 'qwen', 'Cantus': 'qwen', 'Step-5': 'qwen',
+                           'qfmodel': 'qwen', 'qmodel_latest': 'qwen', 'gmodel': 'glm', 'gmodel_latest': 'glm', 'gfmodel': 'glm', 'gm51model': 'glm',
+                           'kmodel': 'kimi', 'kmodel_latest': 'kimi', 'dmodel': 'deepseek', 'dfmodel': 'deepseek', 'mmodel': 'minimax',
+                           'cmodel': 'qwen', 'hmodel': 'qwen'}.items():
+            with self.subTest(model):
+                self.fire('qoder', {'hook_event_name': 'SessionStart', 'session_id': 's-' + model, 'model': model, 'source': 'startup'})
+                self.assertEqual(self.read('qoder-host.json')['character'], who)
+    def test_qoder_prompt_reads_switched_model_from_transcript(self):
+        # 发消息的事件不带模型名，但会话文件里 Qoder 已经先写好了换过的模型：发出那一刻就换人
+        for who in ('qwen', 'minimax', 'kimi'):
+            self.add_character(who)
+        log = self.data / 'talk.jsonl'
+        config = lambda m: json.dumps({'type': 'runtime-config', 'model': m}) + '\n'
+        chat = json.dumps({'type': 'user', 'message': {'content': '"runtime-config" kmodel ' + '长' * 200000}}, ensure_ascii=False) + '\n'
+        prompt = {'hook_event_name': 'UserPromptSubmit', 'session_id': 's1', 'transcript_path': str(log)}
+        start = {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'Qwen3.8-Flash', 'transcript_path': str(log)}
+        self.fire('qoder', start)   # 文件还没有
+        self.fire('qoder', prompt)
+        self.assertEqual(self.read('qoder-host.json')['character'], 'qwen')
+        log.write_text(config('qfmodel') + chat + config('mmodel_latest') + '{"type": "active-leaf"}\n{"type": "runtime-con', encoding='utf-8')
+        self.fire('qoder', prompt)
+        self.assertEqual(self.read('qoder-host.json')['character'], 'minimax')
+        self.assertEqual(self.read('minimax-state.json')['pose'], 'listening')
+        with log.open('a', encoding='utf-8') as f:
+            f.write('\n' + config('auto'))
+        self.fire('qoder', prompt)
+        self.assertEqual(self.read('qoder-host.json')['character'], 'qwen')
+        # 认不出的代号（自己接的模型）：沿用上次报的模型名
+        self.fire('qoder', {**start, 'hook_event_name': 'Stop', 'model': 'Kimi-K3.1-Pro'})
+        with log.open('a', encoding='utf-8') as f:
+            f.write(config('custom-8f2a'))
+        self.fire('qoder', prompt)
+        self.assertEqual(self.read('qoder-host.json')['character'], 'kimi')
+    def test_claude_code_on_minimax_endpoint(self):
+        # 模型名认不出时看接口地址；国内、国际两个域名
+        self.add_character('minimax')
+        for url in ('https://api.minimaxi.com/anthropic', 'https://api.minimax.io/anthropic'):
+            with mock.patch.dict(os.environ, {'ANTHROPIC_BASE_URL': url, 'ANTHROPIC_MODEL': ''}):
+                self.fire('claude', {'hook_event_name': 'SessionStart', 'session_id': url, 'model': 'M3'})
+            self.assertEqual(self.read('claude-host.json')['character'], 'minimax')
+    def test_qoder_switching_model_mid_session(self):
+        # 发消息的事件不带模型名，沿用上次的；工具、答完的事件带，换了模型从那时起换人
+        self.add_character('qwen')
+        self.add_character('kimi')
+        for event, model, who in (('SessionStart', 'Qwen3.8-Flash', 'qwen'), ('UserPromptSubmit', None, 'qwen'),
+                                  ('PreToolUse', 'Kimi-K3.1-Pro', 'kimi'), ('Stop', 'Kimi-K3.1-Pro', 'kimi'), ('UserPromptSubmit', None, 'kimi')):
+            self.fire('qoder', {'hook_event_name': event, 'session_id': 's1', 'tool_name': 'Read', **({'model': model} if model else {})})
+            self.assertEqual(self.read('qoder-host.json')['character'], who, event)
+    def test_unknown_model_in_zcode_still_goes_to_current(self):
+        self.add_character('glm')
+        self.fire('zcode', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
+        self.assertIsNone(self.read('zcode-host.json')['character'])
+        self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
+    # MiniMax Code：宿主名就是角色名（同 qwen），按模型选角色；角色没装（立绘还没导入）时由当前角色来演
+    def test_minimax_code_plays_minimax_and_keeps_models_apart(self):
+        self.add_character('minimax')
+        self.fire('minimax', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'cwd': '/tmp', 'model': 'MiniMax-M2.5'})
+        self.fire('minimax', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'cwd': '/tmp', 'tool_name': 'bash', 'tool_input': {'command': 'ls'}})
+        self.assertEqual(self.read('minimax-host.json')['character'], 'minimax')
+        self.assertEqual(self.read('minimax-state.json')['pose'], 'running')
+        self.assertEqual(self.read('minimax-models.json'), {'s1': 'MiniMax-M2.5'})
+    def test_minimax_code_without_artwork_goes_to_current(self):
+        self.fire('minimax', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'cwd': '/tmp', 'model': 'MiniMax-M2.5'})
+        self.assertIsNone(self.read('minimax-host.json')['character'])
+        self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
+    def test_minimax_code_other_provider_maps_to_its_character(self):
+        self.add_character('minimax'); self.add_character('glm')
+        self.fire('minimax', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'cwd': '/tmp', 'model': 'glm-4.6'})
+        self.assertEqual(self.read('minimax-host.json')['character'], 'glm')
+    def test_minimax_models_elsewhere(self):
+        self.add_character('minimax')
+        for model in ('MiniMax-M2.5', 'minimax/minimax-m2', 'abab6.5s-chat'):
+            self.fire('qwen', {'hook_event_name': 'SessionStart', 'session_id': model, 'model': model})
+            self.assertEqual(self.read('qwen-host.json')['character'], 'minimax', model)
+    def test_minimax_code_tool_names_map_to_poses(self):
+        self.add_character('minimax')
+        self.fire('minimax', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'cwd': '/tmp', 'model': 'MiniMax-M2.5'})
+        for tool, pose in (('read', 'reading'), ('grep', 'reading'), ('write', 'writing'), ('edit', 'writing'), ('bash', 'running'),
+                           ('web_search', 'searching'), ('browser_navigate', 'searching'), ('ask_user', 'asking'),
+                           ('image_synthesize', 'drawing'), ('gen_videos', 'drawing'), ('images_understand', 'reading'),
+                           ('workspace_semantic_search', 'reading'), ('assignment_create', 'delegating'), ('task', 'delegating')):
+            self.fire('minimax', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'cwd': '/tmp', 'tool_name': tool, 'tool_input': {}})
+            self.assertEqual(self.read('minimax-state.json')['pose'], pose, tool)
     # Qwen Code 的工具 id（来自它自带的 docs/features/hooks.md 和工具名常量）：常用的都要演对动作
     def test_qwen_code_tool_ids_map_to_poses(self):
         self.add_character('qwen')

@@ -70,4 +70,8 @@ test('turn.step 按模型换角色：kimi / moonshot 认成 kimi，没装 kimi �
   const dd = join(root, 'Library', 'Application Support', 'CrossPet', 'characters', 'doubao')
   await mkdir(dd, { recursive: true }); await writeFile(join(dd, 'character.json'), '{}')
   assert.equal(await step('s-d1', 'doubao-seed-code'), 'doubao')
+  assert.equal(await step('s-m0', 'MiniMax-M2.5'), 'claude')   // 没装 minimax（立绘还没导入时）
+  const dm = join(root, 'Library', 'Application Support', 'CrossPet', 'characters', 'minimax')
+  await mkdir(dm, { recursive: true }); await writeFile(join(dm, 'character.json'), '{}')
+  assert.equal(await step('s-m1', 'MiniMax-M2.5'), 'minimax')
 })
