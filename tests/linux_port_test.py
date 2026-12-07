@@ -146,10 +146,19 @@ class QuotaAndNotebookTests(unittest.TestCase):
         self.assertEqual(q["bars"], [{"label": "Gemini 本周", "left": 0.7, "group": "Gemini"}])
         self.assertEqual(load("summary-empty"), {})
 
+        cq = load("cli-usage")
+        self.assertIn("Gemini 5小时 剩余 70%", cq["text"])
+        self.assertIn("Claude/GPT 本周 剩余 50%", cq["text"])
+        self.assertEqual([b["label"] for b in cq["bars"]], ["Gemini 5小时", "Gemini 本周", "Claude/GPT 5小时", "Claude/GPT 本周"])
+        cg_5h = next(b for b in cq["bars"] if b["label"] == "Claude/GPT 5小时")
+        self.assertNotIn("reset", cg_5h)
+
     def test_antigravity_hub_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
-            self.assertIsNone(quota.AntigravityQuota.antigravity_hub(d))
+            d2 = d / "cli"
+            d2.mkdir()
+            self.assertIsNone(quota.AntigravityQuota.antigravity_hub([d, d2]))
             pid = os.getpid()
             (d / "hub_51881.json").write_text(
                 json.dumps({"pid": pid, "httpsPort": 51880, "csrfToken": "tok-live"}),
@@ -159,8 +168,54 @@ class QuotaAndNotebookTests(unittest.TestCase):
                 json.dumps({"pid": 9999999, "httpsPort": 40000, "csrfToken": "tok-dead"}),
                 encoding="utf-8",
             )
-            res = quota.AntigravityQuota.antigravity_hub(d)
+            res = quota.AntigravityQuota.antigravity_hub([d, d2])
             self.assertEqual(res, (pid, "tok-live", 51880))
+
+            (d2 / "hub_61881.json").write_text(
+                json.dumps({"pid": pid, "httpsPort": 61880, "csrfToken": "tok-cli"}),
+                encoding="utf-8",
+            )
+            os.utime(d2 / "hub_61881.json", (time.time() + 10, time.time() + 10))
+            res2 = quota.AntigravityQuota.antigravity_hub([d, d2])
+            self.assertEqual(res2, (pid, "tok-cli", 61880))
+
+    def test_antigravity_cli_query_and_cooldown(self):
+        fake = str(REPO / "tests/fake_agy.py")
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "ok"}):
+            q, err, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(err)
+        self.assertIsNotNone(q)
+        self.assertIn("Gemini 5小时 剩余 70%", q["text"])
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "noisy"}):
+            q_noisy, err_noisy, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(err_noisy)
+        self.assertEqual(q_noisy, q)
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "auth"}):
+            q_auth, err_auth, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(q_auth)
+        self.assertIn("not logged into Antigravity", err_auth or "")
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "garbage"}):
+            q_bad, err_bad, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(q_bad)
+        self.assertIn("JSON", err_bad or "")
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "hang"}):
+            q_hang, err_hang, _ms = quota.AntigravityQuota.query_cli(fake, timeout=0.2)
+        self.assertIsNone(q_hang)
+        self.assertIn("超时", err_hang or "")
+
+        self.assertTrue(quota.AntigravityQuota.agy_cli_tick_due(120, 30))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_tick_due(60, 30))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_tick_due(200, None))
+        self.assertTrue(quota.AntigravityQuota.agy_cli_tick_due(300, None))
+        self.assertTrue(quota.AntigravityQuota.agy_cli_due("now", 0, None))
+        self.assertTrue(quota.AntigravityQuota.agy_cli_due("turnEnd", 25, None))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_due("turnEnd", 10, None))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_due("front", 999, None))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_due("event", 999, None))
 
     def test_codex_quota_live_and_tick(self):
         fake = str(REPO / "tests/fake_codex.py")
@@ -740,6 +795,49 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                     delays = [c.args[0] for c in mock_to.call_args_list]
                     self.assertIn(800, delays)
                     self.assertIn(3000, delays)
+
+            # 5. CLI fallback runs on "now" / due ticks and preserves live CLI quota during cooldown
+            inst.agy_port = None
+            inst.agy_last = None
+            inst.agy_live = False
+            inst.agy_source = None
+            inst.agy_cli_at = -1e9
+            inst.agy_live_at = 0.0
+            inst.screens_asleep = False
+            inst.user_hidden = False
+            quota_calls: list[str] = []
+            inst.quota_js = lambda _cid, code: quota_calls.append(code)
+            fake_agy = str(REPO / "tests/fake_agy.py")
+
+            class _SyncThread:
+                def __init__(self, target=None, **_kwargs):
+                    self._target = target
+
+                def start(self):
+                    if self._target:
+                        self._target()
+
+            with (
+                mock.patch.dict(os.environ, {"CROSSPET_AGY_BIN": fake_agy, "FAKE_AGY_MODE": "ok"}),
+                mock.patch.object(quota.AntigravityQuota, "daemon_dir", return_value=daemon),
+                mock.patch.object(quota.AntigravityQuota, "antigravity_server", return_value=None),
+                mock.patch("app.linux.app.threading.Thread", _SyncThread),
+                mock.patch.object(linux_app.GLib, "idle_add", side_effect=lambda fn: fn()),
+            ):
+                inst.refresh_antigravity_quota("now")
+                self.assertEqual(inst.agy_source, "cli")
+                self.assertTrue(inst.agy_live)
+                self.assertEqual(len(quota_calls), 1)
+                self.assertIn("Gemini 5小时 剩余 70%", quota_calls[0])
+                self.assertNotIn('"source": "stale"', quota_calls[0])
+
+                # During cooldown (15s after CLI run), tick without daemon must NOT re-spawn CLI or mark live quota stale
+                inst.agy_live_at = time.monotonic() - 100.0
+                quota_calls.clear()
+                with mock.patch.object(quota.AntigravityQuota, "query_cli") as mock_cli:
+                    inst.refresh_antigravity_quota("tick")
+                    mock_cli.assert_not_called()
+                self.assertEqual(quota_calls, [])
 
     def test_secondary_webview_select_stylesheet(self):
         import gi

@@ -86,6 +86,19 @@ static class Program
         Check("Gemini bars：没有重置时间就不写 reset（" + g2 + "）", g2 == "[{\"label\":\"Gemini 本周\",\"left\":0.7,\"group\":\"Gemini\"}]");
         Check("Gemini bars：旧接口（用户状态）没有 bars", AgyBars("two-pools-with-unavailable") == "null");
         Check("Gemini 汇总：空的不显示", Agy("summary-empty") == "null");
+        var cliText = Agy("cli-usage");
+        var cliBars = AgyBars("cli-usage");
+        Check("Gemini CLI：command.data.groups 可解析且忽略 1970 重置时间（" + cliText + "）",
+            cliText.StartsWith("Gemini 5小时 剩余 70%") && cliText.Contains("Claude/GPT 本周 剩余 50%")
+            && !cliBars.Contains("\"reset\":0") && !cliBars.Contains("1970"));
+        Check("Gemini CLI：从含日志输出中提取最后一行 JSON",
+            AntigravityQuota.ExtractJsonLine("I1207 log\n{\"status\":\"SUCCESS\"}\n") == "{\"status\":\"SUCCESS\"}"
+            && AntigravityQuota.ExtractJsonLine("not json") == null);
+        Check("Gemini CLI：冷却节流（now / turnEnd / tick）",
+            AntigravityQuota.CliDue("now", 0, null)
+            && AntigravityQuota.CliDue("turnEnd", 25, null) && !AntigravityQuota.CliDue("turnEnd", 10, null)
+            && AntigravityQuota.CliDue("tick", 120, 30) && !AntigravityQuota.CliDue("tick", 60, 30)
+            && !AntigravityQuota.CliDue("tick", 200, null) && AntigravityQuota.CliDue("tick", 300, null));
 
         // 网页大小核对（只记日志不修正）：量两次、两次一致且和画布差 2% 以上才算对不上——拖滑块时网页还没排完，量到的是半路的数
         Check("网页大小：对得上不记", !ZoomCheck.Off(260, 362, 260, 362, 260, 362));

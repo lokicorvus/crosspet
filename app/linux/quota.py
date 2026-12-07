@@ -14,7 +14,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any, Callable, Sequence
 
 
 def _round_half_away_from_zero(val: float) -> int:
@@ -27,9 +27,10 @@ def _parse_iso(raw: Any) -> datetime | None:
     s = raw.strip()
     try:
         dt = datetime.fromisoformat(s)
-        if dt.tzinfo is None:
-            return dt.astimezone()
-        return dt.astimezone()
+        dt = dt.astimezone()
+        if dt.timestamp() <= 0:
+            return None
+        return dt
     except ValueError:
         return None
 
@@ -230,6 +231,7 @@ class AntigravityQuota:
 
     METHODS = ("RetrieveUserQuotaSummary", "GetUserStatus")
     _ssl_ctx: ssl.SSLContext | None = None
+    cached_cli_binary: str | None = None
 
     @classmethod
     def _tls_context(cls) -> ssl.SSLContext:
@@ -248,8 +250,54 @@ class AntigravityQuota:
         return since >= (14.0 if busy else 28.0)
 
     @staticmethod
+    def agy_cli_tick_due(since: float, busy_ago: float | None) -> bool:
+        busy = busy_ago is not None and busy_ago < 600.0
+        return since >= (115.0 if busy else 295.0)
+
+    @classmethod
+    def agy_cli_due(cls, why: str, since: float, busy_ago: float | None) -> bool:
+        if why == "now":
+            return True
+        if why in ("turnEnd", "wake"):
+            return since >= 20.0
+        if why == "tick":
+            return cls.agy_cli_tick_due(since, busy_ago)
+        return False
+
+    @classmethod
+    def find_cli_binary(cls) -> str | None:
+        override = os.environ.get("CROSSPET_AGY_BIN")
+        if override:
+            return override if (os.path.isfile(override) and os.access(override, os.X_OK)) else None
+        if cls.cached_cli_binary and os.path.isfile(cls.cached_cli_binary) and os.access(cls.cached_cli_binary, os.X_OK):
+            return cls.cached_cli_binary
+        cls.cached_cli_binary = None
+        found = shutil.which("agy")
+        if found:
+            cls.cached_cli_binary = found
+            return found
+        shell_found = CodexQuotaSource.login_shell_which("agy")
+        if shell_found and os.path.isfile(shell_found) and os.access(shell_found, os.X_OK):
+            cls.cached_cli_binary = shell_found
+            return shell_found
+        for cand in (
+            Path.home() / ".local" / "bin" / "agy",
+            Path.home() / ".gemini" / "antigravity-cli" / "bin" / "agy",
+            Path("/usr/local/bin/agy"),
+            Path("/usr/bin/agy"),
+        ):
+            if cand.is_file() and os.access(cand, os.X_OK):
+                cls.cached_cli_binary = str(cand)
+                return cls.cached_cli_binary
+        return None
+
+    @staticmethod
     def daemon_dir() -> Path:
         return Path.home() / ".gemini" / "antigravity" / "daemon"
+
+    @classmethod
+    def daemon_dirs(cls) -> tuple[Path, Path]:
+        return (cls.daemon_dir(), Path.home() / ".gemini" / "antigravity-cli" / "daemon")
 
     @staticmethod
     def pid_alive(pid: int) -> bool:
@@ -266,36 +314,38 @@ class AntigravityQuota:
     @classmethod
     def antigravity_hub(
         cls,
-        dir_path: Path,
+        dir_path: Path | Sequence[Path],
         alive: Callable[[int], bool] | None = None,
     ) -> tuple[int, str, int | None] | None:
         is_alive = alive or cls.pid_alive
-        if not dir_path.is_dir():
-            return None
+        dirs = [dir_path] if isinstance(dir_path, Path) else list(dir_path)
         found: list[tuple[int, str, int | None, float]] = []
-        for entry in dir_path.iterdir():
-            name = entry.name
-            if not (name.startswith("hub_") and name.endswith(".json")):
+        for dp in dirs:
+            if not dp.is_dir():
                 continue
-            try:
-                obj = json.loads(entry.read_text(encoding="utf-8"))
-                if not isinstance(obj, dict):
+            for entry in dp.iterdir():
+                name = entry.name
+                if not (name.startswith("hub_") and name.endswith(".json")):
                     continue
-                pid_raw = obj.get("pid")
-                if not isinstance(pid_raw, (int, float)) or isinstance(pid_raw, bool):
+                try:
+                    obj = json.loads(entry.read_text(encoding="utf-8"))
+                    if not isinstance(obj, dict):
+                        continue
+                    pid_raw = obj.get("pid")
+                    if not isinstance(pid_raw, (int, float)) or isinstance(pid_raw, bool):
+                        continue
+                    pid = int(pid_raw)
+                    if not is_alive(pid):
+                        continue
+                    token = obj.get("csrfToken")
+                    if not isinstance(token, str) or not token:
+                        continue
+                    port_raw = obj.get("httpsPort")
+                    port = int(port_raw) if isinstance(port_raw, (int, float)) and not isinstance(port_raw, bool) else None
+                    mtime = entry.stat().st_mtime
+                    found.append((pid, token, port, mtime))
+                except (OSError, ValueError):
                     continue
-                pid = int(pid_raw)
-                if not is_alive(pid):
-                    continue
-                token = obj.get("csrfToken")
-                if not isinstance(token, str) or not token:
-                    continue
-                port_raw = obj.get("httpsPort")
-                port = int(port_raw) if isinstance(port_raw, (int, float)) and not isinstance(port_raw, bool) else None
-                mtime = entry.stat().st_mtime
-                found.append((pid, token, port, mtime))
-            except (OSError, ValueError):
-                continue
         if not found:
             return None
         best = max(found, key=lambda x: x[3])
@@ -378,6 +428,86 @@ class AntigravityQuota:
         return None, None
 
     @classmethod
+    def parse_cli_output(cls, stdout: str) -> tuple[dict[str, Any] | None, str | None]:
+        raw = (stdout or "").strip()
+        if not raw:
+            return None, "agy usage 没有输出"
+        obj: Any = None
+        if raw.startswith("{") and raw.endswith("}"):
+            try:
+                obj = json.loads(raw)
+            except ValueError:
+                obj = None
+        if not isinstance(obj, dict):
+            for line in reversed(raw.splitlines()):
+                s = line.strip()
+                if s.startswith("{") and s.endswith("}"):
+                    try:
+                        cand = json.loads(s)
+                        if isinstance(cand, dict):
+                            obj = cand
+                            break
+                    except ValueError:
+                        continue
+        if not isinstance(obj, dict):
+            return None, "agy usage 输出不是 JSON"
+        status = obj.get("status")
+        if isinstance(status, str) and status and status != "SUCCESS":
+            return None, str(obj.get("error") or f"agy usage 状态 {status}")
+        parsed = cls.antigravity_parse(obj)
+        return (parsed, None) if parsed else (None, "agy usage 没给额度")
+
+    @classmethod
+    def query_cli(cls, binary: str, timeout: float = 20.0) -> tuple[dict[str, Any] | None, str | None, int]:
+        started = time.monotonic()
+        try:
+            proc = subprocess.Popen(
+                [binary, "usage", "--json"],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+            )
+        except Exception as exc:
+            cls.cached_cli_binary = None
+            return None, f"起不来 agy：{exc}", int((time.monotonic() - started) * 1000)
+
+        try:
+            try:
+                out, err = proc.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                try:
+                    proc.terminate()
+                    proc.wait(timeout=0.5)
+                except Exception:
+                    try:
+                        proc.kill()
+                        proc.wait(timeout=0.5)
+                    except Exception:
+                        pass
+                return None, f"超时（{int(timeout)} 秒没回）", int((time.monotonic() - started) * 1000)
+            except Exception as exc:
+                return None, f"读取 agy 出错：{exc}", int((time.monotonic() - started) * 1000)
+
+            ms = int((time.monotonic() - started) * 1000)
+            parsed, parse_err = cls.parse_cli_output(out)
+            if parsed is not None:
+                return parsed, None, ms
+            if proc.returncode not in (0, None):
+                detail = parse_err if parse_err and parse_err != "agy usage 没有输出" else (err.strip().splitlines()[-1] if err and err.strip() else f"agy 退出码 {proc.returncode}")
+                return None, detail, ms
+            return None, parse_err, ms
+        finally:
+            for stream in (proc.stdout, proc.stderr):
+                if stream is not None:
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+
+    @classmethod
     def antigravity_parse(cls, obj: Any) -> dict[str, Any] | None:
         return cls.antigravity_summary(obj) or cls.antigravity_quota(obj)
 
@@ -385,10 +515,17 @@ class AntigravityQuota:
     def antigravity_summary(obj: Any) -> dict[str, Any] | None:
         if not isinstance(obj, dict):
             return None
+        groups = None
         resp = obj.get("response")
-        if not isinstance(resp, dict):
-            return None
-        groups = resp.get("groups")
+        if isinstance(resp, dict) and isinstance(resp.get("groups"), list):
+            groups = resp.get("groups")
+        else:
+            status = obj.get("status")
+            if status in (None, "SUCCESS"):
+                cmd = obj.get("command")
+                data = cmd.get("data") if isinstance(cmd, dict) else None
+                if isinstance(data, dict) and isinstance(data.get("groups"), list):
+                    groups = data.get("groups")
         if not isinstance(groups, list):
             return None
 
@@ -401,7 +538,7 @@ class AntigravityQuota:
         rows: list[tuple[str, float, datetime | None]] = []
         bars: list[dict[str, Any]] = []
         indexed = list(enumerate(groups))
-        indexed.sort(key=lambda item: (0 if "Gemini" in str((item[1] or {}).get("displayName") or "") else 1, item[0]))
+        indexed.sort(key=lambda item: (0 if "Gemini" in str(((item[1] or {}).get("displayName") or (item[1] or {}).get("name")) or "") else 1, item[0]))
 
         win_names = {"weekly": "本周", "daily": "今日", "5h": "5小时"}
         win_order = {"5h": 0, "daily": 1, "weekly": 2}
@@ -409,7 +546,7 @@ class AntigravityQuota:
         for _, g in indexed:
             if not isinstance(g, dict):
                 continue
-            title = str(g.get("displayName") or "")
+            title = str(g.get("displayName") or g.get("name") or "")
             is_gemini = title.lower() == "gemini models"
             is_gpt = (not is_gemini) and ("Claude" in title or "GPT" in title)
             name = "Gemini" if is_gemini else "Claude/GPT" if is_gpt else title
@@ -421,11 +558,13 @@ class AntigravityQuota:
                 if not isinstance(b, dict):
                     continue
                 rf = b.get("remainingFraction")
+                if rf is None:
+                    rf = b.get("remaining_fraction")
                 left = float(rf) if isinstance(rf, (int, float)) and not isinstance(rf, bool) else 0.0
                 win = str(b.get("window") or "")
-                disp = b.get("displayName")
+                disp = b.get("displayName") or b.get("name")
                 window = win_names.get(win) or (disp if isinstance(disp, str) and disp else win)
-                reset = _parse_iso(b.get("resetTime"))
+                reset = _parse_iso(b.get("resetTime") or b.get("reset_time"))
                 cands.append((win, window, left, reset))
 
             if not cands:

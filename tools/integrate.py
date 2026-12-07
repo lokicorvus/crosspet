@@ -985,11 +985,37 @@ def has_grok() -> bool:
 ANTIGRAVITY_HOOKS = HOME / ".gemini/config/hooks.json"
 
 
+def antigravity_homes() -> tuple[Path, Path]:
+    base = ANTIGRAVITY_HOOKS.parent.parent
+    return (base / "antigravity", base / "antigravity-cli")
+
+
+def agy_cli_path() -> str | None:
+    exe = "agy.exe" if os.name == "nt" else "agy"
+    which = shutil.which("agy")
+    if which:
+        return which
+    cands = [
+        HOME / ".local/bin" / exe,
+        HOME / ".gemini/antigravity-cli/bin" / exe,
+    ]
+    if os.name == "nt":
+        local = Path(os.environ.get("LOCALAPPDATA") or (HOME / "AppData/Local"))
+        cands.append(local / "Programs/antigravity-cli" / exe)
+    else:
+        cands.extend((Path("/opt/homebrew/bin/agy"), Path("/usr/local/bin/agy")))
+    for p in cands:
+        if p.is_file():
+            return str(p)
+    return None
+
+
 def antigravity(install: bool) -> None:
     if not install and not ANTIGRAVITY_HOOKS.exists():
         return
-    # Antigravity 第一次打开时会建 ~/.gemini/antigravity；只有 Gemini CLI 时没有这个目录
-    if install and not found(ANTIGRAVITY_HOOKS.parent.parent / "antigravity", "Antigravity"):
+    # Antigravity 桌面版第一次打开时会建 ~/.gemini/antigravity，Antigravity CLI 会建 ~/.gemini/antigravity-cli
+    if install and not any(found(d, "Antigravity", quiet=True) for d in antigravity_homes()):
+        print("  没找到 Antigravity 的配置目录（~/.gemini/antigravity 或 ~/.gemini/antigravity-cli），请先安装并打开一次 Antigravity 或运行一次 agy 再接入")
         return
     data = load_json(ANTIGRAVITY_HOOKS) if ANTIGRAVITY_HOOKS.exists() else {}
     if install:
@@ -1411,7 +1437,7 @@ def installed() -> list:
     if has_hooks(CODEX_HOOKS) and found(CODEX_HOOKS.parent, "", ("hooks.json",), quiet=True): result.append("codex")
     if dsh.exists() and DSH_BLOCK_START in dsh.read_text(encoding="utf-8"): result.append("deepseek")
     if has_hooks(GEMINI_SETTINGS) and found(GEMINI_SETTINGS.parent, "", ("settings.json", "config"), quiet=True): result.append("gemini")
-    if has_antigravity() and (ANTIGRAVITY_HOOKS.parent.parent / "antigravity").is_dir(): result.append("antigravity")
+    if has_antigravity() and any(d.is_dir() for d in antigravity_homes()): result.append("antigravity")
     if any(has_hooks(d / "settings.json") for d in workbuddy_dirs()): result.append("workbuddy")
     if has_zcode() and found(ZCODE_HOME, "", ("cli",), quiet=True): result.append("zcode")
     if has_hermes(): result.append("hermes")
@@ -1709,7 +1735,9 @@ def diagnose() -> str:
     L.append(f"[CC GUI] {file_state(CCGUI_HOME / 'plugins.json', has_ccgui)}；最近消息 {seen('ccgui')}")
     L.append(f"[Grok Build] {file_state(GROK_HOOKS, has_grok)}；最近消息 {seen('grok')}")
     L.append(f"[OpenCode] {file_state(OPENCODE_PLUGIN, has_opencode)}；环境变量 {env_line('OPENCODE_CONFIG_DIR')}；最近消息 {seen('opencode')}")
-    L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, has_antigravity)}；最近消息 {seen('antigravity')}")
+    agy_dirs = [short(d) for d in antigravity_homes() if d.is_dir()]
+    cli_bin = agy_cli_path()
+    L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, has_antigravity)}；目录 {'、'.join(agy_dirs) or '无'}；agy 命令行 {short(Path(cli_bin)) if cli_bin else '没找到'}；最近消息 {seen('antigravity')}")
     for d in workbuddy_dirs():
         if d.exists():
             L.append(f"[WorkBuddy] {file_state(d / 'settings.json', lambda d=d: has_hooks(d / 'settings.json'))}")

@@ -50,6 +50,11 @@ extension App {
                         codexBusyAt = nil
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.refreshCodexQuota(.turnEnd) }
                     } else { codexBusyAt = stamp }   // 在干活：定时查额度改成 1 分钟一次（codexTickDue）
+                } else if kind == "state", id == "gemini" {
+                    if text.contains("\"event\": \"Stop\"") || text.contains("\"event\":\"Stop\"") {
+                        agyBusyAt = nil
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.refreshAntigravityQuota(.turnEnd) }
+                    } else { agyBusyAt = stamp }
                 }
             }
         }

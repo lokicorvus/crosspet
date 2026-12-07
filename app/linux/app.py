@@ -200,6 +200,8 @@ class CrossPetApp:
         self.agy_last: tuple[dict[str, Any], float] | None = None
         self.agy_live = False
         self.agy_live_at = 0.0
+        self.agy_cli_at = -1e9
+        self.agy_source: str | None = None
         self.agy_busy_at: float | None = None
         self.agy_in_flight = False
         self.agy_pending_force = False
@@ -2096,7 +2098,7 @@ class CrossPetApp:
     def _check_antigravity_daemon(self) -> None:
         if not self.ready or not self.config.get_bool("agyQuota", False):
             return
-        hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dir())
+        hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs())
         sig = (hub[0], hub[2]) if hub is not None else None
         if sig == self._agy_hub_sig:
             return
@@ -2203,7 +2205,14 @@ class CrossPetApp:
         self.agy_live_at = time.monotonic()
 
         def worker() -> None:
-            hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dir())
+            hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs())
+            parsed: dict[str, Any] | None = None
+            ok_port: int | None = None
+            pid = 0
+            note = ""
+            attempted = False
+            via_cli = False
+
             if hub is not None:
                 pid, token, port = hub
                 ports: list[int] = []
@@ -2214,54 +2223,70 @@ class CrossPetApp:
                 if not ports:
                     ports.extend(AntigravityQuota.listening_ports(pid))
                 src_note = "daemon 文件"
+                attempted = True
+                parsed, ok_port = AntigravityQuota.query_ports(pid, token, ports)
+                if parsed is None and self.agy_port and self.agy_port[0] == pid:
+                    extra_ports = [p for p in AntigravityQuota.listening_ports(pid) if p not in ports]
+                    if extra_ports:
+                        ports.extend(extra_ports)
+                        parsed, ok_port = AntigravityQuota.query_ports(pid, token, extra_ports)
+                note = f"{_clock()} 找到服务进程（令牌来自{src_note}），端口 {len(ports)} 个"
             else:
                 srv = AntigravityQuota.antigravity_server()
-                if srv is None:
-                    def no_srv() -> bool:
-                        self.agy_in_flight = False
-                        self.agy_live = False
-                        self.agy_port = None
-                        self._push_agy_stale()
-                        self.last_agy_note = f"{_clock()} 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌）"
-                        if self.agy_pending_force:
-                            self.agy_pending_force = False
-                            GLib.timeout_add(300, lambda: (self.refresh_antigravity_quota("now"), False)[1])
-                        return False
+                if srv is not None:
+                    pid, token = srv
+                    ports = [self.agy_port[1]] if (self.agy_port and self.agy_port[0] == pid) else []
+                    for p in AntigravityQuota.listening_ports(pid):
+                        if p not in ports:
+                            ports.append(p)
+                    src_note = "启动参数"
+                    attempted = True
+                    parsed, ok_port = AntigravityQuota.query_ports(pid, token, ports)
+                    if parsed is None and self.agy_port and self.agy_port[0] == pid:
+                        extra_ports = [p for p in AntigravityQuota.listening_ports(pid) if p not in ports]
+                        if extra_ports:
+                            ports.extend(extra_ports)
+                            parsed, ok_port = AntigravityQuota.query_ports(pid, token, extra_ports)
+                    note = f"{_clock()} 找到服务进程（令牌来自{src_note}），端口 {len(ports)} 个"
 
-                    GLib.idle_add(no_srv)
-                    return
-                pid, token = srv
-                ports = [self.agy_port[1]] if (self.agy_port and self.agy_port[0] == pid) else []
-                for p in AntigravityQuota.listening_ports(pid):
-                    if p not in ports:
-                        ports.append(p)
-                src_note = "启动参数"
-
-            parsed, ok_port = AntigravityQuota.query_ports(pid, token, ports)
-            if parsed is None and self.agy_port and self.agy_port[0] == pid:
-                extra_ports = [p for p in AntigravityQuota.listening_ports(pid) if p not in ports]
-                if extra_ports:
-                    ports.extend(extra_ports)
-                    parsed, ok_port = AntigravityQuota.query_ports(pid, token, extra_ports)
-            note = f"{_clock()} 找到服务进程（令牌来自{src_note}），端口 {len(ports)} 个"
+            if parsed is None:
+                cli_since = time.monotonic() - getattr(self, "agy_cli_at", -1e9)
+                busy_ago = (time.time() - self.agy_busy_at) if self.agy_busy_at is not None else None
+                if AntigravityQuota.agy_cli_due(why, cli_since, busy_ago):
+                    bin_path = AntigravityQuota.find_cli_binary()
+                    if bin_path:
+                        via_cli = True
+                        attempted = True
+                        self.agy_cli_at = time.monotonic()
+                        parsed, cli_err, cli_ms = AntigravityQuota.query_cli(bin_path, timeout=20.0)
+                        if parsed is not None:
+                            note = f"{_clock()} （agy 命令行，{cli_ms / 1000:.1f} 秒）"
+                        else:
+                            note = f"{_clock()} agy 命令行失败：{cli_err or '原因不明'}"
+                    elif not attempted:
+                        note = f"{_clock()} 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌，也没找到 agy 命令）"
+                elif not attempted:
+                    note = f"{_clock()} 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌）"
 
             def finish() -> bool:
                 self.agy_in_flight = False
-                self.last_agy_note = note
+                if note:
+                    self.last_agy_note = note
                 if not self.config.get_bool("agyQuota", False):
                     self.agy_pending_force = False
                     return False
-                if parsed is not None and ok_port is not None:
+                if parsed is not None and (ok_port is not None or via_cli):
                     now_ts = time.time()
-                    self.agy_port = (pid, ok_port)
+                    self.agy_port = (pid, ok_port) if (not via_cli and ok_port is not None) else None
                     self.agy_last = (parsed, now_ts)
+                    self.agy_source = "cli" if via_cli else "daemon"
                     self.agy_live = True
                     self.quota_js("gemini", f"setQuota('gemini', {json.dumps(parsed, ensure_ascii=False)})")
-                else:
+                elif attempted or getattr(self, "agy_source", None) != "cli" or self.agy_last is None:
                     self.agy_port = None
                     self.agy_live = False
                     self._push_agy_stale()
-                    if why in ("daemon", "now", "front"):
+                    if attempted and not via_cli and why in ("daemon", "now", "front"):
                         GLib.timeout_add(2500, lambda: (self.refresh_antigravity_quota("turnEnd"), False)[1])
                 if self.agy_pending_force:
                     self.agy_pending_force = False
@@ -3024,6 +3049,7 @@ class CrossPetApp:
                         self.refresh_antigravity_quota("now")
                     else:
                         self.agy_last = None
+                        self.agy_source = None
                         self.agy_live = False
                         self.agy_pending_force = False
                         self.quota_js("gemini", "setQuota('gemini', null)")

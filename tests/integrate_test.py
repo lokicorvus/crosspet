@@ -667,5 +667,42 @@ class DeepSeekPatchTests(unittest.TestCase):
         self.assertEqual(self.patch.read_text(encoding='utf-8'), DSH_USER + readded + integrate.DSH_BLOCK)
 
 
+class AntigravityCliIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.home = Path(self.tmp.name)
+        self.gemini_dir = self.home / '.gemini'
+        self.hooks = self.gemini_dir / 'config' / 'hooks.json'
+        self.patches = [
+            mock.patch.object(integrate, 'HOME', self.home),
+            mock.patch.object(integrate, 'ANTIGRAVITY_HOOKS', self.hooks),
+        ]
+        for p in self.patches:
+            p.start()
+
+    def tearDown(self):
+        for p in reversed(self.patches):
+            p.stop()
+        self.tmp.cleanup()
+
+    def test_install_succeeds_with_only_antigravity_cli_dir(self):
+        cli_dir = self.gemini_dir / 'antigravity-cli'
+        cli_dir.mkdir(parents=True)
+        with contextlib.redirect_stdout(io.StringIO()):
+            integrate.antigravity(True)
+        self.assertTrue(integrate.has_antigravity())
+        self.assertIn('antigravity', integrate.installed())
+        with contextlib.redirect_stdout(io.StringIO()):
+            integrate.antigravity(False)
+        self.assertFalse(integrate.has_antigravity())
+        self.assertNotIn('antigravity', integrate.installed())
+
+    def test_skips_when_neither_desktop_nor_cli_dir_exists(self):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            integrate.antigravity(True)
+        self.assertIn('antigravity-cli', out.getvalue())
+        self.assertFalse(integrate.has_antigravity())
+
+
 if __name__ == '__main__':
     unittest.main()

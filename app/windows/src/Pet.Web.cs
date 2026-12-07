@@ -116,6 +116,11 @@ namespace CrossPet
                             if (value.TryGetValue("event", out var ev) && ev as string == "Stop") { codexBusyAt = null; After(1500, () => RefreshCodexQuota(CodexWhy.TurnEnd)); }
                             else codexBusyAt = DateTime.UtcNow;   // 在干活：定时查额度改成 1 分钟一次（CodexTickDue）
                         }
+                        else if (id == "gemini")
+                        {
+                            if (value.TryGetValue("event", out var ev) && ev as string == "Stop") { agyBusyAt = null; After(1500, () => _ = RefreshGeminiQuota(AgyWhy.TurnEnd)); }
+                            else agyBusyAt = DateTime.UtcNow;
+                        }
                     }
                     else QuotaJS(id, $"setQuota({Q(id)}, {json})");   // 额外那只是这个角色、显示额度：也拿一份
                 }

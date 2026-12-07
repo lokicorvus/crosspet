@@ -56,7 +56,7 @@ namespace CrossPet
             if (hidden) CloseNotebook();
             if (!hidden) { fullscreenOverride = true; hiddenForFullscreen = false; }
             SetConcealed(hidden);
-            if (!hidden) RefreshCodexQuota(CodexWhy.Tick);   // 藏着时没查：叫回来补一次（自带间隔，不会多问）
+            if (!hidden) { RefreshCodexQuota(CodexWhy.Tick); RefreshQuota(AgyWhy.Tick); }   // 藏着时没查：叫回来补一次（自带间隔，不会多问）
         }
 
         public void Recenter()
