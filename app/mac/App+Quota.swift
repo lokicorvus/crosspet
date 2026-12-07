@@ -178,7 +178,7 @@ extension App {
                     Self.queryAgyCli(binary: bin) { q, err, ms in
                         DispatchQueue.main.async {
                             self.agyInFlight = false
-                            guard self.defaults.bool(forKey: "agyQuota") else { return }
+                            guard defaults.bool(forKey: "agyQuota") else { return }
                             if let q {
                                 self.agyPort = nil
                                 self.agyLast = (q, Date())
