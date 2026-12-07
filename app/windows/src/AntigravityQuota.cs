@@ -201,6 +201,7 @@ namespace CrossPet
             {
                 System.IO.Path.Combine(profile, ".local", "bin", "agy.exe"),
                 System.IO.Path.Combine(profile, ".gemini", "antigravity-cli", "bin", "agy.exe"),
+                System.IO.Path.Combine(local, "agy", "bin", "agy.exe"),
                 System.IO.Path.Combine(local, "Programs", "antigravity-cli", "agy.exe"),
             })
                 if (System.IO.File.Exists(f) && LooksLikeCli(f)) return cachedCli = f;

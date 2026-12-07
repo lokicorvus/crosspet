@@ -46,7 +46,7 @@ static class Program
     }
     static async Task Complete(Pet pet, int index, bool allowed = true)
     {
-        pet.Requests[index].Reply.SetResult(allowed ? "true" : "false");
+        pet.Requests[index].Reply.SetResult(allowed ? "\"ok\"" : "\"blocked\"");
         await Task.Delay(30);
     }
     static async Task Check(string name, Func<Task> body)

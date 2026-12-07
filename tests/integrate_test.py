@@ -676,6 +676,7 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
         self.patches = [
             mock.patch.object(integrate, 'HOME', self.home),
             mock.patch.object(integrate, 'ANTIGRAVITY_HOOKS', self.hooks),
+            mock.patch.object(integrate, 'DSH_PROFILE', self.home / '.dsh' / 'profiles' / 'desktop'),
         ]
         for p in self.patches:
             p.start()
@@ -702,6 +703,15 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
             integrate.antigravity(True)
         self.assertIn('antigravity-cli', out.getvalue())
         self.assertFalse(integrate.has_antigravity())
+
+    def test_agy_cli_path_finds_windows_localappdata_agy_bin(self):
+        exe = self.home / 'agy' / 'bin' / 'agy.exe'
+        exe.parent.mkdir(parents=True)
+        exe.write_bytes(b'')
+        with mock.patch.object(integrate.shutil, 'which', return_value=None), \
+                mock.patch.object(integrate.os, 'name', 'nt'), \
+                mock.patch.dict(integrate.os.environ, {'LOCALAPPDATA': str(self.home)}, clear=False):
+            self.assertEqual(integrate.agy_cli_path(), str(exe))
 
 
 if __name__ == '__main__':

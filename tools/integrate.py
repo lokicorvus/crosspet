@@ -1001,6 +1001,7 @@ def agy_cli_path() -> str | None:
     ]
     if os.name == "nt":
         local = Path(os.environ.get("LOCALAPPDATA") or (HOME / "AppData/Local"))
+        cands.append(local / "agy/bin" / exe)
         cands.append(local / "Programs/antigravity-cli" / exe)
     else:
         cands.extend((Path("/opt/homebrew/bin/agy"), Path("/usr/local/bin/agy")))
