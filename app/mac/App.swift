@@ -62,6 +62,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // Gemini 额度 用的
     var agySession: URLSession?
     var agyPort: (pid: Int32, port: Int)?
+    var agyTurnEnd: DispatchWorkItem?   // Antigravity 回完一轮后要查的那次额度
     var agyLast: (quota: [String: Any], at: Date)?   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
     var pageCrashes: [Date] = []   // 主桌宠页面的网页进程最近几次退出的时间（见 webViewWebContentProcessDidTerminate）
 

@@ -44,6 +44,13 @@ extension App {
                     js("applyCharState(\(quote(id)), \(text))")
                     if id != "current" { noteCharState(id, text, stamp) }
                 } else { quotaJS(id, "setQuota(\(quote(id)), \(text))") }
+                // Antigravity 回完一轮：也马上查一次。子代理会连着结束好几个，只查最后一次
+                if id == "gemini", parsed?["event"] as? String == "Stop" {
+                    agyTurnEnd?.cancel()
+                    let ask = DispatchWorkItem { [weak self] in self?.refreshAntigravityQuota() }
+                    agyTurnEnd = ask
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.5, execute: ask)
+                }
                 // Codex 回完一轮：额度记录刚写进会话，马上读一次（不然要等每分钟一次的定时刷新）
                 if kind == "state", id == "gpt" {
                     if text.contains("\"event\": \"Stop\"") || text.contains("\"event\":\"Stop\"") {

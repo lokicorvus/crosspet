@@ -93,6 +93,7 @@ namespace CrossPet
             QuotaJS("gpt", $"setCodexQuota({Store.Json.Serialize(p)})");   // 多桌宠：额外那只是 GPT、显示额度：也拿一份
         }
         bool askingGemini;
+        int agyTurnEnds;   // Antigravity 回完了几轮（Poll 里等 1.5 秒再查额度，只认最后一次）
         Dictionary<string, object> agyLast; DateTime agyLastAt;   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
         async Task RefreshGeminiQuota()
         {

@@ -1400,6 +1400,7 @@ const SESSION_DONE_SHOW = 4  // 干完 / 出错的卡片停几秒
 const SESSION_FLIP = 1500    // 左右两帧多久换一次
 let multi = null             // 正在演：{ side, flipTimer, cards: Map(会话id → {el, pose, shownAt, pending}), order: [会话id] }
 
+let multiWait = null        // 等「派小帮手」演完再进多会话
 function setSessions(id, map) {
   sessions[id] = Companions.endSessionsByQuit(map || {}, clientQuitAt)
   updateCompanions()   // 先算主桌宠占着哪个客户端，refreshMulti 只演那个客户端的会话
@@ -1425,6 +1426,9 @@ function refreshMulti() {
   const live = Object.entries(map).map(([sid, e]) => [sid, e, sessionKind(e, now)]).filter(x => x[2])
   const busy = live.filter(x => x[2] === 'work' || x[2] === 'ask').length
   if (!multi && (busy < 2 || egg || farewellLine !== null || updatingNow)) return
+  // 刚派出子代理（Antigravity 的子代理算另一个对话）：先把「派小帮手」演完，再手忙脚乱
+  const left = pose === 'delegating' ? shownAt + DWELL - Date.now() : 0
+  if (!multi && left > 0) { clearTimeout(multiWait); multiWait = characterTimeout(refreshMulti, left); return }
   // 只剩一个（或没有）对话在干活：等干完 / 出错的卡片演完（几秒），她就恢复成平常一个对话的样子
   if (multi && busy < 2 && !live.some(x => x[2] === 'done' || x[2] === 'error')) return endMulti()
   if (!multi) startMulti()

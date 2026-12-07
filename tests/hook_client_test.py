@@ -16,7 +16,7 @@ HOOK = REPO / 'integrations/crosspet-hook.py'
 INHERITED = ('CLAUDE_CODE_ENTRYPOINT', 'GROK_HOOK_EVENT', 'ANTHROPIC_MODEL', 'ANTHROPIC_BASE_URL')
 
 
-class HookClientTests(unittest.TestCase):
+class HookClientBase(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.data = Path(self.tmp.name) / 'data'
@@ -48,6 +48,8 @@ class HookClientTests(unittest.TestCase):
         p = self.data / 'events' / f'{integration}.jsonl'
         return [json.loads(l) for l in p.read_text(encoding='utf-8').splitlines() if l.strip()]
 
+
+class HookClientTests(HookClientBase):
     def test_claude_desktop_entrypoint(self):
         self.fire('claude', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'tool_name': 'Bash'},
                   entrypoint='claude-desktop')
@@ -186,6 +188,38 @@ class HookClientTests(unittest.TestCase):
         cli = self.read('claude@claude-cli-state.json')
         self.assertEqual(cli['pose'], 'thinking')
         self.assertNotIn('after', cli)
+
+
+class AntigravitySubagentTests(HookClientBase):
+    # Antigravity 派子代理：子代理是新的会话 id，开始思考时不能把主对话刚写的「派小帮手」盖掉
+    def agy(self, kind, sid, tool=None):
+        env = {k: v for k, v in os.environ.items() if k not in INHERITED}
+        env.update(CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state))
+        event = {'conversationId': sid, **({'toolCall': {'name': tool, 'args': {}}} if tool else {})}
+        p = subprocess.run([sys.executable, str(HOOK), 'gemini', kind], input=json.dumps(event).encode(), capture_output=True, env=env, timeout=10)
+        self.assertEqual(p.returncode, 0, p.stderr.decode('utf-8', 'replace'))
+        return self.read('gemini-state.json')
+
+    def test_subagents_keep_delegating(self):
+        at = self.agy('PostToolUse', 'main', 'invoke_subagent')['ts']
+        for sid in ('sub1', 'sub2', 'main'):   # 一次派两个，主对话也接着想：都捎带同一次派活，桌宠只演一遍
+            s = self.agy('PreInvocation', sid)
+            self.assertEqual((s['pose'], s.get('after'), s.get('afterTs')), ('thinking', 'delegating', at), sid)
+        # 子代理自己的卡片是思考，不是派活
+        self.assertEqual(self.read('gemini-sessions.json')['sub1']['pose'], 'thinking')
+
+    def test_other_actions_do_not_cross_sessions(self):
+        self.agy('PostToolUse', 'main', 'run_command')
+        self.assertNotIn('after', self.agy('PreInvocation', 'other'))
+
+    def test_old_delegating_is_not_carried(self):
+        self.agy('PostToolUse', 'main', 'invoke_subagent')
+        for p in self.state.glob('gemini*-state.json'):
+            p.write_text(json.dumps({**json.loads(p.read_text()), 'ts': 1}))
+        self.assertNotIn('after', self.agy('PreInvocation', 'sub1'))
+
+    def test_message_to_subagent_is_delegating(self):
+        self.assertEqual(self.agy('PostToolUse', 'main', 'send_message')['pose'], 'delegating')
 
 
 if __name__ == '__main__':

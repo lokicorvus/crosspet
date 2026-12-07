@@ -110,6 +110,12 @@ namespace CrossPet
                         if (id != "current" && pose != "idle" && pose != "sleeping" && DateTimeOffset.UtcNow.ToUnixTimeSeconds() - ts < 30 && ts > latestActive.ts) latestActive = (id, ts);
                         Js($"applyCharState({Q(id)}, {json})");
                         if (id != "current") NoteCharState(id, json, pose, fi.LastWriteTimeUtc);   // 多桌宠：旧钩子没有按客户端的状态时给额外那只
+                        // Antigravity 回完一轮：也马上查一次。子代理会连着结束好几个，只查最后一次
+                        if (id == "gemini" && value.TryGetValue("event", out var gev) && gev as string == "Stop")
+                        {
+                            var n = ++agyTurnEnds;
+                            After(1500, () => { if (n == agyTurnEnds) RefreshQuota(); });
+                        }
                         // Codex 回完一轮：额度记录刚写进会话，马上读一次（不然要等每分钟一次的定时刷新）
                         if (id == "gpt")
                         {
