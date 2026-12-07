@@ -108,7 +108,7 @@ namespace CrossPet
         Rectangle doubleClickArea;
         string clickedCharacter;
 
-        public bool IsPetDoubleClick(string pointer, string character, bool onPet)
+        public bool HandleAppClick(string pointer, string character, bool onPet, Action activate)
         {
             if (pointer != "click" || !onPet || string.IsNullOrWhiteSpace(character) || !GetCursorPos(out var point))
             {
@@ -119,13 +119,16 @@ namespace CrossPet
                 && clickedCharacter == character && doubleClickArea.Contains(point))
             {
                 clickInterval.Reset();
+                if (!Store.Flag("singleClickApp")) activate();
                 return true;
             }
             var size = Forms.SystemInformation.DoubleClickSize;
             doubleClickArea = new Rectangle(point.X - size.Width / 2, point.Y - size.Height / 2, size.Width, size.Height);
             clickedCharacter = character;
             clickInterval.Restart();
-            return false;
+            if (!Store.Flag("singleClickApp")) return false;
+            activate();
+            return true;
         }
 
         /// <summary>按住左键时不改（拖动中，或在别的窗口上按着拖过来）</summary>
