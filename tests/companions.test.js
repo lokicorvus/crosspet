@@ -86,6 +86,13 @@ test('导出时间常数', () => {
 })
 
 // ---- mainClaim ----
+test('双击主桌宠优先用已占用的客户端，单桌宠使用近期会话', () => {
+  const sessions = { claude: { a: { client: 'cursor', ts: NOW / 1000, pose: 'reading' } } }
+  assert.equal(C.clickClient('claude', null, sessions, NOW), 'cursor')
+  assert.equal(C.clickClient('claude', { key: 'claude@claude-desktop' }, sessions, NOW), 'claude-desktop')
+  assert.equal(C.clickClient('claude', { key: 'gpt@codex' }, sessions, NOW), 'cursor')
+  assert.equal(C.clickClient('gpt', null, sessions, NOW), null)
+})
 
 const desktopCli = (desktop, cli) => C.clientsOf({ claude: {
   a: { ts: ago(10), pose: 'running', client: 'claude-desktop', ...desktop },

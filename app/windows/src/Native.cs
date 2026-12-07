@@ -128,9 +128,10 @@ namespace CrossPet
         }
 
         /// <summary>前台窗口所属程序的文件名（小写，如 codex.exe）；取不到返回空串。只看程序名，不读窗口标题和内容</summary>
-        public static string ForegroundExe()
+        public static string ForegroundExe() => WindowExe(GetForegroundWindow());
+
+        static string WindowExe(IntPtr hwnd)
         {
-            var hwnd = GetForegroundWindow();
             if (hwnd == IntPtr.Zero) return "";
             GetWindowThreadProcessId(hwnd, out var pid);
             if (pid == 0) return "";
@@ -142,6 +143,36 @@ namespace CrossPet
                 return QueryFullProcessImageName(h, 0, sb, ref size) ? Path.GetFileName(sb.ToString()).ToLowerInvariant() : "";
             }
             finally { CloseHandle(h); }
+        }
+
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr hwnd);
+
+        internal static bool FocusDesktopWindow(IntPtr target)
+        {
+            if (IsIconic(target)) ShowWindowAsync(target, 9); // SW_RESTORE
+            return SetForegroundWindow(target);
+        }
+
+        internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables)
+        {
+            // EnumWindows visits the most recently foregrounded ordinary window first.
+            // Electron also creates hidden helper windows with the same executable name.
+            IntPtr target = IntPtr.Zero;
+            int best = int.MaxValue;
+            EnumWindows((hwnd, _) =>
+            {
+                if (!IsWindowVisible(hwnd) || (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0
+                    || GetWindowTextLength(hwnd) == 0) return true;
+                if (DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return true;
+                int rank = executables.IndexOf(WindowExe(hwnd));
+                if (rank < 0 || rank >= best) return true;
+                best = rank;
+                target = hwnd;
+                return rank != 0;
+            }, IntPtr.Zero);
+            return target;
         }
 
         /// <summary>前台窗口一变就回调（系统事件推送，不用轮询）。返回值要一直留着，否则回调会被回收</summary>

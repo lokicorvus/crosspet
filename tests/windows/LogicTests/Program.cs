@@ -12,6 +12,23 @@ static class Program
 
     static int Main()
     {
+        var apps = new Dictionary<string, object> {
+            ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
+            ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
+            ["antigravity ide.exe"] = "gemini"
+        };
+        List<string> Apps(string pet, string client) => DesktopApps.Candidates(pet, client, apps);
+        Check("Claude 模型在 Cursor 里时打开 Cursor", Apps("claude", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        Check("独立 Claude 桌面端", Apps("claude", "claude-desktop").SequenceEqual(new[] { "claude.exe" }));
+        Check("CLI 或未知客户端不跳到同模型的桌面程序", Apps("claude", "claude-cli").Count == 0 && Apps("claude", "unknown").Count == 0);
+        Check("无客户端时认用户对照表", Apps("browser", null).SequenceEqual(new[] { "my-browser.exe" }) && Apps("absent", null).Count == 0);
+        Check("程序别名和新版 ChatGPT 优先级", Apps("claude", "antigravity").Single() == "antigravity ide.exe"
+            && Apps("gpt", "codex").SequenceEqual(new[] { "chatgpt.exe", "codex.exe" }));
+        var browser = Apps("browser", null);
+        Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
+        Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
+        Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
+            && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
         var root = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "characters");
         string file, mime;
 

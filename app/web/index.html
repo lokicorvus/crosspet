@@ -491,7 +491,8 @@ function setPointerBridge(on) { pointerBridge = !!on }
     swallow(e)
     if (e.button !== 0 || !down) return
     down = null
-    toShell({ pointer: 'click', x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
+    const client = role === 'main' ? Companions.clickClient(mainCharacter(), claim, sessions, Date.now()) : null
+    toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
   }, true)
   for (const t of ['click', 'dblclick', 'auxclick']) addEventListener(t, swallow, true)
   addEventListener('contextmenu', e => { if (!pointerBridge) return; swallow(e); toShell({ pointer: 'menu', shift: e.shiftKey }) }, true)
