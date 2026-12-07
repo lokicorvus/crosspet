@@ -3,6 +3,9 @@
 角色 id: minimax
 参考图: art/原图/minimax/idle/v3.png
 锁定来源: docs/prompts/ref-minimax.webp（全身设定稿，非 Q 版）；Q 版定妆见 art/交接-API生图/MiniMax-定妆.md（2026-11-27 定稿，原图 art/原图/minimax/idle/v3.png）
+允许文字: the "MINIMAX" already printed on her coat, her ID badge and her tote bag
+道具参考图: art/交接-API生图/minimax__道具参考.png
+道具参考姿态: reading, writing, running, oops, asking, delegating, proud, tired, hum, drawing, compact, bye, redhot, busy_left, busy_right, swamped_left, swamped_right, greet_evening, greet_dawn, portrait
 
 > 设定稿出自 B 站 ZipZipPipe（已写进 README 致谢和 characters/LICENSE.md）；台词由 Gemini 执笔，见 docs/prompts/台词/MiniMax-*.json。
 > 设计照原设定稿不改，只 Q 版化。
@@ -34,6 +37,12 @@ Keep exactly (match the attached reference):
 NOT in any sprite: the floating hologram screen.
 Palette: white, coral pink and orange, with brown-beige plaid. No other strong colors.
 How she shows emotion: pointing like a director ("action!"), holding the conch to her ear to listen, framing a shot with her fingers, a big open-mouthed grin; drooping cap and slumped coat when sad.
+```
+
+## 道具参考
+
+```text
+PROP REFERENCE: the LAST attached image is only a close-up crop of her props from an earlier draft: the tote bag (with the clapperboard, pink notebooks and pens) and the audio recorder (with its fuzzy grey microphone and pink charm). Copy only how these props look. The pieces of coat, skirt and strap around them are leftovers from cropping: ignore them. The marks on the clapperboard slate are not writing: keep the slate blank. Her body, proportions and outfit come ONLY from the first design reference, never from this crop.
 ```
 
 ## 动作

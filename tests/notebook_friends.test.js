@@ -3,7 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const NF = require('../app/web/notebook-friends.js')
 
-const SEVEN = ['claude', 'deepseek', 'gemini', 'glm', 'gpt', 'grok', 'qwen', 'kimi', 'doubao']
+const { BASES } = require('./roster.js')
 const facts = { first: new Date(2026, 9, 28, 10).getTime(), minutes: 600, days: 12, rounds: 340, pats: 128 }
 const days = n => Array.from({ length: n }, (_, i) => { const d = new Date(2026, 10, 1 + i); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` })
 const sig = b => JSON.stringify(b)
@@ -38,7 +38,7 @@ test('level_controls_amount：刚见面一句；好朋友有回复、贴纸；�
 })
 
 test('msg_all_directed_pairs：七个角色两两、两个方向，好朋友和挚友每格至少 4 条', () => {
-  for (const w of SEVEN) for (const o of SEVEN) if (w !== o) for (const level of [2, 3]) {
+  for (const w of BASES) for (const o of BASES) if (w !== o) for (const level of [2, 3]) {
     const list = NF.MSG[w]?.[o]?.[level]
     assert.ok(list && list.length >= 4, `${w}→${o} ${level}`)
   }
@@ -58,7 +58,7 @@ test('lengths：写的人每句不超过 24 字，回复不超过 14 字，数�
     assert.ok(list.length >= 2, `DATA_MSG ${w}`)
     for (const t of list) { assert.ok(!/\{(?!h\}|d\})/.test(t), `只能用 {h} {d}：${t}`); said(w, t.replace(/\{[hd]\}/g, '99999'), 24) }
   }
-  for (const w of [...SEVEN, '*']) {
+  for (const w of [...BASES, '*']) {
     assert.ok(NF.GREET[w] && NF.DATA_MSG[w] && NF.STICKER[w]?.length && NF.CAMEO[w]?.length, w)
     for (const c of NF.CAMEO[w]) assert.ok((c.text && [...c.text].length <= 24) || (c.stamp && [...c.stamp].length <= 6), JSON.stringify(c))
   }
@@ -80,7 +80,7 @@ test('close_friends_no_numbers：好朋友、挚友的留言里没有数字句�
   const odd = { first: new Date(2026, 6, 23).getTime(), minutes: 4321 * 60, days: 777, rounds: 6543, pats: 9876 }
   const marks = /4321|777|6543|9876|7 月 23 日/
   for (const day of days(40)) for (const level of [2, 3]) {
-    for (const w of [...SEVEN, 'alice']) for (const o of SEVEN) if (w !== o) {
+    for (const w of [...BASES, 'alice']) for (const o of BASES) if (w !== o) {
       for (const l of NF.block({ owner: o, friend: w, level, facts: odd, day }).lines) assert.ok(!marks.test(l.text), `${w}→${o} ${level}: ${l.text}`)
     }
   }
@@ -124,4 +124,8 @@ test('block_rotates_by_days：按认识的天数轮流，和哪天打开无关',
   for (let d = 0; d < n; d++) seen.add(text(d, '2026-11-01'))
   assert.equal(seen.size, n)
   assert.equal(text(1, '2026-11-01'), text(1, '2026-12-25'))
+})
+
+test('程序里的角色名单（留言、群聊）和 characters/ 里上线的一致', () => {
+  assert.deepEqual([...NF.SEVEN].sort(), BASES)
 })

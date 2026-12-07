@@ -4,7 +4,7 @@ const assert = require('node:assert/strict')
 const L = require('../app/web/notebook-lines.js')
 const T = require('../app/web/notebook-themes.js')
 
-const SEVEN = ['claude', 'deepseek', 'gemini', 'glm', 'gpt', 'grok', 'qwen', 'kimi', 'doubao']
+const { BASES } = require('./roster.js')
 const H = 3_600_000, DAY = 86_400_000
 const at = (h, d = 15) => new Date(2026, 10, d, h, 0, 0).getTime()   // 本地时间 2026-11-d h 点
 
@@ -22,7 +22,7 @@ test('band_edges：轮数 9 → 1、10 → 2、1000 → 4；干活 59 分钟 →
 })
 
 test('seven_plus_generic_have_three_per_band：0 档以外每档至少 3 句、每句不超过 10 字', () => {
-  for (const id of [...SEVEN, '*']) for (const [stat, edges] of Object.entries(L.BANDS)) for (let b = 1; b < edges.length; b++) {
+  for (const id of [...BASES, '*']) for (const [stat, edges] of Object.entries(L.BANDS)) for (let b = 1; b < edges.length; b++) {
     const list = L.NOTES[id]?.[stat]?.[b]
     assert.ok(list && list.length >= 3, `${id}/${stat}/${b}`)
     for (const s of list) assert.ok(s.length > 0 && [...s].length <= 10, `${id}/${stat}/${b}: ${s}`)
@@ -40,7 +40,7 @@ test('notesFor：按三个数字各挑一句；0 档没写的是 null；别的�
 })
 
 test('sign_priority：纪念日 > 深夜 > 忙 > 好久不见 > 平常；每种至少 2 句、不超过 16 字', () => {
-  for (const id of [...SEVEN, '*']) for (const kind of ['night', 'busy', 'miss', 'anniv', 'normal']) {
+  for (const id of [...BASES, '*']) for (const kind of ['night', 'busy', 'miss', 'anniv', 'normal']) {
     const list = L.SIGNS[id]?.[kind]
     assert.ok(list && list.length >= 2, `${id}/${kind}`)
     for (const s of list) assert.ok([...s].length <= 16, `${id}/${kind}: ${s}`)

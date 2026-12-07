@@ -2,7 +2,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const T = require('../app/web/notebook-themes.js')
 
-const IDS = ['claude', 'deepseek', 'gpt', 'gemini', 'glm', 'grok', 'qwen', 'kimi']
+const { BASES: IDS } = require('./roster.js')
 const view = (o = {}) => ({
   id: 'claude', name: 'Claude', firstMet: new Date(2026, 9, 2, 10).getTime(), daysKnown: 37, rounds: 312, workMs: 41.4 * 3_600_000,
   minutes: 96 * 60, pats: 128, pokes: 23, angry: 4, busiest: { date: '2026-11-03', rounds: 46 }, longestMs: (2 * 60 + 13) * 60_000,
@@ -11,7 +11,7 @@ const view = (o = {}) => ({
   before: 0, backfilled: false, total: { days: 37, rounds: 1284 }, notes: null, sign: null, ...o,
 })
 
-test('themeFor：八个角色各有主题；不认识的用 Claude 的手册', () => {
+test('themeFor：每个角色各有主题；不认识的用 Claude 的手册', () => {
   for (const id of IDS) {
     const t = T.themeFor(id)
     assert.equal(t.id, id)

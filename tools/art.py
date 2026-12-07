@@ -36,12 +36,18 @@ def read_character(cid):
     if not p.exists():
         sys.exit(f"没有角色 {cid}（art/角色/{cid}.md）")
     t = p.read_text()
-    meta = dict(re.findall(r"^(角色 id|基于|参考图): *(.+)$", t, re.M))
+    meta = dict(re.findall(r"^(角色 id|基于|参考图|换衣底图|允许文字|道具参考图|道具参考姿态): *(.+)$", t, re.M))
     lock = re.search(r"## 角色锁定\s*```text\n(.*?)\n```", t, re.S).group(1).strip()
+    outfit = re.search(r"## 换衣\s*```text\n(.*?)\n```", t, re.S)
+    props = re.search(r"## 道具参考\s*```text\n(.*?)\n```", t, re.S)
     lines = dict(re.findall(r"^- ([a-z_0-9-]+): *(.+)$", t.split("## 动作", 1)[1], re.M))
     return {
         "id": cid, "name": t.splitlines()[0].lstrip("# ").strip(), "base": meta.get("基于"),
         "refs": [r.strip() for r in meta.get("参考图", "").split(",") if r.strip()], "lock": lock, "lines": lines,
+        "dress": meta.get("换衣底图", "").strip() or None, "outfit": outfit.group(1).strip() if outfit else "",
+        "letters": meta.get("允许文字", "").strip(), "prop_image": meta.get("道具参考图", "").strip(),
+        "prop_poses": [x.strip() for x in meta.get("道具参考姿态", "").split(",") if x.strip()],
+        "prop_text": props.group(1).strip() if props else "",
     }
 
 
@@ -162,11 +168,66 @@ def base_source(batch, st, cid, base_pose):
     return existing_image(cid, base_pose), False
 
 
+def dress_source(ch, pose):
+    """换衣模式（角色文件写了「换衣底图: gpt」）：拿那个角色现成的同名姿态图当底图，只改衣服。
+    新的生图模型从头画会把脸画走样（2026-11-08 对照），改图能把旧图的脸留住。眨眼不走这条：它要拿自己的 idle 改"""
+    if not ch["dress"] or pose["base"] == "idle":
+        return None
+    src = CHARACTERS / ch["dress"] / f"{pose['pose']}.webp"
+    return src if src.exists() else None
+
+
+def make_dress_base(src, out, side, edge):
+    """处理过的 webp 只有 640 高：放大到 1254 的透明方图，人物约九成高、脚在底边附近；贴边 / 探头的贴着切口那一边放"""
+    from PIL import Image
+    S = 1254
+    im = Image.open(src).convert("RGBA")
+    im = im.crop(im.getbbox())
+    k = min(S * 0.9 / im.height, S * 0.96 / im.width)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    x = (S - im.width) // 2
+    if edge:
+        x = 0 if side == "LEFT" else S - im.width
+    canvas = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    canvas.alpha_composite(im, (x, S - im.height - round(S * 0.03)))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    canvas.save(out)
+
+
+def write_dress_prompt(batch, item, ch, pose, src):
+    side = (pose["side"] or "").upper()
+    edge = any(r in pose["rules"] for r in ("贴边", "探头"))
+    base = batch_dir(batch) / "底图" / f"{ch['dress']}__{pose['pose']}.png"
+    make_dress_base(src, base, side, edge)
+    attach = [(base, f"底图：原版 {ch['dress']} 的 {pose['pose']}，要改的就是它")]
+    attach += [(ROOT / r, "衣服参考：只看衣服，不要照它画脸") for r in ch["refs"]]
+    edge_note = (f"\n- She is cut off by the {side} border of the image exactly as in the first image: keep the cut in the same place, "
+                 "with no outline along it.") if edge else ""
+    out = done_pattern(batch, ch["id"], pose["pose"])
+    text = rule("换衣", POSE=pose["pose"], OUTFIT=ch["outfit"], EDGE=edge_note) + f"\n\nSave as: {out.name}"
+    md = [f"# {ch['name']} · {pose['title']}（换衣）", "",
+          f"- 保存到：`{rel(out)}`：N 换成下一个没用过的数字（还没有就是 v1，已经有 v1、v2 就存 v3）。"
+          "**每画一次都存新的一版，不要覆盖、删除、挪走旧的**（PNG，透明背景，生图时开 `transparent_background: true`）",
+          "- 附件（按顺序附上）："]
+    md += [f"  {i}. `{rel_any(p)}`（{why}）" for i, (p, why) in enumerate(attach, 1)]
+    if item.get("notes"):
+        md += ["", "## 上次退回的原因（这次一定要改掉）", ""] + [f"- {n}" for n in item["notes"]]
+    md += ["", "## 提示词", "", "```text", text, "```", ""]
+    p = batch_dir(batch) / "提示词" / f"{ch['id']}__{pose['pose']}.md"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text("\n".join(md))
+
+
 def write_prompt(batch, st, item):
     ch, pose = read_character(item["char"]), read_pose(item["pose"], item["char"])
+    src = dress_source(ch, pose)
+    if src:
+        return write_dress_prompt(batch, item, ch, pose, src)
     side = (pose["side"] or "").upper()
     other = {"LEFT": "RIGHT", "RIGHT": "LEFT"}.get(side, "")
     blocks = [rule(r, SIDE=side) for r in pose["rules"]]   # 照姿态写的顺序拼；彩蛋不用「通用」，用自己那段
+    if ch["letters"]:   # 衣服上本来就有字的角色：「通用」里的「不许有字」要放行，不然和角色锁定打架
+        blocks = [b.replace("no letters,", f"no letters (except {ch['letters']}),") for b in blocks]
     blocks.append(ch["lock"])
     attach = []
     if pose["base"]:
@@ -180,6 +241,9 @@ def write_prompt(batch, st, item):
         blocks.append(rule("成对-先画", SIDE=side, PARTNER=f"{pose['partner']}.png"))
     for r in ch["refs"]:
         attach.append((ROOT / r, "设计参考"))
+    if ch["prop_image"] and pose["pose"] in ch["prop_poses"]:   # 定妆图上没拿的道具：另附一张特写，排在最后
+        attach.append((ROOT / ch["prop_image"], "道具参考，只看道具"))
+        blocks.append(ch["prop_text"])
     out = done_pattern(batch, ch["id"], pose["pose"])
     blocks.append(f"POSE ({pose['pose']}): {action_line(ch, pose)}\nSave as: {out.name}")
     md = [f"# {ch['name']} · {pose['title']}", "",
@@ -246,8 +310,54 @@ def iou(a, b):
     return float((a & b).sum()) / max(1, float((a | b).sum()))
 
 
+def check_card_image(path, kind):
+    """选角色页素材不套用透明全身立绘的尺度和边框规则。"""
+    import numpy as np
+    from PIL import Image
+    try:
+        with Image.open(path) as im:
+            im.load()
+            fmt, size = im.format, im.size
+            has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+            rgba = np.array(im.convert("RGBA"))
+    except (OSError, ValueError) as error:
+        return [{"level": "fail", "msg": f"图片无法完整读取：{error}"}]
+    out = []
+    W, H = size
+    if fmt != "PNG":
+        out.append({"level": "fail", "msg": "候选原图必须保存为 PNG"})
+    if kind == "portrait":
+        if W < 1024 or H < 1536 or abs(W / H - 2 / 3) > 0.02:
+            out.append({"level": "fail", "msg": "场景展示图应为至少 1024×1536 的 2:3 竖图"})
+        if (rgba[:, :, 3] < 255).any():
+            out.append({"level": "fail", "msg": "场景展示图必须保留完整不透明背景，不能有透明空洞"})
+        return out or [{"level": "ok", "msg": "场景展示图规格通过；人物、场景及裁切留白仍须视觉核对"}]
+    if W != H or W < 1024:
+        out.append({"level": "fail", "msg": "探头头像应为至少 1024×1024 的方图"})
+    alpha = rgba[:, :, 3]
+    m = alpha > 16
+    if not has_alpha or m.all():
+        return out + [{"level": "fail", "msg": "探头头像需要真实透明背景"}]
+    if not m.any():
+        return out + [{"level": "fail", "msg": "探头头像整张为空"}]
+    t, b, l, r = bbox(m)
+    if t <= H * 0.004:
+        out.append({"level": "fail", "msg": "头像头顶贴着上边框，需保留完整头饰和顶部余量"})
+    if r >= W - 2:
+        out.append({"level": "fail", "msg": "头像右边也被裁切，右上方应保留透明余量"})
+    if H - 1 - b > H * 0.06:
+        out.append({"level": "fail", "msg": "头像未从下边沿探出：肩部和扒边小手应接近下边框"})
+    if m.mean() > 0.85:
+        out.append({"level": "fail", "msg": "头像大部分画面不透明，背景可能未去掉"})
+    if m[:H // 3, 2 * W // 3:].mean() > 0.05:
+        out.append({"level": "warn", "msg": "头像右上方透明余量偏少，需核对选角卡裁切效果"})
+    return out or [{"level": "ok", "msg": "探头头像规格通过；脸、小手与左下角构图仍须视觉核对"}]
+
+
 def check_image(path, cid, pose_name, batch=None, st=None):
     """返回 [{level: ok/warn/fail, msg}]"""
+    if pose_name in ("portrait", "avatar"):
+        return check_card_image(path, pose_name)
     import numpy as np
     pose = read_pose(pose_name, cid)
     out = []
@@ -542,6 +652,8 @@ def cmd_redo(args):
 def cmd_import(args):
     batch = args[0]
     st = load(batch)
+    if any(i["state"] == "通过" and i["pose"] in ("portrait", "avatar") for i in st["items"]):
+        sys.exit("选角色页的展示图/头像不能走桌宠去底导入；需保留原图，选版后使用卡片素材流程处理。")
     n, blinks = 0, set()
     for i in st["items"]:
         if i["state"] != "通过":
