@@ -641,16 +641,19 @@ class CrossPetApp:
     # ---- Linux App Map & Characters ----
 
     def _load_linux_apps_map(self) -> dict[str, str]:
-        p = self.root / "linux-apps.json"
-        if not p.exists():
-            p = self.src_root / "app" / "linux" / "apps.json"
-        try:
-            obj = json.loads(p.read_text(encoding="utf-8"))
-            if isinstance(obj, dict):
-                return {str(k).lower(): str(v) for k, v in obj.items() if isinstance(v, str)}
-        except (OSError, ValueError):
-            pass
-        return {}
+        merged: dict[str, str] = {}
+        for p in (self.src_root / "app" / "linux" / "apps.json", self.root / "linux-apps.json"):
+            if not p.exists():
+                continue
+            try:
+                obj = json.loads(p.read_text(encoding="utf-8"))
+                if isinstance(obj, dict):
+                    for k, v in obj.items():
+                        if isinstance(v, str):
+                            merged[str(k).lower()] = v
+            except (OSError, ValueError):
+                continue
+        return merged
 
     def card_images(self, char_id: str) -> dict[str, str]:
         d = self.characters_dir / char_id

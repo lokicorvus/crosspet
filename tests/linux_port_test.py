@@ -1216,6 +1216,30 @@ class V142SyncTests(unittest.TestCase):
             inst._on_main_crash()
             self.assertEqual(inst.surface.reloads, 4)
 
+    def test_apps_map_merges_bundled_defaults_and_update_scripts_exist(self):
+        from app.linux import app as linux_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "linux-apps.json").write_text(
+                json.dumps({"qoder": "custom-char", "my-custom-app": "kimi"}),
+                encoding="utf-8",
+            )
+            inst = object.__new__(linux_app.CrossPetApp)
+            inst.root = data
+            inst.src_root = REPO
+            merged = inst._load_linux_apps_map()
+            self.assertEqual(merged.get("minimax"), "minimax")
+            self.assertEqual(merged.get("qoder-cn"), "qoder")
+            self.assertEqual(merged.get("qoder"), "custom-char")
+            self.assertEqual(merged.get("my-custom-app"), "kimi")
+
+        root_update = (REPO / "update.sh").read_text(encoding="utf-8")
+        self.assertIn("app/linux/update.sh", root_update)
+        linux_update = REPO / "app/linux/update.sh"
+        self.assertTrue(linux_update.exists())
+        self.assertTrue(os.access(linux_update, os.X_OK))
+
 
 if __name__ == "__main__":
     unittest.main()

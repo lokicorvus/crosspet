@@ -69,7 +69,7 @@ HINT
 fi
 
 say "2/3 安装启动命令与桌面入口"
-chmod +x "$ROOT/app/linux/crosspet" "$ROOT/app/linux/install.sh" "$ROOT/app/linux/uninstall.sh"
+chmod +x "$ROOT/app/linux/crosspet" "$ROOT/app/linux/install.sh" "$ROOT/app/linux/update.sh" "$ROOT/app/linux/uninstall.sh"
 
 BIN_DIR="$HOME/.local/bin"
 DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/crosspet"
