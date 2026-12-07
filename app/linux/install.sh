@@ -134,12 +134,14 @@ want workbuddy "接入 WorkBuddy（腾讯，按当前模型换角色）？" && p
 want zcode "接入 ZCode（智谱，写入 ~/.zcode/cli/config.json）？" && python3 "$INTEGRATE" install zcode || true
 want hermes "接入 Hermes Agent（装插件到 ~/.hermes/plugins/crosspet）？" && python3 "$INTEGRATE" install hermes || true
 want qwen "接入 Qwen Code（阿里，写入 ~/.qwen/settings.json）？" && python3 "$INTEGRATE" install qwen || true
+want qoder "接入 Qoder（阿里，写入 ~/.qoder-cn 或 ~/.qoder 的 settings.json，按当前模型换角色）？" && python3 "$INTEGRATE" install qoder || true
 want kimi "接入 Kimi Code（月之暗面，写入 ~/.kimi-code/config.toml）？" && python3 "$INTEGRATE" install kimi || true
 want grok "接入 Grok Build（xAI，写入 ~/.grok/hooks/crosspet.json）？" && python3 "$INTEGRATE" install grok || true
 want opencode "接入 OpenCode（安装插件到 ~/.config/opencode/plugins）？" && python3 "$INTEGRATE" install opencode || true
 want trae "接入 TRAE（字节，写入 ~/.trae-cn/hooks.json）？" && python3 "$INTEGRATE" install trae || true
 want cursor "接入 Cursor（写入 ~/.cursor/hooks.json）？" && python3 "$INTEGRATE" install cursor || true
 want ccgui "接入 CC GUI（一次接入所有 CLI）？" && python3 "$INTEGRATE" install ccgui || true
+want minimax "接入 MiniMax Code（写入 ~/.minimax/hooks.json，新开的对话生效）？" && python3 "$INTEGRATE" install minimax || true
 
 if [ -z "${CROSSPET_NO_OPEN:-}" ]; then
   nohup "$BIN_DIR/crosspet" >/dev/null 2>&1 &

@@ -201,7 +201,7 @@ class Companion:
         if role_changed:
             self.js(f"setRole('companion', {self.role_info_json})")
         if char_changed:
-            self.js(f"setCharacter({_js_quote(self.character)})")
+            self.js(f"setCharacter({_js_quote(self.character)}, true)")
         if client_changed:
             self.app.feed_companion(self)
         elif quota_changed:
