@@ -743,3 +743,10 @@ test('endSessionsByQuit：只换掉关掉的客户端里还在干活的会话；
   const s = C.clientsOf({ doubao: out }, 960_000)
   assert.equal(s.find(c => c.key === 'doubao@trae')?.working ?? false, false)
 })
+
+test('CLI_CLIENTS 包含 antigravity：终端里的 agy 会话算在 AI 软件里', () => {
+  assert.equal(C.CLI_CLIENTS.has('antigravity'), true)
+  const clients = C.clientsOf({ gemini: { s1: { pose: 'thinking', event: 'PreInvocation', ts: ago(120), client: 'antigravity' } } }, NOW)
+  assert.equal(C.isCli(clients[0]), true)
+  assert.equal(C.inAISoftware({ foreground: { kind: 'terminal' }, clients, nowMs: NOW }), true)
+})

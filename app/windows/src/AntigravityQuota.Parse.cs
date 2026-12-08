@@ -20,9 +20,19 @@ namespace CrossPet
         /// reset 是 Unix 秒，没有就不写；group 是池名。合并显示怎么排由网页层按 bars 决定。和 macOS 版 antigravitySummary 一致</summary>
         public static Dictionary<string, object> ParseSummary(object obj)
         {
-            if (!(obj is Dictionary<string, object> root) || !(root.TryGetValue("response", out var r0) && r0 is Dictionary<string, object> resp)) return null;
-            if (!(resp.TryGetValue("groups", out var gs) && gs is object[] groups)) return null;
-            string Title(Dictionary<string, object> g) => g.TryGetValue("displayName", out var t) ? t as string ?? "" : "";
+            if (!(obj is Dictionary<string, object> root)) return null;
+            object[] groups = null;
+            if (root.TryGetValue("response", out var r0) && r0 is Dictionary<string, object> resp && resp.TryGetValue("groups", out var gs) && gs is object[] arr0)
+                groups = arr0;
+            else if ((!root.TryGetValue("status", out var st) || st == null || st as string == "SUCCESS")
+                && root.TryGetValue("command", out var cmdObj) && cmdObj is Dictionary<string, object> cmd
+                && cmd.TryGetValue("data", out var dataObj) && dataObj is Dictionary<string, object> data
+                && data.TryGetValue("groups", out var gs2) && gs2 is object[] arr2)
+                groups = arr2;
+            if (groups == null) return null;
+            string Title(Dictionary<string, object> g) =>
+                g.TryGetValue("displayName", out var t) && t is string ts && !string.IsNullOrEmpty(ts) ? ts
+                : (g.TryGetValue("name", out var n) && n is string ns ? ns : "");
             var rows = new List<(string name, double left, DateTime? reset)>();
             var bars = new List<object>();
             string Piece((string label, double left, DateTime? reset) r)
@@ -45,11 +55,16 @@ namespace CrossPet
                 foreach (var b in buckets)
                 {
                     // 比例为 0 时会被省略（protobuf 转 JSON 不写默认值）：窗口在、比例不在 = 用完了
-                    var left = b.TryGetValue("remainingFraction", out var f) ? Convert.ToDouble(f) : 0;
+                    var left = b.TryGetValue("remainingFraction", out var f) && f != null ? Convert.ToDouble(f)
+                        : (b.TryGetValue("remaining_fraction", out var f2) && f2 != null ? Convert.ToDouble(f2) : 0);
                     var win = b.TryGetValue("window", out var w) ? w as string ?? "" : "";
-                    var window = win == "weekly" ? "本周" : win == "daily" ? "今日" : win == "5h" ? "5小时" : (b.TryGetValue("displayName", out var dn) && !string.IsNullOrEmpty(dn as string) ? (string)dn : win);
-                    var resetText = b.TryGetValue("resetTime", out var rt) ? rt as string ?? "" : "";
-                    DateTime? reset = DateTime.TryParse(resetText, null, System.Globalization.DateTimeStyles.RoundtripKind, out var d) ? d.ToLocalTime() : (DateTime?)null;
+                    var disp = b.TryGetValue("displayName", out var dn) && !string.IsNullOrEmpty(dn as string) ? (string)dn
+                        : (b.TryGetValue("name", out var bn) && !string.IsNullOrEmpty(bn as string) ? (string)bn : win);
+                    var window = win == "weekly" ? "本周" : win == "daily" ? "今日" : win == "5h" ? "5小时" : disp;
+                    var resetText = b.TryGetValue("resetTime", out var rt) && rt is string rts ? rts
+                        : (b.TryGetValue("reset_time", out var rt2) && rt2 is string rts2 ? rts2 : "");
+                    DateTime? reset = DateTime.TryParse(resetText, null, System.Globalization.DateTimeStyles.RoundtripKind, out var d)
+                        && new DateTimeOffset(d).ToUnixTimeSeconds() > 0 ? d.ToLocalTime() : (DateTime?)null;
                     cands.Add((win, window, left, reset));
                 }
                 if (cands.Count == 0) continue;
@@ -140,5 +155,97 @@ namespace CrossPet
             n = 0;
             try { if (v == null || v is string || v is bool) return false; n = Convert.ToInt32(v); return true; } catch { return false; }
         }
+
+        public static string ExtractJsonLine(string stdout)
+        {
+            if (string.IsNullOrWhiteSpace(stdout)) return null;
+            var trimmed = stdout.Trim();
+            if (trimmed.StartsWith("{") && trimmed.EndsWith("}")) return trimmed;
+            var lines = trimmed.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = lines.Length - 1; i >= 0; i--)
+            {
+                var s = lines[i].Trim();
+                if (s.StartsWith("{") && s.EndsWith("}")) return s;
+            }
+            return null;
+        }
+
+        public static Dictionary<string, object> ExtractJsonObject(string stdout, Func<string, object> deserialize)
+        {
+            if (string.IsNullOrWhiteSpace(stdout) || deserialize == null) return null;
+            var trimmed = stdout.Trim();
+            Dictionary<string, object> TryParse(string s)
+            {
+                try { return deserialize(s) as Dictionary<string, object>; }
+                catch { return null; }
+            }
+            if (trimmed.StartsWith("{") && trimmed.EndsWith("}"))
+            {
+                var whole = TryParse(trimmed);
+                if (whole != null) return whole;
+            }
+            var lines = trimmed.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = lines.Length - 1; i >= 0; i--)
+            {
+                var s = lines[i].Trim();
+                if (s.StartsWith("{") && s.EndsWith("}"))
+                {
+                    var cand = TryParse(s);
+                    if (cand != null) return cand;
+                }
+            }
+            int idx = trimmed.LastIndexOf("\n{", StringComparison.Ordinal);
+            while (idx >= 0)
+            {
+                var cand = TryParse(trimmed.Substring(idx + 1).Trim());
+                if (cand != null) return cand;
+                idx = idx > 0 ? trimmed.LastIndexOf("\n{", idx - 1, StringComparison.Ordinal) : -1;
+            }
+            return null;
+        }
+
+        static readonly string[] DesktopMarkers = { "resources.pak", "ffmpeg.dll", "icudtl.dat", "chrome_100_percent.pak" };
+
+        public static bool LooksLikeCliPath(string exe, Func<string, bool> fileExists)
+        {
+            if (string.IsNullOrEmpty(exe) || fileExists == null) return false;
+            var dir = System.IO.Path.GetDirectoryName(exe) ?? "";
+            bool HasMarker(string d) => !string.IsNullOrEmpty(d) && DesktopMarkers.Any(m => fileExists(System.IO.Path.Combine(d, m)));
+            if (HasMarker(dir)) return false;
+            if (string.Equals(System.IO.Path.GetFileName(dir), "bin", StringComparison.OrdinalIgnoreCase))
+            {
+                var parent = System.IO.Path.GetDirectoryName(dir) ?? "";
+                if (HasMarker(parent)) return false;
+            }
+            return true;
+        }
+
+        static int probePid;
+        static int probeActive;
+
+        internal static void MarkProbeStart(int pid)
+        {
+            System.Threading.Interlocked.Increment(ref probeActive);
+            if (pid > 0) System.Threading.Volatile.Write(ref probePid, pid);
+        }
+
+        internal static void MarkProbeEnd(int pid)
+        {
+            if (pid > 0) System.Threading.Interlocked.CompareExchange(ref probePid, 0, pid);
+            System.Threading.Interlocked.Decrement(ref probeActive);
+        }
+
+        public static bool IsProbeProcess(int pid, string exeLower, bool hasWindow)
+        {
+            if (pid > 0 && pid == System.Threading.Volatile.Read(ref probePid)) return true;
+            if (System.Threading.Volatile.Read(ref probeActive) > 0 && exeLower == "agy.exe" && !hasWindow) return true;
+            return false;
+        }
+
+        public static bool CliTickDue(double since, double? busyAgo) =>
+            since >= (busyAgo.HasValue && busyAgo.Value < 600 ? 115 : 295);
+
+        public static bool CliDue(string why, double since, double? busyAgo) =>
+            why == "now" || (why == "turnEnd" ? since >= 20 : why == "tick" && CliTickDue(since, busyAgo));
     }
 }

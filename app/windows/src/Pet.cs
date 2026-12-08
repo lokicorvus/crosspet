@@ -112,7 +112,7 @@ namespace CrossPet
             });
 
             Every(TimeSpan.FromMilliseconds(300), Poll);
-            Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(); RefreshCodexQuota(CodexWhy.Tick); });
+            Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(AgyWhy.Tick); RefreshCodexQuota(CodexWhy.Tick); });
             Every(TimeSpan.FromSeconds(3), WatchClaudeConfig);
             Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 桌面 AI 程序整个关掉了：还在干活的状态当作结束（#60）
             Every(TimeSpan.FromSeconds(5), () => PushRunning());   // 多桌宠：在跑的 AI 程序（开关关着、没在集合时直接返回）
@@ -125,7 +125,7 @@ namespace CrossPet
                         var locked = e.Reason == SessionSwitchReason.SessionLock;
                         var wasLocked = sessionLocked; sessionLocked = locked;
                         UpdatePageHidden();
-                        if (wasLocked && !locked) RefreshCodexQuota(CodexWhy.Tick);   // 锁屏时没查：解锁补一次（自带间隔，不会多问）
+                        if (wasLocked && !locked) { RefreshQuota(AgyWhy.Tick); RefreshCodexQuota(CodexWhy.Tick); }   // 锁屏时没查：解锁补一次（自带间隔，不会多问）
                     }));
             };
             // 检查更新：启动后 20 秒、之后每 3 小时，电脑从睡眠中醒来时也查一次（很多人的电脑一直不关机，只是合盖）

@@ -9,7 +9,7 @@ if command -v crosspet >/dev/null 2>&1; then
 fi
 pkill -f "app\.linux\.main" 2>/dev/null || true
 
-for t in claude-hooks claude-mod codex deepseek gemini antigravity workbuddy zcode hermes qwen kimi cursor grok opencode trae ccgui; do
+for t in claude-hooks claude-mod codex deepseek gemini antigravity workbuddy zcode hermes qwen qoder kimi cursor grok opencode trae ccgui minimax; do
   python3 tools/integrate.py uninstall "$t" || true
 done
 

@@ -146,10 +146,19 @@ class QuotaAndNotebookTests(unittest.TestCase):
         self.assertEqual(q["bars"], [{"label": "Gemini 本周", "left": 0.7, "group": "Gemini"}])
         self.assertEqual(load("summary-empty"), {})
 
+        cq = load("cli-usage")
+        self.assertIn("Gemini 5小时 剩余 70%", cq["text"])
+        self.assertIn("Claude/GPT 本周 剩余 50%", cq["text"])
+        self.assertEqual([b["label"] for b in cq["bars"]], ["Gemini 5小时", "Gemini 本周", "Claude/GPT 5小时", "Claude/GPT 本周"])
+        cg_5h = next(b for b in cq["bars"] if b["label"] == "Claude/GPT 5小时")
+        self.assertNotIn("reset", cg_5h)
+
     def test_antigravity_hub_selection(self):
         with tempfile.TemporaryDirectory() as tmp:
             d = Path(tmp)
-            self.assertIsNone(quota.AntigravityQuota.antigravity_hub(d))
+            d2 = d / "cli"
+            d2.mkdir()
+            self.assertIsNone(quota.AntigravityQuota.antigravity_hub([d, d2]))
             pid = os.getpid()
             (d / "hub_51881.json").write_text(
                 json.dumps({"pid": pid, "httpsPort": 51880, "csrfToken": "tok-live"}),
@@ -159,8 +168,59 @@ class QuotaAndNotebookTests(unittest.TestCase):
                 json.dumps({"pid": 9999999, "httpsPort": 40000, "csrfToken": "tok-dead"}),
                 encoding="utf-8",
             )
-            res = quota.AntigravityQuota.antigravity_hub(d)
+            res = quota.AntigravityQuota.antigravity_hub([d, d2])
             self.assertEqual(res, (pid, "tok-live", 51880))
+
+            (d2 / "hub_61881.json").write_text(
+                json.dumps({"pid": pid, "httpsPort": 61880, "csrfToken": "tok-cli"}),
+                encoding="utf-8",
+            )
+            os.utime(d2 / "hub_61881.json", (time.time() + 10, time.time() + 10))
+            res2 = quota.AntigravityQuota.antigravity_hub([d, d2])
+            self.assertEqual(res2, (pid, "tok-cli", 61880))
+
+    def test_antigravity_cli_query_and_cooldown(self):
+        fake = str(REPO / "tests/fake_agy.py")
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "ok"}):
+            q, err, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(err)
+        self.assertIsNotNone(q)
+        self.assertIn("Gemini 5小时 剩余 70%", q["text"])
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "noisy"}):
+            q_noisy, err_noisy, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(err_noisy)
+        self.assertEqual(q_noisy, q)
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "auth"}):
+            q_auth, err_auth, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(q_auth)
+        self.assertIn("not logged into Antigravity", err_auth or "")
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "stderr"}):
+            q_stderr, err_stderr, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(q_stderr)
+        self.assertIn("connection refused", err_stderr or "")
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "garbage"}):
+            q_bad, err_bad, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(q_bad)
+        self.assertIn("JSON", err_bad or "")
+
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "hang"}):
+            q_hang, err_hang, _ms = quota.AntigravityQuota.query_cli(fake, timeout=0.2)
+        self.assertIsNone(q_hang)
+        self.assertIn("超时", err_hang or "")
+
+        self.assertTrue(quota.AntigravityQuota.agy_cli_tick_due(120, 30))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_tick_due(60, 30))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_tick_due(200, None))
+        self.assertTrue(quota.AntigravityQuota.agy_cli_tick_due(300, None))
+        self.assertTrue(quota.AntigravityQuota.agy_cli_due("now", 0, None))
+        self.assertTrue(quota.AntigravityQuota.agy_cli_due("turnEnd", 25, None))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_due("turnEnd", 10, None))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_due("front", 999, None))
+        self.assertFalse(quota.AntigravityQuota.agy_cli_due("event", 999, None))
 
     def test_codex_quota_live_and_tick(self):
         fake = str(REPO / "tests/fake_codex.py")
@@ -741,6 +801,82 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                     self.assertIn(800, delays)
                     self.assertIn(3000, delays)
 
+                # Non-Antigravity gemini-state.json events (Gemini CLI / multi-model host) must not trigger Antigravity quota
+                refresh_calls.clear()
+                (st / "gemini-state.json").write_text(
+                    json.dumps({"pose": "happy", "event": "AfterAgent", "host": "gemini", "ts": now + 2}),
+                    encoding="utf-8",
+                )
+                os.utime(st / "gemini-state.json", (now + 2, now + 2))
+                inst.poll_states()
+                self.assertEqual(refresh_calls, [])
+                self.assertIsNone(inst.agy_busy_at)
+
+                (st / "gemini-state.json").write_text(
+                    json.dumps({"pose": "happy", "event": "Stop", "host": "cursor", "ts": now + 3}),
+                    encoding="utf-8",
+                )
+                os.utime(st / "gemini-state.json", (now + 3, now + 3))
+                inst.poll_states()
+                self.assertEqual(refresh_calls, [])
+                self.assertIsNone(inst.agy_busy_at)
+
+            # 5. CLI fallback runs on "now" / due ticks and preserves live CLI quota during cooldown
+            inst.agy_port = None
+            inst.agy_last = None
+            inst.agy_live = False
+            inst.agy_source = None
+            inst.agy_cli_at = -1e9
+            inst.agy_live_at = 0.0
+            inst.screens_asleep = False
+            inst.user_hidden = False
+            quota_calls: list[str] = []
+            inst.quota_js = lambda _cid, code: quota_calls.append(code)
+            fake_agy = str(REPO / "tests/fake_agy.py")
+
+            class _SyncThread:
+                def __init__(self, target=None, **_kwargs):
+                    self._target = target
+
+                def start(self):
+                    if self._target:
+                        self._target()
+
+            with (
+                mock.patch.dict(os.environ, {"CROSSPET_AGY_BIN": fake_agy, "FAKE_AGY_MODE": "ok"}),
+                mock.patch.object(quota.AntigravityQuota, "daemon_dir", return_value=daemon),
+                mock.patch.object(quota.AntigravityQuota, "antigravity_server", return_value=None),
+                mock.patch("app.linux.app.threading.Thread", _SyncThread),
+                mock.patch.object(linux_app.GLib, "idle_add", side_effect=lambda fn: fn()),
+            ):
+                inst.refresh_antigravity_quota("now")
+                self.assertEqual(inst.agy_source, "cli")
+                self.assertTrue(inst.agy_live)
+                self.assertEqual(len(quota_calls), 1)
+                self.assertIn("Gemini 5小时 剩余 70%", quota_calls[0])
+                self.assertNotIn('"source": "stale"', quota_calls[0])
+
+                # During cooldown (15s after CLI run), tick without daemon must NOT re-spawn CLI, mark live quota stale, or overwrite last_agy_note
+                saved_note = inst.last_agy_note
+                inst.agy_live_at = time.monotonic() - 100.0
+                quota_calls.clear()
+                with mock.patch.object(quota.AntigravityQuota, "query_cli") as mock_cli:
+                    inst.refresh_antigravity_quota("tick")
+                    mock_cli.assert_not_called()
+                self.assertEqual(quota_calls, [])
+                self.assertEqual(inst.last_agy_note, saved_note)
+
+                # When CLI becomes due again but agy binary disappears, mark stale and reset agy_source
+                inst.agy_cli_at = time.monotonic() - 400.0
+                inst.agy_live_at = time.monotonic() - 400.0
+                with mock.patch.dict(os.environ, {"CROSSPET_AGY_BIN": "/nonexistent/agy"}):
+                    inst.refresh_antigravity_quota("tick")
+                self.assertFalse(inst.agy_live)
+                self.assertIsNone(inst.agy_source)
+                self.assertEqual(len(quota_calls), 1)
+                self.assertIn('"source": "stale"', quota_calls[0])
+                self.assertIn("没找到 agy 命令", inst.last_agy_note)
+
     def test_secondary_webview_select_stylesheet(self):
         import gi
 
@@ -946,6 +1082,299 @@ class X11AndNonTilingWMTests(unittest.TestCase):
         self.assertIn(("stick",), surf.win.calls)
         self.assertIn(("queue_draw",), surf.win.calls)
         self.assertFalse(any(c[0] == "opacity" for c in surf.win.calls))
+
+
+class V142SyncTests(unittest.TestCase):
+    def test_dock_counts_and_app_dock_busy_filter(self):
+        from app.linux import app as linux_app
+
+        # Single pet: everyone's work pops out main pet
+        self.assertTrue(placement.dock_counts("claude", "deepseek", multi=False, react_to=None))
+        # Multi-pet: own character, current, and reactTo match; unrelated character does not
+        self.assertTrue(placement.dock_counts("deepseek", "deepseek", multi=True, react_to="glm"))
+        self.assertTrue(placement.dock_counts("current", "deepseek", multi=True, react_to="glm"))
+        self.assertTrue(placement.dock_counts("glm", "deepseek", multi=True, react_to="glm"))
+        self.assertTrue(placement.dock_counts("gpt", "deepseek", multi=True, react_to="*"))
+        self.assertTrue(placement.dock_counts("kimi", "deepseek", multi=True, react_to=["glm", "kimi"]))
+        self.assertFalse(placement.dock_counts("gpt", "deepseek", multi=True, react_to=["glm", "kimi"]))
+        self.assertFalse(placement.dock_counts("claude", "deepseek", multi=True, react_to=None))
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        now = time.time()
+        inst.docked_at = now - 60.0
+        inst.current_id = "deepseek"
+        inst.react_to = {"deepseek": "glm"}
+        inst.companions = {}
+        inst.page_gathering = False
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=True)
+        inst.last_pose = {"gpt": ("thinking", now - 5.0)}
+        with mock.patch("app.linux.app.time.time", return_value=now):
+            self.assertFalse(inst._dock_busy())
+            inst.last_pose["glm"] = ("thinking", now - 5.0)
+            self.assertTrue(inst._dock_busy())
+            inst.last_pose = {"gpt": ("thinking", now - 5.0)}
+            inst.config.get_bool = mock.Mock(return_value=False)
+            self.assertTrue(inst._dock_busy())
+
+    def test_qoder_minimax_integrations_and_host_matching(self):
+        from app.linux import app as linux_app
+
+        ids = [t[0] for t in linux_app.CrossPetApp.INTEGRATION_TARGETS]
+        self.assertIn("qoder", ids)
+        self.assertIn("minimax", ids)
+        self.assertEqual(linux_app.CrossPetApp.SEEN_KEYS.get("qoder"), "qoder")
+        self.assertEqual(linux_app.CrossPetApp.SEEN_KEYS.get("minimax"), "minimax")
+        self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("qoder"), "qwen")
+        self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("minimax"), "minimax")
+        self.assertIn("agy", linux_app.CrossPetApp.AGY_CLASSES)
+
+        self.assertTrue(linux_app.CrossPetApp.is_qoder("qoder"))
+        self.assertTrue(linux_app.CrossPetApp.is_qoder("com.qoder.app"))
+        self.assertTrue(linux_app.CrossPetApp.is_qoder("com.qodercn.app"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoderwork"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoder-helper"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoder-installer"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoder-dock"))
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        self.assertEqual(inst.host_app("com.qodercn.app"), "qoder")
+        self.assertIsNone(inst.host_app("qoderwork"))
+        self.assertEqual(inst.host_app("com.minimax.agent"), "minimax")
+        self.assertEqual(inst.host_app("minimax-code"), "minimax")
+
+        apps_map = json.loads((REPO / "app/linux/apps.json").read_text(encoding="utf-8"))
+        self.assertEqual(apps_map.get("qoder"), "qoder")
+        self.assertEqual(apps_map.get("qoder-cn"), "qoder")
+        self.assertEqual(apps_map.get("minimax"), "minimax")
+        self.assertEqual(apps_map.get("agy"), "gemini")
+
+        for rel in ("app/linux/install.sh", "app/linux/uninstall.sh", "tools/build-linux.sh"):
+            text = (REPO / rel).read_text(encoding="utf-8")
+            self.assertIn("qoder", text, rel)
+            self.assertIn("minimax", text, rel)
+
+    def test_fullscreen_toggle_hidden_and_tray_label(self):
+        from app.linux import app as linux_app
+
+        class _StubWM:
+            name = "wayland"
+
+        class _StubSurface:
+            def __init__(self):
+                self.hidden = None
+
+            def set_hidden(self, val):
+                self.hidden = val
+
+        class _StubTray:
+            def __init__(self):
+                self.refreshed = 0
+
+            def refresh_menu(self):
+                self.refreshed += 1
+
+        class _StubItem:
+            def __init__(self, label=""):
+                self.label = label
+                self.callbacks = []
+
+            def connect(self, _sig, cb):
+                self.callbacks.append(cb)
+
+            def set_sensitive(self, _v):
+                pass
+
+            def set_active(self, _v):
+                pass
+
+            def set_submenu(self, _m):
+                pass
+
+        class _StubMenu:
+            def __init__(self):
+                self.items = []
+
+            def append(self, item):
+                self.items.append(item)
+
+        class _StubGtk:
+            Menu = _StubMenu
+            MenuItem = _StubItem
+            CheckMenuItem = _StubItem
+            SeparatorMenuItem = lambda: _StubItem("---")
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.ready = True
+        inst.wm = _StubWM()
+        inst.surface = _StubSurface()
+        inst.tray = _StubTray()
+        inst.user_hidden = False
+        inst.hidden_for_fullscreen = True
+        inst.fullscreen_override = False
+        inst.screens_asleep = False
+        inst.was_away = False
+        inst.companions = {}
+        inst.latest_release = None
+        inst.egg_allowed = True
+        inst.page_gathering = False
+        inst.character_ids = ["claude"]
+        inst.current_id = "claude"
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=False)
+        inst.config.get_str = mock.Mock(return_value="p")
+        inst.config.get_dict = mock.Mock(return_value={})
+        inst.js = lambda _c, _cb=None: None
+        inst.sync_companion_windows = lambda: None
+        inst.apply_layer = lambda: None
+        inst.close_notebook = lambda: None
+        inst.refresh_codex_quota = lambda _w="tick": None
+        inst.refresh_antigravity_quota = lambda _w="wake": None
+
+        with mock.patch.object(linux_app, "Gtk", _StubGtk):
+            menu_hidden = inst.build_menu()
+            labels_hidden = [i.label for i in menu_hidden.items]
+            self.assertIn("取消隐藏", labels_hidden)
+            self.assertNotIn("显示桌宠", labels_hidden)
+
+            inst.toggle_hidden()
+            self.assertFalse(inst.user_hidden)
+            self.assertFalse(inst.hidden_for_fullscreen)
+            self.assertTrue(inst.fullscreen_override)
+            self.assertFalse(inst.surface.hidden)
+
+            menu_shown = inst.build_menu()
+            labels_shown = [i.label for i in menu_shown.items]
+            self.assertIn("暂时隐藏", labels_shown)
+
+    def test_companion_swap_passes_quiet_true(self):
+        from app.linux import companion as linux_companion
+
+        comp = object.__new__(linux_companion.Companion)
+        comp.id = "c1"
+        comp.key = "claude@codex"
+        comp.character = "claude"
+        comp.client = "codex"
+        comp.quota = False
+        comp.label = "Codex"
+        comp.ready = True
+        comp.closed = False
+        comp.dock = None
+        comp.app = mock.Mock()
+        comp.surface = mock.Mock(rect=placement.Rect(0, 0, 260, 362))
+        js_calls: list[str] = []
+        comp.js = js_calls.append
+
+        comp.update({"key": "gpt@codex", "character": "gpt", "client": "codex", "quota": False, "label": "Codex"})
+        self.assertIn('setCharacter("gpt", true)', js_calls)
+
+    def test_watch_client_quit_emits_only_on_disappear(self):
+        from app.linux import app as linux_app
+
+        class _StubWM:
+            def __init__(self):
+                self.classes = {"cursor", "com.qoder.app", "qoderwork"}
+
+            def running_classes(self):
+                return set(self.classes)
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.ready = True
+        inst.wm = _StubWM()
+        inst.app_to_character = {}
+        inst.character_ids = ["claude", "qwen"]
+        inst._present_clients = None
+        main_js: list[str] = []
+        comp_js: list[str] = []
+        inst.js = main_js.append
+        inst.companions_js = comp_js.append
+
+        # First scan sets baseline without triggering clientQuit
+        inst.watch_client_quit()
+        self.assertEqual(inst._present_clients, {"cursor", "qoder"})
+        self.assertEqual(main_js, [])
+
+        # qoder disappears -> emits clientQuit('qoder') to main and companions
+        inst.wm.classes = {"cursor"}
+        with mock.patch.object(linux_app, "app_log"):
+            inst.watch_client_quit()
+        self.assertEqual(main_js, ['clientQuit("qoder")'])
+        self.assertEqual(comp_js, ['clientQuit("qoder")'])
+
+    def test_collect_feedback_diag_timeout_6s_without_caching_timeout_text(self):
+        from app.linux import app as linux_app
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.diag_text = ""
+        inst.src_root = REPO
+        inst.run_integrate = lambda _args, _cb: None
+
+        scheduled: list[tuple[int, object]] = []
+        results: list[dict[str, str]] = []
+        with mock.patch.object(linux_app.GLib, "timeout_add", side_effect=lambda ms, fn: scheduled.append((ms, fn)) or 1):
+            inst.collect_feedback(["diag"], results.append)
+
+        self.assertEqual(len(scheduled), 1)
+        self.assertEqual(scheduled[0][0], 6000)
+        scheduled[0][1]()
+        self.assertEqual(results, [{"diag": "诊断超时（6 秒内没跑完）"}])
+        self.assertEqual(inst.diag_text, "")
+
+    def test_main_crash_rate_limit_three_per_minute(self):
+        from app.linux import app as linux_app
+
+        class _StubSurface:
+            def __init__(self):
+                self.reloads = 0
+
+            def reload(self):
+                self.reloads += 1
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst._page_crashes = []
+        inst.companions = {}
+        inst.leaving_companions = []
+        inst.page_gathering = False
+        inst.egg_allowed = True
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=False)
+        inst.surface = _StubSurface()
+
+        times = iter([100.0, 110.0, 120.0, 130.0, 200.0])
+        with (
+            mock.patch("app.linux.app.time.monotonic", side_effect=lambda: next(times)),
+            mock.patch.object(linux_app, "app_log"),
+        ):
+            for _ in range(4):
+                inst._on_main_crash()
+            self.assertEqual(inst.surface.reloads, 3)
+
+            inst._on_main_crash()
+            self.assertEqual(inst.surface.reloads, 4)
+
+    def test_apps_map_merges_bundled_defaults_and_update_scripts_exist(self):
+        from app.linux import app as linux_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "linux-apps.json").write_text(
+                json.dumps({"qoder": "custom-char", "my-custom-app": "kimi"}),
+                encoding="utf-8",
+            )
+            inst = object.__new__(linux_app.CrossPetApp)
+            inst.root = data
+            inst.src_root = REPO
+            merged = inst._load_linux_apps_map()
+            self.assertEqual(merged.get("minimax"), "minimax")
+            self.assertEqual(merged.get("qoder-cn"), "qoder")
+            self.assertEqual(merged.get("qoder"), "custom-char")
+            self.assertEqual(merged.get("my-custom-app"), "kimi")
+
+        root_update = (REPO / "update.sh").read_text(encoding="utf-8")
+        self.assertIn("app/linux/update.sh", root_update)
+        linux_update = REPO / "app/linux/update.sh"
+        self.assertTrue(linux_update.exists())
+        self.assertTrue(os.access(linux_update, os.X_OK))
 
 
 if __name__ == "__main__":

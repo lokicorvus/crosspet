@@ -49,7 +49,7 @@ extension App {
         companions.values.forEach { $0.updatePageHidden() }   // 额外那几只各按自己被没被挡住
         // 藏着 / 屏幕休眠时定时的不查：从那种状态回来时补一次（自带 5 分钟 / 1 分钟间隔，不会多问）
         let away = screensAsleep || userHidden
-        if wasAway && !away { refreshCodexQuota(.tick) }
+        if wasAway && !away { refreshCodexQuota(.tick); refreshAntigravityQuota(.tick) }
         wasAway = away
     }
 

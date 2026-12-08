@@ -461,7 +461,9 @@ namespace CrossPet
                     var exe = p.ProcessName + ".exe";
                     if (!byExe.TryGetValue(exe, out var mapped)) continue;
                     var name = exe.ToLowerInvariant();
-                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && p.MainWindowHandle != IntPtr.Zero);
+                    var hasWin = p.MainWindowHandle != IntPtr.Zero;
+                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWin)) continue;
+                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
                     if (client != null) clients.Add(client);
                 }
                 catch { }
@@ -507,7 +509,10 @@ namespace CrossPet
                 try
                 {
                     var exe = p.ProcessName + ".exe";
-                    if (byExe.TryGetValue(exe, out var mapped) && RunningClient.Of(exe.ToLowerInvariant(), mapped, true) is string client) clients.Add(client);
+                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
+                    var name = exe.ToLowerInvariant();
+                    if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
+                    if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
                 }
                 catch { }
                 finally { p.Dispose(); }
