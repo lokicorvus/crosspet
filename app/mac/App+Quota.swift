@@ -201,8 +201,9 @@ extension App {
             let hub = Self.antigravityHub(dirs: Self.agyDaemonDirs, alive: Self.pidAlive)
             let server = hub.map { ($0.pid, $0.token) } ?? self.antigravityServer()
             let finishMissingOrFailed: (Bool) -> Void = { hasServer in
+                // 没找到 agy 也算问过一次：找它要起登录 shell，不能每分钟来一遍
+                if cliDue { DispatchQueue.main.async { self.agyCliAt = Date() } }
                 if cliDue, let bin = Self.agyCliBinary() {
-                    DispatchQueue.main.async { self.agyCliAt = Date() }
                     Self.queryAgyCli(binary: bin) { q, err, ms in
                         DispatchQueue.main.async {
                             self.agyInFlight = false

@@ -4,6 +4,8 @@
 
 - 改进：Antigravity 答完一轮后马上查一次 Gemini 额度，不用等每分钟一次的定时刷新（感谢群友反馈）
 - 修复：Antigravity 派子代理时，「派小帮手」的动作一闪而过或者不出来。子代理算另一个对话，一开始思考就把它盖掉了。现在先演完再继续；给子代理捎话也算派小帮手（感谢群友反馈）
+- 新增：只装了 Antigravity 命令行（`agy`）也能接入、显示 Gemini 额度（感谢 [@msksbr515](https://github.com/msksbr515)）
+- 改进：Linux 版跟上 1.4.2：接入 MiniMax Code、Qoder，同步隐藏、贴边、程序退出等修复，从源码装的可以用 `./update.sh` 更新（感谢 [@msksbr515](https://github.com/msksbr515)）
 
 ## 1.4.2 · 新角色 MiniMax、接入 MiniMax Code / Qoder（2026-12-07）
 

@@ -936,6 +936,29 @@ class X11AndNonTilingWMTests(unittest.TestCase):
         ):
             self.assertIsInstance(wm.detect_wm_backend(), wm.X11Backend)
 
+    def test_x11_running_classes_asks_each_window_once(self):
+        with mock.patch("app.linux.wm.shutil.which", return_value="/usr/bin/xprop"):
+            backend = wm.X11Backend()
+        wins = {"0x1": "Cursor", "0x2": "kitty"}
+        calls = []
+
+        def fake(args):
+            calls.append(args)
+            if "-root" in args:
+                return "" if wins is None else "_NET_CLIENT_LIST(WINDOW): window id # " + ", ".join(wins)
+            return f'WM_CLASS(STRING) = "x", "{wins[args[1]]}"'
+
+        with mock.patch.object(backend, "_run_xprop", side_effect=fake), mock.patch("app.linux.wm.scan_proc_names", side_effect=set):
+            self.assertEqual(backend.running_classes(), {"x", "cursor", "kitty"})
+            self.assertEqual(len(calls), 3)
+            backend.running_classes()
+            self.assertEqual(len(calls), 4)  # 窗口没变：只问一次列表
+            keep, wins = wins, None
+            self.assertEqual(backend.running_classes(), {"x", "cursor", "kitty"})  # 没问到列表：不当成都关了
+            wins = keep
+            del wins["0x1"]
+            self.assertEqual(backend.running_classes(), {"x", "kitty"})
+
     def test_x11_active_window_wm_name_fallback(self):
         with mock.patch("app.linux.wm.shutil.which", return_value="/usr/bin/xprop"):
             backend = wm.X11Backend()

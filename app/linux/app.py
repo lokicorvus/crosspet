@@ -2341,10 +2341,11 @@ class CrossPetApp:
                 busy_ago = (time.time() - self.agy_busy_at) if self.agy_busy_at is not None else None
                 cli_due = AntigravityQuota.agy_cli_due(why, cli_since, busy_ago)
                 if cli_due:
+                    # 没找到 agy 也算问过一次：找它要起登录 shell，不能每次都来一遍
+                    self.agy_cli_at = time.monotonic()
                     bin_path = AntigravityQuota.find_cli_binary()
                     if bin_path:
                         via_cli = True
-                        self.agy_cli_at = time.monotonic()
                         parsed, cli_err, cli_ms = AntigravityQuota.query_cli(bin_path, timeout=20.0)
                         if parsed is not None:
                             note = f"{_clock()} （agy 命令行，{cli_ms / 1000:.1f} 秒）"
