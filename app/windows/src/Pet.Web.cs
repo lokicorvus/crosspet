@@ -116,6 +116,11 @@ namespace CrossPet
                             if (value.TryGetValue("event", out var ev) && ev as string == "Stop") { codexBusyAt = null; After(1500, () => RefreshCodexQuota(CodexWhy.TurnEnd)); }
                             else codexBusyAt = DateTime.UtcNow;   // 在干活：定时查额度改成 1 分钟一次（CodexTickDue）
                         }
+                        else if (id == "gemini" && IsAntigravityEvent(value))
+                        {
+                            if (value.TryGetValue("event", out var ev) && ev as string == "Stop") { agyBusyAt = null; After(1500, () => _ = RefreshGeminiQuota(AgyWhy.TurnEnd)); }
+                            else agyBusyAt = DateTime.UtcNow;
+                        }
                     }
                     else QuotaJS(id, $"setQuota({Q(id)}, {json})");   // 额外那只是这个角色、显示额度：也拿一份
                 }
@@ -124,6 +129,16 @@ namespace CrossPet
             ApplyLayer();
             UpdateDock();
             foreach (var c in companions.Values) c.UpdateDock();
+        }
+
+        static bool IsAntigravityEvent(Dictionary<string, object> value)
+        {
+            if (value.TryGetValue("client", out var clObj) && clObj is string cl && !string.IsNullOrEmpty(cl))
+                return cl == "antigravity";
+            if (value.TryGetValue("host", out var hObj) && hObj is string h && !string.IsNullOrEmpty(h) && h != "gemini")
+                return false;
+            var ev = value.TryGetValue("event", out var evObj) ? evObj as string : null;
+            return ev == "Stop" || ev == "PreInvocation" || ev == "PostToolUse";
         }
     }
 }

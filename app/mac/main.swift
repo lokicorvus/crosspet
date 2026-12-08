@@ -39,7 +39,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-quota-probe") {
     print(String(decoding: try! JSONSerialization.data(withJSONObject: q), as: UTF8.self)); exit(0)
 }
 
-// 测试用：从一个目录里找 Antigravity 的 daemon/hub_*.json，打印 {pid, token, port} 或 null 就退出（tests/antigravity_quota_probe.sh）
+// 测试用：从目录里找 Antigravity 的 daemon/hub_*.json，打印 {pid, token, port} 或 null 就退出（tests/antigravity_quota_probe.sh）
 if let i = CommandLine.arguments.firstIndex(of: "--agy-hub-probe") {
     guard i + 1 < CommandLine.arguments.count else { print("null"); exit(1) }
     guard let h = App.antigravityHub(dir: URL(fileURLWithPath: CommandLine.arguments[i + 1]), alive: App.pidAlive) else { print("null"); exit(0) }
@@ -48,9 +48,34 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-hub-probe") {
     print(String(decoding: try! JSONSerialization.data(withJSONObject: o), as: UTF8.self)); exit(0)
 }
 
+// 测试用：跑一次 agy CLI 额度查询，打印结果 JSON 或错误就退出（tests/antigravity_quota_probe.sh）
+if CommandLine.arguments.contains("--agy-cli-probe") {
+    let sem = DispatchSemaphore(value: 0); var out = "null"
+    if let bin = App.agyCliBinary() {
+        let timeout = Double(ProcessInfo.processInfo.environment["CROSSPET_AGY_TIMEOUT"] ?? "") ?? 20
+        App.queryAgyCli(binary: bin, timeout: timeout) { q, err, _ in
+            var obj: [String: Any] = q ?? [:]
+            if let err, obj.isEmpty { obj["error"] = err }
+            if let d = try? JSONSerialization.data(withJSONObject: obj, options: [.sortedKeys]) {
+                out = String(decoding: d, as: UTF8.self)
+            }
+            sem.signal()
+        }
+        sem.wait()
+    } else { out = "{\"error\":\"没找到 agy 命令\"}" }
+    print(out); exit(0)
+}
+
+// 测试用：agy CLI 定时到点时要不要问，打印 yes / no（tests/antigravity_quota_probe.sh）。参数：离上次问过几秒、离上次干活几秒（-1 = 没有）
+if let i = CommandLine.arguments.firstIndex(of: "--agy-cli-tick-probe") {
+    let n = CommandLine.arguments.dropFirst(i + 1).compactMap { Double($0) }
+    guard n.count == 2 else { print("参数不对"); exit(1) }
+    print(App.agyCliTickDue(since: n[0], busyAgo: n[1] < 0 ? nil : n[1]) ? "yes" : "no"); exit(0)
+}
+
 // 测试用：在本机真问一次 Antigravity 额度（只用新版 daemon 文件里的令牌，不打印令牌），打印排好版的额度 JSON 就退出。手动实测用
 if CommandLine.arguments.contains("--agy-live-probe") {
-    guard let h = App.antigravityHub(dir: App.agyDaemonDir, alive: App.pidAlive), let port = h.port else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
+    guard let h = App.antigravityHub(dirs: App.agyDaemonDirs, alive: App.pidAlive), let port = h.port else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
     let sem = DispatchSemaphore(value: 0)
     var out = "null"
     URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil)

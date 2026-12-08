@@ -179,7 +179,7 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 <div class="card" data-tab="quota">
   <div class="item"><div class="label"><span id="gptLabel">显示 GPT 额度<small id="gptNote">让电脑上的 Codex 自己查用量（不对话、不耗额度，不碰登录凭据）</small></span></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="gptQuota"><span></span></label></div></div>
-  <div class="item"><div class="label">显示 Gemini 额度<small>询问本机正在运行的 Antigravity</small></div>
+  <div class="item"><div class="label">显示 Gemini 额度<small>询问本机运行的 Antigravity（桌面版或 agy 命令行）</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="agyQuota"><span></span></label></div></div>
   <div class="item indent" id="agyQuotaModeRow"><div class="label">显示哪些<small>默认只看 Gemini 自己的 5 小时和本周；另一种把 Antigravity 里 Claude 和 GPT 模型的额度也列出来</small></div>
     <div class="ctl"><div class="seg" id="agyQuotaMode" data-key="agyQuotaMode"><button data-v="week">5小时和本周</button><button data-v="cg">5小时和 Claude/GPT</button></div></div></div>
@@ -407,7 +407,7 @@ const NEVER_SEEN = {
   codex: '在 Codex 里用 /hooks 把 CrossPet 的钩子「信任」一次；如果 Codex 在 WSL 里跑、或者改过 CODEX_HOME，暂时接不上',
   deepseek: '完全退出 DeepSeek Harness（Windows 包括托盘图标）再打开',
   gemini: '新开一个 Gemini CLI 会话试试',
-  antigravity: '重开 Antigravity 试试（需要 2.0 以上）',
+  antigravity: '重开 Antigravity 或新开一次 agy 命令行试试（需要 2.0 以上）',
   workbuddy: '重开 WorkBuddy、开个新对话试试',
   zcode: '新开一个 ZCode 会话试试',
   hermes: '新开一个 Hermes 会话试试',

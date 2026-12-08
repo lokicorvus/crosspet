@@ -44,6 +44,7 @@ check "bars：窗口名按接口的窗口 id（今日 / 本周），没有 Argon
 check "bars：全部用完（比例被省略）= left 0，每项都带 reset" summary-all-used-up 'len(q["bars"]) == 5 and all(b["left"] == 0 and "reset" in b for b in q["bars"])'
 check "bars：没有重置时间就不写 reset 字段" summary-no-reset 'q["bars"] == [{"label": "Gemini 本周", "left": 0.7, "group": "Gemini"}]'
 check "汇总是空的：不显示（程序会退回查用户状态）" summary-empty 'q == {}'
+check "CLI usage JSON：command.data.groups 解析并忽略 1970 重置时间" cli-usage 'q["text"].startswith("Gemini 5小时 剩余 70%") and "Claude/GPT 本周 剩余 50%" in q["text"] and "reset" not in [b for b in q["bars"] if b["label"] == "Claude/GPT 5小时"][0]'
 # 令牌在哪：Antigravity 2.34 起不写在启动参数里了，写在 ~/.gemini/antigravity/daemon/hub_<端口>.json（2026-11 实测 2.34.0）
 D=$(mktemp -d); trap 'rm -rf "$D"' EXIT
 hub() {   # 名字 期望（q 是结果），目录 $D 由调用前准备好
@@ -74,4 +75,28 @@ printf '{"pid":%s,"csrfToken":"tok-noport"}' $ALIVE > "$D/hub_51881.json"
 hub "没写端口：port 不给（程序回头查监听端口）" 'q == {"pid": '$ALIVE', "token": "tok-noport"}'
 echo 'not json' > "$D/hub_51881.json"
 hub "坏文件跳过" 'q["token"] == "tok-old"'
+
+cli() {
+  out=$(CROSSPET_AGY_BIN="$(pwd)/tests/fake_agy.py" FAKE_AGY_MODE="$2" CROSSPET_AGY_TIMEOUT="${3:-5}" perl -e 'alarm 5; exec @ARGV' "$BIN" --agy-cli-probe 2>/dev/null || echo '{"error":"no output"}')
+  python3 - "$1" "$4" "$out" <<'PY' || fail=1
+import json, sys
+name, expect, out = sys.argv[1:4]
+try: q = json.loads(out)
+except Exception: q = None
+ok = False
+try: ok = bool(eval(expect, {"q": q}))
+except Exception: pass
+print(("PASS" if ok else "FAIL"), name, "" if ok else out)
+sys.exit(0 if ok else 1)
+PY
+}
+cli "agy CLI：正常查询" ok 5 'q["text"].startswith("Gemini 5小时 剩余 70%") and q["low"] is False'
+cli "agy CLI：夹杂前置日志行也能提取 JSON" noisy 5 'q["text"].startswith("Gemini 5小时 剩余 70%")'
+cli "agy CLI：未登录返回错误信息" auth 5 '"error" in q and "not logged" in q["error"]'
+cli "agy CLI：stderr 错误回退提示" stderr 5 '"error" in q and "connection refused" in q["error"]'
+cli "agy CLI：超时及时终止" hang 0.2 '"error" in q and "超时" in q["error"]'
+test "$("$BIN" --agy-cli-tick-probe 120 30)" = "yes" || { echo "FAIL cli tick busy yes"; fail=1; }
+test "$("$BIN" --agy-cli-tick-probe 60 30)" = "no" || { echo "FAIL cli tick busy no"; fail=1; }
+test "$("$BIN" --agy-cli-tick-probe 200 -1)" = "no" || { echo "FAIL cli tick idle no"; fail=1; }
+test "$("$BIN" --agy-cli-tick-probe 300 -1)" = "yes" || { echo "FAIL cli tick idle yes"; fail=1; }
 exit $fail
