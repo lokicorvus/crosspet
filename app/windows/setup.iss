@@ -1,4 +1,4 @@
-#ifndef Payload
+﻿#ifndef Payload
   #error Pass /DPayload=<absolute path to the staged CrossPet folder>
 #endif
 #ifndef OutputFolder
@@ -66,21 +66,21 @@ begin
   Dest := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
   DataPath := ExpandConstant('{localappdata}\CrossPet');
   if (CompareText(Dest, DataPath) = 0) or (Pos(Lowercase(AddBackslash(DataPath)), Lowercase(AddBackslash(Dest))) = 1) then begin
-    Result := 'Choose a program folder outside the CrossPet user data directory.';
+    Result := '这里是 CrossPet 存设置和角色的地方，请换一个文件夹安装。';
     Exit;
   end;
   Existing := RecordedExe();
   Legacy := ExpandConstant('{localappdata}\Programs\CrossPet\CrossPet.exe');
   if FileExists(Existing) then begin
     if CompareText(ExtractFileDir(Existing), Dest) <> 0 then
-      Result := 'CrossPet is already installed. To move it, uninstall the current copy in Windows Settings first. Your data will be kept.';
+      Result := '已经装过 CrossPet 了。想换位置，请先在 Windows 设置的「已安装的应用」里卸载，设置和角色会保留。';
   end else if FileExists(Legacy) then
-    Result := 'Please run uninstall.cmd from the old CrossPet installation before switching to Setup. Your settings and custom characters will be kept.'
+    Result := '检测到 ZIP 版的 CrossPet。请先运行旧安装目录里的 uninstall.cmd 再来安装，设置和自己加的角色会保留。'
   else if FindFirst(AddBackslash(Dest) + '*', FindRec) then begin
     try
       repeat
         if (FindRec.Name <> '.') and (FindRec.Name <> '..') then begin
-          Result := 'Choose an empty folder for the first installation.';
+          Result := '第一次安装请选一个空文件夹。';
           Break;
         end;
       until not FindNext(FindRec);
@@ -115,7 +115,7 @@ begin
   Exe := ExpandConstant('{app}\CrossPet.exe');
   if not ForceDirectories(ExtractFileDir(InstallLocationFile())) or
      not SaveStringToFile(InstallLocationFile(), UTF8Encode(Exe), False) then
-    RaiseException('Could not record the CrossPet installation path.');
+    RaiseException('没能记下 CrossPet 的安装位置。');
   if RegQueryStringValue(HKCU, RunKey, 'CrossPet', Old) then
     RegWriteStringValue(HKCU, RunKey, 'CrossPet', '"' + Exe + '"');
 end;
@@ -129,7 +129,7 @@ begin
       '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\uninstall.ps1') +
       '" -Target "' + ExpandConstant('{app}') + '" -CleanupOnly', ExpandConstant('{app}'),
       SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
-      RaiseException('Could not disconnect CrossPet from your AI tools. See %LOCALAPPDATA%\CrossPet\uninstall.log.');
+      RaiseException('没能撤销 AI 的接入，卸载已停止。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。');
   end;
   if (CurUninstallStep = usPostUninstall) and
      (CompareText(RecordedExe(), ExpandConstant('{app}\CrossPet.exe')) = 0) then

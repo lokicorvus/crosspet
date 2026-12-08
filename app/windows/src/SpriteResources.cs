@@ -5,7 +5,7 @@ using Microsoft.Web.WebView2.Core;
 
 namespace CrossPet
 {
-    /// <summary>立绘（https://crosspet.data/characters/…）由程序从安装目录或自定义目录读取，不用「虚拟域名 → 文件夹」映射。
+    /// <summary>立绘（https://crosspet.data/characters/…）由程序自己读文件交给 WebView2，不用「虚拟域名 → 文件夹」映射。
     /// 为什么：有的用户那里，WebView2 把数据目录（%LOCALAPPDATA%\CrossPet）映射成虚拟域名时请求整个失败——
     /// 1.3.3 立绘全是破图，1.3.4 测试版 1 把网页也挪到数据目录后连网页都打不开；安装目录的映射一直正常。
     /// 根本原因没查清（数据目录里有 WebView2 自己的浏览器数据？新版 WebView2 的限制？），换成自己读文件后，
@@ -24,8 +24,7 @@ namespace CrossPet
                 try
                 {
                     if (e.Request.Method != "GET" && e.Request.Method != "HEAD") { e.Response = Reply(core, 405, "Method Not Allowed"); return; }
-                    if (!SpritePath.TryResolveCharacter(Store.BundledCharacters, Store.Characters, uri.AbsolutePath, out var file, out var mime))
-                    { e.Response = Reply(core, 403, "Forbidden"); return; }
+                    if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out var file, out var mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
                     if (!File.Exists(file)) { e.Response = Reply(core, 404, "Not Found"); return; }
                     // 整个文件读进内存再交出去：WebView2 在这个回调结束后才异步读流，不能交一个马上要关掉的文件流
                     var bytes = await Task.Run(() => File.ReadAllBytes(file));

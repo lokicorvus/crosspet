@@ -23,14 +23,21 @@
 
 ## 安装
 
-1. 运行 `CrossPet-Windows-Setup.exe`。默认装到 `%LOCALAPPDATA%\Programs\CrossPet`，也可以选其他盘的独立文件夹；不需要管理员权限。
-2. 安装后从开始菜单打开 CrossPet，右键 →「设置…」→「接入 AI」，按需接入。
+1. 下载 `CrossPet-Windows.zip`，**解压到本地磁盘**（比如桌面）。
+2. 双击里面的 `install.cmd`：装到 `%LOCALAPPDATA%\Programs\CrossPet`，建开始菜单快捷方式，然后自动打开。不需要管理员权限。
+3. 右键桌宠 →「设置…」→「接入 AI」，把你用的 AI 逐个「接入」。
 
-**从旧 ZIP 版迁移**：先运行旧安装目录里的 `uninstall.cmd`，再运行 Setup。旧卸载器会保留设置和自定义角色，但会撤销已接入的 AI；迁移后需要重新接入。
+**更新**：有新版本时桌宠会说一声，右键点「⬆️ 更新到 …」就会自动下载、安装并重新打开（1.2.1 起）。也可以手动下载新包，解压后再双击一次 `install.cmd` 覆盖安装。两种方式都会保留设置、改的名字、自己加的角色，已经接入的 AI 也会自动按新版刷新。
 
-**更新**：Setup 版有更新时会引导到发布页，下载新的 Setup 后选原目录覆盖安装；程序会保留设置和自定义角色，并刷新已经接入的 AI。不要用旧版 ZIP 脚本覆盖 Setup 安装。ZIP 版仍可解压直接运行，原有 ZIP 更新流程不变。
+**卸载**：双击 `uninstall.cmd`。会撤销所有 AI 的接入（只删 CrossPet 自己加的条目），删除程序和开机启动；角色和设置留在 `%LOCALAPPDATA%\CrossPet`，不需要的话手动删掉。
 
-**卸载**：Setup 版用 Windows「设置 → 应用 → 已安装的应用 → CrossPet → 卸载」。它撤销 AI 接入并删除程序，保留 `%LOCALAPPDATA%\CrossPet` 下的用户数据。旧 ZIP 安装版应运行自己的 `uninstall.cmd`。
+### Setup 安装器（试用）
+
+发布页提供 `CrossPet-Windows-Setup.exe` 时也可以用它：能选装到哪个盘，在 Windows「已安装的应用」里卸载，不需要管理员权限。和 ZIP 版不同的地方：
+
+- **已经装了 ZIP 版的**：先运行旧安装目录里的 `uninstall.cmd` 再装。设置和自己加的角色会保留，AI 要重新接入。
+- **更新**：没有一键更新，有新版时打开发布页，下载新的 Setup 装到原来的文件夹。不要用 ZIP 里的 `install.cmd` 覆盖。
+- 程序没有代码签名，第一次运行 Windows 可能弹安全提示。
 
 ## 使用
 
@@ -63,27 +70,25 @@
 
 | 内容 | 位置 |
 |---|---|
-| 程序、网页、内置角色和皮肤 | 所选安装目录（默认 `%LOCALAPPDATA%\Programs\CrossPet`） |
-| 设置、自定义角色（`characters`）、日志、WebView2 数据 | `%LOCALAPPDATA%\CrossPet`（可用环境变量 `CROSSPET_DATA_DIR` 改） |
+| 程序 | `%LOCALAPPDATA%\Programs\CrossPet`（Setup 版是你选的文件夹） |
+| 设置、角色、日志 | `%LOCALAPPDATA%\CrossPet`（可用环境变量 `CROSSPET_DATA_DIR` 改） |
 | AI 写给桌宠的状态 | `%LOCALAPPDATA%\CrossPet\state`（可用 `CROSSPET_STATE_DIR` 改，桌宠和 AI 两边要一致） |
 | 日志 | `%LOCALAPPDATA%\CrossPet\windows.log` |
 
-内置角色直接读取安装目录，不再在启动时复制。想改内置角色，复制到用户数据目录后换个文件夹名再改，见 [自定义角色](自定义角色.md)。旧版留下的内置同名副本会被忽略，不会自动删除；确认未修改后再手动清理。
+内置角色每次启动整份覆盖（这样更新后能拿到新立绘）；想改内置角色，复制一份换个文件夹名再改，见 [自定义角色](自定义角色.md)。
 
 ## 从源码打包
 
-在 Windows 上安装 .NET 8 SDK 和 Inno Setup 6.7，然后在仓库根目录运行（按实际路径替换 `ISCC.exe`）：
-
-```powershell
-.\tools\build-windows-setup.ps1 -Iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
-```
-
-产物为 `build\windows-setup\CrossPet-Windows-Setup.exe`。
-
-ZIP 版在 macOS 上就能打（不需要 Windows）：先装 .NET 8 SDK（`curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0`，装到 `~/.dotnet`），然后：
+在 macOS 上就能打（不需要 Windows）：先装 .NET 8 SDK（`curl -sSL https://dot.net/v1/dotnet-install.sh | bash -s -- --channel 8.0`，装到 `~/.dotnet`），然后：
 
 ```bash
 tools/build-windows.sh
 ```
 
 输出 `build/CrossPet-Windows.zip`。外壳在 `app/windows/`（C# + WPF，跑在 Windows 自带的 .NET Framework 4.8 上），桌宠画面、开发者控制台、钩子脚本、接入工具都和 macOS 版共用。
+
+Setup 安装器只能在 Windows 上打：装好 .NET 8 SDK 和 Inno Setup 6.7，在仓库根目录运行（按实际路径替换 `ISCC.exe`），输出 `build\windows-setup\CrossPet-Windows-Setup.exe`：
+
+```powershell
+.\tools\build-windows-setup.ps1 -Iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+```

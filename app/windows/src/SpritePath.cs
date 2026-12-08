@@ -8,13 +8,6 @@ namespace CrossPet
     /// 不依赖 WebView2，tests/windows/LogicTests 在 macOS 上也能测</summary>
     static class SpritePath
     {
-        public static bool TryResolveCharacter(string bundledRoot, string customRoot, string absolutePath, out string file, out string mime)
-        {
-            if (!TryResolve(bundledRoot, absolutePath, out file, out mime)) return false;
-            // 内置目录缺一张图也不能回退到旧副本。
-            return Directory.Exists(Path.GetDirectoryName(file)) || TryResolve(customRoot, absolutePath, out file, out mime);
-        }
-
         public static bool TryResolve(string charactersRoot, string absolutePath, out string file, out string mime)
         {
             file = mime = null;
