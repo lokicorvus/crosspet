@@ -990,8 +990,9 @@ def antigravity_homes() -> tuple[Path, Path]:
     return (base / "antigravity", base / "antigravity-cli")
 
 
-def agy_cli_path() -> str | None:
-    exe = "agy.exe" if os.name == "nt" else "agy"
+def agy_cli_path(is_win: bool | None = None) -> str | None:
+    win = (os.name == "nt") if is_win is None else is_win
+    exe = "agy.exe" if win else "agy"
     which = shutil.which("agy")
     if which:
         return which
@@ -999,7 +1000,7 @@ def agy_cli_path() -> str | None:
         HOME / ".local/bin" / exe,
         HOME / ".gemini/antigravity-cli/bin" / exe,
     ]
-    if os.name == "nt":
+    if win:
         local = Path(os.environ.get("LOCALAPPDATA") or (HOME / "AppData/Local"))
         cands.append(local / "agy/bin" / exe)
         cands.append(local / "Programs/antigravity-cli" / exe)

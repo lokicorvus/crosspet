@@ -709,9 +709,8 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
         exe.parent.mkdir(parents=True)
         exe.write_bytes(b'')
         with mock.patch.object(integrate.shutil, 'which', return_value=None), \
-                mock.patch.object(integrate.os, 'name', 'nt'), \
                 mock.patch.dict(integrate.os.environ, {'LOCALAPPDATA': str(self.home)}, clear=False):
-            self.assertEqual(integrate.agy_cli_path(), str(exe))
+            self.assertEqual(integrate.agy_cli_path(is_win=True), str(exe))
 
 
 if __name__ == '__main__':

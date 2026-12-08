@@ -197,6 +197,11 @@ class QuotaAndNotebookTests(unittest.TestCase):
         self.assertIsNone(q_auth)
         self.assertIn("not logged into Antigravity", err_auth or "")
 
+        with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "stderr"}):
+            q_stderr, err_stderr, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
+        self.assertIsNone(q_stderr)
+        self.assertIn("connection refused", err_stderr or "")
+
         with mock.patch.dict(os.environ, {"FAKE_AGY_MODE": "garbage"}):
             q_bad, err_bad, _ms = quota.AntigravityQuota.query_cli(fake, timeout=3.0)
         self.assertIsNone(q_bad)
@@ -796,6 +801,26 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                     self.assertIn(800, delays)
                     self.assertIn(3000, delays)
 
+                # Non-Antigravity gemini-state.json events (Gemini CLI / multi-model host) must not trigger Antigravity quota
+                refresh_calls.clear()
+                (st / "gemini-state.json").write_text(
+                    json.dumps({"pose": "happy", "event": "AfterAgent", "host": "gemini", "ts": now + 2}),
+                    encoding="utf-8",
+                )
+                os.utime(st / "gemini-state.json", (now + 2, now + 2))
+                inst.poll_states()
+                self.assertEqual(refresh_calls, [])
+                self.assertIsNone(inst.agy_busy_at)
+
+                (st / "gemini-state.json").write_text(
+                    json.dumps({"pose": "happy", "event": "Stop", "host": "cursor", "ts": now + 3}),
+                    encoding="utf-8",
+                )
+                os.utime(st / "gemini-state.json", (now + 3, now + 3))
+                inst.poll_states()
+                self.assertEqual(refresh_calls, [])
+                self.assertIsNone(inst.agy_busy_at)
+
             # 5. CLI fallback runs on "now" / due ticks and preserves live CLI quota during cooldown
             inst.agy_port = None
             inst.agy_last = None
@@ -831,13 +856,26 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                 self.assertIn("Gemini 5小时 剩余 70%", quota_calls[0])
                 self.assertNotIn('"source": "stale"', quota_calls[0])
 
-                # During cooldown (15s after CLI run), tick without daemon must NOT re-spawn CLI or mark live quota stale
+                # During cooldown (15s after CLI run), tick without daemon must NOT re-spawn CLI, mark live quota stale, or overwrite last_agy_note
+                saved_note = inst.last_agy_note
                 inst.agy_live_at = time.monotonic() - 100.0
                 quota_calls.clear()
                 with mock.patch.object(quota.AntigravityQuota, "query_cli") as mock_cli:
                     inst.refresh_antigravity_quota("tick")
                     mock_cli.assert_not_called()
                 self.assertEqual(quota_calls, [])
+                self.assertEqual(inst.last_agy_note, saved_note)
+
+                # When CLI becomes due again but agy binary disappears, mark stale and reset agy_source
+                inst.agy_cli_at = time.monotonic() - 400.0
+                inst.agy_live_at = time.monotonic() - 400.0
+                with mock.patch.dict(os.environ, {"CROSSPET_AGY_BIN": "/nonexistent/agy"}):
+                    inst.refresh_antigravity_quota("tick")
+                self.assertFalse(inst.agy_live)
+                self.assertIsNone(inst.agy_source)
+                self.assertEqual(len(quota_calls), 1)
+                self.assertIn('"source": "stale"', quota_calls[0])
+                self.assertIn("没找到 agy 命令", inst.last_agy_note)
 
     def test_secondary_webview_select_stylesheet(self):
         import gi

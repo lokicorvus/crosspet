@@ -170,6 +170,78 @@ namespace CrossPet
             return null;
         }
 
+        public static Dictionary<string, object> ExtractJsonObject(string stdout, Func<string, object> deserialize)
+        {
+            if (string.IsNullOrWhiteSpace(stdout) || deserialize == null) return null;
+            var trimmed = stdout.Trim();
+            Dictionary<string, object> TryParse(string s)
+            {
+                try { return deserialize(s) as Dictionary<string, object>; }
+                catch { return null; }
+            }
+            if (trimmed.StartsWith("{") && trimmed.EndsWith("}"))
+            {
+                var whole = TryParse(trimmed);
+                if (whole != null) return whole;
+            }
+            var lines = trimmed.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = lines.Length - 1; i >= 0; i--)
+            {
+                var s = lines[i].Trim();
+                if (s.StartsWith("{") && s.EndsWith("}"))
+                {
+                    var cand = TryParse(s);
+                    if (cand != null) return cand;
+                }
+            }
+            int idx = trimmed.LastIndexOf("\n{", StringComparison.Ordinal);
+            while (idx >= 0)
+            {
+                var cand = TryParse(trimmed.Substring(idx + 1).Trim());
+                if (cand != null) return cand;
+                idx = idx > 0 ? trimmed.LastIndexOf("\n{", idx - 1, StringComparison.Ordinal) : -1;
+            }
+            return null;
+        }
+
+        static readonly string[] DesktopMarkers = { "resources.pak", "ffmpeg.dll", "icudtl.dat", "chrome_100_percent.pak" };
+
+        public static bool LooksLikeCliPath(string exe, Func<string, bool> fileExists)
+        {
+            if (string.IsNullOrEmpty(exe) || fileExists == null) return false;
+            var dir = System.IO.Path.GetDirectoryName(exe) ?? "";
+            bool HasMarker(string d) => !string.IsNullOrEmpty(d) && DesktopMarkers.Any(m => fileExists(System.IO.Path.Combine(d, m)));
+            if (HasMarker(dir)) return false;
+            if (string.Equals(System.IO.Path.GetFileName(dir), "bin", StringComparison.OrdinalIgnoreCase))
+            {
+                var parent = System.IO.Path.GetDirectoryName(dir) ?? "";
+                if (HasMarker(parent)) return false;
+            }
+            return true;
+        }
+
+        static int probePid;
+        static int probeActive;
+
+        internal static void MarkProbeStart(int pid)
+        {
+            System.Threading.Interlocked.Increment(ref probeActive);
+            if (pid > 0) System.Threading.Volatile.Write(ref probePid, pid);
+        }
+
+        internal static void MarkProbeEnd(int pid)
+        {
+            if (pid > 0) System.Threading.Interlocked.CompareExchange(ref probePid, 0, pid);
+            System.Threading.Interlocked.Decrement(ref probeActive);
+        }
+
+        public static bool IsProbeProcess(int pid, string exeLower, bool hasWindow)
+        {
+            if (pid > 0 && pid == System.Threading.Volatile.Read(ref probePid)) return true;
+            if (System.Threading.Volatile.Read(ref probeActive) > 0 && exeLower == "agy.exe" && !hasWindow) return true;
+            return false;
+        }
+
         public static bool CliTickDue(double since, double? busyAgo) =>
             since >= (busyAgo.HasValue && busyAgo.Value < 600 ? 115 : 295);
 

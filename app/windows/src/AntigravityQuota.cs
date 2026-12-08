@@ -27,7 +27,7 @@ namespace CrossPet
         /// <summary>最近一次找服务的结果（反馈「额度不对」用）</summary>
         public static string LastNote = "还没查过";
 
-        public static async Task<(Dictionary<string, object> quota, bool usedCli)> Read(bool allowCli = true)
+        public static async Task<(Dictionary<string, object> quota, bool usedCli)> Read(bool allowCli = true, bool keepCliNote = false)
         {
             var hub = FindHub();
             var server = hub != null ? (hub.Value.pid, hub.Value.token) : FindServer();
@@ -62,7 +62,7 @@ namespace CrossPet
             }
             if (!allowCli)
             {
-                if (server == null) LastNote = $"{DateTime.Now:MM-dd HH:mm} 没找到 Antigravity 的服务进程（daemon\\hub_*.json 和启动参数里都没有令牌）";
+                if (server == null && !keepCliNote) LastNote = $"{DateTime.Now:MM-dd HH:mm} 没找到 Antigravity 的服务进程（daemon\\hub_*.json 和启动参数里都没有令牌）";
                 return (null, false);
             }
             var bin = FindCliBinary();
@@ -83,7 +83,7 @@ namespace CrossPet
                 LastNote = $"{DateTime.Now:MM-dd HH:mm} agy 命令行失败（{wslCliNote}）：{wslRes.error}";
                 return (null, true);
             }
-            LastNote = $"{DateTime.Now:MM-dd HH:mm} 没找到 Antigravity 的服务进程（daemon\\hub_*.json 和启动参数里都没有令牌，也没找到 agy 命令）";
+            if (server == null) LastNote = $"{DateTime.Now:MM-dd HH:mm} 没找到 Antigravity 的服务进程（daemon\\hub_*.json 和启动参数里都没有令牌，也没找到 agy 命令）";
             return (null, false);
         }
 
@@ -208,14 +208,7 @@ namespace CrossPet
             return null;
         }
 
-        static bool LooksLikeCli(string exe)
-        {
-            var dir = System.IO.Path.GetDirectoryName(exe) ?? "";
-            return !(System.IO.File.Exists(System.IO.Path.Combine(dir, "resources.pak"))
-                || System.IO.File.Exists(System.IO.Path.Combine(dir, "ffmpeg.dll"))
-                || System.IO.File.Exists(System.IO.Path.Combine(dir, "icudtl.dat"))
-                || System.IO.File.Exists(System.IO.Path.Combine(dir, "chrome_100_percent.pak")));
-        }
+        static bool LooksLikeCli(string exe) => LooksLikeCliPath(exe, System.IO.File.Exists);
 
         static void ForgetCli() { cachedCli = null; }
 
@@ -250,6 +243,9 @@ namespace CrossPet
             System.Diagnostics.Process p;
             try { p = System.Diagnostics.Process.Start(psi); }
             catch (Exception e) { return (null, "起不来 agy：" + e.Message, (int)sw.ElapsedMilliseconds); }
+            int probeId = 0;
+            try { probeId = p.Id; } catch { }
+            MarkProbeStart(probeId);
             try
             {
                 var errBuf = new StringBuilder();
@@ -259,27 +255,27 @@ namespace CrossPet
                 var winner = await Task.WhenAny(read, Task.Delay(timeoutMs));
                 if (winner != read) return (null, $"超时（{timeoutMs / 1000} 秒没回）", (int)sw.ElapsedMilliseconds);
                 var stdout = read.Result;
-                var line = ExtractJsonLine(stdout);
-                if (line != null)
+                var root = ExtractJsonObject(stdout, Store.Json.DeserializeObject);
+                if (root != null)
                 {
-                    try
-                    {
-                        var obj = Store.Json.DeserializeObject(line);
-                        if (obj is Dictionary<string, object> root && root.TryGetValue("status", out var st) && st is string ss && ss.Length > 0 && ss != "SUCCESS")
-                            return (null, root.TryGetValue("error", out var ev) && ev is string es && es.Length > 0 ? es : $"agy usage 状态 {ss}", (int)sw.ElapsedMilliseconds);
-                        var parsed = Parse(obj);
-                        if (parsed != null) return (parsed, null, (int)sw.ElapsedMilliseconds);
-                        return (null, "agy usage 没给额度", (int)sw.ElapsedMilliseconds);
-                    }
-                    catch { return (null, "agy usage 输出不是 JSON", (int)sw.ElapsedMilliseconds); }
+                    if (root.TryGetValue("status", out var st) && st is string ss && ss.Length > 0 && ss != "SUCCESS")
+                        return (null, root.TryGetValue("error", out var ev) && ev is string es && es.Length > 0 ? es : $"agy usage 状态 {ss}", (int)sw.ElapsedMilliseconds);
+                    var parsed = Parse(root);
+                    if (parsed != null) return (parsed, null, (int)sw.ElapsedMilliseconds);
+                    return (null, "agy usage 没给额度", (int)sw.ElapsedMilliseconds);
                 }
                 var errLast = errBuf.ToString().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).LastOrDefault();
-                return (null, errLast ?? "agy usage 没有输出", (int)sw.ElapsedMilliseconds);
+                if (errLast != null) return (null, errLast, (int)sw.ElapsedMilliseconds);
+                return (null, string.IsNullOrWhiteSpace(stdout) ? "agy usage 没有输出" : "agy usage 输出不是 JSON", (int)sw.ElapsedMilliseconds);
             }
             catch (Exception e) { return (null, "问 agy 出错：" + e.Message, (int)sw.ElapsedMilliseconds); }
             finally
             {
-                _ = Task.Run(() => { ProcessStop.Stop(p, null, 200, KillTree); p.Dispose(); });
+                _ = Task.Run(() =>
+                {
+                    try { ProcessStop.Stop(p, null, 200, KillTree); }
+                    finally { MarkProbeEnd(probeId); p.Dispose(); }
+                });
             }
         }
 

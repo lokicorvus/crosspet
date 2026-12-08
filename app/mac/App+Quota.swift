@@ -131,28 +131,56 @@ extension App {
     static func queryAgyCli(binary: String, timeout: TimeInterval = 20, done: @escaping ([String: Any]?, String?, Int) -> Void) {
         let started = Date()
         let p = Process(); p.executableURL = URL(fileURLWithPath: binary); p.arguments = ["usage", "--json"]
-        let outPipe = Pipe()
-        p.standardInput = FileHandle.nullDevice; p.standardOutput = outPipe; p.standardError = FileHandle.nullDevice
-        let lock = NSLock(); var finished = false; var buffer = Data()
+        let outPipe = Pipe(), errPipe = Pipe()
+        p.standardInput = FileHandle.nullDevice; p.standardOutput = outPipe; p.standardError = errPipe
+        let lock = NSLock(); var finished = false; var buffer = Data(); var errBuffer = Data()
+        var outClosed = false; var errClosed = false
         func finish(_ q: [String: Any]?, _ err: String?) {
             lock.lock(); defer { lock.unlock() }
             guard !finished else { return }
             finished = true
             outPipe.fileHandleForReading.readabilityHandler = nil
+            errPipe.fileHandleForReading.readabilityHandler = nil
             if p.isRunning { p.terminate() }
             done(q, err, Int(Date().timeIntervalSince(started) * 1000))
         }
+        func tryCompleteLocked() -> (Bool, [String: Any]?, String?) {
+            guard outClosed && errClosed else { return (false, nil, nil) }
+            let text = String(decoding: buffer, as: UTF8.self)
+            let errText = String(decoding: errBuffer, as: UTF8.self)
+            let (q, err) = parseAgyCliOutput(text)
+            if q != nil { return (true, q, nil) }
+            if err == "agy usage 没有输出" || err == "agy usage 输出不是 JSON" {
+                let errLast = errText.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.last { !$0.isEmpty }
+                return (true, nil, errLast ?? err)
+            }
+            return (true, nil, err)
+        }
         outPipe.fileHandleForReading.readabilityHandler = { h in
             let chunk = h.availableData
+            lock.lock()
             if chunk.isEmpty {
-                lock.lock()
-                let text = String(decoding: buffer, as: UTF8.self)
+                outClosed = true
+                let (ready, q, err) = tryCompleteLocked()
                 lock.unlock()
-                let (q, err) = parseAgyCliOutput(text)
-                finish(q, err)
+                if ready { finish(q, err) }
                 return
             }
-            lock.lock(); buffer.append(chunk); lock.unlock()
+            buffer.append(chunk)
+            lock.unlock()
+        }
+        errPipe.fileHandleForReading.readabilityHandler = { h in
+            let chunk = h.availableData
+            lock.lock()
+            if chunk.isEmpty {
+                errClosed = true
+                let (ready, q, err) = tryCompleteLocked()
+                lock.unlock()
+                if ready { finish(q, err) }
+                return
+            }
+            if errBuffer.count < 8192 { errBuffer.append(chunk.prefix(8192 - errBuffer.count)) }
+            lock.unlock()
         }
         do { try p.run() } catch {
             agyCachedCliBinary = nil
@@ -198,11 +226,14 @@ extension App {
                 }
                 DispatchQueue.main.async {
                     self.agyInFlight = false
-                    if !hasServer {
+                    guard defaults.bool(forKey: "agyQuota") else { return }
+                    let keepCliLive = !cliDue && self.agyLiveFromCli && self.agyLast != nil
+                    if !hasServer && !keepCliLive {
                         let extra = cliDue ? "，也没找到 agy 命令" : ""
                         self.lastAgyNote = "\(Self.clock()) 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌\(extra)）"
                     }
-                    if !self.agyLiveFromCli || self.agyLast == nil {
+                    if !keepCliLive {
+                        self.agyLiveFromCli = false
                         self.pushAgyStale()
                     }
                 }

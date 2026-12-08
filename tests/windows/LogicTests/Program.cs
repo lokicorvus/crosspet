@@ -99,6 +99,31 @@ static class Program
             && AntigravityQuota.CliDue("turnEnd", 25, null) && !AntigravityQuota.CliDue("turnEnd", 10, null)
             && AntigravityQuota.CliDue("tick", 120, 30) && !AntigravityQuota.CliDue("tick", 60, 30)
             && !AntigravityQuota.CliDue("tick", 200, null) && AntigravityQuota.CliDue("tick", 300, null));
+        object DeserializeJson(string s) => Js(JsonDocument.Parse(s).RootElement);
+        var obj1 = AntigravityQuota.ExtractJsonObject("{warning}\n{\"status\":\"SUCCESS\"}\n", DeserializeJson);
+        var obj2 = AntigravityQuota.ExtractJsonObject("I1207 init...\n{\n  \"status\": \"SUCCESS\",\n  \"x\": 1\n}\n", DeserializeJson);
+        var obj3 = AntigravityQuota.ExtractJsonObject("not json", DeserializeJson);
+        Check("Gemini CLI：ExtractJsonObject 容错（首行假大括号 + 末行 JSON / 前置日志 + 多行 JSON / 非法文本）",
+            obj1 != null && obj1["status"] as string == "SUCCESS"
+            && obj2 != null && obj2["status"] as string == "SUCCESS"
+            && obj3 == null);
+        var deskExe = Path.Combine("C:", "Antigravity", "agy.exe");
+        var deskBinCmd = Path.Combine("C:", "Antigravity", "bin", "agy.cmd");
+        var cliExe = Path.Combine("C:", "Users", "u", "AppData", "Local", "agy", "bin", "agy.exe");
+        var deskMarkers = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("C:", "Antigravity", "resources.pak") };
+        Check("Gemini CLI：LooksLikeCliPath 拦截同级及 bin/../ 桌面版并放行独立 CLI",
+            !AntigravityQuota.LooksLikeCliPath(deskExe, p => deskMarkers.Contains(p))
+            && !AntigravityQuota.LooksLikeCliPath(deskBinCmd, p => deskMarkers.Contains(p))
+            && AntigravityQuota.LooksLikeCliPath(cliExe, p => deskMarkers.Contains(p)));
+        AntigravityQuota.MarkProbeStart(4242);
+        var duringProbe = AntigravityQuota.IsProbeProcess(4242, "agy.exe", false)
+            && AntigravityQuota.IsProbeProcess(9999, "agy.exe", false)
+            && !AntigravityQuota.IsProbeProcess(9999, "agy.exe", true)
+            && !AntigravityQuota.IsProbeProcess(9999, "codex.exe", false);
+        AntigravityQuota.MarkProbeEnd(4242);
+        var afterProbe = AntigravityQuota.IsProbeProcess(4242, "agy.exe", false)
+            || AntigravityQuota.IsProbeProcess(9999, "agy.exe", false);
+        Check("Gemini CLI：IsProbeProcess 精准识别探针进程且不误伤桌面版", duringProbe && !afterProbe);
 
         // 网页大小核对（只记日志不修正）：量两次、两次一致且和画布差 2% 以上才算对不上——拖滑块时网页还没排完，量到的是半路的数
         Check("网页大小：对得上不记", !ZoomCheck.Off(260, 362, 260, 362, 260, 362));

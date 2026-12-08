@@ -75,7 +75,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-cli-tick-probe") {
 
 // 测试用：在本机真问一次 Antigravity 额度（只用新版 daemon 文件里的令牌，不打印令牌），打印排好版的额度 JSON 就退出。手动实测用
 if CommandLine.arguments.contains("--agy-live-probe") {
-    guard let h = App.antigravityHub(dir: App.agyDaemonDir, alive: App.pidAlive), let port = h.port else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
+    guard let h = App.antigravityHub(dirs: App.agyDaemonDirs, alive: App.pidAlive), let port = h.port else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
     let sem = DispatchSemaphore(value: 0)
     var out = "null"
     URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil)

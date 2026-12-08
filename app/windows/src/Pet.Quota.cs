@@ -105,11 +105,12 @@ namespace CrossPet
             double? busyAgo = agyBusyAt.HasValue ? (DateTime.UtcNow - agyBusyAt.Value).TotalSeconds : (double?)null;
             var whyStr = why == AgyWhy.Now ? "now" : why == AgyWhy.TurnEnd ? "turnEnd" : "tick";
             var allowCli = AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo);
-            if (allowCli) agyCliAt = DateTime.UtcNow;
+            var keepCliNote = !allowCli && agyLiveFromCli && agyLast != null;
             askingGemini = true;
             try
             {
-                var (q, usedCli) = await Task.Run(() => AntigravityQuota.Read(allowCli));   // 进程查询 / 查找命令比较慢，放到后台
+                var (q, usedCli) = await Task.Run(() => AntigravityQuota.Read(allowCli, keepCliNote));   // 进程查询 / 查找命令比较慢，放到后台
+                if (usedCli) agyCliAt = DateTime.UtcNow;
                 if (!Store.Flag("agyQuota")) return;   // 查的途中关掉了额度显示
                 if (q != null)
                 {
@@ -118,7 +119,7 @@ namespace CrossPet
                 }
                 else
                 {
-                    if (!usedCli && agyLiveFromCli && agyLast != null) return;   // CLI 冷却期内保留上次实时额度，不误标为 stale
+                    if (!allowCli && agyLiveFromCli && agyLast != null) return;   // CLI 冷却期内保留上次实时额度，不误标为 stale
                     agyLiveFromCli = false;
                     if (agyLast != null)
                     {

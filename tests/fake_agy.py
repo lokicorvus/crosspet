@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """假的 agy 命令：模拟 `--version` 和 `usage --json`，给 CrossPet 的测试用。
-FAKE_AGY_MODE：ok / noisy / auth / hang / garbage
+FAKE_AGY_MODE：ok / noisy / auth / stderr / hang / garbage
 """
 import json
 import os
@@ -20,6 +20,9 @@ if mode == "hang":
     time.sleep(3600)
 elif mode == "auth":
     print(json.dumps({"status": "ERROR", "error": "You are not logged into Antigravity."}), flush=True)
+    sys.exit(1)
+elif mode == "stderr":
+    print("agy failed: connection refused", file=sys.stderr, flush=True)
     sys.exit(1)
 elif mode == "garbage":
     print("not json", flush=True)

@@ -93,6 +93,7 @@ PY
 cli "agy CLI：正常查询" ok 5 'q["text"].startswith("Gemini 5小时 剩余 70%") and q["low"] is False'
 cli "agy CLI：夹杂前置日志行也能提取 JSON" noisy 5 'q["text"].startswith("Gemini 5小时 剩余 70%")'
 cli "agy CLI：未登录返回错误信息" auth 5 '"error" in q and "not logged" in q["error"]'
+cli "agy CLI：stderr 错误回退提示" stderr 5 '"error" in q and "connection refused" in q["error"]'
 cli "agy CLI：超时及时终止" hang 0.2 '"error" in q and "超时" in q["error"]'
 test "$("$BIN" --agy-cli-tick-probe 120 30)" = "yes" || { echo "FAIL cli tick busy yes"; fail=1; }
 test "$("$BIN" --agy-cli-tick-probe 60 30)" = "no" || { echo "FAIL cli tick busy no"; fail=1; }
