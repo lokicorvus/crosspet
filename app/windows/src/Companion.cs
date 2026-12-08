@@ -212,6 +212,8 @@ namespace CrossPet
             {
                 pet.CloseNotebook();   // 在她身上按下：小本子先收起
                 // 拖窗口要进系统的移动循环（松手才返回）：排到网页控件的回调返回之后
+                if (Host.HandleAppClick(pointer, Character, m.TryGetValue("onPet", out var onPet) && true.Equals(onPet),
+                    () => pet.ActivateDesktopApp(Character, Client, Js))) return;
                 if (pointer == "drag") ui.BeginInvoke(new Action(Drag));
                 else if (pointer == "click")
                     Js($"handleClick('pat', {Pet.Num(Convert.ToDouble(m["x"]))}, {Pet.Num(Convert.ToDouble(m["y"]))})");

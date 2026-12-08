@@ -334,6 +334,19 @@ const cases = [
     p.push({ multiPets: true, mainPet: 'grok' })
     assert(p.$('mainPetSelect').value === 'grok', '下拉该显示 grok')
   }],
+  ['打开应用：外壳支持时显示，单击和双击均可切换', p => {
+    const row = p.q('[data-only=singleClickApp]')
+    const single = p.q('input[name=appClick][value=single]')
+    const double = p.q('input[name=appClick][value=double]')
+    p.push({})
+    assert(row.classList.contains('hidden'), '其他平台隐藏此项')
+    for (const value of [false, true]) {
+      p.push({ singleClickApp: value })
+      assert(!row.classList.contains('hidden') && single.checked === value && double.checked !== value, '显示当前点击方式')
+      click(value ? double : single)
+      assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'singleClickApp', value: !value }), '保存新的点击方式')
+    }
+  }],
   ['休息：默认 auto；点「一直留着」发 stay', p => {
     p.push({ multiPets: true })
     assert(p.q('input[name=petsRest][value=auto]').checked && !p.q('input[name=petsRest][value=stay]').checked, '默认该选干完活就休息')

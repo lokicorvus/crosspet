@@ -104,6 +104,33 @@ namespace CrossPet
         public void ClearHitRects() { hitRects = new List<Rectangle>(); MouseOverHit = false; }
         public int HitRectCount => hitRects.Count;
 
+        readonly System.Diagnostics.Stopwatch clickInterval = new System.Diagnostics.Stopwatch();
+        Rectangle doubleClickArea;
+        string clickedCharacter;
+
+        public bool HandleAppClick(string pointer, string character, bool onPet, Action activate)
+        {
+            if (pointer != "click" || !onPet || string.IsNullOrWhiteSpace(character) || !GetCursorPos(out var point))
+            {
+                clickInterval.Reset();
+                return false;
+            }
+            if (clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime
+                && clickedCharacter == character && doubleClickArea.Contains(point))
+            {
+                clickInterval.Reset();
+                if (!Store.Flag("singleClickApp")) activate();
+                return true;
+            }
+            var size = Forms.SystemInformation.DoubleClickSize;
+            doubleClickArea = new Rectangle(point.X - size.Width / 2, point.Y - size.Height / 2, size.Width, size.Height);
+            clickedCharacter = character;
+            clickInterval.Restart();
+            if (!Store.Flag("singleClickApp")) return false;
+            activate();
+            return true;
+        }
+
         /// <summary>按住左键时不改（拖动中，或在别的窗口上按着拖过来）</summary>
         void UpdatePassThrough()
         {
@@ -111,7 +138,10 @@ namespace CrossPet
             Native.GetWindowRect(Handle, out var wr);
             GetCursorPos(out var p);
             var local = new Point(p.X - wr.Left, p.Y - wr.Top);
-            var over = !ForcePassThrough && hitRects.Any(r => r.Contains(local));
+            // A pat animation may move the sprite between the two clicks.
+            var awaitingSecondClick = clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime
+                && doubleClickArea.Contains(p);
+            var over = !ForcePassThrough && (awaitingSecondClick || hitRects.Any(r => r.Contains(local)));
             MouseOverHit = over;
             if (!ForcePassThrough && (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
             SetYield(YieldRule.Next(yielding, over, YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0)));

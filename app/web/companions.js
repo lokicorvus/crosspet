@@ -94,6 +94,15 @@
     return best
   }
 
+  // 多桌宠用主桌宠占着的客户端；单桌宠也可以从这个角色的近期会话找到宿主。
+  function clickClient(character, claim, sessions, nowMs) {
+    const prefix = character + '@'
+    if (claim?.key?.startsWith(prefix)) return claim.key.slice(prefix.length)
+    const clients = clientsOf({ [character]: sessions[character] }, nowMs)
+    const { key } = mainClaim({ mainCharacter: character, clients, nowMs })
+    return key ? key.slice(prefix.length) : null
+  }
+
   // 主桌宠占着她当前角色的哪个客户端。
   // 占着的客户端还在干活、或停下不到 CLAIM_STICK，就粘住不换（免得同一角色两个客户端都在干活时来回对调）；
   // 换了角色、或占着的客户端已经没有会话了，立刻重新选。只在 CLAIM_FRESH 内有过动静的会话里选，都没有就是 null（没占着）。
@@ -343,7 +352,7 @@
   const api = {
     STUCK_AFTER, LEAVE_AFTER, CLI_RECENT, CLAIM_STICK, CLAIM_FRESH,
     WORKING_EXCLUDED, CLI_CLIENTS,
-    isCli, stuckAfter, clientsOf, mainClaim, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
+    isCli, stuckAfter, clientsOf, mainClaim, clickClient, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
     endedByQuit, endSessionsByQuit,
   }
   root.Companions = api
