@@ -2,6 +2,9 @@
 # CrossPet 更新（从源码安装的用户用）：拉取最新代码 → 重新编译安装 → 把已经接入的 AI 按新版刷新一遍
 set -e
 cd "$(dirname "$0")"
+if [ "$(uname -s)" = "Linux" ]; then
+  exec "$(pwd)/app/linux/update.sh" "$@"
+fi
 git pull --ff-only
 app/build.sh
 pkill -x CrossPet 2>/dev/null || true

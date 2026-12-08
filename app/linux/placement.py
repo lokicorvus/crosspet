@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 BUBBLE_SHARE = 59.0 / 362.0
 SIDE_SHARE = 0.065
@@ -115,6 +116,17 @@ def dock_busy(poses: list[tuple[str, float]], since: float, now: float) -> bool:
         else:
             if age < 180.0:
                 return True
+    return False
+
+
+def dock_counts(cid: str, current: str | None, multi: bool, react_to: Any) -> bool:
+    """Return True if pose status of `cid` counts as the docked main pet's own work."""
+    if not multi or cid == current or cid == "current":
+        return True
+    if isinstance(react_to, str):
+        return react_to == "*" or react_to == cid
+    if isinstance(react_to, (list, tuple, set)):
+        return cid in react_to
     return False
 
 

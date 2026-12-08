@@ -948,5 +948,298 @@ class X11AndNonTilingWMTests(unittest.TestCase):
         self.assertFalse(any(c[0] == "opacity" for c in surf.win.calls))
 
 
+class V142SyncTests(unittest.TestCase):
+    def test_dock_counts_and_app_dock_busy_filter(self):
+        from app.linux import app as linux_app
+
+        # Single pet: everyone's work pops out main pet
+        self.assertTrue(placement.dock_counts("claude", "deepseek", multi=False, react_to=None))
+        # Multi-pet: own character, current, and reactTo match; unrelated character does not
+        self.assertTrue(placement.dock_counts("deepseek", "deepseek", multi=True, react_to="glm"))
+        self.assertTrue(placement.dock_counts("current", "deepseek", multi=True, react_to="glm"))
+        self.assertTrue(placement.dock_counts("glm", "deepseek", multi=True, react_to="glm"))
+        self.assertTrue(placement.dock_counts("gpt", "deepseek", multi=True, react_to="*"))
+        self.assertTrue(placement.dock_counts("kimi", "deepseek", multi=True, react_to=["glm", "kimi"]))
+        self.assertFalse(placement.dock_counts("gpt", "deepseek", multi=True, react_to=["glm", "kimi"]))
+        self.assertFalse(placement.dock_counts("claude", "deepseek", multi=True, react_to=None))
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        now = time.time()
+        inst.docked_at = now - 60.0
+        inst.current_id = "deepseek"
+        inst.react_to = {"deepseek": "glm"}
+        inst.companions = {}
+        inst.page_gathering = False
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=True)
+        inst.last_pose = {"gpt": ("thinking", now - 5.0)}
+        with mock.patch("app.linux.app.time.time", return_value=now):
+            self.assertFalse(inst._dock_busy())
+            inst.last_pose["glm"] = ("thinking", now - 5.0)
+            self.assertTrue(inst._dock_busy())
+            inst.last_pose = {"gpt": ("thinking", now - 5.0)}
+            inst.config.get_bool = mock.Mock(return_value=False)
+            self.assertTrue(inst._dock_busy())
+
+    def test_qoder_minimax_integrations_and_host_matching(self):
+        from app.linux import app as linux_app
+
+        ids = [t[0] for t in linux_app.CrossPetApp.INTEGRATION_TARGETS]
+        self.assertIn("qoder", ids)
+        self.assertIn("minimax", ids)
+        self.assertEqual(linux_app.CrossPetApp.SEEN_KEYS.get("qoder"), "qoder")
+        self.assertEqual(linux_app.CrossPetApp.SEEN_KEYS.get("minimax"), "minimax")
+        self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("qoder"), "qwen")
+        self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("minimax"), "minimax")
+        self.assertIn("agy", linux_app.CrossPetApp.AGY_CLASSES)
+
+        self.assertTrue(linux_app.CrossPetApp.is_qoder("qoder"))
+        self.assertTrue(linux_app.CrossPetApp.is_qoder("com.qoder.app"))
+        self.assertTrue(linux_app.CrossPetApp.is_qoder("com.qodercn.app"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoderwork"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoder-helper"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoder-installer"))
+        self.assertFalse(linux_app.CrossPetApp.is_qoder("qoder-dock"))
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        self.assertEqual(inst.host_app("com.qodercn.app"), "qoder")
+        self.assertIsNone(inst.host_app("qoderwork"))
+        self.assertEqual(inst.host_app("com.minimax.agent"), "minimax")
+        self.assertEqual(inst.host_app("minimax-code"), "minimax")
+
+        apps_map = json.loads((REPO / "app/linux/apps.json").read_text(encoding="utf-8"))
+        self.assertEqual(apps_map.get("qoder"), "qoder")
+        self.assertEqual(apps_map.get("qoder-cn"), "qoder")
+        self.assertEqual(apps_map.get("minimax"), "minimax")
+        self.assertEqual(apps_map.get("agy"), "gemini")
+
+        for rel in ("app/linux/install.sh", "app/linux/uninstall.sh", "tools/build-linux.sh"):
+            text = (REPO / rel).read_text(encoding="utf-8")
+            self.assertIn("qoder", text, rel)
+            self.assertIn("minimax", text, rel)
+
+    def test_fullscreen_toggle_hidden_and_tray_label(self):
+        from app.linux import app as linux_app
+
+        class _StubWM:
+            name = "wayland"
+
+        class _StubSurface:
+            def __init__(self):
+                self.hidden = None
+
+            def set_hidden(self, val):
+                self.hidden = val
+
+        class _StubTray:
+            def __init__(self):
+                self.refreshed = 0
+
+            def refresh_menu(self):
+                self.refreshed += 1
+
+        class _StubItem:
+            def __init__(self, label=""):
+                self.label = label
+                self.callbacks = []
+
+            def connect(self, _sig, cb):
+                self.callbacks.append(cb)
+
+            def set_sensitive(self, _v):
+                pass
+
+            def set_active(self, _v):
+                pass
+
+            def set_submenu(self, _m):
+                pass
+
+        class _StubMenu:
+            def __init__(self):
+                self.items = []
+
+            def append(self, item):
+                self.items.append(item)
+
+        class _StubGtk:
+            Menu = _StubMenu
+            MenuItem = _StubItem
+            CheckMenuItem = _StubItem
+            SeparatorMenuItem = lambda: _StubItem("---")
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.ready = True
+        inst.wm = _StubWM()
+        inst.surface = _StubSurface()
+        inst.tray = _StubTray()
+        inst.user_hidden = False
+        inst.hidden_for_fullscreen = True
+        inst.fullscreen_override = False
+        inst.screens_asleep = False
+        inst.was_away = False
+        inst.companions = {}
+        inst.latest_release = None
+        inst.egg_allowed = True
+        inst.page_gathering = False
+        inst.character_ids = ["claude"]
+        inst.current_id = "claude"
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=False)
+        inst.config.get_str = mock.Mock(return_value="p")
+        inst.config.get_dict = mock.Mock(return_value={})
+        inst.js = lambda _c, _cb=None: None
+        inst.sync_companion_windows = lambda: None
+        inst.apply_layer = lambda: None
+        inst.close_notebook = lambda: None
+        inst.refresh_codex_quota = lambda _w="tick": None
+        inst.refresh_antigravity_quota = lambda _w="wake": None
+
+        with mock.patch.object(linux_app, "Gtk", _StubGtk):
+            menu_hidden = inst.build_menu()
+            labels_hidden = [i.label for i in menu_hidden.items]
+            self.assertIn("取消隐藏", labels_hidden)
+            self.assertNotIn("显示桌宠", labels_hidden)
+
+            inst.toggle_hidden()
+            self.assertFalse(inst.user_hidden)
+            self.assertFalse(inst.hidden_for_fullscreen)
+            self.assertTrue(inst.fullscreen_override)
+            self.assertFalse(inst.surface.hidden)
+
+            menu_shown = inst.build_menu()
+            labels_shown = [i.label for i in menu_shown.items]
+            self.assertIn("暂时隐藏", labels_shown)
+
+    def test_companion_swap_passes_quiet_true(self):
+        from app.linux import companion as linux_companion
+
+        comp = object.__new__(linux_companion.Companion)
+        comp.id = "c1"
+        comp.key = "claude@codex"
+        comp.character = "claude"
+        comp.client = "codex"
+        comp.quota = False
+        comp.label = "Codex"
+        comp.ready = True
+        comp.closed = False
+        comp.dock = None
+        comp.app = mock.Mock()
+        comp.surface = mock.Mock(rect=placement.Rect(0, 0, 260, 362))
+        js_calls: list[str] = []
+        comp.js = js_calls.append
+
+        comp.update({"key": "gpt@codex", "character": "gpt", "client": "codex", "quota": False, "label": "Codex"})
+        self.assertIn('setCharacter("gpt", true)', js_calls)
+
+    def test_watch_client_quit_emits_only_on_disappear(self):
+        from app.linux import app as linux_app
+
+        class _StubWM:
+            def __init__(self):
+                self.classes = {"cursor", "com.qoder.app", "qoderwork"}
+
+            def running_classes(self):
+                return set(self.classes)
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.ready = True
+        inst.wm = _StubWM()
+        inst.app_to_character = {}
+        inst.character_ids = ["claude", "qwen"]
+        inst._present_clients = None
+        main_js: list[str] = []
+        comp_js: list[str] = []
+        inst.js = main_js.append
+        inst.companions_js = comp_js.append
+
+        # First scan sets baseline without triggering clientQuit
+        inst.watch_client_quit()
+        self.assertEqual(inst._present_clients, {"cursor", "qoder"})
+        self.assertEqual(main_js, [])
+
+        # qoder disappears -> emits clientQuit('qoder') to main and companions
+        inst.wm.classes = {"cursor"}
+        with mock.patch.object(linux_app, "app_log"):
+            inst.watch_client_quit()
+        self.assertEqual(main_js, ['clientQuit("qoder")'])
+        self.assertEqual(comp_js, ['clientQuit("qoder")'])
+
+    def test_collect_feedback_diag_timeout_6s_without_caching_timeout_text(self):
+        from app.linux import app as linux_app
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.diag_text = ""
+        inst.src_root = REPO
+        inst.run_integrate = lambda _args, _cb: None
+
+        scheduled: list[tuple[int, object]] = []
+        results: list[dict[str, str]] = []
+        with mock.patch.object(linux_app.GLib, "timeout_add", side_effect=lambda ms, fn: scheduled.append((ms, fn)) or 1):
+            inst.collect_feedback(["diag"], results.append)
+
+        self.assertEqual(len(scheduled), 1)
+        self.assertEqual(scheduled[0][0], 6000)
+        scheduled[0][1]()
+        self.assertEqual(results, [{"diag": "诊断超时（6 秒内没跑完）"}])
+        self.assertEqual(inst.diag_text, "")
+
+    def test_main_crash_rate_limit_three_per_minute(self):
+        from app.linux import app as linux_app
+
+        class _StubSurface:
+            def __init__(self):
+                self.reloads = 0
+
+            def reload(self):
+                self.reloads += 1
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst._page_crashes = []
+        inst.companions = {}
+        inst.leaving_companions = []
+        inst.page_gathering = False
+        inst.egg_allowed = True
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=False)
+        inst.surface = _StubSurface()
+
+        times = iter([100.0, 110.0, 120.0, 130.0, 200.0])
+        with (
+            mock.patch("app.linux.app.time.monotonic", side_effect=lambda: next(times)),
+            mock.patch.object(linux_app, "app_log"),
+        ):
+            for _ in range(4):
+                inst._on_main_crash()
+            self.assertEqual(inst.surface.reloads, 3)
+
+            inst._on_main_crash()
+            self.assertEqual(inst.surface.reloads, 4)
+
+    def test_apps_map_merges_bundled_defaults_and_update_scripts_exist(self):
+        from app.linux import app as linux_app
+
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "linux-apps.json").write_text(
+                json.dumps({"qoder": "custom-char", "my-custom-app": "kimi"}),
+                encoding="utf-8",
+            )
+            inst = object.__new__(linux_app.CrossPetApp)
+            inst.root = data
+            inst.src_root = REPO
+            merged = inst._load_linux_apps_map()
+            self.assertEqual(merged.get("minimax"), "minimax")
+            self.assertEqual(merged.get("qoder-cn"), "qoder")
+            self.assertEqual(merged.get("qoder"), "custom-char")
+            self.assertEqual(merged.get("my-custom-app"), "kimi")
+
+        root_update = (REPO / "update.sh").read_text(encoding="utf-8")
+        self.assertIn("app/linux/update.sh", root_update)
+        linux_update = REPO / "app/linux/update.sh"
+        self.assertTrue(linux_update.exists())
+        self.assertTrue(os.access(linux_update, os.X_OK))
+
+
 if __name__ == "__main__":
     unittest.main()
