@@ -334,11 +334,11 @@ const cases = [
     p.push({ multiPets: true, mainPet: 'grok' })
     assert(p.$('mainPetSelect').value === 'grok', '下拉该显示 grok')
   }],
-  ['点她打开对应应用：外壳支持时显示，默认关，三档可切换', p => {
+  ['点她打开对应应用：外壳支持时显示，默认双击，三档可切换', p => {
     const row = p.q('[data-only=appClick]'), on = () => [...p.$('appClick').children].filter(b => b.classList.contains('on')).map(b => b.dataset.v).join()
     p.push({})
     assert(row.classList.contains('hidden'), '其他平台隐藏此项')
-    assert(on() === 'off', '默认该是关')
+    assert(on() === 'double', '默认该是双击')
     for (const v of ['off', 'double', 'single']) {
       p.push({ appClick: v })
       assert(!row.classList.contains('hidden') && on() === v, '显示当前点击方式 ' + v)

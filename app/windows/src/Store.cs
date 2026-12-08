@@ -70,8 +70,8 @@ namespace CrossPet
         }
         public static void SaveSettings() { try { WriteJson(SettingsFile, Settings); } catch (Exception e) { Log("保存设置失败: " + e.Message); } }
         public static bool Flag(string key) => Settings.TryGetValue(key, out var v) && v is bool b && b;
-        /// <summary>点她打开对应应用：off 关（默认，连着点就是连着摸头）/ double 双击 / single 单击</summary>
-        public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "double" || s == "single") ? s : "off";
+        /// <summary>点她打开对应应用：double 双击（默认，单击摸头）/ single 单击 / off 关</summary>
+        public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "single" || s == "off") ? s : "double";
         public static Dictionary<string, object> Names => (Dictionary<string, object>)Settings["names"];
 
         /// <summary>
