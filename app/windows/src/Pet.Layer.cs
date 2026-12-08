@@ -119,8 +119,9 @@ namespace CrossPet
             if (Host == null || hwnd == IntPtr.Zero) return;
             if (ZOrderRule.Reraise(Host.Topmost && !surfacing, concealed, Native.IsTopmost(hwnd)))
             {
-                Native.BringToTop(hwnd);
-                LogReraise("主桌宠");
+                var owners = ReraiseLogDue("主桌宠") ? Native.DescribeOwners(hwnd) : null;   // 补之前的样子
+                var result = Host.RestoreTopmost();
+                LogReraise("主桌宠", detail: $"{result}；{owners}");
             }
             else if (!surfacing && ZOrderRule.Lower(Host.Topmost, concealed, Native.IsTopmost(hwnd)))
             {
@@ -129,15 +130,15 @@ namespace CrossPet
             }
             foreach (var c in AllCompanions) c.KeepTopmost();
         }
+        internal static bool ReraiseLogDue(string who) => !lastReraiseLog.TryGetValue(who, out var t) || (DateTime.UtcNow - t).TotalMinutes >= 1;
         static readonly Dictionary<string, DateTime> lastReraiseLog = new Dictionary<string, DateTime>();
         /// <summary>补过一次置顶就记一行（同一只一分钟最多一行），以后看记录知道多常发生、在什么时候</summary>
-        internal static void LogReraise(string who, bool lower = false)
+        internal static void LogReraise(string who, bool lower = false, string detail = "")
         {
-            var now = DateTime.UtcNow;
-            if (lastReraiseLog.TryGetValue(who, out var t) && (now - t).TotalMinutes < 1) return;
-            lastReraiseLog[who] = now;
+            if (!ReraiseLogDue(who)) return;
+            lastReraiseLog[who] = DateTime.UtcNow;
             Store.Log(lower ? $"{who}不该置顶、实际还置顶着（前台 {Native.ForegroundExe()}），取消置顶"
-                : $"{who}应该置顶、实际没置顶（前台 {Native.ForegroundExe()}），补回最上层");
+                : $"{who}应该置顶、实际没置顶（前台 {Native.ForegroundExe()}），补回最上层：{detail}");
         }
     }
 }

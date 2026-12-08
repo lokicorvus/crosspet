@@ -34,5 +34,14 @@ namespace CrossPet
         /// <summary>反过来：不该置顶（或者藏着），真实置顶位却还在：要取消。不然记着的 Topmost 已经是 false，
         /// 你再怎么改「显示层级」都没反应（1.4.1 用户反馈：改成普通窗口还是盖在最上面）</summary>
         public static bool Lower(bool wantTop, bool hidden, bool realTop) => realTop && (!wantTop || hidden);
+
+        /// <summary>这次挪窗口（WINDOWPOS 的 flags、hwndInsertAfter）会不会让一个置顶窗口掉出置顶：取消置顶（-2）、放到最底下（1）、
+        /// 插到不置顶的窗口后面都会。afterTopmost：插在它后面的那个窗口置顶着没有（after 是真窗口时才看）</summary>
+        public static bool LosesTop(uint flags, int after, bool afterTopmost) =>
+            (flags & 0x4) == 0 && after != -1 && after != 0 && (after == -2 || after == 1 || !afterTopmost);   // 0x4：SWP_NOZORDER
+
+        /// <summary>照常补了一次置顶以后，要不要换更强的办法：这一下根本没补上，或者补上又掉、十秒内已经补了三次
+        /// （1.4.2 用户反馈：记录里反复「补回最上层」，她还是在后面）</summary>
+        public static bool Escalate(bool restored, int repairsIn10s) => !restored || repairsIn10s >= 3;
     }
 }

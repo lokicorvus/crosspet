@@ -250,6 +250,16 @@ static class Program
         Check("取消置顶：藏着（全屏、快捷键）、真实位还在：取消", ZOrderRule.Lower(true, true, true));
         Check("取消置顶：该置顶：不动", !ZOrderRule.Lower(true, false, true));
         Check("取消置顶：真实位已经没了：不动", !ZOrderRule.Lower(false, false, false) && !ZOrderRule.Lower(false, true, false));
+        // 谁要把置顶的她挪下去，要能认出来（1.4.2 用户反馈：额外那只反复掉置顶，补了又掉）
+        const uint noZ = 0x4, noMove = 0x13;
+        Check("掉置顶：取消置顶、放到最底下：会掉", ZOrderRule.LosesTop(noMove, -2, false) && ZOrderRule.LosesTop(noMove, 1, false));
+        Check("掉置顶：插到普通窗口后面：会掉；插到置顶窗口后面：不会", ZOrderRule.LosesTop(noMove, 0x1234, false) && !ZOrderRule.LosesTop(noMove, 0x1234, true));
+        Check("掉置顶：置顶、放到同层最前：不会", !ZOrderRule.LosesTop(noMove, -1, false) && !ZOrderRule.LosesTop(noMove, 0, false));
+        Check("掉置顶：只挪位置、不动层级：不会", !ZOrderRule.LosesTop(noMove | noZ, -2, false) && !ZOrderRule.LosesTop(noMove | noZ, 0x1234, false));
+        // 补回：先照常补；这一下没补上，或者十秒内补了三次，就换办法
+        Check("补置顶：补上了、不常掉：到此为止", !ZOrderRule.Escalate(true, 1) && !ZOrderRule.Escalate(true, 2));
+        Check("补置顶：没补上：换办法", ZOrderRule.Escalate(false, 1));
+        Check("补置顶：补上了又掉，十秒内三次：换办法", ZOrderRule.Escalate(true, 3));
         // 主桌宠贴边：谁干活她才跑出来（1.4.1 用户反馈：GPT、Claude 干活，贴着边的 DeepSeek 也出来）
         Check("贴边：只有一只时谁干活都跑出来", DockRule.Counts("gpt", "deepseek", false, null));
         Check("贴边：多桌宠时别的角色干活不跑出来", !DockRule.Counts("gpt", "deepseek", true, null));

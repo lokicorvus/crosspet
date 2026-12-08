@@ -459,8 +459,9 @@ namespace CrossPet
             if (closed || hwnd == IntPtr.Zero) return;
             if (ZOrderRule.Reraise(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
             {
-                Native.BringToTop(hwnd);
-                Pet.LogReraise($"额外那只（{Id}）");
+                var owners = Pet.ReraiseLogDue($"额外那只（{Id}）") ? Native.DescribeOwners(hwnd) : null;   // 补之前的样子
+                var result = Host.RestoreTopmost();
+                Pet.LogReraise($"额外那只（{Id}）", detail: $"{result}；{owners}");
             }
             else if (ZOrderRule.Lower(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
             {
