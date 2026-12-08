@@ -150,9 +150,8 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 <div class="card" data-tab="character">
   <div class="item"><div class="label">换角色、换衣服<small>大立绘挑角色和衣服，改名字、峰谷换装也在那里；右键「换角色…」也能打开</small></div>
     <div class="ctl"><button class="primary" data-action="characterWindow">打开换角色窗口</button></div></div>
-  <div class="item hidden" data-only="singleClickApp"><div class="label">打开对应应用</div>
-    <div class="ctl choices"><label><input type="radio" name="appClick" value="single">单击</label>
-      <label><input type="radio" name="appClick" value="double">双击</label></div></div>
+  <div class="item hidden" data-only="appClick"><div class="label">点她打开对应应用<small>切到她代表的 AI 应用，没开就帮你打开；选「单击」后，摸头用右键菜单</small></div>
+    <div class="ctl"><div class="seg" id="appClick" data-key="appClick"><button data-v="off">关</button><button data-v="double">双击</button><button data-v="single">单击</button></div></div></div>
   <div class="item"><div class="label">跟随前台 AI 应用<small>切到哪个 AI 的 App，就换成哪个角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followApps"><span></span></label></div></div>
   <div class="item" data-only="followEvents"><div class="label">跟随 AI 工作事件<small>在终端里用 AI 时，按最近在干活的 AI 换角色</small></div>
@@ -267,7 +266,7 @@ function setState(s) {
   if (document.activeElement !== $('textSize')) $('textSize').value = text
   $('textSizeVal').textContent = Math.round(text * 100) + '%'
   showLink(linked)
-  for (const r of document.querySelectorAll('input[name=appClick]')) r.checked = (r.value === 'single') === (s.singleClickApp === true)
+  for (const b of $('appClick').children) b.classList.toggle('on', b.dataset.v === (s.appClick || 'off'))
   for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
   for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
@@ -454,7 +453,7 @@ function renderIntegrations(list) {
 // 宿主做完一件事后的提示（接入结果、检查更新结果等）
 function notice(text) { toast(text) }
 
-for (const r of document.querySelectorAll('input[name=appClick]')) r.onchange = () => post({ cmd: 'set', key: 'singleClickApp', value: r.value === 'single' })
+for (const b of $('appClick').children) b.onclick = () => post({ cmd: 'set', key: 'appClick', value: b.dataset.v })
 for (const el of document.querySelectorAll('input[data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
 for (const b of $('aura').children) b.onclick = () => post({ cmd: 'set', key: 'aura', value: b.dataset.v })
 for (const b of $('peakStyle').children) b.onclick = () => post({ cmd: 'set', key: 'peakStyle', value: b.dataset.v })

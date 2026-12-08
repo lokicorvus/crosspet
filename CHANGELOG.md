@@ -6,6 +6,7 @@
 - 修复：Antigravity 派子代理时，「派小帮手」的动作一闪而过或者不出来。子代理算另一个对话，一开始思考就把它盖掉了。现在先演完再继续；给子代理捎话也算派小帮手（感谢群友反馈）
 - 新增：只装了 Antigravity 命令行（`agy`）也能接入、显示 Gemini 额度（感谢 [@msksbr515](https://github.com/msksbr515)）
 - 改进：Linux 版跟上 1.4.2：接入 MiniMax Code、Qoder，同步隐藏、贴边、程序退出等修复，从源码装的可以用 `./update.sh` 更新（感谢 [@msksbr515](https://github.com/msksbr515)）
+- 新增：Windows 上点桌宠可以切回她代表的 AI 应用，没开就帮你打开。默认关，在「设置 → 角色 → 点她打开对应应用」里选双击或单击（感谢 [@jiahaozhang2025](https://github.com/jiahaozhang2025)）
 
 ## 1.4.2 · 新角色 MiniMax、接入 MiniMax Code / Qoder（2026-12-07）
 

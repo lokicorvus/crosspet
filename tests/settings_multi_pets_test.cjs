@@ -334,17 +334,16 @@ const cases = [
     p.push({ multiPets: true, mainPet: 'grok' })
     assert(p.$('mainPetSelect').value === 'grok', '下拉该显示 grok')
   }],
-  ['打开应用：外壳支持时显示，单击和双击均可切换', p => {
-    const row = p.q('[data-only=singleClickApp]')
-    const single = p.q('input[name=appClick][value=single]')
-    const double = p.q('input[name=appClick][value=double]')
+  ['点她打开对应应用：外壳支持时显示，默认关，三档可切换', p => {
+    const row = p.q('[data-only=appClick]'), on = () => [...p.$('appClick').children].filter(b => b.classList.contains('on')).map(b => b.dataset.v).join()
     p.push({})
     assert(row.classList.contains('hidden'), '其他平台隐藏此项')
-    for (const value of [false, true]) {
-      p.push({ singleClickApp: value })
-      assert(!row.classList.contains('hidden') && single.checked === value && double.checked !== value, '显示当前点击方式')
-      click(value ? double : single)
-      assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'singleClickApp', value: !value }), '保存新的点击方式')
+    assert(on() === 'off', '默认该是关')
+    for (const v of ['off', 'double', 'single']) {
+      p.push({ appClick: v })
+      assert(!row.classList.contains('hidden') && on() === v, '显示当前点击方式 ' + v)
+      click(p.q(`#appClick [data-v=${v}]`))
+      assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'appClick', value: v }), '保存新的点击方式 ' + v)
     }
   }],
   ['休息：默认 auto；点「一直留着」发 stay', p => {

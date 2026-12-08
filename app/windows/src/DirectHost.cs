@@ -110,7 +110,8 @@ namespace CrossPet
 
         public bool HandleAppClick(string pointer, string character, bool onPet, Action activate)
         {
-            if (pointer != "click" || !onPet || string.IsNullOrWhiteSpace(character) || !GetCursorPos(out var point))
+            var mode = Store.AppClick;
+            if (mode == "off" || pointer != "click" || !onPet || string.IsNullOrWhiteSpace(character) || !GetCursorPos(out var point))
             {
                 clickInterval.Reset();
                 return false;
@@ -119,14 +120,14 @@ namespace CrossPet
                 && clickedCharacter == character && doubleClickArea.Contains(point))
             {
                 clickInterval.Reset();
-                if (!Store.Flag("singleClickApp")) activate();
+                if (mode == "double") activate();
                 return true;
             }
             var size = Forms.SystemInformation.DoubleClickSize;
             doubleClickArea = new Rectangle(point.X - size.Width / 2, point.Y - size.Height / 2, size.Width, size.Height);
             clickedCharacter = character;
             clickInterval.Restart();
-            if (!Store.Flag("singleClickApp")) return false;
+            if (mode == "double") return false;
             activate();
             return true;
         }
