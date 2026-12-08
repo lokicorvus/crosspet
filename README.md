@@ -262,7 +262,8 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
   - **Windows**：下载新的 `CrossPet-Windows.zip`，解压后再双击一次 `install.cmd` 覆盖安装。
 - **测试版**：发布页上标着 Pre-release 的是测试版，要手动下载安装；装了测试版之后，「检查更新」会收到后续的测试版和正式版。装正式版的只会收到正式版。
 - **从源码装的（macOS / Linux）**：`./update.sh` 更新，`./uninstall.sh` 卸载。
-- **卸载**：macOS 用「方式一」里的卸载命令；Windows 双击安装目录里的 `uninstall.cmd`。
+- **Windows Setup 版（试用）**：更新要下载新的 Setup 再装一次，卸载在 Windows「已安装的应用」里。不要用 ZIP 里的 `install.cmd` 覆盖它。
+- **卸载**：macOS 用「方式一」里的卸载命令；Windows 的 ZIP 版双击安装目录里的 `uninstall.cmd`。
 
 遇到问题先看 [常见问题](docs/常见问题.md)。各版本改了什么见 [更新记录](CHANGELOG.md)。
 

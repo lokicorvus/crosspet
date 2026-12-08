@@ -187,7 +187,12 @@ export function apply(ctx, config = {}) {
       }
       let child;
       if (process.platform === "win32") {
-        const exe = join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Programs", "CrossPet", "CrossPet.exe");
+        const local = process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local");
+        let exe = join(local, "Programs", "CrossPet", "CrossPet.exe");
+        try {
+          const chosen = readFileSync(join(local, "CrossPet", "windows-install-path.txt"), "utf8").trim();
+          if (/^[a-z]:[\\/]/i.test(chosen) && /[\\/]CrossPet\.exe$/i.test(chosen) && statSync(chosen).isFile()) exe = chosen;
+        } catch { }
         if (!existsSync(exe)) return noteAutostart(source, `不打开：没找到 ${exe}`);
         // 交给资源管理器打开（和从开始菜单打开一样），不带上 Harness 的进程环境；理由同 crosspet-hook.py 的 ensure_pet
         const explorer = join(process.env.SystemRoot || "C:\\Windows", "explorer.exe");
