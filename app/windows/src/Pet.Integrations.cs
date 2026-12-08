@@ -282,6 +282,9 @@ namespace CrossPet
                         IntegrationTargets.Any(x => x.id == target) && (action == "install" || action == "uninstall"))
                         Integrate(action, target, IntegrationTargets.First(x => x.id == target).label);
                     break;
+                case "feedback":   // 反馈页的 get / collect / send（Pet.Feedback.cs）；和设置状态无关，不用往回推
+                    if (msg.TryGetValue("msg", out var fm) && fm is Dictionary<string, object> fmsg) HandleFeedback(fmsg);
+                    return;
                 case "action":
                     switch (msg.TryGetValue("name", out var an) ? an as string : null)
                     {
@@ -292,8 +295,6 @@ namespace CrossPet
                         case "openData": Open(Store.Data); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;
-                        case "feedback": OpenFeedback(); break;
-                        case "characterWindow": OpenCharacterWindow(); break;
                     }
                     break;
             }

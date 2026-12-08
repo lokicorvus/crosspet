@@ -278,11 +278,7 @@ class CrossPetApp:
         # Secondary windows & Notebook
         self.settings_win: Gtk.Window | None = None
         self.settings_web: WebKit2.WebView | None = None
-        self.characters_win: Gtk.Window | None = None
-        self.characters_web: WebKit2.WebView | None = None
         self.pending_settings_tab: str | None = None
-        self.feedback_win: Gtk.Window | None = None
-        self.feedback_web: WebKit2.WebView | None = None
         self.dev_win: Gtk.Window | None = None
         self.dev_web: WebKit2.WebView | None = None
 
@@ -1627,10 +1623,7 @@ class CrossPetApp:
         self.handle_companion_message(body)
         tab = body.get("openSettings")
         if isinstance(tab, str):
-            if tab == "character":
-                self.open_character_page()
-            else:
-                self.open_settings_at(tab)
+            self.open_settings_at(tab)
         wear = body.get("wear")
         if isinstance(wear, dict):
             cid = wear.get("id")
@@ -2791,7 +2784,7 @@ class CrossPetApp:
         self.apply_layer()
         self.tray.refresh_menu()
 
-    # ---- Secondary Windows (Settings, Characters, Feedback, DevConsole) ----
+    # ---- Secondary Windows (Settings, DevConsole) ----
 
     def _fit_height(self, desired: int) -> int:
         wa = self._primary_work_area()
@@ -2877,46 +2870,10 @@ class CrossPetApp:
         )
 
     def open_character_page(self) -> None:
-        if self.characters_win is not None:
-            self.characters_win.present()
-            return
-
-        def on_close() -> None:
-            self.characters_win = None
-            self.characters_web = None
-
-        self.characters_win, self.characters_web = self._open_secondary(
-            "CrossPet 换角色",
-            "crosspet-characters",
-            760,
-            self._fit_height(740),
-            "web/characters.html",
-            "settings",
-            self.handle_settings,
-            lambda _w: self.push_settings(),
-            on_close,
-        )
+        self.open_settings_at("character")
 
     def open_feedback(self) -> None:
-        if self.feedback_win is not None:
-            self.feedback_win.present()
-            return
-
-        def on_close() -> None:
-            self.feedback_win = None
-            self.feedback_web = None
-
-        self.feedback_win, self.feedback_web = self._open_secondary(
-            "CrossPet 反馈问题",
-            "crosspet-feedback",
-            560,
-            self._fit_height(700),
-            "web/feedback.html",
-            "feedback",
-            self.handle_feedback,
-            lambda _w: None,
-            on_close,
-        )
+        self.open_settings_at("feedback")
 
     def open_dev_console(self) -> None:
         if self.dev_win is not None:
@@ -3072,16 +3029,15 @@ class CrossPetApp:
         return state
 
     def push_settings(self) -> None:
-        if self.settings_web is None and self.characters_web is None:
+        if self.settings_web is None:
             return
 
         def on_char_id(val: Any) -> None:
             if self.current_id is None and isinstance(val, str) and val in self.character_ids:
                 self.current_id = val
             text = json.dumps(self.settings_state(), ensure_ascii=False)
-            for wv in (self.settings_web, self.characters_web):
-                if wv is not None:
-                    eval_js(wv, f"setState({text})")
+            if self.settings_web is not None:
+                eval_js(self.settings_web, f"setState({text})")
 
         self.js("charId", on_char_id)
 
@@ -3238,6 +3194,8 @@ class CrossPetApp:
                 self.js(f"setName({_js_quote(cid)}, {_js_quote(new_name)})")
                 self.companions_js(f"setName({_js_quote(cid)}, {_js_quote(new_name)})")
                 self.push_settings()
+        elif cmd == "feedback":
+            self.handle_feedback(msg.get("msg"))
         elif cmd == "action":
             name = msg.get("name")
             if name == "update":
@@ -3254,10 +3212,6 @@ class CrossPetApp:
                 self._open_external(f"https://github.com/{self.REPO_SLUG}/releases")
             elif name == "devConsole":
                 self.open_dev_console()
-            elif name == "feedback":
-                self.open_feedback()
-            elif name == "characterWindow":
-                self.open_character_page()
             self.push_settings()
         else:
             if self.integrated is None:
@@ -3488,9 +3442,9 @@ class CrossPetApp:
         finish_if_ready()
 
     def push_facts(self, sections: dict[str, str], key: str | None = None) -> None:
-        if self.feedback_web is None:
+        if self.settings_web is None:
             return
-        eval_js(self.feedback_web, f"setFacts({json.dumps(self.feedback_facts(sections, key), ensure_ascii=False)})")
+        eval_js(self.settings_web, f"setFacts({json.dumps(self.feedback_facts(sections, key), ensure_ascii=False)})")
 
     def handle_feedback(self, msg: Any) -> None:
         if not isinstance(msg, dict) or not isinstance(msg.get("cmd"), str):
@@ -3498,8 +3452,8 @@ class CrossPetApp:
         cmd = msg["cmd"]
 
         def on_done(ok: bool, text: str) -> None:
-            if self.feedback_web is not None:
-                eval_js(self.feedback_web, f"onSent({str(ok).lower()}, {_js_quote(text)})")
+            if self.settings_web is not None:
+                eval_js(self.settings_web, f"onSent({str(ok).lower()}, {_js_quote(text)})")
             if ok:
                 self.js("show('happy', true); say('收到反馈啦，谢谢你！')")
 

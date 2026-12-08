@@ -33,11 +33,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var devWeb: WKWebView?
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
-    var charactersWindow: NSWindow?   // 换角色窗口：和设置页同一套状态（pushSettings 两个都推）
-    var charactersWeb: WKWebView?
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）
-    var feedbackWindow: NSWindow?
-    var feedbackWeb: WKWebView?
     var defaultNames: [String: String] = [:]   // id → character.json 里的原名（设置页显示占位用）
     var accents: [String: String] = [:]   // id → character.json 的 accent（设置页角色卡底色）
     var pauseRealEvents = false {              // 控制台里测试时，先不让真实 AI 的状态打扰桌宠
@@ -163,7 +159,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     // 反馈问题 用的
     let launchedAt = Date()
-    var diagText = ""   // 接入工具的诊断（integrate.py diagnose），反馈窗口打开时跑一次
+    var diagText = ""   // 接入工具的诊断（integrate.py diagnose），反馈页打开时跑一次
 
     // MARK: 启动
 

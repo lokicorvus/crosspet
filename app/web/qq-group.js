@@ -1,4 +1,4 @@
-// QQ 交流群：群号和「点一下复制」的按钮。反馈窗口（feedback.html）、设置（settings.html 的「通用」和「新功能」页）共用，改群号只改这里。
+// QQ 交流群：群号和「点一下复制」的按钮。设置（settings.html）的「反馈」和「新功能」页共用，改群号只改这里。
 // 复制先用 navigator.clipboard，不行（macOS 的 WKWebView 有时不给）就退回 execCommand('copy')
 ;(function (root) {
   const NUMBER = '1106613980'

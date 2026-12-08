@@ -5,37 +5,11 @@ import WebKit
 
 extension App {
     // MARK: 反馈问题
-    // 右键「反馈问题…」：web/feedback.html 里点选「哪方面」+ 必填一句「具体是哪里」，App 附上版本、系统、接入情况、最近日志，
+    // 右键「反馈问题…」：设置里的反馈页（web/feedback-form.js）点选「哪方面」+ 必填一句「具体是哪里」，App 附上版本、系统、接入情况、最近日志，
     // 由页面拼成卡片，发到飞书群机器人。地址可用 `defaults write io.github.crosspet feedbackURL <地址>` 改（测试用）
     static let feedbackEndpoint = "https://open.feishu.cn/open-apis/bot/v2/hook/854f8a9a-d3f4-4705-b6f8-15cc007f714b"
 
-    @objc func openFeedback() {
-        if let w = feedbackWindow {
-            NSApp.activate(ignoringOtherApps: true)
-            w.makeKeyAndOrderFront(nil)
-            return
-        }
-        let config = WKWebViewConfiguration()
-        config.userContentController.add(DevBridge(app: self, kind: .feedback), name: "feedback")
-        let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: Self.fitHeight(700)),
-                         styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-        w.title = "CrossPet 反馈问题"
-        w.isReleasedWhenClosed = false
-        w.center()
-        let v = WKWebView(frame: w.contentView!.bounds, configuration: config)
-        v.autoresizingMask = [.width, .height]
-        v.navigationDelegate = self
-        v.loadFileURL(root.appendingPathComponent("web/feedback.html"), allowingReadAccessTo: root)
-        w.contentView!.addSubview(v)
-        feedbackWindow = w
-        feedbackWeb = v
-        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
-            self?.feedbackWeb = nil
-            self?.feedbackWindow = nil
-        }
-        NSApp.activate(ignoringOtherApps: true)
-        w.makeKeyAndOrderFront(nil)
-    }
+    @objc func openFeedback() { openSettingsAt(tab: "feedback") }
 
     /// 每台机器一个随机 id，只用来让服务端限流、合并同一个人的多条反馈
     var installId: String {
@@ -62,7 +36,7 @@ extension App {
         return s
     }
 
-    /// 反馈窗口第一步就要的：开头、第二步的选项（已接入的 AI、角色、打开了的额度）；sections 是这一类要附的段落（见 web/feedback-plan.js）
+    /// 反馈页第一步就要的：开头、第二步的选项（已接入的 AI、角色、打开了的额度）；sections 是这一类要附的段落（见 web/feedback-plan.js）
     func feedbackFacts(_ sections: [String: String], key: String? = nil) -> [String: Any] {
         var arch = "arm64"
         #if arch(x86_64)
@@ -222,7 +196,7 @@ extension App {
     }
 
     func pushFacts(_ sections: [String: String], key: String? = nil) {
-        guard let v = feedbackWeb, let data = try? JSONSerialization.data(withJSONObject: feedbackFacts(sections, key: key)),
+        guard let v = settingsWeb, let data = try? JSONSerialization.data(withJSONObject: feedbackFacts(sections, key: key)),
               let text = String(data: data, encoding: .utf8) else { return }
         v.evaluateJavaScript("setFacts(\(text))", completionHandler: nil)
     }
@@ -231,7 +205,7 @@ extension App {
         guard let msg = body as? [String: Any], let cmd = msg["cmd"] as? String else { return }
         let done = { [weak self] (ok: Bool, text: String) in
             DispatchQueue.main.async {
-                self?.feedbackWeb?.evaluateJavaScript("onSent(\(ok), \(self?.quote(text) ?? "''"))", completionHandler: nil)
+                self?.settingsWeb?.evaluateJavaScript("onSent(\(ok), \(self?.quote(text) ?? "''"))", completionHandler: nil)
                 if ok { self?.js("show('happy', true); say('收到反馈啦，谢谢你！')") }
             }
         }
@@ -263,7 +237,7 @@ extension App {
         case "collect":   // 选好了类型（和补选）：按 web/feedback-plan.js 给的段落清单收集
             let want = msg["want"] as? [String] ?? [], key = msg["key"] as? String ?? ""
             collectFeedback(want) { [weak self] sections in self?.pushFacts(sections, key: key) }
-        default:   // get：反馈窗口刚打开，先给开头和第二步的选项
+        default:   // get：反馈页刚打开，先给开头和第二步的选项
             pushFacts([:])
             diagText = ""   // 每次打开反馈都重新诊断一次（要用时再跑）
             if integrated == nil, integrateScript != nil {

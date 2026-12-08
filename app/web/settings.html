@@ -3,27 +3,139 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CrossPet 设置</title>
 <style>
-/* 和开发者控制台同一套配色；跟着系统深浅色 */
-:root { --bg: #f6f3ee; --panel: #fff; --ink: #3b2a22; --muted: #8a7a70; --line: #e7dfd5; --accent: #c8792f; --ok: #2f9e5b; --warn: #b07a00; --field: #fffdfa; --hover: #faf5ee; --heart: #e0303f; --heart-line: #5a1f1f; --heart-empty: #d9cfc4; --heart-empty-hi: #ebe3da; --frame: #a9744a; --frame-hi: #e7c59a; --face-bg: #f3e6d2; }
+/* 她站在最上面，整页的颜色跟着她的主题色走（--c，脚本里按当前角色设）；跟着系统深浅色。
+   外观页那块舞台变高，就是人物 / 文字大小的实时预览 */
+@property --c { syntax: '<color>'; inherits: true; initial-value: #e8a33d; }
+:root { transition: --c .5s ease; color-scheme: light dark; --ease: cubic-bezier(.22, 1, .36, 1); --c: #e8a33d; --size: 1; --text: 1;
+  --accent: color-mix(in srgb, var(--c) 68%, #2b1710); --on-accent: #fff; --bg: color-mix(in srgb, var(--c) 6%, #f8f7f5); --panel: #fff; --ink: #33261f; --muted: #7d6f66;
+  --line: color-mix(in srgb, var(--c) 12%, #ebe7e3); --stage: color-mix(in srgb, var(--c) 30%, #fff); --glow: color-mix(in srgb, var(--c) 8%, #fff); --off: color-mix(in srgb, var(--c) 10%, #d5cfca);
+  --ok: #23824a; --warn: #a86400; --bad: #c0392b; --field: #fff; --hover: color-mix(in srgb, var(--c) 9%, #fff); --heart: #e0303f; --heart-line: #5a1f1f; --heart-empty: #d9cfc4; --heart-empty-hi: #ebe3da; --frame: #a9744a; --frame-hi: #e7c59a; --face-bg: #f3e6d2; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #1f1b18; --panel: #2a2522; --ink: #efe6dd; --muted: #a8998d; --line: #3d3631; --accent: #e09a52; --ok: #5cc184; --warn: #e3b341; --field: #241f1c; --hover: #332c28; --heart: #ee3d4c; --heart-line: #1c0f0f; --heart-empty: #4a403a; --heart-empty-hi: #574c45; --frame: #8a5c38; --frame-hi: #b98b5e; --face-bg: #3a302a; }
+  :root { --accent: color-mix(in srgb, var(--c) 62%, #fff); --on-accent: #1d1714; --bg: color-mix(in srgb, var(--c) 5%, #1a1817); --panel: color-mix(in srgb, var(--c) 6%, #262322); --ink: #f0e9e3; --muted: #ab9f96;
+    --line: color-mix(in srgb, var(--c) 10%, #393432); --stage: color-mix(in srgb, var(--c) 32%, #1d1a19); --glow: color-mix(in srgb, var(--c) 58%, #1d1a19); --off: #4b4541;
+    --ok: #5cc184; --warn: #e3b341; --bad: #f08a7c; --field: color-mix(in srgb, var(--c) 4%, #1f1c1b); --hover: color-mix(in srgb, var(--c) 14%, #2c2826); --heart: #ee3d4c; --heart-line: #1c0f0f; --heart-empty: #4a403a; --heart-empty-hi: #574c45; --frame: #8a5c38; --frame-hi: #b98b5e; --face-bg: #3a302a; }
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--bg); }
-body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif; color: var(--ink); padding: 14px 16px 20px; }
-h1 { font-size: 15px; margin: 0 0 2px; }
-.sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; overflow: hidden; }
-.card h2 { font-size: 11px; font-weight: 600; color: var(--muted); margin: 0; padding: 8px 14px 4px; letter-spacing: .04em; }
-.item { display: flex; align-items: center; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line); min-height: 42px; }
-.card h2 + .item, .card > .item:first-child { border-top: none; }
-/* 标签页：一次只看一组设置，最上面的「有新版本」不跟着切 */
-.tabs { display: flex; gap: 2px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
-.tabs button { border: none; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); padding: 6px 12px 7px; margin-bottom: -1px; }
-.tabs button:hover { color: var(--ink); }
-.tabs button:focus:not(:focus-visible) { outline: none; }
-.tabs button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
-.card[data-tab]:not(.on) { display: none; }
+body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif; color: var(--ink); padding: 0 16px 24px; }
+/* 舞台 */
+.hero { position: relative; display: flex; align-items: center; height: 124px; margin: 0 -16px; padding: 0 22px; overflow: hidden; background: var(--stage); transition: height .45s var(--ease); }
+.hero::before { content: ''; position: absolute; right: -30px; top: 50%; width: 340px; height: 340px; border-radius: 50%; background: var(--glow); transform: translateY(-34%); transition: width .5s var(--ease), height .5s var(--ease), right .5s var(--ease), transform .5s var(--ease), opacity .3s; }
+.look .hero { height: 292px; }
+.hero-text { position: relative; z-index: 1; min-width: 0; }
+.hero h1 { font-size: 26px; line-height: 1.15; margin: 0; }
+.sub { font-size: 12.5px; margin: 3px 0 10px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+/* 平时只露头：呆毛、帽子最高的角色（睡衣小鲸）也要露出下巴，所以缩到 .84 */
+.hero-pet { position: absolute; right: 24px; bottom: -65px; width: 232px; height: 210px; display: flex; justify-content: center; transition: bottom .45s var(--ease); }
+.hero-pet img { height: 210px; width: auto; max-width: none; transform: scale(.84); transform-origin: 50% 100%; transition: transform .45s var(--ease); }
+.hero-bubble, .hero-plate { position: absolute; left: 50%; white-space: nowrap; font-size: calc(12px * var(--text)); background: var(--panel); opacity: 0; transform: translateX(-50%) scale(.8); transition: opacity .15s, transform .3s var(--ease), bottom .45s var(--ease), font-size .3s var(--ease); }
+.hero-bubble { bottom: calc(112px * var(--size) + .6em); padding: .35em .9em; border-radius: 1.1em; transform-origin: 50% 100%; }
+.hero-plate { top: calc(100% + .3em); font-weight: 600; padding: .05em .8em; border-radius: 1em; transform-origin: 50% 0; }
+.look .hero-pet { bottom: calc(14px + 22px * var(--text)); }
+.look .hero-pet img { transform: scale(calc(.5333 * var(--size))); filter: drop-shadow(0 9px 7px rgba(40, 20, 10, .18)); }
+.look .hero-pet.aura img { filter: drop-shadow(0 0 17px color-mix(in srgb, var(--c) 45%, #fff)); }
+.look .hero-bubble, .look .hero-plate { opacity: 1; transform: translateX(-50%); transition-delay: .12s, .12s, 0s, 0s; }
+.hero-plate.hidden { display: block !important; opacity: 0 !important; }
+/* 拖滑块时要跟手，不缓动 */
+.hero-pet.drag, .hero-pet.drag * { transition: none !important; }
+/* 角色页：背景的大圆展开成正在穿的那套立绘，铺满右边。展示图是 2:3 的全景，整张露出来不裁；左边淡进底色 */
+.hero { --art-h: 396px; --art-w: calc(var(--art-h) * 2 / 3); }
+.wardrobe .hero { height: var(--art-h); }
+.hero::before { opacity: 1; }
+.wardrobe .hero::before { opacity: 0; transform: translateY(-50%) scale(1.5); }
+.wardrobe .hero-pet { bottom: -230px; }
+.hero-art { position: absolute; right: 0; top: 0; width: var(--art-w); height: var(--art-h); -webkit-mask: linear-gradient(to right, transparent, #000 20%); mask: linear-gradient(to right, transparent, #000 20%); opacity: 0; visibility: hidden; clip-path: circle(70px at 50% 34%); transition: opacity .2s, clip-path .6s var(--ease), visibility .2s; }
+.wardrobe .hero-art { opacity: 1; visibility: visible; clip-path: circle(90% at 50% 34%); }
+.hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+.hero-art img:not(.art) { padding: 12% 4% 4%; }
+.hero-art img.art { object-fit: cover; }
+.rename { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; max-width: 240px; }
+.rename input[type=text] { width: 128px; }
+.rename small { flex-basis: 100%; font-size: 11.5px; color: color-mix(in srgb, var(--ink) 70%, transparent); }
+/* 衣服放在立绘旁边：换的时候一眼能看到换成什么样，不用上下滚 */
+.wardrobe .hero-text { width: calc(100% - var(--art-w) + 22px); }
+.wardrobe .hero h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero-text.renaming h1, .hero-text.renaming .sub { display: none; }
+.outfits { display: none; flex-wrap: wrap; max-width: 206px; gap: 7px; margin: 16px -4px 0; padding: 3px 4px; max-height: 216px; overflow-y: auto; }
+.wardrobe .outfits { display: flex; animation: rise .4s var(--ease) .08s backwards; }
+.outfits button { position: relative; width: 60px; height: 90px; padding: 0; border: 2px solid var(--panel); border-radius: 10px; overflow: hidden; background: var(--panel); transition: border-color .2s, transform .25s var(--ease); }
+.outfits button:hover { transform: translateY(-2px); }
+.outfits button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.outfits img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.outfits img.art { object-fit: cover; }
+.peaksel { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
+/* 反馈页 */
+.fb { padding: 4px 16px 16px; }
+.fb-note { margin: 0 0 4px; color: var(--muted); font-size: 12px; }
+.fb-q { font-weight: 600; margin: 14px 0 6px; }
+.fb-q em { font-style: normal; font-weight: 400; color: var(--muted); margin-left: 6px; font-size: 12px; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.kind { text-align: left; border-radius: 10px; padding: 7px 11px; }
+.kind small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.kind.on { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); box-shadow: inset 0 0 0 1px var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { border-radius: 16px; padding: 4px 13px; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#fbText { display: block; width: 100%; resize: vertical; font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 9px; padding: 7px 10px; }
+#fbText:focus { outline: none; border-color: var(--accent); }
+.fb-attach { display: flex; align-items: flex-start; gap: 7px; margin-top: 14px; color: var(--muted); font-size: 12px; }
+.fb-attach input { margin: 2px 0 0; accent-color: var(--accent); }
+.fb-attach a { color: var(--accent); cursor: pointer; white-space: nowrap; }
+#fbPreview { background: var(--bg); border-radius: 9px; padding: 8px 10px; font: 11px/1.45 ui-monospace, Menlo, Consolas, monospace; color: var(--muted); max-height: 170px; overflow: auto; white-space: pre-wrap; word-break: break-all; margin: 8px 0 0; }
+.fb-bar { display: flex; align-items: center; gap: 10px; margin-top: 14px; }
+.fb-bar span { flex: 1; font-size: 12px; color: var(--muted); }
+.fb-bar span.err { color: var(--bad); }
+.fb-bar button { padding: 5px 20px; }
+.fb-done { text-align: center; padding: 34px 16px; }
+.fb-done b { font-size: 16px; }
+.fb-done p { margin: 3px 0 14px; color: var(--muted); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+.card h2 { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0; padding: 11px 16px 3px; }
+.card h2 em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 5px; }
+.item { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 46px; }
+.item + .item::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+/* 标签页：一次只看一组设置；往下滚时停在顶上 */
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; gap: 2px; margin: 0 -16px 14px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs button { border: none; border-radius: 16px; background: none; color: var(--muted); padding: 5px 13px; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); background: var(--hover); }
+.tabs button.on { background: var(--accent); color: var(--on-accent); }
+.tabs button { font-weight: 500; }
+/* 标签、几选一：选中的底色滑过去（位置由脚本最下面的 slide 量） */
+.tabs button, .seg button { position: relative; z-index: 1; transition: color .2s, transform .15s; }
+.seg { position: relative; }
+.slide::before { content: ''; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)); border-radius: 7px; background: var(--accent); }
+.tabs.slide::before { border-radius: 16px; }
+.slide.go::before { transition: transform .38s var(--ease), width .38s var(--ease); }
+.slide button.on, .slide button.on:hover { background: none; color: var(--on-accent); }
+/* 换页：卡片依次浮上来 */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.card[data-tab].on, .pane[data-tab].on { animation: rise .38s var(--ease) backwards; }
+.card[data-tab].on ~ .card[data-tab].on, .card[data-tab].on ~ .pane[data-tab].on { animation-delay: .04s; }
+.card[data-tab].on ~ .card[data-tab].on ~ .card[data-tab].on { animation-delay: .08s; }
+/* 行收起时先留着，脚本播完再藏 */
+.item.hidden.leaving { display: flex !important; }
+.more.hidden.leaving { display: block !important; }
+#updateCard { margin: 14px 0 4px; }
+.card[data-tab]:not(.on), .pane[data-tab]:not(.on) { display: none; }
+/* 换角色：一排探头头像，点谁换谁 */
+.roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; padding: 8px 16px 4px; }
+.roster button { position: relative; height: 92px; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--k) 22%, var(--panel)); }
+.roster button:hover { border-color: color-mix(in srgb, var(--k) 60%, transparent); }
+.roster button.on { border-color: var(--accent); }
+.roster img { position: absolute; left: 0; bottom: 19px; width: 100%; height: 70px; object-fit: cover; object-position: left bottom; transform-origin: 50% 100%; transition: transform .3s var(--ease); }
+.roster button:hover img { transform: scale(1.07); }
+.roster button { transition: border-color .2s, transform .2s var(--ease); }
+.roster span { position: absolute; left: 0; right: 0; bottom: 0; height: 20px; line-height: 20px; font-size: 11.5px; background: var(--panel); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roster button.on span { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+/* 说明只留一句，其余点「?」展开 */
+.q { width: 16px; height: 16px; padding: 0; margin-left: 5px; border-radius: 50%; font-size: 10.5px; line-height: 14px; color: var(--muted); background: none; vertical-align: 1px; }
+.q[aria-expanded=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* 接入 AI：谁来演就放谁的头像 */
+.ai-face { width: 36px; height: 36px; flex: none; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: var(--muted); background: color-mix(in srgb, var(--k, var(--muted)) 20%, var(--panel)); }
+.ai-face img { width: 100%; height: 100%; object-fit: cover; object-position: left bottom; transform: scale(1.22); transform-origin: 30% 100%; }
+button.ghost { border-color: transparent; background: none; color: var(--muted); padding: 4px 6px; }
+button.ghost:hover { color: var(--bad); }
+@media (prefers-color-scheme: dark) { .look .hero-pet.aura.auto img { filter: none; } }
 /* 「新功能」页（文案在 whats-new.js） */
 .tabs button.dot::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #d9534f; margin-left: 4px; vertical-align: 2px; }
 .news-ver { display: flex; justify-content: space-between; padding: 8px 14px 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
@@ -39,11 +151,13 @@ h1 { font-size: 15px; margin: 0 0 2px; }
 .item.flash { animation: flash 1.5s ease; }
 @keyframes flash { 0%, 40% { background: color-mix(in srgb, var(--accent) 22%, transparent); } 100% { background: transparent; } }
 .item .label { flex: 1; min-width: 0; }
-.item .label small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+.item .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .item .ctl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 7px; padding: 4px 11px; cursor: pointer; }
+button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 7px; padding: 4px 11px; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
+button:active:not(:disabled) { transform: scale(.96); }
 button:hover { border-color: var(--accent); }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:focus-visible, select:focus-visible, .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
 button:disabled { opacity: .5; cursor: default; }
 button.qq-copy { font: inherit; display: inline-block; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--ink); border-radius: 18px; padding: 5px 14px; cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s; }
 button.qq-copy b, button.qq-copy span { display: inline; }
@@ -65,18 +179,21 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 /* 开关 */
 .switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
 .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-.switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--line); transition: background .15s; cursor: pointer; }
-.switch span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+.switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--off); transition: background .25s; cursor: pointer; }
+.switch span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .2s var(--ease); }
+.switch:active span::after { width: 20px; }
 .switch input:checked + span { background: var(--accent); }
 .switch input:checked + span::after { transform: translateX(16px); }
+.switch:active input:checked + span::after { transform: translateX(12px); }
 /* 三选一 */
-.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
-.seg button { border: none; border-radius: 0; padding: 3px 10px; background: var(--field); }
-.seg button + button { border-left: 1px solid var(--line); }
-.seg button.on { background: var(--accent); color: #fff; }
+.seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--off) 45%, var(--panel)); }
+.seg button { border: none; border-radius: 7px; padding: 3px 11px; background: none; }
+.seg button { font-weight: 500; }
+.seg:not(.slide) button.on { background: var(--accent); color: var(--on-accent); }
 .tag { font-size: 11px; padding: 0 7px; border-radius: 9px; background: var(--hover); color: var(--muted); white-space: nowrap; }
 .tag.ok { color: var(--ok); }
-.item .label small.warn { color: #c0392b; }
+.tag.warn { color: var(--warn); }
+.item .label small.warn { color: var(--bad); }
 .hidden { display: none !important; }
 /* 多桌宠（角色页）：开关下面的两个选项缩进一点；单选按钮 */
 .item.indent { padding-left: 28px; }
@@ -119,12 +236,21 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 .pixel-heart.q2::before { background: linear-gradient(to right, var(--heart) 50%, var(--heart-empty) 50%); }
 .pixel-heart.q3::before { background: linear-gradient(to right, var(--heart) 66.67%, var(--heart-empty) 66.67%); }
 .pixel-heart.q1::after, .pixel-heart.q2::after, .pixel-heart.q3::after { background: #fff; opacity: .75; }
-#toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90%; }
-#toast.show { opacity: .92; }
+#toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; max-width: 90%; }
+#toast.show { opacity: .92; translate: 0 0; }
+@media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style></head>
 <body>
-<h1>CrossPet 设置</h1>
-<div class="sub" id="version"></div>
+<header class="hero">
+  <div class="hero-text"><h1 id="heroName">CrossPet</h1><div class="sub"><span id="heroOutfit"></span><span id="version"></span></div>
+    <button class="primary" id="heroGo">换衣服、改名</button>
+    <button class="primary hidden" id="renameOpen">改名</button>
+    <form class="rename hidden" id="renameForm"><input type="text" id="name" maxlength="40" aria-label="她的名字"><button class="primary" type="submit">保存</button><button type="button" id="renameCancel">取消</button><small>留空恢复默认</small></form>
+    <div class="outfits" id="outfits" role="group" aria-label="她的衣服"></div></div>
+  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+  <div class="hero-pet" id="heroPet" aria-hidden="true"><div class="hero-bubble">气泡的字这么大</div><img id="heroImg" class="hidden" alt=""><div class="hero-plate" id="heroPlate"></div></div>
+</header>
 
 <div class="card hidden" id="updateCard">
   <div class="item"><div class="label"><b id="updateText"></b><small>自动下载、安装并重新打开，设置、角色和 AI 接入都保留。</small></div>
@@ -132,32 +258,55 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 </div>
 
 <nav class="tabs" id="tabs">
-  <button data-tab="look">外观</button><button data-tab="character">角色</button><button data-tab="quota">额度</button><button data-tab="ai">接入 AI</button><button data-tab="general">通用</button><button data-tab="news">新功能</button>
+  <button data-tab="look">外观</button><button data-tab="character">角色</button><button data-tab="quota">额度</button><button data-tab="ai">接入 AI</button><button data-tab="general">通用</button><button data-tab="news">新功能</button><button data-tab="feedback">反馈</button>
 </nav>
 
+
 <div class="card" data-tab="look">
+  <h2>大小</h2>
   <div class="item"><div class="label">人物大小</div>
     <div class="ctl"><input type="range" id="size" min="0.6" max="1.6" step="0.01"><span class="val" id="sizeVal"></span><button data-reset-size>还原</button></div></div>
   <div class="item"><div class="label">文字大小<small id="textNote">名牌、气泡、额度的字；锁着时跟人物一样大</small></div>
     <div class="ctl"><input type="range" id="textSize" min="0.6" max="1.6" step="0.01"><span class="val" id="textSizeVal"></span>
       <button class="link" id="textLink" title="锁着时文字跟着人物大小"></button></div></div>
+</div>
+
+<div class="card" data-tab="look">
+  <h2>样子</h2>
   <div class="item"><div class="label">显示名字<small>名牌下面的额度不受影响</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="showName"><span></span></label></div></div>
   <div class="item"><div class="label">背景光晕<small>深色背景上会变成一圈亮光，「自动」时深色模式下不显示</small></div>
     <div class="ctl"><div class="seg" id="aura"><button data-v="auto">自动</button><button data-v="on">始终显示</button><button data-v="off">关闭</button></div></div></div>
 </div>
 
+<div class="card" data-tab="character" id="rosterCard">
+  <h2>换角色</h2>
+  <div class="roster" id="roster"></div>
+</div>
+
+<div class="card" data-tab="character" id="outfitCard">
+  <h2>自动换衣服</h2>
+  <div id="peakOutfits"></div>
+</div>
+
 <div class="card" data-tab="character">
-  <div class="item"><div class="label">换角色、换衣服<small>大立绘挑角色和衣服，改名字、峰谷换装也在那里；右键「换角色…」也能打开</small></div>
-    <div class="ctl"><button class="primary" data-action="characterWindow">打开换角色窗口</button></div></div>
-  <div class="item hidden" data-only="appClick"><div class="label">点她打开对应应用<small>切到她代表的 AI 应用，没开就帮你打开；选「单击」后，摸头用右键菜单</small></div>
-    <div class="ctl"><div class="seg" id="appClick" data-key="appClick"><button data-v="double">双击</button><button data-v="single">单击</button><button data-v="off">关</button></div></div></div>
+  <h2>自动换人</h2>
   <div class="item"><div class="label">跟随前台 AI 应用<small>切到哪个 AI 的 App，就换成哪个角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followApps"><span></span></label></div></div>
   <div class="item" data-only="followEvents"><div class="label">跟随 AI 工作事件<small>在终端里用 AI 时，按最近在干活的 AI 换角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followEvents"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="character">
+  <h2>和她玩</h2>
   <div class="item"><div class="label">随机彩蛋<small>偶尔有别的角色冒出来捣乱；关掉后右键「召唤彩蛋」还能手动看</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="eggs"><span></span></label></div></div>
+  <div class="item hidden" data-only="appClick"><div class="label">点她打开对应应用<small>切到她代表的 AI，没开就帮你打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">选「单击」后，摸头用右键菜单</small></div>
+    <div class="ctl"><div class="seg" id="appClick" data-key="appClick"><button data-v="double">双击</button><button data-v="single">单击</button><button data-v="off">关</button></div></div></div>
+</div>
+
+<div class="card" data-tab="character">
+  <h2>多桌宠和小帮手</h2>
   <div class="item"><div class="label">几个 AI 各显示一只<small>同时开着几个 AI 时，每个各来一只</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="multiPets"><span></span></label></div></div>
   <div class="item indent" id="mainPetRow"><div class="label">主桌宠</div>
@@ -179,59 +328,105 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 </div>
 
 <div class="card" data-tab="quota">
+  <h2>看谁的额度</h2>
   <div class="item"><div class="label"><span id="gptLabel">显示 GPT 额度<small id="gptNote">让电脑上的 Codex 自己查用量（不对话、不耗额度，不碰登录凭据）</small></span></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="gptQuota"><span></span></label></div></div>
   <div class="item"><div class="label">显示 Gemini 额度<small>询问本机运行的 Antigravity（桌面版或 agy 命令行）</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="agyQuota"><span></span></label></div></div>
-  <div class="item indent" id="agyQuotaModeRow"><div class="label">显示哪些<small>默认只看 Gemini 自己的 5 小时和本周；另一种把 Antigravity 里 Claude 和 GPT 模型的额度也列出来</small></div>
+  <div class="item indent" id="agyQuotaModeRow"><div class="label">显示哪些<small>默认只看 Gemini 自己的<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">另一种把 Antigravity 里 Claude 和 GPT 模型的额度也列出来</small></div>
     <div class="ctl"><div class="seg" id="agyQuotaMode" data-key="agyQuotaMode"><button data-v="week">5小时和本周</button><button data-v="cg">5小时和 Claude/GPT</button></div></div></div>
-  <div class="item"><div class="label">显示 DeepSeek 余额<small>DeepSeek Harness 插件查的官方账户余额，余额低时她会没精神；用 OpenCode Go 等别家订阅的话可以关掉</small></div>
+  <div class="item"><div class="label">显示 DeepSeek 余额<small>官方账户余额，余额低时她会没精神<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">由 DeepSeek Harness 插件查；用 OpenCode Go 等别家订阅的话可以关掉</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="dsQuota"><span></span></label></div></div>
-  <div class="item"><div class="label">合并显示各家额度<small>额度小窗里把各家 AI 的额度排在一起，每行前面标名字；关着时只显示当前角色自己的</small></div>
-    <div class="ctl"><label class="switch"><input type="checkbox" data-key="quotaAggregate"><span></span></label></div></div>
-  <div class="item"><div class="label">Codex 重置提醒<small>官方提前宣布重置时，GPT 的额度下方多一行；右键「会重置吗？」可以问她。数据来自第三方网站 <button class="srclink" data-action="openCodexResets">codex-resets.com</button>，根据官方推文整理，预测不是 OpenAI 的承诺</small></div>
-    <div class="ctl"><label class="switch"><input type="checkbox" data-key="codexResets"><span></span></label></div></div>
-  <div class="item"><div class="label">额度显示样式<small>额度条：每个额度一条，后面是剩余百分比和重置时间，剩得越少颜色越暖（蓝 → 橙 → 红）。DeepSeek 余额照旧是文字</small></div>
+</div>
+
+<div class="card" data-tab="quota">
+  <h2>怎么显示</h2>
+  <div class="item"><div class="label">额度显示样式<small>额度条剩得越少颜色越暖<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">每个额度一条，后面是剩余百分比和重置时间（蓝 → 橙 → 红）。DeepSeek 余额照旧是文字</small></div>
     <div class="ctl"><div class="seg" id="quotaStyle" data-key="quotaStyle"><button data-v="text">文字</button><button data-v="bars">额度条</button></div></div></div>
-  <div class="item"><div class="label">额度栏显示峰谷时段<small>DeepSeek、GLM 的额度下面显示现在是高峰还是空闲（北京时间）。时间条：今天 24 小时，红色高峰、绿色空闲，竖线是现在；文字：只显示「高峰」或「空闲」。按 DeepSeek 官方 API 和 GLM 编程套餐的规则，其他渠道以各自价格为准；法定节假日暂不识别</small></div>
+  <div class="item"><div class="label">合并显示各家额度<small>各家 AI 的额度排在一起<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">每行前面标名字；关着时只显示当前角色自己的</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="quotaAggregate"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="quota">
+  <h2>峰谷和重置</h2>
+  <div class="item"><div class="label">额度栏显示峰谷时段<small>DeepSeek、GLM 现在是高峰还是空闲<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">北京时间。时间条：今天 24 小时，红色高峰、绿色空闲，竖线是现在；文字：只显示「高峰」或「空闲」。按 DeepSeek 官方 API 和 GLM 编程套餐的规则，其他渠道以各自价格为准；法定节假日暂不识别</small></div>
     <div class="ctl"><div class="seg" id="peakStyle" data-key="peakStyle"><button data-v="bar">时间条</button><button data-v="text">文字</button><button data-v="off">关</button></div></div></div>
+  <div class="item"><div class="label">Codex 重置提醒<small>官方提前宣布重置时，GPT 的额度下多一行<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">右键「会重置吗？」可以问她。数据来自第三方网站 <button class="srclink" data-action="openCodexResets">codex-resets.com</button>，根据官方推文整理，预测不是 OpenAI 的承诺</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="codexResets"><span></span></label></div></div>
 </div>
 
 <div class="card" data-tab="ai" id="integrateCard">
-  <div class="item"><div class="label">AI 开始工作时自动出现<small>接入的 AI 开始干活时，桌宠没开着就自己打开；从菜单退出后，要等重新打开 AI 或重启电脑才会再自己出现</small></div>
+  <div class="item"><div class="label">AI 开始工作时自动出现<small>桌宠没开着就自己打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">从菜单退出后，要等重新打开 AI 或重启电脑才会再自己出现</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="aiAutostart"><span></span></label></div></div>
-  <div id="integrations"></div>
 </div>
+
+<div class="pane" data-tab="ai" id="integrations"></div>
 
 <div class="card" data-tab="news" id="newsList"></div>
 
 <div class="card" data-tab="general">
+  <h2>启动和隐藏</h2>
   <div class="item"><div class="label" id="loginLabel">登录时自动启动</div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="login"><span></span></label></div></div>
-  <div class="item"><div class="label">全屏时隐藏<small>看视频、演示、玩游戏等全屏时不出现；AI 程序（Codex、Claude、DeepSeek Harness……）全屏时照常陪着你</small></div>
+  <div class="item"><div class="label">全屏时隐藏<small>看视频、演示、玩游戏时不出现<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">AI 程序（Codex、Claude、DeepSeek Harness……）全屏时照常陪着你</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="hideFullscreen"><span></span></label></div></div>
-  <div class="item"><div class="label">拖到屏幕边缘时贴边<small>拖到屏幕左右边缘松手，她就缩到边上只露半个身子；AI 干活时自己跑出来，干完缩回去</small></div>
+  <div class="item"><div class="label">拖到屏幕边缘时贴边<small>缩到边上只露半个身子<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">拖到屏幕左右边缘松手就行；AI 干活时自己跑出来，干完缩回去</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="edgeDock"><span></span></label></div></div>
   <div class="item hidden" data-only="hotkeys"><div class="label">隐藏 / 显示的快捷键<small id="hotkeyNote">按一下藏起来，再按一下出来；也可以点菜单栏的爪印（Windows 双击托盘图标）叫她出来</small></div>
     <div class="ctl"><select id="hideHotkey" aria-label="隐藏快捷键"></select></div></div>
-  <div class="item"><div class="label">省电模式<small>身边的小特效刷新慢一点、闲着时更快停下；人物动作照旧。笔记本用电池时可以打开</small></div>
-    <div class="ctl"><label class="switch"><input type="checkbox" data-key="powerSave"><span></span></label></div></div>
-  <div class="item"><div class="label">不睡觉<small>平时 10 分钟没动静、AI 会话结束时她会睡着；打开后一直醒着待机，偶尔哼歌、伸懒腰</small></div>
+</div>
+
+<div class="card" data-tab="general">
+  <h2>作息</h2>
+  <div class="item"><div class="label">不睡觉<small>一直醒着待机，偶尔哼歌、伸懒腰<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">关着时，10 分钟没动静、AI 会话结束时她会睡着</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="noSleep"><span></span></label></div></div>
+  <div class="item"><div class="label">省电模式<small>小特效慢一点，笔记本用电池时可以开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">身边的小特效刷新慢一点、闲着时更快停下；人物动作照旧</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="powerSave"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="general">
+  <h2>提醒你</h2>
   <div class="item"><div class="label">久坐提醒<small>坐久了她提醒你起来走走；夜里 11 点到早上 7 点不提醒</small></div>
     <div class="ctl"><select id="sitEvery" aria-label="久坐提醒间隔"><option value="30">每 30 分钟</option><option value="45">每 45 分钟</option><option value="60">每 60 分钟</option><option value="90">每 90 分钟</option><option value="120">每 120 分钟</option></select><label class="switch"><input type="checkbox" data-key="sitRemind"><span></span></label></div></div>
   <div class="item"><div class="label">喝水提醒<small>隔一阵提醒你喝口水；夜里 11 点到早上 7 点不提醒</small></div>
     <div class="ctl"><select id="waterEvery" aria-label="喝水提醒间隔"><option value="30">每 30 分钟</option><option value="45">每 45 分钟</option><option value="60">每 60 分钟</option><option value="90">每 90 分钟</option><option value="120">每 120 分钟</option></select><label class="switch"><input type="checkbox" data-key="waterRemind"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="general">
+  <h2>更新</h2>
   <div class="item"><div class="label">检查更新</div>
     <div class="ctl"><button data-action="checkUpdate">检查</button></div></div>
+</div>
+
+<div class="card" data-tab="general">
+  <h2>高级</h2>
   <div class="item"><div class="label">文件夹<small>换立绘、加角色看「自定义角色」文档</small></div>
     <div class="ctl"><button data-action="openCharacters">角色</button><button data-action="openData">数据和状态</button></div></div>
-  <div class="item"><div class="label">QQ 交流群<small>用着有问题、想要新角色、想先看到新版本，都可以来群里聊</small></div>
-    <div class="ctl" id="qqCtl"></div></div>
-  <div class="item"><div class="label">反馈问题<small>点一下哪里要改就行，不用写长文</small></div>
-    <div class="ctl"><button data-action="feedback">反馈</button></div></div>
   <div class="item"><div class="label">开发者控制台<small>逐个检查姿态、跑场景演练</small></div>
     <div class="ctl"><button data-action="devConsole">打开</button></div></div>
+</div>
+
+<div class="card" data-tab="feedback" id="fbForm">
+  <h2>反馈问题</h2>
+  <div class="fb">
+    <p class="fb-note">每一条反馈我都会认真看 🙏 业余时间一个人维护，修复跟着版本一起发，可能要等几天；崩溃、打不开会优先处理。着急的话，可以先让 Claude Code、Codex 看看 CrossPet 的日志和接入配置，常常能更快找到原因。</p>
+    <div class="fb-q">遇到了什么？</div><div class="kinds" id="fbKinds"></div>
+    <div id="fbFollowBox" class="hidden"><div class="fb-q" id="fbFollowQ"></div><div class="chips" id="fbFollow"></div></div>
+    <div id="fbStillBox" class="hidden"><div class="fb-q">问题现在还在吗？</div><div class="chips" id="fbStill"></div></div>
+    <div id="fbTextBox" class="hidden"><div class="fb-q">一句话说说<em id="fbNeed">必填</em></div><textarea id="fbText" rows="3" maxlength="200"></textarea></div>
+    <label class="fb-attach"><input type="checkbox" id="fbAttach" checked>
+      <span>附上排查这类问题要用的信息（只有开关、时间和记录，不含对话和密钥；路径里的用户名会被隐去） <a id="fbPeek">看看会发什么</a></span></label>
+    <pre id="fbPreview" class="hidden"></pre>
+    <div class="fb-bar"><span id="fbMsg"></span><button class="primary" id="fbSend" disabled>发送</button></div>
+  </div>
+</div>
+<div class="card hidden" data-tab="feedback" id="fbDone">
+  <div class="fb-done"><b>收到啦，谢谢！</b><p>每一条我都会看。</p><button id="fbAgain">再写一条</button></div>
+</div>
+
+<div class="card" data-tab="feedback">
+  <div class="item"><div class="label">QQ 交流群<small>用着有问题、想要新角色、想先看到新版本，都可以来群里聊</small></div>
+    <div class="ctl" id="qqCtl"></div></div>
 </div>
 
 <div id="toast"></div>
@@ -240,12 +435,165 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 <script src="plugin-update.js"></script>
 <script src="whats-new.js"></script>
 <script src="qq-group.js"></script>
+<script src="peak-hours.js"></script>
+<script src="character-cards.js"></script>
+<script src="feedback-plan.js"></script>
+<script src="feedback-form.js"></script>
 <script>
 document.getElementById('qqCtl').append(QQGroup.button())
 // 和宿主（macOS 的 WKWebView / Windows 的 WebView2）通信：页面发 {cmd, ...}，宿主改完设置后调 setState(state) 把最新状态推回来
 const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(msg) : window.webkit?.messageHandlers?.settings?.postMessage(msg)
 const $ = id => document.getElementById(id)
 let state = null
+
+// ---- 最上面的她：当前角色（和衣服）的立绘、名字，整页颜色跟着她；外观页当大小预览 ----
+const setVar = (k, v) => document.documentElement.style.setProperty(k, v)
+function preview(size, text) { setVar('--size', size); setVar('--text', text) }
+const still = () => !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const EASE = 'cubic-bezier(.22, 1, .36, 1)'
+// 换人、换衣服：旧的沉下去，新图解好码再升上来
+let heroSrc = ''
+function swapHero(src) {
+  const img = $('heroImg'), first = !heroSrc
+  img.classList.toggle('hidden', !src)
+  if (!src || src === heroSrc) { heroSrc = src || ''; return }
+  heroSrc = src
+  if (first || !img.animate || still()) { img.src = src; return }
+  const next = new Image(); next.src = src
+  const out = img.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 16px' }], { duration: 130, easing: 'ease-in', fill: 'forwards' })
+  Promise.all([out.finished, next.decode().catch(() => {})]).then(() => {
+    if (heroSrc === src) {
+      img.src = src
+      img.animate([{ opacity: 0, translate: '0 26px' }, { opacity: 1, translate: '0 0' }], { duration: 480, easing: EASE })
+    }
+    out.cancel()
+  })
+}
+// ---- 角色页：大立绘、衣服、改名、峰谷换装（排法在 character-cards.js）----
+// 鼠标停在哪张卡上，大立绘先预览哪张。移开不马上恢复：从一张卡挪到另一张会先离开再进入，马上恢复中间会闪一下当前的
+let peeking = null, unpeekTimer, artSrc = '', artTurn = 0, outfitSig = ''
+function peekAt(p) { clearTimeout(unpeekTimer); if (peeking !== p) { peeking = p; renderStage() } }
+function unpeekSoon() { clearTimeout(unpeekTimer); unpeekTimer = setTimeout(() => peekAt(null), 300) }
+function stopPeek() { clearTimeout(unpeekTimer); peeking = null }
+function renderStage() {
+  const c = state?.characters?.find(c => c.id === state.character)
+  if (!c) return
+  const st = CharacterCards.stage(state.characters, c.id), worn = c.skins?.find(k => k.id === (c.skin || ''))
+  $('heroName').textContent = peeking?.name || c.name || c.id
+  const outfit = peeking ? (peeking.outfit ? peeking.outfit + '（预览）' : '预览') : worn?.name
+  $('heroOutfit').textContent = outfit ? outfit + ' · ' : ''
+  showArt(peeking || st)
+}
+// 新图解好码再盖上去淡入，旧的等它盖满再拿走，中间不会空一下
+function showArt(a) {
+  const src = a?.image || '', box = $('heroArt')
+  if (src === artSrc) return
+  artSrc = src
+  const turn = ++artTurn   // 来回快扫时同一张图可能要了两次，只认最后一次
+  if (!src) { box.replaceChildren(); return }
+  const img = document.createElement('img'); img.alt = ''; img.className = a.art ? 'art' : ''; img.src = src
+  if (!img.decode || !img.animate) { box.replaceChildren(img); return }
+  img.decode().catch(() => {}).then(() => {
+    if (turn !== artTurn) return
+    if (still() || !box.children.length) { box.replaceChildren(img); return }
+    // 透明底的图盖不住旧的，底色一起带上
+    img.style.background = 'var(--stage)'
+    box.append(img)
+    img.animate([{ opacity: 0, scale: '1.04' }, { opacity: 1, scale: '1' }], { duration: 300, easing: 'ease-out' }).onfinish = () => { if (turn === artTurn) box.replaceChildren(img) }
+  })
+}
+function renderWardrobe(s, c) {
+  if (document.activeElement !== $('name')) { $('name').value = c.custom || ''; $('name').placeholder = c.defaultName || c.name || '' }
+  renderStage()
+  const cards = CharacterCards.outfitCards(s.characters, c.id)
+  $('outfits').classList.toggle('hidden', cards.length < 2)   // 只有一套没得选
+  $('outfitCard').classList.toggle('hidden', !PeakHours.RULES[c.id] || !c.skins)
+  const sig = JSON.stringify([c.id, cards.map(o => [o.id, o.name, o.image])])
+  if (sig !== outfitSig) {
+    outfitSig = sig
+    $('outfits').replaceChildren(...cards.map(o => {
+      const b = document.createElement('button'); b.type = 'button'; b.title = o.name; b.dataset.id = o.id
+      if (o.image) { const i = document.createElement('img'); i.src = o.image; i.alt = ''; i.className = o.art ? 'art' : ''; b.append(i) }
+      b.setAttribute('aria-label', o.name)
+      b.onclick = () => { stopPeek(); post({ cmd: 'skin', id: c.id, skin: o.id }) }
+      b.onmouseenter = () => peekAt(b.classList.contains('on') ? null : { image: o.preview, art: o.art, outfit: o.name })
+      b.onmouseleave = unpeekSoon
+      return b
+    }))
+  }
+  for (const b of $('outfits').children) { const on = cards.some(o => o.on && o.id === b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)) }
+  renderPeakOutfits(s)
+}
+// 按时段换衣服：当前角色有峰谷规则、又有别的衣服时一组「高峰穿 / 空闲穿」。「不换」= 这一边不管（存的时候删掉）；
+// 改了不会马上换，等下一次时段切换（判断在桌宠页面，peak-hours.js）
+function renderPeakOutfits(s) {
+  const box = $('peakOutfits')
+  if (document.activeElement?.closest?.('#peakOutfits')) return
+  const cur = s.peakSkins || {}
+  box.replaceChildren(...Object.entries(PeakHours.RULES).filter(([id]) => id === s.character).flatMap(([id, rule]) => {
+    const c = s.characters.find(x => x.id === id)
+    if (!c?.skins) return []
+    const row = document.createElement('div'); row.className = 'item'
+    row.innerHTML = `<div class="label">峰谷换装<small>${rule.label}。到点她自己换；时段里你手动换了，等下一段再按这里换</small></div><div class="ctl peaksel"></div>`
+    for (const [kind, title] of [['peak', '高峰穿'], ['valley', '空闲穿']]) {
+      const sel = document.createElement('select')
+      sel.setAttribute('aria-label', `${c.name}${title}`)
+      const want = cur[id]?.[kind]
+      sel.append(new Option('不换', '-', false, typeof want !== 'string'), ...c.skins.map(k => new Option(k.name, k.id, false, want === k.id)))
+      sel.onchange = () => {
+        const next = JSON.parse(JSON.stringify(state?.peakSkins || {}))
+        const e = next[id] || {}
+        if (sel.value === '-') delete e[kind]; else e[kind] = sel.value
+        if (Object.keys(e).length) next[id] = e; else delete next[id]
+        if (state) state.peakSkins = next
+        post({ cmd: 'set', key: 'peakSkins', value: next })
+      }
+      const lab = document.createElement('label'); lab.textContent = title + ' '; lab.append(sel)
+      row.querySelector('.peaksel').append(lab)
+    }
+    return [row]
+  }))
+}
+function showRename(on) {
+  $('renameForm').classList.toggle('hidden', !on); $('renameForm').closest('.hero-text').classList.toggle('renaming', on)
+  $('renameOpen').classList.toggle('hidden', on || !document.body.classList.contains('wardrobe'))
+  if (on) { $('name').focus?.(); $('name').select?.() }
+}
+let rosterSig = ''
+function renderHero(s) {
+  const c = (s.characters || []).find(c => c.id === s.character)
+  if (c) {
+    const skin = (c.skins || []).find(k => k.id === (c.skin || ''))
+    const src = skin?.images?.idle || c.images?.idle
+    if (/^#[0-9a-f]{6}$/i.test(c.accent || '')) setVar('--c', c.accent)
+    $('heroPlate').textContent = c.name || c.id
+    swapHero(src)
+  }
+  if (c) renderWardrobe(s, c)
+  $('heroPlate').classList.toggle('hidden', s.showName === false)
+  $('heroPet').classList.toggle('aura', s.aura !== 'off')
+  $('heroPet').classList.toggle('auto', s.aura === 'auto')
+  const faces = s.characters || []
+  $('rosterCard').classList.toggle('hidden', !faces.length)
+  // 名单没变就不重画，不然每推一次状态头像都闪一下
+  const sig = JSON.stringify(faces.map(f => [f.id, f.name, f.accent, f.images?.avatar || f.images?.idle]))
+  if (sig !== rosterSig) {
+    rosterSig = sig
+    $('roster').replaceChildren(...faces.map(f => {
+      const b = document.createElement('button'); b.type = 'button'; b.title = f.name || f.id; b.dataset.id = f.id
+      b.setAttribute('style', `--k: ${/^#[0-9a-f]{6}$/i.test(f.accent || '') ? f.accent : '#c9b8a8'}`)
+      const src = f.images?.avatar || f.images?.idle
+      if (src) { const i = document.createElement('img'); i.src = src; i.alt = ''; b.append(i) }
+      const n = document.createElement('span'); n.textContent = f.name || f.id; b.append(n)
+      b.onclick = () => { stopPeek(); post({ cmd: 'set', key: 'character', value: f.id }) }
+      // 停一下先看看她（穿着现在选的那套）
+      b.onmouseenter = () => { const st = CharacterCards.stage(state.characters, f.id); peekAt(f.id === state.character ? null : { name: f.name || f.id, image: st?.image, art: st?.art, outfit: '' }) }
+      b.onmouseleave = unpeekSoon
+      return b
+    }))
+  }
+  for (const b of $('roster').children) { const on = b.dataset.id === s.character; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)) }
+}
 
 function toast(text) {
   const t = $('toast'); t.textContent = text; t.classList.add('show')
@@ -266,6 +614,7 @@ function setState(s) {
   if (document.activeElement !== $('textSize')) $('textSize').value = text
   $('textSizeVal').textContent = Math.round(text * 100) + '%'
   showLink(linked)
+  renderHero(s); preview(s.size, text)
   for (const b of $('appClick').children) b.classList.toggle('on', b.dataset.v === (s.appClick || 'double'))
   for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
@@ -424,11 +773,24 @@ const NEVER_SEEN = {
 }
 const agoText = s => s < 60 ? '刚刚' : s < 3600 ? `${Math.floor(s / 60)} 分钟前` : s < 86400 ? `${Math.floor(s / 3600)} 小时前` : `${Math.floor(s / 86400)} 天前`
 
+// 哪个接入由谁来演（没写的按模型换角色，放名字的第一个字）
+const AI_FACE = { 'claude-mod': 'claude', 'claude-hooks': 'claude', codex: 'gpt', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini', zcode: 'glm', qwen: 'qwen', qoder: 'qwen', kimi: 'kimi', grok: 'grok', trae: 'doubao', minimax: 'minimax' }
+function aiFace(i) {
+  const box = document.createElement('div'); box.className = 'ai-face'
+  const c = (state?.characters || []).find(c => c.id === AI_FACE[i.id])
+  if (c?.images?.avatar) {
+    if (/^#[0-9a-f]{6}$/i.test(c.accent || '')) box.setAttribute('style', `--k: ${c.accent}`)
+    const img = document.createElement('img'); img.src = c.images.avatar; img.alt = ''; box.append(img)
+  } else box.textContent = i.label[0]
+  return box
+}
+// 已接入的在上（有问题的排最前），没接入的在下
 function renderIntegrations(list) {
   if (!list) return
-  $('integrations').replaceChildren(...list.map(i => {
+  const groups = [['已接入', [], []], ['还没接入', [], []]]
+  for (const i of list) {
     const row = document.createElement('div'); row.className = 'item'
-    row.innerHTML = `<div class="label"></div><div class="ctl"><span class="tag"></span><button data-i="install"></button><button data-i="uninstall">撤销</button></div>`
+    row.innerHTML = `<div class="label"></div><div class="ctl"><span class="tag"></span><button data-i="install"></button><button class="ghost" data-i="uninstall">撤销</button></div>`
     row.querySelector('.label').textContent = i.label
     const never = i.installed && (i.lastSeen === null || i.lastSeen === undefined) && 'lastSeen' in i
     const note = never ? `还没收到过它的消息：${NEVER_SEEN[i.id] || '用一下它试试'}`
@@ -442,11 +804,21 @@ function renderIntegrations(list) {
     tag.classList.toggle('ok', i.installed && !never && !tip)
     const install = row.querySelector('[data-i=install]'); install.textContent = i.installed ? '更新' : '接入'
     const uninstall = row.querySelector('[data-i=uninstall]'); uninstall.disabled = !i.installed
+    for (const e of [tag, uninstall]) e.classList.toggle('hidden', !i.installed)
+    tag.classList.toggle('warn', !!(never || tip))
     for (const b of [install, uninstall]) b.onclick = () => {
       b.disabled = true; toast(`正在${b.dataset.i === 'install' ? '接入' : '撤销'} ${i.label}…`)
       post({ cmd: 'integrate', target: i.id, action: b.dataset.i })
     }
-    return row
+    row.replaceChildren(aiFace(i), ...row.children)
+    groups[i.installed ? 0 : 1][never || tip ? 1 : 2].push(row)
+  }
+  $('integrations').replaceChildren(...groups.filter(g => g[1].length + g[2].length).map(([title, bad, good]) => {
+    const card = document.createElement('div'); card.className = 'card'
+    const h = document.createElement('h2'); h.textContent = title
+    const n = document.createElement('em'); n.textContent = bad.length + good.length; h.append(n)
+    card.append(h, ...bad, ...good)
+    return card
   }))
 }
 
@@ -473,6 +845,7 @@ $('size').oninput = () => {
   const v = +$('size').value
   $('sizeVal').textContent = pct(v)
   if (state?.textLinked !== false) { $('textSize').value = v; $('textSizeVal').textContent = pct(v) }   // 锁着：文字滑块跟着动
+  $('heroPet').classList.add('drag'); preview(v, +$('textSize').value)
   post({ cmd: 'set', key: 'size', value: v })
 }
 // 单独拖文字：外壳收到 textSize 就记为解锁
@@ -480,8 +853,10 @@ $('textSize').oninput = () => {
   const v = +$('textSize').value
   $('textSizeVal').textContent = pct(v); showLink(false)
   if (state) state.textLinked = false
+  $('heroPet').classList.add('drag'); preview(+$('size').value, v)
   post({ cmd: 'set', key: 'textSize', value: v })
 }
+for (const id of ['size', 'textSize']) $(id).onchange = () => $('heroPet').classList.remove('drag')
 // 点锁：锁着时解开（文字先等于当前人物大小，看着不变）；解开时锁上（文字回到和人物一样）
 $('textLink').onclick = () => state?.textLinked === false
   ? post({ cmd: 'set', key: 'textLinked', value: true })
@@ -499,6 +874,13 @@ for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = 
 function showTab(tab) {
   if (!document.querySelector(`.card[data-tab="${tab}"]`)) tab = 'look'
   for (const el of document.querySelectorAll('[data-tab]')) el.classList.toggle('on', el.dataset.tab === tab)
+  document.body.classList.toggle('look', tab === 'look')
+  document.body.classList.toggle('wardrobe', tab === 'character')
+  $('heroGo').classList.toggle('hidden', tab === 'character')
+  showRename(false); stopPeek(); if (state) renderStage()
+  if (tab === 'feedback') feedback.open()
+  // 滚下去之后换页，从新页的开头看起（外观、角色页要露出上面的大图）
+  if (window.scrollY > 124) window.scrollTo(0, tab === 'look' || tab === 'character' ? 0 : 124)
   try { localStorage.setItem('crosspet-settings-tab', tab) } catch {}
   if (tab === 'news') markNewsSeen()
 }
@@ -559,10 +941,66 @@ function renderNews() {
   more.onclick = () => post({ cmd: 'action', name: 'openReleases' })
   box.append(more)
 }
+for (const b of document.querySelectorAll('.q')) b.onclick = () => {
+  const more = b.closest('.label').querySelector('.more'), open = b.getAttribute('aria-expanded') !== 'true'
+  more.classList.toggle('hidden', !open); b.setAttribute('aria-expanded', String(open))
+}
+$('heroGo').onclick = () => showTab('character')
+$('renameOpen').onclick = () => showRename(true)
+$('renameCancel').onclick = () => { const c = state?.characters?.find(c => c.id === state.character); $('name').value = c?.custom || ''; showRename(false) }
+$('renameForm').onsubmit = e => {
+  e.preventDefault()
+  if (state) post({ cmd: 'rename', id: state.character, name: $('name').value.trim() })
+  $('name').blur(); showRename(false); toast('名字已保存')
+}
+// 反馈页（feedback-form.js）；外壳收集完信息、发完，调 setFacts / onSent
+const feedback = FeedbackForm.create(post)
+function setFacts(f) { feedback.setFacts(f) }
+function onSent(ok, message) { feedback.onSent(ok, message) }
 for (const b of $('tabs').children) b.onclick = () => showTab(b.dataset.tab)
 let lastTab = null
 try { lastTab = localStorage.getItem('crosspet-settings-tab') } catch {}
 showTab(lastTab || 'look')
+
+// ---- 动效 ----
+if (window.ResizeObserver && window.MutationObserver) {
+  // 选中的底色滑过去：量出选中那个按钮的位置，交给 CSS 的 .slide::before。刚显示出来、窗口变宽时直接到位，不滑
+  const place = (box, go) => {
+    const on = box.querySelector('button.on')
+    if (!on || !on.offsetWidth) { box.classList.remove('slide', 'go'); return }
+    if (!go || !box.classList.contains('slide')) box.classList.remove('go')
+    for (const [k, v] of [['--x', on.offsetLeft], ['--y', on.offsetTop], ['--w', on.offsetWidth], ['--h', on.offsetHeight]]) box.style.setProperty(k, v + 'px')
+    if (box.classList.contains('slide')) box.classList.toggle('go', !!go)
+    else box.classList.add('slide')
+  }
+  for (const box of document.querySelectorAll('.tabs, .seg')) {
+    let last = null
+    const ro = new ResizeObserver(() => place(box, false))
+    ro.observe(box); for (const b of box.children) ro.observe(b)
+    new MutationObserver(() => { const on = box.querySelector('button.on'); if (on !== last) { last = on; place(box, true) } })
+      .observe(box, { attributes: true, attributeFilter: ['class'], subtree: true })
+  }
+  // 「?」的说明、开关下面的选项：展开收起带高度变化。播的时候宿主还会推状态，所以只认「藏着 ↔ 露着」真变了的
+  const fold = (el, open) => {
+    el.foldAnim?.cancel(); el.classList.remove('leaving')
+    if (!open) el.classList.add('leaving')
+    const cs = getComputedStyle(el), full = { height: el.offsetHeight + 'px', minHeight: cs.minHeight, paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 }
+    const none = { height: '0px', minHeight: '0px', paddingTop: '0px', paddingBottom: '0px', opacity: 0 }
+    el.style.overflow = 'hidden'
+    const a = el.foldAnim = el.animate(open ? [none, full] : [full, none], { duration: open ? 320 : 220, easing: EASE })
+    a.onfinish = a.oncancel = () => { if (el.foldAnim !== a) return; el.foldAnim = null; el.style.overflow = ''; el.classList.remove('leaving') }
+  }
+  const born = Date.now()
+  new MutationObserver(list => {
+    const was = new Map()
+    for (const m of list) if (m.target.matches('.item, .more') && !was.has(m.target)) was.set(m.target, / hidden /.test(` ${m.oldValue || ''} `))
+    if (still() || Date.now() - born < 1000) return
+    for (const [el, before] of was) {
+      const now = el.classList.contains('hidden')
+      if (before !== now && el.parentElement?.offsetWidth) fold(el, !now)
+    }
+  }).observe(document.body, { attributes: true, attributeFilter: ['class'], attributeOldValue: true, subtree: true })
+}
 
 post({ cmd: 'get' })
 </script>

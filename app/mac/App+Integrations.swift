@@ -155,7 +155,7 @@ extension App {
     }
 
     func pushSettings() {
-        guard settingsWeb != nil || charactersWeb != nil else { return }
+        guard settingsWeb != nil else { return }
         // 当前角色以桌宠页面里正在演的为准（启动时外壳会先从 UserDefaults 恢复上次的角色，见 didFinish）
         web.evaluateJavaScript("charId") { [weak self] r, _ in
             guard let self else { return }
@@ -163,7 +163,7 @@ extension App {
             if self.currentId == nil, let id = r as? String, self.characterIds.contains(id) { self.currentId = id }
             guard let data = try? JSONSerialization.data(withJSONObject: self.settingsState()),
                   let text = String(data: data, encoding: .utf8) else { return }
-            for v in [self.settingsWeb, self.charactersWeb].compactMap({ $0 }) { v.evaluateJavaScript("setState(\(text))", completionHandler: nil) }
+            self.settingsWeb?.evaluateJavaScript("setState(\(text))", completionHandler: nil)
         }
     }
 
@@ -269,6 +269,8 @@ extension App {
             js("setName(\(quote(id)), \(quote(displayNames[id] ?? id)))")
             companionsJS("setName(\(quote(id)), \(quote(displayNames[id] ?? id)))")
             pushSettings()
+        case "feedback":   // 反馈页的 get / collect / send（App+Feedback.swift）
+            if let m = msg["msg"] { handleFeedback(m) }
         case "action":
             switch msg["name"] as? String {
             case "update": selfUpdate()
@@ -278,8 +280,6 @@ extension App {
             case "openData": NSWorkspace.shared.open(root)
             case "openReleases": NSWorkspace.shared.open(URL(string: "https://github.com/lokicorvus/crosspet/releases")!)
             case "devConsole": openDevConsole()
-            case "feedback": openFeedback()
-            case "characterWindow": openCharacterPage()
             default: break
             }
             pushSettings()

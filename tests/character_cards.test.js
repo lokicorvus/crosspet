@@ -59,7 +59,7 @@ test('衣服卡：有展示图（带背景的整张皮肤图）时 art 为 true�
   assert.equal(pajamas.art, false)
 })
 
-// 换角色窗口（characters.html）：卡片用缩好的小图 portrait-card（不缩到五分之一，Windows 上才不糊），
+// 设置的「角色」页：卡片用缩好的小图 portrait-card（不缩到五分之一，Windows 上才不糊），
 // 大立绘用大图 portrait；悬停在衣服卡上时大立绘先预览那一套
 const big = id => ({ portrait: `${id}/portrait.webp`, 'portrait-card': `${id}/portrait-card.webp`, idle: `${id}/idle.webp` })
 const two = [

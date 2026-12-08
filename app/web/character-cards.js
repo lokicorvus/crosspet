@@ -1,5 +1,5 @@
-// 换角色窗口（characters.html）：左上是当前这套衣服的大立绘，下面一排是当前角色的衣服（用带背景的展示图），再下面一排是所有角色（用探头头像 avatar）。
-// 这里只决定有哪些卡、用哪张图、哪张高亮；画和发消息在 characters.html。设计见 docs/superpowers/specs/2026-10-20-character-picker-design.md
+// 设置的「角色」页：顶上是当前这套衣服的大立绘，下面有当前角色的衣服（用带背景的展示图），再下面一排是所有角色（用探头头像 avatar）。
+// 这里只决定有哪些卡、用哪张图、哪张高亮；画和发消息在 settings.html。设计见 docs/superpowers/specs/2026-10-20-character-picker-design.md
 // 展示图两种尺寸：portrait（大立绘用）、portrait-card（卡片用，按卡片大小缩好，Windows 上缩得太狠会糊）；自定义角色只放 portrait 也行
 // 输入是外壳交给设置页的 characters：[{ id, name, accent?, images: { portrait?, avatar?, idle? }, skins?: [{ id, name, images }], skin? }]，
 // skins[0] 是原版（id 为空），它的 images 是角色自己文件夹里的图——穿着皮肤时也不会变成皮肤的图

@@ -421,7 +421,7 @@ namespace CrossPet
         {
             var exe = Native.ForegroundExe();
             if (exe == "") return new Dictionary<string, object> { ["kind"] = "other" };
-            if (exe == "crosspet.exe") return new Dictionary<string, object> { ["kind"] = "ours" };   // 设置、换角色、反馈窗口（桌宠窗口从不拿焦点）
+            if (exe == "crosspet.exe") return new Dictionary<string, object> { ["kind"] = "ours" };   // 设置窗口（桌宠窗口从不拿焦点）
             var match = ForegroundMatch(exe);
             if (!string.IsNullOrWhiteSpace(match))
             {

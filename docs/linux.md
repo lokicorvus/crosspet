@@ -87,9 +87,9 @@ layerrule = no_anim on, match:namespace crosspet-companion
 layerrule = no_anim on, match:namespace crosspet-notebook
 ```
 
-> **提示**：如果你希望设置窗口、换角色窗口在 Hyprland 中浮动打开，可以加：
+> **提示**：如果你希望设置窗口在 Hyprland 中浮动打开，可以加：
 > ```ini
-> windowrule = float on, match:class ^(crosspet-settings|crosspet-characters|crosspet-feedback|crosspet-devconsole)$
+> windowrule = float on, match:class ^(crosspet-settings|crosspet-devconsole)$
 > ```
 
 ### 可用的 CLI 控制命令
