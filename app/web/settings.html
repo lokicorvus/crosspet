@@ -222,20 +222,15 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 .friend-name { font-weight: 600; }
 .friend-name small { font-weight: normal; color: var(--muted); margin-left: 6px; }
 .pixel-hearts { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 3px; }
-/* 一颗心三层，形状都是 HEART_PIXELS 生成的遮罩（--heart-o / --heart-f / --heart-s，脚本里设），颜色用配色变量，深浅色都跟着变 */
-.pixel-heart { position: relative; width: 18px; height: 16px; flex: none; background: var(--heart-line);
-  -webkit-mask: var(--heart-o) 0 0 / 100% 100% no-repeat; mask: var(--heart-o) 0 0 / 100% 100% no-repeat; }
-.pixel-heart::before, .pixel-heart::after { content: ''; position: absolute; inset: 0; }
-.pixel-heart::before { background: var(--heart-empty); -webkit-mask: var(--heart-f) 0 0 / 100% 100% no-repeat; mask: var(--heart-f) 0 0 / 100% 100% no-repeat; }
-.pixel-heart::after { background: var(--heart-empty-hi); -webkit-mask: var(--heart-s) 0 0 / 100% 100% no-repeat; mask: var(--heart-s) 0 0 / 100% 100% no-repeat; }
-.pixel-heart.on::before { background: var(--heart); }
-.pixel-heart.on::after { background: #fff; opacity: .75; }
-/* 正在攒的那颗：左边涂红一部分（¼ / ½ / ¾）。心里面能涂的是第 1–7 列（共 9 列），中间几列高、两边矮，按面积切：
-   ¼ 涂 2 列（7/24 格）、½ 从正中那列劈开（12/24）、¾ 涂 5 列（17/24） */
-.pixel-heart.q1::before { background: linear-gradient(to right, var(--heart) 33.34%, var(--heart-empty) 33.34%); }
-.pixel-heart.q2::before { background: linear-gradient(to right, var(--heart) 50%, var(--heart-empty) 50%); }
-.pixel-heart.q3::before { background: linear-gradient(to right, var(--heart) 66.67%, var(--heart-empty) 66.67%); }
-.pixel-heart.q1::after, .pixel-heart.q2::after, .pixel-heart.q3::after { background: #fff; opacity: .75; }
+/* 一颗心是一小张内嵌 SVG（HEART_PIXELS 画的格子）：描边、填色、高光三层，颜色用配色变量，深浅色都跟着变。
+   以前三层都是 CSS 遮罩：友谊满了有一两百颗心，WebKit 每次重画都要合成几百层遮罩，切到「角色」页一卡一卡的（12-09） */
+.pixel-heart { width: 18px; height: 16px; flex: none; }
+.pixel-heart svg { display: block; width: 100%; height: 100%; }
+.pixel-heart .o { fill: var(--heart-line); }
+.pixel-heart .e { fill: var(--heart-empty); }
+.pixel-heart .r { fill: var(--heart); }
+.pixel-heart .s { fill: var(--heart-empty-hi); }
+.pixel-heart.on .s, .pixel-heart.q1 .s, .pixel-heart.q2 .s, .pixel-heart.q3 .s { fill: #fff; fill-opacity: .75; }
 #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; max-width: 90%; }
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
@@ -715,7 +710,7 @@ $('friendToggle').onclick = () => {
 }
 // 关系称呼：和台词分档一样（0–3 / 4–7 / 8–10 颗心）
 const FRIEND_TIERS = [[8, '挚友'], [4, '好朋友'], [1, '认识了'], [0, '刚见面']]
-// 像素心（9×8 格，自己画的）：o 描边，f 填色，s 左上角的高光；画成遮罩见 heartMasks
+// 像素心（9×8 格，自己画的）：o 描边，f 填色，s 左上角的高光；画成 SVG 见 heartSvg
 const HEART_PIXELS = [
   '.oo...oo.',
   'osfo.offo',
@@ -726,16 +721,24 @@ const HEART_PIXELS = [
   '...ofo...',
   '....o....',
 ]
-// 每种格子各生成一张遮罩：描边 o 是整颗心的外形（o、f、s 都算），f 填色区（含高光那格），s 高光
-;(function heartMasks() {
-  const svg = keep => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 8' shape-rendering='crispEdges'>${
-    HEART_PIXELS.flatMap((line, y) => [...line].map((c, x) => keep.includes(c) ? `<rect x='${x}' y='${y}' width='1' height='1'/>` : '')).join('')}</svg>`)}")`
-  const root = document.documentElement.style
-  root.setProperty('--heart-o', svg('ofs')); root.setProperty('--heart-f', svg('fs')); root.setProperty('--heart-s', svg('s'))
-})()
+// 一颗心的 SVG：o 描边是整颗心的外形（o、f、s 都算），填色区（f、s）在 cut 列左边涂红、右边是空心色，s 高光盖在最上面。
+// 正在攒的那颗（q 个四分之一）：心里面能涂的是第 1–7 列（共 9 列），中间几列高、两边矮，按面积切：
+// ¼ 涂到第 3 列（7/24 格）、½ 从正中那列劈开（4.5，12/24）、¾ 涂到第 6 列（17/24）
+const heartPath = (keep, from = 0, to = 9) => HEART_PIXELS.flatMap((line, y) => [...line].map((c, x) => {
+  const a = Math.max(x, from), b = Math.min(x + 1, to)
+  return keep.includes(c) && b > a ? `M${a} ${y}h${b - a}v1h${a - b}z` : ''
+})).join('')
+const heartSvgs = new Map()
+function heartSvg(on, q) {
+  const cut = on ? 9 : [0, 3, 4.5, 6][q]
+  if (!heartSvgs.has(cut)) heartSvgs.set(cut, `<svg viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><path class="o" d="${heartPath('ofs')}"/>` +
+    `<path class="r" d="${heartPath('fs', 0, cut)}"/><path class="e" d="${heartPath('fs', cut)}"/><path class="s" d="${heartPath('s')}"/></svg>`)
+  return heartSvgs.get(cut)
+}
 // on：整颗；q：不满一颗时攒到几个四分之一（1–3）
 function pixelHeart(on, q = 0) {
   const c = document.createElement('span'); c.className = 'pixel-heart' + (on ? ' on' : q ? ' q' + q : '')
+  c.innerHTML = heartSvg(on, q)
   return c
 }
 function friendFace(id) {
