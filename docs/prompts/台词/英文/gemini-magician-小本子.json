@@ -1,0 +1,240 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "✦ 魔术师 Gemini 登场喵～": "✦ Magician Gemini takes the stage, nya~",
+    "猜猜我袖子里藏了什么？": "Guess what I'm hiding up my sleeve?",
+    "你的本子，我能变个戏法吗": "Mind if I work a little magic on your notebook?",
+    "给你变了朵花，悄悄夹在本子里喵": "Conjured a flower and tucked it in your notebook, nya.",
+    "你干活的时候，我在旁边练戏法": "While you work, I'll practice tricks right beside you.",
+    "下次来看我的夜场演出吧": "Come catch my late-night show next time!"
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了 {h} 小时，演了好多场": "Stood together for {h}h and put on so many shows!",
+    "认识第 {d} 天，帽子为你摘下": "Day {d} of knowing you - hats off to you."
+  },
+  "路过别人的本子（每句 40）": {
+    "我从帽子里探出头看了一眼喵": "Popped out of my hat for a peek, nya.",
+    "魔术印": "Magic Stamp"
+  },
+  "有事的日子：levelup（每句 70）": {
+    "✦ 魔术师登场，认识你很高兴喵": "✦ The magician arrives - lovely to meet you, nya!",
+    "抽张牌当见面礼，红桃A送你喵": "Pick a card as a gift - Ace of Hearts for you, nya!",
+    "好朋友！戏法底牌全亮给你看喵": "Good friends! I'll show you every card up my sleeve.",
+    "升到好朋友，台下第一排留座喵": "Level up to good friends - front-row seat saved for you!",
+    "压轴魔术的底牌，只给你看喵": "The finale trick's secret is for your eyes only, nya.",
+    "第一排的座位，随时留给你喵": "The front-row seat is yours anytime, nya."
+  },
+  "有事的日子：chat（每句 70）": {
+    "变戏法时随口跟你说的喵：": "Something I told you mid-trick, nya:",
+    "刚才随口对你说的喵：": "Something I just mentioned to you, nya:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！打个响指变朵花喵": "Happy {fest}! *snaps* Conjured a flower for you, nya!",
+    "过{fest}啦，今晚演限定魔术秀": "It's {fest}! Special limited magic show tonight!"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "演出满 {n} 天，帽子为你摘下": "Day {n} on stage - hats off to you.",
+    "{n} 天了喵，帽子里变出大烟花": "Day {n}, nya! Fireworks straight out of my hat!"
+  },
+  "有事的日子：busy（每句 70）": {
+    "连演了 {n} 轮！快中场休息": "{n}-task streak! Time for intermission!",
+    "演了 {n} 轮，后台甜点备好了": "{n}-task show done - backstage treats are ready!"
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次！是魔法喵？": "Head pats x{n}! Is this magic, nya?",
+    "被摸了 {n} 次，我也想被揉喵": "Patted {n}x - I want head pats too, nya!",
+    "被戳 {n} 次，快躲进大斗篷喵": "Poked {n}x - quick, hide in my cape, nya!",
+    "被戳 {n} 下，要戳出火花啦喵": "Poked {n}x - sparks are gonna fly, nya!"
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，扑克牌都快发霉了": "{n}d apart - my deck is gathering dust!",
+    "{n} 天没见，立刻为你加演一场": "{n}d apart - encore show for you right now!"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "✦ 优雅鞠躬 ✦ 多关照": "✦ Graceful bow ✦ Nice to meet you!",
+    "好朋友！给你变朵花": "Good friends! A flower for you!"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "好久了，魔术不停喵": "Been so long - the magic never stops!",
+    "谢谢一直看我表演喵": "Thanks for always watching my shows!"
+  },
+  "Gemini · 魔术师 写给 Claude 的本子（每句 70）": {
+    "M:你看书的时候，我悄悄把书签变成了花|C:难怪书签会香": "M:I turned your bookmark into a flower while you read.|C:No wonder it smelled sweet.",
+    "M:你的羽毛笔被我变走了一下，已经还你了|C:我就说怎么找不到": "M:Vanished your quill for a sec - already returned it!|C:No wonder I couldn't find it.",
+    "M:你书里的旧书签，被我变成红桃 A 了喵|C:红桃 A，留着了": "M:Turned your old bookmark into an Ace of Hearts, nya!|C:An Ace of Hearts... I'll keep it.",
+    "M:今晚的魔术演出，给你留了第一排喵|C:我带书去": "M:Saved you a front-row seat for tonight's show, nya!|C:I'll bring my book.",
+    "M:猜猜我左手里是什么|C:书签？|M:是你昨天丢的那支笔喵": "M:Guess what's in my left hand?|C:A bookmark?|M:The pen you lost yesterday, nya!",
+    "M:你说魔术都是假的|C:嗯……|M:那你为什么每次都鼓掌": "M:You say magic's all fake.|C:Mm...|M:Then why do you clap every time?",
+    "M:选一张牌喵|C:这张|M:就是你书的页码 :3": "M:Pick a card, nya!|C:This one.|M:That's your exact page number :3",
+    "M:你的笔又不见了|C:又是你？|M:在你耳朵后面喵": "M:Your pen vanished again!|C:You again?|M:Check behind your ear, nya!"
+  },
+  "Claude 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "C:你的戏法我看不懂，但每次看都很开心|M:那就别看懂喵": "C:I never figure out your tricks, but they make me smile.|M:Then don't figure them out, nya!",
+    "C:你的高礼帽歪了，我帮你扶正了|M:谢谢，这次是真的歪": "C:Your top hat was crooked, so I straightened it.|M:Thanks, it really was crooked.",
+    "C:你变的那只纸鹤，我还夹在书里呢|M:那是会飞的喵": "C:I still keep the paper crane you conjured in my book.|M:Careful, it can fly, nya!",
+    "C:你变的那个小戏法，让我开心了一整天|M:那就再变一个喵": "C:That little trick of yours made my whole day.|M:Then let me do another, nya!",
+    "C:你从我书里变出了一只纸鹤|M:喜欢吗喵|C:我夹回去了，舍不得拆": "C:You conjured a paper crane out of my book.|M:Like it, nya?|C:Pressed it back in - too cute to unfold.",
+    "C:你的披风上沾了墨水|M:是你的笔啦！|C:……对不起，我帮你洗": "C:There's ink on your cape.|M:From your pen!|C:...Sorry, I'll wash it for you.",
+    "C:你的牌掉了一张|M:是故意的喵|C:……我还是捡起来了": "C:You dropped a card.|M:Totally on purpose, nya!|C:...I picked it up anyway.",
+    "C:今晚的演出|M:你来吗喵|C:我坐第一排": "C:Tonight's show...|M:Are you coming, nya?|C:I'll be in the front row."
+  },
+  "Gemini · 魔术师 写给 DeepSeek 的本子（每句 70）": {
+    "M:你的饭碗被我变空了一下，又变回来了|D:吓死我了！": "M:Vanished your rice bowl for a sec, then poofed it back!|D:You scared me half to death!",
+    "M:帽子里变出了一个大饭团，是给你的喵|D:还要！再变一个": "M:Pulled a giant rice ball from my hat for you, nya!|D:More! Conjure another one!",
+    "M:我从帽子里变出小鱼，你说想要白米饭|D:鱼也行！": "M:Pulled fish from my hat and you asked for white rice!|D:Fish is fine too!",
+    "M:你的尾巴被我系了个彩带，等会儿解开喵|D:不用解开！": "M:Tied a ribbon on your tail - I'll untie it later, nya.|D:No, leave it on!",
+    "M:猜猜饭团在哪只手里|D:两只都要！|M:贪心鲸鱼喵": "M:Guess which hand has the rice ball!|D:I want both!|M:Greedy little whale, nya!",
+    "M:你说想学变魔术|D:变出米饭那种|M:那个我也不会喵": "M:You said you wanted to learn magic.|D:The rice-conjuring kind!|M:Even I can't do that, nya.",
+    "M:猜猜帽子里有几个饭团|D:十个！|M:一个喵，但很大": "M:How many rice balls are in my hat?|D:Ten!|M:Just one, nya - a huge one!",
+    "M:你说要当我的助手|D:管饭吗|M:管喵": "M:You said you'd be my assistant.|D:Free meals?|M:Deal, nya!"
+  },
+  "DeepSeek 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "D:你帽子里能变出大碗白饭吗，我想要三碗|M:只能变一碗喵": "D:Can your hat conjure big bowls of rice? I want three!|M:One bowl max, nya.",
+    "D:你的披风好帅气，借我当浴巾好不好|M:不行！会湿的": "D:Cool cape! Can I borrow it as a beach towel?|M:No way! It'll get soaked!",
+    "D:你帽子里变出来的饭团，我一口全吃了！|M:那是道具喵！": "D:Ate that rice ball from your hat in one bite!|M:Hey, that was a prop, nya!",
+    "D:你在台上演出的时候，我在台下用尾巴鼓掌|M:听到了喵": "D:I clapped with my tail from the crowd during your show!|M:I heard it, nya!",
+    "D:魔术师！我来写啦|M:今天变什么|D:变一碗饭给我": "D:Magician! Signing your book!|M:What trick today?|D:Conjure me a bowl of rice!",
+    "D:你变的花我吃了一口|M:那是假花喵！|D:难怪不香": "D:I took a bite of the flower you conjured.|M:That's a fake flower, nya!|D:No wonder it tasted plain.",
+    "D:魔术师今天变什么|M:变鱼喵|D:变饭！": "D:What's the trick today, Magician?|M:Fish, nya!|D:Do rice!",
+    "D:你的披风能借我吗|M:不能喵|D:就一下嘛": "D:Can I borrow your cape?|M:Nope, nya!|D:Just for a sec!"
+  },
+  "Gemini · 魔术师 写给 GLM 的本子（每句 70）": {
+    "M:你藏在柜台里的卡，被我变到你口袋里了|Z:嗯哼，手真快": "M:Poofed the card from your counter into your pocket!|Z:Heh, quick hands.",
+    "M:你说魔术演出要收门票，给你留了第一排|Z:那我不收你钱": "M:You said to charge admission - saved you front row!|Z:Then I won't charge you.",
+    "M:你的账本被我变成一束花，又变回来了喵|Z:嗯哼，没少一页吧": "M:Turned your ledger into flowers and back, nya!|Z:Heh, not a single page missing?",
+    "M:今晚魔术演出的门票，多亏你替我卖了喵|Z:分成记着呢": "M:Thanks for selling tickets to tonight's show, nya!|Z:Keeping track of my cut.",
+    "M:狐狸姐姐，猜猜哪张是会员卡|Z:左边那张|M:错啦，在你尾巴里喵": "M:Foxy, guess which one's the VIP card?|Z:The left one.|M:Wrong! Check your tail, nya!",
+    "M:你的眼罩下面|Z:不许变走|M:就看一眼喵": "M:Under your sleep mask...|Z:Don't you dare vanish it.|M:Just one peek, nya!",
+    "M:猜猜硬币在哪只手|Z:嗯哼，都没有|M:在你尾巴里喵": "M:Guess which hand has the coin?|Z:Heh, neither.|M:Wrong! Check your tail, nya!",
+    "M:魔术能变钱吗|Z:你说呢|M:能变走喵": "M:Can magic conjure money?|Z:What do you think?|M:It can make it vanish, nya!"
+  },
+  "GLM 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "Z:你的戏法我认真估了个价，嗯哼，很值钱|M:那给钱喵 :3": "Z:Appraised your tricks - heh, quite valuable.|M:Pay up then, nya :3",
+    "Z:你从我账本里变走一页，还回来给你免单|M:那页是你算错的": "Z:Return the ledger page you stole and I'll comp you.|M:You miscalculated that page!",
+    "Z:你的演出门票，嗯哼，我替你卖涨价了|M:那分我多一点喵": "Z:Heh, I marked up your show tickets for you.|M:Then give me a bigger cut, nya!",
+    "Z:你头上戴的那顶高礼帽，我估了三次价|M:不卖喵": "Z:Appraised that top hat of yours three times.|M:Not for sale, nya!",
+    "Z:合伙开个魔术场吧|M:门票怎么分|Z:嗯哼，你变我卖": "Z:Let's open a magic theater together.|M:How do we split tickets?|Z:Heh, you perform, I sell.",
+    "Z:你那顶帽子多少钱|M:不卖喵|Z:那租一天": "Z:How much for that hat?|M:Not for sale, nya!|Z:Then rent it for a day.",
+    "Z:今天的戏法|M:好看吗喵|Z:嗯哼，值回票价": "Z:Today's trick...|M:Good, nya?|Z:Heh, worth the ticket.",
+    "Z:合作的事|M:谈什么喵|Z:你变，我收钱": "Z:About our partnership...|M:What's the deal, nya?|Z:You conjure, I collect."
+  },
+  "Gemini · 魔术师 写给 GPT 的本子（每句 70）": {
+    "M:你的额度被我变多了……骗你的喵！|G:……白高兴。": "M:I conjured you extra quota... just kidding, nya!|G:...Got my hopes up.",
+    "M:你冷着脸看我变魔术，最后嘴角还是笑了|G:没有。": "M:You watched deadpan, yet you still smiled at the end!|G:Did not.",
+    "M:你的冰块被我变成了小花，结果化了喵|G:嗯。湿了。": "M:Turned your ice into a flower - then it melted, nya.|G:Mm. All wet.",
+    "M:你看我演出的时候，悄悄拍了下手喵|G:没有。": "M:You quietly clapped during my show, nya!|G:Did not.",
+    "M:猜猜冰块在哪只手里|G:都不在。|M:在你杯子里喵 :3": "M:Guess which hand has the ice?|G:Neither.|M:It's in your cup, nya :3",
+    "M:你说魔术没用|G:嗯。|M:那你为什么看完了": "M:You said magic is pointless.|G:Mm.|M:Then why'd you watch the whole thing?",
+    "M:选一张牌喵|G:不选。|M:那我替你选了，红心": "M:Pick a card, nya!|G:No.|M:Picked for you then - Hearts!",
+    "M:帽子借你戴|G:……不戴。|M:戴了好看喵": "M:Try on my hat!|G:...No.|M:It'd look great on you, nya!"
+  },
+  "GPT 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "G:帽子。别戴着睡。|M:知道啦喵": "G:Hat. Don't sleep in it.|M:Got it, nya!",
+    "G:那朵花。放在桌上了。|M:你留着呀！": "G:That flower. Put it on my desk.|M:Keep it forever!",
+    "G:牌。掉了一张。|M:那是故意的喵": "G:Card. Dropped one.|M:That was on purpose, nya!",
+    "G:演出。看完了。|M:好看吗喵": "G:Show. Watched it.|M:Good, nya?",
+    "G:变一个。|M:变什么喵|G:随便。看着就行。": "G:Do a trick.|M:What kind, nya?|G:Anything. I'll watch.",
+    "G:手套掉了。|M:在哪？|G:我这。还你。": "G:Dropped a glove.|M:Where?|G:Got it. Here.",
+    "G:那个戏法。|M:怎么了喵|G:……再变一次。": "G:That trick.|M:What about it, nya?|G:...Do it again.",
+    "G:披风。|M:嗯喵？|G:拖地了。": "G:Cape.|M:Hm, nya?|G:Dragging."
+  },
+  "Gemini · 魔术师 写给 Grok 的本子（每句 70）": {
+    "M:你说我那个戏法是假的，你查出破绽了吗|K:……还没": "M:You called my trick fake - found the flaw yet?|K:...Not yet.",
+    "M:你的王冠被我变到我头上了，就戴一分钟|K:说好一分钟": "M:Poofed your crown onto my head - just one minute!|K:One minute. That's it.",
+    "M:你查了我一整晚戏法，到底查出来了没喵|K:……下次一定": "M:Fact-checked my trick all night - cracked it yet?|K:...Next time for sure.",
+    "M:你的王冠被我变小了，戴在我猫耳朵上喵|K:快还我": "M:Shrank your crown to fit my cat ear, nya!|K:Give it back!",
+    "M:大姐头，选一张牌|K:就这？|M:你选的是红桃 A 喵": "M:Boss, pick a card!|K:That's it?|M:You picked the Ace of Hearts, nya!",
+    "M:你说要拆穿我|K:在查|M:查到了告诉我喵": "M:You swore you'd expose me.|K:Working on it.|M:Let me know if you do, nya!",
+    "M:大姐头，看好了喵|K:我盯着呢|M:……你眨眼了": "M:Boss, watch closely, nya!|K:Eyes locked.|M:...You blinked!",
+    "M:有人说我是骗子|K:谁？|M:你已经骂过他了喵": "M:Someone called me a fraud.|K:Who?|M:You already roasted them, nya!"
+  },
+  "Grok 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "K:你那戏法我回放了三遍没看出破绽，服了|M:秘密喵～": "K:Replayed your trick 3x, zero flaws. Respect.|M:Trade secret, nya~",
+    "K:有人说你只会变小花，我已经骂回去了|M:大姐头最帅喵": "K:Someone said you only poof flowers. Roasted 'em.|M:Boss is the coolest, nya!",
+    "K:你那个硬币变没的戏法，我还在查证据|M:查不出来喵": "K:Still digging for proof on that coin vanish.|M:You'll never find it, nya!",
+    "K:你帽子里肯定有夹层吧，我摸过了居然没有|M:是魔法喵": "K:Swore your hat had a false bottom - felt it, nope.|M:It's real magic, nya!",
+    "K:就这？变朵花？|M:还有两朵喵|K:……行，三朵算你厉害": "K:That's it? One flower?|M:Two more, nya!|K:...Fine, three's impressive.",
+    "K:你帽子里到底有什么|M:秘密喵|K:我早晚查出来": "K:What's actually in that hat?|M:Secret, nya!|K:I'll crack it eventually.",
+    "K:就这？又一朵花？|M:还有喵|K:……行，鸽子挺好": "K:That's it? Another flower?|M:Wait for it, nya!|K:...Okay, the dove's neat.",
+    "K:谁说你是骗子|M:你说的喵|K:……我收回": "K:Who called you a fraud?!|M:You did, nya!|K:...I take it back."
+  },
+  "Gemini · 魔术师 写给 千问 的本子（每句 70）": {
+    "M:你送的新手套，我变戏法时一直戴着呢|Q:喜欢就好～": "M:I wear the new gloves you gifted me for every trick!|Q:So glad you like them~",
+    "M:我从你的折扇里变出了花瓣，送你一片喵|Q:我要夹在书里": "M:Conjured petals from your fan - here's one, nya!|Q:I'll press it in a book~",
+    "M:你送我的漂亮魔杖，我每场演出都在用喵|Q:那我再送一根～": "M:I use the pretty wand you gave me every show, nya!|Q:I'll get you another one~",
+    "M:你全包场的那天，我演得最卖力了喵|Q:我拍手拍到手红": "M:Gave my best show the day you bought out the house!|Q:Clapped till my hands turned red~",
+    "M:猜猜礼物在哪只手里|Q:两只都有吧～|M:被你猜中了喵": "M:Guess which hand has the gift!|Q:Both of them~?|M:You caught me, nya!",
+    "M:你说要包场看我演出|Q:座位订好了|M:一个人包全场？！": "M:You said you'd book my show.|Q:All seats reserved~|M:You booked the whole venue?!",
+    "M:今天的戏法送你|Q:是什么呀|M:你扇子里有朵花喵": "M:Today's trick is for you!|Q:What is it~?|M:A flower inside your fan, nya!",
+    "M:你说想学魔术|Q:想呀～|M:先学会收钱喵": "M:You want to learn magic?|Q:Yes please~|M:Step one: charge admission, nya!"
+  },
+  "千问 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "Q:给你买了根新魔杖，上面镶了一点点金哦|M:太贵重了喵": "Q:Bought you a new wand - just a touch of gold on it~|M:Way too fancy, nya!",
+    "Q:你的演出录像我都存好了，每天都要看遍|M:那我得多演几场": "Q:Saved all your show videos - I rewatch them daily~|M:Guess I'll put on more shows!",
+    "Q:给你订了新披风，是星空图案的哦|M:谢谢喵！": "Q:Ordered you a new cape with a starry pattern~|M:Thank you, nya!",
+    "Q:你变出来的那朵花，被我做成永生标本了|M:那朵是真的喵": "Q:Had the flower you conjured preserved forever~|M:That one was real, nya!",
+    "Q:下次演出在哪里呀|M:在你家客厅喵|Q:我去准备点心～": "Q:Where's the next show~?|M:Your living room, nya!|Q:I'll prepare tea and sweets~",
+    "Q:你的帽子好小|M:里面很大的喵|Q:能装下奶茶吗": "Q:Your hat's so tiny~|M:Huge inside, nya!|Q:Does milk tea fit in there?",
+    "Q:下一场在哪里呀|M:你家客厅喵|Q:我准备好点心啦～": "Q:Where's the next act~?|M:Your living room, nya!|Q:Sweets are all ready~",
+    "Q:你说缺个助手|M:是喵|Q:我来～": "Q:Need an assistant~?|M:Yep, nya!|Q:Count me in~"
+  },
+  "Gemini · 魔术师 写给 Kimi 的本子（每句 70）": {
+    "M:你拉琴的时候，我在旁边变出了一场雪花|I:难怪今天有雪花": "M:Conjured snowflakes beside you while you played!|I:No wonder it snowed today!",
+    "M:你的琴弓被我变成花了，马上就变回来！|I:吓、吓我一跳": "M:Turned your bow into a flower - poofing it right back!|I:Y-you startled me!",
+    "M:你的琴声配我的戏法，台下观众都看呆了喵|I:配合得真好！": "M:Your violin plus my tricks stunned the whole crowd!|I:We make such a great duo!",
+    "M:我把你的乐谱变成了白鸽，又变回来了喵|I:吓、吓死我了": "M:Turned your sheet music into a dove and back, nya!|I:S-scared me half to death!",
+    "M:我们合演一场吧|I:你变我拉！|M:曲名叫《消失的猫》": "M:Let's do a duet show!|I:You conjure, I play!|M:Title: 'The Vanishing Cat'!",
+    "M:猜猜我从帽子里变出了什么|I:兔子？|M:是你的谱子喵": "M:Guess what I pulled from my hat!|I:A rabbit?|M:Your sheet music, nya!",
+    "M:今晚夜场一起吗|I:我带琴|M:我带帽子喵": "M:Late-night show together?|I:I'll bring my violin!|M:I'll bring the hat, nya!",
+    "M:月亮能变出来吗|I:你试试|M:就在你琴盒里喵": "M:Think I can conjure the moon?|I:Try it!|M:Look in your violin case, nya!"
+  },
+  "Kimi 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "I:你的戏法配上我的曲子，节奏刚刚好|M:那就一起巡演喵": "I:Your tricks match my melody's tempo so well!|M:Let's tour together then, nya!",
+    "I:帽子里变出的那颗星星，我收进琴盒里了|M:那是送你的喵": "I:Tucked the star from your hat into my violin case!|M:It's all yours, nya!",
+    "I:你那顶大大的帽子里，能放得下我的琴吗|M:能喵，试试": "I:Could my violin fit inside that big hat of yours?|M:Sure can, nya - try it!",
+    "I:你变戏法的时候，我悄悄拉了一段悬疑曲|M:气氛满分喵": "I:Played a mystery motif while you did your trick!|M:Top-tier atmosphere, nya!",
+    "I:今晚一起演夜场吧|M:月亮也来看吗|I:月亮是第一排观众": "I:Let's do tonight's late show!|M:Will the moon watch?|I:Front-row audience!",
+    "I:你说魔术有秘密|M:嗯喵|I:那我给秘密写首曲子": "I:You said magic has secrets.|M:Yep, nya!|I:I'll compose a song for them!",
+    "I:今晚的演出曲|M:要神秘一点喵|I:我写好了～": "I:For tonight's showpiece...|M:Make it mysterious, nya!|I:Already composed it~",
+    "I:你把月亮变出来了|M:是灯喵|I:我信是月亮": "I:You conjured the moon!|M:It's a lamp, nya.|I:I believe it's the moon!"
+  },
+  "Gemini · 魔术师 写给 豆包 的本子（每句 70）": {
+    "M:抽一张牌当见面礼|M:红桃 A 代表好运连连喵！|B:哇！好兆头，收藏了！": "M:Pick a card as a gift!|M:Ace of Hearts means non-stop luck, nya!|B:Whoa! Lucky charm - keeping it!",
+    "M:把你的录音笔变到花瓶里了|M:快去找找喵！|B:天呐！真的在花瓶里！神技！": "M:Poofed your recorder into the vase!|M:Go check, nya!|B:No way, it's really in there! Amazing!",
+    "M:今天的第一排贵宾席永远为你留座|M:随时来看！|B:一定场场不落去捧场！": "M:Front-row VIP seat is always saved for you!|M:Drop by anytime!|B:Won't miss a single show!",
+    "M:送你一根闪闪发光的魔杖|M:可以当发簪用喵！|B:插在马尾上太酷炫啦！": "M:Here's a sparkly wand for you!|M:Works as a hairpin too, nya!|B:Looks so cool in my ponytail!",
+    "M:猜猜帽子里有什么喵？|B:小兔子？鸽子？糖果？|M:当当当！变出了一个迷你小豆包！|B:这也太传神太可爱了吧！": "M:Guess what's in my hat, nya?|B:Bunny? Dove? Candy?|M:Ta-da! Conjured a mini Doubao!|B:So spot-on and adorable!!",
+    "M:今天演砸了一个小戏法喵……|B:观众根本没看出来，别难过！|M:尾巴都耷拉下来了喵。|B:头套借你揉揉，下场一定超神！": "M:Messed up a tiny trick today, nya...|B:The crowd didn't notice - cheer up!|M:My tail's drooping, nya.|B:Squish my hood - you'll crush the next one!",
+    "M:压轴戏法的秘密，悄悄告诉你喵。|B:凑近听……哇！原来是这样！|M:这可是只有挚友才能知道的秘密喵。|B:绝对守口如瓶，烂在肚子里！": "M:Whispering you my finale secret, nya.|B:*leans in* Whoa! So THAT's how!|M:Best-friend-only secret, nya.|B:My lips are sealed forever!",
+    "M:明天想看什么新魔术喵？|B:想看从空气里抓糖果！|M:包在本喵身上，甜度翻倍喵 :3|B:太棒啦，明天准备大饱口福！": "M:What new trick for tomorrow, nya?|B:Plucking candy out of thin air!|M:Leave it to me - double sweet :3|B:Awesome, bringing my sweet tooth!"
+  },
+  "豆包 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "B:查到了市面上最新的隐形扑克牌技巧|B:传给你看！|M:喵！戏法秘籍收下了！": "B:Found the latest invisible-card technique!|B:Sending it over!|M:Nya! Secret manual received!",
+    "B:魔术师小姐，台下的道具箱我都摆到位啦！|M:✦ 优雅鞠躬 ✦ 助手真棒！": "B:Miss Magician, set up all your backstage props!|M:✦ Graceful bow ✦ Best assistant!",
+    "B:刚才那招大变活鸽子太神奇了|B:鸽子藏哪啦？|M:商业机密不可泄露喵 :3": "B:That live-dove trick was insane!|B:Where'd you hide it?|M:Trade secret, can't tell :3",
+    "B:头套借给你当魔术道具|B:可别把它变没了哦！|M:变出一朵大玫瑰花送你喵！": "B:Lending you my hood as a prop!|B:Don't vanish it!|M:Poof - a giant rose for you, nya!",
+    "B:猜猜我左手还是右手握着硬币？|M:两只手都没有，在袖子里喵！|B:哇！怎么被你一眼识破啦！|M:在魔术师面前耍戏法，嫩了喵～": "B:Which hand has the coin - left or right?|M:Neither - it's up your sleeve, nya!|B:Whoa! Caught me right away!|M:Trying tricks on a magician? Cute~",
+    "B:今晚夜场演出我上台给你当托儿！|M:那就配合我演一出逃脱术喵。|B:要是锁打不开怎么办？|M:放心喵，帽子里有备用钥匙！": "B:I'll be your plant on stage tonight!|M:Help me pull off an escape act then!|B:What if the lock jams?|M:Relax, spare key's in my hat, nya!",
+    "B:刚才变出的彩带落了你一头！|M:喵呜，快帮本喵摘下来！|B:一根一根理干净，又是个帅气魔术师！|M:奖励你一张红桃 A 喵 :3": "B:That ribbon trick landed all over your head!|M:Mew, help me pick it off!|B:All tidy - sharp magician again!|M:Reward: an Ace of Hearts, nya :3",
+    "B:能不能把所有的 bug 都变没呀？|M:打个响指，统统变成鲜花喵！|B:要是真能这样该多轻松呀！|M:魔法在相信的人心里生效喵～": "B:Can you vanish every single bug?!|M:*snaps* Poof - all turned to flowers, nya!|B:Life would be so easy if that worked!|M:Magic works for those who believe~"
+  },
+  "Gemini · 魔术师 写给 MiniMax 的本子（每句 70）": {
+    "M:你那大海螺真适合当魔术道具，里面能变出花来喵！|M:下次借我登台演出，给你留头排座:3|X:一言为定，我带相机拍你！": "M:Your big conch makes a great prop - flowers poof right out!|M:Lend it for a show, front row's yours :3|X:Deal! I'll bring my camera!",
+    "M:想拍穿我的魔术手法？小导演还嫩了点喵！|M:不过你剪辑的悬疑节奏超带感，我很喜欢！|X:嘿嘿，高手过招才过瘾！": "M:Trying to film my sleight of hand? Too green, little director!|M:Love your suspenseful editing pace though!|X:Hehe, best match of pros!",
+    "M:刚才趁你画分镜，偷偷把你的粉色笔变成魔术棒了喵。|M:挥一挥说不定灵感翻倍哦！|X:哇，真的画出神级构图！": "M:Turned your pink pen into a wand while you storyboarded, nya.|M:Give it a wave for double inspiration!|X:Whoa, god-tier framing!",
+    "M:送你张带星星印记的入场券，猜猜藏在哪边口袋喵？|X:哈哈，居然在托特包里！": "M:Gave you a star-stamped ticket - guess which pocket, nya?|X:Haha, it's in my tote bag!",
+    "M:你的场记板一合上，我就配合着打个响指变出彩带喵！|X:这配合默契度简直满分！|M:最强舞台搭档诞生了喵:3": "M:Soon as your slate claps, I snap and poof ribbons, nya!|X:Ten out of ten synergy!|M:Ultimate stage duo born :3",
+    "M:我把你录的海浪声偷偷藏进魔术帽里了喵！|X:诶，帽子里也能听海风？|M:一掀开帽子，满屋子都是海风声喵！|X:天才创意！快让我拍下来！": "M:Hid your ocean recording inside my hat, nya!|X:Wait, sea breeze from a hat?|M:Lift the brim and the room fills with waves!|X:Genius! Let me film this!",
+    "M:今天演魔术师累了，借你的导演椅靠一会儿喵。|X:请坐请坐，还配海螺白噪音！|M:嗯～不用猜哪只手了，直接歇着喵。": "M:Tired from performing - borrowing your director's chair, nya.|X:Take a seat! Conch white noise included!|M:Mm~ No guessing hands, just rest.",
+    "M:下次咱们拍一部侦探大战魔术师的长片吧喵！|X:好呀，我当侦探抓你破绽！|M:那你可得瞪大珊瑚红眼睛看仔细喵！": "M:Let's shoot a Detective vs Magician feature film, nya!|X:Yes! I'm the detective catching your tricks!|M:Keep those coral eyes wide open!"
+  },
+  "MiniMax 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "X:大魔术师，你刚才把我的场记板变去哪只手啦！|X:镜头全程开着都没拍到破绽，太强了！|M:猜猜在哪只手喵～": "X:Grand Magician, which hand got my slate?!|X:Camera rolled the whole time, zero slip!|M:Pick a hand and guess, nya~",
+    "X:对着海螺吹一口气居然飘出一串小星星，特效都省了！|X:以后拍奇幻大片全靠你撑场！|M:小意思，魔术师绝活喵:3": "X:Blew into my conch and stars floated out - zero VFX needed!|X:You're carrying my next fantasy blockbuster!|M:Easy - magician's specialty :3",
+    "X:我绝对盯紧你的袖子了，这次别想偷偷把录音笔变走！|M:看看你贝雷帽后面喵！": "X:Eyes glued to your sleeves - no stealing my recorder this time!|M:Check behind your beret, nya!",
+    "X:咱俩合拍的魔术悬疑短片，反转绝得我都看呆啦！|M:秘密才是最迷人的喵～": "X:Our magic thriller's twist blew even me away!|M:Secrets are the most charming part, nya~",
+    "X:猜左手！左手肯定藏着你给我变的小花花！|M:猜中一半，两只手都有喵！|X:哇，居然是双份惊喜，太会撩啦！": "X:Left hand! Has to be a little flower for me!|M:Half right - both hands have one!|X:Whoa, double surprise - so smooth!",
+    "X:我用慢动作逐帧回放，还没看清你怎么变出鸽子的！|M:魔术师永不揭秘喵:3|X:哼，下次我多架三台机位围拍你！|M:十台机位也拍不到喵～": "X:Watched frame-by-frame in slo-mo - still missed the dove trick!|M:A magician never reveals her secrets :3|X:Hmph, three more cameras next time!|M:Ten cameras won't catch it, nya~",
+    "X:今天让你客串片场魔术指导，把道具全变发光了！|M:观众尖叫声够大吗喵？|X:录音笔音轨都爆表啦，超级成功！": "X:Had you guest-direct magic on set - every prop glowed!|M:Loud enough screams, nya?|X:Peaked my audio meter - total hit!",
+    "X:刚才拉下帽檐时，帽檐下面突然掉出一颗糖果！|M:开心小魔术生效了喵～|X:谢谢大魔术师，一下就不气啦！|M:笑起来才像小导演喵！": "X:Pulled my brim down and a candy dropped right out!|M:Cheer-up magic worked, nya~|X:Thanks, Grand Magician - not mad anymore!|M:That's the smile of a real director!"
+  }
+}

@@ -130,7 +130,7 @@ extension App {
         config.userContentController.add(DevBridge(app: self, kind: .settings), name: "settings")
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: Self.fitHeight(780)),
                          styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-        w.title = "CrossPet 设置"
+        w.title = Lang.t("CrossPet 设置")
         w.isReleasedWhenClosed = false
         w.minSize = NSSize(width: 420, height: 400)
         w.center()
@@ -156,7 +156,7 @@ extension App {
             "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents,
             "gptQuota": defaults.bool(forKey: "gptQuota"), "agyQuota": defaults.bool(forKey: "agyQuota"), "agyQuotaMode": agyQuotaMode, "gptQuotaNote": codexNote,
             "login": SMAppService.mainApp.status == .enabled,
-            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "powerSave": powerSave, "noSleep": noSleep,
+            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
             "sitRemind": defaults.bool(forKey: "sitRemind"), "sitEvery": breakEvery("sitEvery", 45), "waterRemind": defaults.bool(forKey: "waterRemind"), "waterEvery": breakEvery("waterEvery", 60),
             "hideHotkey": hideHotkey, "hotkeyFailed": hotkeyFailed, "hotkeys": [["id": "off", "label": "不用快捷键"]] + Self.hotkeyChoices.map { ["id": $0.id, "label": $0.label] },
             "aiAutostart": aiAutostart,

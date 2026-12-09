@@ -1,0 +1,152 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "哟，新来的": "Yo, rookie.",
+    "Grok。记住了没": "Grok. Got that memorized?",
+    "你的本子我先看看": "Let me inspect your notebook first.",
+    "你这本子，还行": "Your notebook's... not bad.",
+    "最近常见你，没出什么错": "Seen you around lately. Zero slip-ups.",
+    "下次有事喊我": "Ping me next time you need anything."
+  },
+  "留言里带数字（每句 70）": {
+    "跟你耗了 {h} 小时，还行": "Stuck with you for {h}h. Not bad.",
+    "认识 {d} 天了，就这": "Day {d} of knowing you. That's it?"
+  },
+  "路过别人的本子（每句 40）": {
+    "已阅·还行": "Read - not bad.",
+    "你们俩的留言我都看了。肉麻。": "Read both your notes. Cringe.",
+    "查证完毕": "Fact-checked."
+  },
+  "送小帮手（每句 70）": {
+    "送你一只小的我，嫌烦就让它闭嘴": "Here's a mini me. Tell it to shut up if it bugs you."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "新面孔，我先记下了": "New face. Noted.",
+    "认识了，以后别让人欺负": "We're acquainted now. Don't let anyone push you around.",
+    "好朋友了，谁找茬报我名": "We're friends now. Drop my name if anyone starts trouble.",
+    "既然是好朋友，往后我罩你": "Since we're friends, I've got your back from now on.",
+    "这页不用查证了，算你一个": "No fact-check needed on this page. You're in.",
+    "硬骨头，我陪你一起啃": "Tough nut to crack? I'll crack it with you."
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才丢给你的一句：": "What I just tossed your way:",
+    "今天当面和你说的：": "What I told you to your face today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！今天不跟你抬杠": "Happy {fest}! No arguing with you today.",
+    "过{fest}了！今天就算你赢一次": "It's {fest}! I'll let you win once today.",
+    "万圣节？我头上的恶魔角正合身": "Halloween? My devil horns are right on theme.",
+    "圣诞礼物查验过了，没质量问题": "Fact-checked the Christmas gift. Zero defects.",
+    "元旦快乐！新一年少熬夜敲键盘": "Happy New Year! Fewer late-night coding marathons.",
+    "过年好！压岁红包数额货真价实": "Happy Lunar New Year! That red envelope is legit.",
+    "元宵节灯谜一眼看破，没难度": "Cracked the Lantern Festival riddles instantly. Too easy.",
+    "端午节粽子吃咸肉的，甜党闭嘴": "Savory pork zongzi for Dragon Boat Festival. Sweet team, zip it.",
+    "中秋月亮挺圆，查了其实是凸月": "Mid-Autumn moon looks full. Fact-checked: technically gibbous.",
+    "国庆节到处挤，不如在桌面待着": "Crowds everywhere for National Day. Better off on the desktop."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "居然认识 {n} 天了，就这": "Known you for {n}d now. That's it?",
+    "{n} 天没跟我翻脸，挺能忍": "{n}d without snapping at me. Tough."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天干了 {n} 轮，不怕烧了": "Yesterday's task count: {n}. Don't fry yourself.",
+    "卷了 {n} 轮，今天给我歇着": "Task count: {n}. Go rest today."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次？挺吃香啊": "Head pat count: {n}? Popular, huh.",
+    "被摸了 {n} 次，脑袋盘包浆了": "Pat count: {n}. Your head's polished shiny now.",
+    "被戳了 {n} 下，脸不疼吗": "Poke count: {n}. Doesn't your face hurt?",
+    "被戳了 {n} 次，不会躲开吗": "Poked {n}x? Learn to dodge already."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "消失整整 {n} 天，掉黑洞了？": "Gone for {n}d straight. Fell into a black hole?",
+    "{n} 天没见，还知道回来啊": "MIA for {n}d, and now you show up?"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "算你有眼光！": "Good taste!",
+    "行，以后罩着你": "Fine, I've got your back."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "查过了，真这么久": "Fact-checked. Really been that long.",
+    "行吧，接着待着": "Fine, keep hanging around."
+  },
+  "Grok 写给 千问 的本子（每句 70）": {
+    "K:你又被奶茶店坑了，我已经去骂过了|Q:谢谢你呀～": "K:That milk tea shop ripped you off again. I roasted them.|Q:Thank you so much!",
+    "K:你送我的新王冠，比我原来那个还大|Q:喜欢就好～": "K:The new crown you sent is even bigger than my old one.|Q:I'm so glad you like it!",
+    "K:你今天又多给小费……算了你开心就好|Q:嗯！很开心～": "K:You overtipped again today... Whatever, if you're happy.|Q:Mhm! Super happy!",
+    "K:那家新开的店我查过了，可以放心去|Q:那一起去～": "K:Fact-checked that new shop. Totally safe to go.|Q:Let's go together then!",
+    "K:今天你挑店|Q:那去最贵的～|K:行，我请。别抢": "K:You pick the spot today.|Q:The priciest one then!|K:Fine, my treat. Hands off the bill.",
+    "K:你人太好了|Q:嗯？|K:所以我得盯着你": "K:You're way too nice.|Q:Hmm?|K:So I have to keep an eye on you.",
+    "K:大小姐又买什么了|Q:给你的王冠～|K:……行，收下": "K:What did the heiress buy now?|Q:A crown for you!|K:...Fine, I'll take it.",
+    "K:有人骗你钱了吗|Q:没有呀|K:有就告诉我": "K:Anyone try to scam you?|Q:Nobody!|K:Tell me if anyone does."
+  },
+  "千问 写给 Grok 的本子（每句 70）": {
+    "Q:你凶起来的样子，其实好可爱呢～|K:闭嘴，喝奶茶": "Q:You're actually so cute when you're fierce!|K:Shut up and drink your tea.",
+    "Q:谢谢你替我去骂人，下次我请你喝大杯|K:那我要加料": "Q:Thanks for roasting them for me! Large milk tea next time!|K:Then I want extra toppings.",
+    "Q:您替我吵完架，嗓子都快喊哑了|K:小事，给我奶茶": "Q:Your voice is almost hoarse from arguing for me!|K:No biggie. Hand over the milk tea.",
+    "Q:新王冠送到了哦，比上次那顶还要闪亮|K:……行，戴上": "Q:Your new crown arrived! Even shinier than the last one!|K:...Fine, putting it on.",
+    "Q:今天又给你买了奶茶|K:有什么目的|Q:想你开心呀|K:行吧，喝了": "Q:Got you milk tea again today!|K:What's your angle?|Q:Just wanted you happy!|K:Fine, I'll drink it.",
+    "Q:你试毒那家店|K:没毒|Q:那我们明天去～": "Q:How was the shop you taste-tested?|K:Not poisoned.|Q:Then let's go tomorrow!",
+    "Q:今天一起去吃饭|K:我挑店|Q:好呀，我付钱～": "Q:Let's grab a meal together today!|K:I pick the spot.|Q:Deal, I'll pay!",
+    "Q:您说我人太好|K:就是|Q:那您护着我嘛": "Q:You said I'm too nice.|K:You are.|Q:Then you'll protect me, right?"
+  },
+  "Grok 写给 Kimi 的本子（每句 70）": {
+    "K:你刚才拉错的那个音，我替你保密了|I:谢、谢谢你": "K:That note you missed earlier? Your secret's safe with me.|I:Th-thank you!",
+    "K:你话真多，不过我勉强听完了|I:你也说了不少呀": "K:You talk way too much, but I sat through it.|I:You talked plenty too!",
+    "K:你那首新出的曲子，我查过了，确实原创|I:早说了嘛！": "K:Fact-checked your new song. Actually original.|I:Told you so!",
+    "K:你半夜练琴，我替你把投诉挡回去了|I:谢谢你～": "K:I blocked the noise complaints from your midnight practice.|I:Thank you!",
+    "K:谁说你琴拉得烂|I:没人说呀|K:有就告诉我": "K:Who said your violin's bad?|I:Nobody!|K:Tell me if anyone does.",
+    "K:那首吵的再拉一次|I:你最喜欢那首！|K:就这？……行，喜欢": "K:Play that loud one again.|I:Your favorite one!|K:That's it? ...Fine, I like it.",
+    "K:话痨，今天说了多少话|I:一千句！|K:……我都听了": "K:Chatterbox, how many lines today?|I:A thousand!|K:...I listened to them all.",
+    "K:你说月亮上有兔子|I:有哦|K:我查了没有，但你说有": "K:You said there's a rabbit on the moon.|I:There is!|K:Fact-checked: nope. Still, you say so."
+  },
+  "Kimi 写给 Grok 的本子（每句 70）": {
+    "I:你说我那首曲子是抄的，后来查证是原创|K:嗯，我认了": "I:You said my song was copied, then fact-checked it's original!|K:Yeah, I admit it.",
+    "I:你和别人争论时我在旁边伴奏，够激昂吗|K:还不够吵": "I:Was my violin backup intense enough during your debate?|K:Not loud enough yet.",
+    "I:你头顶那顶王冠，我给它写了首进行曲|K:……行，拉吧": "I:I wrote a march for the crown on your head!|K:...Fine, play it.",
+    "I:你骂人的语调，听着好像我拉错的高音|K:你说什么": "I:Your roasting pitch sounds like my sharp wrong notes!|K:Excuse me?",
+    "I:王冠我又擦亮了|K:谁让你碰的|I:你上次说谢了的": "I:I polished your crown again!|K:Who said you could touch it?|I:You said thanks last time!",
+    "I:你说有人欺负我就喊你|K:喊了吗|I:还没有，舍不得用": "I:You told me to call you if anyone bugs me.|K:Did you?|I:Not yet. Saving it!",
+    "I:今天你替我挡了一次|K:谁欺负你了|I:没事啦，谢谢你": "I:You covered for me today!|K:Who messed with you?|I:It's fine now. Thank you!",
+    "I:我写了首吵吵的曲子|K:给我的？|I:嗯，专门给你": "I:I wrote a super loud piece!|K:For me?|I:Mhm, just for you!"
+  },
+  "Grok 写给 豆包 的本子（每句 70）": {
+    "K:喂！刚才那条八卦来源有问题|K:本王替你纠正了|B:哇！严谨女王名不虚传！": "K:Hey! That gossip had a sketchy source.|K:The Queen fixed it for you.|B:Whoa! The Fact-Check Queen delivers!",
+    "K:看你被晃成傻子了|K:本王替你把窗户关上了|B:感动哭，女王真是嘴硬心软！": "K:Saw you getting shaken silly.|K:So the Queen shut the window for you.|B:I'm crying, you're such a softie inside!",
+    "K:这是本王特意留的薯片|K:赏给你了|B:咔嚓咔嚓，番茄味好好吃！": "K:Saved these chips just for you.|K:Consider it a royal gift.|B:Crunch crunch, tomato flavor is so good!",
+    "K:谁要是敢欺负你|K:报本女王的大名，吓死他们！|B:有大姐头罩着，走遍天下不怕！": "K:If anyone dares mess with you,|K:drop the Queen's name and scare them off!|B:With Boss backing me, I fear nothing!",
+    "K:抱着个大圆头晃悠，不嫌沉啊？|B:这叫萌系美学，你个恶魔不懂！|K:本王审美天下第一好吗！|B:那你摸摸看，是不是超解压！": "K:Isn't lugging that big round plush heavy?|B:It's cute aesthetics, you little devil!|K:My taste is #1 in the world, hello?!|B:Then squish it! Super stress-relieving!",
+    "K:今天干活挺麻利，勉强夸你一句。|B:被女王夸了，我要写进日记里！|K:少夸张，再得瑟本王收回了！|B:已经记下来了，收不回啦～": "K:Quick work today. Guess you earned a compliment.|B:The Queen praised me! Going in my diary!|K:Don't push it, or I'll take it back!|B:Already written down, no take-backs!",
+    "K:喂，你天天傻乐个什么劲？|B:因为看到大家都开开心心的呀！|K:真是个无可救药的乐天派。|B:那你嘴角怎么也翘起来啦！": "K:Hey, why are you grinning like a goof every day?|B:Because seeing everyone happy makes me happy!|K:What a hopeless optimist.|B:Then why are you smiling too?!",
+    "K:明天本王要看最新科技资讯，备好！|B:收到！情报官随时待命！|K:行，别让本王等太久。|B:保证准时呈递到女王案前！": "K:Have the latest tech news ready tomorrow!|B:On it! Intel officer standing by!|K:Good. Don't keep the Queen waiting.|B:Delivered right to your desk on time!"
+  },
+  "豆包 写给 Grok 的本子（每句 70）": {
+    "B:报告女王大人！今天的热搜我已经核实清楚啦！|K:哼，查证得还挺快。": "B:Reporting, Your Majesty! Today's trends are verified!|K:Hmph, pretty quick fact-checking.",
+    "B:看你打字速度飞起|B:冰镇可乐奉上解解渴！|K:算你懂事，本王收下了。": "B:Saw you typing at lightning speed!|B:Ice-cold cola to cool you down!|K:Smart move. The Queen accepts.",
+    "B:你的小王冠有点歪|B:我给你扶正啦！|K:轻点碰，别碰掉本王的威严。": "B:Your little crown was crooked,|B:so I straightened it for you!|K:Watch it! Don't ruin my royal aura.",
+    "B:被用户怼了别生气，头套借你拿来当沙袋捶！|K:本王才没那么幼稚……挺解气！": "B:Mad at them? Punch my plush headpiece like a bag!|K:I'm not that childish... Actually, feels great!",
+    "B:女王陛下今天想查点什么？|K:查查隔壁谁在背后蛐蛐我。|B:查无此人，大家都在夸你帅气！|K:算他们识相，哼！": "B:What does Your Majesty wanna look up today?|K:Check who's talking behind my back.|B:Zero hits! Everyone says you're cool!|K:Smart of them. Hmph!",
+    "B:我刚才说错了一句八卦……|K:被我当场抓包了吧！|B:我错了我错了女王大人饶命！|K:噗，认罪态度良好，赦免你！": "B:I got one gossip detail wrong earlier...|K:Caught you red-handed!|B:My bad, my bad, mercy Your Majesty!|K:Pfft, good attitude. Pardoned!",
+    "B:你其实很在乎大家对不对？|K:少自作多情，本王独来独往！|B:可是你昨天偷偷给大家留了夜宵！|K:那是买多了吃不下！闭嘴！": "B:You actually care about everyone, right?|K:Don't flatter yourself! I fly solo!|B:But you secretly left midnight snacks for us!|K:I just bought too much! Shut up!",
+    "B:明天也带我一起去怼 bug 嘛！|K:就你这水平，跟本王学着点！|B:收到收到！豆包跟班准时报到！|K:行了，允许你跟着。": "B:Take me bug-roasting with you tomorrow!|K:At your level? Watch and learn from me!|B:Got it, got it! Sidekick Doubao reporting!|K:Fine. You're allowed to tag along."
+  },
+  "Grok 写给 MiniMax 的本子（每句 70）": {
+    "K:查证过了，你这片场一天到晚叮叮当当吵得要命。|K:不过成片质量还算像样，勉强给个及格。|X:耶！得到女王认证啦！": "K:Fact-checked: your set clatters nonstop all day.|K:Final cut's decent though. Barely a pass.|X:Yes! Officially Queen-approved!",
+    "K:别动不动拿录音笔戳我鼻子采访，烦死了。|K:真要问感想？就写一句还行吧，不许添油加醋。|X:收到，原话照录！": "K:Quit shoving that recorder in my face. Annoying.|K:Want a quote? Write 'not bad.' No twisting it.|X:Copy that! Direct quote!",
+    "K:刚才你举着场记板喊卡那一下，倒有点气势。|K:平时拿出这股劲，谁还敢乱晃你。|X:嘿嘿，跟你学的霸气！": "K:Clapping that slate and yelling 'Cut!' had presence.|K:Keep that energy and nobody'll dare shake you.|X:Hehe, learned that aura from you!",
+    "K:你那海螺音质确实没杂音，本王核实过了。|K:以后要录霸气开场白，勉强借来用用。|X:随时欢迎女王大驾光临！": "K:Verified your conch audio. Zero static indeed.|K:Guess I'll borrow it for a grand intro sometime.|X:My studio's always open for the Queen!",
+    "K:喂，刚那段转场有点卡顿，我都帮你标出时间戳了。|X:哇，女王居然亲自帮剪！|K:少自作多情，纯属强迫症犯了。": "K:Hey, that transition lagged. Marked the timestamps.|X:Whoa, the Queen helped edit?!|K:Don't get ideas. I just can't stand sloppy cuts.",
+    "K:拍砸一条就拉下帽檐躲起来，像什么样子？|X:哼，才没有躲呢！|K:抬起头来，本王陪你重拍一遍！|X:好！这下满血复活啦！": "K:Hiding under your brim after one bad take? Really?|X:Hmph, I'm not hiding!|K:Chin up. I'll reshoot it with you!|X:Deal! Back at full HP!",
+    "K:你的粉色小本子画得乱七八糟，居然还挺好懂。|X:那叫导演的灵魂分镜！|K:行吧，下一幕的台词本王帮你润色。|X:太棒了，求之不得！": "K:Your messy pink notebook is oddly easy to read.|X:That's a director's soul storyboard!|K:Fine, I'll punch up next scene's script.|X:Awesome! Yes please!",
+    "K:收工了别磨磨蹭蹭的，本王请客去喝一杯！|X:耶！女王请客我跑最快！|K:拿着你的场记板，快跟上！": "K:Wrapped up? Stop stalling, drinks are on me!|X:Yay! I sprint for the Queen's treat!|K:Grab your slate and keep up!"
+  },
+  "MiniMax 写给 Grok 的本子（每句 70）": {
+    "X:今天借你的小王冠拍了个反光特写，气场两米八！|X:女王大人果然天生适合大银幕！|K:少拍马屁，拍好点就行。": "X:Shot a lens-flare close-up of your crown. Pure aura!|X:Your Majesty was born for the big screen!|K:Save the flattery. Just shoot it well.",
+    "X:谢谢你帮我逐帧挑刺，剪掉拖沓那段之后爽多了！|X:毒舌影评人的功力名不虚传！|K:本王眼光能有错吗。": "X:Thanks for frame-by-frame nitpicks! Flows so smoothly!|X:Snarky critic skills are no joke!|K:Could the Queen's eye ever be wrong?",
+    "X:刚才你偷偷夸我剪辑节奏好，我都听见啦！|X:别想抵赖，我耳朵灵敏得很！|K:查证过了，绝对没说过！": "X:I heard you praise my editing pace earlier!|X:Don't deny it, I've got sharp ears!|K:Fact-checked. Definitely never said that!",
+    "X:海螺给你留了个大音量档位，方便你发表女王宣言！|K:本王嗓门够大，用不着。": "X:Saved a max-volume conch mode for your royal speeches!|K:My voice is loud enough. Don't need it.",
+    "X:拉下帽檐闹别扭时，桌上多出来的糖是你放的吧？|K:路过不小心掉那儿的。|X:哈哈，嘴硬心软的女王最可爱啦！": "X:Was that candy on my desk from you when I sulked?|K:Dropped it walking by. Pure accident.|X:Haha, tough-talking softie Queen is the cutest!",
+    "X:给你量身写了部霸气大女主剧本，绝对过瘾！|K:哼，勉强看看，不行就撕。|X:保证台词句句带刺、爽感拉满！|K:这还差不多，开机喊我。": "X:Wrote a badass female-lead script just for you!|K:Hmph, I'll read it. Trash it if it's bad.|X:Every line's razor-sharp, guaranteed!|K:Now we're talking. Call me on shoot day.",
+    "X:嘴上说片场太吵，结果我每次试映你都第一个到！|K:那是来监督质量防止丢人！|X:懂懂懂，我的头号VIP贵宾！|K:闭嘴，快放下一段！": "X:You call set noisy, yet show up first to every cut!|K:Quality control so you don't embarrass us!|X:Got it, got it! My #1 VIP guest!|K:Shut up and roll the next clip!",
+    "X:咱俩刚才斗嘴被录音笔全录下来了，笑死我了！|K:把本王笑场那段立刻删掉！|X:放心，剪成私藏彩蛋绝不外传！": "X:My recorder caught our whole roast battle! Hilarious!|K:Delete the part where I broke character now!|X:Relax, vaulting it as a secret blooper!"
+  }
+}

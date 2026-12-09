@@ -24,6 +24,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gdk, GLib, Gtk, WebKit2
 
+from . import lang
 from .companion import Companion
 from .notebook_scan import scan_all as scan_notebook_history
 from .paths import (
@@ -274,6 +275,8 @@ class CrossPetApp:
         self.quota_code: dict[str, tuple[int, str]] = {}
         self.quota_seq = 0
         self.sent_running: str | None = None
+
+        lang.setup(self.root / "web", self.config.get_str("language"))
 
         # Secondary windows & Notebook
         self.settings_win: Gtk.Window | None = None
@@ -951,6 +954,7 @@ class CrossPetApp:
             GLib.timeout_add(1500, lambda: (self.set_dock(saved_dock), False)[1])
 
         self.js(
+            f"setLanguage({_js_quote(lang.current())}); "
             f"setAuraMode({_js_quote(self.aura_mode)}); "
             f"setShowName({str(self.show_name).lower()}); "
             f"setShowMinis({str(self.show_minis).lower()}); "
@@ -1821,6 +1825,7 @@ class CrossPetApp:
     @property
     def companion_look_js(self) -> str:
         return (
+            f"setLanguage({_js_quote(lang.current())}); "
             f"setAuraMode({_js_quote(self.aura_mode)}); "
             f"setShowName({str(self.show_name).lower()}); "
             f"setShowMinis({str(self.show_minis).lower()}); "
@@ -2731,7 +2736,7 @@ class CrossPetApp:
         quit_item = Gtk.MenuItem(label="退出 CrossPet")
         quit_item.connect("activate", self.quit)
         menu.append(quit_item)
-        return menu
+        return lang.menu(menu)
 
     def _menu_switch_character(self, cid: str, skin: str) -> None:
         if self.skin_choices.get(cid):
@@ -2803,7 +2808,7 @@ class CrossPetApp:
         on_close: Callable[[], None],
     ) -> tuple[Gtk.Window, WebKit2.WebView]:
         win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
-        win.set_title(title)
+        win.set_title(lang.t(title))
         win.set_wmclass(wm_class, "CrossPet")
         win.set_default_size(width, height)
         win.set_position(Gtk.WindowPosition.CENTER)
@@ -2908,10 +2913,10 @@ class CrossPetApp:
             flags=0,
             message_type=Gtk.MessageType.WARNING if is_warning else Gtk.MessageType.INFO,
             buttons=Gtk.ButtonsType.OK,
-            text=title,
+            text=lang.t(title),
         )
         if message:
-            dlg.format_secondary_text(message)
+            dlg.format_secondary_text(lang.t(message))
         dlg.run()
         dlg.destroy()
 
@@ -2990,6 +2995,8 @@ class CrossPetApp:
             "peakStyle": self.peak_style,
             "quotaStyle": self.quota_style,
             "peakSkins": self.peak_skins,
+            "language": lang.choice(),
+            "lang": lang.current(),
             "powerSave": self.power_save,
             "noSleep": self.no_sleep,
             "sitRemind": self.config.get_bool("sitRemind", False),
@@ -3116,6 +3123,14 @@ class CrossPetApp:
             elif key == "hideHotkey" and isinstance(val, str) and val in ("off", "p", "h"):
                 self.config.set("hideHotkey", val)
                 self._register_hotkey()
+            elif key == "language" and val in ("auto", "zh-Hans", "zh-Hant", "en"):
+                self.config.set("language", val)
+                lang.setup(self.root / "web", val)
+                self.js(f"setLanguage({_js_quote(lang.current())})")
+                self.companions_js(f"setLanguage({_js_quote(lang.current())})")
+                if self.settings_win is not None:
+                    self.settings_win.set_title(lang.t("CrossPet 设置"))
+                self.tray.refresh_menu()
             elif key == "powerSave":
                 on = bool(val)
                 self.config.set("powerSave", on)

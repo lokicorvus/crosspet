@@ -308,7 +308,7 @@ namespace CrossPet
 
         /// <summary>额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着</summary>
         internal string CompanionLookJs =>
-            $"setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
+            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
 
         void CompanionsJs(string code) { foreach (var c in AllCompanions) c.Js(code); }
 

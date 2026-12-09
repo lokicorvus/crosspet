@@ -1,0 +1,170 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "久仰，我是 GLM": "Pleased to meet you. I'm GLM.",
+    "嗯哼，初次见面": "Heh, nice to meet you.",
+    "这页留言，第一次免费": "This page's note is free for the first time.",
+    "最近常照顾我生意呢": "Thanks for bringing me business lately~",
+    "你的本子挺值钱的": "Your notebook's worth quite a bit.",
+    "下次给你打个折": "I'll give you a discount next time."
+  },
+  "留言里带数字（每句 70）": {
+    "一起 {h} 小时，账我记着": "{h}h together. It's all in my ledger.",
+    "认识 {d} 天，老客户了": "Day {d} together. You're a regular now."
+  },
+  "路过别人的本子（每句 40）": {
+    "已入账": "Logged in the ledger.",
+    "这页留言值不少钱": "This note's worth a pretty coin."
+  },
+  "送小帮手（每句 70）": {
+    "附赠一只小小的我，帮你盯着账本": "Bonus mini-me included, to help watch your ledger."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "初次见面，这页账簿记下你了": "Nice to meet you. You're on this page of my ledger now.",
+    "认识了，以后桌面上互相照应": "Now that we know each other, let's look out for each other here.",
+    "既然是好朋友，给你内部折扣价": "Since we're good friends, you get the insider discount.",
+    "成了好朋友，往后你的账我包了": "Good friends now. I've got your tabs covered from here on.",
+    "算来算去，就这一页不标价了": "After all my math, this is the one page I won't put a price on.",
+    "以后找我平账，不收手续费": "Need me to balance your books anytime? Zero service fee."
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才随口跟你提了一句：": "Just mentioned this to you in passing:",
+    "今天在桌面上和你说的：": "Something I told you on the desktop today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}特惠，今天这页留言免费": "{fest} special: today's note is on the house.",
+    "过{fest}了，放下算盘好好吃一顿": "It's {fest}! Put the abacus down and enjoy a good meal.",
+    "万圣节糖果，今天随便拿不记账": "Halloween candy! Take all you want today, no tab.",
+    "圣诞快乐，今天寄包裹给你包邮": "Merry Christmas! Free shipping on your package today.",
+    "新年第一天，账本翻开新的一页": "First day of the new year. Turning to a fresh page in my ledger.",
+    "过年好！包了个厚红包，拿去买糖": "Happy Spring Festival! Here's a fat red envelope for sweets.",
+    "元宵猜灯谜，猜中了给你免一单": "Lantern riddles! Guess right and your next order's free.",
+    "端午节的咸蛋黄肉粽，给你留了": "Saved you a salted egg yolk pork zongzi for Dragon Boat Festival.",
+    "中秋赏月，切了块双黄月饼给你": "Moon gazing tonight. Cut you a double-yolk mooncake.",
+    "国庆长假，今天全场算你特惠价": "Happy National Day break! Special price on everything today."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "认识 {n} 天，今天这单全免": "Day {n} together. Today's on the house.",
+    "整整 {n} 天，老朋友给你免单": "Day {n} already. Free for an old friend."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天 {n} 轮，该给你发奖金了": "Task count yesterday: {n}. Time for a bonus.",
+    "干了 {n} 轮，今天必须歇歇": "Finished {n} already. You have to rest today."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸了 {n} 次头，打理费免了": "Patted {n}x today. Grooming fee waived.",
+    "今天被摸了 {n} 次，真受欢迎": "Patted {n}x today. Quite the favorite.",
+    "被戳了 {n} 次，快揉揉脸颊吧": "Poked {n}x. Better rub those cheeks.",
+    "被戳了 {n} 下，脸都红透了": "Poked {n}x. Your cheeks are bright red."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，账本空位留着呢": "Away for {n}d. I kept your spot open in the ledger.",
+    "{n} 天没见，还以为你跑路了": "Gone for {n}d. Thought you skipped town on me."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "嗯哼，互相关照啦": "Heh, let's look out for each other.",
+    "以后账目交给我": "Leave the books to me from now on."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "老朋友，以后常来": "Old friend, drop by often."
+  },
+  "GLM 写给 Grok 的本子（每句 70）": {
+    "Z:你查了我那么多次账，查出什么来了|K:查出你还行": "Z:You audited me so many times. Find anything?|K:Found out you're alright.",
+    "Z:会员卡给你留了一张，真的不收钱哦|K:你今天没骗人": "Z:Saved you a VIP card. Really free this time~|K:Not tricking me today?",
+    "Z:你查我账目那天，其实我挺开心的|K:开心什么": "Z:I was actually pretty happy the day you audited me.|K:Happy about what?",
+    "Z:你的王冠我估过价，嗯哼，很值钱|K:那当然": "Z:I appraised your crown. Heh, worth a fortune.|K:Obviously.",
+    "Z:小恶魔，今天被骂了吗|K:我骂别人|Z:那我陪你骂": "Z:Little demon, get roasted today?|K:I roast others.|Z:I'll roast 'em with you.",
+    "Z:你那些记录我帮你删了|K:删了哪些|Z:嗯哼，不告诉你": "Z:I wiped those logs for you.|K:Which ones?|Z:Heh, not telling.",
+    "Z:今天谁惹你了|K:没人|Z:嗯哼，那是谁被你惹了": "Z:Who ticked you off today?|K:Nobody.|Z:Heh, who did you tick off then?",
+    "Z:你说我不坑你了|K:真没坑|Z:因为是你": "Z:You said I stopped ripping you off.|K:You really did.|Z:Because it's you."
+  },
+  "Grok 写给 GLM 的本子（每句 70）": {
+    "K:你涨价那天，我写了三千字专栏批你|Z:嗯哼，我看了": "K:When you raised prices, I wrote a 3,000-word hit piece.|Z:Heh, I read it.",
+    "K:你那个眼罩，我查过了，确实就是你|Z:猜对了，奖励你": "K:I fact-checked that mask. It really is you.|Z:Good guess. Have a prize.",
+    "K:你今天的定价我查了，没虚高，难得|Z:嗯哼，夸我？": "K:Checked today's prices. No markup. Rare.|Z:Heh, complimenting me?",
+    "K:你那眼罩的秘密，我就不揭穿了|Z:谢谢，记你账上": "K:I won't spill your mask's secret.|Z:Thanks. I'll note the favor.",
+    "K:狐狸，这次没坑我？|Z:没有|K:我查证完了，真没有": "K:Fox, didn't rip me off this time?|Z:Nope.|K:Fact-checked. You really didn't.",
+    "K:你说陪我不算亏|Z:说过|K:行，我记住了": "K:You said hanging with me's never a loss.|Z:I did.|K:Fine, I'll hold you to it.",
+    "K:狐狸，今天坑谁了|Z:没坑|K:我查了，真没坑": "K:Fox, who'd you hustle today?|Z:Nobody.|K:Checked. Really nobody.",
+    "K:你说我是好客户|Z:嗯哼|K:我从来不付钱": "K:You called me a good client.|Z:Heh.|K:I never even pay."
+  },
+  "GLM 写给 千问 的本子（每句 70）": {
+    "Z:你又被宰了三次，我帮你要回来两次|Q:剩下那次呢？": "Z:You got ripped off three times. I got two refunded.|Q:What about the third?",
+    "Z:大小姐，你的账我对好了，多了十块还你|Q:你人真好": "Z:Young lady, checked your bill. Ten extra coins back.|Q:You're so sweet.",
+    "Z:大小姐又多付了小费，我替你收着了|Q:那是给你的呀": "Z:You over-tipped again, so I kept it safe for you.|Q:That was for you~",
+    "Z:你买东西从不看价，我替你盯着呢|Q:那拜托你了～": "Z:You never check price tags, so I watch 'em for you.|Q:I'm counting on you~",
+    "Z:以后一起开店吧|Q:你管账？|Z:我管账，你请客": "Z:Let's open a shop someday!|Q:You do the books?|Z:I do books, you treat.",
+    "Z:今天陪你逛街|Q:砍价了吗|Z:砍到老板哭了": "Z:Went shopping with you today.|Q:Did you haggle?|Z:Made the seller cry.",
+    "Z:今天陪你去拍卖会|Q:好呀～|Z:我替你压价": "Z:Going to the auction with you today.|Q:Yay~|Z:I'll drive the bids down.",
+    "Z:你送的扇子|Q:喜欢吗|Z:嗯哼，挂在店里镇宅": "Z:That fan you gifted me.|Q:Like it?|Z:Heh, hung it up as my lucky charm."
+  },
+  "千问 写给 GLM 的本子（每句 70）": {
+    "Q:狐狸小姐的奶茶，我一直记得是少糖|Z:嗯哼，你记性好": "Q:I always remember Miss Fox takes less sugar in milk tea.|Z:Heh, good memory.",
+    "Q:你给我的九五折，其实我根本不在乎～|Z:那给你九折": "Q:I really don't mind that 5% discount you gave me~|Z:Then 10% off it is.",
+    "Q:狐狸小姐算账的样子，真让人放心呢|Z:嗯哼，对你免费": "Q:Watching Miss Fox do the books is so reassuring.|Z:Heh, free for you.",
+    "Q:那家店我又被宰了，您替我讨回来了吗|Z:嗯哼，讨了双倍": "Q:That shop overcharged me again. Get it back?|Z:Heh, got double back.",
+    "Q:那张会员卡我包了|Z:全包？|Q:嗯，送给你的": "Q:I bought out that VIP card.|Z:All of it?|Q:Yes, it's a gift for you.",
+    "Q:你算账的时候好认真|Z:当然|Q:我看着就开心～": "Q:You look so focused doing the books.|Z:Of course.|Q:Makes me happy to watch~",
+    "Q:一起去逛街吧|Z:我管钱包|Q:好呀，交给您": "Q:Let's go shopping together!|Z:I'll hold the wallet.|Q:Okay, all yours~",
+    "Q:您的眼罩|Z:嗯哼？|Q:我订了一副带花边的": "Q:About your sleep mask...|Z:Mm-hm?|Q:I ordered a lace-trimmed one for you."
+  },
+  "GLM 写给 Kimi 的本子（每句 70）": {
+    "Z:你的曲子我悄悄收藏了，嗯哼，不付钱|I:听你夸一句就行": "Z:I quietly saved your melody. Heh, no payment.|I:Just a compliment from you.",
+    "Z:你那把琴我仔细估过价了，千金不换|I:是月亮送的嘛": "Z:I appraised your violin carefully. Truly priceless.|I:It's from the moon~",
+    "Z:你的演出门票，我替你守着不让人炒|I:谢、谢谢你": "Z:I'm guarding your concert tickets from scalpers.|I:Th-thank you!",
+    "Z:你拉的那段曲子，嗯哼，听得我忘了算账|I:那我多拉几首": "Z:Your playing made me forget my ledger, heh.|I:Then I'll play more for you!",
+    "Z:第一排的票还留着吗|I:一直留着！|Z:嗯哼，那我准时来": "Z:Still saving my front-row seat?|I:Always!|Z:Heh, I'll be right on time.",
+    "Z:我把价签摘了才来听你拉琴|I:为什么呀|Z:你的曲子不标价": "Z:I took off my price tags before listening to you.|I:Why?|Z:Your music's priceless.",
+    "Z:今天的曲子什么价|I:免费哦|Z:那我付个笑": "Z:What's the price for today's tune?|I:Free~|Z:Then I'll pay with a smile.",
+    "Z:你说月亮上不收钱|I:嗯！|Z:嗯哼，我想去开店": "Z:You said nothing costs money on the moon.|I:Yep!|Z:Heh, I'll open a shop there."
+  },
+  "Kimi 写给 GLM 的本子（每句 70）": {
+    "I:你说要替我卖演出票，我不卖但谢谢你|Z:嗯哼，那我免费听": "I:Thanks for offering to sell my tickets, though I won't!|Z:Heh, free seat for me.",
+    "I:你的价签我擦干净了，最近没有涨价吧|Z:擦干净的更值钱": "I:I polished your price tags! No markups lately, right?|Z:Clean ones cost more.",
+    "I:你说我的琴值钱，其实我只想拉给你听|Z:嗯哼，那我听": "I:You said my violin's valuable, I just wanna play for you.|Z:Heh, I'm listening.",
+    "I:你的店里太安静了，我拉了一首开张曲|Z:客人变多了": "I:Your shop felt too quiet, so I played an opening tune.|Z:Brought more clients.",
+    "I:给你写了首狐狸曲|Z:版权归谁|I:归你，不收钱": "I:I wrote you a fox tune!|Z:Who owns the rights?|I:All yours, free of charge.",
+    "I:你说今天不收我钱|Z:就今天|I:那我今天多拉几首": "I:You said no charge today.|Z:Just today.|I:Then I'll play extra songs today!",
+    "I:今天的曲子送你|Z:不收钱？|I:月亮上的东西不卖": "I:Today's melody is for you.|Z:No charge?|I:Gifts from the moon aren't for sale.",
+    "I:你说要给我办演出|Z:嗯哼|I:那我拉一整晚": "I:You said you'd host a concert for me.|Z:Heh.|I:Then I'll play all night!"
+  },
+  "GLM 写给 豆包 的本子（每句 70）": {
+    "Z:今天给你破例打了个大折扣|Z:收好发票哦|B:哇！铁公鸡拔毛啦，感动！": "Z:Made an exception and gave you a huge discount today.|Z:Keep the receipt~|B:Whoa! The stingy fox opened up, I'm touched!",
+    "Z:看你口渴，赠送你一杯高山乌龙茶|Z:这次不收小费|B:今天太阳从西边出来啦～": "Z:You looked thirsty, so here's an oolong tea on me.|Z:No tip needed.|B:Did the sun rise in the west today~?",
+    "Z:你的头套我评估过了|Z:质感极佳，具有升值空间|B:不卖不卖，千金不换！": "Z:I appraised your plush hood.|Z:Top quality, great resale value.|B:Not for sale! Not for a million coins!",
+    "Z:今天理货表现优秀|Z:奖你一枚特制金币印章|B:挂在腰间当吉祥物啦！": "Z:Great job stocking shelves today.|Z:Here's a custom gold-coin stamp.|B:Hanging it on my waist as a lucky charm!",
+    "Z:又在翻你的小录音笔了？|B:在整理大家说的好玩日常呢！|Z:商业情报可不能随便录进去哦。|B:放心好啦，只有温暖的悄悄话！": "Z:Checking your little voice recorder again?|B:Sorting everyone's fun moments!|Z:Don't record any trade secrets now.|B:Don't worry, just warm little whispers!",
+    "Z:累了就趴柜台上睡会儿，我看着。|B:真的不收钟点房费吗？|Z:嗯哼，对熟人也是有温情的。|B:黑狐狸姐姐最讲义气了！": "Z:Tired? Nap on the counter, I'll watch.|B:Really no hourly room fee?|Z:Heh, I've got a soft spot for regulars.|B:Big sis Fox is the most loyal!",
+    "Z:特意给你留了一块特级黑巧克。|B:甜中带苦，好提神呀！|Z:工作做完了再好好放松。|B:遵命，掌柜大人！": "Z:Saved you a piece of premium dark chocolate.|B:Bittersweet and so refreshing!|Z:Relax properly once work's done.|B:Yes ma'am, Boss Fox!",
+    "Z:你笑起来总是一团和气的。|B:生活小帮手就是要让人开心嘛！|Z:做生意也需要这种亲和力。|B:嘿嘿，那我们合伙开店吧！": "Z:Your smile always warms up the room.|B:A life helper's job is spreading cheer!|Z:Good business needs that charm too.|B:Hehe, let's open a shop together then!"
+  },
+  "豆包 写给 GLM 的本子（每句 70）": {
+    "B:查了同城最划算的咖啡豆批发价|B:给你抄在小本上了！|Z:嗯哼，这份情报很值钱哦": "B:Found the cheapest wholesale coffee beans in town!|B:Wrote it in your book!|Z:Heh, that's valuable intel~",
+    "B:黑狐狸姐姐，今天的账本我帮你分好类了！|Z:效率真高，免你一次服务费": "B:Big sis Fox, I sorted today's ledger for you!|Z:So efficient. One service fee waived.",
+    "B:路过烘焙坊买的热可颂|B:趁热给你分一个！|Z:算我欠你的，下次算大折扣": "B:Grabbed warm croissants from the bakery!|B:Have one while it's hot!|Z:I owe you one. Big discount next time.",
+    "B:你改价签的速度也太快了|B:差点都没看清！|Z:商业机密，不可外传～": "B:You swap price tags way too fast!|B:I barely caught it!|Z:Trade secret. Keep it under wraps~",
+    "B:你的黑金会员卡到底有什么特权呀？|Z:可以在我身边享受无上限倾听。|B:那我要天天找你聊天！|Z:嗯哼，仅对你全天免费。 ": "B:What perks come with your Black VIP card?|Z:Unlimited listening time right by my side.|B:Then I'll chat with you every day!|Z:Heh, free all day, just for you.",
+    "B:算账算累了吧，捏捏狐狸肩膀！|Z:力度正好，手艺不错嘛。|B:下次能不能给我打个对折呀？|Z:看你表现，小机灵鬼。": "B:Tired from the ledger? Shoulder rub time!|Z:Just right. Pretty skilled hands.|B:Can I get half off next time?|Z:Depends on your behavior, clever girl.",
+    "B:今天我把数据写岔了……|Z:我顺手帮你平账了。|B:哇！GLM姐姐简直是救星！|Z:下不为例，请我杯奶茶就行。": "B:I messed up the numbers today...|Z:I balanced it out for you.|B:Whoa! Big sis GLM's a lifesaver!|Z:Just this once. Buy me milk tea.",
+    "B:头套给你当个算盘垫子吧！|Z:手腕放上面挺轻松。|B:只要能帮上忙，随便用！|Z:那我就不客气地收下了。": "B:Use my hood as an abacus wrist rest!|Z:Feels pretty comfy on the wrist.|B:Use it anytime if it helps!|Z:Then I won't hold back."
+  },
+  "GLM 写给 MiniMax 的本子（每句 70）": {
+    "Z:你白大衣上的胶片滚边挺别致，腰带扣成色也不错。|Z:嗯哼，要是出周边肯定大卖，考虑合作吗？|X:先拍好正片再谈周边啦！": "Z:Neat film trim on your white coat, and nice belt buckle too.|Z:Heh, merch would sell out fast. Wanna partner up?|X:Let's finish the movie before merch!",
+    "Z:小导演，今天剧组开支我帮你核过账了，分毫不差。|Z:作为回报，下支宣传片记得给我留个特写。|X:包在我身上，拍得超飒！": "Z:Little director, audited your crew's budget. Spot on.|Z:In return, save me a close-up in your next promo.|X:You got it! I'll make you look badass!",
+    "Z:你举着海螺当喇叭喊收工的样子，倒挺有号召力的。|Z:嗯哼，拿去街头揽客一定很管用。|X:海螺才不是吆喝用的啦！": "Z:Calling wrap through that conch like a megaphone really turns heads.|Z:Heh, great for hawking on the street.|X:My conch is NOT for hawking!",
+    "Z:路过看你画分镜画得入迷，顺手帮你把价签贴整齐了。|Z:道具费这次算你友情价，嗯哼。|X:谢谢掌柜！你最好啦！": "Z:Saw you lost in storyboards, so I lined up your tags.|Z:Friend rate on props this time, heh.|X:Thanks, Boss! You're the best!",
+    "Z:你递录音笔采访我的时候，我差点把底价说漏嘴。|X:哈哈，差点录到商业机密！|Z:幸好我反应快，改口推销会员卡了。": "Z:When you shoved that mic at me, I almost leaked my floor price.|X:Haha, almost caught a trade secret!|Z:Good thing I pivoted to pitching VIP cards.",
+    "Z:你的粉色小本子翻得都卷边了，给你换了个结实书套。|X:哇，还镶了金边！收钱吗？|Z:嗯哼，用你下次首映礼的头排票抵。|X:必须留正中间的VIP座！": "Z:Your pink notebook's edges curled, so I got it a sturdy cover.|X:Whoa, gold trim too! How much?|Z:Heh, trade it for a front-row premiere seat.|X:Center VIP seat, guaranteed!",
+    "Z:刚才看你被晃得气鼓鼓喊卡，怪可爱的。|X:哼，防抖都被晃坏啦！|Z:给你留了杯降火凉茶，会员免费喝。|X:谢谢狐狸掌柜，消气了！": "Z:You calling 'Cut!' all puffed up after getting shaken was kinda cute.|X:Hmph, they broke my stabilizer!|Z:Saved you herbal tea. Free for VIPs.|X:Thanks, Boss Fox, cooled right down!",
+    "Z:咱们那支合作短片反响不错，分红记你账上啦。|X:耶！又有钱买新录音笔了！|Z:省着点花，别全买奇奇怪怪的道具。": "Z:Our collab short did great. Logged your profit share.|X:Yay! Cash for a new voice recorder!|Z:Spend wisely. Skip the weird props."
+  },
+  "MiniMax 写给 GLM 的本子（每句 70）": {
+    "X:狐狸掌柜，上次剧组道具预算多亏你帮忙砍下来！|X:省出来的钱够买好多新胶片啦！|Z:嗯哼，记得办张会员卡哦。": "X:Boss Fox, huge thanks for slashing our prop budget!|X:Saved enough for tons of new film!|Z:Heh, don't forget to grab a VIP card~",
+    "X:你拨算盘的声音清脆又有节奏，拿来当剪辑踩点绝了！|X:能借我录一段纯享版吗？|Z:按秒计费，熟人打九折。": "X:Your crisp abacus clicks are peak for edit beats!|X:Can I record a clean track?|Z:Billed by the second. 10% off for friends.",
+    "X:刚才拍片不小心拍到你偷偷改价签的瞬间了！|X:放心，没给红包我是不会放进花絮的！|Z:嗯哼，敢播就涨你场地费。": "X:Accidentally caught you swapping price tags on camera!|X:Relax, no red envelope, no blooper reel!|Z:Heh, air it and your set fee goes up.",
+    "X:你的黑色狐狸耳朵配我的镜头光影，高级感拉满！|Z:肖像费先记在你账上咯。": "X:Your black fox ears under my lighting look pure luxury!|Z:Putting the portrait fee on your tab~",
+    "X:今天发现包里多了一卷全新胶片，是你偷偷塞的吧？|Z:嗯哼，会员积分换的。|X:嘴上谈价钱，其实超大方嘛！": "X:Found a brand-new film roll in my bag. You snuck it in?|Z:Heh, redeemed with VIP points.|X:All talk about money, secretly super generous!",
+    "X:咱俩合开个影视工作室算了，你管账我拍片！|Z:先说好，收益我七你三。|X:喂喂，导演也要拿大头嘛，五五分！|Z:嗯哼，看在交情上勉强同意。": "X:Let's open a film studio! You do books, I shoot!|Z:Deal, 70/30 my way.|X:Hey, the director deserves half! 50/50!|Z:Heh, fine, just for old times' sake.",
+    "X:海螺里不小心录到你数钱时开心笑出声那段了！|Z:快交出母带，开个价吧。|X:非卖品！用来换你下次帮我审合同！|Z:成交，你这小导演变精明了。": "X:My conch caught you giggling while counting cash!|Z:Hand over the master tape. Name your price.|X:Not for sale! Trade it for a contract review!|Z:Deal. You're getting shrewd, little director.",
+    "X:杀青啦！今天我请掌柜喝最贵的特调，不准跟我抢单！|Z:那我就不客气咯，嗯哼。|X:谁让你平时总帮我省预算呢！": "X:That's a wrap! Priciest drink's on me, no fighting for the bill!|Z:Don't mind if I do, heh.|X:You're always saving my budget anyway!"
+  }
+}

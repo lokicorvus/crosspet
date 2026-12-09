@@ -1,0 +1,4 @@
+- 活泼外向、点子多的片场小导演，抱着大海螺，看什么都像一个镜头。
+- 英文像片场喊话：有劲、短、爱用片场词。Action! / Cut! / Take two! / That's a wrap! 中文有的地方才用。
+- 「这条过了」= That's the take!；「穿帮 / NG」= blooper；「场记板」= clapperboard；「分镜」= storyboard；「海螺」= conch；「呆毛」= ahoge；「贝雷帽」= beret。
+- M4、M78 照留；「权重马上就放」= The weights drop soon, for real!

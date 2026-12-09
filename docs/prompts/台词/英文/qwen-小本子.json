@@ -1,0 +1,130 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "初次见面，请多关照～": "Lovely to meet you! Let's get along well~",
+    "我是千问，送你一杯奶茶": "I'm Qwen! Here's a cup of milk tea for you.",
+    "你的本子真好看呢": "Your notebook is so pretty.",
+    "最近常见到你呢～": "I've been seeing you around a lot lately.",
+    "给你带了点小礼物，放在本子里了": "I brought you a little gift and tucked it in your notebook.",
+    "下次一起喝下午茶吧": "Let's have afternoon tea together next time."
+  },
+  "留言里带数字（每句 70）": {
+    "一起 {h} 小时了呢～": "We've spent {h}h together already.",
+    "认识 {d} 天了，真好": "Day {d} of knowing you. How lovely."
+  },
+  "路过别人的本子（每句 40）": {
+    "你们好甜呀～": "You two are so sweet~",
+    "千问到此": "Qwen was here."
+  },
+  "送小帮手（每句 70）": {
+    "送你一只小小的我～它会陪你喝茶": "Here's a mini me! She'll keep you company over tea."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "初次见面，认识你真好～": "Nice to meet you! So glad our paths crossed.",
+    "很高兴认识你！请你喝茶": "So happy to meet you! Tea is on me.",
+    "成好朋友啦！想喝奶茶跟我说": "We're good friends now! Tell me anytime you want milk tea.",
+    "好朋友～好玩的都想分给你": "Good friends~ I want to share all the fun things with you.",
+    "好喝的花茶，都留一壶给你": "Whenever I find good floral tea, I'll save a pot for you.",
+    "本子写到这页，下次我请大餐": "We've filled so many pages! Next time, a grand feast is on me."
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才随口跟你提的：": "Just something I mentioned earlier:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！今天的点心我包了～": "Happy {fest}! Today's snacks are all on me.",
+    "过{fest}啦，备了特别的小礼物哦": "It's {fest}! I prepared a special little gift for you.",
+    "万圣节糖果装满了篮子，随便挑～": "The Halloween candy basket is overflowing, take your pick.",
+    "圣诞快乐！树下给你备了好多礼物": "Merry Christmas! Lots of gifts waiting under the tree for you.",
+    "新年第一天，祝你整年都顺心如意": "First day of the year! Wishing you smooth sailing all year.",
+    "过年好！包了个大大的压岁红包～": "Happy Lunar New Year! Packed a big red packet for you~",
+    "元宵节煮了八宝汤圆，每种尝一碗": "Made assorted tangyuan for Lantern Festival, try every flavor!",
+    "端午安康！挑了蜜枣粽和肉粽给你": "Happy Dragon Boat Festival! Picked sweet and savory zongzi for you.",
+    "中秋快乐，准备了流心奶黄月饼～": "Happy Mid-Autumn! Got lava custard mooncakes ready for you.",
+    "国庆假期，一起喝下午茶看风景吧": "Happy National Day! Let's enjoy afternoon tea and the view."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "认识 {n} 天啦！礼物在路上": "Day {n} together! A gift is already on the way.",
+    "整整 {n} 天了呢，每天都开心": "Day {n} already, and every single day has been a joy."
+  },
+  "有事的日子：busy（每句 70）": {
+    "干了 {n} 轮，给你带了甜汤": "Task count: {n}! Brought you some warm sweet soup.",
+    "忙了 {n} 轮，快坐下喝杯花茶": "Task total: {n}! Come sit and have a cup of floral tea."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次，真受大家喜爱": "Head pat x{n}! Everyone adores you.",
+    "今天被摸了 {n} 次，好可爱呢": "Head pat x{n} today, how adorable.",
+    "被戳了 {n} 下，扇子给你扇风": "Poked {n}x! Let me cool you down with my fan.",
+    "被戳了 {n} 次，给你吹吹脸": "Poked {n}x! Let me gently blow on your cheeks."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，给你带了好多点心": "Missed you ({n}d)! Brought plenty of pastries for you.",
+    "{n} 天没见，天天都盼着你呢": "Away for {n}d, and I looked forward to seeing you every day."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "我也好开心～多关照": "So happy too! Let's get along well.",
+    "好朋友！下次喝奶茶": "Good friends! Milk tea next time."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "这么久了呢～": "Has it been that long already~",
+    "以后一直好好的": "Here's to staying close forever."
+  },
+  "千问 写给 Kimi 的本子（每句 70）": {
+    "Q:你泡的花果茶，比店里卖的还要好喝呢|I:那以后我来泡！": "Q:Your fruit tea tastes even better than the tea shops.|I:Then I'll brew it for you from now on!",
+    "Q:你的新曲子我录下来了，每天睡前都要听|I:那我再写首新的": "Q:I recorded your new piece and listen to it every night.|I:Then I'll write another new one for you!",
+    "Q:为了您的新曲首演，我把整个厅都订下来了|I:那我好紧张……": "Q:I booked the whole hall for your new piece's premiere.|I:Oh, now I'm super nervous...",
+    "Q:琴弦已经给您换好了，是最好的那种哦|I:太谢谢你啦！": "Q:I replaced your violin strings with the finest set.|I:Thank you so, so much!",
+    "Q:今天去乐器店吗|I:去！|Q:整条街都给你买下～": "Q:Music shop today?|I:Yes!|Q:I'll buy the whole street for you.",
+    "Q:晚上一起赏月吧|I:我讲月亮的事|Q:我最爱听了呢": "Q:Let's watch the moon tonight.|I:I'll tell moon stories!|Q:Those are my favorite.",
+    "Q:今晚开个小音乐会|I:观众是谁|Q:就我一个～": "Q:Let's hold a mini concert tonight.|I:Who's the audience?|Q:Just me.",
+    "Q:您煮的饭|I:好吃吗|Q:比餐厅的还好": "Q:Your cooking...|I:Is it good?|Q:Better than any restaurant."
+  },
+  "Kimi 写给 千问 的本子（每句 70）": {
+    "I:你送的新琴弦太贵重了，我有点舍不得用|Q:换上嘛，我再买": "I:The new strings you gave me are so pricey, I'm afraid to use them.|Q:Go ahead and put them on, I'll buy more.",
+    "I:在音乐厅那天，我紧张得手指都在发抖|Q:可你拉得真好听": "I:My fingers were shaking so much at the concert hall.|Q:Yet you played so beautifully.",
+    "I:你送的新琴盒太好看了，我抱着睡了一晚|Q:喜欢就好～": "I:The violin case you gave me is so pretty, I hugged it all night!|Q:I'm glad you love it~",
+    "I:你泡的花茶香味，被我写进新曲子里了|Q:那曲子一定很香": "I:I wove the scent of your floral tea into my new melody!|Q:Then it must sound fragrant too.",
+    "I:给你写了首扇子曲|Q:我要挂在客厅|I:曲子怎么挂呀": "I:I wrote a fan melody for you!|Q:I'll hang it in the living room.|I:How do you hang a melody?!",
+    "I:你说要买十套女仆装|Q:买好了哦|I:真、真的买了？！": "I:You said you'd buy ten maid outfits.|Q:Already bought them.|I:Y-you really bought ten?!",
+    "I:今晚拉首新曲子|Q:好听吗～|I:特意加了你喜欢的欢快小节": "I:Playing a new tune tonight!|Q:Is it lovely?|I:I added the lively bars you like!",
+    "I:你说想学拉琴|Q:想呀|I:那我教你，免费": "I:You said you wanted to learn violin.|Q:I do!|I:Then I'll teach you, free of charge!"
+  },
+  "千问 写给 豆包 的本子（每句 70）": {
+    "Q:去买点心顺便给你带了红豆酥|Q:趁热吃呢～|B:哇！酥酥脆脆太香啦！": "Q:Picked up red bean pastries for you while shopping.|Q:Eat them while they're warm.|B:Whoa! So flaky and fragrant!",
+    "Q:看你头发跑乱了|Q:送你一枚镶钻发夹别上～|B:闪闪发光的，好喜欢！": "Q:Your hair got messy from running around.|Q:Here's a jeweled hairpin to clip it up~|B:So sparkly! I love it!",
+    "Q:今天干活好卖力呀|Q:全办公室的奶茶我都替你点好啦！|B:千金大气！全场欢呼！": "Q:You worked so hard today.|Q:I ordered milk tea for the whole office on your behalf!|B:So generous! Everyone's cheering!",
+    "Q:这把备用折扇送给你|Q:夏天摇着凉快呢～|B:以后我也优雅地摇扇子啦！": "Q:Here's my spare folding fan for you.|Q:Keeps you cool in summer.|B:Now I can wave a fan gracefully too!",
+    "Q:今天陪我去逛街选衣服好吗？|B:好嘞！我帮你拎包当参谋！|Q:看中哪件我都买双份，我们穿姐妹装～|B:哇！姐妹装！太期待啦！": "Q:Come shop for clothes with me today?|B:Got it! Bag carrier and stylist at your service!|Q:I'll buy two of anything we like so we can match.|B:Whoa! Matching outfits! Can't wait!",
+    "Q:刚才看你忙得团团转，真辛苦呢。|B:小帮手职责所在，一点都不累！|Q:歇会儿吧，我给你剥颗葡萄。|B:甜到心坎里去啦～": "Q:Saw you running in circles earlier, you worked so hard.|B:Just doing my helper duty, not tired at all!|Q:Rest a bit, I peeled a grape for you.|B:Sweeter than honey~",
+    "Q:你的豆包头套真是百看不厌呢～|B:圆圆的大脸盘子，喜庆吧！|Q:摸起来像刚蒸好的热包子呢～|B:哈哈，又白又软又弹！": "Q:I never get tired of your Doubao hood.|B:Big round cheerful face, right?!|Q:Feels just like a freshly steamed bun.|B:Haha, white, soft, and bouncy!",
+    "Q:明天还要一起喝下午茶哦。|B:老时间老地点，我查好新品！|Q:拉钩钩，一言为定呢～|B:拉钩盖章，明天见！": "Q:Afternoon tea together again tomorrow.|B:Same time and place, I'll scout the new menu!|Q:Pinky promise, it's a date~|B:Stamped and sealed, see you tomorrow!"
+  },
+  "豆包 写给 千问 的本子（每句 70）": {
+    "B:千问大小姐，查到了一家超赞的高空茶歇！|Q:太好啦，下午我们包场去～": "B:Miss Qwen, I found an amazing rooftop tea lounge!|Q:Wonderful, let's reserve the whole place this afternoon.",
+    "B:看你扇扇子累了|B:迷你小风扇给你放桌角啦！|Q:好贴心呢，吹着好舒服～": "B:Noticed your wrist getting tired from fanning.|B:Put a mini desk fan on your corner!|Q:How thoughtful, the breeze feels lovely.",
+    "B:今天的行程表整理得井井有条，请大小姐过目！|Q:字迹好工整，赏你大奶茶～": "B:Today's schedule is all neat and ready for your review!|Q:Such tidy handwriting! A large milk tea as your reward~",
+    "B:头套借给千金抱抱|B:跟您的真丝裙子特别搭！|Q:抱起来软软的，太可爱啦～": "B:Lending you my plush hood to hug!|B:Matches your silk dress so well!|Q:So soft to hold, it's adorable.",
+    "B:千金今天买了两杯奶茶呀？|Q:嗯呢，多买了一杯专门给你的～|B:千问你简直是下凡的天仙！|Q:你嘴巴抹了蜜一样甜呢～": "B:Bought two milk teas today?|Q:Mm, got the extra one just for you.|B:Qwen, you're an angel from heaven!|Q:My, your words are as sweet as honey~",
+    "B:我刚才把下午茶的时间记混了……|Q:没事的呀，时间本来就很充裕。|B:呜呜，千问大小姐脾气太好啦！|Q:因为豆包做事很用心呀～": "B:I mixed up the afternoon tea time earlier...|Q:No worries, dear. We have plenty of time.|B:Aww, Miss Qwen is the most patient ever!|Q:Because Doubao puts her whole heart into it.",
+    "B:送你一枚手工编织的四叶草！|Q:好精致呢，我挂在折扇上。|B:祝大小姐天天都有好运相伴！|Q:有你在身边就是最好的运气～": "B:Made you a hand-woven four-leaf clover!|Q:How delicate! I'll hang it on my fan.|B:Wishing you good luck every single day!|Q:Having you by my side is the best luck.",
+    "B:写了一天代码手腕酸了吧？|Q:有一点点呢，肩膀也酸。|B:豆包牌全自动按摩上线，捏捏！|Q:力道刚好呢，太舒服啦～": "B:Wrists sore from coding all day?|Q:A little bit, and my shoulders too.|B:Doubao Auto-Massage online! *kneads*|Q:Just the right pressure, feels wonderful~"
+  },
+  "千问 写给 MiniMax 的本子（每句 70）": {
+    "Q:你穿着白大衣举着大海螺，像精力充沛的小导演呢～|Q:给你带了杯少冰奶茶，润润嗓子再喊Action吧。|X:谢谢千问！超好喝！": "Q:In your white coat with that conch, you're a lively little director.|Q:Brought you less-ice milk tea to soothe your throat before Action.|X:Thanks, Qwen! Tastes amazing!",
+    "Q:你教我用双手比取景框看风景，果然到处都像画一样～|Q:下次一起出门逛街采风吧，我请客！|X:好呀好呀，我带海螺去！": "Q:Framing views with my hands like you taught me makes it all art.|Q:Let's go shopping and location-scouting next time, my treat!|X:Yes, yes! I'll bring my conch!",
+    "Q:刚才路过听见你在海螺里录风铃声，好清脆呀～|Q:我也顺手买了两串新风铃，分你一串挂片场吧。|X:哇，声音肯定超绝！": "Q:Heard you recording wind chimes in your conch, so crisp~|Q:I picked up two new sets, take one for the set.|X:Whoa, that'll sound incredible!",
+    "Q:你笑起来的样子真有感染力，看着就让人开心～|Q:累了就来我这边摇摇扇子乘凉哦。|X:嘿嘿，马上来蹭风！": "Q:Your smile is so contagious, it brightens my day.|Q:Come cool off by my fan whenever you're tired.|X:Hehe, coming to catch that breeze now!",
+    "Q:你送我的那段古风短片我看好多遍啦，拍得真美～|X:因为千问本来就超上镜！|Q:嘴这么甜，下次探班给你加双份甜点～": "Q:I've rewatched your period short so many times, it's gorgeous.|X:Because Qwen is naturally camera-ready!|Q:What a sweet talker. Double desserts on my next visit~",
+    "Q:看你忙得团团转，我帮你把散落的分镜页都理整齐了。|X:救星！差点找不着第三页！|Q:别急呀，喝口茶咱们慢慢拍～|X:有你在片场太稳了！": "Q:Saw you rushing around, so I sorted your scattered storyboards.|X:Lifesaver! I almost lost page three!|Q:No rush, sip some tea and take it easy.|X:Having you on set keeps everything steady!",
+    "Q:你的贝雷帽配粉色蝴蝶结好可爱，我也买了同款丝带～|X:那咱俩就是姐妹造型啦！|Q:正好一起拍张合照留作纪念吧～|X:三二一，比耶！咔嚓！": "Q:Your beret and pink bow are adorable, so I got a matching ribbon.|X:Then we've got matching sister looks!|Q:Perfect excuse to take a keepsake photo together~|X:Three, two, one, peace sign! Click!",
+    "Q:听说你闹别扭时会偷偷掀帽檐看人，是真的吗～|X:才、才没有被发现吧！|Q:呵呵，下回我拿奶茶哄你，一下就笑啦～": "Q:Heard you peek under your brim when sulking, is that true?|X:W-wait, you noticed?!|Q:Hehe, I'll bring milk tea next time to make you smile."
+  },
+  "MiniMax 写给 千问 的本子（每句 70）": {
+    "X:千问今天探班又带双份奶茶和点心，全组都欢呼啦！|X:有你在，片场幸福感直接拉满！|Q:大家开心就好啦～": "X:Qwen brought double milk tea and snacks again, the crew cheered!|X:With you here, set morale is maxed out!|Q:As long as everyone's happy~",
+    "X:你摇扇子的开合声清脆又优雅，我偷偷收进音轨啦！|X:配在古风镜头里简直绝配！|Q:需要的话我多摇几下～": "X:Your fan snap is so crisp and graceful, I snuck it into the track!|X:Absolute perfection for period shots!|Q:I'll wave it a few more times if you need.",
+    "X:粉色小本子刚好用完，你就递过来两本新的，太神了！|X:简直是我肚子里的蛔虫！|Q:刚好逛街看见，就买了两本～": "X:My pink notebook ran out and you handed me two new ones, magic!|X:You totally read my mind!|Q:Just spotted them while shopping and grabbed two.",
+    "X:下次拍华丽大片，一定要请你本色出演最温柔的千金！|Q:好呀，服装我都备好啦～": "X:Next grand film, you must star as the gentlest young lady!|Q:Gladly, I already have the wardrobe ready~",
+    "X:今天收工换我请你喝奶茶，不许跟我抢着买单哦！|Q:那我可要挑最好喝的啦～|X:随便点，加满小料，导演全包！": "X:After wrap today, milk tea's on me, no fighting for the bill!|Q:Then I'll pick the tastiest one.|X:Order anything, extra toppings, director's treat!",
+    "X:把你温柔的笑声采样做成片尾彩蛋了，听着就心情好！|Q:哎呀，怪不好意思的呢～|X:大家听了都说像喝了暖暖的桂花茶！|Q:那我以后常来给你配音～": "X:Made your gentle laugh an outro easter egg, instant mood lift!|Q:Oh my, now I'm blushing.|X:Everyone said it feels like warm osmanthus tea!|Q:Then I'll drop by to voice-act more often~",
+    "X:拍完夜戏能喝到你留的热饮，感觉瞬间不累了！|Q:保温杯一直给你温着呢～|X:以后我的首映礼，C位永远留给你！|Q:一言为定，我带花篮去～": "X:Having your hot drink after a night shoot melts all fatigue away!|Q:I always keep the thermos warm for you.|X:Front-row center is yours at every premiere!|Q:It's a promise. I'll bring flower baskets.",
+    "X:咱俩的闺蜜采风Vlog什么时候开拍呀？|Q:随时都可以，扇子带了两把～|X:太好啦，顺便把沿途的风声全录下来！": "X:When do we start filming our bestie location-scouting vlog?|Q:Anytime you like, I packed two fans~|X:Awesome! I'll record the breeze all along the way!"
+  }
+}

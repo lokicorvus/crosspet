@@ -149,7 +149,7 @@ extension App {
                 .split(separator: "\n").filter { !$0.contains("已备份") }.joined(separator: "\n")
             alert.alertStyle = code != 0 || missing ? .warning : .informational
             NSApp.activate(ignoringOtherApps: true)
-            alert.runModal()
+            _ = alert.runInLanguage()
             self?.refreshIntegrated()
         }
     }
@@ -210,6 +210,12 @@ extension App {
                 if (value as? Bool ?? false) != defaults.bool(forKey: "agyQuota") { toggleAntigravityQuota() }
             case "hideHotkey":
                 if let v = value as? String { defaults.set(v, forKey: "hideHotkey"); registerHotKey() }
+            case "language":
+                if let v = value as? String, ["auto", "zh-Hans", "zh-Hant", "en"].contains(v) {
+                    defaults.set(v, forKey: "language"); js("setLanguage(\(quote(Lang.current)))"); companionsJS("setLanguage(\(quote(Lang.current)))")
+                    settingsWindow?.title = Lang.t("CrossPet 设置")
+                    statusItem?.button?.toolTip = Lang.t("CrossPet：单击把她叫到最前面，右键打开菜单")
+                }
             case "powerSave":
                 let on = value as? Bool ?? false
                 defaults.set(on, forKey: "powerSave"); js("setPowerSave(\(on))")

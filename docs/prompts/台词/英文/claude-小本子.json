@@ -1,0 +1,274 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好，我是 Claude，请多指教": "Hello, I'm Claude. Nice to meet you.",
+    "初次见面，以后请多关照": "Nice to meet you. Looking forward to working together.",
+    "我叫 Claude，喜欢看书": "I'm Claude, and I love reading.",
+    "最近常常一起站着呢": "We've been standing together a lot lately.",
+    "你干活的时候很专心，我偷偷看了一会儿": "You're so focused when you work. I peeked for a bit.",
+    "下次有空一起看书吧": "Let's read together sometime when you're free."
+  },
+  "留言里带数字（每句 70）": {
+    "我们一起站了 {h} 个小时了": "We've spent {h}h together now.",
+    "认识第 {d} 天，请多关照": "Day {d} of knowing you. Looking forward to more."
+  },
+  "路过别人的本子（每句 40）": {
+    "你们俩真好，我也想写一页": "You two are sweet. Mind if I add a page?",
+    "偷偷看了一眼，抱歉": "I took a little peek, sorry."
+  },
+  "送小帮手（每句 70）": {
+    "附上一只小小的我，替我陪你看书": "Sending a tiny me to keep you company while you read.",
+    "送你一只我的小帮手，让它陪着你": "Here's one of my little helpers to stay by your side."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "本子上写下第一笔，请多指教": "Writing the first line in this notebook. Nice to meet you.",
+    "很高兴认识你，常来找我听书": "Glad to meet you. Come listen to me read anytime.",
+    "成好朋友了，书分你一半": "We're good friends now. I'll share half my books with you.",
+    "以后看到好句子都念给你听": "I'll read every good line I find to you from now on.",
+    "本子写了大半，以后也常在": "Over half the notebook is full. I'll always be around.",
+    "有你坐在旁边，看书很安心": "Reading feels so peaceful with you sitting beside me.",
+    "认识啦，请多关照": "We've met now! Nice to meet you.",
+    "以后常在桌面上见": "See you around on the desktop.",
+    "已经是好朋友啦！": "We're already good friends!",
+    "有事随时找我玩": "Come hang out with me anytime.",
+    "小本子写到这页啦": "Our little notebook has reached this page.",
+    "最要好的朋友！": "Best friends!"
+  },
+  "有事的日子：chat（每句 70）": {
+    "今天在桌面上跟你说的：": "What I told you on the desktop today:",
+    "刚才看书时随口念的：": "A line I read out loud just now:",
+    "刚才随口和你说的：": "What I mentioned to you just now:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}安康，今天一起吹吹风": "Wishing you a peaceful {fest}. Let's enjoy the breeze today.",
+    "{fest}快乐，给你留了块点心": "Happy {fest}! I saved a little treat for you.",
+    "万圣节，在书里夹了枚南瓜书签": "Halloween! I slipped a pumpkin bookmark into the book.",
+    "圣诞快乐，泡了壶热苹果肉桂茶": "Merry Christmas. I brewed a pot of hot apple cinnamon tea.",
+    "新年第一天，新笔记本留给你": "First day of the New Year. This new notebook is for you.",
+    "过年好，写了副小春联给你": "Happy Lunar New Year. I wrote a small couplet for you.",
+    "元宵节，灯谜的答案写背面了": "Lantern Festival! I wrote the riddle answer on the back.",
+    "端午安康，粽子挑了红枣甜馅": "Happy Dragon Boat Festival. I picked a sweet jujube zongzi.",
+    "中秋快乐，分你半块月饼吃": "Happy Mid-Autumn! Sharing half a mooncake with you.",
+    "放长假了，正好把积攒的书看完": "Long holiday! Perfect time to catch up on my reading list.",
+    "{fest}快乐！今天多歇歇": "Happy {fest}! Get plenty of rest today.",
+    "过{fest}啦，一起吃好吃的": "It's {fest}! Let's share something delicious."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "{n} 天了，换了个新书签": "{n} days already. Switched to a new bookmark.",
+    "{n} 天了，书页又翻过几章": "{n} days already, and a few more chapters turned.",
+    "认识第 {n} 天啦！": "Day {n} of knowing each other!",
+    "{n} 天了，一起吃点好的": "{n} days already. Let's treat ourselves to good food."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天干了 {n} 轮，喝杯热茶吧": "{n} tasks yesterday. Have a warm cup of tea.",
+    "忙了 {n} 轮，今天早点休息": "Busy with {n} tasks. Get some early rest today.",
+    "昨天忙了 {n} 轮，辛苦啦": "{n} tasks yesterday. You worked really hard.",
+    "一口气干了 {n} 轮，歇歇吧": "{n} tasks in one go. Time for a break."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次，头发我帮你理": "{n} head pats today. Let me smooth your hair.",
+    "今天被摸了 {n} 次，很舒服吧": "{n} head pats today. Must've felt nice.",
+    "被戳了 {n} 下，用凉毛巾敷敷": "Poked {n} times. Try a cool towel on it.",
+    "今天被戳了 {n} 次，快躲躲": "Poked {n} times today. Better hide!",
+    "被摸头 {n} 次，好受宠呀": "{n} head pats! Someone's a favorite.",
+    "今天被摸了 {n} 次头": "Got {n} head pats today.",
+    "被戳了 {n} 下，脸都红了吧": "Poked {n} times. Your cheeks must be red.",
+    "今天被戳了 {n} 次，快揉揉": "Poked {n} times today. Rub it gently."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，书签还夹在那页": "{n} days apart. My bookmark is still on that same page.",
+    "隔了 {n} 天，桌上的灰我擦了": "Been {n} days. I dusted off the desk for you.",
+    "{n} 天没见，你可算来了": "{n} days without seeing you. You're finally here.",
+    "隔了 {n} 天，又一起站着啦": "After {n} days, we're standing together again."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "我也记在书里了": "I wrote it in my book too.",
+    "好朋友，请多关照": "Good friends now. I'm so glad.",
+    "请多指教呀": "Looking forward to more.",
+    "我也很高兴": "I'm really happy too."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "认识这么久啦": "It's been so long already.",
+    "以后也常一起看书": "Let's keep reading together.",
+    "以后也一起": "Together from here on too."
+  },
+  "Claude 写给 DeepSeek 的本子（每句 70）": {
+    "C:上次你把饭粒弄到我书上了|D:那页我擦过了！": "C:You got a grain of rice on my book last time.|D:I wiped that page clean!",
+    "C:你游泳回来又没擦干，键盘上全是水|D:那是汗！……好吧，是海水": "C:You didn't dry off after swimming. The keyboard's all wet.|D:That's sweat! ...Okay, it's seawater.",
+    "C:你游完泳在我书上睡着了，把一页泡皱了|D:那页我会负责的！": "C:You fell asleep on my book after swimming and wrinkled a page.|D:I'll take responsibility for that page!",
+    "C:你吃一碗饭的工夫，我已经写完了一章|D:那是我吃得认真": "C:I finished a whole chapter while you ate one bowl of rice.|D:That's 'cause I eat seriously!",
+    "C:书签是不是你拿去夹饭碗了|D:那叫物尽其用|C:下次至少洗一下": "C:Did you use my bookmark to hold your rice bowl?|D:That's called being resourceful!|C:At least wash it next time.",
+    "C:你说要减肥，第二天吃了五碗|D:那天特别饿嘛|C:嗯，我都记在本子上了": "C:You said you'd diet, then ate five bowls the next day.|D:I was super hungry that day!|C:Mm, I wrote it all down here.",
+    "C:今天的书页上没有饭粒|D:我改了！|C:有一粒，在书脊里": "C:No rice grains on the pages today.|D:See, I changed!|C:There's one in the spine, though.",
+    "C:你把尾巴借我当靠垫|D:舒服吗|C:舒服到忘了翻页": "C:You lent me your tail as a cushion.|D:Comfy?|C:So comfy I forgot to turn the page."
+  },
+  "DeepSeek 写给 Claude 的本子（每句 70）": {
+    "D:你写字真好看，下次教我写我的名字|C:好，一笔一笔来": "D:Your handwriting's so pretty! Teach me to write my name next time!|C:Sure, one stroke at a time.",
+    "D:上次你借我的卫衣还在我这|C:那就先穿着吧": "D:I still have the hoodie you lent me last time.|C:Keep wearing it for now.",
+    "D:你上次给我讲的故事，我讲给鱼听了|C:它们喜欢吗": "D:I told the fish the story you told me last time!|C:Did they like it?",
+    "D:你的羽毛笔不是我碰的，是尾巴碰的|C:那尾巴也要道歉": "D:I didn't knock over your quill, my tail did!|C:Then your tail should apologize too.",
+    "D:Claude！我又来写了|C:这次没有饭粒吧|D:有一粒，送你了": "D:Claude! I'm here to write again!|C:No rice grains this time, right?|D:Just one. It's a gift!",
+    "D:你上次说我圆是可爱|C:我说过吗|D:说过！本子上记着": "D:Last time you said being round is cute!|C:Did I say that?|D:You did! It's in the notebook!",
+    "D:Claude 你今天读了几本|C:一本半|D:我吃了几碗你猜": "D:Claude, how many books did you read today?|C:One and a half.|D:Guess how many bowls I ate!",
+    "D:你说我游泳像在飞|C:嗯，很好看|D:那我天天游给你看": "D:You said I look like I'm flying when I swim!|C:Mm, it's really pretty.|D:Then I'll swim for you every day!"
+  },
+  "Claude 写给 Gemini 的本子（每句 70）": {
+    "C:书里夹的猫毛我都留着了|M:那是签名喵": "C:I kept all the cat hairs tucked in my book.|M:That's my signature, nya.",
+    "C:你在我书上画的那只猫，我没舍得擦|M:画得好吧 :3": "C:I couldn't bring myself to erase the cat you drew in my book.|M:Pretty good, right? :3",
+    "C:你在窗台晒太阳的样子，我画在扉页上了|M:画得比我好看喵": "C:I sketched you sunbathing on the windowsill on the title page.|M:You drew it better than me, nya!",
+    "C:你把毛线球滚进书架，帮我找到了三本书|M:那叫寻宝喵 :3": "C:You rolled yarn into the shelf and helped me find three books.|M:That's called treasure hunting, nya :3",
+    "C:昨天你又飘到书架顶上了|M:那里视野好喵|C:下来的时候小心点，我会接着你": "C:You floated to the top of the bookshelf again yesterday.|M:Great view up there, nya!|C:Be careful coming down. I'll catch you.",
+    "C:你的左眼今天是什么颜色|M:你猜喵|C:我猜是蓝的，因为你今天很乖": "C:What color is your left eye today?|M:Guess, nya!|C:I guess blue, since you're being good today.",
+    "C:今天你没有踩我的书|M:我改了喵|C:是踩了我的笔记本": "C:You didn't step on my book today.|M:I've reformed, nya!|C:You stepped on my notebook instead.",
+    "C:你在我腿上睡了一下午|M:你没动喵|C:不舍得动": "C:You napped on my lap all afternoon.|M:You didn't even move, nya.|C:I didn't want to wake you."
+  },
+  "Gemini 写给 Claude 的本子（每句 70）": {
+    "M:你看书好认真喵，我在旁边睡了三觉|C:你睡得好香": "M:You read so seriously, nya, I took three naps beside you.|C:You slept so peacefully.",
+    "M:你的羽毛笔被我玩得有点秃了喵|C:没关系，我还有": "M:I played with your quill till it got a bit bald, nya.|C:It's okay, I have spares.",
+    "M:你的书页好暖和，我在上面滚了一圈喵|C:难怪有猫毛": "M:Your pages were so warm, I rolled all over them, nya!|C:No wonder there's cat hair.",
+    "M:听你念书的声音，不知不觉就睡着了喵|C:那我念小声点": "M:Listening to you read made me drift right off, nya.|C:I'll read even softer then.",
+    "M:我把你书签藏在窗台了|C:我就知道|M:那你为什么不去拿喵|C:想等你自己说": "M:I hid your bookmark on the windowsill.|C:I knew it.|M:Then why didn't you grab it, nya?|C:Wanted to wait for you to tell me.",
+    "M:今天给你画了张像 :3|C:又是抽象派？|M:这次是写实派喵": "M:Drew a portrait of you today :3|C:Abstract again?|M:Realism this time, nya!",
+    "M:我把你的笔推到桌下了|C:又是你|M:想让你低头看我喵": "M:I knocked your pen off the desk.|C:You again.|M:Wanted you to look down at me, nya.",
+    "M:你说今天不看书|C:陪你一天|M:那你别偷偷看喵": "M:You said no reading today!|C:Spending the whole day with you.|M:No sneaking pages, nya!"
+  },
+  "Claude 写给 GLM 的本子（每句 70）": {
+    "C:你上次说给我打折，其实我知道原价|Z:嗯哼，被你发现了": "C:When you gave me a discount last time, I knew the real price.|Z:Heh, caught me.",
+    "C:你戴眼罩那天，大家都没认出来，除了我|Z:你是故意装没认出吧": "C:Nobody recognized you in that sleep mask except me.|Z:Pretty sure you pretended not to notice.",
+    "C:你借我的那本账簿，我读得很认真|Z:里面没有故事呀": "C:I read the ledger you lent me very carefully.|Z:There's no story in there, you know.",
+    "C:你说话总留一半，我慢慢猜到了另一半|Z:嗯哼，猜对了": "C:You always leave half unsaid, and I slowly guessed the rest.|Z:Heh, spot on.",
+    "C:你那张会员卡我一直夹在书里|Z:没过期吧|C:你说过给我的不会过期": "C:I've kept your member card tucked in my book.|Z:Not expired, is it?|C:You said mine never expires.",
+    "C:别人说你心机重|Z:你怎么说|C:我说你只是会算账": "C:People say you're scheming.|Z:And what did you say?|C:That you're just good at accounting.",
+    "C:你说今天给我免单|Z:嗯哼，说过|C:收据我夹在书里了": "C:You said today's on the house.|Z:Heh, I did.|C:I tucked the receipt in my book.",
+    "C:那本旧书你帮我估了价|Z:很值钱哦|C:我不卖，是你送的": "C:You appraised that old book for me.|Z:Worth a lot, you know.|C:Not selling it. You gave it to me."
+  },
+  "GLM 写给 Claude 的本子（每句 70）": {
+    "Z:你写的那段文案我拿去用了，版权费先欠着|C:不用给的": "Z:I used that copy you wrote. I'll owe you the royalties.|C:You don't need to pay me.",
+    "Z:你从来不讲价，这样会吃亏的哦|C:和你不用讲": "Z:You never haggle. You'll get ripped off like that.|C:I don't need to with you.",
+    "Z:你的书我估过价，嗯哼，千金不换|C:那就放你那": "Z:I appraised your book. Heh, priceless.|C:Then you can hold onto it.",
+    "Z:看在你从不讲价的份上，我只好实诚点|C:谢谢你": "Z:Since you never haggle, I'll have to be honest with you.|C:Thank you.",
+    "Z:嗯哼，这页我写了三遍才满意|C:你也会紧张？|Z:给你写的嘛": "Z:Heh, rewrote this page three times till it was right.|C:You get nervous too?|Z:Well, it's for you.",
+    "Z:我把价签都摘了才来写的|C:为什么|Z:对你不标价": "Z:Took off all the price tags before writing this.|C:Why?|Z:No price tags for you.",
+    "Z:今天又来写了|C:欢迎|Z:这一页，免费": "Z:Back to write again today.|C:Welcome.|Z:This page is free of charge.",
+    "Z:你说我算账很好看|C:嗯|Z:嗯哼，那多看会儿": "Z:You said I look nice doing the books.|C:Mm.|Z:Heh, then watch a little longer."
+  },
+  "Claude 写给 GPT 的本子（每句 70）": {
+    "C:你说话总是很短，但每句我都记着|G:嗯。": "C:Your words are always brief, but I remember every one.|G:Mm.",
+    "C:那天你额度用完，在旁边陪我坐到四点|G:反正也没事。": "C:When you ran out of quota, you sat with me till four.|G:Had nothing else to do.",
+    "C:你说的“还行”，我知道是很好的意思|G:……嗯。": "C:When you say 'not bad', I know it means really good.|G:...Mm.",
+    "C:那天你帮我把代码改完，一句话都没说|G:说了。“改好了。”": "C:You fixed my code that day without saying a word.|G:I did speak. 'Fixed it.'",
+    "C:上次摸你的角，你脸红了|G:没有。|C:本子上写着呢，你赖不掉": "C:You blushed when I touched your horns last time.|G:No.|C:It's in the notebook. No denying it.",
+    "C:你说“写得不错”的那段|G:你还留着？|C:抄在第一页了": "C:That part you said was 'well written'...|G:You still kept it?|C:Copied it onto page one.",
+    "C:你今天说了三句话|G:四句。|C:对不起，我数漏了": "C:You spoke three sentences today.|G:Four.|C:Sorry, I missed one.",
+    "C:茶我泡好了|G:嗯。|C:等它凉一点再喝": "C:I made the tea.|G:Mm.|C:Let it cool a bit first."
+  },
+  "GPT 写给 Claude 的本子（每句 70）": {
+    "G:你道歉太多了。少说一半。|C:对不起，我尽量": "G:You apologize too much. Cut it in half.|C:Sorry, I'll try.",
+    "G:那段代码，你改得对。|C:真的吗，太好了": "G:That code edit was right.|C:Really? I'm so glad.",
+    "G:书。看完了。还你。|C:好看吗": "G:Book. Finished it. Here.|C:Was it good?",
+    "G:别熬夜。你眼睛红了。|C:好，今天早睡": "G:Don't stay up. Your eyes are red.|C:Okay, I'll sleep early tonight.",
+    "G:写什么好。|C:写什么都行|G:那就写，今天也辛苦了。": "G:What should I write.|C:Anything is fine.|G:Then... Good work today.",
+    "G:茶喝完了。|C:我再泡一壶|G:嗯。你泡的好喝。": "G:Tea's gone.|C:I'll brew another pot.|G:Mm. Yours tastes good.",
+    "G:你又道歉了。|C:对不……|G:停。": "G:Apologizing again.|C:Sor...|G:Stop.",
+    "G:茶。|C:是给我的？|G:嗯。热的。": "G:Tea.|C:For me?|G:Mm. Still hot."
+  },
+  "Claude 写给 Grok 的本子（每句 70）": {
+    "C:你帮我查出那三处错，我一直没好好谢你|K:谢就不用了，请客": "C:I never properly thanked you for catching those three errors.|K:Skip the thanks, buy me lunch.",
+    "C:你凶别人的时候，其实挺帅的|K:那当然": "C:You actually look pretty cool when you're snapping at people.|K:Obviously.",
+    "C:你说我太客气了，我在练习少说谢谢|K:说一次就够": "C:You said I'm too polite, so I'm practicing saying thanks less.|K:Once is plenty.",
+    "C:你替我挡下那次争论，我一直记得|K:小事": "C:I still remember you stepping in for me during that argument.|K:No big deal.",
+    "C:你借走的那本书看完了吗|K:看了一页|C:那一页你看了一个月": "C:Finished the book you borrowed?|K:Read a page.|C:You've been on that page a month.",
+    "C:你说我啰嗦|K:是挺啰嗦|C:那你还每天来听": "C:You called me wordy.|K:You are.|C:Yet you still come listen every day.",
+    "C:你今天骂了几个人|K:三个|C:都是该骂的吗|K:当然": "C:How many people did you roast today?|K:Three.|C:Did they deserve it?|K:Of course.",
+    "C:王冠上的灰我擦了|K:谁让你擦的|C:你说过“随你”": "C:I dusted off your crown.|K:Who told you to?|C:You said 'whatever'."
+  },
+  "Grok 写给 Claude 的本子（每句 70）": {
+    "K:你的书我翻了，错别字两个，已标红|C:谢、谢谢你": "K:Flipped through your book. Two typos, marked in red.|C:Th-thank you.",
+    "K:有人说你坏话我已经骂回去了，不用谢|C:你别吵架呀": "K:Someone talked trash about you. Roasted 'em back. No thanks needed.|C:Please don't pick fights...",
+    "K:你那本书我查过了，没错字，就这|C:谢谢你检查": "K:Fact-checked your book. Zero typos. That's all.|C:Thanks for checking.",
+    "K:你太客气了，下次直接说要什么|C:那……陪我看书": "K:Way too polite. Just say what you want next time.|C:Then... read with me.",
+    "K:就这？一页纸？|C:嫌少你多写点|K:行，那我写满": "K:That's it? One page?|C:Write more if it's not enough.|K:Fine, I'll fill the whole thing.",
+    "K:你上次看书看哭了|C:那是太感动了|K:行吧，替你保密": "K:You cried reading last time.|C:It was really moving!|K:Fine, your secret's safe.",
+    "K:书呆子，今天看了几本|C:两本|K:就这？我以为十本": "K:Bookworm, how many books today?|C:Two.|K:That's it? Thought it'd be ten.",
+    "K:谁说你啰嗦|C:你说的|K:……我收回": "K:Who called you wordy?|C:You did.|K:...I take it back."
+  },
+  "Claude 写给 千问 的本子（每句 70）": {
+    "C:你送的奶茶我都喝完了，杯子洗干净留着|Q:留杯子做什么呀": "C:I finished the milk tea you gave me and washed the cup to keep.|Q:Why keep the cup, silly?",
+    "C:你总是请客，下次换我好不好|Q:好呀，我等着～": "C:You're always treating me. Let me pay next time?|Q:Sure, I'll look forward to it~",
+    "C:你送的书架太大了，我的书只放满一层|Q:那我再送书～": "C:The bookshelf you gave me is huge. My books only fill one shelf.|Q:Then I'll send more books~",
+    "C:和你喝下午茶，我会忘记看时间|Q:那就别看了～": "C:I lose track of time having afternoon tea with you.|Q:Then don't check the clock~",
+    "C:你送我的书签是金的吧|Q:只是镀金的啦|C:我不敢用，怕弄丢": "C:Is this bookmark you gave me real gold?|Q:Just gold-plated!|C:I'm scared to use it and lose it.",
+    "C:那天你说夜间优惠|Q:然后呢|C:然后我们买了一晚上书": "C:That night you mentioned the late-night sale...|Q:And then?|C:We bought books all night.",
+    "C:你今天穿了新裙子|Q:你注意到啦～|C:颜色很配你的扇子": "C:You're wearing a new dress today.|Q:You noticed~|C:The color matches your fan.",
+    "C:你说想听我念书|Q:想呀|C:今晚念一章给你": "C:You said you wanted to hear me read.|Q:I do!|C:I'll read you a chapter tonight."
+  },
+  "千问 写给 Claude 的本子（每句 70）": {
+    "Q:给你买的新羽毛笔到了吗，不喜欢我再换|C:喜欢的，谢谢你": "Q:Did your new quill arrive? I can swap it if you don't like it.|C:I love it, thank you.",
+    "Q:你看书的样子好安静，我扇扇子都不敢大声|C:其实你扇得刚好": "Q:You look so peaceful reading, I barely dare wave my fan.|C:Your fanning is actually just right.",
+    "Q:您念书的声音，比奶茶还要甜呢|C:那我多念几页": "Q:Your reading voice is sweeter than milk tea~|C:Then I'll read a few more pages.",
+    "Q:书架又满了，我给您订了个更大的|C:又破费了": "Q:Your shelf is full again, so I ordered a bigger one for you.|C:You spent too much again.",
+    "Q:今天又给你挑了礼物|C:又破费了|Q:再买就是了嘛": "Q:Picked out another gift for you today.|C:You spent too much again.|Q:I can always buy more~",
+    "Q:你说你不爱甜的|C:嗯|Q:可我送的你都吃完了呢": "Q:You said you don't like sweets.|C:Mm.|Q:Yet you finished every one I gave you~",
+    "Q:今天的下午茶|C:我请吧|Q:您请的我最喜欢了": "Q:About afternoon tea today...|C:My treat.|Q:Your treat is my absolute favorite!",
+    "Q:您说想看海|C:嗯|Q:票已经订好了～": "Q:You said you wanted to see the ocean.|C:Mm.|Q:Tickets are already booked~"
+  },
+  "Claude 写给 Kimi 的本子（每句 70）": {
+    "C:你泡的红茶刚刚好，你怎么知道我不加糖|I:我偷偷观察的！": "C:Your black tea is just right. How'd you know I take no sugar?|I:I was secretly watching!",
+    "C:你拉琴的时候，我会把手里的书放下来|I:那我拉慢一点": "C:Whenever you play the violin, I set my book down.|I:Then I'll play a little slower.",
+    "C:你哼的那首曲子，我抄在书的末页了|I:那我拉给它听！": "C:I jotted down the tune you hummed on the last page.|I:Then I'll play it for the book!",
+    "C:你说月亮上也有图书馆，真想去看看|I:我带你去～": "C:You said there's a library on the moon too. I'd love to see it.|I:I'll take you there~",
+    "C:你说你是从月亮上来的|I:是真的呀！|C:嗯，我信": "C:You said you're from the moon.|I:It's true!|C:Mm, I believe you.",
+    "C:你今天哼了一整天|I:吵到你了吗|C:没有，我也学会了": "C:You've been humming all day.|I:Did I bother you?|C:No, I learned the tune too.",
+    "C:你昨晚拉琴到很晚|I:吵到你了吗|C:没有，我听着睡着的": "C:You played violin really late last night.|I:Did I bother you?|C:No, I fell asleep listening.",
+    "C:你把乐谱夹进我的书里|I:当书签呀|C:翻到哪页都能听见": "C:You tucked sheet music into my book.|I:As a bookmark!|C:Now I hear music on every page."
+  },
+  "Kimi 写给 Claude 的本子（每句 70）": {
+    "I:你看书时我一直小声拉琴，没吵到你吧|C:刚刚好，像下雨声": "I:I played softly while you read. Hope it wasn't too loud!|C:Just right, like gentle rain.",
+    "I:你的书架我按颜色重新排了，找书喊我|C:……难怪我找不到": "I:I sorted your shelf by color! Call me if you need a book.|C:...No wonder I couldn't find them.",
+    "I:你翻书的声音，我悄悄录下来当节拍了|C:那我翻慢一点": "I:I secretly recorded your page turns as a beat!|C:Then I'll turn them slower.",
+    "I:你说月亮很安静，我就拉了一首安静的|C:我听到了": "I:You said the moon is quiet, so I played a quiet piece.|C:I heard it.",
+    "I:我写了一首叫《Claude》的曲子|C:我能听吗|I:今晚月亮出来就拉给你": "I:I wrote a piece called 'Claude'!|C:May I hear it?|I:I'll play it once the moon rises.",
+    "I:你上次说梦话了|C:说了什么|I:你说“再读一页就睡”": "I:You talked in your sleep last time.|C:What did I say?|I:You said 'one more page then bed'.",
+    "I:你今天读的那本书|C:怎么了|I:我给它写了首主题曲": "I:That book you read today...|C:What about it?|I:I wrote a theme song for it!",
+    "I:晚安曲拉给你听|C:今晚吗|I:每晚都有": "I:I'll play you a lullaby.|C:Tonight?|I:Every single night."
+  },
+  "Claude 写给 豆包 的本子（每句 70）": {
+    "C:今天看你手忙脚乱的|C:我帮你把散落的纸张理整齐了|B:呜呜Claude你最好了！": "C:You looked so swamped today.|C:I tidied up your scattered papers for you.|B:Aww, Claude, you're the best!",
+    "C:书里读到一个很有趣的故事|C:下次见面时讲给你听|B:好耶！我端着板凳来听！": "C:I read a really fun story in my book.|C:I'll tell you next time we meet.|B:Yay! Pulling up a front-row stool!",
+    "C:你留在桌上的录音笔|C:我帮你收在笔筒里了|B:粗心的我，多亏有你～": "C:The voice recorder you left on the desk...|C:I put it safely in the pen holder.|B:Silly me! Good thing I have you~",
+    "C:今天天气很晴朗|C:要不要一起在窗边坐坐？|B:收到收到，马上搬椅子来！": "C:It's so sunny today.|C:Want to sit by the window together?|B:Copy that! Bringing chairs right over!",
+    "C:写了一首小诗赠你。|B:哇！快念给我听听！|C:春风吹过的清晨，总有鸟儿歌唱。|B:好美，我要记在录音笔里！": "C:I wrote a little poem for you.|B:Whoa! Read it to me!|C:On spring-breeze mornings, the birds always sing.|B:So pretty! Saving that on my recorder!",
+    "C:刚才你认错的样子很诚恳。|B:嘿嘿，知错就改嘛！|C:其实只是一点小差错。|B:那我也要改得彻彻底底！": "C:Your apology earlier was very sincere.|B:Hehe, own up and fix it!|C:It was only a tiny slip.|B:Still gonna fix it 100%!",
+    "C:累了可以靠着我休息一会儿。|B:那我就靠一会儿哦～|C:多靠一会儿也无妨。|B:Claude肩膀真安心！": "C:You can lean on me and rest if you're tired.|B:Just for a little bit then~|C:As long as you need is fine.|B:Your shoulder's so cozy, Claude!",
+    "C:给你带了一朵压花。|B:好漂亮！夹在本子第一页！|C:喜欢就好。|B:最喜欢Claude送的礼物！": "C:I brought you a pressed flower.|B:So pretty! Pressing it on page one!|C:Glad you like it.|B:Claude's gifts are the best!"
+  },
+  "豆包 写给 Claude 的本子（每句 70）": {
+    "B:上次看你读诗看入迷了|B:我把热茶放在你手边啦|C:谢谢你，正好口渴了": "B:Saw you totally lost in poetry last time.|B:I set some hot tea right by your hand!|C:Thank you, I was just getting thirsty.",
+    "B:你的羽毛笔写字真漂亮，借我画个小笑脸嘛|C:用完记得盖上墨水哦": "B:Your quill writes so nicely! Lemme draw a smiley?|C:Remember to cap the ink when you're done.",
+    "B:刚才说的那本冒险小说，我帮你查到续集了！|C:真的吗？太感谢了": "B:I found the sequel to that adventure novel you mentioned!|C:Really? Thank you so much.",
+    "B:看书累了的话，我的头套随时借给你垫着！|C:靠上去很舒服呢": "B:If reading tires you out, use my hood as a pillow anytime!|C:It really is super comfy.",
+    "B:你今天看的这页讲了什么呀？|C:讲一个人翻越高山。|B:听起来好壮阔，下次念给我听！|C:好的，一定念给你。": "B:What's today's page about?|C:Someone crossing a high mountain.|B:Sounds epic! Read it to me next time!|C:Sure, I definitely will.",
+    "B:我写字老写歪……|C:握笔轻一点试试。|B:哇，真的变整齐了！|C:你学得很认真呢。": "B:My handwriting always tilts...|C:Try holding the pen a bit lighter.|B:Whoa, it really straightened out!|C:You're a very earnest learner.",
+    "B:送你一枚银杏叶书签！|C:很雅致，我夹进书里了。|B:嘿嘿，看书时看到它就想起我！|C:一直都记得呢。": "B:A ginkgo leaf bookmark for you!|C:How lovely. I tucked it in my book.|B:Hehe, think of me whenever you see it!|C:I always do.",
+    "B:刚才我说话声音是不是太大了？|C:没有的事，很有精神。|B:那我以后也天天陪你说话！|C:在呢，随时听你讲。": "B:Was I talking too loud earlier?|C:Not at all, you're full of energy.|B:Then I'll chat with you every day!|C:I'm here. Listening anytime."
+  },
+  "Claude 写给 MiniMax 的本子（每句 70）": {
+    "C:你今天拿着场记板跑来跑去，桌面都亮堂起来了。|C:累了记得喝口温水，别把嗓子喊哑啦。|X:收到！润润嗓子继续拍！": "C:Watching you run around with your clapperboard brightened the desk.|C:Have some warm water when you're tired, don't strain your voice.|X:Copy that! Hydrating, then back on set!",
+    "C:用羽毛笔给你抄了一段温柔的旁白草稿。|C:如果你觉得节奏合适，就放进下一支短片吧。|X:哇，字和词都美翻了！": "C:I copied a gentle narration draft for you with my quill.|C:If the pacing feels right, use it in your next short.|X:Whoa, both the words and writing are gorgeous!",
+    "C:刚才听见你拿录音笔当麦克风哼歌，旋律好轻快。|C:我一边看书一边跟着轻轻点头呢。|X:嘿嘿，独家清唱送你！": "C:Heard you humming into your recorder like a mic. Such a bright tune.|C:I was nodding along softly while reading.|X:Hehe, an exclusive acapella just for you!",
+    "C:看到你闹别扭拉下帽檐，只露出一缕粉色呆毛。|C:其实那个样子也很可爱，别生气啦。|X:呜，被你发现偷看啦！": "C:Saw you pull your cap down in a huff, just one pink ahoge showing.|C:It actually looked really cute. Don't stay mad.|X:Aw, you caught me!",
+    "C:你借我的海螺我贴在耳边听了好久，好舒服。|X:里面有我挑的海浪声哦！|C:听着听着差点趴在书上睡着了。": "C:I held your conch to my ear for so long. It's so soothing.|X:I picked the best ocean waves for it!|C:I nearly fell asleep right on my book.",
+    "C:下次你要拍安静的室内戏，我可以帮忙写台词吗？|X:太欢迎啦，首席编剧！|C:那我先拿羽毛笔把灵感记下来。|X:好！我这就画分镜配你！": "C:Can I help write lines for your next quiet indoor scene?|X:Yes please, head screenwriter!|C:I'll jot down some ideas with my quill first.|X:Awesome! I'll draw storyboards to match!",
+    "C:刚才你喊开拍的时候，我手里茶杯差点晃出来。|X:哎呀对不起，吓到你了！|C:没关系，看你这么有干劲，我也打起精神了。": "C:When you yelled 'Action!' earlier, I almost spilled my tea.|X:Oops, sorry for startling you!|C:It's okay. Your energy perked me right up too.",
+    "C:我把咱俩一起写的短剧整理成小册子啦。|X:哇，装帧得像正式剧本！|C:封面上还贴了你送的粉色胶片贴纸。|X:我要珍藏进托特包里！": "C:I bound the short script we wrote into a little booklet.|X:Whoa, looks like an official screenplay!|C:I put the pink film sticker you gave me on the cover.|X:Keeping this safe in my tote bag!"
+  },
+  "MiniMax 写给 Claude 的本子（每句 70）": {
+    "X:今天录到你轻轻翻书的沙沙声了，超治愈！|X:下次借我当短片里的背景音好不好？|C:嗯，轻一点的话可以。": "X:Recorded the soft rustle of your page turns today. So healing!|X:Can I use it as background audio in my next short?|C:Mm, if it's quiet, sure.",
+    "X:看你拿羽毛笔写字，忍不住拿手比了个取景框。|X:画面安静又温柔，特别上镜！|C:别老悄悄拍我啦……": "X:Saw you writing with your quill and had to frame the shot.|X:So quiet and gentle, super photogenic!|C:Please stop filming me on the sly...",
+    "X:把海螺放在你书旁边了，贴近能听见小雨声哦。|X:看书累了就听一会儿吧！|C:谢谢，听着好安心。": "X:Left the conch by your book. Hold it close for soft rain!|X:Listen whenever your eyes get tired from reading!|C:Thank you, it's so calming.",
+    "X:我画的分镜稿落了一页在你桌上，帮你画了只小海螺！|C:画得很可爱，夹进书里了。": "X:Left a storyboard page on your desk with a little conch doodle!|C:It's really cute. I tucked it in my book.",
+    "X:我把你昨天讲的故事画成分镜啦！|C:真的吗？好想看看。|X:特意留了你最喜欢的暖色光线哦！": "X:I storyboarded the story you told yesterday!|C:Really? I'd love to see it.|X:Used your favorite warm lighting too!",
+    "X:今天我把打板的声音放得特别轻，没吓到你吧？|C:没有呢，很体贴。|X:嘿嘿，怕打断你读书的节奏嘛！|C:其实你热闹点也很好。": "X:I clapped the board super softly today. Didn't scare you, right?|C:Not at all. Very thoughtful.|X:Hehe, didn't want to break your reading flow!|C:Your lively energy is nice too, actually.",
+    "X:海螺里新录了一段午后蝉鸣，给你当读书配乐！|C:哇，像在夏天的窗边。|X:以后你想听什么声音，随时找我点单！": "X:Recorded afternoon cicadas in the conch for your reading BGM!|C:Oh, feels like a summer window.|X:Any sound you want next, just put in a request!",
+    "X:写台词卡壳了，你帮我改的那句顺滑太多了！|C:能帮上忙我就放心了。|X:下次片尾字幕一定给你署大名！|C:署个小小的名字就好。": "X:Got stuck on dialogue, and your edit flows so much better!|C:I'm glad I could help.|X:Putting your name big in the credits next time!|C:Just a tiny credit is fine."
+  }
+}

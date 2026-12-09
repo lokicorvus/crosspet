@@ -1,0 +1,134 @@
+"""显示语言。代码里只写简体，繁体在显示时按 web/zh-hant.js 转（规则和 app/web/lang.js 一致：从左往右，先找最长的词，再逐字）。
+
+网页里的字由 lang.js 管，这里只管菜单、弹窗、窗口标题。
+"""
+
+from __future__ import annotations
+
+import json
+import locale
+import os
+import re
+from pathlib import Path
+
+_TABLE: tuple[dict[str, str], dict[str, str], int] | None = None
+_choice = "auto"
+_file: Path | None = None
+
+
+def setup(web_dir: Path, choice: str | None) -> None:
+    global _file, _choice
+    _file = Path(web_dir) / "zh-hant.js"
+    _choice = choice if choice in ("zh-Hans", "zh-Hant", "en") else "auto"
+
+
+def choice() -> str:
+    return _choice
+
+
+def current() -> str:
+    if _choice != "auto":
+        return _choice
+    sys_lang = ""
+    for k in ("LANGUAGE", "LC_ALL", "LC_MESSAGES", "LANG"):
+        sys_lang = os.environ.get(k, "").split(":")[0]
+        if sys_lang:
+            break
+    sys_lang = (sys_lang or locale.getlocale()[0] or "").lower().replace("_", "-")
+    return "zh-Hant" if sys_lang.startswith(("zh-hant", "zh-tw", "zh-hk", "zh-mo")) else "zh-Hans"
+
+
+def _table() -> tuple[dict[str, str], dict[str, str], int]:
+    global _TABLE
+    if _TABLE is None:
+        try:
+            data = json.loads(_file.read_text(encoding="utf-8").splitlines()[1])  # 第一行是 JS 赋值，第二行是 JSON
+            c = data["c"]
+            _TABLE = (dict(zip(c[::2], c[1::2])), data["p"], max(map(len, data["p"])))
+        except Exception:
+            _TABLE = ({}, {}, 1)
+    return _TABLE
+
+
+def convert(s: str) -> str:
+    chars, words, longest = _table()
+    out, i = [], 0
+    while i < len(s):
+        for n in range(min(longest, len(s) - i), 1, -1):
+            hit = words.get(s[i : i + n])
+            if hit is not None:
+                out.append(hit)
+                i += n
+                break
+        else:
+            out.append(chars.get(s[i], s[i]))
+            i += 1
+    return "".join(out)
+
+
+_EN: tuple[dict[str, str], list[tuple[re.Pattern, list[str], str]]] | None = None
+_SLOT = re.compile(r"\{(\d)(#?)\}")
+
+
+def _english_table():
+    global _EN
+    if _EN is None:
+        exact, forms = {}, []
+        try:
+            table = json.loads((_file.parent / "en.js").read_text(encoding="utf-8").split("\n", 1)[1])  # 第一行是 JS 赋值，后面是 JSON
+        except Exception:
+            table = {}
+        for k in sorted(table, key=lambda x: (-len(_SLOT.sub("", x)), x)):
+            slots = list(_SLOT.finditer(k))
+            if not slots:
+                exact[k] = table[k]
+                continue
+            pattern, at = "", 0
+            for m in slots:
+                pattern += re.escape(k[at : m.start()]) + ("([0-9.,:/]+)" if m[2] else "(.+?)")
+                at = m.end()
+            forms.append((re.compile(pattern + re.escape(k[at:]), re.S), [m[1] for m in slots], table[k]))
+        _EN = (exact, forms)
+    return _EN
+
+
+def english(s: str) -> str:
+    """英文：web/en.js，规则和 lang.js 的 english() 一致；查不到的照旧显示简体"""
+    if not re.search("[㐀-鿿]", s):
+        return s
+    exact, forms = _english_table()
+    core = s.strip()
+    if core in exact:
+        return exact[core]
+    for pattern, idx, out in forms:
+        m = pattern.fullmatch(core)
+        if m:
+            for i, n in enumerate(idx):
+                out = out.replace("{%s}" % n, english(m[i + 1].strip()))
+            return out
+    for sep, join in (("\n", "\n"), ("；", "; "), (" · ", " · ")):
+        if sep in s:
+            cut = s.split(sep)
+            done = [english(x) for x in cut]
+            if done != cut:
+                return join.join(done)
+    return s
+
+
+def t(s: str) -> str:
+    if not s:
+        return s
+    lang = current()
+    return convert(s) if lang == "zh-Hant" else english(s) if lang == "en" else s
+
+
+def menu(m):
+    """整个菜单（连子菜单）换成现在的语言"""
+    for item in m.get_children():
+        label = item.get_label()
+        if label:
+            item.set_label(t(label))
+        sub = item.get_submenu()
+        if sub is not None:
+            menu(sub)
+    return m

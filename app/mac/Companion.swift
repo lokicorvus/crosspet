@@ -243,7 +243,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         let settings = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: "")
         settings.target = self
         menu.addItem(settings)
-        NSMenu.popUpContextMenu(menu, with: event, for: view)
+        NSMenu.popUpContextMenu(menu.inLanguage(), with: event, for: view)
     }
     @objc func pat() { js("handleClick('pat')") }
     @objc func poke() { js("handleClick('poke')") }

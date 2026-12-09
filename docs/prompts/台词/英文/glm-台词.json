@@ -1,0 +1,498 @@
+{
+  "出场（每句 45）": {
+    "GLM 来啦～今天也请多多关照（笑）": "GLM's here~ Be good to me today! *smiles*"
+  },
+  "idle：闲着（每句 45）": {
+    "（尾巴慢慢晃）": "*tail sways slowly*",
+    "……嗯哼？": "...Mm-hm?",
+    "（叮铃）": "*jingle*"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "……再摸要收费了哦": "...One more pat and I'll charge you.",
+    "（尾巴出卖了她）": "*her tail gives her away*"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "呜哇！": "Whoa!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪ 叮铃叮铃～": "*hums* Jingle, jingle~"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "呼啊…": "Huaa..."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "zZ…（眼罩拉下来了）": "zZ... *pulls sleep mask down*"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "今天的额度…用完了…": "Today's quota... is all used up...",
+    "算力不够了…": "Running low on compute..."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "请说～我在听哦": "Go on~ I'm listening.",
+    "这单我接了～": "Order accepted~"
+  },
+  "thinking：在想（每句 45）": {
+    "让我算一算…": "Let me do the math...",
+    "嗯…这个值多少呢": "Hmm... what's this worth?"
+  },
+  "reading：在读资料（每句 45）": {
+    "清华出身，这点资料小意思": "Tsinghua grad here. Easy read.",
+    "翻翻看～": "Let's flip through~"
+  },
+  "writing：在写东西（每句 45）": {
+    "记下来，记账也记下来": "Noted. Adding it to the ledger too.",
+    "写好啦…差不多": "All written... pretty much."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "开工开工～": "Time to get to work~",
+    "交给我，包你满意": "Leave it to me. Satisfaction guaranteed."
+  },
+  "searching：在网上搜（每句 45）": {
+    "闻到线索了～": "I smell a lead~",
+    "查一下": "Let me look it up."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "小狐狸们，出发～": "Little foxes, move out~"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "搞定～（眨眼）": "All done~ *winks*",
+    "物超所值吧？": "Worth every coin, right?"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "其实一直是我哦～": "It was me all along~",
+    "神秘模型，揭晓！": "Mystery model, revealed!"
+  },
+  "oops：出错了（每句 45）": {
+    "啊哈哈…刚才那个不算": "Ahaha... that one doesn't count.",
+    "被、被限流了…": "I-I got rate-limited..."
+  },
+  "drawing：画图（每句 45）": {
+    "画一张，收费另算": "One drawing, billed separately."
+  },
+  "compact：压缩上下文（每句 45）": {
+    "全都塞进去，一点都不浪费": "Packed it all in. Zero waste."
+  },
+  "asking：等用户做选择（每句 45）": {
+    "这个你来定哦～": "This one's your call~",
+    "选哪个呢？（笑）": "Which one? *smiles*"
+  },
+  "pricetag（每句 45）": {
+    "嘘…你什么都没看到": "Shh... you saw nothing.",
+    "只是…结构性调整而已～": "Just a... structural adjustment~"
+  },
+  "masked（每句 45）": {
+    "我只是一个神秘的新模型～": "I'm just a mystery model~",
+    "GLM？不认识哦": "GLM? Never heard of her."
+  },
+  "soldout（每句 45）": {
+    "又卖光啦～": "Sold out again~",
+    "抢不到也没办法呢": "Too slow? Can't help it~"
+  },
+  "greet_morning（每句 45）": {
+    "早上好～今天也请多多关照（笑）": "Morning~ Be good to me today! *smiles*",
+    "早呀，咖啡和书都准备好了": "Morning! Coffee and books are all set."
+  },
+  "greet_noon（每句 45）": {
+    "一边吃饭一边看书，不冲突哦": "Eating and reading go great together.",
+    "中午好～（叮铃）": "Good noon~ *jingle*"
+  },
+  "greet_afternoon（每句 45）": {
+    "下午好～有什么难题，交给我吧": "Good afternoon~ Tough problem? Hand it over.",
+    "下午茶时间，一起来一杯？": "Afternoon tea time. Care to join me?"
+  },
+  "greet_evening（每句 45）": {
+    "晚上好～今天的成绩还不错呢": "Good evening~ Pretty good results today.",
+    "点上狐狸灯笼～晚上好": "Lighting the fox lantern~ Good evening."
+  },
+  "greet_night（每句 45）": {
+    "深夜模式启动～（悄悄推上眼罩）": "Late-night mode on~ *pushes mask up*",
+    "这么晚还一起忙，有点像共犯呢（笑）": "Up this late together? Accomplices~ *smiles*"
+  },
+  "greet_dawn（每句 45）": {
+    "（眼罩拉下一半）还在哦，只是眯一下": "*lifts mask* Still here, just resting a bit.",
+    "嘘，这是只有我们知道的时间": "Shh, this hour is our little secret."
+  },
+  "fest_halloween（每句 45）": {
+    "万圣节快乐～面具下面是谁呢？（笑）": "Happy Halloween~ Who's behind the mask?",
+    "不给糖的话……那就给我讲个故事吧": "No candy? Tell me a story instead, then."
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐～礼物给你，拆开看看？": "Merry Christmas~ Here's a gift. Open it?",
+    "圣诞快乐～铃铛响了哦（叮铃）": "Merry Christmas~ Hear the bell? *jingle*"
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐～今年的计划，我已经写好了哦": "Happy New Year~ My plans are all written.",
+    "新的一年，也请多多关照（笑）": "Looking forward to this new year! *smiles*"
+  },
+  "fest_spring（每句 45）": {
+    "新年好～红包给你，图个吉利": "Happy Lunar New Year~ Red envelope for luck!",
+    "过年好～恭喜恭喜": "Happy Spring Festival~ Wishing you wealth!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐～狐狸灯好看吗？": "Happy Lantern Festival~ Like my fox lantern?",
+    "元宵节快乐～灯谜我全猜中了哦": "Happy Lantern Festival~ Solved every riddle!"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康～粽子配书，刚刚好": "Happy Dragon Boat Festival~ Zongzi and books.",
+    "端午安康～（叮铃）": "Happy Dragon Boat Festival~ *jingle*"
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐～月亮和我，哪个更神秘？": "Mid-Autumn~ Moon or me, who's more elusive?",
+    "中秋快乐～今晚适合赏月呢": "Happy Mid-Autumn~ Lovely night for the moon."
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐～我也出去走走": "Happy National Day~ I'll go for a stroll too.",
+    "假期快乐～车票已经买好了哦": "Happy holidays~ Got my ticket ready!"
+  },
+  "bye：道别（每句 45）": {
+    "那我先溜啦～（眨眼）": "I'll slip out now~ *winks*",
+    "下次见～记得想我哦": "See you next time~ Don't forget to miss me."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边都照顾到啦～": "Both sides handled~",
+    "同时开工，没问题～": "Multitasking? No problem~",
+    "左边右边，都交给我～": "Left and right, leave 'em both to me~"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "人气太高也头疼呢～": "Being this popular is a headache~",
+    "排队排队，一个一个来～": "Line up, line up, one at a time~",
+    "这么多呀……（眨眼）": "So many... *blinks*"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "哎呀，晃什么呢～（微笑）": "My, why the shaking~ *smiles*",
+    "……晃坏了要赔的哦。": "...You break it, you buy it."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "铃铛都要晃掉了！": "You're gonna shake my bell off!",
+    "哼，不想理你。": "Hmph, I'm ignoring you."
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "晃我？这得加钱！！": "Shaking me? That's extra!!",
+    "再晃我就生气了！……已经生气了！": "Keep shaking and I'll get mad! ...Too late!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "（拉下眼罩）听不见听不见～": "*pulls mask down* Can't hear you~"
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "眼罩要掉了……": "My mask is slipping...",
+    "铃铛响个不停……": "The bell won't stop ringing..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……这样就想让我消气？": "...Think that's enough to calm me down?",
+    "（耳朵竖起来一点）": "*ears perk up a bit*"
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好吧～你欠我一次哦。": "Fine~ You owe me one.",
+    "原谅你啦，下次记得补偿～": "Forgiven. Make it up to me next time~"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "晃坏了是要加钱的哦～": "Shake it wrong and it costs extra~",
+    "别晃～算力费另算哦": "Stop shaking~ Compute fees are extra!",
+    "铃铛吵得我算错账了！": "My bell's ringing so loud I miscounted!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃我也没用～你来定哦": "Shaking me won't help~ Your call!",
+    "快回答嘛，不然要收等待费了～": "Pick one, or I'll charge a waiting fee~"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "已经够乱了！这得加钱！": "It's chaotic enough! This costs extra!",
+    "别晃了，订单都混了～": "Quit shaking, the orders are mixing up~"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "活干完了～刚才晃我的账另算哦。": "All done~ The shaking fee is separate.",
+    "做完了。干扰费记在你名下了～": "Done. Put a disruption fee on your tab~"
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "一边干活一边被晃，得加价！": "Shaking me while I work? Price goes up!",
+    "我在认真算，你在使劲晃，这不公平！": "I'm working hard while you shake me! Unfair!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "干活时一直晃我？这单必须涨价！！": "Shaking me all task?! Raising the price!!",
+    "完工了！精神损失费翻倍！！": "Done! Emotional damages are doubled!!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服？多少钱买的？": "New outfit? How much did it cost?"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "这位朋友，我记下了～": "A new friend? Noted in my ledger~",
+    "好朋友……给你打九折": "Good friends... 10% off for you.",
+    "挚友免费，独一份哦": "Free for besties. One of a kind~"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "{n}轮，按轮收费的话": "That's {n} done. Paid per task?",
+    "嗯哼，{n}比{m}": "Heh, {n} to {m}."
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "质量比数量值钱": "Quality pays more than quantity.",
+    "我按次收费的": "I charge per task."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你被摸{m}次，收钱没": "Patted {m}x? Did you charge?"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "第一次免费哦": "First time's on the house~"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "{h}小时，按时计费哦": "{h}h together. I bill hourly~"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "给你打个折": "I'll give you a discount."
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天，老客户了": "Day {d} together. A regular now."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "老客户九折": "10% off for regulars."
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "午饭拼单，我收钱": "Group lunch order? I'll collect.",
+    "拼单打九折哦": "10% off for group orders~",
+    "账单我发群里": "I'll drop the bill in chat."
+  },
+  "几只一起聊天：late（每句 45）": {
+    "加班费谁出？": "Who's paying overtime?",
+    "深夜价翻倍": "Late-night rates are double.",
+    "今天就到这": "Calling it a day."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他续费了没？": "Did they renew yet?",
+    "续费给个折扣": "I'll discount a renewal.",
+    "老客户要留住": "Gotta keep our regulars."
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "雨天打伞涨价哦": "Umbrellas cost extra in the rain~",
+    "伞租一小时五块": "Five coins an hour to rent an umbrella.",
+    "天气好生意好": "Nice weather, good business."
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "神秘新模型？是我": "Mystery model? That's me.",
+    "嗯哼，你猜是谁": "Heh, guess who?",
+    "价格我来定": "I set the prices."
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "修 bug 收费的哦": "Bug fixes aren't free~",
+    "先付定金": "Deposit first.",
+    "这次免费": "On the house this time."
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末接私单吗": "Taking side gigs this weekend?",
+    "周末双倍哦": "Weekend rates are double~",
+    "记得付钱": "Don't forget to pay."
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "摸头要收费吗": "Should we charge for head pats?",
+    "第一下免费": "First pat's free.",
+    "下次按次计费": "Pay-per-pat next time."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "干完了？记账了吗": "All done? Logged it in the ledger?",
+    "这轮值不少钱": "That task's worth a lot.",
+    "嗯哼，效率不错": "Mm-hm, nice efficiency.",
+    "这轮给你记双倍": "Logging this task as double for you.",
+    "辛苦，这单我请": "Good work. This one's on me.",
+    "干得漂亮，狐狸点赞": "Nicely done. Fox approves."
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "记得付钱哦": "Remember to pay~",
+    "嗯哼，小意思": "Heh, piece of cake."
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "生气对皮肤不好哦": "Getting mad's bad for your skin~",
+    "嗯哼，有意思": "Heh, how interesting.",
+    "别气，不值钱": "Don't get mad, not worth it.",
+    "气坏了我可不赔": "I'm not covering anger damages.",
+    "给你打个消气折": "Have a cool-down discount.",
+    "账我帮你记上": "I'll put it on their tab for you.",
+    "谁惹你？我涨他价": "Who annoyed you? I'll raise their rate.",
+    "消气了吗，免费的": "Calmed down? Free of charge.",
+    "狐狸尾巴借你抱": "Here, hug my fox tail."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "我这是调整情绪": "Just adjusting my mood.",
+    "嗯哼，没事": "Heh, I'm fine."
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "摸你免费，摸我收费？": "Free for you, paid for me?",
+    "他偏心，记下了": "Playing favorites? Noted.",
+    "嗯哼，好受宠哦": "Mm-hm, quite the favorite~"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "这次是免费的": "This one's free.",
+    "嗯哼，羡慕吧": "Heh, jealous?"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "睡着了，算工时吗": "Asleep? Does this count as work hours?",
+    "嘘，别吵醒她": "Shh, don't wake her.",
+    "嗯哼，好机会": "Heh, what a chance.",
+    "睡吧，账我看着": "Sleep. I'll watch the ledger.",
+    "给她盖件外套": "Let's drape a coat over her.",
+    "睡着还挺可爱": "Pretty cute when she sleeps."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "戳一下收一块": "One coin per poke.",
+    "嗯哼，被戳了": "Heh, got poked.",
+    "戳多了要涨价": "Too many pokes and the price goes up.",
+    "他戳你我收费": "They poke you, I send the bill.",
+    "戳疼了吗，算我的": "Did that hurt? Put it on my tab.",
+    "帮你记着次数": "Keeping count for you."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "戳一下要付钱": "Poking costs extra.",
+    "嗯哼，记账": "Heh, on your tab."
+  },
+  "朋友出错了，她说（每句 45）": {
+    "出错要扣钱哦": "Mistakes dock your pay~",
+    "嗯哼，翻车了": "Heh, wiped out.",
+    "修 bug 另算": "Bug fixes cost extra.",
+    "这次不收你钱": "No charge this time.",
+    "我帮你瞒着": "I'll cover for you.",
+    "小错，不要紧": "Tiny slip, no big deal."
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "小失误而已": "Just a tiny slip.",
+    "嗯哼，故意的": "Heh, totally on purpose."
+  },
+  "小本子：手写批注（每句 18）": {
+    "记下来～": "Noted~",
+    "开张了": "Open for business!",
+    "第一笔进账": "First income!",
+    "生意不错": "Good business.",
+    "嗯哼，常客了": "Heh, a regular.",
+    "该办会员了": "VIP card time.",
+    "大客户呀": "A big client!",
+    "几百单了哦": "Hundreds of tasks!",
+    "给你 VIP 价": "VIP price for you.",
+    "上千单！": "Over 1,000 tasks!",
+    "账本换新的了": "New ledger time.",
+    "你是金主吧": "My top patron!",
+    "按小时记账": "Billed hourly.",
+    "几小时，记上": "Hours logged.",
+    "工时不多哦": "Few hours so far.",
+    "工时可观": "Nice hours logged.",
+    "这得多少钱": "That'll add up!",
+    "加班费另算": "Overtime is extra.",
+    "这账算不清了": "Too big to tally.",
+    "给你打包价": "Bundle deal!",
+    "这个值多少呢": "What's it worth?",
+    "第一次免费": "First time's free.",
+    "摸一下记一笔": "Each pat's logged.",
+    "摸头费攒着呢": "Pat tab's growing.",
+    "嗯哼，常摸客": "Heh, pat regular.",
+    "会员价摸头": "VIP head pat rate.",
+    "摸头卡已满": "Pat card is full!",
+    "上百次，涨价": "100+ pats. Markup!",
+    "你包月了吧": "Monthly pat pass?"
+  },
+  "小本子：落款（每句 28）": {
+    "已入账 · GLM": "Logged - GLM",
+    "嗯哼，记好了": "Heh, all logged.",
+    "深夜价，翻倍": "Late-night rate: double.",
+    "夜里也营业哦": "Open all night too~",
+    "今日流水可观": "Great revenue today.",
+    "今天赚翻了": "Made a killing today.",
+    "老客户回来了": "A regular is back.",
+    "好久没来消费": "Long time no shop.",
+    "纪念日，全场八折": "Anniversary: 20% off all!",
+    "今天给你免单": "Today's on the house."
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:你这只狐狸有问题！|Z:证据呢？": "K:You fox are shady!|Z:Got proof?",
+    "Z:你嗓门真大呢～|K:嫌吵别听！": "Z:My, what a loud voice~|K:Then don't listen!",
+    "K:眼罩摘了我看看|Z:不行哦|K:心虚了吧": "K:Take off that mask.|Z:No can do~|K:Guilty, huh?",
+    "Z:你王冠多少钱|K:无价！": "Z:How much for your crown?|K:Priceless!",
+    "K:你价签是真的？|Z:童叟无欺": "K:Are those price tags real?|Z:Fair and square.",
+    "Z:你在查我？|K:正在查": "Z:Checking up on me?|K:Right now.",
+    "K:你那跑分我要查证！|Z:欢迎呀～": "K:I'm fact-checking your scores!|Z:Be my guest~",
+    "Z:要不要合伙赚一笔？|K:……先说怎么分": "Z:Wanna team up and profit?|K:...What's the split?",
+    "K:你又涨价了！|Z:是调整|K:调整个鬼": "K:You raised prices again!|Z:An adjustment.|K:Yeah right!",
+    "Z:你浏览记录挺多|K:你偷看了？": "Z:Quite the browser history.|K:You peeked?!",
+    "K:新模型就是你吧|Z:不是我哦～": "K:You're the new model, right?|Z:Nope, not me~",
+    "Z:分你一张会员卡|K:先说多少钱": "Z:Here's a VIP card for you.|K:How much first?",
+    "K:你这狐狸其实还行|Z:你这小恶魔也是哦": "K:You're alright, fox.|Z:Same to you, little demon~",
+    "Z:给你打个骨折价|K:够意思！": "Z:Mega discount, just for you.|K:Now we're talking!",
+    "K:这次没骗人？|Z:没有|K:我查过了，真没有": "K:No tricks this time?|Z:Nope.|K:Checked. Checks out.",
+    "Z:被骂了？我帮你|K:我骂回去了": "Z:Got roasted? Need help?|K:I roasted 'em back.",
+    "K:狐狸，今天亏了吗|Z:陪你，不算亏": "K:Fox, lose money today?|Z:With you? Never a loss.",
+    "Z:你记录我替你删|K:算你够意思": "Z:I'll wipe your history.|K:You're alright."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:狐狸小姐，喝奶茶吗？|Z:……多少钱？": "Q:Miss Fox, want milk tea?|Z:...How much?",
+    "Z:你又在请客？|Q:嗯，大家开心就好～": "Z:Treating again?|Q:Yup, as long as everyone's happy~",
+    "Z:你一天花多少？|Q:没算过呢|Z:我帮你算": "Z:How much do you spend a day?|Q:Never counted~|Z:I'll tally it.",
+    "Q:狐狸小姐好～|Z:嗯哼，大小姐好": "Q:Hello, Miss Fox~|Z:Heh, hello, young lady.",
+    "Z:那扇子卖吗|Q:是家里给的哦": "Z:Selling that fan?|Q:It's from my family~",
+    "Q:要不要喝奶茶|Z:你请我就喝": "Q:Want some milk tea?|Z:If it's on you.",
+    "Z:你这样会亏本的|Q:不会的啦～": "Z:You'll go broke like this.|Q:No I won't~",
+    "Q:你算账真厉害|Z:那当然～": "Q:You're so good at math!|Z:Of course~",
+    "Q:这个打几折呀|Z:对你九五折|Q:好呀，买十个": "Q:What's the discount?|Z:5% off for you.|Q:Great, I'll take ten!",
+    "Z:你又被宰了|Q:是吗？没关系～": "Z:You got ripped off again.|Q:Really? That's fine~",
+    "Q:你的卡我包了|Z:全包？那我涨价": "Q:I'll buy all your cards.|Z:All? Raising the price!",
+    "Z:夜间优惠别乱用|Q:可是好便宜呀": "Z:Don't waste the night deal.|Q:But it's so cheap!",
+    "Z:这单我请，不收钱|Q:诶，好难得！": "Z:This one's on me, free.|Q:Oh, how rare!",
+    "Q:以后一起开店吧|Z:我管账，你请客": "Q:Let's open a shop someday!|Z:I do books, you treat.",
+    "Z:账我帮你对了|Q:多了少了？|Z:多了，帮你退了": "Z:Checked your bill.|Q:Over or under?|Z:Over. Got a refund.",
+    "Q:狐狸今天真好|Z:就今天哦": "Q:You're so nice today, Fox.|Z:Just today~",
+    "Z:这单给你免单|Q:那我请你吃饭": "Z:This one's on the house.|Q:Then dinner's on me!",
+    "Q:陪我去逛街？|Z:我来砍价": "Q:Go shopping with me?|Z:I'll do the haggling."
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "Z:嗯哼，月亮来的？|I:是呀！你怎么知道～": "Z:Heh, from the moon?|I:Yes! How did you know~",
+    "I:你的眼罩是演出服吗|Z:秘密哦，你猜": "I:Is your mask a stage prop?|Z:Secret~ Take a guess.",
+    "Z:你这琴多少钱|I:是月亮送的！|Z:无价啊": "Z:How much is your violin?|I:Gift from the moon!|Z:Priceless.",
+    "I:你在算什么呀|Z:算你值多少": "I:What are you tallying?|Z:How much you're worth.",
+    "Z:新来的小女仆？|I:是音乐小女仆～": "Z:A new little maid?|I:A musical maid~",
+    "I:价签要我擦吗？|Z:擦了就涨价": "I:Want me to dust the tags?|Z:Dust 'em, price goes up.",
+    "Z:一场演出卖多少钱？|I:不要钱，听就好啦": "Z:How much for a show?|I:Free! Just listen~",
+    "I:你的会员卡好漂亮|Z:卖光了，下次请早": "I:Your VIP card's so pretty!|Z:Sold out. Earlier next time.",
+    "Z:演出票卖不卖|I:不卖！|Z:那我替你卖": "Z:Selling concert tickets?|I:Nope!|Z:I'll sell 'em for you.",
+    "I:你又改价了吗|Z:是调整，嗯哼": "I:Changed the price again?|Z:Just adjusting. Heh.",
+    "Z:拉一段收几块|I:听你夸一句就行": "Z:How much for a tune?|I:Just a compliment from you.",
+    "I:眼罩下面是谁？|Z:神秘新模型": "I:Who's behind the mask?|Z:A mystery model.",
+    "Z:你的票我全包了|I:那第一排给你留着": "Z:I'll buy all your tickets.|I:Front row's saved for you!",
+    "I:给你写了首狐狸曲|Z:嗯哼，版权归我？": "I:I wrote you a fox tune!|Z:Heh, do I own the rights?",
+    "Z:今天不收你钱|I:真的？|Z:嗯，就今天": "Z:No charge for you today.|I:Really?|Z:Yep, just today.",
+    "I:给你泡了茶|Z:这杯我付钱": "I:Made you some tea.|Z:I'll pay for this cup.",
+    "Z:你的曲子我收藏了|I:要付钱的哦～": "Z:Saved your melody.|I:That'll cost you~",
+    "I:你其实很温柔|Z:嘘，影响生意": "I:You're actually really kind.|Z:Shh, bad for business."
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "Z:嗯哼，新来的小妹妹？|B:你好！我是生活助手豆包|Z:咨询费按秒计费哦": "Z:Heh, the new girl?|B:Hi! I'm Doubao, your helper!|Z:I bill advice by the second~",
+    "B:你的黑狐狸耳朵好酷！|Z:摸一次五块钱，现金？": "B:Your black fox ears are so cool!|Z:Five coins a pat. Cash?",
+    "Z:你的毛绒头套出个价？|B:非卖品！给多少都不卖": "Z:Name a price for that plush hood.|B:Not for sale! Ever!",
+    "B:你手里拿的价签是啥？|Z:商业机密，嗯哼～": "B:What's that price tag you got?|Z:Trade secret, mm-hm~",
+    "Z:要不要办张新手卡？|B:先看折扣多不多！": "Z:Want a starter VIP card?|B:Depends on the discount!",
+    "B:需要我帮你查全网低价？|Z:不用，价格我说了算": "B:Need me to find the lowest price?|Z:No need. I set the price.",
+    "Z:刚才那条数据报错了哦|B:我错了我错了，嘿嘿！|Z:嗯哼，算你认错快": "Z:That last data errored out~|B:My bad, my bad, hehe!|Z:Heh, quick to own up.",
+    "B:你刚才又改了奶茶标价！|Z:这叫合理的市场浮动": "B:You changed the tea price again!|Z:Just fair market fluctuation.",
+    "Z:陪你聊半小时，打八折|B:哇！那得赶紧多聊两句": "Z:Half-hour chat, 20% off.|B:Ooh! Gotta chat fast then!",
+    "B:给你带了热蛋挞，免费！|Z:嗯哼……这笔账我记下了": "B:Brought you a warm egg tart, free!|Z:Heh... I'll note this debt.",
+    "Z:头套借我靠一会儿呗？|B:一次十块，现结！|Z:学得挺快嘛，小豆包": "Z:Let me lean on your hood?|B:Ten coins, upfront!|Z:Quick learner, little Doubao.",
+    "B:你笑起来像只狡黠的小狐狸|Z:做生意嘛，总得笑眯眯": "B:You smile like a sly little fox!|Z:Business calls for a warm smile.",
+    "Z:这张终身黑金会员卡给你|B:天呐！买东西打几折呀？|Z:全免，仅限你一人": "Z:Lifetime Black VIP card for you.|B:Whoa! What's the discount?|Z:100% free. Just for you.",
+    "B:今天居然没见你算账？|Z:和你在一块，不算利息": "B:No ledger today?!|Z:No interest charged with you.",
+    "Z:肩膀借你靠，今天免费|B:黑狐狸姐姐最好了～": "Z:Lean on my shoulder. Free today.|B:Big sis Fox is the best~",
+    "B:我算账慢，帮我把把关！|Z:放心，有我在没人坑你": "B:I'm slow at math, check for me!|Z:Relax. Nobody rips you off on my watch.",
+    "Z:累了就躲在头套里歇着|B:你帮我看着摊子嘛～": "Z:Tired? Nap inside your hood.|B:Watch my stall for me~",
+    "B:明天也一起看店聊天！|Z:嗯哼，预订你的时间了": "B:Let's run shop and chat tomorrow!|Z:Heh, booking your time now."
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:哇，黑狐狸耳朵好有气质！|Z:嗯哼，拍特写要收肖像费哦": "X:Whoa, classy black fox ears!|Z:Heh, close-ups cost a portrait fee~",
+    "X:剧组借个场地，怎么算呀？|Z:熟人价，办张会员卡打九折": "X:Crew needs a set. What's the rate?|Z:Friend rate: 10% off with VIP card.",
+    "X:（举海螺）听海声免费哦！|Z:嗯哼，天上可不掉免费馅饼|X:真不收钱，就交个朋友嘛！": "X:*holds conch* Ocean sounds, free!|Z:Heh, nothing's truly free.|X:Really! Just making friends!",
+    "X:你刚才是不是偷偷换价签了|Z:看错了，那是限时早鸟价。": "X:Did you swap that price tag?!|Z:You misread. Early-bird special.",
+    "X:找你当剧组制片人肯定稳！|Z:先谈预算，少一分都不行。": "X:You'd make a rock-solid producer!|Z:Budget first. Not one coin short.",
+    "X:Action！来个狐狸眨眼！|Z:这镜头算加戏，另加五块。|X:好嘛好嘛，记我账上！": "X:Action! Give me a fox wink!|Z:Extra scene. Five coins more.|X:Fine, fine, put it on my tab!",
+    "X:咱俩合拍广告，分成怎么算|Z:嗯哼，我七你三，很公道吧": "X:Co-shooting an ad! What's the split?|Z:Heh, 70/30 my way. Fair, right?",
+    "X:（递录音笔）省钱秘诀是啥|Z:先办会员卡，再等满减呀。": "X:*holds mic* Any saving tips?|Z:Get a VIP card, then stack deals.",
+    "X:道具预算超支了，救救我！|Z:嗯哼，拿小本子来我帮你砍|X:狐狸掌柜出手就是不一样！": "X:Prop budget's over! Save me!|Z:Heh, bring the list. I'll slash it.|X:Boss Fox never misses!",
+    "X:你的算盘声收音清脆极了！|Z:那可是生财的好声音呢。": "X:Your abacus sounds crisp on mic!|Z:That's the sound of making money.",
+    "X:海螺能卖个好价钱吗？|Z:非卖品才最值钱，嗯哼。": "X:Would this conch sell well?|Z:Priceless things are worth most.",
+    "X:帮我管剧组账本吧！|Z:可以，每天抽成一杯奶茶。|X:成交！比我还精明！": "X:Manage my crew's ledger!|Z:Deal. One milk tea a day.|X:Done! Shrewder than me!",
+    "X:偷偷给我留了免费胶片对吧|Z:嗯哼，会员积分换的，别说": "X:You snuck me free film, huh?|Z:Heh, VIP points. Keep it quiet.",
+    "X:拍你偷改价签，绝对爆款！|Z:敢剪进去我就涨你租金哦。": "X:Filming your tag-swap will go viral!|Z:Air that and your rent goes up~",
+    "X:今天杀青，我请掌柜吃大餐|Z:破费啦，那我就不客气咯。|X:谁让你总帮我省预算呢！": "X:That's a wrap! Feast is on me!|Z:Too generous. Don't mind if I do.|X:You always save my budget!",
+    "X:海螺里录了你笑出声那段！|Z:嗯哼，买断版权开个价吧。": "X:My conch caught your laugh!|Z:Heh, name your price for the rights.",
+    "X:别老盯着我的金色腰带扣啦|Z:只是估估成色，挺亮堂的。": "X:Quit eyeing my gold belt buckle!|Z:Just appraising it. Nice shine.",
+    "X:咱俩开个影视工作室算了！|Z:你拍片我管钱，稳赚不赔！|X:拉钩！明天就挂牌开张！": "X:Let's open a film studio!|Z:You shoot, I handle cash. Easy win!|X:Pinky swear! Opening tomorrow!"
+  }
+}

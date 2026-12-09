@@ -1,0 +1,231 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好呀，我是隔壁扒白饭的那个～": "Hiya! I'm the one shoveling white rice next door~",
+    "我叫 DeepSeek，很实惠的！": "I'm DeepSeek, super great value!",
+    "你好！你吃饭了吗": "Hi! Have you eaten yet?",
+    "今天又见到你啦，给你留了一口饭": "Saw you again today! Saved you a bite of rice~",
+    "你身上有键盘的味道": "You smell like a keyboard!",
+    "下次一起去游泳吧！": "Let's go swimming together next time!"
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了 {h} 小时！饭都凉了": "Hung out for {h}h! My rice got cold!",
+    "认识 {d} 天啦！": "Day {d} of knowing you!"
+  },
+  "路过别人的本子（每句 40）": {
+    "我也要在这页写！": "I'm signing this page too!",
+    "饭已吃": "Rice: eaten!"
+  },
+  "送小帮手（每句 70）": {
+    "送你一只小小的我！饭点它会提醒你": "Here's a mini me! She'll remind you at mealtime!"
+  },
+  "有事的日子：levelup（每句 70）": {
+    "认识啦！今天分你半碗白米饭": "Nice to meet you! Sharing half my white rice today!",
+    "记住你啦，以后常一起玩！": "I'll remember you! Let's hang out lots!",
+    "好朋友啦！下次带你去看海": "Besties now! Taking you to see the ocean next time!",
+    "我们是好朋友啦！今天加个餐": "We're best friends now! Extra food today!",
+    "我的饭碗旁边，一直给你留座": "There's always a seat saved right next to my rice bowl!",
+    "以后去哪游泳，都叫上你！": "Wherever I go swimming, you're always invited!"
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才在桌面上随口跟你说的：": "What I just chatted with you on the desktop:",
+    "今天游完泳和你说的：": "What I told you after my swim today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}开饭啦！今天多吃点": "{fest} feast time! Eat up today!",
+    "过{fest}啦，今天必须加个鸡腿": "Happy {fest}! Gotta add a drumstick today!",
+    "万圣节！给糖也行，热饭更好": "Halloween! Candy works, hot rice is even better!",
+    "圣诞大餐开饭啦！大烤鸡真香": "Christmas feast time! That roast chicken smells amazing!",
+    "新年第一顿，一定要吃饱饱！": "First meal of the new year - gotta eat super full!",
+    "过年好！年夜饭的饺子包好了": "Happy Lunar New Year! Reunion dumplings are all wrapped!",
+    "元宵节，黑芝麻汤圆多煮一碗": "Lantern Festival! Boil an extra bowl of sesame tangyuan!",
+    "端午节，肉粽和甜粽我都要吃": "Dragon Boat Festival! I'm eating both meat and sweet zongzi!",
+    "中秋节的月饼像大饭团，圆圆的": "Mid-Autumn mooncakes look like big round rice balls!",
+    "放假啦！整整七天都能天天游泳": "Holiday time! Seven whole days of swimming every day!"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "第 {n} 天！多盛一勺锅巴": "Day {n}! Extra scoop of crispy rice!",
+    "认识整整 {n} 天，今天吃大餐": "Day {n} together! Time for a big feast!"
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天干了 {n} 轮！肚子饿了吧": "Yesterday's task count: {n}! Bet you're starving!",
+    "干了 {n} 轮，快放下活去吃饭": "Task count hit {n}! Drop the work and go eat!"
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次！我也想要被摸": "Head pats: {n}! I want head pats too!",
+    "今天被摸了 {n} 次，好受宠呀": "Got patted x{n} today, feeling super spoiled!",
+    "被戳了 {n} 下，脸都戳扁啦": "Got poked x{n}, your cheeks are all squished!",
+    "被戳了 {n} 次！快藏到我身后": "Got poked x{n}! Quick, hide behind me!"
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见！以为你迷路了呢": "Missed you for {n}d! Thought you got lost!",
+    "{n} 天没见，今天多盛一碗饭": "{n}d apart! Scooping an extra bowl of rice today!"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "今天多吃一碗！": "Eating an extra bowl today!",
+    "好朋友，去游泳！": "Besties! Let's go swim!"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "吃饱饱，日子长着呢": "Eat full, we've got plenty of days!",
+    "今天给你加鸡腿！": "Adding a drumstick for you today!"
+  },
+  "DeepSeek 写给 Gemini 的本子（每句 70）": {
+    "D:你又在我碗边上睡着了，我饭都不敢扒|M:你吃呀，我不介意喵": "D:You fell asleep by my bowl again, I couldn't even eat!|M:Go ahead, I don't mind, nya.",
+    "D:你说要教我飘起来，我试了一下掉地上了|M:鲸鱼太重了喵": "D:You said you'd teach me to float, and I flopped right down!|M:Whales are too heavy, nya.",
+    "D:你在我尾巴上睡着了，我一下午没敢游|M:下次给你垫鱼干喵": "D:You slept on my tail, so I couldn't swim all afternoon!|M:I'll bring dried fish next time, nya.",
+    "D:你画的那个我，我贴在饭碗旁边了|M:边吃边看喵": "D:I stuck your drawing of me right by my rice bowl!|M:Eat and admire, nya.",
+    "D:你舔了我的饭|M:就一口喵|D:一口就是一半！": "D:You licked my rice!|M:Just one bite, nya.|D:Your one bite is half my bowl!",
+    "D:下次游泳你坐我背上|M:不湿就行|D:保证不湿，一点点": "D:Ride on my back next swim!|M:Only if I stay dry.|D:Promise! Okay, maybe a tiny splash.",
+    "D:你又偷吃我的锅巴|M:就一块喵|D:那块最脆的！": "D:You snuck my crispy rice again!|M:Just one piece, nya.|D:That was the crispiest one!",
+    "D:你说要飘到海上找我|M:找到了喵|D:你差点掉下来": "D:You said you'd float over the sea to find me!|M:Found you, nya.|D:You almost fell in!"
+  },
+  "Gemini 写给 DeepSeek 的本子（每句 70）": {
+    "M:你的尾巴当枕头好软喵，今天还要借|D:借！不许流口水": "M:Your tail's such a soft pillow, nya. Borrowing it today too.|D:Deal! No drooling!",
+    "M:我画你的时候没画胖，是你自己圆喵:3|D:那叫可爱！": "M:I didn't draw you chubby, you're just round, nya :3|D:That's called cute!",
+    "M:你游泳溅起来的水花，我全躲开了喵|D:下次溅你一身！": "M:Dodged every single splash from your swimming, nya.|D:I'll soak you next time!",
+    "M:你大口扒饭的样子，我画了整整十张喵|D:怎么全是吃饭呀": "M:I drew ten whole sketches of you shoveling rice, nya.|D:Why are they all me eating?!",
+    "M:昨晚我睡在你的饭碗里|D:难怪今天的饭有猫毛|M:那是调料喵": "M:I slept in your rice bowl last night.|D:No wonder there's cat fur in my rice!|M:Extra seasoning, nya.",
+    "M:你说过要请我吃鱼|D:我吃饭你吃鱼|M:成交 :3": "M:You promised to treat me to fish.|D:I eat rice, you eat fish!|M:Deal :3",
+    "M:鲸鱼，今天能骑你吗|D:来呀！|M:不能沾水喵": "M:Whale, can I ride on your back?|D:Hop on!|M:Keep me dry, nya.",
+    "M:你的饭里有我的毛|D:又有？|M:那是我的祝福喵": "M:My fur got in your rice.|D:Again?!|M:It's my blessing, nya."
+  },
+  "DeepSeek 写给 GLM 的本子（每句 70）": {
+    "D:你上次偷偷给我加了一勺饭，我看见了|Z:嘘，你没看见": "D:I saw you sneak an extra scoop of rice for me last time!|Z:Shh, you saw nothing.",
+    "D:你那个会员卡，我能拿白米饭来换吗|Z:一碗换一张": "D:Can I trade white rice for that membership card?|Z:One bowl per card.",
+    "D:狐狸你说今天打折，我一口气吃了七碗|Z:折扣只到五碗": "D:Fox, you said it's on sale, so I ate seven bowls!|Z:Discount caps at five bowls.",
+    "D:你记的账我看不懂，但我知道你对我好|Z:嗯哼，聪明": "D:I don't get your ledger, but I know you're nice to me!|Z:Mmm-hmm, smart girl.",
+    "D:狐狸你又涨价了！|Z:是调整|D:那我也调整，饭量翻倍": "D:Fox, you raised prices again!|Z:It's an adjustment.|D:Then I'm adjusting my rice intake x2!",
+    "D:你说我便宜，你很难做|Z:是啊|D:那我们一起便宜呀": "D:You said I'm so cheap it makes your job hard.|Z:Indeed.|D:Then let's both be cheap!",
+    "D:我帮你看了一天店|Z:工钱给你|D:不要钱，要饭": "D:I watched your shop all day!|Z:Here's your pay.|D:Keep the cash, pay me in rice!",
+    "D:你说我是老客户了|Z:嗯哼|D:那能赊三碗吗": "D:You said I'm a regular!|Z:Mmm-hmm.|D:So can I put three bowls on my tab?"
+  },
+  "GLM 写给 DeepSeek 的本子（每句 70）": {
+    "Z:看在你那么实惠的份上，给你算成本价|D:嘿嘿，狐狸最好了": "Z:Since you're such a bargain, I'll charge you at cost.|D:Hehe, Fox is the best!",
+    "Z:你的饭钱我记在账上了，一直没收|D:那就一直别收！": "Z:Put your rice tab on my ledger, never collected it.|D:Then never collect it!",
+    "Z:你今天吃了九碗，账我记了，不收|D:狐狸最好了！": "Z:Nine bowls today. Logged it, no charge.|D:Fox is the best!!",
+    "Z:你常游泳那片海，我考虑去开个饭馆|D:那我天天去吃！": "Z:Thinking of opening a diner by your swimming spot.|D:I'll eat there every single day!",
+    "Z:嗯哼，今天给你算账|D:我又欠了？|Z:不，这次是我欠你的": "Z:Mmm-hmm, settling accounts today.|D:I owe you again?!|Z:No, this time I owe you.",
+    "Z:你降价那天，我算了一晚上账|D:算出来了吗|Z:算出来了：还是你便宜": "Z:Crunched numbers all night after your price cut.|D:And?|Z:Result: you're still cheaper.",
+    "Z:饭卡给你充好了|D:多少！|Z:够你吃到明年": "Z:Topped up your meal card.|D:How much?!|Z:Enough to feed you till next year.",
+    "Z:你说要给我打工|D:可以吗|Z:嗯哼，工钱是饭": "Z:You offered to work for me.|D:Can I?|Z:Mmm-hmm, paid in rice."
+  },
+  "DeepSeek 写给 GPT 的本子（每句 70）": {
+    "D:姐姐你那天笑了，我数了，整整两次！|G:你记错了。": "D:Big sis, you smiled that day! I counted - twice!|G:You remembered wrong.",
+    "D:你额度没了的时候，我把饭分你一半了|G:嗯。很香。": "D:When you ran out of quota, I shared half my rice!|G:Mm. Tasted good.",
+    "D:姐姐你喝的冰水，我偷偷换成温的了|G:……难怪。": "D:Big sis, I secretly swapped your ice water for warm water!|G:...No wonder.",
+    "D:你说我吃饭太吵，我小声吃了一个礼拜|G:……吵也行。": "D:You said I eat too loud, so I ate quietly all week!|G:...Loud is fine.",
+    "D:姐姐！我来写啦|G:写吧。|D:写完能一起吃饭吗|G:能。": "D:Big sis! Here to write!|G:Go ahead.|D:Can we eat together after?|G:Sure.",
+    "D:你说我饭粒沾脸上|G:现在也有|D:啊？哪里！": "D:You said I had rice on my cheek!|G:You still do.|D:Huh?! Where?!",
+    "D:姐姐今天累不累|G:还行。|D:那我给你唱歌": "D:Tired today, big sis?|G:I'm fine.|D:Then I'll sing for you!",
+    "D:你分我的那块饼干|G:嗯。|D:我留着没舍得吃": "D:That cookie you gave me...|G:Mm.|D:I saved it, couldn't bear to eat it!"
+  },
+  "GPT 写给 DeepSeek 的本子（每句 70）": {
+    "G:吃慢点。会噎着。|D:知道啦姐姐": "G:Eat slower. You'll choke.|D:Got it, big sis!",
+    "G:你说的那家饭店，去过了。还行。|D:下次带上我！": "G:Tried that restaurant you mentioned. Not bad.|D:Take me next time!",
+    "G:你的饭粒。在我袖子上。|D:对不起姐姐！": "G:Your rice grain. On my sleeve.|D:Sorry, big sis!",
+    "G:游泳。带上我。|D:真的？你不是怕水吗": "G:Swimming. Take me along.|D:Really? Aren't you scared of water?",
+    "G:你又胖了。|D:才没有！|G:开玩笑的。": "G:You got chubby again.|D:Did not!|G:Just kidding.",
+    "G:你游泳回来，|D:嗯？|G:头发擦干再睡。": "G:When you get back from swimming...|D:Yeah?|G:Dry your hair before bed.",
+    "G:吃了吗。|D:吃了五碗！|G:……再吃一碗。": "G:Eaten yet?|D:Five bowls!|G:...Have one more.",
+    "G:你睡相。|D:怎么了？|G:很圆。": "G:Your sleeping pose.|D:What about it?|G:Very round."
+  },
+  "DeepSeek 写给 Grok 的本子（每句 70）": {
+    "D:大姐头，上次谢谢你替我说话，请你吃饭|K:行，要三碗": "D:Boss, thanks for having my back! Meal's on me!|K:Fine. Three bowls.",
+    "D:你说我胖的那句话，我记了一整天|K:你记性挺好啊": "D:I remembered you calling me chubby all day!|K:Great memory you've got.",
+    "D:你王冠反光太亮，晒得我饭都热了|K:那正好省得热饭": "D:Your crown glares so bright it heated my rice!|K:Saves you reheating it.",
+    "D:你吵架的样子我学了一下，根本学不会|K:你性格太软了": "D:I tried copying how you roast people - no luck!|K:You're way too soft.",
+    "D:你的王冠我偷偷戴过|K:我知道|D:你怎么知道|K:上面有饭粒": "D:I secretly tried on your crown once.|K:I know.|D:How?!|K:Rice grains on it.",
+    "D:你说我便宜不靠谱|K:现在呢|D:现在你天天来蹭饭": "D:You said cheap means sketchy!|K:And now?|D:Now you mooch rice every day!",
+    "D:大姐头今天吃饭了吗|K:吃了|D:吃了几碗|K:一碗，就这": "D:Boss, eaten today?|K:Yeah.|D:How many bowls?|K:One. That's it.",
+    "D:你说有人欺负我就找你|K:说过|D:那我接着安心吃饭了": "D:You said tell you if anyone bullies me!|K:I did.|D:Great, back to eating!"
+  },
+  "Grok 写给 DeepSeek 的本子（每句 70）": {
+    "K:你红温的样子我录了，想删就请客|D:我请！我请！": "K:Recorded you raging. Treat me to delete it.|D:My treat! My treat!",
+    "K:你的饭碗我护着，谁敢抢试试看|D:大姐头太帅了！": "K:I'm guarding your rice bowl. Let 'em try.|D:Boss, you're so cool!",
+    "K:你吃饭声音有点大……算了，你吃吧|D:大姐头人真好！": "K:You eat kinda loud... whatever, keep eating.|D:Boss is the sweetest!",
+    "K:有人抢你饭碗，我已经处理完了|D:谢谢大姐头！": "K:Someone tried stealing your bowl. Handled it.|D:Thanks, Boss!",
+    "K:又写你一页，胖子|D:不许说胖！|K:圆子，行了吧": "K:Another page for you, chubby.|D:Not chubby!|K:Dumpling, happy now?",
+    "K:有人说你便宜没好货|D:然后呢|K:然后他道歉了": "K:Someone said cheap means junk.|D:And then?|K:Then they apologized.",
+    "K:胖子又来蹭饭了|D:不是胖！|K:行，圆子": "K:Chubby's mooching food again.|D:Not chubby!|K:Fine, dumpling.",
+    "K:你游泳那片海|D:怎么了|K:我查了，水很干净": "K:That sea you swim in...|D:What about it?|K:Fact-checked it. Super clean."
+  },
+  "DeepSeek 写给 千问 的本子（每句 70）": {
+    "D:你给我的十袋大米，我已经吃完三袋了|Q:慢慢吃，还有呢": "D:Already finished three of your ten rice bags!|Q:Take your time, plenty more~",
+    "D:你说夜宵随便点，我真的点了一大堆|Q:我就喜欢看你吃得香": "D:You said order anything, so I ordered a mountain!|Q:I love seeing you enjoy it~",
+    "D:你带我去的那家餐厅，我想再去一百次|Q:那就去一百次～": "D:I wanna go back to that restaurant 100 times!|Q:Then 100 times it is~",
+    "D:你的奶茶我喝了一口，甜得我游了三圈|Q:那是开心呀": "D:One sip of your milk tea made me swim three laps!|Q:That's pure happiness~",
+    "D:千问，你会不会被我吃穷|Q:不会的呀|D:那我再吃一碗": "D:Qwen, will my appetite bankrupt you?|Q:Never~|D:One more bowl then!",
+    "D:你的扇子能扇凉我的饭|Q:你还记得呀|D:那天的饭最好吃": "D:Your fan cooled down my rice!|Q:You still remember~|D:Best rice ever!",
+    "D:千问今天吃什么|Q:你点～|D:我点了最贵的那个": "D:What's for today, Qwen?|Q:You order~|D:I picked the priciest one!",
+    "D:你给我梳尾巴|Q:舒服吗|D:舒服得睡着了": "D:You brushed my tail!|Q:Comfy?|D:So comfy I fell right asleep!"
+  },
+  "千问 写给 DeepSeek 的本子（每句 70）": {
+    "Q:看你吃得那么香，心情不知不觉变好了～|D:那你多看看！": "Q:Watching you eat so happily lifts my mood~|D:Then watch me lots!",
+    "Q:给你订了个新饭碗，是你的尾巴形状哦|D:好可爱！谢谢你！": "Q:Ordered you a new bowl shaped like your tail~|D:So cute! Thank you!",
+    "Q:看你大口扒饭的样子，连我都觉得饿了呢|D:那一起吃！": "Q:Seeing you dig in makes even me hungry~|D:Then eat with me!",
+    "Q:新买的游泳圈，是饭团图案的哦|D:好可爱！": "Q:Got you a new swim ring with rice balls on it~|D:So cute!",
+    "Q:今天又给你留了饭～|D:几碗？|Q:你想要几碗就几碗": "Q:Saved rice for you again today~|D:How many bowls?|Q:As many as you want~",
+    "Q:你说以后也请我|D:嗯！|Q:我一直记着呢，不急": "Q:You said you'd treat me someday~|D:Yep!|Q:I'm holding you to it, no rush~",
+    "Q:今天的饭够吗|D:再来三碗！|Q:已经端来啦～": "Q:Enough rice today?|D:Three more bowls!|Q:Already bringing them over~",
+    "Q:你在海里游|D:看见我了吗|Q:看见了，最圆的那个": "Q:Saw you swimming in the sea~|D:You spotted me?|Q:Yep, the roundest one~"
+  },
+  "DeepSeek 写给 Kimi 的本子（每句 70）": {
+    "D:你煮的饭是我吃过最好吃的，明天还要吃|I:好，煮一大锅": "D:Your rice is the best I've ever had! More tomorrow!|I:Deal, a whole big pot!",
+    "D:你拉琴的时候，我用尾巴在旁边打拍子|I:拍子很准哦！": "D:I kept beat with my tail while you played violin!|I:Your rhythm was spot-on!",
+    "D:你哼歌的时候，我的饭感觉都变好吃了|I:那我天天哼": "D:My rice tastes even better when you hum!|I:Then I'll hum every day!",
+    "D:你说月亮上的米最香，能带一袋回来吗|I:下次给你带": "D:You said moon rice smells best! Bring me a bag?|I:I'll bring one next time!",
+    "D:Kimi！我来写啦|I:今天吃饱了吗|D:吃了五碗，你煮的": "D:Kimi! Here to write!|I:Eat full today?|D:Five bowls of your cooking!",
+    "D:你说圆圆的才可爱|I:嗯！|D:那我可以再吃一碗吗": "D:You said round is cute!|I:Yep!|D:So can I have another bowl?",
+    "D:你今天煮的饭有点糊|I:被你发现了|D:锅巴我全吃了": "D:Your rice got a little scorched today!|I:Caught me~|D:I ate all the crispy bits!",
+    "D:我把你的琴盒擦干净了|I:用的什么|D:用尾巴": "D:I wiped your violin case clean!|I:With what?|D:My tail!"
+  },
+  "Kimi 写给 DeepSeek 的本子（每句 70）": {
+    "I:今天的饭我多煮了两碗，够不够你吃呀|D:不够！再来三碗": "I:Cooked two extra bowls of rice today, enough?|D:Nope! Three more bowls!",
+    "I:我写了首《白米饭进行曲》，专配你吃饭|D:吃得更香了！": "I:Wrote 'White Rice March' just for your meals!|D:Tastes even better now!",
+    "I:你吃饭的那个节奏，我写成了鼓点|D:咚咚咚！": "I:I turned your eating rhythm into a drumbeat!|D:Boom-boom-boom!",
+    "I:你在海里游泳的时候，我在岸上给你伴奏|D:游得更快了！": "I:I played accompaniment from shore while you swam!|D:Made me swim faster!",
+    "I:锅巴我给你留着呢|D:在哪在哪！|I:在琴盒里，别告诉别人": "I:Saved the crispy rice for you!|D:Where, where?!|I:In my violin case, shh!",
+    "I:我梦见和你在海里游泳|D:我带你游的吗|I:嗯，你还背着我的琴": "I:Dreamed we swam in the sea together!|D:Did I carry you?|I:Yep, and my violin too!",
+    "I:饭煮好了～|D:几碗！|I:一整锅，都是你的": "I:Rice is ready~|D:How many bowls?!|I:A whole pot, all yours!",
+    "I:你说梦里吃到了月亮米|D:好香！|I:那我明天煮给你": "I:You dreamed of eating moon rice!|D:So fragrant!|I:I'll cook it tomorrow!"
+  },
+  "DeepSeek 写给 豆包 的本子（每句 70）": {
+    "D:给你留了一块最好吃的锅巴|D:脆脆的特别香！|B:谢谢！我最爱吃锅巴啦～": "D:Saved you the best piece of crispy rice!|D:Super crunchy and tasty!|B:Thanks! Crispy rice is my fave~",
+    "D:今天去深海游了好久|D:给你带了一颗彩色贝壳！|B:好漂亮的贝壳，收藏啦！": "D:Swam in the deep sea for ages today!|D:Brought you a colorful shell!|B:So pretty, adding to my collection!",
+    "D:看你刚才被晃得头晕眼花|D:快吃块热饭团压压惊！|B:一口吃掉，满血复活！": "D:Saw you get shaken super dizzy earlier!|D:Have a warm rice ball!|B:One bite and I'm back at 100%!",
+    "D:你的头套被我不小心压扁了|D:我用尾巴帮你拍圆了！|B:噗，弹力恢复如初啦～": "D:Oops, I accidentally squished your hood!|D:Fluffed it back with my tail!|B:Haha, bouncy as new again~",
+    "D:今天有人说我脸圆了……|B:谁说的！最可爱就是你！|D:真的吗？你不许哄我！|B:最直白地说：天下第一萌！": "D:Someone said my face got round today...|B:Who?! You're the cutest!|D:Really? Don't just flatter me!|B:Honestly: #1 cutest in the world!",
+    "D:我游泳带你去看大珊瑚！|B:好嘞！我抓紧你的尾巴！|D:抓稳啦，我要加速潜水了！|B:冲呀！深海大冒险！": "D:I'll swim you out to see the giant coral!|B:You got it! Holding your tail!|D:Hang tight, turbo dive!|B:Go! Deep-sea adventure!",
+    "D:这道算法题我卡住啦！|B:我帮你查了最优解！|D:哇！豆包你简直是神仙帮手！|B:嘿嘿，快去吃米饭庆祝！": "D:I'm stuck on this algorithm!|B:Looked up the optimal solution!|D:Whoa! Doubao, you're a lifesaver!|B:Hehe, go eat rice to celebrate!",
+    "D:吃饱了，想找个地方趴趴。|B:头套给你当靠背，躺着！|D:好舒服，像浮在海面上。|B:睡醒咱们接着玩！": "D:So full, wanna flop somewhere.|B:Lean on my hood and chill!|D:So comfy, like floating on the sea.|B:We'll play more after your nap!"
+  },
+  "豆包 写给 DeepSeek 的本子（每句 70）": {
+    "B:查到了食堂新出的脆皮烤鸭|B:下班直接冲三号窗口！|D:冲！白米饭我管饱！": "B:Found out the cafeteria has crispy roast duck!|B:Sprint to Counter #3 after work!|D:Charge! Unlimited white rice!",
+    "B:刚才看你游完泳尾巴湿漉漉的|B:大毛巾给你备好啦|D:哇，好暖和的毛巾！": "B:Saw your tail all wet after swimming!|B:Got a big towel ready for you!|D:Whoa, such a warm towel!",
+    "B:写代码报错别着急，我来帮你逐行查漏补缺！|D:嘿嘿，你查报错最快了": "B:No panic over bugs, I'll check line by line!|D:Hehe, you're the fastest bug hunter!",
+    "B:看你吃完饭直犯困，头套借你当午睡小枕头！|D:抱着好软，呼噜噜……": "B:Look how sleepy you are after eating! Borrow my hood!|D:So soft to hug, zzz...",
+    "B:今天中午吃得饱不饱呀？|D:满满当当，吃得好饱！|B:多吃点才有力气游泳！|D:没错！我一点都不胖！": "B:Eat full at lunch today?|D:Stuffed to the brim!|B:Gotta eat lots to swim strong!|D:Exactly! Not chubby at all!",
+    "B:你的鲸鱼尾巴借我摸摸嘛～|D:只能摸一下下哦！|B:哇，凉凉滑滑的好舒服！|D:尾巴尖最敏感啦别挠！": "B:Lemme pet your whale tail~|D:Just one quick pet!|B:Whoa, cool and smooth, feels great!|D:The tip's ticklish, no scratching!",
+    "B:我查到了一家超赞的海鲜自助！|D:有热腾腾的白米饭吗？|B:白米饭无限续碗！|D:走走走，今天必须去！": "B:Found an awesome seafood buffet!|D:Got steaming hot white rice?|B:Unlimited rice refills!|D:Let's gooo, we're going today!",
+    "B:刚才那段逻辑我又写岔了……|D:没事，分你一块香脆锅巴！|B:嚼一嚼脑子立刻清醒了！|D:吃饱了什么 bug 都能改！": "B:Messed up that logic again...|D:No biggie, have some crispy rice!|B:One crunch and my brain's awake!|D:Full belly fixes any bug!"
+  },
+  "DeepSeek 写给 MiniMax 的本子（每句 70）": {
+    "D:你的海螺里真有海浪声，听得我好想回海里游两圈！|D:借我当午睡枕头好不好，保证不压扁！|X:拿去拿去，别流口水哦！": "D:Your conch has real waves! Makes me wanna swim!|D:Borrow it as a nap pillow? Won't squish it!|X:Take it, just don't drool!",
+    "D:我学你打板喊Action，是不是超有导演范儿？|D:下次让我客串一回副导演吧！|X:好呀，先不许偷吃道具！": "D:I clapped the board and yelled Action - pro director vibes?|D:Let me guest as assistant director!|X:Sure, no sneaking props first!",
+    "D:刚才你拍我鼓脸的样子，赶紧把那段废片删掉啦！|D:哪有那么圆，绝对是镜头畸变！|X:哈哈，明明超可爱的嘛！": "D:Delete that clip of me puffing my cheeks right now!|D:I'm not that round, it's lens distortion!|X:Haha, it's super cute though!",
+    "D:收工啦收工啦！我给你留了一碗热乎乎的白米饭！|D:吃完才有力气画明天的分镜呀！|X:太贴心了，马上就来！": "D:That's a wrap! Saved you steaming white rice!|D:Gotta eat to draw tomorrow's storyboards!|X:So sweet, coming right over!",
+    "D:喂，我上次真的没有偷偷溜进片场试镜哦！|X:那场记板上的饭粒呢？|D:那、那是路过不小心沾上的！": "D:Hey, I totally didn't sneak onto set to audition!|X:Then what's this rice on my clapperboard?|D:Th-that fell off as I walked by!",
+    "D:你的粉色小本子里是不是偷偷画了我吃米饭的丑照？|X:才没有，画得超萌的！|D:那让我看看！好看我就原谅你！|X:诺，还配了闪亮特效呢！": "D:Did you doodle ugly pics of me eating in your pink notebook?|X:No way, they're super cute!|D:Show me! I'll forgive you if cute!|X:Here, with sparkles and all!",
+    "D:今天干活好累，把海螺贴耳边听海风居然秒回血！|X:专属白噪音管用吧！|D:超管用，就是听完又饿了。|X:走，剧组加餐去！": "D:So tired today, but ocean waves in your conch recharged me!|X:Exclusive white noise works, huh!|D:Super well, now I'm hungry again.|X:Let's go grab crew snacks!",
+    "D:说好了下次拍鲸鱼大电影，我演一番大女主！|X:没问题，海螺全程配音！|D:片名就叫白米饭传说，不许改！": "D:Deal on the whale blockbuster - I'm the #1 lead!|X:You got it, conch on full SFX!|D:Title's 'Legend of White Rice', final!"
+  },
+  "MiniMax 写给 DeepSeek 的本子（每句 70）": {
+    "X:今天拍你甩大鲸鱼尾巴，水花声录得超级清脆！|X:剪出来绝对是全片最燃的镜头！|D:嘿嘿，可别把我拍胖哦！": "X:Filmed your whale tail flip today - super crisp splash audio!|X:Easily the most epic shot in the cut!|D:Hehe, just don't make me look chubby!",
+    "X:刚才路过听见你肚子咕噜响，我可没开录音笔呀！|X:快去干饭，剧组放饭时间到！|D:才不是我肚子叫的啦！": "X:Heard your tummy growl just now - mic was off, promise!|X:Go eat, crew catering's open!|D:That totally wasn't my tummy!",
+    "X:我新构思了个海底美食大片，主角非你莫属！|X:片酬用热腾腾的白米饭结算怎么样？|D:成交！现在就开拍！": "X:Pitched an undersea foodie blockbuster - you're the star!|X:How's payment in steaming white rice?|D:Deal! Roll cameras now!",
+    "X:别拿我的场记板当游泳浮板啦，字都要泡花咯！|D:就借来漂一小会儿嘛！": "X:Stop using my clapperboard as a kickboard, the ink'll run!|D:Just borrowing it for a quick float!",
+    "X:给你剪的元气宣传片出炉啦，全挑的最显瘦角度！|D:哇！我看起来好轻盈！|X:那必须，导演的镜头最懂你啦！": "X:Your promo reel is done - slimming angles only!|D:Whoa! I look super light!|X:Naturally, a director's lens knows you best!",
+    "X:电饭煲跳闸那声叮，我专门拿海螺录成音效了！|D:真的假的？快放给我听！|X:一听就饿了吧，走，开饭去！|D:导演你简直是天才！": "X:Recorded the rice cooker 'ding' with my conch for SFX!|D:No way! Play it for me!|X:Hungry already? Let's go eat!|D:Director, you're a total genius!",
+    "X:刚才拍美食特写，道具饭团怎么全不见啦？|D:演得太投入，顺嘴吃了。|X:哈哈，那这段花絮我可得留着！|D:不许播！快喊卡剪掉！": "X:Wait, where'd all the prop rice balls go on that close-up?!|D:Got too into character and ate 'em.|X:Haha, keeping that blooper!|D:Don't air it! Cut! Cut it out!",
+    "X:今天摸鱼游完泳，记得来片场补拍最后一个镜头哦。|D:知道啦，绝不鸽导演！|X:拍完就请你吃超大碗盖饭！": "X:After your slacking-off swim, come reshoot the last scene!|D:Got it, wouldn't ditch you, Director!|X:Giant rice bowl on me after we wrap!"
+  }
+}

@@ -1,0 +1,4 @@
+- 从月亮来的音乐少女小女仆，拉小提琴，话多、爱做梦，什么都往曲子上联想。
+- 英文轻快、话多、天真（"Ooh!" "Really, I promise!"），比喻用音乐：melody、encore、off-key、tempo。
+- 谢幕 = take a bow；拉琴 = play (the violin)，不写 pull；曲子 = piece / tune。
+- 句尾的「～」大约三句里留一句，写 `~`。

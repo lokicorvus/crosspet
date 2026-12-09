@@ -98,7 +98,7 @@ namespace CrossPet
         {
             this.pet = pet;
             web = new WebView2();
-            window = new Window { Title = "CrossPet 设置", Width = 560, Height = WindowSize.FitHeight(780), MinWidth = 420, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+            window = new Window { Title = Lang.T("CrossPet 设置"), Width = 560, Height = WindowSize.FitHeight(780), MinWidth = 420, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
             window.Closed += (_, __) => Closed?.Invoke();
             window.Loaded += async (_, __) =>
             {
@@ -132,7 +132,7 @@ namespace CrossPet
         public void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
         public void Push()
         {
-            try { web.CoreWebView2?.ExecuteScriptAsync($"setState({Store.Json.Serialize(pet.SettingsState())})"); } catch { }
+            try { window.Title = Lang.T("CrossPet 设置"); web.CoreWebView2?.ExecuteScriptAsync($"setState({Store.Json.Serialize(pet.SettingsState())})"); } catch { }
         }
     }
 }

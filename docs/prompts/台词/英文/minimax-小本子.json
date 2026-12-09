@@ -1,0 +1,77 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好呀，我是MiniMax！": "Hi there! I'm MiniMax!",
+    "以后请多指教，随时欢迎来片场玩！": "Nice to meet you! Drop by the set anytime!",
+    "刚认识就先打个板！": "First meetup calls for a clapperboard clap!",
+    "海螺里录了海浪声，有空给你听听～": "Recorded ocean waves in my conch - listen anytime!",
+    "初次见面！我带着场记板和粉色本子来串门啦！": "Nice to meet you! Stopped by with my clapperboard & pink notebook!",
+    "最近常在桌面上碰见你呢！": "Been running into you on the desktop a lot lately!",
+    "下次一起拍段有意思的小短片吧！": "Let's shoot a fun short film together next time!",
+    "声音越来越熟啦，听着就开心！": "Your voice sounds so familiar now - makes me happy!",
+    "我把你的笑声记在心里咯～": "Saved your laugh right in my heart~",
+    "咱俩同框的画面越来越自然了！": "We look more natural on screen together every day!",
+    "有好点子随时喊我哦！": "Got a cool idea? Shout my name anytime!"
+  },
+  "留言里带数字（每句 70）": {
+    "一起同框拍了{h}小时，每段都超精彩！": "On screen together for {h}h - every scene rocked!",
+    "开机认识{d}天啦，海螺记满咱的回忆！": "Day {d} since cameras rolled - conch packed with memories!",
+    "并肩站了{h}小时，越来越像王牌剧组！": "Side by side for {h}h - feeling like an ace crew!"
+  },
+  "路过别人的本子（每句 40）": {
+    "路过听见你们聊得正欢，我悄悄举海螺收个音～": "Passed by and caught your chat on conch!",
+    "🎬 过了": "That's the take!"
+  },
+  "送小帮手（每句 70）": {
+    "送你一只迷你我，帮你打板收音！": "Here's a mini-me to clap the board and run sound!"
+  },
+  "有事的日子：levelup（每句 70）": {
+    "正式开机认识啦，以后多合作！": "Officially rolling together! Looking forward to collabs!",
+    "第一镜拍板成功，开心认识你！": "First scene locked in! So happy to meet you!",
+    "升级好朋友啦，海螺分你一半！": "Upgraded to good friends! Half my conch is yours!",
+    "变成王牌搭档咯，一起拍大片！": "Ace co-stars now! Let's shoot a blockbuster!",
+    "挚友达成！主角位永远留给你！": "Besties unlocked! Top billing is always yours!",
+    "海螺装满咱的故事，最好的挚友！": "Conch full of our stories - besties forever!"
+  },
+  "有事的日子：chat（每句 70）": {
+    "今天在片场对你说过：": "What I told you on set today:",
+    "录音笔替我记下今天的话：": "My recorder caught today's words:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！今天拍个特辑吧！": "Happy {fest}! Let's shoot a special today!",
+    "祝你{fest}开心，好声音送给你！": "Happy {fest}! Sending good vibes & crisp audio!",
+    "万圣节快乐！来拍部搞怪短片！": "Happy Halloween! Let's shoot a goofy spooky short!",
+    "圣诞节快乐！铃声录进海螺啦！": "Merry Christmas! Jingle bells saved in my conch!",
+    "元旦快乐！新年第一镜Action！": "Happy New Year! First shot of the year - Action!",
+    "春节快乐！烟花声超好听的！": "Happy Lunar New Year! Love those firework sounds!",
+    "元宵节快乐！花灯和汤圆特写！": "Happy Lantern Festival! Close-ups on lanterns & tangyuan!",
+    "端午节安康！龙舟鼓声超带感！": "Happy Dragon Boat Festival! Killer dragon boat drums!",
+    "中秋节快乐！月色下拍张合影！": "Happy Mid-Autumn Festival! Let's snap a moonlit pic!",
+    "国庆节快乐！出门采风拍大片！": "Happy National Day! Let's go scout locations!"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "开机第{n}天啦，纪念日快乐！": "Day {n} since cameras rolled! Happy anniversary!",
+    "认识第{n}天，胶片越攒越甜！": "Day {n} together - our reel keeps getting sweeter!"
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天连拍{n}轮，你超能打的！": "Task streak yesterday: {n}! You crushed it!",
+    "一口气干完{n}轮，剧组鼓掌！": "Cleared {n} on the task board nonstop! Crew applause!"
+  },
+  "有事的日子：pats（每句 70）": {
+    "今天被摸头{n}次，超幸福吧！": "Head pat count today: {n}! Feeling the love?",
+    "收获{n}次摸头，我都录下来啦！": "Head pat score: {n}! Got every single one on tape!",
+    "今天被戳{n}下，反应超上镜！": "Poke count today: {n}! Camera-ready reactions!",
+    "被戳了{n}下呀，快躲场记板后！": "Poke count: {n}! Quick, hide behind my clapperboard!"
+  },
+  "有事的日子：reunion（每句 70）": {
+    "隔了{n}天又同框，想死你啦！": "Back on screen after {n}d! Missed you so much!",
+    "{n}天没见，今天重新打板开拍！": "{n}d apart! Clapperboard up - Action!"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "耶！以后拍更多好片！": "Yay! Here's to more epic films!",
+    "嘿嘿，最棒的搭档啦！": "Hehe, best co-star ever!"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "时间飞快，纪念日快乐！": "Time flies! Happy anniversary!",
+    "胶片翻不完，继续拍呀！": "Endless film reel - keep rolling!"
+  }
+}

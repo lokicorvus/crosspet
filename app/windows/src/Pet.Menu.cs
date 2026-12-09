@@ -115,6 +115,7 @@ namespace CrossPet
             menu.Items.Add(Item(HotkeyLabel != null ? $"{hideTitle}（{HotkeyLabel}）" : hideTitle, () => SetUserHidden(!hiddenNow)));
             Sep();
             menu.Items.Add(Item("退出 CrossPet", UserQuit));
+            Lang.Menu(menu.Items);
         }
     }
 }

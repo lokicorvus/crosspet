@@ -14,6 +14,7 @@ AppName=CrossPet
 AppVersion={#AppVersion}
 DefaultDirName={localappdata}\Programs\CrossPet
 DisableDirPage=no
+DisableProgramGroupPage=yes
 UsePreviousAppDir=yes
 DirExistsWarning=no
 PrivilegesRequired=lowest
@@ -28,6 +29,34 @@ OutputBaseFilename=CrossPet-Windows-Setup
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
+; 按 Windows 的显示语言选，都不是就英文
+ShowLanguageDialog=auto
+
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "zh"; MessagesFile: "compiler:Default.isl,setup-zh.isl"
+Name: "tw"; MessagesFile: "compiler:Default.isl,setup-zh-hant.isl"
+
+
+[CustomMessages]
+en.DataFolder=This folder holds your CrossPet settings and characters. Please choose another one.
+zh.DataFolder=这里是 CrossPet 存设置和角色的地方，请换一个文件夹安装。
+tw.DataFolder=這裡是 CrossPet 存設定和角色的地方，請換一個資料夾安裝。
+en.AlreadyInstalled=CrossPet is already installed. To move it, uninstall it in Windows Settings first. Your settings and characters will be kept.
+zh.AlreadyInstalled=已经装过 CrossPet 了。想换位置，请先在 Windows 设置的「已安装的应用」里卸载，设置和角色会保留。
+tw.AlreadyInstalled=已經裝過 CrossPet 了。想換位置，請先在 Windows 設定的「已安裝的應用」裡解除安裝，設定和角色會保留。
+en.OldZip=The ZIP version of CrossPet is installed. Please run uninstall.cmd in its folder first. Your settings and custom characters will be kept.
+zh.OldZip=检测到 ZIP 版的 CrossPet。请先运行旧安装目录里的 uninstall.cmd 再来安装，设置和自己加的角色会保留。
+tw.OldZip=檢測到 ZIP 版的 CrossPet。請先執行舊安裝目錄裡的 uninstall.cmd 再來安裝，設定和自己加的角色會保留。
+en.NeedEmpty=Please choose an empty folder for the first installation.
+zh.NeedEmpty=第一次安装请选一个空文件夹。
+tw.NeedEmpty=第一次安裝請選一個空資料夾。
+en.NoRecord=Could not record where CrossPet is installed.
+zh.NoRecord=没能记下 CrossPet 的安装位置。
+tw.NoRecord=沒能記下 CrossPet 的安裝位置。
+en.NoDisconnect=Could not disconnect CrossPet from your AI tools, so it was not uninstalled. See %LOCALAPPDATA%\CrossPet\uninstall.log.
+zh.NoDisconnect=没能撤销 AI 的接入，卸载已停止。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。
+tw.NoDisconnect=沒能撤銷 AI 的接入，解除安裝已停止。詳情見 %LOCALAPPDATA%\CrossPet\uninstall.log。
 
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Excludes: "install.cmd,install.ps1,uninstall.cmd"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -66,21 +95,21 @@ begin
   Dest := RemoveBackslashUnlessRoot(ExpandConstant('{app}'));
   DataPath := ExpandConstant('{localappdata}\CrossPet');
   if (CompareText(Dest, DataPath) = 0) or (Pos(Lowercase(AddBackslash(DataPath)), Lowercase(AddBackslash(Dest))) = 1) then begin
-    Result := '这里是 CrossPet 存设置和角色的地方，请换一个文件夹安装。';
+    Result := CustomMessage('DataFolder');
     Exit;
   end;
   Existing := RecordedExe();
   Legacy := ExpandConstant('{localappdata}\Programs\CrossPet\CrossPet.exe');
   if FileExists(Existing) then begin
     if CompareText(ExtractFileDir(Existing), Dest) <> 0 then
-      Result := '已经装过 CrossPet 了。想换位置，请先在 Windows 设置的「已安装的应用」里卸载，设置和角色会保留。';
+      Result := CustomMessage('AlreadyInstalled');
   end else if FileExists(Legacy) then
-    Result := '检测到 ZIP 版的 CrossPet。请先运行旧安装目录里的 uninstall.cmd 再来安装，设置和自己加的角色会保留。'
+    Result := CustomMessage('OldZip')
   else if FindFirst(AddBackslash(Dest) + '*', FindRec) then begin
     try
       repeat
         if (FindRec.Name <> '.') and (FindRec.Name <> '..') then begin
-          Result := '第一次安装请选一个空文件夹。';
+          Result := CustomMessage('NeedEmpty');
           Break;
         end;
       until not FindNext(FindRec);
@@ -115,7 +144,7 @@ begin
   Exe := ExpandConstant('{app}\CrossPet.exe');
   if not ForceDirectories(ExtractFileDir(InstallLocationFile())) or
      not SaveStringToFile(InstallLocationFile(), UTF8Encode(Exe), False) then
-    RaiseException('没能记下 CrossPet 的安装位置。');
+    RaiseException(CustomMessage('NoRecord'));
   if RegQueryStringValue(HKCU, RunKey, 'CrossPet', Old) then
     RegWriteStringValue(HKCU, RunKey, 'CrossPet', '"' + Exe + '"');
 end;
@@ -129,7 +158,7 @@ begin
       '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\uninstall.ps1') +
       '" -Target "' + ExpandConstant('{app}') + '" -CleanupOnly', ExpandConstant('{app}'),
       SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
-      RaiseException('没能撤销 AI 的接入，卸载已停止。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。');
+      RaiseException(CustomMessage('NoDisconnect'));
   end;
   if (CurUninstallStep = usPostUninstall) and
      (CompareText(RecordedExe(), ExpandConstant('{app}\CrossPet.exe')) = 0) then

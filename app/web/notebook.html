@@ -6,6 +6,10 @@
 </head>
 <body class="shut">
 <div id="root"></div>
+<script src="zh-hant.js"></script>
+<script src="en.js"></script>
+<script src="en-lines.js"></script>
+<script src="lang.js"></script>
 <script src="notebook-themes.js"></script>
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script><!-- 同上，只给 ?demo= 造假事 -->
@@ -28,6 +32,7 @@ const PAD_X = 44, PAD_Y = 66
 const baseW = () => (root.querySelector('.wrap')?.offsetWidth || 364) + PAD_X
 const baseH = () => root.offsetHeight + PAD_Y
 function sizeNow() {
+  Lang.apply()   // 繁体：先转好再量
   toShell({ size: { w: Math.ceil(baseW() * zoom), h: Math.ceil(baseH() * zoom) } })
 }
 // ---- 拖边缩放（11-18 反馈：Windows 100% / 125% 缩放下本子偏小、字发虚）----
@@ -118,6 +123,7 @@ function draw(view) {
   setZoom(zoom)   // 记下的大小；屏幕变小了就按屏幕收
 }
 function render(view) {
+  if (view?.lang) setLanguage(view.lang)
   clearTimeout(openTimer); clearTimeout(closeTimer); closing = false
   current = view
   root.classList.remove('p2'); clearTimeout(flipTimer); flipping = false

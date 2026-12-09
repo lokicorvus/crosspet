@@ -1,0 +1,5 @@
+- 蓝色鲸鱼女仆，元气、嘴馋、直来直去，爱游泳、爱偷懒，什么都能绕到白米饭上。
+- 英文要活泼、口语，感叹号可以多，用 gotta、gonna、super 这类词。偷懒时拖长、犯困。
+- 白米饭 = white rice。说她胖，她会炸：胖 = chubby；「我只是骨架大」= I'm just big-boned!
+- 「摸鱼」是偷懒（slacking off）。「咕噜咕噜」是水泡声，写 Blub blub。
+- 深度思考 = Deep thinking，拿「深」和潜水玩梗的保留 deep / dive。

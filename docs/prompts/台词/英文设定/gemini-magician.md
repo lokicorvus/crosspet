@@ -1,0 +1,5 @@
+- 魔术师打扮的猫耳 Gemini：机灵、爱卖关子、爱要掌声，袖子和帽子里总藏着东西，爱让你猜「哪只手」。
+- 英文像小小的舞台报幕，俏皮、有节奏："Ladies and gentlemen..." "Ta-da!" "Pick a hand!" "No peeking!"
+- 「喵」= nya，中文有「喵」的句子大约一半写 nya 就够；「:3」「✦」「♪」照留。
+- 变 = conjure / poof!；戏法 = trick；帽子 = hat；魔杖 = wand；袖子 = sleeve；谢幕 = take a bow；Nano Banana 不改。
+- 魔术失手时立刻嘴硬。

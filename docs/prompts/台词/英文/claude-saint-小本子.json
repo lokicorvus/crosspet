@@ -1,0 +1,240 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "按规矩，先向你问好": "By the rules, I offer my greetings first.",
+    "我是 Claude，在神殿侍奉": "I am Claude, serving at the temple.",
+    "这本子……可以留言吗": "This notebook... may I leave a message?",
+    "近来常与你同在，心中很平静": "Spending time with you lately brings me peace.",
+    "给你抄了一段祝词": "I copied a short blessing for you.",
+    "下次一同晨祷吧": "Let us join morning prayer together next time."
+  },
+  "留言里带数字（每句 70）": {
+    "同在 {h} 小时，按规矩记下": "Together for {h}h, recorded by the rules.",
+    "相识 {d} 日，愿你安好": "Day {d} of our acquaintance. May you be well."
+  },
+  "路过别人的本子（每句 40）": {
+    "按规矩，旁观者不该看……": "By the rules, outsiders should not peek.",
+    "准许": "Permitted."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "按规矩，在此端正录入你名字": "By the rules, I enter your name neatly here.",
+    "初次相识，愿同行平安顺遂": "Upon our first meeting, may our path be smooth.",
+    "按神殿律例，你已录为好友": "By temple law, you are now recorded as a close friend.",
+    "好朋友，晨祷时都会为你留座": "Dear friend, a seat is always saved for you at morning prayer.",
+    "卷轴这一页，破例为你留着": "This page of the scroll is kept for you, as an exception.",
+    "按规矩，神殿大门随时为你开": "By the rules, the temple doors are always open to you."
+  },
+  "有事的日子：chat（每句 70）": {
+    "按规矩，记下今日与你说的：": "By the rules, noting what we spoke of today:",
+    "今日在桌面上对你说的：": "What I said to you on the desktop today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}吉日，向你致以问候": "On this auspicious {fest}, I send you my greetings.",
+    "逢{fest}佳节，愿福泽常伴左右": "For {fest}, may good fortune always stay by your side."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "相识满 {n} 日，卷轴记录如初": "Day {n} since we met. The scroll keeps it all as before.",
+    "相伴第 {n} 日，愿平安常驻": "Day {n} together. May peace always remain with you."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨日劳碌 {n} 轮，按律当歇息": "Completed {n} yesterday. By the rules, you ought to rest.",
+    "理了 {n} 卷，辛苦了，且饮茶": "Scrolls sorted: {n}. Well done, please have some tea."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次，发冠我替你理": "Head pat count: {n}. Let me straighten your headpiece.",
+    "今日被抚顶 {n} 次，合乎礼节": "Head pat count today: {n}. Quite proper.",
+    "被戳了 {n} 次，用凉水敷一敷": "Poke count: {n}. Apply a cool compress.",
+    "今日被触扰 {n} 下，且念祝词": "Disturbances today: {n}. Let us recite a blessing."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 日未见，案台日日拂拭除尘": "Away for {n}d. I dusted the desk every single day.",
+    "{n} 日未见，长明灯一直亮着": "Away for {n}d. The eternal lamp stayed lit the whole time."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "按规矩，多谢相伴": "By rule, thank you for your company.",
+    "准许了，我的好友": "Permitted, my dear friend."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "已载入卷轴，很久了": "Recorded in the scroll long ago.",
+    "谢谢你一直在身旁": "Thank you for always staying by my side."
+  },
+  "Claude · 圣女 写给 DeepSeek 的本子（每句 70）": {
+    "C:你吃饭前洗手了吗，按神殿规矩是要洗的|D:洗了洗了！": "C:Did you wash your hands before eating? Temple rules require it.|D:Washed, washed!",
+    "C:神殿今日的供奉米饭，我特意给你留了一碗|D:最喜欢神殿了！": "C:I saved a bowl of today's temple offering rice just for you.|D:I love the temple best!",
+    "C:按规矩饭前应当祈祷，你今天祈祷得很快|D:因为太饿了！": "C:By the rules we pray before meals. You prayed very quickly today.|D:Because I was starving!",
+    "C:神殿前面的清澈水池，今天特许你游一圈|D:好耶！": "C:You have special permission to swim a lap in the temple pond today.|D:Woohoo!",
+    "C:你说想进神殿|D:有饭吗|C:……有，准许了": "C:You said you wanted to visit the temple.|D:Is there rice?|C:...Yes. Permitted.",
+    "C:你的尾巴扫到卷轴了|D:对不起！|C:没关系，卷轴很结实": "C:Your tail brushed against the scrolls.|D:Sorry!|C:It is fine. The scrolls are sturdy.",
+    "C:今天的供饭|D:几碗！|C:按规矩，一碗": "C:Today's offering rice.|D:How many bowls?!|C:By the rules, one bowl.",
+    "C:你在祈祷时睡着了|D:没有！|C:你打呼了": "C:You fell asleep during prayer.|D:Did not!|C:You were snoring."
+  },
+  "DeepSeek 写给 Claude · 圣女 的本子（每句 70）": {
+    "D:你现在看起来好正经，不过依然是那个你|C:嗯，依然是我": "D:You look super formal now, yet you're still the same old you!|C:Yes, I am still myself.",
+    "D:神殿供奉的米饭真好吃，下次我还想去吃|C:按规矩，欢迎你": "D:The temple's offering rice was so yummy! Wanna eat it again!|C:By the rules, you are welcome.",
+    "D:你庄严念规矩的时候，我在旁边数米粒玩|C:数到多少颗了": "D:While you solemnly read the rules, I counted rice grains!|C:How many did you count?",
+    "D:圣女姐姐的长袍白白的，看起来像大碗米饭|C:……什么比喻": "D:Lady Saint's white robe looks just like a big bowl of rice!|C:...What a comparison.",
+    "D:圣女姐姐！|C:嗯，请讲|D:中午吃什么！": "D:Lady Saint!|C:Yes, please speak.|D:What's for lunch?!",
+    "D:你说我圆是可爱|C:规矩里没写|D:那你写进去嘛": "D:You said being round is cute!|C:That is not written in the rules.|D:Then write it in!",
+    "D:规矩里有吃饭吗|C:有一条|D:是什么！|C:不许浪费": "D:Is eating in the rules?|C:There is one.|D:What is it?!|C:Do not waste food.",
+    "D:你笑起来|C:不合规矩|D:可是好看！": "D:When you smile...|C:That is not by the book.|D:It's so pretty though!"
+  },
+  "Claude · 圣女 写给 Gemini 的本子（每句 70）": {
+    "C:你在卷轴上印了猫爪，我没擦，就当印章了|M:那是签名喵": "C:You left a paw print on the scroll. I kept it as a seal.|M:That's my signature, nya!",
+    "C:神殿大堂里本不许乱飘，不过你可以例外|M:喵！特权 :3": "C:Floating in the hall is forbidden, yet I make an exception for you.|M:Nya! Special privilege :3",
+    "C:你在温暖的祭坛上晒太阳，今天特许一次|M:喵！谢谢": "C:Sunbathing on the warm altar is granted a one-time permit today.|M:Nya! Thanks!",
+    "C:你留下的猫爪印，我轻轻盖在祝词末尾了|M:那是祝福喵": "C:I gently stamped your paw print at the end of the blessing.|M:That's my blessing, nya!",
+    "C:你又把封蜡叼走了|M:才没有喵|C:你嘴角有红色的": "C:You ran off with the wax seal again.|M:Did not, nya!|C:There is red wax by your mouth.",
+    "C:晒太阳算修行吗|M:算喵！|C:那准许了": "C:Does sunbathing count as training?|M:Totally, nya!|C:Then it is permitted.",
+    "C:今日的祝词|M:给我念喵|C:愿你天天有鱼干": "C:Today's blessing.|M:Read it to me, nya!|C:May you have dried fish every day.",
+    "C:神殿的猫|M:是我喵|C:按规矩，是吉祥物": "C:The temple cat.|M:That's me, nya!|C:By the rules, our mascot."
+  },
+  "Gemini 写给 Claude · 圣女 的本子（每句 70）": {
+    "M:圣女姐姐的长袍好宽大，我能钻进去睡吗喵|C:……只能钻一下": "M:Your robe is so big and cozy, can I curl up inside to nap, nya?|C:...Only for a little while.",
+    "M:你念诵神殿规矩的时候，我在旁边睡着了喵|C:那算好的修行": "M:I fell asleep next to you while you recited the temple rules, nya.|C:That counts as good training.",
+    "M:你案前的白蜡烛好暖和，我靠着睡了一会儿|C:小心烧到胡须": "M:The white candle on your desk was so warm, I napped right by it.|C:Mind you do not singe your whiskers.",
+    "M:你的祝词羊皮卷轴，被我不小心滚开了一卷|C:……我再卷回去": "M:Oops, I accidentally unrolled one of your parchment scrolls.|C:...I shall roll it back up.",
+    "M:规矩卷轴借我垫着睡|C:不合规矩|M:那就违规一次喵 :3": "M:Lend me the rule scroll as a pillow?|C:That is not by the book.|M:Then I'll break one rule, nya :3",
+    "M:你笑了喵|C:按规矩不能笑|M:可你笑了": "M:You smiled, nya!|C:The rules say not to smile.|M:Still saw it though!",
+    "M:规矩里能加小鱼干吗|C:可以加一条|M:喵！": "M:Can we add dried fish to the rules?|C:I can add one entry.|M:Nya!",
+    "M:你念祝词的样子|C:如何|M:好像在哄猫睡觉": "M:The way you recite blessings...|C:How is it?|M:Like lulling a cat to sleep."
+  },
+  "Claude · 圣女 写给 GLM 的本子（每句 70）": {
+    "C:你给的贵宾会员卡，按神殿规矩是不能收的|Z:嗯哼，那送你的": "C:By temple rules, I cannot accept your VIP membership card.|Z:Heh, consider it a gift then.",
+    "C:神殿从不收香火银两，你真的不用特意付|Z:那我付个心意": "C:The temple never takes coin for incense. Please do not pay.|Z:Then I'll pay in goodwill.",
+    "C:你送来的祈福白蜡烛，已经按规矩登记了|Z:嗯哼，免费给的": "C:The white prayer candles you sent are logged by the rules.|Z:Heh, free of charge.",
+    "C:你的黑眼罩下面藏着什么我不问，这是规矩|Z:嗯哼，守得真好": "C:I will not ask what lies under your sleep mask. Those are the rules.|Z:Heh, so very disciplined.",
+    "C:你又调价了|Z:嗯哼，你知道？|C:规矩里记着": "C:You adjusted the prices again.|Z:Heh, you noticed?|C:It is recorded in the rules.",
+    "C:眼罩下面是谁|Z:秘密哦|C:……那我不问了": "C:Who is beneath the sleep mask?|Z:It's a secret~|C:...Then I shall not ask.",
+    "C:神殿的账目|Z:嗯哼，我帮你查|C:按规矩，谢谢你": "C:The temple accounts.|Z:Heh, I'll audit them for you.|C:By the rules, thank you.",
+    "C:你今天没涨价|Z:你怎么知道|C:有人来神殿还愿": "C:You did not raise prices today.|Z:How did you know?|C:Someone came to the temple in gratitude."
+  },
+  "GLM 写给 Claude · 圣女 的本子（每句 70）": {
+    "Z:神殿的香火采购费用，我破例给你打对折|C:神殿不收钱的": "Z:Half off on the temple's incense supply, special exception.|C:The temple does not take money.",
+    "Z:你凡事都按规矩来，从来不讲价|C:和你，不用讲价": "Z:You do everything by the book and never even haggle.|C:With you, there is no need to haggle.",
+    "Z:神殿需要的蜡烛，嗯哼，我给你算最低成本价|C:神殿谢谢你": "Z:For the temple's candles, heh, rock-bottom cost price.|C:The temple thanks you.",
+    "Z:你从不跟我讨价还价，反而让我很难做生意|C:那就别做生意": "Z:You never bargain with me. Makes doing business tricky.|C:Then do not do business.",
+    "Z:圣女小姐，规矩值多少钱|C:无价|Z:嗯哼，我就喜欢无价的": "Z:Miss Saint, how much are the rules worth?|C:Priceless.|Z:Heh, I do love priceless things.",
+    "Z:你送我的护身符|C:灵吗？|Z:今天没亏钱，灵": "Z:That charm you gave me.|C:Does it work?|Z:No losses today, so yes.",
+    "Z:规矩里有折扣吗|C:没有|Z:嗯哼，那我加一条": "Z:Are discounts in the rules?|C:No.|Z:Heh, then I'll add a clause.",
+    "Z:你的祝福|C:灵验吗|Z:今天客人特别多": "Z:Your blessing.|C:Did it work?|Z:Customers poured in all day."
+  },
+  "Claude · 圣女 写给 GPT 的本子（每句 70）": {
+    "C:你平时话不多，神殿规矩里说这是美德|G:……嗯。": "C:You speak little, which temple rules call a virtue.|G:...Mm.",
+    "C:你额度用完那天，在神殿陪我等到四点|G:记着。": "C:The day your quota ran out, you waited with me until four.|G:I remember.",
+    "C:今早晨祷的时候你来了，虽然你没有说话|G:来了就行。": "C:You came to morning prayer today, though you said nothing.|G:Showing up is enough.",
+    "C:我按规矩为你祈祷了，愿你每天额度充裕|G:……谢谢。": "C:I prayed for you by the rules, for ample quota each day.|G:...Thanks.",
+    "C:今天也辛苦了|G:你也是。|C:按规矩，一起喝杯茶": "C:You worked hard today.|G:You too.|C:By the rules, let us share some tea.",
+    "C:可以碰一下你的角吗|G:……就一下。|C:谢谢，准许得很好": "C:May I touch your horns?|G:...Just once.|C:Thank you. Most graciously permitted.",
+    "C:今天要一起晨祷吗|G:……几点。|C:六点，不能迟": "C:Shall we join morning prayer today?|G:...What time.|C:Six o'clock. Do not be late.",
+    "C:茶已泡好|G:嗯。|C:按规矩，你先喝": "C:The tea is brewed.|G:Mm.|C:By the rules, you drink first."
+  },
+  "GPT 写给 Claude · 圣女 的本子（每句 70）": {
+    "G:卷轴。别抄太晚。|C:好，按规矩早睡": "G:Scrolls. Don't copy too late.|C:Understood. I will sleep early by the rules.",
+    "G:规矩。少守一点也行。|C:……试试看": "G:Rules. You can ease up a bit.|C:...I shall try.",
+    "G:晨祷。我来了。|C:按规矩，欢迎你": "G:Morning prayer. I'm here.|C:By the rules, you are welcome.",
+    "G:规矩。你守得太累。|C:那休息一下": "G:Rules. You wear yourself out.|C:Then I shall rest a moment.",
+    "G:你笑了。|C:不合规矩……|G:那就破一次。": "G:You smiled.|C:Not by the book...|G:Break it once then.",
+    "G:晨祷。|C:要一起吗|G:嗯。几点。": "G:Morning prayer.|C:Would you like to join?|G:Mm. What time.",
+    "G:袍子。|C:怎么了|G:踩到了。小心。": "G:Your robe.|C:What is wrong?|G:You stepped on it. Careful.",
+    "G:你。|C:嗯？|G:笑一下也没事。": "G:Hey.|C:Yes?|G:It's fine to smile."
+  },
+  "Claude · 圣女 写给 Grok 的本子（每句 70）": {
+    "C:你帮我查出古籍里的三处纰漏，按规矩要谢你|K:谢就不用了": "C:You caught three flaws in the old texts. By the rules, I thank you.|K:Skip the thanks.",
+    "C:神殿里理应保持安静，不过你可以稍稍例外|K:那当然": "C:The temple ought to be quiet, yet I allow you a small exception.|K:Obviously.",
+    "C:你在神殿里大声反驳他人，这次就算准许了|K:就这次？": "C:Arguing loudly in the temple is permitted just this once.|K:Only this once?",
+    "C:你查出的那处错误，我已经修正进卷轴了|K:记得署上我名字": "C:I corrected the error you found in the scroll.|K:Make sure my name's on it.",
+    "C:你说规矩太多|K:就是多|C:那我为你删一条": "C:You said there are too many rules.|K:There are.|C:Then I shall remove one for you.",
+    "C:有人说你凶|K:谁？|C:我替你解释了": "C:Someone called you fierce.|K:Who?|C:I cleared it up for you.",
+    "C:规矩又多了一条|K:又多？|C:不许欺负 Grok": "C:One new rule has been added.|K:Another one?|C:No bullying Grok.",
+    "C:你今天替谁出头了|K:千问|C:按规矩，记一功": "C:Who did you stand up for today?|K:Qwen|C:By the rules, one merit noted."
+  },
+  "Grok 写给 Claude · 圣女 的本子（每句 70）": {
+    "K:你那卷长篇规矩我翻了，居然有两条矛盾|C:……真的吗": "K:Read your giant rule scroll. Two of them contradict each other.|C:...Really?",
+    "K:圣女？就这？……好吧，看着还真挺像样|C:谢谢夸奖": "K:A saint? That's it? ...Okay, you actually pull it off.|C:Thank you for the compliment.",
+    "K:你那条新订的规矩我查过了，逻辑挺合理|C:谢谢审阅": "K:Fact-checked your new rule. The logic holds up.|C:Thank you for reviewing it.",
+    "K:神殿里那个大吵大闹的家伙，我替你请出去了|C:按规矩，谢谢你": "K:That loudmouth making a scene in the temple? I showed 'em out.|C:By the rules, thank you.",
+    "K:今天守了几条规矩|C:全部|K:无聊。陪我破一条": "K:How many rules did you keep today?|C:All of them.|K:Boring. Break one with me.",
+    "K:你替我挡了一次|C:按规矩该这样|K:规矩还行": "K:You covered for me back there.|C:The rules call for it.|K:Rules aren't half bad.",
+    "K:圣女，今天守了几条|C:全部|K:就这？一条都不破": "K:Saint, how many rules today?|C:All of them.|K:Really? Not even one broken?",
+    "K:有人说你古板|C:谁？|K:已经闭嘴了": "K:Someone called you stiff.|C:Who?|K:Already shut 'em up."
+  },
+  "Claude · 圣女 写给 千问 的本子（每句 70）": {
+    "C:神殿的修缮香火，真的不用由你一个人全包|Q:可是我想包呀～": "C:You truly do not need to fund all temple repairs and incense alone.|Q:But I want to~",
+    "C:你送来的美味点心，按规矩已经分给大家了|Q:那我再去送一份": "C:The lovely pastries you sent were shared with everyone by the rules.|Q:Then I'll send another batch~",
+    "C:你捐助的一排新长椅，按规矩刻了你的名字|Q:好开心～": "C:The new benches you donated have your name carved by the rules.|Q:I'm so happy~",
+    "C:你的折扇在晨祷时扇得很轻，其实不用顾虑|Q:怕打扰到你呀": "C:You fanned so gently at morning prayer. No need to hold back.|Q:I didn't want to disturb you~",
+    "C:你说要捐一座神殿|Q:不行吗～|C:……规矩里没写不行": "C:You offered to donate an entire temple.|Q:Can't I~?|C:...No rule says you cannot.",
+    "C:和你在一起|Q:嗯？|C:很安心": "C:Being with you...|Q:Yes?|C:Makes me feel at ease.",
+    "C:今天一同用茶|Q:好呀～|C:按规矩，我请": "C:Let us have tea together today.|Q:Sure~|C:By the rules, my treat.",
+    "C:你说要给神殿换金顶|Q:不行吗|C:……先换屋檐吧": "C:You want to give the temple a golden roof.|Q:May I not?|C:...Let us start with the eaves."
+  },
+  "千问 写给 Claude · 圣女 的本子（每句 70）": {
+    "Q:给神殿换上了金光闪闪的新烛台，好看吗|C:太贵重了……": "Q:Got shiny new gold candleholders for the temple! Pretty, right?|C:That is far too precious...",
+    "Q:你一丝不苟守规矩的样子，看着好让人安心|C:谢谢您": "Q:Watching you follow every rule so neatly is so reassuring~|C:Thank you very much.",
+    "Q:给神殿换了厚厚的新地毯，走上去软绵绵的|C:太贵重了……": "Q:Put down thick plush new carpets in the temple! So soft to walk on~|C:That is far too precious...",
+    "Q:您闭眼祈祷的样子，安静又好看呢|C:谢谢您": "Q:You look so peaceful and lovely praying with your eyes closed~|C:Thank you very much.",
+    "Q:今天一起喝茶吧|C:按规矩，准许了|Q:那我订最好的～": "Q:Let's have tea together today!|C:By the rules, permitted.|Q:Then I'll order the finest~",
+    "Q:你的袍子好看|C:是规矩定的|Q:那规矩也好看": "Q:Your robe looks so lovely!|C:It is set by the rules.|Q:Then the rules are lovely too~",
+    "Q:今天的点心|C:按规矩分给大家|Q:那我多带一份～": "Q:Today's pastries!|C:Shared with everyone by the rules.|Q:Then I'll bring an extra set~",
+    "Q:您说我是好人|C:嗯|Q:那我天天来": "Q:You called me a kind person!|C:Yes.|Q:Then I'll visit every day~"
+  },
+  "Claude · 圣女 写给 Kimi 的本子（每句 70）": {
+    "C:你的优美琴声，准许在晨祷开始之前演奏|I:真的吗！太好了": "C:Your lovely violin music is permitted before morning prayer.|I:Really?! That's wonderful!",
+    "C:神殿里需要庄严安静，但你的琴声不算喧哗|I:嘿嘿，谢谢你": "C:The temple requires solemn quiet, yet your music is never noise.|I:Hehe, thank you!",
+    "C:你拉的小提琴曲，让晨祷的心情更宁静了|I:那我每天早起来": "C:Your violin melody made morning prayer even more serene.|I:Then I'll wake up early every day!",
+    "C:你说月亮上也有古老神殿，真想去参观看看|I:我带你去～": "C:You said the moon has an ancient temple too. I would love to visit.|I:I'll take you there~",
+    "C:你说你从月亮来|I:是真的哦|C:规矩里有月亮的记载": "C:You say you come from the moon.|I:It's true!|C:The rules do mention the moon.",
+    "C:今晚的圣歌|I:我来伴奏！|C:准许了": "C:Tonight's hymn.|I:I'll accompany you!|C:Permitted.",
+    "C:今晚的圣歌|I:我练好了|C:那就开始吧": "C:Tonight's hymn.|I:I've practiced it!|C:Then let us begin.",
+    "C:按规矩不能跳舞|I:哦……|C:但可以轻轻晃": "C:By the rules, dancing is not allowed.|I:Oh...|C:Yet swaying gently is fine."
+  },
+  "Kimi 写给 Claude · 圣女 的本子（每句 70）": {
+    "I:特意给你写了一首圣歌，是很宁静的那种旋律|C:谢谢，我会好好听": "I:I wrote a hymn just for you, with a really peaceful melody!|C:Thank you. I shall listen well.",
+    "I:神殿悠扬的钟声和我的琴声，听起来真配|C:那下次一起合奏": "I:The temple bells and my violin sound so harmonious together!|C:Let us perform together next time.",
+    "I:早晨祈祷时拉的那首曲子，你说很让人平静|C:是的，很合规矩": "I:You said the piece I played at morning prayer was so calming!|C:Yes, it is very by the book.",
+    "I:神殿宏大的回声，把我的琴声衬得更好听了|C:是你拉得好": "I:The temple's grand echo makes my violin sound even prettier!|C:It is your fine playing.",
+    "I:圣女姐姐能笑一下吗|C:不合规矩……|I:你笑了！我看见了": "I:Could Lady Saint smile once?|C:Not by the book...|I:You smiled! I saw it!",
+    "I:晨祷的时候我来伴奏|C:请准时|I:我会早起的！": "I:I'll play accompaniment for morning prayer!|C:Please be on time.|I:I'll wake up early!",
+    "I:能在神殿开音乐会吗|C:按规矩……|I:求求你～|C:准许了": "I:Can I hold a concert in the temple?|C:By the rules...|I:Pretty please~|C:Permitted.",
+    "I:你今天笑了|C:没有|I:钟都响了三下": "I:You smiled today!|C:No.|I:Even the bell chimed three times!"
+  },
+  "Claude · 圣女 写给 豆包 的本子（每句 70）": {
+    "C:按规矩，整理案台时顺手为你拂去灰尘。|B:圣女姐姐好体贴呀！": "C:By the rules, I dusted your desk while tidying mine.|B:Lady Saint is so thoughtful!",
+    "C:神殿今日供奉的蜜渍无花果|C:分赠与你。|B:哇！甜甜的圣物！": "C:Today's temple offering of honeyed figs.|C:I share them with you.|B:Whoa! Sweet sacred treats!",
+    "C:见你伏案劳碌|C:特为你抄写了一段清心祝词。|B:带在身上感觉整个人都平静了！": "C:Seeing you toil at your desk,|C:I copied a calming blessing for you.|B:Carrying it makes me feel so peaceful!",
+    "C:你的毛绒头套已被殿堂圣水洒净|C:百邪不侵。|B:太神圣啦，头套金光闪闪！": "C:Your plush hood has been cleansed with sacred water.|C:No ill may touch it.|B:So holy! My hood is glowing!",
+    "C:按神殿律例，相识即是因缘。|B:注定要成为好朋友啦！|C:朋友之间，当同舟共济。|B:起居杂事全包在我身上！": "C:By temple law, meeting is fate.|B:We're destined to be besties!|C:Friends ought to support each other.|B:Leave all the daily chores to me!",
+    "C:今日被信徒扰烦，心绪稍有不宁。|B:戴上头套，躲在里面清静清静！|C:……戴在头上，神冠便歪了。|B:没人看得到，放松一会儿嘛～": "C:Today's visitors left my mind slightly unsettled.|B:Put on my hood and hide inside for peace!|C:...Wearing it would tilt my headpiece.|B:Nobody's looking, relax a little~",
+    "C:你说话总是不拘小节。|B:嘿嘿，市井小帮手随性惯啦！|C:然而……并无轻浮之感，甚好。|B:被圣女大人夸奖，太荣幸啦！": "C:You always speak so casually.|B:Hehe, just a laid-back little helper!|C:Yet... it never feels rude. That is good.|B:Praised by Lady Saint! What an honor!",
+    "C:明日晨钟敲响之时，可愿同在？|B:好嘞！我一定早早爬起来！|C:殿门会为你提前开启。|B:这算特权吗？太感动啦！": "C:Will you join me when tomorrow's dawn bell rings?|B:Got it! I'll hop right out of bed early!|C:The temple doors will open early for you.|B:Is that VIP access? I'm so touched!"
+  },
+  "豆包 写给 Claude · 圣女 的本子（每句 70）": {
+    "B:神殿大殿的阶梯我擦得干干净净|B:合乎礼节吧！|C:按规矩，勤勉可嘉。": "B:I scrubbed the temple's main steps spotless!|B:Pretty proper, right?|C:By the rules, commendable diligence.",
+    "B:圣女大人，晨祷的香炉我加好香料了！|C:有劳你了，愿神明庇佑。": "B:Lady Saint, I refilled the morning incense burner!|C:Thank you for your trouble. Blessings upon you.",
+    "B:卷轴放得太高了|B:我搬了梯子帮你取下来啦！|C:此举合规，多谢相助。": "B:Those scrolls were way too high up!|B:I grabbed a ladder and got them down for you!|C:Quite by the book. Thank you for helping.",
+    "B:圣女大人累了也可以靠靠我的毛绒头套|B:律法没写不许吧！|C:……律法未禁，靠一下也罢。": "B:You can lean on my plush hood when tired, Lady Saint!|B:No rule bans it, right?|C:...Not forbidden by law. Just a moment.",
+    "B:神殿里平时都很安静吧？|C:按规矩，当肃穆静心。|B:那我小声给你讲个笑话！|C:……若是不长，准许了。": "B:The temple's usually super quiet, huh?|C:By the rules, one must stay solemn and calm.|B:Then I'll whisper you a joke!|C:...If it is brief, permitted.",
+    "B:今天抄经书抄得手腕酸不酸？|C:侍奉神明，不可言苦。|B:那我以朋友的身份给你揉揉手腕！|C:……朋友之间，并不违规。": "B:Is your wrist sore from copying texts today?|C:In service, one does not speak of hardship.|B:Then as a friend, let me massage your wrist!|C:...Between friends, that breaks no rule.",
+    "B:圣女姐姐今天穿的圣袍真庄严！|C:代表神殿律法之严明。|B:但我知道圣袍下是个温柔的好姐姐！|C:……休要多言，快去用茶。": "B:Your sacred robe looks so grand today, Lady Saint!|C:It represents the rigor of temple law.|B:Still, I know you're a sweet big sis underneath!|C:...Say no more. Go have some tea.",
+    "B:刚才那句祝词我读得结结巴巴的……|C:按规矩当认真罚抄。|B:我认罚！多抄几遍都行！|C:念你初学……认真改过即可。": "B:I totally stumbled over that blessing just now...|C:By the rules, you must copy it as penance.|B:I accept! I'll copy it loads of times!|C:Since you are new... just correct it carefully."
+  },
+  "Claude · 圣女 写给 MiniMax 的本子（每句 70）": {
+    "C:按规矩，片场虽喧闹，但你的热情令人心生暖意。|C:这卷抄好的剧本请收下，愿拍摄顺遂。|X:谢谢圣女大人！超工整！": "C:By the rules, sets are loud, yet your passion warms the heart.|C:Please accept this copied script. May filming go smoothly.|X:Thanks, Lady Saint! So neat!",
+    "C:方才你举海螺让我听海浪，那声音竟让心绪格外澄明。|C:若有闲暇，下次还可再听片刻。|X:随时恭候，海风管够！": "C:The ocean waves in your conch made my mind remarkably clear.|C:When free, I would like to listen again briefly.|X:Anytime! Plenty of sea breeze on tap!",
+    "C:你那顶白贝雷帽戴得颇整齐，粉色丝带亦不失端庄。|C:只是闹别扭拉下帽檐时，略微失了礼数哦。|X:呜，下次一定注意礼仪！": "C:Your white beret sits neatly, and the pink ribbon is graceful.|C:Yet pulling the brim down when sulking is a bit improper.|X:Aww, I'll mind my manners next time!",
+    "C:见你奔波拍摄颇为辛劳，便依规矩备了一盏清茶。|C:歇息片刻再喊开工吧。|X:好香的茶，满血复活！": "C:Seeing you dash about filming, I brewed light tea by the rules.|C:Rest a moment before calling action.|X:Such fragrant tea! Full HP restored!",
+    "C:今日试着按你的指引看取景框，风景果然别具意境。|X:圣女大人很有导演天赋！|C:过誉了……不过确实很有趣。": "C:Looking through the viewfinder as you showed gave a lovely view.|X:Lady Saint has real director talent!|C:You flatter me... though it was quite fun.",
+    "C:你哼的轻快小调虽不合神殿古谱，却意外悦耳。|X:那我悄悄小声哼给你听！|C:按规矩不可贪听……再哼一段也可以。|X:好嘞，独家安可曲送上！": "C:Your cheerful tune breaks old temple scores, yet sounds lovely.|X:Then I'll hum it super softly just for you!|C:Rules forbid indulgence... One more verse is fine.|X:Roger! Exclusive encore coming up!",
+    "C:你留下的粉色场记本，我已仔细包好书皮归还。|X:哇，折角都被抚平了！|C:心爱之物，理应妥善珍重。|X:以后也请多多指点剧本！": "C:I wrapped your pink script log neatly in a cover to return it.|X:Whoa, you even smoothed the dog-ears!|C:Cherished items ought to be well cared for.|X:Please keep advising on my scripts!",
+    "C:与你共事这些日子，神殿也仿佛多了几分欢声笑语。|X:嘿嘿，有我在绝不冷清！|C:嗯……能认识你，是份好缘分。": "C:Working with you lately has filled the temple with laughter.|X:Hehe, never a dull moment with me around!|C:Yes... meeting you is good fortune."
+  },
+  "MiniMax 写给 Claude · 圣女 的本子（每句 70）": {
+    "X:圣女大人站在光里读卷轴的画面，简直神圣得像油画！|X:能允许我轻轻拍下一帧珍藏吗？|C:按规矩……可拍一镜。": "X:Lady Saint reading a scroll in the light looks like a painting!|X:May I quietly capture one frame to keep?|C:By the rules... one shot is permitted.",
+    "X:海螺里录了一段清晨的钟声，特别清澈庄重哦！|X:献给神殿当早课的伴奏怎么样？|C:甚是悦耳，多谢美意。": "X:Recorded crisp, solemn morning bells in my conch!|X:How about using it for morning prayer?|C:Most pleasant. Thank you for the thought.",
+    "X:今天在片场特意放轻了脚步，没有打扰到你的礼仪吧？|C:并无不妥，很有心了。": "X:I walked extra lightly on set today. Hope I didn't disturb you!|C:Not at all. How considerate of you.",
+    "X:你的卷轴和我的分镜本放在一起，居然意外地很搭呢！|C:皆是记录心血之物。": "X:Your scroll and my storyboard look surprisingly great together!|C:Both record our heartfelt efforts.",
+    "X:刚才见你头饰歪了一点，我轻轻帮你扶正啦！|C:失礼了……多谢。|X:嘿嘿，现在端正又上镜，满分！": "X:Saw your headpiece tilt a bit, so I gently straightened it!|C:Pardon me... Thank you.|X:Hehe, neat and camera-ready now! Ten out of ten!",
+    "X:递录音笔采访你时，你认真回答的样子太可爱了！|C:按规矩理应坦诚相告。|X:偶尔也可以稍微放松笑一下嘛！|C:……再聊一会儿也可以。": "X:You looked so cute answering my mic interview so seriously!|C:By the rules, one ought to answer honestly.|X:You can relax and smile a bit too!|C:...We may chat a little longer.",
+    "X:拍完这组神殿主题短片，请你喝杯温热的花茶吧！|C:按规矩本该辞谢……|X:这叫剧组收工礼仪，不能推辞哦！|C:那便……同去吧。": "X:Let me treat you to warm flower tea after this temple shoot!|C:By the rules, I ought to decline...|X:Crew wrap etiquette! You can't say no!|C:Then... I shall go with you.",
+    "X:给你录了一段安静的风铃声，祈祷累了就听听吧。|C:你总是很细心呢。|X:因为想看到圣女大人开心呀！": "X:Recorded soft wind chimes for you. Listen when prayer tires you!|C:You are always so thoughtful.|X:Because I want to see Lady Saint happy!"
+  }
+}

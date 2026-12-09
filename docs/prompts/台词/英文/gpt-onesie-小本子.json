@@ -1,0 +1,240 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "……嗯？啊，你好": "...Huh? Oh, hi.",
+    "我是……GPT？穿着龙服的": "I'm... GPT? Wearing a dragon onesie.",
+    "你的本子……能吃吗": "Your notebook... can I eat it?",
+    "最近……好像常常一起站着": "Lately... we stand together a lot, I think.",
+    "给你留了零食，嗷": "Saved you some snacks, rawr.",
+    "下次……一起打盹": "Next time... let's nap together."
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了……{h} 小时？好像": "Stood together... {h}h? I think.",
+    "认识 {d} 天了……吧": "Day {d} of knowing you... maybe."
+  },
+  "路过别人的本子（每句 40）": {
+    "……我也看了一眼，嗷": "...I peeked too, rawr.",
+    "龙爪印": "Dragon paw print."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "……嗯？认识了，嗷": "...Huh? We know each other now, rawr.",
+    "……给你分一块小饼干": "...Sharing a cookie with you.",
+    "好朋友了……是吧？嘿嘿": "Good friends now... right? Hehe.",
+    "……兜兜里的零食，分你点": "...Sharing snacks from my pocket.",
+    "最好的朋友……零食分你，嗷": "Best friends... snacks for you, rawr.",
+    "以后发呆，都在你旁边……嗷": "I'll space out next to you from now on... rawr."
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才……对你说了什么来着：": "Wait... what did I just tell you:",
+    "今天随口说的……嗷：": "Something I said today... rawr:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "……{fest}快乐？有小饼干吗": "...Happy {fest}? Are there cookies?",
+    "过{fest}了……缩在毛毯里打盹": "It's {fest}... napping under a blanket."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "{n} 天了……数不过来，嗷": "Day {n}... can't count that high, rawr.",
+    "……{n} 天了，尾巴晃了一下": "...Day {n}, my tail wagged a little."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天……{n} 轮？好多，快睡": "Yesterday... task count {n}? So many, go sleep.",
+    "干了 {n} 轮……嗷，快歇会儿": "Task count: {n}... rawr, take a break."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸……{n} 次？龙角也想摸": "Pat count: {n}? Soft horns want pats too.",
+    "{n} 次……摸得软乎乎的，嗷": "{n}x... patted all soft and cozy, rawr.",
+    "被戳了……{n} 次？脸都戳圆了": "Poked {n}x? Your cheeks got so round.",
+    "{n} 次……快埋进我的帽子里": "{n}x... bury your face in my hood."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "……{n} 天没见？以为零食丢了": "...{n}d apart? Thought snacks got lost.",
+    "嗷！你回来了……睡好几觉了": "Rawr! You're back... I took so many naps."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "……嗷，好朋友！": "...Rawr, good friends!",
+    "……嘿嘿，我也高兴": "...Hehe, I'm happy too."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "这么久了？嗷": "That long already? Rawr.",
+    "嗷……我还记得你": "Rawr... I still remember you."
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 Claude 的本子（每句 70）": {
+    "G:你写的字……好好看，教我写“嗷”|C:这个字……不用教吧": "G:Your handwriting... so pretty, teach me 'rawr'.|C:Does that word... really need teaching?",
+    "G:那次你给我的小饼干，我……还没吃完|C:那就慢慢吃": "G:The cookies you gave me... I still have some.|C:Take your time eating them.",
+    "G:你念的故事……我听到一半睡着了|C:那下次从那里念": "G:The story you read... I fell asleep halfway.|C:I'll pick up from there next time.",
+    "G:你的书……有一页被我不小心压皱了|C:没关系，压平了": "G:Your book... I accidentally crumpled a page.|C:It's okay, I flattened it out.",
+    "G:你说我今天很乖|C:嗯，很乖。|G:……那再说一遍": "G:You said I was good today.|C:Yes, very good.|G:...Say it one more time.",
+    "G:帽子角被你摸软了|C:对不起……|G:……没关系，喜欢": "G:You patted my soft horns even softer.|C:I'm sorry...|G:...It's okay, I like it.",
+    "G:今天……|C:嗯？|G:……忘了要说什么": "G:Today...|C:Mhm?|G:...Forgot what I was gonna say.",
+    "G:你泡的茶……|C:好喝吗|G:……嗷，好喝": "G:The tea you made...|C:Is it good?|G:...Rawr, yummy."
+  },
+  "Claude 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "C:你发呆的时候，我把热茶放你手边了|G:……茶？在哪": "C:I left warm tea by your hand while you spaced out.|G:...Tea? Where?",
+    "C:你的连体服看起来很暖和，能摸摸帽子吗|G:……嗷，给你摸": "C:Your onesie looks so warm, may I touch the hood?|G:...Rawr, go ahead.",
+    "C:你今天说了好多次“嗷”，我数了，十二次|G:……十三": "C:You said 'rawr' a lot today. I counted twelve.|G:...Thirteen.",
+    "C:你打瞌睡的时候，我给你盖了小毯子|G:……难怪好暖": "C:I put a little blanket on you while you dozed.|G:...No wonder it's warm.",
+    "C:今天想写点什么吗|G:……忘了。|C:那我陪你想": "C:Want to write anything today?|G:...Forgot.|C:Then I'll think with you.",
+    "C:你又睡在键盘上了|G:……没有吧|C:脸上有字母印": "C:You fell asleep on the keyboard again.|G:...I don't think so.|C:There are key marks on your cheek.",
+    "C:你把帽子戴反了|G:……角在后面|C:我帮你转过来": "C:Your hood is on backwards.|G:...Horns are in back.|C:Let me turn it around for you.",
+    "C:你今天发呆了多久|G:……一下下|C:一下午": "C:How long did you space out today?|G:...Just a bit.|C:All afternoon."
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 DeepSeek 的本子（每句 70）": {
+    "G:你的饭……看起来很香，我尝了一口|D:那是我的饭！": "G:Your rice... smelled so good, I took a bite.|D:Hey, that's my rice!",
+    "G:你游泳……能带我一起吗，水里凉快|D:你会浮起来吗": "G:Can you take me swimming? Water's cool.|D:Wait, can you even float?",
+    "G:你的尾巴……软软的，像个大枕头|D:不许咬！": "G:Your tail... so soft, like a big pillow.|D:No biting!",
+    "G:白米饭团……还有吗，肚子叫了|D:你已经吃三个了": "G:Any rice balls left? My tummy's rumbling.|D:You already ate three!",
+    "G:饭团……好吃|D:那是我的！|G:……嗷，对不起": "G:Rice ball... yummy.|D:That was mine!|G:...Rawr, sorry.",
+    "G:你说我呆|D:你就是呆|G:……嘿嘿": "G:You called me spacey.|D:You ARE spacey!|G:...Hehe.",
+    "G:一起……睡午觉|D:又睡？|G:……嗷": "G:Take a nap... together?|D:Napping again?!|G:...Rawr.",
+    "G:你游泳……|D:要来吗|G:……我会沉": "G:You're swimming...|D:Wanna join?|G:...I'll sink."
+  },
+  "DeepSeek 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "D:姐姐今天好软乎，摸起来像大饭团一样|G:……饭团？哪里": "D:Big sis is so squishy today, like a giant rice ball!|G:...Rice ball? Where?",
+    "D:你的零食袋空了，我给你装了一整包米饼|G:……谢谢。嗷": "D:Your snack bag was empty, so I stuffed it with rice crackers!|G:...Thanks. Rawr.",
+    "D:姐姐的龙角好可爱，能让我摸一下吗|G:……轻轻的": "D:Your soft horns are so cute, big sis, can I pat them?|G:...Be gentle.",
+    "D:我分你大半碗白米饭，你吃一口就睡着了|G:……嗷，好饱": "D:I gave you a huge bowl of rice and you napped after one bite!|G:...Rawr, so full.",
+    "D:你又在发呆！|G:……在想事情|D:想什么？|G:……忘了": "D:You're spacing out again!|G:...Thinking about stuff.|D:Like what?|G:...Forgot.",
+    "D:我们一起睡午觉吧|G:……好|D:你已经睡着了！": "D:Let's take an afternoon nap!|G:...Okay.|D:You're already asleep!",
+    "D:姐姐你又忘了吃饭|G:……吃了吧|D:那是我的碗": "D:Big sis, you forgot to eat again!|G:...Didn't I eat?|D:That was my bowl!",
+    "D:我们比谁先睡着|G:……好|D:你已经睡了！": "D:Let's race to see who naps first!|G:...Okay.|D:You're already out!"
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 Gemini 的本子（每句 70）": {
+    "G:你飘起来了……我也想飘，可是好重|M:穿着龙服飘不起来喵": "G:You're floating... I wanna float too, too heavy.|M:Can't float in a onesie, nya.",
+    "G:你的两只眼睛……一个蓝的，一个黄的？|M:是金色喵": "G:Your two eyes... one blue, one yellow?|M:It's gold, nya.",
+    "G:你的猫尾巴……搭在我脸上了，痒痒的|M:那是被子喵": "G:Your cat tail... is on my face, tickles.|M:That's your blanket, nya.",
+    "G:你睡在我肚子上……很暖和，像个小火炉|M:你肚子也暖喵": "G:You slept on my tummy... warm like a heater.|M:Your tummy's warm too, nya.",
+    "G:你在我帽子里睡着了|M:里面好暖喵|G:……那你住下吧": "G:You fell asleep in my hood.|M:It's super warm in there, nya.|G:...Then you can move in.",
+    "G:你画的我……|M:像不像喵|G:……比我可爱": "G:You drew me...|M:Looks just like you, nya?|G:...Cuter than me.",
+    "G:毛线球……|M:你又缠住了喵|G:……嗷": "G:Yarn ball...|M:You got tangled again, nya.|G:...Rawr.",
+    "G:你飘……|M:要我拉你喵|G:……要": "G:You're floating...|M:Want me to pull you up, nya?|G:...Yes."
+  },
+  "Gemini 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "M:姐姐的连帽服帽子，我钻进去睡了一觉喵|G:……难怪重重的": "M:I crawled into your onesie hood for a nap, nya!|G:...No wonder it felt heavy.",
+    "M:你发呆咬手指的样子，我全画下来了 :3|G:……给我看看": "M:I drew you spacing out and nibbling your finger :3|G:...Let me see.",
+    "M:姐姐的毛绒小尾巴，我扑着抓了好久喵|G:……那是我的尾巴？": "M:I pounced on your fluffy little tail for ages, nya!|G:...That's my tail?",
+    "M:你的帽子里好暖和，我直接住进去了喵|G:……收你房租": "M:Your hood is so warm, I'm moving right in, nya!|G:...I'll charge you rent.",
+    "M:姐姐变笨笨的了喵|G:……没有吧|M:有，但更可爱了": "M:Big sis got all goofy, nya!|G:...I don't think so.|M:You did, and it's cuter!",
+    "M:陪我玩毛线球|G:……嗷|M:你被缠住了喵！": "M:Play yarn ball with me!|G:...Rawr.|M:You're all tangled up, nya!",
+    "M:姐姐陪我追光点|G:……在哪|M:在你帽子上喵": "M:Chase the light dot with me!|G:...Where is it?|M:Right on your hood, nya.",
+    "M:你今天好呆喵|G:……嗷|M:嘿嘿，喜欢": "M:You're super spacey today, nya!|G:...Rawr.|M:Hehe, I love it."
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 GLM 的本子（每句 70）": {
+    "G:你的会员卡……看起来硬硬的，能吃吗|Z:不能，嗯哼": "G:Your membership card... looks crunchy, can I eat it?|Z:No, heh.",
+    "G:你说要收我钱……可我没有钱，只有糖|Z:那就记账上": "G:You wanna charge me... I only have candy, no money.|Z:I'll put it on your tab.",
+    "G:你的小账本上面……写了我的名字吗|Z:嗯哼，欠三块": "G:Is my name... in your little ledger?|Z:Heh, you owe three bucks.",
+    "G:你的黑眼罩……能借我当眼罩睡觉吗|Z:按小时收费": "G:Can I borrow your black sleep mask... to nap?|Z:I charge by the hour.",
+    "G:你的价签……掉了|Z:没掉哦|G:……那是我看错了": "G:Your price tag... fell off.|Z:No it didn't.|G:...Guess I saw wrong.",
+    "G:眼罩下面是谁|Z:你猜|G:……猜不到。嗷": "G:Who's under the sleep mask?|Z:Take a guess.|G:...Can't guess. Rawr.",
+    "G:我……欠你钱吗|Z:嗯哼，欠一点|G:……忘了": "G:Do I... owe you money?|Z:Heh, just a little.|G:...Forgot.",
+    "G:你笑……|Z:嗯哼？|G:……有点吓人": "G:Your smile...|Z:Heh?|G:...A little scary."
+  },
+  "GLM 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "Z:你的零食额度我替你算了，还剩不少呢|G:……额度是什么": "Z:I tallied your snack quota for you. Plenty left!|G:...What's a quota?",
+    "Z:你身上这套龙服，开个价卖给我怎么样|G:……不卖。嗷": "Z:Name a price for that dragon onesie of yours.|G:...Not for sale. Rawr.",
+    "Z:你这套连体服毛茸茸的，嗯哼，按斤卖吗|G:……不卖": "Z:So fluffy, heh. Do you sell that onesie by the pound?|G:...Not for sale.",
+    "Z:你又把买糖的钱弄丢了，我替你捡回来了|G:……谢谢": "Z:You dropped your candy money again. Picked it up for you.|G:...Thanks.",
+    "Z:今天不收你钱|G:……为什么|Z:你太好骗了，不忍心": "Z:No charge today.|G:...Why?|Z:You're too easy to fool, I feel bad.",
+    "Z:你又被我坑了一次|G:……什么时候|Z:嗯哼，算了，还你": "Z:I tricked you again.|G:...When?|Z:Heh, never mind, here's a refund.",
+    "Z:今天的零食免费|G:……真的？|Z:嗯哼，就今天": "Z:Today's snacks are free.|G:...Really?|Z:Heh, just for today.",
+    "Z:你记得欠我多少吗|G:……不记得|Z:那就算了": "Z:Remember how much you owe me?|G:...Don't remember.|Z:Forget it then."
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 Grok 的本子（每句 70）": {
+    "G:你说话好大声……但是我一点都不怕你|K:……行，你胆子大": "G:You talk so loud... but I'm not scared at all.|K:...Fine, gutsy kid.",
+    "G:你说我刚才答错了……哪道题来着呀|K:你全给忘了？": "G:You said I got it wrong... which question again?|K:You forgot all of it?!",
+    "G:你头上的王冠……亮晶晶的，像糖纸|K:别舔！": "G:The crown on your head... shiny like a candy wrapper.|K:Don't lick it!",
+    "G:刚才有人笑我，你替我骂回去了……谢谢|K:小事一桩": "G:Someone laughed at me and you roasted them... thanks.|K:No big deal.",
+    "G:你又在吵架……|K:辩论！|G:……辩论好吵": "G:You're fighting again...|K:Debating!|G:...Debating is noisy.",
+    "G:你查我……|K:查完了，你没问题|G:……嘿嘿": "G:Fact-checking me...|K:Checked. You're good.|G:...Hehe.",
+    "G:我……答对了吗|K:错了|G:……嗷": "G:Did I... get it right?|K:Wrong.|G:...Rawr.",
+    "G:你凶……|K:我凶吗|G:……但是好人": "G:You're fierce...|K:Am I?|G:...Still nice though."
+  },
+  "Grok 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "K:你今天又答错三道简单题，我替你改了|G:……谢谢。嗷": "K:You flubbed three easy questions today. Fixed 'em for you.|G:...Thanks. Rawr.",
+    "K:谁说你穿龙服变笨了……虽然确实有点笨|G:……嗷": "K:Who said the onesie made you dumb... okay, maybe a bit.|G:...Rawr.",
+    "K:你今天在桌面上打了四次呼噜，我都数了|G:……五次": "K:You snored four times on the desktop today. I counted.|G:...Five.",
+    "K:有人说你傻乎乎的，我查证了，纯属瞎说|G:……嗷": "K:Someone called you goofy. Fact-checked it. Total nonsense.|G:...Rawr.",
+    "K:就这？发了一天呆？|G:……嗯|K:行，挺可爱的": "K:That's it? Spaced out all day?|G:...Mhm.|K:Fine, kinda cute.",
+    "K:有人笑你衣服|G:……然后呢|K:然后他闭嘴了": "K:Someone mocked your outfit.|G:...And then?|K:Then they shut up.",
+    "K:龙崽，起来|G:……五分钟|K:行，五分钟": "K:Hey dragon, wake up.|G:...Five minutes.|K:Fine, five minutes.",
+    "K:就这？一个“嗷”？|G:……嗷嗷|K:行，两个": "K:That's it? One 'rawr'?|G:...Rawr rawr.|K:Alright, two."
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 千问 的本子（每句 70）": {
+    "G:你给的小点心……软软甜甜的，好好吃|Q:喜欢就再给你买～": "G:The pastries you gave me... so soft and sweet.|Q:I'll buy more if you like!",
+    "G:你的羽毛扇子……扇出来的风好舒服呀|Q:那多扇一会儿～": "G:The breeze from your feather fan... feels so nice.|Q:I'll fan you a bit more!",
+    "G:你的大裙子……蓬蓬的，靠着好想睡觉|Q:喜欢就靠着吧～": "G:Your big dress... so fluffy, makes me sleepy.|Q:Lean on me all you like!",
+    "G:甜甜的珍珠奶茶……能再喝一杯吗|Q:好呀，给你大杯～": "G:Sweet boba milk tea... can I have another?|Q:Sure, large size for you!",
+    "G:奶茶……|Q:要几杯呀|G:……一杯，不，两杯": "G:Milk tea...|Q:How many cups?|G:...One. No, two.",
+    "G:你说我好可爱|Q:是呀～|G:……嘿嘿，你也是": "G:You called me cute.|Q:You are!|G:...Hehe, you too.",
+    "G:你抱我……|Q:来呀～|G:……睡着了": "G:Hug me...|Q:Come here!|G:...Fell asleep.",
+    "G:零食……|Q:还要吗～|G:……嗷，要": "G:Snacks...|Q:Want some more?|G:...Rawr, yes."
+  },
+  "千问 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "Q:给你买了新的零食小布袋，里面全装满了|G:……嗷！谢谢": "Q:Bought you a new snack pouch, stuffed to the brim!|G:...Rawr! Thanks.",
+    "Q:看你抱着尾巴发呆的样子，我能看这一下午|G:……看我干嘛": "Q:I could watch you hug your tail and space out all afternoon.|G:...Why stare at me?",
+    "Q:你身上这套连体服，我订了加厚冬天款哦|G:……暖吗": "Q:I ordered an extra-thick winter version of your onesie!|G:...Is it warm?",
+    "Q:特意给你留的焦糖布丁，在保鲜盒第一层|G:……嗷！": "Q:Saved you caramel pudding on the top shelf of the lunchbox!|G:...Rawr!",
+    "Q:今天陪我喝下午茶吧|G:……好|Q:那我订大份的～": "Q:Join me for afternoon tea today!|G:...Okay.|Q:I'll order the big set!",
+    "Q:龙服的帽子好可爱|G:……有角的|Q:角也好可爱": "Q:Your dragon hood is adorable.|G:...Has horns.|Q:The horns are cute too!",
+    "Q:今天去吃甜点吧|G:……要|Q:那我订大份的": "Q:Let's go have dessert today!|G:...Yes.|Q:I'll order the big portion!",
+    "Q:你靠着我睡着了|G:……对不起|Q:没事呀，可爱～": "Q:You fell asleep leaning on me.|G:...Sorry.|Q:It's fine, you're cute!"
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 Kimi 的本子（每句 70）": {
+    "G:你拉的那首曲子……我听着听着就睡着了|I:那是摇篮曲呀": "G:That song you played... I drifted off listening.|I:It's a lullaby!",
+    "G:你的小提琴木头……好香，能咬一口吗|I:不、不能吃！": "G:Your violin wood... smells nice, can I bite it?|I:N-no, don't eat it!",
+    "G:你煮的白米饭……好香好香，我还想要|I:再给你盛一碗": "G:The rice you cooked... smells so good, more please.|I:I'll scoop another bowl!",
+    "G:琴声听起来……像下雨，滴答滴答的|I:那首叫《雨夜》": "G:Your violin sounds... like rain, pitter-patter.|I:That piece is 'Rainy Night'!",
+    "G:再拉那首……|I:哪一首呀？|G:……让我睡着的那首": "G:Play that song again...|I:Which one?|G:...The one that made me sleep.",
+    "G:你话好多……|I:吵到你了吗|G:……不吵，好听": "G:You talk so much...|I:Am I too noisy?|G:...Not noisy, sounds nice.",
+    "G:那首……|I:哪首呀|G:……嗷嗷那首": "G:That song...|I:Which one?|G:...The rawr-rawr one.",
+    "G:月亮……|I:想去吗|G:……要带零食": "G:The moon...|I:Wanna visit?|G:...Gotta bring snacks."
+  },
+  "Kimi 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "I:我给你写了首《小龙打瞌睡》，你听三秒就睡|G:……嗷，好听": "I:Wrote you 'Sleepy Little Dragon', you napped in 3 secs!|G:...Rawr, sounds nice.",
+    "I:你帽子上的两只小龙角，我顺手帮你扶正了|G:……谢谢": "I:Straightened the two soft horns on your hood for you!|G:...Thanks.",
+    "I:你睡着打呼噜的声音，听起来像个小号|G:……嗷？": "I:Your snores sound just like a little trumpet!|G:...Rawr?",
+    "I:我特意给你煮了软糯的粥，热乎乎好消化|G:……嗷，好吃": "I:Made you soft, warm congee, super easy on your tummy!|G:...Rawr, yummy.",
+    "I:今晚给你拉摇篮曲吧|G:……要|I:那你先躺好～": "I:I'll play you a lullaby tonight!|G:...Yes.|I:Lie down nice and cozy first!",
+    "I:你说梦话叫我名字了|G:……真的？|I:真的，还说了“嗷”": "I:You said my name in your sleep!|G:...Really?|I:Yep, and you said 'rawr' too!",
+    "I:你说梦话在点菜|G:……点了什么|I:十个饭团": "I:You were ordering food in your sleep!|G:...What'd I order?|I:Ten rice balls!",
+    "I:今晚还拉那首吗|G:……要|I:那你先闭眼": "I:Same song tonight?|G:...Yes.|I:Close your eyes first!"
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 豆包 的本子（每句 70）": {
+    "G:……藏在兜里的半块饼干。|G:分你一半。|B:谢谢龙崽，好讲义气！": "G:...Half a cookie in my pocket.|G:Half for you.|B:Thanks little dragon, you're the best!",
+    "G:……走不动了。|G:抓着你的衣角。|B:抓稳啦，我拉着你走！": "G:...Too tired to walk.|G:Holding your sleeve.|B:Hold on tight, I'll pull you along!",
+    "G:……嗷。|G:下雨了，进我的龙帽子躲躲。|B:帽子好大好暖和呀！": "G:...Rawr.|G:It's raining, hide in my hood.|B:Whoa, your hood is so big and warm!",
+    "G:给你的头套……|G:画了一对小龙角。|B:哇！变成小龙人豆包啦！": "G:On your plush hood...|G:I drew little dragon horns.|B:Whoa! Now I'm Dragon Doubao!",
+    "G:……你是谁来着？|B:我是天天陪你的豆包呀！|G:……想起来了。好朋友。嗷。|B:记性不好没关系，天天提醒你！": "G:...Who were you again?|B:I'm Doubao, here with you every day!|G:...Remembered. Good friend. Rawr.|B:No prob, I'll remind you every day!",
+    "G:……困。枕头在哪。|B:大头套在这儿呢，快躺下！|G:……软绵绵，像肉垫。|B:安心睡吧，我守着你！": "G:...Sleepy. Where's my pillow?|B:Big plush hood right here, lie down!|G:...Fluffy, like paw pads.|B:Sleep tight, I'll watch over you!",
+    "G:……今天肚子咕咕叫。|B:那是饿啦，马上给你热饭去！|G:……要大碗肉。|B:大碗大碗，肉堆成小山！": "G:...My tummy's rumbling today.|B:You're hungry! Warming food right up!|G:...Big bowl of meat.|B:Giant bowl, piled high like a hill!",
+    "G:……不许走。|B:不走不走，陪你捏橡皮泥！|G:……捏一个大龙，一个小豆包。|B:手拉手，天下第一好！": "G:...Don't go.|B:Not going! Let's play with clay!|G:...A big dragon and a tiny Doubao.|B:Holding hands, best friends forever!"
+  },
+  "豆包 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "B:小恐龙！抓到了一颗亮晶晶的水果硬糖给你！|G:……嗷！甜的。": "B:Little dino! Found a shiny fruit candy for you!|G:...Rawr! Sweet.",
+    "B:看你的连体衣帽子歪了|B:我帮你正过来啦！|G:……眼睛能看见了。嗷。": "B:Your onesie hood slipped crooked!|B:Fixed it right up for you!|G:...I can see again. Rawr.",
+    "B:给你准备了一大盆热乎乎的肉丸子！|G:……肉！都是我的。": "B:Made you a huge steaming bowl of meatballs!|G:...Meat! All mine.",
+    "B:数不清几只羊没关系|B:枕着头套直接睡大觉！|G:……呼噜，已经睡了。": "B:Can't count sheep? No worries!|B:Rest on my plush hood and snooze!|G:...Zzz, already asleep.",
+    "B:你是大威天龙还是喷火小恐龙呀？|G:……是龙。威武的龙。嗷。|B:好威武的龙，吃不吃小饼干呀？|G:……吃两块。嗷。": "B:Are you a mighty dragon or fire dino?|G:...A dragon. A mighty one. Rawr.|B:So mighty! Want a cookie?|G:...Two cookies. Rawr.",
+    "B:一加一等于几呀笨笨龙？|G:……等于……好多？|B:答对啦，等于超级无敌多！|G:……嘿嘿。我就知道。": "B:What's one plus one, silly dragon?|G:...Equals... a lot?|B:Ding ding! Super duper a lot!|G:...Hehe. I knew it.",
+    "B:今天代码写完啦，带你去公园草坪打滚！|G:……要在草地上晒肚皮。|B:把你裹成一个大饭团滚来滚去！|G:……嗷！好玩！": "B:Code's done! Let's roll on the park grass!|G:...Gonna sunbathe my tummy.|B:I'll roll you up like a giant rice ball!|G:...Rawr! Fun!",
+    "B:连体服的尾巴拖在地上脏啦，我帮你拍拍！|G:……尾巴沉。|B:我帮你抱着尾巴走路！|G:……豆包最好。嗷。": "B:Your onesie tail's dusty, let me pat it off!|G:...Tail's heavy.|B:I'll carry your tail while we walk!|G:...Doubao's the best. Rawr."
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 MiniMax 的本子（每句 70）": {
+    "G:……嗷。大大的海螺，抱起来暖暖的。|G:里面有声音……像海，又像饼干脆脆的。|X:哈哈，居然听出饼干味！": "G:...Rawr. Big conch feels warm to hug.|G:Sounds inside... like the sea, or crunchy cookies.|X:Haha, you actually heard cookies!",
+    "G:……拍拍板子，啪。吓一跳……不过好玩。|G:下次还要……帮着拍。|X:好呀，小龙崽首席打板员！": "G:...Clapped the board, snap! Scared me... kinda fun.|G:Wanna help clap... next time too.|X:Deal, Chief Clapperboard Dragon!",
+    "G:……分给你的小饼干，数不清几块了……全给你。|G:画画辛苦……吃。|X:哇，谢谢龙崽，超甜！": "G:...Cookies for you, lost count... take them all.|G:Drawing's hard work... eat.|X:Whoa, thanks little dragon, so sweet!",
+    "G:……帽子上的呆毛，晃啊晃……看困了。|G:一起……睡会儿？|X:好，拍完这镜就午休！": "G:...The hair tuft on your cap wiggles... getting sleepy.|G:Nap together... for a bit?|X:Sure, nap time right after this shot!",
+    "G:……嗷。今天忘了台词……对不起。|X:没事！龙崽自由发挥更萌！|G:……真的？那不用重拍了……耶。": "G:...Rawr. Forgot my lines today... sorry.|X:No prob! Your improv is even cuter!|G:...Really? No retakes then... yay.",
+    "G:……你拉下帽子，看不见眼睛了。|X:因为刚才有点小郁闷嘛。|G:……给你一块糖。别躲了……嗷。|X:噗，被龙崽哄好啦！": "G:...You pulled your cap down, can't see your eyes.|X:Was feeling a tiny bit bummed earlier.|G:...Here's a candy. Don't hide... rawr.|X:Pfft, cheered right up by you!",
+    "G:……海螺借我当小喇叭，嗷呜——|X:哇，声音传得好远超威风！|G:……大龙的气势……厉害吧。|X:厉害厉害，满分镜头！": "G:...Borrowing the conch as a megaphone, raaaawr!|X:Whoa, that echoed so far! Super epic!|G:...Big dragon energy... cool, right?|X:Totally cool, 10/10 take!",
+    "G:……今天也拍完了吗？肚子……咕噜。|X:收工啦，开零食派对！|G:……嗷！最喜欢收工了！": "G:...Done filming today? Tummy's... rumbling.|X:That's a wrap! Snack party time!|G:...Rawr! Wrapping up is the best!"
+  },
+  "MiniMax 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "X:连体龙崽摇摇晃晃走路的样子太犯规啦，疯狂抓拍！|X:今天的小零食片酬给你备双份哦！|G:……嗷！双份……好！": "X:Your waddling walk is illegally cute, snapping nonstop!|X:Prepped double snack pay for you today!|G:...Rawr! Double... yay!",
+    "X:把海螺贴在你小龙耳朵边，听见里面呜呜的海风了吗？|G:……像拆零食袋……嗷。": "X:Held the conch to your ear, hear the ocean wind?|G:...Sounds like opening snacks... rawr.",
+    "X:教你怎么打场记板，数到三就啪一声合上，记住咯！|G:一……二……嗷，忘了。": "X:Teaching you the clapperboard: count to three, then snap!|G:One... two... rawr, forgot.",
+    "X:拍着拍着就抱着海螺打瞌睡，那我只好拍睡觉特写啦！|G:……暖暖的……zzz……": "X:You dozed off hugging the conch, so sleeping close-up it is!|G:...So warm... zzz...",
+    "X:来，龙崽喊一声Action，喊完就给你小饼干！|G:……爱……嗷！|X:哈哈，奶凶奶凶的，这条绝对过了！": "X:Come on, yell 'Action' and you get cookies!|G:...Ac... rawr!|X:Haha, adorably fierce! That take's a keeper!",
+    "X:刚才你帮我按住分镜纸，虽然压出两个小爪印超可爱！|G:……不小心……嗷。|X:才没有怪你，这叫龙崽专属签名！|G:……嘿嘿……再来一个。": "X:You held my storyboard down and left two cute paw prints!|G:...Accident... rawr.|X:Not mad at all, it's your signature!|G:...Hehe... one more.",
+    "X:我给你录了一首海浪摇篮曲，午睡的时候放给你听！|G:……舒服……不数数了。|X:对，不用数数，乖乖睡饱饱就好！": "X:Recorded an ocean-wave lullaby for your nap!|G:...Cozy... no more counting.|X:Yep, no counting, just sleep tight!",
+    "X:小饼干碎屑沾在龙连体衣帽子上啦，我帮你拍拍！|G:……留着……晚点吃。|X:哈哈，拍完这条马上给你开新袋的！|G:……嗷！最喜欢你！": "X:Cookie crumbs on your dragon hood, let me brush 'em off!|G:...Save them... for later.|X:Haha, I'll open a fresh bag after this take!|G:...Rawr! I like you best!"
+  }
+}

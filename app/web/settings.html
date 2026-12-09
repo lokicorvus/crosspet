@@ -238,6 +238,7 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 .pixel-heart.q1::after, .pixel-heart.q2::after, .pixel-heart.q3::after { background: #fff; opacity: .75; }
 #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; max-width: 90%; }
 #toast.show { opacity: .92; translate: 0 0; }
+html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 @media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style></head>
@@ -364,6 +365,12 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 
 <div class="card" data-tab="news" id="newsList"></div>
 
+<div class="card" data-tab="general" data-only="language">
+  <h2>语言 / Language</h2>
+  <div class="item"><div class="label">显示语言<small>界面和她们说的话都会换</small></div>
+    <div class="ctl"><select id="language" aria-label="显示语言"><option value="auto">跟随系统</option><option value="zh-Hans" data-no-lang>简体中文</option><option value="zh-Hant" data-no-lang>繁體中文</option><option value="en" data-no-lang>English</option></select></div></div>
+</div>
+
 <div class="card" data-tab="general">
   <h2>启动和隐藏</h2>
   <div class="item"><div class="label" id="loginLabel">登录时自动启动</div>
@@ -431,6 +438,10 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 
 <div id="toast"></div>
 
+<script src="zh-hant.js"></script>
+<script src="en.js"></script>
+<script src="en-lines.js"></script>
+<script src="lang.js"></script>
 <script src="text-size.js"></script>
 <script src="plugin-update.js"></script>
 <script src="whats-new.js"></script>
@@ -602,6 +613,8 @@ function toast(text) {
 
 function setState(s) {
   state = s
+  if (s.lang) setLanguage(s.lang)
+  if (s.language) $('language').value = s.language
   if (s.appVersion) { renderNews(); if (document.querySelector('#tabs [data-tab="news"]').classList.contains('on')) markNewsSeen(); renderNewsDot() }
   $('version').textContent = `版本 ${s.version}`
   $('updateCard').classList.toggle('hidden', !s.update)
@@ -864,6 +877,7 @@ $('textLink').onclick = () => state?.textLinked === false
 // 还原：人物、文字都回 100%，并锁上
 document.querySelector('[data-reset-size]').onclick = () => { post({ cmd: 'set', key: 'size', value: 1 }); post({ cmd: 'set', key: 'textLinked', value: true }) }
 for (const id of ['sitEvery', 'waterEvery']) $(id).onchange = () => post({ cmd: 'set', key: id, value: Number($(id).value) })
+$('language').onchange = () => post({ cmd: 'set', key: 'language', value: $('language').value })
 $('hideHotkey').onchange = () => post({ cmd: 'set', key: 'hideHotkey', value: $('hideHotkey').value })
 // 主桌宠：点「固定为」用下拉里选着的角色；换下拉就直接固定为那个角色
 for (const r of document.querySelectorAll('input[name=mainPet]')) r.onchange = () => post({ cmd: 'set', key: 'mainPet', value: r.value === 'fixed' ? $('mainPetSelect').value : '' })
