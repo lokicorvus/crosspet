@@ -454,5 +454,10 @@
     "X:拍累了听你拉曲子秒回血！|I:那我多拉一首摇篮曲给你～": "X:Your violin heals my shoot fatigue!|I:Then I'll add a lullaby for you~",
     "X:下次换你当导演，我来配音|I:好呀，拍一部月亮奇幻片！": "X:Next time you direct and I voice-act!|I:Yes! Let's make a moon fantasy film!",
     "X:咱俩的声音收藏夹快满啦！|I:那就再开一本新乐谱和本子|X:好！一直录到天荒地老！": "X:Our sound collection is almost full!|I:Let's start a fresh score and book!|X:Deal! Rolling till the end of time!"
+  },
+  "conduct：闲着时拿琴弓当指挥棒，指挥想象中的乐队（每句 45）": {
+    "一、二、三，弦乐进～": "One, two, three - strings, come in!",
+    "月亮乐团，预备——起！": "Moon orchestra, ready... and play!",
+    "这一段要轻轻的哦～": "Keep this part nice and soft~"
   }
 }

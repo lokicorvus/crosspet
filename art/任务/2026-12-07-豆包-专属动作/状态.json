@@ -1,0 +1,18 @@
+{
+ "about": "starspin：starspin · 转星星",
+ "items": [
+  {
+   "char": "doubao",
+   "pose": "starspin",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

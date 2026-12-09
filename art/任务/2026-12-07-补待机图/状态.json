@@ -1,0 +1,135 @@
+{
+ "about": "idle-2：idle-2 · 待机第二张；idle-3：idle-3 · 待机第三张",
+ "items": [
+  {
+   "char": "kimi",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "kimi",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "doubao",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "doubao",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "minimax",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "minimax",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-knit",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "fail",
+     "msg": "头顶贴着上边框：头顶可能被切掉了（上面要留一点空）"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-knit",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "fail",
+     "msg": "头顶贴着上边框：头顶可能被切掉了（上面要留一点空）"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-magician",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-magician",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

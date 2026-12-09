@@ -468,5 +468,10 @@
     "X:海螺借你当小喇叭喊放饭！|B:好嘞！开饭啦大家冲呀！": "X:Use my conch as a megaphone for lunch!|B:You got it! Lunchtime, charge!!",
     "X:虽然迷糊，但你救场超快！|B:嘿嘿，被导演夸得飘起来啦": "X:A bit scatterbrained, yet quick to save!|B:Hehe, floating on cloud nine, Director!",
     "X:下期生活小妙招咱俩合拍！|B:收到收到，点子我都攒好啦！|X:太棒了，明天一早开机！": "X:Let's co-shoot life hacks next episode!|B:Copy that, I've got tons of ideas saved!|X:Awesome, cameras roll first thing!"
+  },
+  "starspin：闲着时把陀螺星星立在指尖上转（每句 45）": {
+    "稳住稳住，别掉下来呀！": "Steady, steady, don't fall off!",
+    "嘿嘿，看我转星星！": "Hehe, watch me spin this star!",
+    "哎呀晃了——救回来啦！": "Whoa, wobbly... saved it!"
   }
 }
