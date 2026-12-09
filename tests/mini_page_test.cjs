@@ -154,26 +154,29 @@ const cases = [
       }
     }
   }],
-  // 待机时有人想跑一圈，站在跑道上的（前四个站位，|x| ≤ 绕圈半宽）一起从各自的位置跑一圈、跑回原位，
-  // 不会一只跑、另一只站在跑道上挡路；身后两侧那两个（|x| = 104，在跑道外）不跑：从她们的位置起跑会和最前面那只叠在一起
+  // 待机时有人想跑一圈，不管几只都一起从各自的位置跑一圈、跑回原位，不会有人站着不动。
+  // 身后两侧那两只（|x| = 104，在跑道外；三只时是右后方那只）晚不到一秒起跑、晚一点回来
   ['idle_laps_together', async () => {
-    for (const friends of [['gemini'], ['gemini', ...EXTRA.slice(0, 4)]]) {
+    for (const friends of [0, 1, 2, 3, 4].map(k => ['gemini', ...EXTRA.slice(0, k)])) {
       const e = await fresh(Object.fromEntries(friends.map(id => [id < 'claude' ? `${id}+claude` : `claude+${id}`, { points: 200, shown: 2 }])))
       // 小人自己找事时总挑「跑一圈」（随机数取 0）；页面别的随机事（彩蛋、闲时小动作）不看这里，结尾查一下没演彩蛋
       e.run(`Math.random = () => 0`)
       e.run(`setPose('idle')`)
-      const n = friends.length + 1, track = Math.min(n, 4)
-      let ever = 0
-      for (let t = 0; t < 60000; t += 250) {
-        await e.advance(250)
-        const laps = minis(e).map((m, i) => m.cls.split(' ').includes('lap') ? i : -1).filter(i => i >= 0)
-        if (!laps.length) continue
-        ever++
-        assert(laps.length === track && laps.every(i => i < 4), `n=${n} lapping: ${laps}`)
+      const n = friends.length + 1
+      let all = 0, part = 0, longest = 0
+      for (let t = 0; t < 60000; t += 100) {
+        await e.advance(100)
+        const k = minis(e).filter(m => m.cls.split(' ').includes('lap')).length
+        if (k === n) all++
+        part = k && k < n ? part + 1 : 0
+        longest = Math.max(longest, part)
       }
+      assert(all > 30, `n=${n} never all lapping: ${all}`)
+      assert(longest <= 10, `n=${n} some left standing for ${longest / 10} s`)
       assert(minis(e).length === n, `crew: ${ids(e)}`)
       assert(!e.state().egg, 'an egg played; the sample is meaningless')
-      assert(ever > 0, `n=${n} nobody lapped in 60 s`)
+      e.run(`setPose('writing')`)
+      assert(minis(e).every(m => m.cls.split(' ').includes('lap') && !m.cls.split(' ').includes('tail')), `busy: ${JSON.stringify(minis(e))}`)
     }
   }],
   ['level_up_to_two_plays_gift_and_marks', async () => {
