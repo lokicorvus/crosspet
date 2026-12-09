@@ -353,6 +353,16 @@ static class Program
         // 现在左右相邻压着两边的透明边排（人物、名牌、额度条不压）
         var lCenter = Layout(R(618, 213, 310, 431), 6, new CompanionPlace.Size(310, 431), R(0, 25, 1512, 871), cores: true);
         Check("多桌宠位置：主桌宠在正中间时 6 只左右压着透明边排（" + lCenter + "）", lCenter == "ok");
+        // #59（@xxwl12122）：2560×1600、150%、大小 1.6（单窗 624×869）、9 只，主桌宠停在偏中左：和她对齐排时两边各剩半格，
+        // 第 7、8 只叠到前面那只上。现在排不下就贴屏幕边排、左右再压紧两档；主桌宠停在哪都不叠
+        var big = new CompanionPlace.Size(624, 869);
+        var l59 = new List<string>();
+        for (var mx = 0; mx <= 2560 - 624; mx += 40) for (var my = 0; my <= 1600 - 869; my += 40)
+        {
+            var one = Layout(R(mx, my, 624, 869), 8, big, R(0, 0, 2560, 1600), cores: true);
+            if (one != "ok") l59.Add($"({mx},{my}) {one}");
+        }
+        Check("多桌宠位置：2560×1600 大号 9 只，主桌宠停在哪都不叠（" + (l59.Count == 0 ? "ok" : l59.Count + " 处，比如 " + l59[0]) + "）", l59.Count == 0);
         // 默认大小在 1280×720 上放不下 12 只：躲不开重叠，但每只都夹在可见区里
         var crowded = CompanionPlace.Slots(R(1280 - 260 - 40, 680 - 362 - 100, 260, 362), 12, pet1, vis720);
         Check("多桌宠位置：放不下时 12 只照样都在可见区里", crowded.Length == 12

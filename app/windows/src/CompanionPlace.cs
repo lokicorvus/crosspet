@@ -10,7 +10,8 @@ namespace CrossPet
     /// 每个格子都整个在 visible 里、两两不重叠、不压着主桌宠。
     /// 整窗口排不下（比如笔记本屏幕只放得下一排）：上下两排改成压着下面那排顶上的气泡空白排，人物照样不重叠；
     /// 主桌宠在屏幕中间、和她对齐排不下第二排时，改从屏幕底边（再不行顶边）开始排；
-    /// 还不够，左右相邻的再压着两边的透明边排（11-03：笔记本上主桌宠在中间时左边放两列差一点，第 5、6 只叠到了前面那只上），再不够才叠着放。
+    /// 还不够，左右相邻的再压着两边的透明边排（11-03：笔记本上主桌宠在中间时左边放两列差一点，第 5、6 只叠到了前面那只上），
+    /// 每档都先和主桌宠对齐排，排不下再贴着屏幕左边、右边排（#59：和主桌宠对齐时两边各剩半格，整列浪费掉），再不够才叠着放。
     /// 格子不够（屏幕太小）时剩下的错开叠在已有的格子上，照样夹在 visible 里。
     /// 自己定义 Rect / Size：LogicTests 跑在 macOS 的 .NET 8 上，没有 WPF 的 System.Windows.Rect</summary>
     static class CompanionPlace
@@ -42,10 +43,13 @@ namespace CrossPet
         /// <summary>窗口左右两边各有一截透明边（画布比人物、名牌、额度条都宽）：排不下时左右相邻的窗口可以压着这截排。
         /// 量过（11-03）：人物左右各空 15%–19%，最宽的 Grok（斧头）一边只空 4.5%；两只相对的两边加起来都够 13%</summary>
         public const double SideShare = 0.065;
-        /// <summary>比重叠用的部分：去掉气泡空白、再去掉左右两截透明边</summary>
+        /// <summary>人多、屏幕放不下时再紧两档（#59：2560×1600、150%、9 只时每排要放 5 只）。画布里人物左右各空 15%–19%，最紧那档两只的空白边差不多刚好挨上；
+        /// 带道具的（Grok 的斧头）会压到旁边那只一点，比整只叠上去好。和 macOS 的 App.sideShares 一样</summary>
+        public static readonly double[] SideShares = { 0, SideShare, 0.12, 0.16, 0.19 };
+        /// <summary>比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）</summary>
         public static Rect Core(Rect r)
         {
-            var b = Body(r); var d = r.W * SideShare;
+            var b = Body(r); var d = r.W * SideShares[SideShares.Length - 1];
             return new Rect(b.X + d, b.Y, b.W - 2 * d, b.H);
         }
 
@@ -68,9 +72,21 @@ namespace CrossPet
             // tuck：上下排可以压着的那截（0 = 整窗口不重叠）。往上一排压着第一排和主桌宠的气泡空白，主桌宠正上方那格才不压着她
             // side：左右相邻压着的那截（0 = 不压）
             double side = 0;
+            // edge：0 和主桌宠对齐；1 贴屏幕左边、2 贴屏幕右边一格一格排（压着主桌宠的格子由 Keep 去掉）
+            int edge = 0;
             List<Rect> Row(double y, bool center)
             {
                 var o = new List<Rect>();
+                if (edge != 0)
+                {
+                    for (var k = 0; ; k++)
+                    {
+                        var x = edge == 1 ? vx + k * (w - side) : vr - w - k * (w - side);
+                        if (x < vx - 0.01 || x + w > vr + 0.01) break;
+                        o.Add(new Rect(x, y, w, h));
+                    }
+                    return o;
+                }
                 if (center) o.Add(new Rect(main.X, y, w, h));
                 for (var x = main.X - w + side; x >= vx - 0.01; x -= w - side) o.Add(new Rect(x, y, w, h));
                 for (var x = main.X + Math.Max(w, main.W) - side; x + w <= vr + 0.01; x += w - side) o.Add(new Rect(x, y, w, h));
@@ -102,9 +118,9 @@ namespace CrossPet
             }
             var tight = h * BubbleShare;
             var cands = Layout(0);
-            foreach (var s in new[] { 0, w * 2 * SideShare })
+            foreach (var s in SideShares) for (var e = 0; e < 3; e++)
             {
-                side = s;
+                side = w * 2 * s; edge = e;
                 foreach (var next in new Func<List<Rect>>[] { () => Layout(0), () => Layout(tight), () => Grid(0, false), () => Grid(tight, false), () => Grid(0, true), () => Grid(tight, true) })
                 {
                     if (cands.Count >= count) break;
