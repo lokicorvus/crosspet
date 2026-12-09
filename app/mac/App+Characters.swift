@@ -134,7 +134,7 @@ extension App {
         if bundle == "cn.trae.app" { return "trae" }   // TRAE 国内版
         if bundle == "com.zhukunpenglinyutong.ccgui" { return "ccgui" }
         if Self.isQoder(bundle) { return "qoder" }
-        if bundle == "com.minimax.agent" { return "minimax" }   // MiniMax Code 桌面版
+        if bundle == "com.minimax.agent" || bundle == "com.minimax.agent.cn" { return "minimax" }   // MiniMax Code 桌面版
         return nil
     }
 
