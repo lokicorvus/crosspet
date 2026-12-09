@@ -199,10 +199,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let drag = DragView(frame: container.bounds)
         drag.autoresizingMask = [.width, .height]
         // 点的位置换成网页坐标（CSS 像素：除掉人物大小的缩放，y 轴翻过来）
-        drag.onClick = { [weak self, weak drag] p in
+        drag.onClick = { [weak self, weak drag] p, count in
             guard let self, let drag else { return }
             let z = max(self.web.pageZoom, 0.01)
-            self.js(String(format: "handleClick('pat', %.1f, %.1f)", p.x / z, (drag.bounds.height - p.y) / z))
+            self.petClicked(count: count, x: p.x / z, y: (drag.bounds.height - p.y) / z) { self.js($0) }
         }
         drag.onMenu = { [weak self] e in self?.showMenu(e, in: drag) }
         drag.onDragStart = { [weak self] in self?.closeNotebook(); self?.undock() }   // 拖她：小本子收起

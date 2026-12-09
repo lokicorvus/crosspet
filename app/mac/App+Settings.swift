@@ -110,6 +110,10 @@ extension App {
     func handlePet(_ body: Any) {
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
+        // 点她打开对应应用（App+AppClick）：client 是网页算的她占着的客户端（Companions.clickClient），没有就按角色找
+        if let d = body as? [String: Any], d["openApp"] as? Bool == true, let id = currentId {
+            openDesktopApp(character: id, client: d["client"] as? String) { [weak self] in self?.js($0) }
+        }
         // 按时段换衣服（网页层判断好了时段）：只换这个角色已有的衣服，不切换当前角色
         if let d = body as? [String: Any], let w = d["wear"] as? [String: Any], let id = w["id"] as? String, let skin = w["skin"] as? String,
            characterIds.contains(id), skin.isEmpty || skinChoices[id]?.contains(where: { $0.id == skin }) == true {
@@ -153,7 +157,7 @@ extension App {
         let names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]
         var state: [String: Any] = [
             "version": currentVersion, "appVersion": currentVersion, "whatsNewSeen": defaults.string(forKey: "whatsNewSeen") ?? currentVersion, "platform": "mac",
-            "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents,
+            "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents, "appClick": appClickMode,
             "gptQuota": defaults.bool(forKey: "gptQuota"), "agyQuota": defaults.bool(forKey: "agyQuota"), "agyQuotaMode": agyQuotaMode, "gptQuotaNote": codexNote,
             "login": SMAppService.mainApp.status == .enabled,
             "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,

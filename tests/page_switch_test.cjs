@@ -714,6 +714,22 @@ const multiCases = [
     assert(multiMsgs(e).length === 0, `multi-pet messages while off: ${JSON.stringify(multiMsgs(e))}`)
     assert(!e.run(`localStorage.getItem('crosspet-friendship')`), 'friendship recorded with a single pet')
   }],
+  ['app_click_asks_shell_to_open_her_app', async e => {
+    // macOS 点她打开对应应用：外壳调 appClick(x, y)，页面只回 openApp 和她占着的客户端，不摸头
+    await multiOn(e, 'claude')
+    e.run(`setSessions('claude', csess(['d1','writing','claude-desktop']))`)
+    await e.advance(100)
+    const before = e.state().pose
+    e.run(`appClick(100, 200)`)
+    await e.advance(100)
+    const sent = e.msgs().filter(m => m.openApp)
+    assert(sent.length === 1 && sent[0].client === 'claude-desktop', `openApp: ${JSON.stringify(sent)}`)
+    assert(e.state().pose === before && !e.msgs().some(m => m.patted), `app click also patted: ${e.state().pose}`)
+    const c = await rolePage('companion')
+    c.run(`appClick(100, 200)`)
+    const csent = c.msgs().filter(m => m.openApp)
+    assert(csent.length === 1 && csent[0].client === null, `companion openApp: ${JSON.stringify(csent)}`)
+  }],
   ['main_emits_companion_for_codex', async e => {
     await multiOn(e, 'claude')
     e.run(`setForeground({ kind: 'ai', character: 'claude', client: 'claude-desktop' })`)

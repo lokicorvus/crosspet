@@ -196,6 +196,8 @@ extension App {
                 if let s = value as? String, ["own", "all"].contains(s) { defaults.set(s, forKey: "minisFrom"); js("setMinisFrom(\(quote(s)))") }
             case "aura":
                 if let mode = value as? String, ["auto", "on", "off"].contains(mode) { defaults.set(mode, forKey: "auraMode"); js("setAuraMode(\(quote(mode)))") }
+            case "appClick":
+                if let s = value as? String, ["off", "double", "single"].contains(s) { defaults.set(s, forKey: "appClick") }
             case "followApps":
                 defaults.set(value as? Bool ?? true, forKey: "followApps")
             case "followEvents":

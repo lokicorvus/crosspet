@@ -561,5 +561,8 @@ globalThis.EN =
 "一般 · 还能更好": "Meh · Could be better",
 "多一起站一会儿，她会写更多": "Spend more time together and she'll write more",
 "复制失败，请手动输入": "Couldn't copy. Please type it in",
-"节日": "Holiday"
+"节日": "Holiday",
+"没找到对应的桌面应用": "Couldn't find her desktop app",
+"桌面应用没能打开": "Couldn't open the desktop app",
+"找到了窗口，但没能切到前台": "Found the window but couldn't bring it to the front"
 }

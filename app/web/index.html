@@ -2464,6 +2464,17 @@ function handleClick(kind, x, y) {
   show(kind === 'poke' ? pokePose : 'pat', true)
 }
 
+// macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
+// 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
+function appClick(x, y) {
+  const card = $('newsCard')
+  if (!card.classList.contains('hidden')) {
+    const r = toCanvas(card.getBoundingClientRect())
+    if (x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height) return handleClick('pat', x, y)
+  }
+  toShell({ openApp: true, client: role === 'main' ? Companions.clickClient(mainCharacter(), claim, sessions, Date.now()) : null })
+}
+
 // ---- 甩她 / 红温 ----
 // 按住她快速来回甩，红温值往上加（甩 1 秒左右不耐烦，3～4 秒红温）：
 // 20 不耐烦（annoyed）→ 45 鼓脸（puffed）→ 75 红温（redhot，冒蒸汽、发抖），红温后背过身去赌气（sulk）。
