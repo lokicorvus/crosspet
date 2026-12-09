@@ -21,7 +21,7 @@ extension App {
 
     /// 这些包名就算没在跑也认得（宿主程序按前缀认的 WorkBuddy、Qoder 只在开着时找得到）
     static let knownDesktopBundles = [claudeDesktopBundle, "com.openai.codex", "com.openai.chat", "com.google.antigravity",
-                                      "dev.zcode.app", "com.todesktop.230313mzl4w4u92", "cn.trae.app", "com.zhukunpenglinyutong.ccgui", "com.minimax.agent"]
+                                      "dev.zcode.app", "com.todesktop.230313mzl4w4u92", "cn.trae.app", "com.zhukunpenglinyutong.ccgui", "com.minimax.agent", "com.minimax.agent.cn"]
 
     /// 有客户端归属时按客户端找（代表 Cursor 的 Claude 开 Cursor）；没有归属才用角色自己绑的应用。
     /// 在跑的排前面；Codex 和旧版 ChatGPT 共用客户端，优先新版
