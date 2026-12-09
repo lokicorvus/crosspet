@@ -111,7 +111,7 @@ extension App {
             // 原因见 applyHiddenState；Windows 也是这么藏的）
         } else {
             panel.orderFrontRegardless()
-            if layerMode != "always" { orderBelowFrontWindow() }
+            if layerMode == "normal" { orderBelowFrontWindow() }
         }
     }
     func frontIsFullscreen() -> Bool {
