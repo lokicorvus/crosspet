@@ -82,6 +82,12 @@ test('英文：台词词典是最新的（改了 docs/prompts/台词/英文 要�
     assert.deepEqual([c.greeting, ...Object.values(c.lines || {}).flat()].filter(s => typeof s === 'string').map(fill).filter(s => HAN.test(english(s))), [], id)
   }
 })
+test('英文：菜单里拼了快捷键的几项（暂时隐藏（⌃⌥P））', () => {
+  useEnglish(EN, NEWS.LIST)
+  assert.equal(english('暂时隐藏（⌃⌥P）'), 'Hide (⌃⌥P)')
+  assert.equal(english('取消隐藏（Ctrl+Alt+P）'), 'Unhide (Ctrl+Alt+P)')
+  assert.equal(english('暂时隐藏'), 'Hide')
+})
 test('英文：小本子里通用的批注、留言、提示和桌宠自己拼的几句也有译文', () => {
   useEnglish({ ...JSON.parse(web('en-lines.js').split('\n').slice(1).join('\n')), ...EN }, NEWS.LIST)
   const NL = require('../app/web/notebook-lines.js'), NF = require('../app/web/notebook-friends.js')

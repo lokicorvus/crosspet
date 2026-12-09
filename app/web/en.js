@@ -468,6 +468,8 @@ globalThis.EN =
 "回到右下角": "Move to Bottom Right",
 "取消隐藏": "Unhide",
 "暂时隐藏": "Hide",
+"暂时隐藏（{0}）": "Hide ({0})",
+"取消隐藏（{0}）": "Unhide ({0})",
 "退出 CrossPet": "Quit CrossPet",
 "让她先回去": "Send Home",
 "换衣服": "Change Outfit",
