@@ -41,7 +41,9 @@ extension App {
         if !visible { resetPosition() }
         userHidden = false
         fullscreenOverride = true; hiddenForFullscreen = false   // 你主动叫她：全屏时也出来（切换空间 / 前台程序后再按规则收起来）
+        if layerMode == "ai" { panel.level = .floating }
         panel.orderFrontRegardless()
+        if layerMode == "ai" { syncCompanionWindows() }
         js("handleClick('pat')")
     }
 
