@@ -5,7 +5,7 @@ import WebKit
 
 extension App {
     // MARK: 显示层级
-    // always：始终在最上层；ai：前台是 AI 应用、AI 等你回答、刚干完活时在最上层，其他时候是普通窗口（会被挡住）；
+    // always：始终在最上层；ai：前台是 AI 应用、AI 等你回答、刚干完活时在最上层，其他时候在普通窗口下方；
     // normal：普通窗口。全屏时隐藏见 checkFullscreen（AI 程序全屏时照常显示）
     var layerMode: String { defaults.string(forKey: "layer") ?? "always" }
     var hideInFullscreen: Bool { defaults.object(forKey: "hideFullscreen") as? Bool ?? true }
@@ -27,6 +27,8 @@ extension App {
         }
     }
 
+    var shouldFloat: Bool { layerMode == "always" || (layerMode == "ai" && (fullscreenOverride || aiActive)) }
+
     func applyLayer() {
         // 每次轮询（0.3 秒）都看：程序一进全屏，窗口列表马上就是全屏后的大小，但「切换空间」的通知要等动画放完才来，
         // 只靠它和每秒一次的检查，她会在全屏动画上露一秒多（闪一下）
@@ -34,20 +36,22 @@ extension App {
         if userHidden { return }   // 你用快捷键藏起来了：什么都别把她翻出来
         if Date().timeIntervalSince(fullscreenCheckedAt) >= 0.25 { checkFullscreen() }
         if hiddenForFullscreen { return }   // 全屏时收着：别被换层级的逻辑翻出来
-        let top = layerMode == "always" || (layerMode == "ai" && aiActive)
-        let level: NSWindow.Level = top ? .floating : .normal
+        let top = shouldFloat
+        // 跟着 AI 降级时用更低的层级：同层的窗口排序不能跨 App。
+        let level: NSWindow.Level = top ? .floating : (layerMode == "ai" ? NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1) : .normal)
         guard panel.level != level else { return }
         // 原本被别的窗口挡着、要浮上来：先藏起来，换完层级再淡入（没被挡住就直接换，免得闪一下）
         guard top, isCovered() else {
             panel.level = level
-            if top { panel.orderFrontRegardless() } else { orderBelowFrontWindow() }
+            if top { panel.orderFrontRegardless() } else if layerMode == "normal" { orderBelowFrontWindow() }
             return
         }
         web.evaluateJavaScript("sink()") { [weak self] _, _ in
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-                guard let self, !self.userHidden, self.layerMode == "always" || (self.layerMode == "ai" && self.aiActive) else { self?.js("surface()"); return }
+                guard let self, !self.userHidden, !self.hiddenForFullscreen, self.shouldFloat else { self?.js("surface()"); return }
                 self.panel.level = .floating
                 self.panel.orderFrontRegardless()
+                self.syncCompanionWindows()
                 self.js("surface()")
             }
         }
