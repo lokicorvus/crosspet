@@ -1,6 +1,6 @@
 // 反馈规则：用户选了哪类问题，就附这一类排查用得上的信息（设计见 docs/superpowers/specs/2026-10-21-feedback-redesign-design.md）。
 // 只做判断和排版：选哪些段、日志怎么筛、记录怎么排、超长怎么缩；段落的原始内容由外壳收集（已打码）。
-// 纯函数，反馈窗口（feedback.html）和测试（tests/feedback_plan.test.js）共用
+// 纯函数，设置里的反馈页（feedback-form.js）和测试（tests/feedback_plan.test.js）共用
 ;(function (root) {
   const KINDS = [
     { id: 'gone', label: '她不见了 / 打不开', sub: '崩溃、闪退、找不到她', follow: null, askStill: true, hint: '什么时候不见的、之前在做什么？例：右键换了个角色她就没了' },

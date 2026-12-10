@@ -19,7 +19,7 @@ namespace CrossPet
 
         [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr hWnd, int index);
         [DllImport("user32.dll")] public static extern int SetWindowLong(IntPtr hWnd, int index, int value);
-        [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+        [DllImport("user32.dll", SetLastError = true)] public static extern bool SetWindowPos(IntPtr hWnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
         [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
@@ -35,11 +35,33 @@ namespace CrossPet
         public static void MakeToolWindow(IntPtr hwnd) =>
             SetWindowLong(hwnd, GWL_EXSTYLE, GetWindowLong(hwnd, GWL_EXSTYLE) | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
 
-        /// <summary>重新放到最顶层（不抢焦点、不挪位置）。别的置顶窗口激活后会盖过来，每次前台切换都调一次</summary>
         /// <summary>窗口现在真的置顶着没有（WS_EX_TOPMOST），不看程序自己记的</summary>
         public static bool IsTopmost(IntPtr hwnd) => (GetWindowLong(hwnd, GWL_EXSTYLE) & 0x00000008) != 0;
-        public static void BringToTop(IntPtr hwnd) =>
-            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        /// <summary>重新放到最顶层（不抢焦点、不挪位置）</summary>
+        public static bool BringToTop(IntPtr hwnd, uint extraFlags = 0) =>
+            SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | extraFlags);
+
+        public const int GWL_HWNDPARENT = -8;
+        public const uint SWP_NOOWNERZORDER = 0x200;
+        [DllImport("user32.dll")] static extern uint InSendMessageEx(IntPtr reserved);
+        /// <summary>正在处理的这条窗口消息是不是别的线程 / 程序发来的</summary>
+        public static bool FromOutside => InSendMessageEx(IntPtr.Zero) != 0;
+        public static IntPtr OwnerOf(IntPtr hwnd) => GetWindow(hwnd, 4);   // GW_OWNER
+
+        /// <summary>排查掉置顶用：她的所有者窗口、挂在她名下的窗口（输入法之类），只记类名、置顶没有、是不是本程序的，不读标题</summary>
+        public static string DescribeOwners(IntPtr hwnd)
+        {
+            string One(IntPtr h)
+            {
+                var cls = new StringBuilder(64); GetClassName(h, cls, 64);
+                GetWindowThreadProcessId(h, out var pid);
+                return $"{cls}{(IsTopmost(h) ? "·置顶" : "")}{(IsWindowVisible(h) ? "·可见" : "")}{(pid == MyPid ? "" : "·别的程序")}";
+            }
+            var owned = new System.Collections.Generic.List<string>();
+            EnumWindows((h, _) => { if (OwnerOf(h) == hwnd) owned.Add(One(h)); return owned.Count < 8; }, IntPtr.Zero);
+            var owner = OwnerOf(hwnd);
+            return $"所有者 {(owner == IntPtr.Zero ? "无" : One(owner))}；名下 {(owned.Count == 0 ? "无" : string.Join("、", owned))}";
+        }
 
         [DllImport("user32.dll")] static extern IntPtr GetWindow(IntPtr hWnd, uint cmd);
         [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
@@ -128,9 +150,10 @@ namespace CrossPet
         }
 
         /// <summary>前台窗口所属程序的文件名（小写，如 codex.exe）；取不到返回空串。只看程序名，不读窗口标题和内容</summary>
-        public static string ForegroundExe()
+        public static string ForegroundExe() => WindowExe(GetForegroundWindow());
+
+        static string WindowExe(IntPtr hwnd)
         {
-            var hwnd = GetForegroundWindow();
             if (hwnd == IntPtr.Zero) return "";
             GetWindowThreadProcessId(hwnd, out var pid);
             if (pid == 0) return "";
@@ -142,6 +165,36 @@ namespace CrossPet
                 return QueryFullProcessImageName(h, 0, sb, ref size) ? Path.GetFileName(sb.ToString()).ToLowerInvariant() : "";
             }
             finally { CloseHandle(h); }
+        }
+
+        [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
+        [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr hwnd);
+
+        internal static bool FocusDesktopWindow(IntPtr target)
+        {
+            if (IsIconic(target)) ShowWindowAsync(target, 9); // SW_RESTORE
+            return SetForegroundWindow(target);
+        }
+
+        internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables)
+        {
+            // EnumWindows visits the most recently foregrounded ordinary window first.
+            // Electron also creates hidden helper windows with the same executable name.
+            IntPtr target = IntPtr.Zero;
+            int best = int.MaxValue;
+            EnumWindows((hwnd, _) =>
+            {
+                if (!IsWindowVisible(hwnd) || (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0
+                    || GetWindowTextLength(hwnd) == 0) return true;
+                if (DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return true;
+                int rank = executables.IndexOf(WindowExe(hwnd));
+                if (rank < 0 || rank >= best) return true;
+                best = rank;
+                target = hwnd;
+                return rank != 0;
+            }, IntPtr.Zero);
+            return target;
         }
 
         /// <summary>前台窗口一变就回调（系统事件推送，不用轮询）。返回值要一直留着，否则回调会被回收</summary>

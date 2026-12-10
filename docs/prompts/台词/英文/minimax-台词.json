@@ -1,0 +1,463 @@
+{
+  "出场（每句 45）": {
+    "打板开拍！我是MiniMax，今天拍点什么好呀？": "Action! I'm MiniMax - what are we filming?"
+  },
+  "idle：闲着（每句 45）": {
+    "（双手比框）这光线超赞！": "*frames with hands* Killer lighting!",
+    "（晃晃海螺）里面有海风声～": "*shakes conch* Hear the sea breeze!",
+    "今天该写点什么分镜呢？": "What storyboard should I sketch today?"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿，别把贝雷帽压歪啦～": "Hehe, don't squish my beret!",
+    "哇，头顶暖呼呼的！": "Whoa, so warm on top of my head!",
+    "（举录音笔）夸奖要录下来！": "*holds recorder* Getting that praise on tape!"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "哇！差点把场记板吓飞！": "Whoa! Almost dropped my clapperboard!",
+    "呜哇！刚才那声音好大！": "Eek! That sound was way too loud!",
+    "呆毛都竖起来啦！": "My ahoge just shot straight up!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "（拿录音笔当麦）啦啦啦～": "*sings into recorder* La la la~",
+    "哼一段原创BGM，好听吧！": "Humming an original BGM - catchy, right?",
+    "（轻拍海螺打节拍）咚哒咚哒～": "*taps conch beat* Boom-tap, boom-tap~"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "呼——拍完伸个大懒腰！": "Phew... big stretch after that shot!",
+    "脖子酸啦，转两圈继续拍！": "Stiff neck! Quick roll, then back on set!",
+    "活动一下，准备下一镜！": "Loosening up for the next scene!"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……夜戏好困呀……": "Yawn... night shoots make me sleepy...",
+    "（捂嘴打哈欠）眼睛睁不开了": "*covers yawn* Can barely keep my eyes open.",
+    "海螺里好像传来催眠曲……": "Is my conch playing a lullaby...?"
+  },
+  "sleeping：睡着了（每句 45）": {
+    "呼……下一场拍大海……": "Zzz... next scene, the ocean...",
+    "（抱海螺）zzz……开拍……": "*hugs conch* Zzz... Action...",
+    "梦里也在画分镜……zzz": "Drawing storyboards in my sleep... zzz"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "胶片快用完啦，省着点拍……": "Low on film... gotta save our shots...",
+    "电量告急，中场休息一下嘛": "Battery's low! Time for intermission?",
+    "录音笔红灯闪了，慢一点呀": "Recorder's blinking red! Slow down a bit."
+  },
+  "remindSit：提醒用户起来走走（每句 45）": {
+    "中场休息！起来走两步吧！": "Intermission! Stand up and stretch your legs!",
+    "卡！坐太久啦，活动一下！": "Cut! Sitting way too long - move around!",
+    "镜头切到窗外，歇歇眼吧！": "Pan to the window! Give your eyes a break!"
+  },
+  "remindWater：提醒用户喝水（每句 45）": {
+    "该喝水啦，保持状态最佳！": "Water break! Stay in top shape!",
+    "补水时间！来一口再接着拍！": "Hydration time! Take a sip, then we roll!",
+    "喝点水，声音才清亮嘛！": "Drink up! Keeps your voice crisp!"
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "（把海螺贴耳边）收到，请讲！": "*conch to ear* Copy that, go ahead!",
+    "（海螺贴耳）收音中，继续说！": "*conch to ear* Mic's live, keep talking!",
+    "嗯嗯，敲键盘的声音真好听！": "Mhm, love that crisp keyboard sound!"
+  },
+  "thinking：在想（每句 45）": {
+    "（转转小本子）换个机位想想": "*twirls notebook* Let's try a new angle.",
+    "嗯……这段节奏可以再紧点！": "Hmm... we can tighten the pacing here!",
+    "脑子里已经有画面啦！": "I can already see the shot in my head!"
+  },
+  "reading：在读资料（每句 45）": {
+    "（翻粉色本子）这剧本有意思！": "*flips pink notebook* Fun script!",
+    "先把分镜脚本顺一遍～": "Running through the storyboard first~",
+    "好细节！我拿小本子记下来！": "Great detail! Jotting that down!"
+  },
+  "writing：在写东西（每句 45）": {
+    "（奋笔疾书）灵感来啦，别动！": "*scribbles fast* Inspiration hit! Hold still!",
+    "这段台词顺滑，一条过！": "Lines are super smooth - one-take material!",
+    "刷刷刷，分镜草图出炉！": "Zip, zap - storyboard sketch is done!"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "（打板）Action！开拍！": "*claps board* Action! Cameras rolling!",
+    "全场安静，实拍开始咯！": "Quiet on set! Rolling for real now!",
+    "镜头推进，准备跑起来！": "Zooming in - ready to roll!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "（举海螺四处听）找素材去！": "*scans with conch* Hunting for footage!",
+    "我去采个风，马上回来！": "Off to scout locations - back in a flash!",
+    "海螺雷达启动，搜搜看！": "Conch radar on! Let's search!"
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "灯光摄影各就位，分头开工！": "Lights, camera, places! Split up and roll!",
+    "小剧组集合，这组镜头交给你！": "Mini-crew assemble! This scene's all yours!",
+    "分工拍效率翻倍！开拍！": "Divide and conquer doubles the pace! Action!"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "（举海螺喊）这条过了！耶！": "*raises conch* That's the take! Yay!",
+    "完美杀青！给咱们鼓个掌！": "That's a wrap! Round of applause for us!",
+    "嘿嘿，画面感满分！": "Hehe, 10/10 cinematography!"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "（海螺当喇叭）年度大片出炉！": "*conch megaphone* Film of the year is out!",
+    "影评打分全场最高，哼哼！": "Top critic score in the house! Heh!",
+    "必须放进我的代表作合集！": "Going straight into my greatest-hits reel!"
+  },
+  "oops：出错了（每句 45）": {
+    "卡！卡！刚才穿帮啦！": "Cut! Cut! We just got a blooper!",
+    "哎呀NG了，快把这段剪掉！": "Oops, blooper! Quick, cut that part out!",
+    "没事，咱们再来一条！": "No biggie! Take two!"
+  },
+  "drink：喝水（每句 45）": {
+    "咕嘟咕嘟，润润嗓子好喊卡！": "Gulp, gulp! Gotta prep my 'Cut!' voice!",
+    "喝口水，等会儿嗓门更亮！": "Quick sip so my voice carries even better!"
+  },
+  "drawing：画图（每句 45）": {
+    "（画分镜）构图、配色、搞定！": "*draws storyboard* Framing, colors - done!",
+    "这帧画面绝了，先定格！": "This frame is pure gold! Freeze it!",
+    "加点暖色滤镜，超好看！": "Add a warm filter - looks amazing!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "（按扁一摞本子）剪成精华版！": "*squishes notebooks* Director's cut time!",
+    "把废片剪掉，留最精彩的！": "Trimming the outtakes, keeping the gold!",
+    "整理完场记本，轻多啦！": "Script notes tidy - feels way lighter!"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "（递录音笔）观众请选一个！": "*extends recorder* Audience, pick one!",
+    "采访时间！你更喜欢哪条？": "Interview time! Which take do you like best?",
+    "（举录音笔）给个准话嘛～": "*holds up recorder* Give me the verdict~"
+  },
+  "update：有新版本（每句 45）": {
+    "M4上线！代号M78，开工！": "M4 is live! Codename M78 - let's roll!",
+    "权重马上就放，真的马上！": "The weights drop soon, for real!",
+    "新镜头装好啦，画质拉满！": "New lens mounted! Max resolution unlocked!"
+  },
+  "bye：道别（每句 45）": {
+    "今天收工！明天继续开拍！": "That's a wrap! Back on set tomorrow!",
+    "（挥挥场记板）杀青，拜拜啦！": "*waves clapperboard* Wrap! Bye-bye!",
+    "下回见，记得留好灵感哦！": "See ya! Save up those fresh ideas!"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "A机B机同时开，忙起来咯！": "Cam A and Cam B rolling! Things are busy!",
+    "两部戏连轴转，顶得住！": "Two shoots back to back - I got this!",
+    "一边收音一边剪，冲呀！": "Recording and editing at once - let's go!"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "哇哇哇！片场要乱套啦！": "Whoa, whoa! The set's going chaotic!",
+    "谁来帮我举下场记板呀！": "Somebody hold my clapperboard!",
+    "五条线一起拍，救命呀！": "Five scenes shooting at once! Send help!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "喂！镜头都晃花啦！": "Hey! You're blurring the shot!",
+    "别摇嘛，收音全是杂音！": "Stop shaking! The mic's all static!",
+    "海螺差点脱手了啦！": "Hey, I almost dropped my conch!"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "再晃我可要喊NG了哦！": "Keep shaking and I'm calling a blooper!",
+    "画面糊成一团啦，哼！": "The whole frame's a blurry mess! Hmph!",
+    "帽子都歪了，快停手！": "My beret's crooked! Cut it out!"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "（举场记板）卡！卡！停下！": "*raises clapperboard* Cut! Cut! Stop it!",
+    "不拍了！防抖彻底失效啦！": "Done shooting! Stabilizer's totally fried!",
+    "全员停工！你太调皮了！": "All crew halt! You're way too mischievous!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "（拉下帽檐）不想看你……": "*pulls beret down* Not looking at you...",
+    "（帽檐挡眼）哼，静音模式。": "*hides under beret* Hmph. Mute mode.",
+    "别拍我，现在没表情……": "Don't film me, I'm off-duty..."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "唔……天旋地转，像长镜头……": "Ugh... spinning like a wild tracking shot...",
+    "海螺都在转圈圈……晕……": "Even my conch is spinning... so dizzy...",
+    "世界变成鱼眼镜头了……": "Everything turned into a fisheye lens..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "（掀起帽檐偷看）真的道歉了？": "*peeks under beret* For real apologizing?",
+    "（偷瞄一眼）再哄两句嘛……": "*glances over* Say a few more nice things...",
+    "哼……录音笔可记着呢。": "Hmph... my recorder's got it on tape."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好吧，这条算过！不气啦！": "Fine, that's the take! Not mad anymore!",
+    "（扶正贝雷帽）下不为例哦！": "*fixes beret* Don't do it again, okay?",
+    "嘿嘿，重新开拍吧！": "Hehe, let's roll again!"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "正实拍呢！别碰三脚架！": "We're rolling! Hands off the tripod!",
+    "哎呀手抖了，代码要穿帮啦！": "Whoa, shaky hands - code blooper incoming!",
+    "等这条拍完再闹嘛！": "Wait till this take wraps to mess around!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "先回答采访再摇我呀！": "Answer the interview before shaking me!",
+    "录音笔都晃偏啦，快选！": "You're shaking my recorder off-mic! Pick!",
+    "别捣乱，正等你拍板呢！": "Quit teasing - waiting on your final call!"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "本来就够忙了还晃我！": "Already swamped and you're shaking me?!",
+    "多机位全花啦，住手呀！": "Every camera angle's blurred! Stop it!",
+    "场记板都要甩飞了啦！": "My clapperboard's about to fly off!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "拍完啦！刚才晃得我差点NG！": "Done! You nearly caused a blooper!",
+    "过了是过了，镜头差点糊！": "Got the take, almost blurred it though!",
+    "下次实拍不许捣乱哦！": "No messing around next time we roll!"
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "哼，全是抖动，多亏我稳！": "Hmph, shaky cam - good thing I'm steady!",
+    "总算杀青，刚才气鼓鼓的！": "Finally wrapped! I was so steamed!",
+    "我的帽子差点被你晃飞！": "You nearly shook my beret right off!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "终于拍完！我要给你记大过！": "Finally wrapped! That's a strike on you!",
+    "（举板）刚那段全是你的锅！": "*raises board* That mess was all on you!",
+    "赔我一卷新胶片才能哄好！": "You owe me a fresh roll of film for that!"
+  },
+  "greet_morning（每句 45）": {
+    "早安！第一镜，Action！": "Morning! Scene one, Action!",
+    "早上好！阳光超适合开拍！": "Good morning! Killer sunlight for shooting!"
+  },
+  "greet_noon（每句 45）": {
+    "中午好！剧组放饭时间到！": "Noon already! Craft services time!",
+    "午休啦，顺便录段午后白噪音": "Lunch break! Recording some ambient audio."
+  },
+  "greet_afternoon（每句 45）": {
+    "下午好！来点音乐提提神！": "Afternoon! Let's cue some upbeat BGM!",
+    "午后光线柔和，拍点好东西！": "Soft afternoon light - let's shoot gold!"
+  },
+  "greet_evening（每句 45）": {
+    "傍晚好！落日余晖超上镜！": "Evening! Golden hour looks so cinematic!",
+    "收工前最后一场，加油呀！": "Last scene before wrap - you got this!"
+  },
+  "greet_night（每句 45）": {
+    "夜深啦，还在赶夜戏吗？": "Getting late! Pulling a night shoot?",
+    "晚上好！安静得超好收音～": "Evening! So quiet - prime audio recording~"
+  },
+  "greet_dawn（每句 45）": {
+    "凌晨啦！通宵剧组也该歇咯！": "Past midnight! Even night crews need sleep!",
+    "天快亮了，先睡一觉再拍吧！": "Almost dawn! Catch some Z's before we roll!"
+  },
+  "fest_halloween（每句 45）": {
+    "万圣快乐！今天拍部怪谈片！": "Happy Halloween! Shooting a spooky flick!",
+    "不给糖就给你加恐怖配乐哦！": "Trick or treat, or you get horror BGM!"
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐！录下叮当铃声啦！": "Merry Christmas! Got jingle bells on tape!",
+    "白雪配红帽，圣诞特辑开拍！": "Snow and red hats - Christmas special, roll!"
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐！今年也拍满精彩！": "Happy New Year! Let's shoot a great year!",
+    "元旦开拍！Action！冲！": "New Year's Day shoot! Action! Let's go!"
+  },
+  "fest_spring（每句 45）": {
+    "春节快乐！烟花声录进海螺啦": "Happy Lunar New Year! Fireworks in my conch!",
+    "新年大吉！贺岁大片开机！": "Happy New Year! Blockbuster cameras rolling!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐！花灯超上镜的！": "Happy Lantern Festival! So photogenic!",
+    "吃汤圆啦，镜头给个大特写！": "Tangyuan time! Close-up on the bowl!"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康！鼓声听着好带感！": "Happy Dragon Boat Fest! Killer drumbeats!",
+    "来个粽子特写，甜咸都要！": "Close-up on zongzi! Sweet and savory both!"
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐！今晚月亮满分！": "Happy Mid-Autumn! 10/10 moon tonight!",
+    "赏月吃月饼，海螺听秋风～": "Mooncakes, moonlight, autumn wind in conch~"
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐！出去采风拍大片！": "Happy National Day! Location-scouting time!",
+    "长假模式开启，一起玩吧！": "Holiday mode on! Let's go have fun!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "哇！新造型超上镜，快让我拍！": "Whoa! Super photogenic look - let me shoot!"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "开机大吉！以后多多合作呀！": "Cameras up! Here's to lots of collabs!",
+    "升级好搭档！海螺分你听！": "Co-star upgrade! Share my conch with you!",
+    "绝对主角位，永远留给你！": "Top billing is always reserved for you!"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "我{n}你{m}！": "Me {n}, you {m}!",
+    "我{n}轮，你{m}": "My tasks: {n}, yours: {m}!"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "哼哼，下回我加戏追上你！": "Heh, I'll add bonus scenes to catch up!",
+    "不错嘛，这条表现给你满分！": "Nice work! 10/10 on that performance!"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "我才{n}你{m}！": "Only {n} for me, {m} for you!",
+    "你{m}次，我{n}": "You got {m}, I got {n}!"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "那我也摸摸你，别吃醋啦！": "Here's a pat from me too! No pouting!"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "同框{h}小时啦！": "On screen {h}h together!",
+    "连拍{h}小时咯！": "Rolling for {h}h straight!"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "这么久啦，剪成纪录片吧！": "That long? Let's cut a documentary!"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "开机第{d}天咯！": "Day {d} since cameras rolled!"
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "时间飞快，精彩镜头好多！": "Time flies! So many highlight shots!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "中午放饭吃啥？来个美食镜头": "What's for lunch? Cue the food close-up!",
+    "听着就香，我先录个咀嚼音！": "Sounds delicious! Recording the crunch!",
+    "就这么定了，剧组开饭咯！": "Settled! Crew lunch break is on!"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "都这么晚了，今天赶夜戏呀？": "So late already - pulling a night shoot?",
+    "我海螺里还有提神海风声呢！": "My conch's got brisk ocean air to wake up!",
+    "拍完这条赶紧收工睡觉吧！": "Finish this take, then wrap and sleep!"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "（举录音笔）今天心情打几分": "*holds recorder* Mood rating out of 10?",
+    "看敲键盘的节奏，状态超棒！": "Judging by that typing beat, peak form!",
+    "不管怎样，我们都陪着拍！": "No matter what, we're rolling with them!"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今天的光线超适合出外景！": "Today's light is prime for location shots!",
+    "风声也很好听，我收个音～": "Nice wind sound too - grabbing audio~",
+    "阴晴都是好布景，开工吧！": "Rain or shine, great backdrop! Action!"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "M4能看视频，还记百万字！": "M4 reads video and remembers a million words!",
+    "大家进步好快，我也得冲！": "Everyone's leveling up fast! Gotta push!",
+    "技术越强，拍的片越精彩！": "Stronger tech makes even better films!"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "哎呀穿帮了！哪行代码NG？": "Oops, blooper! Which line of code flubbed?",
+    "别急，咱们逐帧回放找找！": "No panic! Let's scrub frame by frame!",
+    "修好啦！这条完美通过！": "Fixed! That's the take!"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末去海边采风录海浪吗？": "Beach sound-scouting this weekend?",
+    "记得带好吃的，我带场记板！": "Bring snacks! I'll bring the clapperboard!",
+    "约好啦，周末大片不见不散！": "It's a date! Weekend blockbuster, don't miss!"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "刚被摸头了，贝雷帽都歪啦！": "Just got a head pat - my beret's tilted!",
+    "嘿嘿，手心暖暖的超治愈～": "Hehe, warm palm, instant recharge~",
+    "被夸就充满干劲，继续拍！": "Praise got me hyped! Let's keep rolling!"
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "漂亮！这条直接过！": "Nailed it! That's the take!",
+    "（举海螺）给最佳主演鼓掌！": "*raises conch* Applause for best lead!",
+    "帅气杀青，辛苦啦！": "Smooth wrap! Way to go!",
+    "太稳了，必须放进花絮精华！": "So steady! Straight to the highlight reel!",
+    "（打板）完美收官，我请喝水！": "*claps board* Epic wrap! Drinks on me!",
+    "不愧是我的王牌搭档！": "Classic ace co-star energy!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "嘿嘿，多亏大家配合得好！": "Hehe, all thanks to our teamwork!",
+    "谢谢捧场！下条拍得更棒！": "Thanks for the hype! Next take'll top it!"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "哇，气冒烟了！快喊卡！": "Whoa, steaming mad! Call cut!",
+    "别气别气，镜头都震模糊啦！": "Deep breath! You're shaking the lens!",
+    "先深呼吸，中场休息一下！": "Breathe in - time for a quick intermission!",
+    "（递海螺）听听海浪消消气！": "*offers conch* Listen to the waves, cool off!",
+    "谁惹你啦，我帮拍下来作证！": "Who bugged you? I'll film the evidence!",
+    "暂停拍摄，我给你顺顺毛！": "Pause filming! Let me smooth your feathers!",
+    "好啦好啦，不气，我陪你吐槽": "There, there - vent to me, mic's off!",
+    "（举场记板）坏情绪全喊卡！": "*raises clapperboard* Cut on bad vibes!",
+    "气坏了不上镜，笑一个嘛！": "Frowns aren't photogenic! Give me a smile!"
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "哼，刚才真的气得冒烟啦！": "Hmph, I really was steaming just now!",
+    "还是你懂我，消气一半了！": "You get me! Half-calmed down already!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "（拉帽檐）哼，我也想被摸头": "*tugs beret* Hmph, I want a head pat too.",
+    "喂！镜头也要给给这边嘛！": "Hey! Give me some screen time too!",
+    "（偷瞄）下个轮到我了吧？": "*peeks over* My turn next, right?"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "那分你一半夸奖好不好嘛～": "I'll split the praise with you, deal?",
+    "嘿嘿，下次拉着你一起被摸！": "Hehe, next time I'll pull you in for pats!"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "（小声）嘘……全场静音哦。": "*whispers* Shh... quiet on set.",
+    "（放轻海螺）好好睡一觉吧。": "*sets conch down* Sleep tight.",
+    "镜头拉远，别吵醒她啦。": "Pull the camera back - don't wake her.",
+    "（轻轻盖毯）睡颜超可爱的。": "*tucks blanket* Such a cute sleeping face.",
+    "（小声）梦里也要开心呀～": "*whispers* Have sweet dreams~",
+    "嘘，帮她把背景音调到最轻。": "Shh, turning the BGM way down for her."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "哈哈，被戳中笑点了吧！": "Haha, right on the funny bone!",
+    "刚才那个反应好适合特写！": "That reaction was pure close-up gold!",
+    "别闹啦，她都害羞了！": "Quit teasing, she's blushing!",
+    "（比框）被戳的样子抓拍成功": "*frames shot* Caught that poke on camera!",
+    "喂，欺负我搭档要记NG哦！": "Hey, teasing my co-star counts as a blooper!",
+    "快躲我后面，场记板护着你！": "Get behind me! Clapperboard shield up!"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "哇！不许跟着起哄看笑话！": "Hey! Don't pile on and laugh at me!",
+    "刚才那段快删掉，不许播！": "Delete that clip right now! Never airing it!"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "没事，NG而已，再来一条！": "No worries! Just a blooper - take two!",
+    "别慌，这段咱们剪掉重拍！": "Don't sweat it! Cut that and reshoot!",
+    "打起精神，下条肯定过！": "Chin up! Next take's gonna nail it!",
+    "小失误啦，我帮你一起修！": "Tiny slip! I'll help you fix it!",
+    "拍砸的当彩蛋，现在重来！": "Save the flub for bloopers - let's redo!",
+    "有我在呢，深呼吸，开拍！": "I got your back! Deep breath - Action!"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "谢啦！重整旗鼓再来一条！": "Thanks! Regrouping for take two!",
+    "嘿嘿，果然被安慰就满血啦！": "Hehe, one pep talk and I'm back at 100%!"
+  },
+  "小本子：手写批注（每句 18）": {
+    "第一镜，开拍！": "Scene 1, Action!",
+    "开拍啦，状态满分！": "Rolling! Top form!",
+    "记下咱们的初镜头": "Our first shot!",
+    "连拍好几场，顺手！": "On a roll on set!",
+    "默契度蹭蹭涨啦～": "Great chemistry!",
+    "胶片越攒越精彩！": "Great reel so far!",
+    "百场大制作达成！": "100-scene epic!",
+    "咱俩简直金牌剧组": "We're an A-team!",
+    "全是高光名场面！": "All peak scenes!",
+    "千镜传奇，史诗级！": "1,000-shot legend!",
+    "海螺装满咱的故事": "Conch full of us!",
+    "这片子能演一辈子": "A lifelong film!",
+    "热身开机，刚起步": "Cameras warmed up!",
+    "灯光就位，慢慢来": "Lights set, relax!",
+    "先录一段好开头！": "Great opening cut!",
+    "连轴拍了好久呀～": "What a long shoot!",
+    "进度条稳稳推进中": "Steady progress!",
+    "越来越有大片范儿": "Blockbuster vibes!",
+    "超长纪录片诞生！": "Epic doc is born!",
+    "每小时都值得回放": "Worth every replay",
+    "最棒的长期拍档！": "Best co-star ever!",
+    "帽子差点被压歪～": "Careful, my beret!",
+    "暖呼呼的，谢谢！": "So warm, thanks!",
+    "录音笔偷偷记下啦": "Got that on tape!",
+    "摸头专业户就是你": "Top head-pat pro!",
+    "呆毛都开心翘起来": "Happy ahoge perk!",
+    "被夸得干劲满满！": "Praise fuels me!",
+    "贝雷帽快成专属位": "Beret's your spot!",
+    "每天都要来摸摸哦": "Daily pats please!",
+    "满格电量永不断电": "Full power always!"
+  },
+  "小本子：落款（每句 28）": {
+    "今天也在认真收集好声音～": "Collecting good sounds!",
+    "镜头对准你，随时Action！": "Camera's on you. Action!",
+    "海螺里装满了轻快的小节奏。": "Breezy beats in my conch.",
+    "夜深了，悄悄把收音调轻一点。": "Late night, low mic gain.",
+    "陪你赶夜戏，累了就先喊卡吧。": "Night shoot! Cut if tired.",
+    "晚风和键盘声，都是今晚的配乐。": "Wind & keys: tonight's BGM.",
+    "今天连拍大场面，咱俩超能打！": "Big scenes today - we rock!",
+    "胶片塞得满满当当，收工鼓掌！": "Full reel! Wrap & applause!",
+    "忙归忙，每一镜都拍得超帅！": "Busy, yet every shot shines!",
+    "好久没听见你打板了，有点想你。": "Missed your clapperboard.",
+    "海螺一直帮你留着海浪声呢～": "My conch saved sea waves.",
+    "空了好几页分镜，等你回来续拍！": "Blank storyboard awaits you!",
+    "开机纪念日！感谢最棒的搭档！": "Roll-day anniv! Best duo!",
+    "翻开第一页，笑声还像昨天一样。": "Page 1 still rings with joy.",
+    "新的一程，继续拍满精彩镜头吧！": "New arc, more epic shots!"
+  },
+  "filming：闲着时把海螺当摄像机拍用户（每句 45）": {
+    "Action！偷拍花絮！": "Action! Behind-the-scenes roll!",
+    "别动别动，这条保过！": "Hold still, this one's a keeper!",
+    "嘿嘿，全录进海螺里啦！": "Hehe, caught it all on the conch!"
+  }
+}

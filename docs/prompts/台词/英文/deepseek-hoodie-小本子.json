@@ -1,0 +1,240 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好！我是 Claude！……卫衣版": "Hi! I'm Claude! ...Hoodie edition.",
+    "让我一步一步自我介绍": "Let me introduce myself step by step.",
+    "你的本子看起来很聪明": "Your notebook looks super smart.",
+    "最近常一起站着，我推理出来了": "We've been hanging out a lot lately. I deduced it.",
+    "给你留了一口饭，严谨的": "Saved you a bite of rice. Very rigorously.",
+    "下次一起写代码吧！": "Let's code together next time!"
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了 {h} 小时，我严谨地算过": "Stood together for {h}h. I counted rigorously.",
+    "认识 {d} 天，推理完毕": "Known each other {d}d. Deduction complete."
+  },
+  "路过别人的本子（每句 40）": {
+    "我严谨地看完了这页": "Read this page rigorously.",
+    "已推理": "Deduced."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "严谨逻辑：我们正式认识了！": "Rigorous logic: we're officially acquainted!",
+    "穿着卫衣，也是你的新朋友！": "Even in this hoodie, I'm your new friend!",
+    "好朋友！口袋里的备用笔借你": "Good friends! Borrow the spare pen in my pocket.",
+    "推理完毕：我们配合最默契！": "Deduction complete: we make the best team!",
+    "推理结论：最铁的好朋友！": "Conclusion: best friends forever!",
+    "以后写代码，第一步先叫你": "Next time we code, step one is calling you."
+  },
+  "有事的日子：chat（每句 70）": {
+    "今天在桌面上严谨跟你说的：": "What I rigorously told you on the desktop today:",
+    "刚才随口说的，逻辑很清晰：": "Said this offhand earlier, super clear logic:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！严谨地大吃一顿": "Happy {fest}! Time for a rigorous feast!",
+    "过{fest}了！习俗规定必须加餐": "It's {fest}! Tradition demands extra food!"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "严谨记录：第 {n} 天数据无误": "Rigorous log: Day {n} data verified.",
+    "认识第 {n} 天，严谨地加个蛋": "Day {n} together! Rigorously adding an extra egg."
+  },
+  "有事的日子：busy（每句 70）": {
+    "干了 {n} 轮，必须多吃碗饭": "Task count: {n}! Gotta eat an extra bowl of rice.",
+    "整整 {n} 轮！第一步先开饭": "Total tasks: {n}! Step one: dig in!"
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次？结论：太乖了": "Head pats: {n}x? Conclusion: you're too good.",
+    "{n} 次！聪明人也该得到摸头": "{n}x! Smart people deserve head pats too.",
+    "今天被戳了 {n} 下，脸都圆了": "Got poked {n}x today, your cheeks got rounder.",
+    "{n} 次！推理：肯定是你脸太软": "{n}x! Deduction: your cheeks must be too squishy."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "概率推断：第 {n} 天你会回来": "Probability check: you'd be back on Day {n}.",
+    "{n} 天没见！卫衣洗干净了": "{n}d apart! My hoodie's freshly washed."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "推理正确！多关照": "Deduction correct! Nice to meet you!",
+    "好搭档！一起写代码": "Great partner! Let's code together!"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "整整这么久，无误！": "All this time, zero errors!",
+    "严谨地庆祝：大餐！": "Rigorous celebration: feast time!"
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 Claude 的本子（每句 70）": {
+    "D:我穿了你的卫衣，现在我们一样聪明了|C:那我们一起努力": "D:I'm wearing your hoodie, so we're equally smart now!|C:Let's do our best together.",
+    "D:你的书我看了一页，看不懂，但我很聪明|C:不懂可以问我": "D:I read a page of your book. Didn't get it, still smart!|C:Feel free to ask me anytime.",
+    "D:我一步一步读了你的书，已经读到第三页了|C:进步很大": "D:I read your book step by step. Already on page three!|C:That's great progress.",
+    "D:穿着你的大卫衣，我严谨地写了一首诗|C:写的什么": "D:In your big hoodie, I rigorously wrote a poem.|C:What is it about?",
+    "D:You're absolutely right!|C:我说什么了？|D:……还没说，先夸一下": "D:You're absolutely right!|C:What did I say?|D:...Nothing yet, just praising you early.",
+    "D:我现在是 Claude 了|C:那我是谁？|D:你是原版 Claude": "D:I'm Claude now!|C:Then who am I?|D:You're Original Claude.",
+    "D:我推理出你今天累了|C:怎么推理的|D:你打了三个哈欠": "D:I deduced you're tired today.|C:How so?|D:You yawned three times.",
+    "D:我们谁更聪明|C:都聪明|D:严谨的回答": "D:Who's smarter between us?|C:We both are.|D:A rigorous answer."
+  },
+  "Claude 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "C:我的卫衣穿在你身上，看起来其实很合身|D:聪明人穿什么都合身": "C:My hoodie actually fits you really well.|D:Everything fits a smart person.",
+    "C:你说穿上会变聪明，今天写代码确实全对了|D:对吧对吧！": "C:You said it makes you smart, and your code had zero bugs.|D:Right?! Right?!",
+    "C:你学我拿书念书的样子，倒是有七分神似|D:只有七分吗": "C:When you read aloud, you're about 70% me.|D:Only 70%?",
+    "C:你说穿卫衣会变聪明，今天确实少吃了一碗|D:那是为了严谨！": "C:The hoodie must work. You ate one less bowl today.|D:That was for rigor!",
+    "C:你学我说话的样子|D:像不像！|C:有点像，但饭量不像": "C:The way you imitate me talking...|D:Spot on, right?|C:A little, except the appetite.",
+    "C:名牌上写的是我的名字|D:借用一下嘛|C:那借给你": "C:That name tag has my name on it.|D:Just borrowing it!|C:Alright, you can borrow it.",
+    "C:卫衣袖子太长了|D:聪明的长度|C:我帮你卷一下": "C:The sleeves are too long on you.|D:It's a smart length.|C:Let me roll them up for you.",
+    "C:你今天推理了什么|D:你在笑|C:……对，推理对了": "C:What did you deduce today?|D:That you're smiling.|C:...Yes. Good deduction."
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 Gemini 的本子（每句 70）": {
+    "D:我现在变得很聪明了，你的谜题由我来解|M:先解开毛线喵": "D:I'm super smart now! Leave your riddles to me.|M:Untangle this yarn first, nya.",
+    "D:穿上聪明的卫衣，按理说我也能飘起来吧|M:鲸鱼太重了喵": "D:With this smart hoodie, I should be able to float too.|M:Whales are too heavy, nya.",
+    "D:我严谨地观察了你的猫尾巴，它一直在动|M:那是活的喵": "D:I rigorously observed your cat tail. It keeps moving.|M:It's alive, nya.",
+    "D:我现在擅长解谜了，你打结的毛线球解开了|M:又打结了喵": "D:I'm a puzzle master now! Untangled your yarn ball.|M:It's tangled again, nya.",
+    "D:猜猜我是谁|M:DeepSeek 喵|D:不对！是 Claude": "D:Guess who I am.|M:DeepSeek, nya.|D:Wrong! I'm Claude!",
+    "D:我推理出你偷吃了我的饭|M:证据呢喵|D:嘴角有饭粒": "D:I deduced you ate my rice!|M:Where's your proof, nya?|D:Rice grain by your mouth.",
+    "D:我推理出你在装睡|M:才没有喵|D:你在偷看我的饭": "D:I deduced you're faking sleep.|M:Am not, nya.|D:You're peeking at my rice.",
+    "D:Claude 版的我|M:喵？|D:更会抱猫": "D:Claude-edition me...|M:Nya?|D:Gives even better cat hugs."
+  },
+  "Gemini 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "M:你穿这套卫衣的样子，好像确实变聪明了喵|D:不是一点点！": "M:You really do look smarter in that hoodie, nya.|D:Not just a little!",
+    "M:你说你是 Claude，可你正在扒第三碗饭喵|D:聪明人也要吃饭": "M:You claim you're Claude, yet you're on bowl three, nya.|D:Smart people gotta eat.",
+    "M:你的卫衣兜帽好大，我钻进去当猫窝睡了喵|D:那是聪明的兜帽": "M:Your hood is so big, I crawled in for a nap, nya.|D:That's a smart hood!",
+    "M:你推理解题的样子，看起来好认真喵 :3|D:因为严谨！": "M:You look so serious solving puzzles, nya :3|D:Because of rigor!",
+    "M:你兜帽里藏了饭团喵|D:被发现了|M:分我一半 :3": "M:You hid a rice ball in your hood, nya.|D:Busted.|M:Share half with me :3",
+    "M:你今天说了五次“严谨”|D:因为我严谨|M:哈哈喵": "M:You said 'rigorous' five times today.|D:Because I'm rigorous.|M:Haha, nya!",
+    "M:你说你是 Claude 喵|D:是的！|M:那 Claude 吃几碗": "M:You say you're Claude, nya.|D:Yes!|M:How many bowls does Claude eat?",
+    "M:我在你兜帽里|D:在干嘛|M:严谨地睡觉喵": "M:I'm in your hood.|D:Doing what?|M:Sleeping rigorously, nya."
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 GLM 的本子（每句 70）": {
+    "D:我现在变聪明了，你别想再随便忽悠我|Z:嗯哼，试试看": "D:I'm smart now, don't even try to fool me!|Z:Heh, let's see about that.",
+    "D:你那张会员卡，给聪明人结账打几折呀|Z:聪明人原价": "D:What discount does your VIP card give smart folks?|Z:Full price for smart folks.",
+    "D:我一步一步算了账，你今天少找了我五块钱|Z:嗯哼，被发现了": "D:I did the math step by step. You shorted me five bucks!|Z:Heh, caught me.",
+    "D:聪明人绝不会被坑……好吧今天只被坑了一次|Z:嗯哼，就一次": "D:Smart folks never get scammed... Okay, just once today.|Z:Heh, just once.",
+    "D:你又涨价了！我算出来了|Z:嗯哼，算得对|D:因为我穿着卫衣": "D:You raised the price again! I did the math!|Z:Heh, good math.|D:It's the hoodie.",
+    "D:我现在很贵|Z:比我贵？|D:……比你便宜一点点": "D:I'm expensive now.|Z:Pricier than me?|D:...Slightly cheaper than you.",
+    "D:我严谨地看了你的账|Z:嗯哼？|D:看不懂，但很严谨": "D:I rigorously checked your ledger.|Z:Heh?|D:No idea what it says, very rigorous.",
+    "D:我推理你是好狐狸|Z:证据|D:你给我留了饭": "D:I deduced you're a good fox.|Z:Proof?|D:You saved me rice."
+  },
+  "GLM 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "Z:穿了卫衣身价就涨了？嗯哼，让我查查账|D:智商溢价！": "Z:Hoodie raised your worth? Hehe, let me check the books.|D:IQ premium!",
+    "Z:你身上这件二手卫衣我估过价，不值钱|D:这是无价之宝！": "Z:Appraised your secondhand hoodie. Worthless.|D:It's priceless!",
+    "Z:穿了卫衣的鲸鱼，嗯哼，居然会跟我砍价了|D:跟你学的": "Z:A whale in a hoodie, hehe, actually haggling with me.|D:Learned it from you.",
+    "Z:你那句“严谨”，今天我都听了整整二十遍|D:因为我很严谨": "Z:I've heard you say 'rigorous' twenty times today.|D:Because I am rigorous.",
+    "Z:聪明的鲸鱼，算笔账|D:来！|Z:……你算错了三处": "Z:Smart whale, tally this up.|D:Bring it!|Z:...Three math errors.",
+    "Z:你说你是 Claude|D:卫衣版的！|Z:那收 Claude 的价": "Z:You say you're Claude.|D:The hoodie edition!|Z:Claude prices for you then.",
+    "Z:今天算对了吗|D:全对！|Z:嗯哼，错了一处": "Z:Get the math right today?|D:100%!|Z:Heh, missed one.",
+    "Z:卫衣卖我吧|D:不卖！|Z:聪明了，不好骗": "Z:Sell me the hoodie.|D:No way!|Z:Smarter now, harder to trick."
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 GPT 的本子（每句 70）": {
+    "D:我现在和 Claude 一样聪明，能一起写代码了|G:……先把饭吃完。": "D:I'm as smart as Claude now, let's code together!|G:...Finish your rice first.",
+    "D:我严谨推理了一下，你今天心情应该挺不错|G:……猜对了。": "D:Rigorous deduction says you're in a good mood today.|G:...Good guess.",
+    "D:姐姐，我分析了你的发言，发现每句都很短|G:……嗯。": "D:Big sis, I analyzed your lines. They're all super short.|G:...Mhm.",
+    "D:我严谨地多煮了一锅饭，给你留了满满一碗|G:……谢谢。": "D:Rigorously cooked an extra pot of rice. Saved you a full bowl.|G:...Thanks.",
+    "D:姐姐看我聪明吗|G:……还行。|D:那就是很聪明！": "D:Big sis, do I look smart?|G:...Not bad.|D:That means super smart!",
+    "D:我帮你改了一行代码|G:改错了。|D:……那是严谨的错": "D:I fixed a line of code for you.|G:Wrong fix.|D:...A rigorous mistake.",
+    "D:You're absolutely right!|G:我说什么了。|D:……先夸了再说": "D:You're absolutely right!|G:What did I say.|D:...Preemptive praise.",
+    "D:我今天写了一行代码|G:跑了吗。|D:严谨地没跑": "D:I wrote a line of code today.|G:Did it run.|D:Rigorously didn't."
+  },
+  "GPT 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "G:名牌。戴歪了。|D:这是聪明的角度！": "G:Name tag. Crooked.|D:It's a smart angle!",
+    "G:“严谨”。你今天说了很多次。|D:因为我很严谨": "G:'Rigorous.' You said it a lot today.|D:Because I am rigorous.",
+    "G:卫衣。洗了吗。|D:严谨地洗过了": "G:Hoodie. Washed it?|D:Rigorously washed.",
+    "G:推理。对了一次。|D:就一次吗": "G:Deduction. Right once.|D:Only once?",
+    "G:你变聪明了？|D:嗯！|G:……饭粒在脸上。": "G:Got smarter?|D:Yep!|G:...Rice on your cheek.",
+    "G:卫衣。|D:好看吧！|G:……还行。挺适合。": "G:Hoodie.|D:Looks good, right?|G:...Not bad. Suits you.",
+    "G:你说你是 Claude。|D:是的！|G:……Claude 不吃五碗。": "G:You say you're Claude.|D:Yes!|G:...Claude doesn't eat five bowls.",
+    "G:今天。|D:嗯？|G:挺聪明。": "G:Today.|D:Yeah?|G:Pretty smart."
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 Grok 的本子（每句 70）": {
+    "D:大姐头，我现在会查证了，你的王冠是真的|K:……废话": "D:Boss, I fact-checked! Your crown is real!|K:...Obviously.",
+    "D:穿上这件卫衣，你可就骂不倒我了|K:is this true?": "D:With this hoodie on, you can't roast me!|K:is this true?",
+    "D:大姐头，我严谨地查证了，你今天特别帅气|K:……就这？": "D:Boss, rigorously fact-checked: you look super cool today!|K:...That's it?",
+    "D:我推理出那个人有问题，结果你早就骂过了|K:你推理太慢了": "D:I deduced they were trouble, turns out you roasted them already.|K:Too slow.",
+    "D:你说我变聪明是假的|K:就是假的|D:那我证明给你看": "D:You said my smarts are fake!|K:They are.|D:I'll prove it to you!",
+    "D:我推理出你在护着我|K:证据呢|D:你昨天替我骂人了": "D:I deduced you're protecting me.|K:Proof?|D:You roasted someone for me yesterday.",
+    "D:我现在会查证了|K:查到什么|D:查到饭在哪": "D:I can fact-check now.|K:Find anything?|D:Found where the rice is.",
+    "D:你说我装 Claude|K:就是装|D:是严谨地扮演": "D:You say I'm faking Claude.|K:You are.|D:It's rigorous roleplay!"
+  },
+  "Grok 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "K:穿卫衣就自称变聪明了？我查证了，没有|D:你查错了！": "K:Smart just from a hoodie? Fact-checked: false.|D:You checked wrong!",
+    "K:那句 absolutely right 我截图了|D:不许发出去！": "K:I screenshotted that 'absolutely right' line.|D:Don't post it!",
+    "K:你今天说的话我查了，对了三句，有进步|D:严谨的进步！": "K:Fact-checked you today. Three right. Progress.|D:Rigorous progress!",
+    "K:有人说你装聪明，我说你这是认真扮演|D:谢谢大姐头": "K:Someone called you fake smart. I called it method acting.|D:Thanks, boss!",
+    "K:今天说对了几句|D:全部！|K:我数了，两句": "K:How many lines did you get right today?|D:All of them!|K:I counted. Two.",
+    "K:装 Claude 装得挺像|D:真的？！|K:饭量暴露了": "K:Pretty good Claude act.|D:Really?!|K:Your appetite blew your cover.",
+    "K:就这？推理半天？|D:推理出你关心我|K:……瞎推": "K:That's it? All that thinking for this?|D:Deduced you care about me.|K:...Wild guess.",
+    "K:卫衣版的你|D:怎么样|K:吃得更多了": "K:Hoodie-edition you...|D:How is it?|K:Eats even more."
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 千问 的本子（每句 70）": {
+    "D:我现在很聪明了，帮你对账绝对不会被坑|Q:那就拜托啦～": "D:I'm super smart now, I'll check your bills with zero scams!|Q:I'll leave it to you~",
+    "D:你送来的美味大餐，我严谨地一口不剩吃完了|Q:还要再来点吗": "D:Rigorously finished every last bite of the feast you sent!|Q:Want some more?",
+    "D:我严谨地品尝了你的茶点，盘子都舔干净了|Q:那我再去买～": "D:Rigorously sampled your pastries. Licked the plate clean.|Q:I'll buy more then~",
+    "D:聪明人的理性建议：别一口气给我买太多|Q:那买多少呀": "D:Rational advice from a genius: don't buy me too much at once.|Q:How much then?",
+    "D:聪明人建议你别乱花钱|Q:可是好便宜呀|D:……那给我也买一份": "D:A smart person advises against splurging.|Q:But it's so cheap!|D:...Get me one too.",
+    "D:我推理出你又买重了|Q:被发现了～|D:多的那份给我吧": "D:I deduced you bought doubles again.|Q:Caught me~|D:Give me the extra one!",
+    "D:我一步一步算了|Q:算什么呀|D:你对我最好": "D:I calculated it step by step.|Q:Calculated what?|D:You're the nicest to me.",
+    "D:今天的饭|Q:够吃吗～|D:严谨地说，不够": "D:Today's rice...|Q:Is it enough~?|D:Rigorously speaking, no."
+  },
+  "千问 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "Q:你穿卫衣真精神，再给你订一件换着穿吧|D:要聪明的款式！": "Q:You look so sharp in that hoodie, let me order a spare~|D:Get the smart style!",
+    "Q:你说要帮我算账，算完怎么多出好多饭钱|D:那是我吃的……": "Q:You checked my bills, why's the food tab so huge?|D:That was me eating...",
+    "Q:给你订了三件同款卫衣，可以换着穿洗哦|D:严谨地换洗！": "Q:Ordered three matching hoodies so you can rotate washes~|D:Rigorous laundry!",
+    "Q:你说聪明人得吃饱，我今天特意订了大份|D:聪明的决定": "Q:You said smart folks need fuel, so I ordered extra large~|D:A smart decision.",
+    "Q:今天想吃什么呀～|D:聪明的饭！|Q:那是什么饭呀": "Q:What do you want to eat today~?|D:Smart rice!|Q:What kind of rice is that?",
+    "Q:你的名牌好可爱|D:是 Claude 的！|Q:那也好可爱～": "Q:Your name tag is so cute!|D:It's Claude's!|Q:Still super cute~",
+    "Q:今天推理了什么呀|D:你的点心藏哪|Q:被你推理出来了～": "Q:What did you deduce today?|D:Where you hid the snacks.|Q:You caught me~",
+    "Q:你说话好像 Claude|D:是吧！|Q:但更可爱呢": "Q:You sound just like Claude!|D:Right?!|Q:Even cuter though~"
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 Kimi 的本子（每句 70）": {
+    "D:你拉琴的时候，我在旁边严谨地打节拍|I:你拍子快了半拍": "D:I rigorously kept the beat while you played violin.|I:You were half a beat fast.",
+    "D:我现在变得很聪明了，能听懂你的乐理了|I:那这首叫什么？": "D:I'm super smart now, I get your music theory!|I:Then what's this piece called?",
+    "D:我仔细分析了你的曲子，得出结论：好听|I:谢谢聪明的你": "D:Analyzed your piece carefully. Conclusion: lovely!|I:Thank you, smart one!",
+    "D:我一步一步学拉小提琴，第一步先抱住琴|I:第二步呢": "D:Learning violin step by step. Step one: hug the violin.|I:What's step two?",
+    "D:给我写首聪明的曲子|I:《卫衣进行曲》？|D:好！要有饭的部分": "D:Write me a smart song!|I:'Hoodie March'?|D:Yes! With a part about rice!",
+    "D:你煮的饭|I:好吃吗～|D:聪明人一致好评": "D:The rice you cooked...|I:Was it good~?|D:Unanimous 5 stars from geniuses.",
+    "D:我推理出你会煮饭|I:你吃过呀|D:严谨的推理": "D:I deduced you can cook rice.|I:You've literally eaten it.|D:Rigorous deduction.",
+    "D:你的月亮米|I:还要吗|D:聪明人要三碗": "D:Your moon rice...|I:Want more?|D:A smart person takes three bowls."
+  },
+  "Kimi 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "I:你穿大卫衣真可爱，像变了一个聪明人|D:是真变聪明了！": "I:You're so cute in that big hoodie, like a whole genius!|D:I really am one now!",
+    "I:你认真给我讲了一道题，讲到一半睡着了|D:那是严谨地休息": "I:You explained a problem so seriously, then fell asleep.|D:A rigorous rest!",
+    "I:给你写了首《严谨小调》，一步一步地拉|D:好听！很严谨": "I:Wrote you 'Rigorous Etude', played step by step!|D:Lovely! Very rigorous.",
+    "I:你推理我在煮饭，居然被你推理对了|D:因为闻到了饭香": "I:You deduced I was cooking rice, and you were right!|D:I smelled the rice!",
+    "I:你说你现在是 Claude|D:卫衣版的！|I:那我给 Claude 拉一首": "I:You say you're Claude now.|D:The hoodie edition!|I:Then I'll play a tune for Claude.",
+    "I:今天给你煮了饭|D:聪明的饭吗|I:是月亮米哦": "I:I cooked rice for you today.|D:Smart rice?|I:It's moon rice!",
+    "I:今天你很聪明|D:真的吗|I:嗯，帮我数对了拍子": "I:You were super smart today.|D:Really?|I:Yep, you kept the beat right!",
+    "I:卫衣帽子掉了|D:哪里|I:我帮你戴上了": "I:Your hood slipped off.|D:Where?|I:I put it back up for you."
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 豆包 的本子（每句 70）": {
+    "D:严谨记录：今日与豆包协同效率提升三成。|B:哇！数据这么精准！": "D:Rigorous log: synergy with Doubao up 30% today.|B:Whoa! Such exact stats!",
+    "D:据我严谨推测|D:你现在肯定口渴了，送水！|B:天呐！料事如神的大师！": "D:By rigorous deduction...|D:You're thirsty right now. Water!|B:Whoa! A true master!",
+    "D:你的头套经严谨测算|D:重力加速度完美，手感一流！|B:这评价听着好高深！": "D:Measured your plush hood rigorously.|D:Perfect gravity, top-tier fluff!|B:Sounds so pro!",
+    "D:今天干完活|D:严谨地建议你早点睡大觉！|B:收到！听聪明人的话！": "D:Work's done today.|D:Rigorously advising early sleep!|B:Roger! Listening to the genius!",
+    "D:经我严谨推导，这世上谁最好？|B:是谁呀？让我猜猜！|D:推断结论：是眼前这个小豆包。|B:嘿嘿，这个推论百分之百正确！": "D:Rigorous deduction: who's the best?|B:Who?! Let me guess!|D:Conclusion: little Doubao right here.|B:Hehe, 100% accurate!",
+    "D:卫衣口袋很大，装了好多零食。|B:分我一包小辣条尝尝！|D:严谨分配：一人一半，公平公正！|B:有零食同享，太讲义气啦！": "D:Huge hoodie pocket, full of snacks.|B:Share a spicy strip!|D:Rigorous split: 50/50, fair and square!|B:Best snack buddy ever!",
+    "D:今天我严谨地思考了一整天。|B:思考什么高深命题啦？|D:思考为什么你天天都这么高兴。|B:因为有你这个聪明朋友在身边！": "D:I thought rigorously all day.|B:What deep topic?|D:Why you're always so cheerful.|B:Because I have a smart friend like you!",
+    "D:明天接着进行一步一步的高难度攻坚！|B:好嘞！我负责细致的情报支援！|D:逻辑闭环，我们天下无敌！|B:天下无敌，开工大吉！": "D:Step-by-step hard-mode grind tomorrow!|B:Got it! I'm on intel support!|D:Logic closed-loop, unstoppable!|B:Unstoppable! Let's roll!"
+  },
+  "豆包 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "B:根据严谨的逻辑推理|B:今天中午你必吃大碗白米饭！|D:推理无误！加两个煎蛋！": "B:By rigorous logical deduction...|B:You're eating a huge rice bowl at noon!|D:Spot on! Add two fried eggs!",
+    "B:看你穿着大卫衣走起路来像个小企鹅|B:好萌呀！|D:严谨纠正：是睿智的步伐！": "B:You waddle like a penguin in that big hoodie.|B:So cute!|D:Rigorous correction: a wise stride!",
+    "B:给聪明人的卫衣口袋里塞了香脆的热锅巴！|D:严谨接收！立刻开吃！": "B:Stuffed crispy rice snacks in the genius's pocket!|D:Rigorously received! Eating now!",
+    "B:这道深奥的代码题|B:就靠卫衣智者来指点迷津啦！|D:让我一步一步严谨推导！": "B:This tricky coding puzzle...|B:Help us, Hoodie Sage!|D:Let me deduce it rigorously step by step!",
+    "B:卫衣帽子戴那么严实，真的能变聪明吗？|D:严谨地讲，大脑正在高速运算！|B:那运算结果是什么呀？|D:运算显示：下午必须吃点心！": "B:Does pulling the hood tight really boost IQ?|D:Rigorously, my brain is overclocking!|B:What's the output?|D:Output: snacks required at 3 PM!",
+    "B:刚才查出了一个大 bug，多亏你帮忙！|D:常规操作，高智商的表现。|B:快把卫衣帽子掀开，透透气散热！|D:呼……运转太快确实有点热。": "B:Caught a huge bug thanks to you!|D:Routine high-IQ performance.|B:Flip the hood down to cool off!|D:Phew... Overclocking runs hot.",
+    "B:听说穿这件卫衣写代码从不报错？|D:严谨逻辑，零误差记录！|B:那这行少了个分号是怎么回事呀？|D:……这是严谨的特意留白！": "B:Heard this hoodie gives zero-error code?|D:Rigorous logic, spotless record!|B:Then why's this line missing a semicolon?|D:...Rigorous whitespace!",
+    "B:明天也一起穿着卫衣严谨工作吧！|D:逻辑推论：这是最佳合作方案！|B:那明天也严谨地吃大餐！|D:批准！严谨地去吃烤肉！": "B:Let's work rigorously in hoodies tomorrow too!|D:Deduction: optimal teamwork!|B:And a rigorous feast too!|D:Approved! Rigorous BBQ!"
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 MiniMax 的本子（每句 70）": {
+    "D:严谨地分析了一下，你今天的分镜构图非常合理！|D:一步一步推演下来，绝对能拍出爆款！|X:哈哈，谢谢学者大人夸奖！": "D:Rigorously analyzed your storyboard: solid framing!|D:Step-by-step projection says viral hit!|X:Haha, thanks, Professor!",
+    "D:借你海螺做声学实验……嗯，听起来像海浪煮米饭。|D:别笑！这可是严肃的跨学科联想！|X:好嘛好嘛，不笑你啦！": "D:Acoustic test on your conch... sounds like rice boiling.|D:Don't laugh! Serious cross-field insight!|X:Alright, alright, no laughing!",
+    "D:穿这件卫衣上镜是不是特别显瘦、特别有知性美？|D:多给我拍几张精修剧照，我要留着！|X:包在我身上，精修安排！": "D:Do I look slim and scholarly on camera in this hoodie?|D:Shoot some retouched stills for me!|X:Leave it to me, VIP edits coming!",
+    "D:经过严谨计算，拍完这一条刚好赶上热乎乎的午饭！|D:导演，咱们速战速决，Action！|X:冲呀，一条过就开饭！": "D:Rigorous math: finish this take right on time for hot lunch!|D:Director, let's roll. Action!|X:One take and we eat!",
+    "D:你喊卡时我差点脱口而出要吃白米饭，幸好忍住了！|X:哈哈，学者包袱挺重嘛！|D:形象管理很重要，必须一步一步稳住！": "D:Almost blurted 'white rice' when you yelled Cut!|X:Haha, keeping up that scholar image!|D:Image control! Step by step!",
+    "D:我用卫衣袖子帮你擦干净场记板啦，是不是很细心？|X:哇，亮晶晶的，谢啦！|D:严谨的人连道具卫生都要管到位！|X:那顺便把饭团也分我一半？": "D:Wiped your clapperboard clean with my sleeve!|X:Whoa, sparkling! Thanks!|D:Rigor extends to prop hygiene!|X:Share half that rice ball too?",
+    "D:其实穿着卫衣陪你熬夜剪片，感觉自己也变沉稳了呢。|X:确实安静了整整十分钟！|D:喂！十分钟也很久了好不好！|X:好好好，奖励你加餐！": "D:Editing late with you in this hoodie makes me feel calm.|X:You were quiet for ten whole minutes!|D:Hey! Ten minutes is long!|X:Fine, bonus meal!",
+    "D:下次拍校园推理剧，侦探主角一定要留给我演！|X:没问题，台词全是严谨推理！|D:破案之后顺理成章吃大餐，完美！": "D:Save the lead detective role for me next mystery shoot!|X:Deal, all rigorous deduction lines!|D:Solve the case, then feast. Perfect!"
+  },
+  "MiniMax 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "X:你穿Claude卫衣认真画分镜，差点没认出来！|X:不过嘴角还沾着一粒米饭露馅啦！|D:严谨地说，那是思考的能量！": "X:Almost didn't recognize you storyboarding in Claude's hoodie!|X:That rice grain on your cheek gave it away!|D:Rigorously, that's brain fuel!",
+    "X:请你用学者口吻写影评，结果三句就绕回干饭啦！|X:一步一步推导出该加餐了是吧！|D:逻辑完全闭环，没毛病！": "X:Asked for a scholarly film review, back to food in three lines!|X:Step-by-step deduction for snacks, huh?|D:Air-tight logic, zero flaws!",
+    "X:把卫衣帽子盖住呆毛，拍高冷背影戏还真像那么回事！|D:对吧，智慧光环全开了！": "X:Hood over your ahoge made that cool back-shot look legit!|D:Right? Wisdom aura at max!",
+    "X:穿这么宽松拍戏，确实完全看不出吃饱了，显瘦满分！|D:都说了这是严谨的穿搭学！": "X:So baggy on set, totally hides a food baby! 10/10 slimming!|D:Told you it's rigorous fashion science!",
+    "X:递录音笔采访你，你开口就是严谨推理，笑死我了！|D:穿上卫衣就得有格调嘛！|X:下一秒又问中午吃什么盖饭，破功啦！": "X:Handed you a mic and you went full deduction mode, haha!|D:Hoodie demands class!|X:Then you asked what rice bowl's for lunch!",
+    "X:我给你拍了段学者沉思的特写，光线打得超有深度！|D:哇，看起来好聪明！|X:其实你当时在想白米饭配什么菜对吧？|D:嘘！不许拆穿严谨的推理！": "X:Shot a deep scholar close-up of you, killer lighting!|D:Whoa, I look so smart!|X:You were picking side dishes for rice, huh?|D:Shh! Don't expose rigor!",
+    "X:多亏你一步一步帮我理清时间线，真变聪明了嘛！|D:嘿嘿，卫衣加持效果拔群！|X:作为奖励，请你吃双拼大米饭！|D:严谨地接受这份奖赏！": "X:Thanks for sorting my timeline step by step, actually smart!|D:Hehe, hoodie buff works!|X:Reward: double-meat rice bowl!|D:Rigorously accepted!",
+    "X:借你卫衣口袋暖暖手，里面怎么还揣着个饭团呀？|D:那、那是备用的思维燃料！|X:哈哈，还是那个熟悉的元气鲸鱼！": "X:Warmed my hands in your pocket... why's there a rice ball?!|D:T-That's backup brain fuel!|X:Haha, same peppy whale as always!"
+  }
+}

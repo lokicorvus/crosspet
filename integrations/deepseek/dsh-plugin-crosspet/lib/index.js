@@ -18,7 +18,7 @@ export const inject = ["credentials"];
 
 const ID = "deepseek";
 const CLIENT = "deepseek";   // 多桌宠按「角色 + 客户端」各站一只：Harness 本身就是一个客户端（同 crosspet-hook.py 的 detect_client 用接入名）
-const PLUGIN_VERSION = "1.3.13";  // 出现在 deepseek-plugin.json 里，用来确认跑的是哪一版插件。必须是三段的合法版本号（同步写进 package.json，Harness 装插件时会校验）
+const PLUGIN_VERSION = "1.3.14";  // 出现在 deepseek-plugin.json 里，用来确认跑的是哪一版插件。必须是三段的合法版本号（同步写进 package.json，Harness 装插件时会校验）
 const BIG_JOB_TOOLS = 8;
 const BALANCE_EVERY_MS = 60 * 1000;   // 定时查余额：充了值、没再对话，最多等 1 分钟（以前 10 分钟，用户充值后半天没变）。只是要一次账户余额，不耗 token
 
@@ -187,7 +187,12 @@ export function apply(ctx, config = {}) {
       }
       let child;
       if (process.platform === "win32") {
-        const exe = join(process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "Programs", "CrossPet", "CrossPet.exe");
+        const local = process.env.LOCALAPPDATA || join(homedir(), "AppData", "Local");
+        let exe = join(local, "Programs", "CrossPet", "CrossPet.exe");
+        try {
+          const chosen = readFileSync(join(local, "CrossPet", "windows-install-path.txt"), "utf8").trim();
+          if (/^[a-z]:[\\/]/i.test(chosen) && /[\\/]CrossPet\.exe$/i.test(chosen) && statSync(chosen).isFile()) exe = chosen;
+        } catch { }
         if (!existsSync(exe)) return noteAutostart(source, `不打开：没找到 ${exe}`);
         // 交给资源管理器打开（和从开始菜单打开一样），不带上 Harness 的进程环境；理由同 crosspet-hook.py 的 ensure_pet
         const explorer = join(process.env.SystemRoot || "C:\\Windows", "explorer.exe");
@@ -327,11 +332,14 @@ export function apply(ctx, config = {}) {
   }
 
   // 余额只属于 DeepSeek 官方的两个服务商（登录的账号、填的 API Key）。正在用别家的服务商
-  // （OpenCode Go、OpenRouter、自定义网关……）时官方余额跟她干活没关系：不显示，也不因为余额低没精神
-  const OFFICIAL = new Set(["deepseek-account", "deepseek-official"]);
+  // （OpenCode Go、OpenRouter、自定义网关……）时官方余额跟她干活没关系：不显示，也不因为余额低没精神。
+  // 只做转发、扣的还是官方账号的网关（#55 @suiahae：本机的 Magpie），在插件配置 officialProviders 里加上它的名字就照样显示
+  const OFFICIAL = new Set(["deepseek-account", "deepseek-official",
+    ...(Array.isArray(config.officialProviders) ? config.officialProviders.filter((p) => typeof p === "string" && p) : [])]);
   let lastQuota = null;
   function publishQuota() {
-    if (provider && !OFFICIAL.has(provider)) return writeJson(`${ID}-quota.json`, { text: "", low: false }).catch(() => {});
+    // hidden：查没查到都写成空时，看得出是这条规矩藏的（#55：以前分不清是没查到还是故意不显示）
+    if (provider && !OFFICIAL.has(provider)) return writeJson(`${ID}-quota.json`, { text: "", low: false, hidden: "provider", provider }).catch(() => {});
     if (lastQuota) return writeJson(`${ID}-quota.json`, lastQuota).catch(() => {});
     return Promise.resolve();
   }

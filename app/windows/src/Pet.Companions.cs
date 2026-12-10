@@ -308,7 +308,7 @@ namespace CrossPet
 
         /// <summary>额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着</summary>
         internal string CompanionLookJs =>
-            $"setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
+            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
 
         void CompanionsJs(string code) { foreach (var c in AllCompanions) c.Js(code); }
 
@@ -421,7 +421,7 @@ namespace CrossPet
         {
             var exe = Native.ForegroundExe();
             if (exe == "") return new Dictionary<string, object> { ["kind"] = "other" };
-            if (exe == "crosspet.exe") return new Dictionary<string, object> { ["kind"] = "ours" };   // 设置、换角色、反馈窗口（桌宠窗口从不拿焦点）
+            if (exe == "crosspet.exe") return new Dictionary<string, object> { ["kind"] = "ours" };   // 设置窗口（桌宠窗口从不拿焦点）
             var match = ForegroundMatch(exe);
             if (!string.IsNullOrWhiteSpace(match))
             {
@@ -461,7 +461,9 @@ namespace CrossPet
                     var exe = p.ProcessName + ".exe";
                     if (!byExe.TryGetValue(exe, out var mapped)) continue;
                     var name = exe.ToLowerInvariant();
-                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && p.MainWindowHandle != IntPtr.Zero);
+                    var hasWin = p.MainWindowHandle != IntPtr.Zero;
+                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWin)) continue;
+                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
                     if (client != null) clients.Add(client);
                 }
                 catch { }
@@ -507,7 +509,10 @@ namespace CrossPet
                 try
                 {
                     var exe = p.ProcessName + ".exe";
-                    if (byExe.TryGetValue(exe, out var mapped) && RunningClient.Of(exe.ToLowerInvariant(), mapped, true) is string client) clients.Add(client);
+                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
+                    var name = exe.ToLowerInvariant();
+                    if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
+                    if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
                 }
                 catch { }
                 finally { p.Dispose(); }

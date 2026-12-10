@@ -208,6 +208,16 @@ const cases = [
     click(p.$('agyQuotaMode').querySelector('[data-v=cg]'))
     assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'agyQuotaMode', value: 'cg' }), '消息不对：' + JSON.stringify(p.posted.at(-1)))
   }],
+  // 更新卡：能一键更新时是「更新」；Windows 的 Setup 版没有一键更新（updateManual），按钮是「去下载」、说明换成下载安装包
+  ['有新版本时显示更新卡；Setup 版按钮是「去下载」，说明换成下载安装包', p => {
+    p.push({}); assert(hidden(p.$('updateCard')), '没有新版本时该藏着')
+    p.push({ update: 'v1.4.3' })
+    assert(!hidden(p.$('updateCard')) && p.$('updateText').textContent === '有新版本 v1.4.3', '该显示新版本')
+    assert(p.$('updateBtn').textContent === '更新' && p.$('updateNote').textContent.startsWith('自动下载'), '能一键更新时该是「更新」')
+    p.push({ update: 'v1.4.3', updateManual: true })
+    assert(p.$('updateBtn').textContent === '去下载' && p.$('updateNote').textContent.includes('Setup 安装包'), 'Setup 版该是「去下载」：' + p.$('updateBtn').textContent)
+    p.push({ update: 'v1.4.3' }); assert(p.$('updateBtn').textContent === '更新', '再推回来该恢复「更新」')
+  }],
 ]
 
 let failed = 0

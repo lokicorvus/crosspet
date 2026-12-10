@@ -36,7 +36,7 @@ namespace CrossPet
 
             if (latestRelease is var (tag, url))
             {
-                if (updateZip != null) menu.Items.Add(Item(updating ? $"⬆️ 正在更新到 {tag}…" : $"⬆️ 更新到 {tag}", () => _ = SelfUpdate()));
+                if (CanSelfUpdate) menu.Items.Add(Item(updating ? $"⬆️ 正在更新到 {tag}…" : $"⬆️ 更新到 {tag}", () => _ = SelfUpdate()));
                 else menu.Items.Add(Item($"⬆️ 有新版本 {tag}，点这里下载", () => Open(url)));
                 Sep();
             }
@@ -115,6 +115,7 @@ namespace CrossPet
             menu.Items.Add(Item(HotkeyLabel != null ? $"{hideTitle}（{HotkeyLabel}）" : hideTitle, () => SetUserHidden(!hiddenNow)));
             Sep();
             menu.Items.Add(Item("退出 CrossPet", UserQuit));
+            Lang.Menu(menu.Items);
         }
     }
 }

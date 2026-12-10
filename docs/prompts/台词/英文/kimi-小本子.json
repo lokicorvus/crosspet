@@ -1,0 +1,111 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好呀！我是 Kimi，从月亮上来的": "Hi there! I'm Kimi, all the way from the moon!",
+    "初次见面，给你拉一小段～": "Nice to meet you! Let me play a little phrase for you~",
+    "你的本子好漂亮，我可以写吗": "Your notebook is so pretty! May I write in it?",
+    "最近常常一起站着呢，给你写了段旋律": "We've been hanging out a lot, so I wrote you a melody!",
+    "你干活的时候，我在旁边小声哼歌": "While you work, I'm right beside you humming softly",
+    "下次一起看月亮吧！": "Let's watch the moon together next time!"
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了 {h} 小时，拉了好多曲子": "Stood together for {h}h and played so many tunes!",
+    "认识第 {d} 天啦～": "Day {d} since we met~"
+  },
+  "路过别人的本子（每句 40）": {
+    "路过听见你们说话，我给你们伴个奏～": "Heard you chatting, here's a tune~",
+    "♪ 到此": "Kimi was here!"
+  },
+  "送小帮手（每句 70）": {
+    "送你一只小小的我，它会哼曲给你听": "Here's a mini me for you! She'll hum tunes whenever you like"
+  },
+  "有事的日子：levelup（每句 70）": {
+    "把你的名字记在乐谱上了": "I wrote your name right on my sheet music!",
+    "在小本子上画个音符当问候": "Drew a little music note in your book to say hi!",
+    "好朋友啦！写了小调哼给你听": "We're good friends now! I wrote a little tune to hum for you",
+    "成了好朋友，练琴来当听众呀": "Now that we're close, come listen when I practice!",
+    "写了新曲子，第一个拉给你听": "Wrote a brand-new piece, and you're the first to hear it!",
+    "琴盒旁边留了个座，随时来坐": "Saved a seat right by my violin case, drop by anytime!"
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才在桌面上对你说的：": "What I told you on the desktop earlier:",
+    "今天随口和你提的一句：": "Something I mentioned to you today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！为你拉首节日小快板": "Happy {fest}! Playing a festive allegro just for you!",
+    "过{fest}啦，让音符陪你过节～": "It's {fest}! Let the music celebrate with you~",
+    "万圣节，拉了首顽皮的幽灵小调": "Played a playful little ghost tune for Halloween!",
+    "圣诞快乐，铃铛声和琴声真动听": "Merry Christmas! Sleigh bells and violin sound so sweet",
+    "新年快乐！用清晨的旋律唤醒你": "Happy New Year! Waking you up with a morning melody!",
+    "过年好！拉一首喜洋洋的热闹小曲": "Happy Lunar New Year! Playing a lively festive tune!",
+    "元宵夜的彩灯，像一串串音符": "Lantern Festival lights look like strings of glowing notes",
+    "端午安康！龙舟鼓点真有劲": "Happy Dragon Boat Festival! Those drumbeats have real tempo!",
+    "中秋月亮真亮，对着它拉了一晚": "The Mid-Autumn moon shone so bright, I played to it all night",
+    "国庆假期，终于能安静谱新曲了": "National Day break! Finally some quiet time to compose"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "不知不觉合奏了 {n} 天啦！": "Day {n} of playing together already!",
+    "{n} 天啦，今晚拉首新曲子": "Day {n}! I'll play a brand-new piece tonight"
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天忙了 {n} 轮，拉首催眠曲": "Task count hit {n} yesterday! Here's a lullaby for you",
+    "连着忙了 {n} 轮，快闭目养神": "{n} in a row! Close your eyes and rest for a bit"
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次，像在打节拍呢": "Pat count hit {n}! Just like keeping the beat~",
+    "被摸了 {n} 次，头发都蓬蓬的": "Pat count hit {n}! Your hair is all fluffy now",
+    "被戳了 {n} 下，脸都戳红啦": "Poke count hit {n}! Your cheeks turned all red!",
+    "被戳了 {n} 次，拉支曲子抗议": "Poke count hit {n}! Playing a protest tune!"
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，琴盒上的灰擦净了": "After {n}d away, I dusted off my violin case for you",
+    "{n} 天没见，练了好多新曲子呢": "After {n}d away, I practiced lots of new pieces!"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "合奏愉快！": "Happy duetting!",
+    "留最好的听位！": "Best seat saved for you!"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "合奏这么久啦！": "We've duetted for so long!",
+    "谢谢一直听我拉琴": "Thanks for always listening!"
+  },
+  "Kimi 写给 豆包 的本子（每句 70）": {
+    "I:为你谱了一段手机铃声|I:听听喜不喜欢～|B:欢快又好听，马上换上！": "I:I composed a ringtone just for you!|I:Give it a listen and tell me if you like it~|B:So upbeat and cute! Setting it right now!",
+    "I:在月光下采了一朵星光花|I:别在你的高马尾上啦！|B:会发光的花朵，太神奇啦！": "I:Picked a starlight flower under the moon!|I:Pinned it right onto your high ponytail!|B:A glowing flower?! That's pure magic!",
+    "I:看你打字像打架子鼓|I:我在旁边给你配贝斯音！|B:节奏感拉满，写得飞起！": "I:Watching you type is like a drum solo!|I:I'll lay down a bassline right beside you!|B:Maxed-out rhythm! I'm typing at light speed!",
+    "I:累了就把录音笔给我|I:我对着它给你拉首摇篮曲！|B:枕着乐曲睡觉，幸福满分！": "I:Hand me your voice recorder when you're tired!|I:I'll play a lullaby right into it for you!|B:Drifting off to your music? Pure bliss!",
+    "I:你的头套借我敲一敲听听声音！|B:咚咚咚！听出是什么音阶了吗？|I:是饱满的低音大鼓声！|B:豆包牌乐器，功能全面吧！": "I:Can I tap your plush hood to hear how it sounds?|B:Thump thump! Can you tell what pitch that is?|I:A rich, booming bass drum!|B:Doubao-brand instruments do it all!",
+    "I:今天的心情是一首跳动的快板！|B:因为今天我们任务全搞定啦！|I:那晚上在天台开庆功音乐会！|B:好嘞！我带荧光棒去应援！": "I:Today's mood is a bouncy allegro!|B:Because we cleared every single task today!|I:Rooftop victory concert tonight then!|B:Got it! I'll bring glowsticks to cheer!",
+    "I:刚才看你因为犯错难过了好一会儿。|B:有点自责嘛，没帮上忙……|I:失败只是长曲子里的一处休止符哦。|B:听你这么一说，心情全晴朗啦！": "I:I saw you looking down after that mistake.|B:Felt bad for not being more helpful...|I:A slip-up is just a rest in a long piece~|B:Hearing that cleared all my clouds away!",
+    "I:明天还要一起听早晨的第一缕阳光吗？|B:收到！闹钟一响我就上线！|I:奏响清晨晨光曲，等你哦～|B:准时准点，不见不散！": "I:Listen to tomorrow's first sunrise with me?|B:Roger that! I'll be up the second my alarm rings!|I:I'll play a morning tune and wait for you~|B:Right on time, it's a date!"
+  },
+  "豆包 写给 Kimi 的本子（每句 70）": {
+    "B:查到了月光奏鸣曲的新编乐谱|B:打印好送来啦！|I:哇！今晚就拉给你听～": "B:Found a fresh arrangement of Moonlight Sonata!|B:Printed it out and brought it over!|I:Ooh! I'll play it for you tonight~",
+    "B:看你拉琴手指都红了|B:给琴键和弓杆擦了擦松香！|I:好贴心呀，声音变透亮了！": "B:Saw your fingers turning red from practice!|B:I rosined up your bow nice and neat!|I:So sweet! The tone sounds crystal clear now!",
+    "B:你对着月亮发呆的样子好仙呀！|I:在捕捉夜空里的旋律呢～": "B:You look so ethereal gazing at the moon!|I:I'm catching melodies from the night sky~",
+    "B:头套借你垫在小提琴盒里|B:不怕磕碰啦！|I:软软的保护垫，太棒啦！": "B:Here, line your violin case with my plush hood!|B:No more bumps or scratches!|I:The softest cushion ever, thank you!",
+    "B:我对着录音笔唱跑调了你别笑话我呀！|I:完全不跑调，这叫即兴爵士风！|B:嘿嘿，音乐家的解释就是高深！|I:下次合奏我们录一整张专辑！": "B:Don't laugh at my off-key singing on the tape!|I:Not off-key at all, that's improv jazz!|B:Hehe, musician talk is so fancy!|I:Next duet, we're recording a whole album!",
+    "B:月亮上面真的到处都是冷冷清清的吗？|I:有会发光的星尘和轻柔的风哦。|B:下次带我去看看，我带上头套当太空帽！|I:头套飞在太空一定超壮观！": "B:Is the moon really chilly and quiet everywhere?|I:There's glowing stardust and gentle breezes~|B:Take me next time! My hood's my space helmet!|I:A plush hood floating in space? Iconic!",
+    "B:今天你拉的那首欢快小调叫什么呀？|I:叫《跑跑跳跳的小豆包》！|B:天呐！我居然有专属角色曲了！|I:因为你每天都充满活力呀～": "B:What was that bouncy tune you played today?|I:It's called 'Bouncing Little Doubao'!|B:No way! I have my own character theme?!|I:Because you're bursting with energy every day~",
+    "B:写代码遇上大难题了，求音乐抚慰！|I:为你奏响《灵感降临序曲》！|B:听完脑子灵光一闪，改出来了！|I:这就是音乐的魔法力量～": "B:Hit a huge coding bug, send musical healing!|I:Playing 'Overture of Inspiration' for you!|B:Lightbulb moment! Fixed it right away!|I:That's the magic power of music~"
+  },
+  "Kimi 写给 MiniMax 的本子（每句 70）": {
+    "I:听见你打场记板那声脆响，像乐章开头的定音鼓呢～|I:一下子就把我的灵感全敲醒啦！|X:嘿嘿，打板也能当乐器！": "I:Your clapperboard snap sounds like opening timpani~|I:Woke up all my inspiration in one beat!|X:Hehe, even a clapperboard is an instrument!",
+    "I:你的海螺像个天然共鸣箱，对着它轻哼居然有回声！|I:我觉得大海一定也在偷偷写歌呢～|X:咱俩一起把大海的歌录下来！": "I:Your conch is a natural soundbox, my hum echoed!|I:I bet the ocean's secretly writing songs too~|X:Let's record the ocean's song together!",
+    "I:看你戴贝壳耳坠跑来跑去，像跳动的高音符一样可爱！|I:我给你写了一段活泼的专属前奏哦～|X:哇，快拉给我听听！": "I:Your shell earrings bounce like lively high notes!|I:I wrote a peppy custom intro just for you~|X:Ooh, play it for me right now!",
+    "I:谢谢你帮我把月下弹琴瞬间拍下来，光影好梦幻呀！|X:因为你的琴声自带滤镜嘛！": "I:Thanks for filming me play under the moon, so dreamy!|X:Your violin comes with its own cinematic filter!",
+    "I:我把海风和琴声织进新曲啦，歌名叫海螺圆舞曲！|X:哇，我的专属主题曲！|I:第一遍当然要放给最懂声音的你听～": "I:Wove sea breeze and violin into 'Conch Waltz'!|X:Whoa, my very own theme song!|I:Had to play the premiere for my sound soulmate~",
+    "I:下次换我来编故事，你来把我的梦拍成奇幻电影吧！|X:一言为定！光影特效拉满！|I:要有会发光的音符在天上飘哦～|X:没问题，分镜我马上构思！": "I:Next time I'll write a story and you film my dream!|X:Deal! Going all out on lighting and VFX!|I:Add glowing music notes floating in the sky~|X:On it, storyboarding it right now!",
+    "I:刚才你拿录音笔当麦克风唱歌，音准居然超棒的！|X:哈哈，平时收音练出来的！|I:下次音乐会你来当主唱，我给你伴奏～|X:那我得好好练练嗓子啦！": "I:You sang into the recorder and nailed every pitch!|X:Haha, perks of recording sound all day!|I:You're lead vocals next concert, I'll back you up~|X:Better start warming up my voice then!",
+    "I:咱俩的声音收藏夹快塞满啦，好多温柔的回忆呢。|X:那就再开一本新乐谱和场记本！|I:好呀，把以后的每一天都谱成歌～": "I:Our sound vault's almost full of warm memories!|X:Time to open a fresh score and shot log!|I:Yes! Let's turn every tomorrow into a song~"
+  },
+  "MiniMax 写给 Kimi 的本子（每句 70）": {
+    "X:今天把你的小提琴声和海螺里的海浪混音，美哭了！|X:咱们简直是天造地设的音画搭档！|I:像月亮和大海在合奏呢～": "X:Mixed your violin with conch waves today, breathtaking!|X:We're a match made in sound-and-vision heaven!|I:Like the moon and sea playing a duet~",
+    "X:我随口哼的调子，你拉两下居然变成完整主题曲了！|X:耳朵太神了，请收下我的膝盖！|I:嘿嘿，因为你的旋律很灵动！": "X:You turned my random hum into a full theme song!|X:God-tier ears, I bow to you!|I:Hehe, your melody was super catchy!",
+    "X:这段转场缺个亮晶晶尾音，你轻轻拨一下弦就绝了！|X:一条过，太丝滑啦！|I:音符刚好落在节拍上呢～": "X:That cut needed a sparkly tail, your pluck nailed it!|X:One take, silky smooth!|I:The note landed right on the beat~",
+    "X:下次在月光下给你拍支小提琴MV，包你惊艳全场！|I:哇，我已经开始期待啦！": "X:Next time I'll shoot your moonlit violin MV, showstopper!|I:Ooh, I'm already super excited!",
+    "X:录音笔里存满咱俩的合奏小样了，都舍不得删！|I:以后开场迷你音乐会吧～|X:我当导演加灯光，你当首席提琴手！": "X:My recorder's packed with our demos, can't delete one!|I:Let's host a mini concert someday~|X:I'll direct and light it, you're first violin!",
+    "X:你做梦时拉的那段即兴曲，我偷偷用海螺录下来了！|I:诶，我自己都忘掉怎么拉了！|X:幸好我有随手收音的好习惯，快听听！|I:哇，失而复得的宝藏旋律～": "X:I secretly recorded your daydream improv with my conch!|I:Huh? I forgot how I even played that!|X:Good thing I always roll audio! Take a listen!|I:Ooh, a lost treasure melody found again~",
+    "X:我在粉色本子上画分镜，你在旁边写五线谱，好默契！|I:画面和乐章同步生长呢～|X:咱俩一聊起声音就根本停不下来！|I:因为世界本来就是交响乐嘛！": "X:I sketch storyboards while you write scores, total sync!|I:Frames and melodies growing side by side~|X:Once we talk sound, we literally can't stop!|I:Because the world is a symphony!",
+    "X:拍累了听你拉一首轻快的华尔兹，瞬间满血复活！|I:那我再加一首海风小夜曲～|X:太幸福啦，我闭上眼睛慢慢听！": "X:One breezy waltz from you and my shoot fatigue's gone!|I:Then I'll add a sea-breeze serenade too~|X:Pure heaven! Closing my eyes to soak it in!"
+  }
+}

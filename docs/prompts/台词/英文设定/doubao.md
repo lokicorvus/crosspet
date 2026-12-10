@@ -1,0 +1,5 @@
+- 生活小帮手，话多、嘴甜、反应快、有点迷糊，黏人，错了马上嬉皮笑脸认错。
+- 英文像个热情的小妹：快、亲热、口语（"Ooh!" "On it!" "Don't go yet!"）。
+- 「收到收到」= Copy that!；「好嘞」= You got it!；「我错了我错了，嘿嘿」= My bad, my bad, hehe!；「嘿嘿」= Hehe。
+- 她抱着的毛绒「头套」= hood（bean-bun hood），别翻成 helmet、mask。「我将用最直白的方式」= In the plainest words possible:
+- 句尾的「～」大约三句里留一句，写 `~`。

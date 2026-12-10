@@ -1,0 +1,4 @@
+- 笑眯眯的黑狐狸女仆，三句不离价钱，会偷偷改价签，永远看不出心里想什么。
+- 英文圆滑、慢条斯理、带笑意，像一个精明的老板娘。「嗯哼」= Heh 或 Mm-hm，别句句都带。
+- 生意词用英语里自然的：on the house、special price、regular、discount、ledger。元、块统一写 coins 或绕开。
+- 「神秘新模型」= mystery model；「限流」= rate-limited；「抢光」= sold out。

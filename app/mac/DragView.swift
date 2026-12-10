@@ -10,7 +10,7 @@ final class PetPanel: NSPanel {
 }
 
 final class DragView: NSView {
-    var onClick: ((NSPoint) -> Void)?   // 点在哪（这个视图的坐标）：网页要知道是不是点在「新功能」卡片的按钮上
+    var onClick: ((NSPoint, Int) -> Void)?   // 点在哪（这个视图的坐标，网页要知道是不是点在「新功能」卡片的按钮上）、连着第几下（双击打开对应应用）
     var onMenu: ((NSEvent) -> Void)?
     var onDragStart: (() -> Void)?
     var onDragEnd: (() -> Void)?
@@ -62,7 +62,7 @@ final class DragView: NSView {
             if let o = window?.frame.origin { defaults.set([o.x, o.y], forKey: originKey) }
             if !shook { onDragEnd?() }   // 甩她的时候松手不贴边
         } else {
-            onClick?(convert(event.locationInWindow, from: nil))
+            onClick?(convert(event.locationInWindow, from: nil), event.clickCount)
         }
     }
     override func rightMouseDown(with event: NSEvent) { onMenu?(event) }

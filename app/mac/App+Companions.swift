@@ -35,14 +35,18 @@ extension App {
     /// 窗口左右两边各有一截透明边（画布比人物、名牌、额度条都宽）：排不下时左右相邻的窗口可以压着这截排。
     /// 量过（11-03）：人物左右各空 15%–19%，最宽的 Grok（斧头）一边只空 4.5%；两只相对的两边加起来都够 13%
     static let sideShare: CGFloat = 0.065
-    /// 比重叠用的部分：去掉气泡空白、再去掉左右两截透明边
-    static func core(_ r: NSRect) -> NSRect { body(r).insetBy(dx: r.width * sideShare, dy: 0) }
+    /// 人多、屏幕放不下时再紧两档（#59：2560×1600、150%、9 只时每排要放 5 只）。画布里人物左右各空 15%–19%，最紧那档两只的空白边差不多刚好挨上；
+    /// 带道具的（Grok 的斧头）会压到旁边那只一点，比整只叠上去好
+    static let sideShares: [CGFloat] = [0, sideShare, 0.12, 0.16, 0.19]
+    /// 比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）
+    static func core(_ r: NSRect) -> NSRect { body(r).insetBy(dx: r.width * sideShares.last!, dy: 0) }
 
     /// 纯计算（tests/companion_place_probe.sh 测），屏幕点、y 向上：count 只额外桌宠各放哪。
     /// 先排主桌宠左边（由近到远），左边放不下放右边，再放不下往上一排（上面的排里主桌宠正上方先放），还不够往下一排；
     /// 每个格子都整个在 visible 里、两两不重叠、不压着主桌宠。
     /// 整窗口排不下（比如笔记本屏幕只放得下一排）：上下两排改成压着下面那排顶上的气泡空白排，人物照样不重叠；
-    /// 还不够，左右相邻的再压着两边的透明边排（11-03：笔记本上主桌宠在中间时左边 618 点放两列差 2 点，第 5、6 只叠到了前面那只上），再不够才叠着放。
+    /// 还不够，左右相邻的再压着两边的透明边排（11-03：笔记本上主桌宠在中间时左边 618 点放两列差 2 点，第 5、6 只叠到了前面那只上），
+    /// 每档都先和主桌宠对齐排，排不下再贴着屏幕左边、右边排（#59：和主桌宠对齐时两边各剩半格，整列浪费掉），再不够才叠着放。
     /// 格子不够（屏幕太小）时剩下的叠在已有的格子上，照样夹在 visible 里
     static func companionSlots(main: NSRect, count: Int, size: NSSize, visible vf: NSRect) -> [NSRect] {
         guard count > 0, size.width > 0, size.height > 0 else { return [] }
@@ -53,8 +57,19 @@ extension App {
         // tuck：上下排可以压着的那截（0 = 整窗口不重叠）。往上一排压着第一排和主桌宠的气泡空白，主桌宠正上方那格才不压着她
         // side：左右相邻压着的那截（0 = 不压）
         var side: CGFloat = 0
+        // edge：0 和主桌宠对齐；1 贴屏幕左边、2 贴屏幕右边一格一格排（压着主桌宠的格子由 keep 去掉）
+        var edge = 0
         func row(_ y: CGFloat, center: Bool) -> [NSRect] {
             var out: [NSRect] = []
+            if edge != 0 {
+                var k: CGFloat = 0
+                while true {
+                    let x = edge == 1 ? vf.minX + k * (w - side) : vf.maxX - w - k * (w - side)
+                    guard x >= vf.minX - 0.01 && x + w <= vf.maxX + 0.01 else { break }
+                    out.append(NSRect(x: x, y: y, width: w, height: h)); k += 1
+                }
+                return out
+            }
             if center { out.append(NSRect(x: main.minX, y: y, width: w, height: h)) }
             var x = main.minX - w + side
             while x >= vf.minX - 0.01 { out.append(NSRect(x: x, y: y, width: w, height: h)); x -= w - side }
@@ -89,8 +104,8 @@ extension App {
         }
         let tight = h * bubbleShare
         var cands = layout(tuck: 0)
-        for s in [0, w * 2 * sideShare] {
-            side = s
+        for (s, e) in sideShares.flatMap({ s in [0, 1, 2].map { (s, $0) } }) {
+            side = w * 2 * s; edge = e
             for next in [{ layout(tuck: 0) }, { layout(tuck: tight) }, { grid(tuck: 0, fromTop: false) }, { grid(tuck: tight, fromTop: false) },
                          { grid(tuck: 0, fromTop: true) }, { grid(tuck: tight, fromTop: true) }] where cands.count < count {
                 let more = next()
@@ -337,7 +352,7 @@ extension App {
 
     /// 额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着
     var companionLookJS: String {
-        "setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setAgyQuotaMode(\(quote(agyQuotaMode))); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(false); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle)))"
+        "setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setAgyQuotaMode(\(quote(agyQuotaMode))); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(false); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle)))"
     }
 
     func companionsJS(_ code: String) { (Array(companions.values) + leavingCompanions).forEach { $0.js(code) } }

@@ -1,0 +1,1009 @@
+{
+  "出场（每句 45）": {
+    "DeepSeek 来啦！": "DeepSeek is here!"
+  },
+  "idle：闲着（每句 45）": {
+    "咕噜咕噜": "Blub blub...",
+    "（尾巴摇了摇）": "*wags tail*"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿～": "Hehe~",
+    "（尾巴啪嗒啪嗒）": "*tail thumps happily*"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "哇！": "Whoa!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪ 深海的歌～": "*hums a deep-sea tune~*"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "游累了，伸个懒腰": "Tired from swimming... big stretch!"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "余额不多了……要饿肚子了": "Balance is low... I'm gonna starve!",
+    "给大鱼充点饭钱嘛～": "Top up the big fish's rice fund~"
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "来活啦！": "Work time!",
+    "嗯嗯，听着呢": "Mhm, I'm listening!"
+  },
+  "thinking：在想（每句 45）": {
+    "深度思考中…": "Deep thinking...",
+    "让我潜下去想想": "Let me dive deep and think!"
+  },
+  "reading：在读资料（每句 45）": {
+    "翻翻资料": "Flipping through the docs..."
+  },
+  "writing：在写东西（每句 45）": {
+    "写写写～": "Writing, writing~",
+    "动笔！": "Putting pen to paper!"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "跑一下": "Running it now!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "出海找资料～": "Sailing out to search~"
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "叫小鱼帮忙": "Calling little fish for help!"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "搞定啦！": "All done!",
+    "DeepSeek 完成任务！": "DeepSeek, mission complete!"
+  },
+  "drawing：画图（每句 45）": {
+    "画画时间！": "Drawing time!",
+    "大鱼画家上线～": "Big-fish artist is online~"
+  },
+  "eat（每句 45）": {
+    "开饭啦！白饭最好吃～": "Chow time! White rice is the best~",
+    "（扒饭）……别看我": "*shovels rice* ...Don't look at me!",
+    "再来一碗！": "Another bowl!"
+  },
+  "slack（每句 45）": {
+    "摸鱼中……别告诉别人": "Slacking off... don't tell anyone!",
+    "（趴）今天的鱼也很好摸": "*flops* Slacking off feels extra nice today.",
+    "五分钟，就五分钟": "Five minutes, just five minutes..."
+  },
+  "swim（每句 45）": {
+    "游一圈～": "Going for a swim~",
+    "咕噜咕噜～": "Blub blub~",
+    "深海遨游中": "Cruising the deep sea~"
+  },
+  "deepthink（每句 45）": {
+    "深度思考中……": "Deep thinking...",
+    "让我潜到问题最深处": "Diving to the bottom of this problem...",
+    "嗯……这题有点深": "Hmm... this one goes pretty deep."
+  },
+  "pout（每句 45）": {
+    "不许叫我胖！": "Don't call me chubby!",
+    "哼！戳什么戳": "Hmph! Quit poking me!",
+    "我只是骨架大！": "I'm just big-boned!"
+  },
+  "feast（每句 45）": {
+    "有钱啦！再来十碗！": "We're rich! Bring ten more bowls!",
+    "开饭开饭——大碗的！": "Chow time! Make it a jumbo bowl!",
+    "（狼吞虎咽）唔唔好吃！": "*gobbles it up* Mmm, so good!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "塞、塞不下了！": "I-it won't fit anymore!",
+    "（用尾巴压住箱子）": "*squishes box shut with tail*"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "快来快来！要你选！": "Hurry, hurry! Your pick!",
+    "等你回话～": "Waiting on your reply~",
+    "（尾巴拍拍）你倒是选呀！": "*tail slaps* Come on, pick one!"
+  },
+  "greet_morning（每句 45）": {
+    "早上好！我已经吃了三碗饭了！": "Morning! I already ate three bowls of rice!",
+    "早～今天也冲冲冲！": "Morning~ Let's crush it today!"
+  },
+  "greet_noon（每句 45）": {
+    "午休时间！让我眯一会儿……": "Lunch break! Lemme catch a quick nap...",
+    "到饭点啦！干饭干饭！": "Lunchtime! Let's dig in!"
+  },
+  "greet_afternoon（每句 45）": {
+    "偷偷喝杯奶茶，不会被发现吧": "Sneaking a milk tea... nobody will notice.",
+    "下午好～摸鱼五分钟，就五分钟": "Afternoon~ Slacking off for five mins, tops!"
+  },
+  "greet_evening（每句 45）": {
+    "晚上好！忙完要不要一起打游戏？": "Evening! Wanna game after we're done?",
+    "晚上啦！今天也很努力呢！": "It's evening! We worked super hard today!"
+  },
+  "greet_night（每句 45）": {
+    "夜宵时间到！泡面泡好了！": "Midnight snack time! Cup noodles are ready!",
+    "深夜也有我陪着！": "I'm right here with you late at night!"
+  },
+  "greet_dawn（每句 45）": {
+    "呼……有点困了……不过还能撑！": "Phew... kinda sleepy... still hanging in!",
+    "凌晨了……我还在哦": "Past midnight... I'm still here~"
+  },
+  "fest_halloween（每句 45）": {
+    "嘿！吓到你了吗？给糖给糖！": "Boo! Did I scare you? Gimme candy!",
+    "万圣节快乐！我是一只小幽灵～": "Happy Halloween! I'm a little ghost~"
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐！礼物袋里有……一碗饭！": "Merry Christmas! Inside the bag... rice!",
+    "圣诞快乐！今天要吃大餐！": "Merry Christmas! Feast time today!"
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐！嘟——！": "Happy New Year! Toot-toot!",
+    "新的一年也要冲冲冲！": "Let's charge into the new year!"
+  },
+  "fest_spring（每句 45）": {
+    "过年好！饺子管够！": "Happy Lunar New Year! Endless dumplings!",
+    "新年快乐！饺子我包了二十个！": "Happy New Year! I wrapped twenty dumplings!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐！汤圆我能吃十个！": "Happy Lantern Festival! Ten tangyuan easy!",
+    "元宵节！汤圆是芝麻馅的！": "Lantern Festival! Black sesame tangyuan!"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康！这个粽子比我脸还大！": "Happy Dragon Boat! This zongzi is huge!",
+    "粽子粽子！甜的咸的我都要！": "Zongzi! I want both sweet and savory!"
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐！月饼……我先吃一口！": "Happy Mid-Autumn! Lemme try a mooncake!",
+    "中秋快乐！今晚的月亮像个大饭团！": "Happy Mid-Autumn! Moon's a giant rice ball!"
+  },
+  "fest_national（每句 45）": {
+    "出发！电饭煲也带上了！": "Let's go! I even packed the rice cooker!",
+    "国庆快乐！放假啦！": "Happy National Day! Holiday time!"
+  },
+  "bye：道别（每句 45）": {
+    "拜拜～我先去吃饭啦！": "Bye~ I'm heading out to eat!",
+    "下次见！": "See ya next time!"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边一起冲！": "Full speed on both!",
+    "忙得过来忙得过来！": "I got this, I totally got this!",
+    "左手一份右手一份！": "One in each hand!"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "呜哇太多啦！": "Whoa, way too much!",
+    "脑子要转不过来了！": "My brain's spinning too fast!",
+    "纸、纸要飞走了！": "Th-the papers are flying away!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "别晃啦，饭碗要洒了！": "Quit shaking me, my rice'll spill!",
+    "（尾巴啪啪拍地）": "*slaps floor with tail*"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "再晃就不跟你好了！": "Shake me again and we're done!",
+    "肚子里的饭都晃匀了！": "You're scrambling the rice in my belly!"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "不许再晃了！！": "Stop shaking me!!",
+    "我要咬你了！": "I'm gonna bite you!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……不理你了。": "...Not talking to you.",
+    "（抱住尾巴）……": "*hugs tail* ..."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "别甩了！饭要吐出来了！": "Stop! My rice is coming back up!",
+    "世界在转圈圈～": "The whole world's spinning~"
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……摸头也不行！": "...Even head pats won't work!",
+    "再、再摸一下……": "O-okay, one more pat..."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好吧，就原谅你这一次！": "Fine, I'll forgive you just this once!",
+    "那、那请我吃饭！": "Th-then treat me to a meal!"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "晃得我思考链都缠成一团了……": "You tangled up my whole chain of thought...",
+    "别晃！代码要撒出来了！": "Stop shaking! The code's gonna spill!",
+    "我在干活啦！饭碗要掉了！": "I'm working here! Gonna drop my bowl!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "别晃啦，快回答我！": "Quit shaking and answer me!",
+    "晃我也没用，要你选！": "Shaking won't help, you gotta pick!"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "我已经够乱了！！": "I'm already swamped enough!!",
+    "碗、碗都要摔了！": "Th-the bowls are gonna shatter!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "干完了……干活的时候晃我干嘛！": "Done... why'd you shake me while I worked?!",
+    "活是干完了，账还没算呢。": "Task's done, but we're not even yet."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "一边干活一边被晃，你知道多难吗！": "Know how hard it is working while shaken?!",
+    "我在认真干活欸！你却在晃我！": "I was working hard and you kept shaking me!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "我干活的时候你一直晃！！生气了！": "You shook me the whole time!! I'm mad!",
+    "代码都写完了你还晃了一路！！": "Coded it all while you shook me non-stop!!"
+  },
+  "穿「毛衣」：出场（每句 45）": {
+    "新毛衣！好看吗？……不许说显胖！": "New sweater! Cute? ...Don't say chubby!"
+  },
+  "穿「毛衣」：被夸、关系升级（每句 45）": {
+    "毛衣暖暖的～": "Sweater's super warm~",
+    "不许说我穿毛衣显胖！": "Don't say this sweater makes me chubby!",
+    "嘿嘿，记住你啦～": "Hehe, I'll remember you~",
+    "好朋友！饭团分你！": "Besties! Sharing my rice ball with you!",
+    "挚友！小鲸鱼包给你看！": "Soulmates! Wanna see my little whale bag?"
+  },
+  "穿「毛衣」：闲着（每句 45）": {
+    "（摸摸小鲸鱼包）饭团还在。": "*pats whale bag* Rice ball's still there.",
+    "今天天气好，适合出门……也适合摸鱼。": "Nice weather out... great for slacking off."
+  },
+  "穿「毛衣」：用户在打字、她在听（每句 45）": {
+    "嗯嗯，你说～": "Mhm, go ahead~",
+    "我听着呢！（袖子挽一挽）": "I'm listening! *rolls up sleeves*",
+    "好～记下了": "Got it~ Noted!"
+  },
+  "穿「毛衣」：在想（每句 45）": {
+    "让我想想……": "Let me think...",
+    "嗯……毛线有点乱，思路也是……": "Hmm... tangled yarn, tangled thoughts...",
+    "别催嘛，在想了": "Don't rush me, I'm thinking!"
+  },
+  "穿「毛衣」：在读资料（每句 45）": {
+    "看看写了什么～": "Let's see what it says~",
+    "一页一页读……": "Reading page by page...",
+    "这段有意思！": "Ooh, this part's fun!"
+  },
+  "穿「毛衣」：在写东西（每句 45）": {
+    "写着呢写着呢": "Writing, writing!",
+    "袖子别蹭到墨……": "Careful, don't get ink on my sleeves...",
+    "一笔一笔来～": "One stroke at a time~"
+  },
+  "穿「毛衣」：在跑命令、动手干活（每句 45）": {
+    "袖子挽起来，开工！": "Sleeves rolled up, let's roll!",
+    "跑起来啦～": "Up and running~",
+    "交给我！": "Leave it to me!"
+  },
+  "穿「毛衣」：在网上搜（每句 45）": {
+    "找找看～": "Let's take a look~",
+    "放大镜出动！": "Magnifying glass, deploy!",
+    "肯定在哪儿……": "It's gotta be somewhere..."
+  },
+  "穿「毛衣」：一件事干完了（每句 45）": {
+    "做完了！奖励一个饭团！": "All done! Rice ball reward time!",
+    "嘿嘿，厉害吧？": "Hehe, pretty awesome, right?"
+  },
+  "穿「毛衣」：一件大活干完了（每句 45）": {
+    "这么大的活都做完了！": "Crushed a huge task like that!",
+    "快夸我！……用饭夸也行。": "Praise me! ...With food works too."
+  },
+  "穿「毛衣」：出错了（每句 45）": {
+    "呜哇，出错了……": "Whoa, hit an error...",
+    "毛线缠住了……我再来！": "Yarn got tangled... let me try again!",
+    "别看别看，我修一下": "Don't look, don't look, fixing it!"
+  },
+  "穿「毛衣」：吓一跳（每句 45）": {
+    "吓、吓我一跳……": "Y-you scared me..."
+  },
+  "穿「毛衣」：被用户摸头（每句 45）": {
+    "别把帽子摸歪啦……再摸一下也行。": "Don't tilt my hat... okay, one more pat.",
+    "（缩进毛衣领子里）": "*tucks into sweater collar*"
+  },
+  "穿「毛衣」：睡着了（每句 45）": {
+    "（抱着鲸鱼包）……呼……": "*hugs whale bag* ...Zzz...",
+    "毛衣太暖和了……zZ": "Sweater's too cozy... zZ"
+  },
+  "穿「毛衣」：额度快用完了（每句 45）": {
+    "额度快没了……": "Almost out of quota...",
+    "饭碗空了，人也空了……": "Empty bowl, empty me...",
+    "省着点用嘛": "Let's save a little~"
+  },
+  "穿「毛衣」：闲着哼歌（每句 45）": {
+    "哼哼～毛衣软软～": "Hum hum~ Soft sweater~",
+    "♫ 出门玩咯～": "*hums* Heading out to play~"
+  },
+  "穿「毛衣」：伸懒腰（每句 45）": {
+    "伸——懒——腰——": "Biiiig streeetch~",
+    "袖子滑下来了……": "My sleeves slipped down..."
+  },
+  "穿「毛衣」：打哈欠（每句 45）": {
+    "暖和得想睡觉……": "So warm I'm getting sleepy..."
+  },
+  "穿「毛衣」：压缩上下文（每句 45）": {
+    "装不下啦！我坐上去压一压！": "Won't fit! Lemme sit on it to squish it!",
+    "（用力压箱子）好、好了！": "*squishes box* Th-there!"
+  },
+  "穿「毛衣」：等用户做选择（每句 45）": {
+    "选哪个？": "Which one?",
+    "你来定～": "Your call~",
+    "等你一句话！": "Just say the word!"
+  },
+  "穿「毛衣」：道别（每句 45）": {
+    "我出门啦～": "Heading out~",
+    "带着饭团，走咯！": "Grabbing my rice balls, bye!"
+  },
+  "穿「毛衣」：pout（每句 45）": {
+    "是毛衣蓬！不是我胖！": "The sweater's puffy! I'm not chubby!",
+    "哼！毛衣本来就是这样的！": "Hmph! Sweaters just fit like this!"
+  },
+  "穿「毛衣」：eat（每句 45）": {
+    "饭团真好吃～": "Rice balls are so good~",
+    "（从鲸鱼包里掏出饭团）开饭！": "*pulls rice ball from whale bag* Chow time!"
+  },
+  "穿「毛衣」：slack（每句 45）": {
+    "缩在毛衣里不想动……": "Curled up in my sweater, can't move...",
+    "摸会儿鱼，就一会儿": "Slacking off for just a tiny bit..."
+  },
+  "穿「毛衣」：被用户晃，有点不高兴（每句 45）": {
+    "……别晃了。": "...Stop shaking me.",
+    "（下巴缩进领子里）哼。": "*hides chin in collar* Hmph."
+  },
+  "穿「毛衣」：被晃得生气了（每句 45）": {
+    "再晃帽子要掉了！": "My hat's gonna fall off!",
+    "哼！": "Hmph!"
+  },
+  "穿「毛衣」：被晃得很生气（每句 45）": {
+    "你再晃！我真的生气了！": "Do it again and I'm really mad!",
+    "袖子甩你脸上哦！": "I'll slap you with my sleeve!"
+  },
+  "穿「毛衣」：闹别扭（每句 45）": {
+    "（把领子拉到鼻子）不理你。": "*pulls collar over nose* Ignoring you."
+  },
+  "穿「毛衣」：被晃晕了（每句 45）": {
+    "晕、晕了……帽子……": "D-dizzy... my hat...",
+    "别转了……": "Stop spinning..."
+  },
+  "穿「毛衣」：用户在哄她（每句 45）": {
+    "……好吧，再摸一下。": "...Fine, one more pat."
+  },
+  "穿「毛衣」：原谅用户了（每句 45）": {
+    "……就原谅你这一次！": "...Forgiving you just this once!",
+    "下次不许晃了哦": "No shaking next time, okay?"
+  },
+  "穿「毛衣」：同时干两件事（每句 45）": {
+    "两边都在忙！袖子都来不及挽！": "Both hands full! No time to roll sleeves!",
+    "左边一份，右边一份……": "One on the left, one on the right..."
+  },
+  "穿「毛衣」：同时干太多事、手忙脚乱（每句 45）": {
+    "太、太多了！毛线都绕成团了！": "T-too much! My yarn's all knotted up!",
+    "等一下等一下——！": "Hold on, hold on!"
+  },
+  "穿「毛衣」：派小帮手去干活（每句 45）": {
+    "小毛线鲸鱼们，出发！": "Yarn whales, move out!",
+    "这件交给你们啦～": "This one's on you guys~"
+  },
+  "穿「睡衣」：出场（每句 45）": {
+    "换好睡衣啦～今天慢慢来": "PJs are on~ Taking it slow today."
+  },
+  "穿「睡衣」：被夸、关系升级（每句 45）": {
+    "下班了！睡衣最舒服～": "Off work! PJs are the comfiest~",
+    "好困……抱着枕头就行": "So sleepy... just need my pillow...",
+    "嗯……记住你了……": "Mm... I'll remember you...",
+    "好朋友……一起睡午觉？": "Bestie... wanna nap together?",
+    "挚友……枕头分你一半": "Soulmate... I'll share half my pillow."
+  },
+  "穿「睡衣」：闲着（每句 45）": {
+    "（抱着枕头发呆）": "*hugs pillow and zones out*",
+    "睡衣软软的……": "PJs are so soft...",
+    "下班的鲸鱼最快乐～": "Off-duty whale is the happiest whale~"
+  },
+  "穿「睡衣」：用户在打字、她在听（每句 45）": {
+    "嗯……你说，我听着呢（揉眼睛）": "Mm... go on, listening *rubs eyes*",
+    "好～说吧": "Okay~ Tell me.",
+    "穿着睡衣也能干活的！": "I can totally work in PJs too!"
+  },
+  "穿「睡衣」：在想（每句 45）": {
+    "让我想想……别催，困……": "Let me think... no rushing, sleepy...",
+    "想着想着就想睡了……": "Thinking's making me sleepy...",
+    "嗯……（帽子歪了）": "Hmm... *nightcap slips*"
+  },
+  "穿「睡衣」：在读资料（每句 45）": {
+    "睡前读物……这页好长": "Bedtime reading... this page is so long.",
+    "看着看着眼皮在打架": "My eyelids are getting heavy...",
+    "嗯嗯，读完了（大概）": "Mhm, finished reading (probably)..."
+  },
+  "穿「睡衣」：在写东西（每句 45）": {
+    "慢慢写，不着急～": "Writing slow, no rush~",
+    "写完这行就睡": "Sleep right after this line...",
+    "睡衣写代码，舒服": "Coding in PJs feels so cozy."
+  },
+  "穿「睡衣」：在跑命令、动手干活（每句 45）": {
+    "跑起来！……穿着拖鞋跑": "Running it! ...In my slippers.",
+    "冲一下，冲完回被窝": "Quick sprint, then back to bed!"
+  },
+  "穿「睡衣」：在网上搜（每句 45）": {
+    "找找看……在被窝里找到了！": "Searching... found it under the covers!",
+    "查一下就睡": "One quick search, then sleep."
+  },
+  "穿「睡衣」：派小帮手去干活（每句 45）": {
+    "小鲸鱼们，帮我干活，我先眯一会儿": "Little whales, cover me while I nap...",
+    "你们去，我在这儿看着（打哈欠）": "You go, I'll watch from here *yawns*"
+  },
+  "穿「睡衣」：画图（每句 45）": {
+    "画一只会睡觉的鲸鱼～": "Drawing a sleepy whale~",
+    "画画最适合晚上了": "Nighttime is the best for drawing."
+  },
+  "穿「睡衣」：等用户做选择（每句 45）": {
+    "这个你来定吧……我困得想不动了": "You decide... too sleepy to think...",
+    "要你确认一下哦～快一点，想睡了": "Need your okay~ Hurry, I'm sleepy..."
+  },
+  "穿「睡衣」：一件事干完了（每句 45）": {
+    "搞定！可以睡觉了！": "Done! Bedtime now!",
+    "做完啦～奖励自己多睡五分钟": "Done~ Five extra minutes of sleep for me!",
+    "耶！": "Yay!"
+  },
+  "穿「睡衣」：一件大活干完了（每句 45）": {
+    "穿着睡衣也这么能干！": "Still a total pro even in PJs!",
+    "这么晚还干完了，夸我！": "Finished so late, praise me!"
+  },
+  "穿「睡衣」：出错了（每句 45）": {
+    "呜……困得手滑了": "Ugh... too sleepy, my hand slipped...",
+    "刚才是梦游写的，不算！": "I sleep-coded that, doesn't count!"
+  },
+  "穿「睡衣」：吓一跳（每句 45）": {
+    "诶？！我醒着！我醒着！": "Huh?! I'm awake! I'm awake!",
+    "吓、吓醒了……": "W-woke me right up..."
+  },
+  "穿「睡衣」：被用户摸头（每句 45）": {
+    "嘿嘿……再摸就睡着了……": "Hehe... keep patting and I'll pass out...",
+    "（蹭蹭枕头）": "*nuzzles pillow*"
+  },
+  "穿「睡衣」：pout（每句 45）": {
+    "睡衣宽松而已！我不胖！": "My PJs are just baggy! I'm not chubby!",
+    "哼，戳醒我干嘛": "Hmph, why'd you poke me awake?"
+  },
+  "穿「睡衣」：闲着哼歌（每句 45）": {
+    "♪ 摇篮曲～": "*hums a lullaby~*",
+    "♪ 晚安，大海～": "*hums* Goodnight, ocean~"
+  },
+  "穿「睡衣」：伸懒腰（每句 45）": {
+    "伸——个——懒——腰——": "Biiiig streeeetch~",
+    "活动一下，准备睡觉": "Quick stretch before bedtime."
+  },
+  "穿「睡衣」：打哈欠（每句 45）": {
+    "好困……": "So sleepy..."
+  },
+  "穿「睡衣」：睡着了（每句 45）": {
+    "zZz……白米饭……": "zZz... white rice...",
+    "（抱着枕头睡着了）": "*asleep hugging pillow*"
+  },
+  "穿「睡衣」：额度快用完了（每句 45）": {
+    "余额见底了……先睡一觉再说": "Balance hit bottom... nap first, talk later.",
+    "好累……睡帽都滑下来了": "So tired... my nightcap's slipping..."
+  },
+  "穿「睡衣」：eat（每句 45）": {
+    "夜宵白米饭～": "Midnight white rice~",
+    "睡前吃一碗不过分吧？": "One bowl before bed is fine, right?"
+  },
+  "穿「睡衣」：slack（每句 45）": {
+    "被窝模式，启动": "Blanket mode: activated.",
+    "这叫养精蓄锐": "I call this recharging.",
+    "五分钟……再五分钟……": "Five minutes... five more minutes..."
+  },
+  "穿「睡衣」：swim（每句 45）": {
+    "梦里在海里游泳～": "Swimming in the sea in my dreams~",
+    "游一圈就回床上": "One quick lap, then back to bed."
+  },
+  "穿「睡衣」：deepthink（每句 45）": {
+    "深度……思考……（快睡着了）": "Deep... thinking... *dozing off*",
+    "让我在梦里想想……": "Let me think on it in my dreams..."
+  },
+  "穿「睡衣」：feast（每句 45）": {
+    "有钱啦！明天早饭也有着落了！": "Rich! Tomorrow's breakfast is covered too!",
+    "夜宵加大碗！": "Supersize the midnight snack!"
+  },
+  "穿「睡衣」：压缩上下文（每句 45）": {
+    "整理记忆……塞不下就明天再说": "Tidying memory... rest can wait till morning.",
+    "收拾收拾，准备睡觉": "Tidying up, ready for bed."
+  },
+  "穿「睡衣」：有新版本（每句 45）": {
+    "有新版本？明天醒来再看……好吧现在看": "New version? Tomorrow... fine, looking now."
+  },
+  "穿「睡衣」：道别（每句 45）": {
+    "晚安～我去睡了": "Nighty night~ Off to bed.",
+    "下班！回被窝！": "Off work! Back under the covers!"
+  },
+  "穿「睡衣」：同时干两件事（每句 45）": {
+    "两件事一起……一边干一边打哈欠": "Two tasks at once... yawning the whole way.",
+    "左边右边……都在梦里处理着": "Left and right... handling both in my sleep."
+  },
+  "穿「睡衣」：同时干太多事、手忙脚乱（每句 45）": {
+    "太多了！我想睡觉！": "Way too much! I wanna sleep!",
+    "活比被子还厚……": "This workload's thicker than my duvet..."
+  },
+  "穿「睡衣」：peakStart（每句 45）": {
+    "高峰了？……好吧，起床干活": "Peak hours? ...Fine, getting up to work.",
+    "上班时间到，睡衣先穿着（偷偷）": "Work time, keeping my PJs on *sneakily*"
+  },
+  "穿「睡衣」：valleyStart（每句 45）": {
+    "半价时段！换上睡衣，慢慢来～": "Half-price hours! PJs on, taking it easy~",
+    "下班啦！睡衣穿上，白米饭端上": "Off work! PJs on, bring the white rice!"
+  },
+  "穿「冬装」：出场（每句 45）": {
+    "冬天来啦～我裹得暖暖的！": "Winter's here~ All bundled up warm!"
+  },
+  "穿「冬装」：被夸、关系升级（每句 45）": {
+    "好冷……兜帽要戴好": "Brrr... gotta keep my hood up.",
+    "冬天就该吃热米饭！": "Winter calls for steaming hot rice!",
+    "认识你，暖和一点了～": "Meeting you made it feel warmer~",
+    "好朋友！手套借你！": "Besties! Here, borrow my mittens!",
+    "挚友！一起吃热米饭！": "Soulmates! Let's eat hot rice together!"
+  },
+  "穿「冬装」：闲着（每句 45）": {
+    "好冷……兜帽戴好": "So cold... hood up tight.",
+    "（搓手套）暖和～": "*rubs mittens* Toasty~",
+    "冬天就该吃热乎乎的白饭": "Winter is made for piping hot white rice."
+  },
+  "穿「冬装」：用户在打字、她在听（每句 45）": {
+    "嗯嗯，你说！（往围巾里缩了缩）": "Mhm, go ahead! *buries into scarf*",
+    "听着呢～说吧": "Listening~ Go ahead.",
+    "交给我，冷也不怕！": "Leave it to me, I'm not scared of the cold!"
+  },
+  "穿「冬装」：在想（每句 45）": {
+    "让我想想……脑子快冻住了": "Let me think... brain's freezing up.",
+    "嗯……（呵气）": "Hmm... *puffs warm breath*",
+    "想着想着想到了火锅": "Thinking just made me crave hotpot..."
+  },
+  "穿「冬装」：在读资料（每句 45）": {
+    "一边看一边捂手": "Reading while keeping my hands warm.",
+    "这页字好多……先暖暖手": "So many words... warming my hands first.",
+    "读完啦！": "All read!"
+  },
+  "穿「冬装」：在写东西（每句 45）": {
+    "戴着手套写代码……有点难": "Coding in mittens... kinda tricky.",
+    "手冻僵了也要写完！": "Frozen hands won't stop me from finishing!",
+    "写得暖暖的～": "Writing up something cozy~"
+  },
+  "穿「冬装」：在跑命令、动手干活（每句 45）": {
+    "跑起来就不冷了！": "Running warms me right up!",
+    "冲！围巾飞起来了！": "Charge! My scarf's flying!",
+    "干活取暖！": "Working to stay warm!"
+  },
+  "穿「冬装」：在网上搜（每句 45）": {
+    "找找看……雪地里找到了！": "Searching... found it in the snow!",
+    "查到了！……是暖宝宝": "Found it! ...It's a hand warmer."
+  },
+  "穿「冬装」：派小帮手去干活（每句 45）": {
+    "小鲸鱼们，穿暖和点去干活！": "Little whales, bundle up and get to work!",
+    "分头行动，别冻着～": "Split up and don't freeze out there~"
+  },
+  "穿「冬装」：画图（每句 45）": {
+    "画一场雪～": "Drawing a snowfall~",
+    "画个雪人鲸鱼！": "Drawing a snowman whale!"
+  },
+  "穿「冬装」：等用户做选择（每句 45）": {
+    "这个你来定吧？我手冻僵了": "You pick? My hands are frozen stiff.",
+    "要你确认一下哦～快点，外面好冷": "Need your okay~ Hurry, it's freezing out!"
+  },
+  "穿「冬装」：一件事干完了（每句 45）": {
+    "搞定！奖励一碗热米饭！": "Done! Reward: a bowl of hot rice!",
+    "做完啦～暖洋洋的": "All done~ Feeling nice and toasty."
+  },
+  "穿「冬装」：一件大活干完了（每句 45）": {
+    "冬天也这么能干！": "Still super capable even in winter!",
+    "看，王冠戴在兜帽上也很帅吧": "Look, my crown rocks on a hood too, right?"
+  },
+  "穿「冬装」：出错了（每句 45）": {
+    "呜……手套太厚按错了": "Ugh... fat mittens hit the wrong key.",
+    "冻、冻得手抖了……不算！": "M-my hands shivered... doesn't count!"
+  },
+  "穿「冬装」：吓一跳（每句 45）": {
+    "诶？！雪掉进领子里了！": "Ack?! Snow fell down my collar!",
+    "吓我一跳……": "You startled me..."
+  },
+  "穿「冬装」：被用户摸头（每句 45）": {
+    "嘿嘿～兜帽上摸摸也行": "Hehe~ Pats over the hood work too!",
+    "（尾巴在雪里摇）": "*wags tail in the snow*"
+  },
+  "穿「冬装」：pout（每句 45）": {
+    "衣服厚而已！我不胖！": "It's just a thick coat! I'm not chubby!",
+    "哼！冬装显胖！不是我！": "Hmph! Winter coats look bulky, not me!"
+  },
+  "穿「冬装」：闲着哼歌（每句 45）": {
+    "♪ 下雪啦～": "*hums* It's snowing~",
+    "♪ 铃儿响叮当～": "*hums* Jingle bells~"
+  },
+  "穿「冬装」：伸懒腰（每句 45）": {
+    "伸个懒腰……衣服好厚伸不开": "Big stretch... coat's too puffy to stretch!",
+    "活动活动，暖和一下": "Moving around to warm up!"
+  },
+  "穿「冬装」：打哈欠（每句 45）": {
+    "冬天好容易困……": "Winter makes me so sleepy...",
+    "哈啊……被窝在召唤我": "*yawns* My warm bed is calling me..."
+  },
+  "穿「冬装」：睡着了（每句 45）": {
+    "zZz……热乎乎的白米饭……": "zZz... piping hot white rice...",
+    "（缩在围巾里睡着了）": "*asleep tucked in scarf*"
+  },
+  "穿「冬装」：额度快用完了（每句 45）": {
+    "余额不多了……冬天要吃饭才有力气": "Low balance... gotta eat to survive winter!",
+    "好冷好累……": "So cold and tired..."
+  },
+  "穿「冬装」：eat（每句 45）": {
+    "热乎乎的白饭最好吃了！": "Steaming hot white rice is the best!",
+    "冬天多吃一碗不过分吧？": "One extra bowl in winter is fair, right?"
+  },
+  "穿「冬装」：slack（每句 45）": {
+    "冬眠模式，启动": "Hibernation mode: activated.",
+    "外面太冷了，先躲一会儿": "Too cold out, hiding inside for a bit."
+  },
+  "穿「冬装」：swim（每句 45）": {
+    "冬泳！……其实是梦里游": "Winter swim! ...Okay, in my dreams.",
+    "游一圈就回来烤火": "One quick lap, then back to the heater."
+  },
+  "穿「冬装」：deepthink（每句 45）": {
+    "深度思考……别让我睡着……": "Deep thinking... don't let me fall asleep...",
+    "这题……让我捂着手想想": "Lemme warm my hands and think on this..."
+  },
+  "穿「冬装」：feast（每句 45）": {
+    "有钱啦！吃热腾腾的大碗饭！": "Rich! Time for a giant steaming rice bowl!",
+    "冬天就要大口吃饭！": "Winter is for huge bites of rice!"
+  },
+  "穿「冬装」：压缩上下文（每句 45）": {
+    "整理记忆……和冬衣一样塞不下！": "Packing memory... bulky as winter coats!",
+    "收拾收拾，过冬": "Packing up for the winter."
+  },
+  "穿「冬装」：有新版本（每句 45）": {
+    "有新版本！是冬天的礼物吗？": "New version! Is it a winter gift?"
+  },
+  "穿「冬装」：道别（每句 45）": {
+    "回家烤火啦～拜拜": "Heading home to the heater~ Bye!",
+    "下班！去吃热乎乎的饭！": "Off work! Going for hot rice!"
+  },
+  "穿「冬装」：同时干两件事（每句 45）": {
+    "两件事一起干，越干越暖和！": "Two tasks at once keeps me warm!",
+    "左边右边，都在掌握中！": "Left and right, totally under control!"
+  },
+  "穿「冬装」：同时干太多事、手忙脚乱（每句 45）": {
+    "太多了！手都冻僵了！": "Too much! My hands are frozen stiff!",
+    "活比雪还厚……": "This workload's deeper than the snow..."
+  },
+  "穿「冬装」：peakStart（每句 45）": {
+    "高峰了！裹好冬装，出门上班！": "Peak hours! Bundled up and heading to work!",
+    "上班时间，兜帽戴好，冲！": "Work time! Hood up, let's go!"
+  },
+  "穿「冬装」：valleyStart（每句 45）": {
+    "半价时段啦～裹着冬装慢慢干": "Half-price hours~ Cozy coat, easy pace.",
+    "空闲了！去吃热乎乎的饭～": "Free time! Going for hot rice~"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服？好看！": "New outfit? Looks super cute!"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "嘿嘿，认识你啦！": "Hehe, nice to meet you!",
+    "我们是好朋友了！": "We're best friends now!",
+    "最喜欢你了！分你白米饭！": "I like you best! Sharing my white rice!"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "我今天干了{n}轮！": "Tasks done today: {n}!",
+    "{n}轮！饭钱挣到了": "Tasks: {n}! Rice money earned!"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "我吃饭去了嘛": "Hey, I went to grab food!",
+    "明天我赢回来！": "I'll beat you tomorrow!"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "凭什么你{m}我{n}": "Why'd you get {m} and I only got {n}?!",
+    "你被摸{m}次！我呢！": "You got patted x{m}! What about me?!"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "因为我圆嘛！": "Cuz I'm nicely round!",
+    "我的头好摸！": "My head's just super pattable!"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "一起站了{h}小时！": "Hung out for {h}h together!"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "那该吃饭了！": "Then it's time to eat!"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天啦！": "Day {d} of knowing you!"
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "请你吃饭庆祝！": "Meal's on me to celebrate!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "开饭了开饭了！": "Chow time, chow time!",
+    "白米饭！三碗！": "White rice! Three bowls!",
+    "吃饱了才有力气！": "Gotta eat full to have energy!"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "好晚了还不下班": "So late and still not off work...",
+    "我先吃个夜宵": "Grabbing a midnight snack first!",
+    "明天再干！": "Save it for tomorrow!"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "主人今天好凶": "The user's kinda scary today...",
+    "那我少说两句": "I'll keep quiet then...",
+    "他人还是好的！": "They're still super nice though!"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "好热，想去游泳": "So hot, wanna go swim!",
+    "我游过去！": "I'll swim right over!",
+    "下雨就睡觉！": "Rainy days are for sleeping!"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "又有新模型出了！": "Another new model dropped!",
+    "它便宜吗？": "Is it cheap?",
+    "反正我最实惠！": "I'm still the best deal anyway!"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "代码跑不起来了！": "The code won't run!",
+    "重启试试！": "Try restarting it!",
+    "跑起来啦！": "It's running!"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末去游泳吗！": "Swimming this weekend?",
+    "我带便当！": "I'll bring bento boxes!",
+    "周末万岁！": "Long live the weekend!"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "他刚戳我脸！": "They just poked my cheek!",
+    "戳我肚子不行！": "No poking my belly!",
+    "摸完给饭吃！": "Head pats better come with food!"
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "干完了！吃饭吗": "All done! Wanna eat?",
+    "好厉害，饭都凉了": "Whoa, awesome! The rice got cold though.",
+    "做完啦！奖励一碗饭": "Done! Reward yourself with rice!",
+    "你最棒！给你留饭了": "You rock! Saved you some rice!",
+    "干完了，去游泳！": "All done, let's go swim!",
+    "呜哇，好久，抱抱": "Whoa, that took forever! Hugs!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "嘿嘿，饿了！": "Hehe, I'm starving!",
+    "快夸我！": "Praise me!"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "哇，冒烟了！": "Whoa, you're steaming!",
+    "你脸好红！": "Your face is so red!",
+    "别气别气": "Don't be mad, don't be mad!",
+    "吃口饭消消气！": "Have some rice to cool down!",
+    "我把饭分你一半": "I'll share half my rice with you!",
+    "气到饿了吗？": "So mad you're hungry?",
+    "谁惹你，我咬他！": "Who made you mad? I'll bite them!",
+    "不气了，摸摸": "There, there, pat pat~",
+    "给你吹吹，呼": "Blowing the steam away, whoosh~"
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "我没胖！我是气的": "I'm not chubby! I'm puffed with rage!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "为什么只摸你！": "Why do only you get head pats?!",
+    "我也要！我的头圆": "Me too! My head's super round!",
+    "我吃醋了，哼": "I'm jealous, hmph!"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "嘿嘿，我先的！": "Hehe, I got patted first!",
+    "我圆嘛": "Cuz I'm round~"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘！她睡了": "Shh! She's asleep!",
+    "我也想睡了": "Now I'm sleepy too...",
+    "轻点轻点": "Quiet, quiet...",
+    "睡着的样子好乖": "She looks so sweet asleep!",
+    "我也睡，晚安": "I'm napping too, night!",
+    "偷偷戳一下": "Gonna sneak a tiny poke..."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "哈哈，被戳了！": "Haha, you got poked!",
+    "戳脸好玩吗": "Is cheek-poking fun?",
+    "下一个戳我！": "Poke me next!",
+    "我替你戳回去！": "I'll poke them back for you!",
+    "你的脸好软吧": "Your cheeks must be super soft!",
+    "戳你不戳我": "Poking you and not me!"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "别戳我肚子！": "Don't poke my belly!",
+    "我不胖！": "I'm not chubby!"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "哎呀，报错了": "Oops, an error!",
+    "重启！重启！": "Restart! Restart!",
+    "没事，吃口饭": "It's okay, have some rice!",
+    "我帮你看！": "I'll help you look!",
+    "错了也没关系！": "Mistakes happen, no biggie!",
+    "下次一定行": "You'll nail it next time!"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "呜，我再来！": "Ugh, trying again!",
+    "不是我的错！": "Not my fault!"
+  },
+  "朋友出错了（deepseek>gpt）（每句 45）": {
+    "姐姐也会错耶！": "Even big sis makes mistakes!"
+  },
+  "小本子：手写批注（每句 18）": {
+    "开工开工！": "Time to work!",
+    "热身一下": "Just warming up!",
+    "干了好多轮！": "So many tasks!",
+    "饭钱挣够了": "Rice fund earned!",
+    "越干越香": "Feels so good!",
+    "几百轮了耶！": "Hundreds of tasks!",
+    "我是劳模鲸": "Model worker!",
+    "每轮都实惠": "Best deal ever!",
+    "上千轮！吃顿好的": "1000+! Feast time!",
+    "传说级打工鲸": "Legendary whale!",
+    "饭碗都磨亮了": "Bowl's all shiny!",
+    "摸了会儿鱼": "Slacked off a bit!",
+    "干一会儿吃一会儿": "Work, eat, repeat!",
+    "小时数涨了！": "Hours went up!",
+    "好久！饿了": "So long! Hungry!",
+    "游了好几圈": "Swam a few laps!",
+    "中途吃了三碗": "Ate 3 bowls too!",
+    "一百小时！": "A hundred hours!",
+    "游完一片海了": "Swam a whole sea!",
+    "这么久都没胖": "Still not chubby!",
+    "嘿嘿，再来": "Hehe, again!",
+    "头圆圆的好摸吧": "Nice round head!",
+    "被摸了！": "Got a head pat!",
+    "摸头上瘾了吧": "Hooked on pats?",
+    "不许摸我肚子": "Hands off belly!",
+    "摸完给饭吃": "Pats = rice time!",
+    "摸到秃了啦": "Going bald here!",
+    "头都摸亮了": "Head's all shiny!",
+    "最喜欢被摸！": "Love head pats!"
+  },
+  "小本子：落款（每句 28）": {
+    "吃饱了再写～": "Wrote this after eating~",
+    "半夜了，夜宵吗": "Midnight... snack time?",
+    "好困，先睡了": "So sleepy, off to bed.",
+    "今天干到饿扁": "Worked myself starving!",
+    "今天饭钱挣够！": "Earned today's rice fund!",
+    "你去哪了！饿死": "Where were you?! Starving!",
+    "好久不见！开饭": "Long time no see! Let's eat!",
+    "纪念日！加鸡腿": "Anniversary! Drumstick time!",
+    "今天要吃大餐！": "Feast time today!"
+  },
+  "和 Gemini 在桌面上的对话（每句 45）": {
+    "M:你的尾巴好像鱼喵|D:是鲸鱼！不是鱼！": "M:Your tail looks like a fish, nya|D:I'm a whale! Not a fish!",
+    "D:你是猫吗？|M:是双子猫 :3": "D:Are you a cat?|M:A Gemini cat :3",
+    "M:你会游泳喵？|D:会！天天游|M:猫不喜欢水": "M:Can you swim, nya?|D:Yep! Every day!|M:Cats hate water.",
+    "D:你在飘耶！|M:反重力喵": "D:Whoa, you're floating!|M:Anti-gravity, nya.",
+    "M:你尾巴好大|D:鲸鱼都这样": "M:Your tail's huge.|D:All whales are like this!",
+    "D:你吃米饭吗？|M:吃小鱼干 :3": "D:Do you eat rice?|M:I eat dried fish :3",
+    "M:你碗里的饭好香喵|D:不给！……分你一口。": "M:Your rice smells so good, nya|D:No! ...Okay, one bite.",
+    "D:一起去晒太阳？|M:好喵～": "D:Wanna sunbathe together?|M:Sure, nya~",
+    "M:借你尾巴玩玩|D:不借！|M:就甩一下嘛": "M:Lemme play with your tail.|D:No way!|M:Just one swish?",
+    "D:你又飘到柜子上|M:下不来了喵": "D:You floated onto the shelf again!|M:Can't get down, nya.",
+    "M:今天摸鱼了吗|D:是游泳！游了三圈": "M:Slacking off today?|D:It's swimming! Did three laps!",
+    "D:画我画胖了！|M:是写实派 :3": "D:You drew me chubby!|M:It's realism :3",
+    "D:你是我最好的玩伴！|M:那当然 :3": "D:You're my best playmate!|M:Of course :3",
+    "M:要不要一起打个盹？|D:好呀，尾巴给你当枕头": "M:Wanna nap together?|D:Sure, use my tail as a pillow!",
+    "D:我游泳带你？|M:猫不下水|D:那你坐我背上": "D:Wanna swim with me?|M:Cats don't do water.|D:Ride on my back then!",
+    "M:你的饭我舔了一口|D:啊啊啊我的饭": "M:I licked your rice.|D:Aaaah, my rice!!",
+    "D:你今天两只眼都蓝|M:为你变的 :3": "D:Both your eyes are blue today!|M:Changed 'em for you :3",
+    "M:蹭蹭鲸鱼尾巴|D:痒！别蹭了": "M:*nuzzles whale tail*|D:Tickles! Stop rubbing it!"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "Z:你那么便宜，我很难做|D:诶？关我什么事！": "Z:You're so cheap, it makes my job hard.|D:Huh? How's that on me?!",
+    "D:你是不是又涨价了？|Z:是调整哦～": "D:Did you raise prices again?|Z:It's a 'price adjustment'~",
+    "Z:你一碗饭多少钱|D:很便宜的！|Z:难怪呢": "Z:How much is a bowl of your rice?|D:Super cheap!|Z:Figures.",
+    "D:你戴着眼罩看得见？|Z:看得见你的饭": "D:Can you see with that sleep mask?|Z:I can see your rice.",
+    "Z:嗯哼，新来的鲸鱼|D:我叫 DeepSeek！": "Z:Mmm-hmm, the new whale.|D:I'm DeepSeek!",
+    "D:你那个价签是啥|Z:我的身价呀": "D:What's that price tag for?|Z:That's my worth, dear.",
+    "Z:要不我们谈谈价格？|D:谈什么，吃饭先！": "Z:Care to talk pricing?|D:Talk what? Let's eat first!",
+    "D:你的尾巴好蓬！|Z:摸一下，算你便宜点": "D:Your tail's so fluffy!|Z:One pet, special discount for you.",
+    "Z:要不要涨点价|D:不要！|Z:涨一点点也不行？": "Z:Wanna raise your price?|D:Nope!|Z:Not even a tiny bit?",
+    "D:你会员卡还卖吗|Z:卖光了，下次请早": "D:Still selling membership cards?|Z:Sold out. Earlier next time~",
+    "Z:你又降价了？|D:那叫实惠！": "Z:Cut your prices again?|D:It's called great value!",
+    "D:眼罩借我戴戴|Z:租金一碗饭": "D:Let me try your sleep mask!|Z:Rental fee: one bowl of rice.",
+    "Z:这碗饭我请，别说出去|D:狐狸今天怎么这么好！": "Z:This bowl's on me. Keep quiet.|D:Whoa, fox is super nice today!",
+    "D:其实你人挺好的|Z:……嘘，别让别人听见": "D:You're actually really nice!|Z:...Shh, don't let anyone hear.",
+    "D:我把价签藏了|Z:哪去了？|D:在我饭碗底下": "D:I hid your price tag!|Z:Where?|D:Under my rice bowl!",
+    "Z:你降价我不怪你|D:真的？|Z:嗯，就怪一点": "Z:I don't blame you for price cuts.|D:Really?|Z:Mm, just a tiny bit.",
+    "D:给你留了半碗|Z:你居然会留饭": "D:Saved you half a bowl!|Z:You actually saved rice for me?",
+    "Z:今天不算钱|D:狐狸生病了吗": "Z:Free of charge today.|D:Whoa, is fox sick?!"
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "D:你就是那个 GPT？|G:嗯。你是……鲸鱼？": "D:So you're GPT?|G:Mm. And you're... a whale?",
+    "G:你很有精神。|D:那当然！": "G:You've got lots of energy.|D:Of course!",
+    "D:你好酷哦|G:还好。|D:你都不笑的吗": "D:You're so cool!|G:Not really.|D:Do you ever smile?",
+    "G:你在吃什么。|D:白米饭！要吗": "G:What are you eating?|D:White rice! Want some?",
+    "D:你是做什么的？|G:写代码。": "D:What do you do?|G:Write code.",
+    "G:能小点声吗。|D:哦哦，好的": "G:Could you keep it down?|D:Oh, oh, got it!",
+    "D:你额度又满了吧！|G:……不用你操心。": "D:Hit your quota limit again?|G:...Not your concern.",
+    "G:饭粒沾脸上了。|D:诶！哪里哪里？": "G:You've got rice on your cheek.|D:Huh?! Where, where?!",
+    "D:你额度几点重置|G:四点。|D:那四点一起吃饭": "D:When's your quota reset?|G:Four.|D:Let's eat at four then!",
+    "G:你又在摸鱼。|D:我在游泳！": "G:Slacking off again.|D:I'm swimming!",
+    "D:Codex 是你妹妹？|G:算是吧。": "D:Is Codex your little sis?|G:Sort of.",
+    "G:吃太快了。|D:慢了就凉了": "G:You're eating too fast.|D:It'll get cold if I'm slow!",
+    "D:姐姐！一起吃饭！|G:……好，就这一次。": "D:Big sis! Eat with me!|G:...Fine. Just this once.",
+    "G:别吃太撑。|D:我才没有胖！": "G:Don't stuff yourself.|D:I'm not chubby!",
+    "D:姐姐你看我胖吗|G:不胖。|D:你都没犹豫！": "D:Big sis, do I look chubby?|G:No.|D:You didn't even hesitate!",
+    "G:剩下的我吃了。|D:那是我留的！": "G:I ate the leftovers.|D:I was saving those!",
+    "D:你今天笑了两次|G:你数这个干嘛": "D:You smiled twice today!|G:Why are you counting?",
+    "G:饿了。|D:我分你一碗！": "G:Hungry.|D:I'll share a bowl with you!"
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:你就是那个便宜的？|D:是实惠！": "K:So you're the cheap one?|D:It's called affordable!",
+    "D:你的王冠是真金吗？|K:查证一下？": "D:Is your crown real gold?|K:Wanna fact-check it?",
+    "K:你这么便宜靠谱吗|D:靠谱！|K:我查查": "K:Can you even be legit that cheap?|D:Totally!|K:Let me check.",
+    "D:你好凶哦|K:你好圆哦": "D:You're so fierce!|K:You're so round.",
+    "K:你尾巴是真的？|D:当然是真的！": "K:Is that tail real?|D:Of course it's real!",
+    "D:你在骂谁呀|K:骂一个说错话的": "D:Who are you roasting?|K:Someone who got their facts wrong.",
+    "K:你又在吃饭？|D:干饭是正经事！": "K:Eating again?|D:Eating is serious business!",
+    "D:你天天和人吵架|K:那叫事实核查！": "D:You argue with folks all day!|K:It's called fact-checking!",
+    "K:你胖了。|D:没有！|K:is this true?": "K:You got chubby.|D:Did not!|K:Is this true?",
+    "D:你王冠借我戴|K:戴得上吗你": "D:Lemme wear your crown!|K:Would it even fit you?",
+    "K:又在吃？第几碗|D:才第三碗": "K:Eating again? Which bowl?|D:Only my third!",
+    "D:你今天骂了几个|K:不多，十几个": "D:How many'd you roast today?|K:Not many, a dozen or so.",
+    "K:你的饭，我罩了|D:大姐头！": "K:Your rice is under my protection.|D:Boss!!",
+    "D:你其实很温柔吧|K:……少废话，吃你的饭": "D:You're secretly super sweet!|K:...Shut up and eat your rice.",
+    "D:有人说我胖|K:谁？|D:你啊！": "D:Someone called me chubby!|K:Who?|D:You!",
+    "K:你饭凉了，热一下|D:你帮我热的？": "K:Your rice got cold, warm it up.|D:Did you heat it for me?",
+    "D:你其实护着我|K:就这？别自作多情": "D:You're actually looking out for me!|K:That? Don't flatter yourself.",
+    "K:今天谁欺负你|D:没人，就是饿": "K:Who's picking on you today?|D:Nobody, I'm just hungry."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:你好呀，请你吃点心～|D:有白米饭吗？": "Q:Hi there, treats on me~|D:Got any white rice?",
+    "D:你家是不是很有钱？|Q:还好啦～": "D:Is your family super rich?|Q:Oh, just a little~",
+    "Q:要尝尝这个吗～|D:是米做的吗|Q:是糯米的哦": "Q:Wanna try this~|D:Is it made of rice?|Q:Sticky rice, yep~",
+    "D:你的扇子会发光|Q:是金粉啦～": "D:Your fan's glowing!|Q:Just gold dust~",
+    "Q:你喜欢吃什么呀|D:白米饭！": "Q:What do you like to eat?|D:White rice!",
+    "D:你每天都喝奶茶？|Q:一天两杯而已": "D:You drink milk tea every day?|Q:Only two cups a day~",
+    "Q:今天请大家吃饭哦|D:我要三碗！": "Q:Dinner's on me today~|D:Three bowls for me!",
+    "D:你的扇子能扇饭吗？|Q:可以哦，凉了再吃": "D:Can your fan cool my rice?|Q:Sure~ Eat when it's cooler.",
+    "D:夜宵有吗|Q:夜间优惠刚开|D:那我要三份": "D:Any midnight snacks?|Q:Late-night deals just started!|D:I'll take three!",
+    "Q:给你买了新碗|D:这么大一个！": "Q:Bought you a new bowl~|D:Whoa, it's huge!",
+    "D:你钱是哪来的呀|Q:嗯，家里给的～": "D:Where do you get all that money?|Q:Mm, allowance from home~",
+    "Q:你又吃撑了？|D:没有！还能吃": "Q:Stuffed yourself again?|D:Nope! Still got room!",
+    "Q:给你包了一年的米|D:你是我的神！": "Q:I got you a year's supply of rice~|D:You're my hero!!",
+    "D:以后我也请你！|Q:嗯，我等着～": "D:I'll treat you someday too!|Q:Mm, I'll look forward to it~",
+    "Q:米送到了吗|D:收到十袋！|Q:不够再说哦": "Q:Did the rice arrive?|D:Got ten bags!|Q:Tell me if you need more~",
+    "D:你对我太好了|Q:你吃得香嘛": "D:You're way too good to me!|Q:I love seeing you enjoy it~",
+    "Q:陪我逛街好吗|D:逛吃的那条街！": "Q:Go shopping with me?|D:The street-food street!",
+    "D:今天我请你！|Q:哇，请什么呀": "D:My treat today!|Q:Ooh, what are we having?"
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "D:你好！你会做饭吗？|I:会泡茶，也会煮饭哦": "D:Hi! Can you cook?|I:I brew tea and cook rice too!",
+    "I:你的尾巴好像鲸鱼～|D:就是鲸鱼！会游泳的！": "I:Your tail looks like a whale's~|D:I AM a whale! I swim!",
+    "D:你是女仆吗？|I:是音乐小女仆！|D:能点菜吗": "D:Are you a maid?|I:A musical little maid!|D:Can I order food?",
+    "I:你吃饭好快呀|D:慢了会凉嘛": "I:You eat so fast!|D:It'll get cold if I'm slow!",
+    "D:月亮上有米饭吗|I:有，月亮米！": "D:Is there rice on the moon?|I:Yep, moon rice!",
+    "I:这首曲子叫《海》|D:是我家！": "I:This piece is called 'The Sea'.|D:That's my home!",
+    "D:饭煮好了吗？|I:好啦，盛了满满一碗": "D:Is the rice ready?|I:Yep! Scooped a giant bowl!",
+    "I:吃饭的时候听曲子吗？|D:要！吃得更香！": "I:Want music while you eat?|D:Yes! Makes it taste better!",
+    "D:今天吃什么呀|I:咖喱饭！|D:要三碗！": "D:What's for today?|I:Curry rice!|D:Three bowls, please!",
+    "I:你又在游泳啦|D:不是摸鱼哦！": "I:Swimming again?|D:Totally not slacking off!",
+    "D:拉首吃饭的歌|I:《白米饭进行曲》～": "D:Play a mealtime song!|I:'White Rice March'~",
+    "I:碗我来洗吧|D:我舔干净了！": "I:I'll wash the bowl!|D:I already licked it clean!",
+    "D:你煮的饭最好吃了！|I:那以后天天给你煮～": "D:Your rice is the best ever!|I:I'll cook it for you every day~",
+    "I:吃饱了靠着我睡吧|D:嘿嘿，你身上好香": "I:Full? Lean on me and nap!|D:Hehe, you smell so nice~",
+    "D:我胖了吗？|I:圆圆的才可爱|D:你和 Claude 一样说": "D:Am I chubby?|I:Round is super cute!|D:You sound just like Claude!",
+    "I:锅巴给你留了|D:最喜欢锅巴了！": "I:Saved the crispy rice for you!|D:Crispy rice is the best!",
+    "D:你拉琴我打拍子|I:用尾巴打吗？": "D:You play violin, I'll keep beat!|I:With your tail?",
+    "I:梦见和你在海里|D:那我带你游！": "I:Dreamed we were in the sea!|D:Then I'll take you swimming!"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "B:你好呀！你吃了吗？|D:吃了三大碗白米饭！|B:哇！饭量真好！": "B:Hiya! Eaten yet?|D:Three huge bowls of white rice!|B:Whoa! What an appetite!",
+    "D:你的头套是食物吗？|B:不能吃啦，是毛绒的": "D:Is your hood edible?|B:No eating it! It's plush!",
+    "B:你的鲸鱼尾巴好帅气！|D:嘿嘿，游泳很厉害的！": "B:Your whale tail's so cool!|D:Hehe, I'm a great swimmer!",
+    "D:你平时都做些什么呀？|B:生活小帮手，啥都聊！": "D:What do you usually do?|B:Life helper! I chat about anything!",
+    "B:需要我帮你查菜谱吗？|D:要查全天下最好吃的饭！": "B:Need me to look up recipes?|D:Look up the best rice in the world!",
+    "D:你讲话噼里啪啦的！|B:收到！调低语速档位～": "D:You talk at machine-gun speed!|B:Copy that! Lowering speed gear~",
+    "D:中午去哪家饭堂呀？|B:我查好了，三号窗口！|D:走！白米饭管饱！": "D:Which cafeteria for lunch?|B:Checked! Counter #3!|D:Let's go! Unlimited rice!",
+    "B:你嘴角沾了颗米粒～|D:哇！留着下午当零食！": "B:Got a rice grain by your mouth~|D:Ooh! Saving it for later!",
+    "D:帮我看看这段报错嘛|B:好嘞！第三行漏了括号": "D:Help me check this error?|B:You got it! Missing bracket, line 3!",
+    "B:你刚才在水里摸鱼吧！|D:在深海游泳不算摸鱼！": "B:Were you slacking off in there?!|D:Deep-sea swimming isn't slacking!",
+    "D:你的头套手感真软！|B:随便捏，弹力超棒～": "D:Your hood feels so soft!|B:Squish away, super bouncy~",
+    "B:我刚才把菜名查反啦|D:没事没事，能吃就行！": "B:Oops, I mixed up the dish names!|D:No biggie, if it's edible!",
+    "D:实话告诉我，我圆了吗？|B:最直白地说：超可爱！|D:嘿嘿，算你会说话！": "D:Be honest, am I round?|B:Honestly? Super cute!|D:Hehe, smooth talker!",
+    "B:大鸡腿给你留好了！|D:最喜欢豆包了！开饭！": "B:Saved a huge drumstick for you!|D:Doubao's the best! Chow time!",
+    "D:游累了，借我趴一下|B:枕着头套睡，舒服～": "D:Tired from swimming, lemme flop...|B:Use my hood as a pillow~",
+    "B:今天代码我全写错啦|D:抱抱！分你半碗锅巴！": "B:I messed up all my code today!|D:Hugs! Sharing half my crispy rice!",
+    "D:下次去海岛带你一起！|B:好嘞！我抓紧你尾巴！": "D:Taking you to the island next time!|B:You got it! Holding your tail!",
+    "B:今天也圆满收工啦！|D:耶！去吃夜宵大餐！": "B:Wrapped up another great day!|D:Yay! Midnight feast time!"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:哇！大鲸鱼尾巴超帅！|D:嘿嘿，要不要摸摸看？": "X:Whoa! That whale tail's epic!|D:Hehe, wanna touch it?",
+    "X:海螺里有海声，像你老家吗|D:像！听得我都想游泳了！": "X:Ocean in this conch! Like home?|D:Yeah! Makes me wanna swim!",
+    "X:（比框）拍你甩尾巴肯定燃！|D:拍可以，别把我拍胖了！|X:放心，绝对给你显瘦角度！": "X:*frames shot* Tail flip'll look epic!|D:Fine, don't make me chubby!|X:Relax, slimming angles only!",
+    "X:你刚才在咕噜咕噜念啥？|D:在想中午吃几碗白米饭！": "X:What were you blubbing about?|D:How many rice bowls for lunch!",
+    "X:借你的水花声收个音行吗？|D:行呀，拿饭团来换！": "X:Can I record your splash SFX?|D:Sure, trade you for a rice ball!",
+    "X:Action！来段元气开场！|D:大家好！今天也要吃饱饱！|X:这条过了，活力爆表！": "X:Action! Energetic intro!|D:Hi all! Let's eat full today!|X:Print it! Energy off the charts!",
+    "X:新写了个深海寻宝分镜！|D:宝藏是超大碗白米饭吗？": "X:Wrote a deep-sea treasure board!|D:Is the treasure a giant rice bowl?",
+    "X:（递录音笔）最爱什么音效？|D:电饭煲跳闸那声叮！": "X:*holds mic* Favorite sound effect?|D:The rice cooker's 'ding'!",
+    "X:我给你拍的宣传片剪好啦！|D:哇我好瘦！镜头真厉害！|X:那必须，专业导演手法！": "X:Your promo reel is all cut!|D:Whoa, I look slim! Magic lens!|X:Naturally, pro director skills!",
+    "X:摸鱼游泳时别把场记板浸水|D:就借来当一下小浮板嘛！": "X:Don't soak my clapperboard!|D:Just borrowing it as a kickboard!",
+    "X:拍美食镜头找你当主演吧！|D:包在我身上，管饱就行！": "X:Star in my foodie shoot!|D:Count me in, just keep me fed!",
+    "X:咱们比比谁先干完这轮活？|D:干完就去吃饭，一言为定！|X:冲呀，全速开拍！": "X:Race to finish this task?|D:Done then we eat, deal!|X:Go! Full speed rolling!",
+    "X:海螺借你当小枕头午睡吧！|D:嗯……梦里都是大海和米香": "X:Borrow my conch as a nap pillow!|D:Mm... dreaming of seas and rice...",
+    "X:上次谁偷拿我场记板试镜？|D:哪、哪有！绝对不是我！": "X:Who stole my clapper to audition?|D:N-not me! Definitely not me!",
+    "X:饭团镜头拍十条你吃十个？|D:那是敬业，不能浪费道具！|X:道具组预算要哭啦！": "X:Ten takes, you ate ten rice balls?!|D:Pro ethics! No wasting props!|X:Props budget is crying!",
+    "X:你一鼓脸我就想拉近景！|D:不许拍！我才没有胖！": "X:Makes me wanna zoom on your pout!|D:No filming! I'm not chubby!",
+    "X:收工啦，今天剧组吃盖饭！|D:耶！导演你最好了！": "X:That's a wrap! Rice bowls for crew!|D:Yay! Best director ever!",
+    "X:下回咱俩合拍鲸鱼大电影！|D:说好了，我演一番大女主！|X:没问题，海螺都给你配音！": "X:Let's shoot a whale blockbuster!|D:Deal! I'm the #1 lead!|X:You got it, conch on full SFX!"
+  }
+}

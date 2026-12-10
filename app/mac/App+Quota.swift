@@ -66,40 +66,212 @@ extension App {
     // 令牌在哪：2.34 起（2026-11 实测 2.34.0）不再写在启动参数里，改写进 ~/.gemini/antigravity/daemon/hub_<端口>.json
     // （pid、httpsPort、csrfToken）；更早的版本在 language_server 的 --csrf_token 参数里。两种都认，新的优先。
 
-    func refreshAntigravityQuota() {
-        guard ready, defaults.bool(forKey: "agyQuota") else { return }
-        DispatchQueue.global(qos: .utility).async { [weak self] in
-            guard let self else { return }
-            let hub = Self.antigravityHub(dir: Self.agyDaemonDir, alive: Self.pidAlive)
-            guard let (pid, token) = hub.map({ ($0.pid, $0.token) }) ?? self.antigravityServer() else {
-                DispatchQueue.main.async { self.pushAgyStale(); self.lastAgyNote = "\(Self.clock()) 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌）" }
-                return
-            }
-            let ports = self.agyPort?.pid == pid ? [self.agyPort!.port] : hub?.port.map { [$0] } ?? self.listeningPorts(pid)
-            let from = hub != nil ? "daemon 文件" : "启动参数"
-            DispatchQueue.main.async { self.lastAgyNote = "\(Self.clock()) 找到服务进程（令牌来自\(from)），端口 \(ports.count) 个" }
-            self.askAntigravity(pid: pid, token: token, ports: ports)
+    enum AgyWhy { case now, turnEnd, tick }
+
+    static var agyCachedCliBinary: String?
+    static let agyDaemonDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/antigravity/daemon")
+    static let agyDaemonDirs = [
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/antigravity/daemon"),
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/antigravity-cli/daemon"),
+    ]
+
+    static func agyCliTickDue(since: TimeInterval, busyAgo: TimeInterval?) -> Bool {
+        let busy = busyAgo.map { $0 < 600 } ?? false
+        return since >= (busy ? 115 : 295)
+    }
+
+    static func agyCliDue(_ why: AgyWhy, since: TimeInterval, busyAgo: TimeInterval?) -> Bool {
+        switch why {
+        case .now: return true
+        case .turnEnd: return since >= 20
+        case .tick: return agyCliTickDue(since: since, busyAgo: busyAgo)
         }
     }
 
-    static let agyDaemonDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/antigravity/daemon")
+    static func agyCliBinary() -> String? {
+        let fm = FileManager.default
+        if let o = ProcessInfo.processInfo.environment["CROSSPET_AGY_BIN"] { return fm.isExecutableFile(atPath: o) ? o : nil }
+        if let c = agyCachedCliBinary, fm.isExecutableFile(atPath: c) { return c }
+        agyCachedCliBinary = nil
+        if let p = CodexQuotaSource.loginShellWhich("agy"), fm.isExecutableFile(atPath: p) { agyCachedCliBinary = p; return p }
+        let home = fm.homeDirectoryForCurrentUser.path
+        agyCachedCliBinary = [
+            "\(home)/.local/bin/agy",
+            "\(home)/.gemini/antigravity-cli/bin/agy",
+            "/opt/homebrew/bin/agy",
+            "/usr/local/bin/agy",
+        ].first { fm.isExecutableFile(atPath: $0) }
+        return agyCachedCliBinary
+    }
+
+    static func parseAgyCliOutput(_ text: String) -> ([String: Any]?, String?) {
+        let raw = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !raw.isEmpty else { return (nil, "agy usage 没有输出") }
+        var obj: [String: Any]?
+        if raw.hasPrefix("{"), raw.hasSuffix("}"), let data = raw.data(using: .utf8) {
+            obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any]
+        }
+        if obj == nil {
+            for line in raw.split(whereSeparator: \.isNewline).reversed() {
+                let s = line.trimmingCharacters(in: .whitespacesAndNewlines)
+                if s.hasPrefix("{"), s.hasSuffix("}"), let data = s.data(using: .utf8),
+                   let cand = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] {
+                    obj = cand; break
+                }
+            }
+        }
+        guard let root = obj else { return (nil, "agy usage 输出不是 JSON") }
+        if let st = root["status"] as? String, !st.isEmpty, st != "SUCCESS" {
+            return (nil, (root["error"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? "agy usage 状态 \(st)")
+        }
+        if let parsed = antigravityParse(root) { return (parsed, nil) }
+        return (nil, "agy usage 没给额度")
+    }
+
+    static func queryAgyCli(binary: String, timeout: TimeInterval = 20, done: @escaping ([String: Any]?, String?, Int) -> Void) {
+        let started = Date()
+        let p = Process(); p.executableURL = URL(fileURLWithPath: binary); p.arguments = ["usage", "--json"]
+        let outPipe = Pipe(), errPipe = Pipe()
+        p.standardInput = FileHandle.nullDevice; p.standardOutput = outPipe; p.standardError = errPipe
+        let lock = NSLock(); var finished = false; var buffer = Data(); var errBuffer = Data()
+        var outClosed = false; var errClosed = false
+        func finish(_ q: [String: Any]?, _ err: String?) {
+            lock.lock(); defer { lock.unlock() }
+            guard !finished else { return }
+            finished = true
+            outPipe.fileHandleForReading.readabilityHandler = nil
+            errPipe.fileHandleForReading.readabilityHandler = nil
+            if p.isRunning { p.terminate() }
+            done(q, err, Int(Date().timeIntervalSince(started) * 1000))
+        }
+        func tryCompleteLocked() -> (Bool, [String: Any]?, String?) {
+            guard outClosed && errClosed else { return (false, nil, nil) }
+            let text = String(decoding: buffer, as: UTF8.self)
+            let errText = String(decoding: errBuffer, as: UTF8.self)
+            let (q, err) = parseAgyCliOutput(text)
+            if q != nil { return (true, q, nil) }
+            if err == "agy usage 没有输出" || err == "agy usage 输出不是 JSON" {
+                let errLast = errText.split(whereSeparator: \.isNewline).map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.last { !$0.isEmpty }
+                return (true, nil, errLast ?? err)
+            }
+            return (true, nil, err)
+        }
+        outPipe.fileHandleForReading.readabilityHandler = { h in
+            let chunk = h.availableData
+            lock.lock()
+            if chunk.isEmpty {
+                outClosed = true
+                let (ready, q, err) = tryCompleteLocked()
+                lock.unlock()
+                if ready { finish(q, err) }
+                return
+            }
+            buffer.append(chunk)
+            lock.unlock()
+        }
+        errPipe.fileHandleForReading.readabilityHandler = { h in
+            let chunk = h.availableData
+            lock.lock()
+            if chunk.isEmpty {
+                errClosed = true
+                let (ready, q, err) = tryCompleteLocked()
+                lock.unlock()
+                if ready { finish(q, err) }
+                return
+            }
+            if errBuffer.count < 8192 { errBuffer.append(chunk.prefix(8192 - errBuffer.count)) }
+            lock.unlock()
+        }
+        do { try p.run() } catch {
+            agyCachedCliBinary = nil
+            finish(nil, "起不来 agy：\(error.localizedDescription)")
+            return
+        }
+        DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { finish(nil, "超时（\(Int(timeout)) 秒没回）") }
+    }
+
+    func refreshAntigravityQuota(_ why: AgyWhy = .now) {
+        guard ready, defaults.bool(forKey: "agyQuota"), !agyInFlight else { return }
+        if why == .tick && (screensAsleep || userHidden) { return }
+        agyInFlight = true
+        let cachedPort = agyPort
+        let cliDue = Self.agyCliDue(why, since: Date().timeIntervalSince(agyCliAt), busyAgo: agyBusyAt.map { Date().timeIntervalSince($0) })
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self else { return }
+            let hub = Self.antigravityHub(dirs: Self.agyDaemonDirs, alive: Self.pidAlive)
+            let server = hub.map { ($0.pid, $0.token) } ?? self.antigravityServer()
+            let finishMissingOrFailed: (Bool) -> Void = { hasServer in
+                // 没找到 agy 也算问过一次：找它要起登录 shell，不能每分钟来一遍
+                if cliDue { DispatchQueue.main.async { self.agyCliAt = Date() } }
+                if cliDue, let bin = Self.agyCliBinary() {
+                    Self.queryAgyCli(binary: bin) { q, err, ms in
+                        DispatchQueue.main.async {
+                            self.agyInFlight = false
+                            guard defaults.bool(forKey: "agyQuota") else { return }
+                            if let q {
+                                self.agyPort = nil
+                                self.agyLast = (q, Date())
+                                self.agyLiveFromCli = true
+                                self.lastAgyNote = "\(Self.clock()) （agy 命令行，\(String(format: "%.1f", Double(ms) / 1000)) 秒）"
+                                if let json = try? JSONSerialization.data(withJSONObject: q), let arg = String(data: json, encoding: .utf8) {
+                                    self.quotaJS("gemini", "setQuota('gemini', \(arg))")
+                                }
+                            } else {
+                                self.agyLiveFromCli = false
+                                self.lastAgyNote = "\(Self.clock()) agy 命令行失败：\(err ?? "原因不明")"
+                                self.pushAgyStale()
+                            }
+                        }
+                    }
+                    return
+                }
+                DispatchQueue.main.async {
+                    self.agyInFlight = false
+                    guard defaults.bool(forKey: "agyQuota") else { return }
+                    let keepCliLive = !cliDue && self.agyLiveFromCli && self.agyLast != nil
+                    if !hasServer && !keepCliLive {
+                        let extra = cliDue ? "，也没找到 agy 命令" : ""
+                        self.lastAgyNote = "\(Self.clock()) 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌\(extra)）"
+                    }
+                    if !keepCliLive {
+                        self.agyLiveFromCli = false
+                        self.pushAgyStale()
+                    }
+                }
+            }
+            guard let (pid, token) = server else { finishMissingOrFailed(false); return }
+            let ports = cachedPort?.pid == pid ? [cachedPort!.port] : hub?.port.map { [$0] } ?? self.listeningPorts(pid)
+            let from = hub != nil ? "daemon 文件" : "启动参数"
+            DispatchQueue.main.async { self.lastAgyNote = "\(Self.clock()) 找到服务进程（令牌来自\(from)），端口 \(ports.count) 个" }
+            self.askAntigravity(pid: pid, token: token, ports: ports) { ok in
+                if ok { DispatchQueue.main.async { self.agyInFlight = false } }
+                else { finishMissingOrFailed(true) }
+            }
+        }
+    }
 
     static func pidAlive(_ pid: Int32) -> Bool { pid > 0 && (kill(pid, 0) == 0 || errno == EPERM) }
 
-    /// 新版（2.34 起）：Antigravity 把本机服务的 pid、端口、令牌写在 daemon/hub_<端口>.json。
+    /// 新版（2.34 起）：Antigravity 把本机服务的 pid、端口、令牌写在 daemon/hub_<端口>.json（桌面版和 CLI 目录都扫）。
     /// 可能留着上次没删掉的旧文件，所以只认进程还活着的；有几个就取最新改过的那个。port 是 httpsPort（没有就是 nil，回头查监听端口）
     static func antigravityHub(dir: URL, alive: (Int32) -> Bool) -> (pid: Int32, token: String, port: Int?)? {
+        antigravityHub(dirs: [dir], alive: alive)
+    }
+
+    static func antigravityHub(dirs: [URL], alive: (Int32) -> Bool) -> (pid: Int32, token: String, port: Int?)? {
         let fm = FileManager.default
-        guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { return nil }
         var found: [(pid: Int32, token: String, port: Int?, at: Date)] = []
-        for n in names where n.hasPrefix("hub_") && n.hasSuffix(".json") {
-            let url = dir.appendingPathComponent(n)
-            guard let data = fm.contents(atPath: url.path),
-                  let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-                  let pid = (obj["pid"] as? NSNumber)?.int32Value, alive(pid),
-                  let token = obj["csrfToken"] as? String, !token.isEmpty else { continue }
-            let at = (try? fm.attributesOfItem(atPath: url.path)[.modificationDate] as? Date) ?? .distantPast
-            found.append((pid, token, (obj["httpsPort"] as? NSNumber)?.intValue, at))
+        for dir in dirs {
+            guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
+            for n in names where n.hasPrefix("hub_") && n.hasSuffix(".json") {
+                let url = dir.appendingPathComponent(n)
+                guard let data = fm.contents(atPath: url.path),
+                      let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+                      let pid = (obj["pid"] as? NSNumber)?.int32Value, alive(pid),
+                      let token = obj["csrfToken"] as? String, !token.isEmpty else { continue }
+                let at = (try? fm.attributesOfItem(atPath: url.path)[.modificationDate] as? Date) ?? .distantPast
+                found.append((pid, token, (obj["httpsPort"] as? NSNumber)?.intValue, at))
+            }
         }
         return found.max { $0.at < $1.at }.map { ($0.pid, $0.token, $0.port) }
     }
@@ -139,25 +311,29 @@ extension App {
     /// 旧版 Antigravity 没有这个接口时退回「用户状态」（GetUserStatus：里面的额度是模型列表顺带的一份缓存，会慢几分钟）。
     /// 2026-10-14 实测：View Usage 已经 98%，用户状态里还是 100%。和 Windows 版 AntigravityQuota.Read 一致
     static let agyMethods = ["RetrieveUserQuotaSummary", "GetUserStatus"]
-    func askAntigravity(pid: Int32, token: String, ports: [Int], method: Int = 0) {
-        guard let port = ports.first else { return }
+    func askAntigravity(pid: Int32, token: String, ports: [Int], method: Int = 0, done: @escaping (Bool) -> Void) {
+        guard let port = ports.first else { done(false); return }
         let req = Self.agyRequest(port: port, method: Self.agyMethods[method], token: token)
         if agySession == nil { agySession = URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil) }
         agySession!.dataTask(with: req) { [weak self] data, resp, _ in
-            guard let self else { return }
+            guard let self else { done(false); return }
             guard (resp as? HTTPURLResponse)?.statusCode == 200, let data,
                   let obj = try? JSONSerialization.jsonObject(with: data), let q = Self.antigravityParse(obj) else {
                 if method + 1 < Self.agyMethods.count {   // 这个端口换旧接口再问一次
-                    self.askAntigravity(pid: pid, token: token, ports: ports, method: method + 1); return
+                    self.askAntigravity(pid: pid, token: token, ports: ports, method: method + 1, done: done); return
                 }
                 self.agyPort = nil
-                if ports.count <= 1 { DispatchQueue.main.async { self.pushAgyStale() } }   // 端口都试过了还是没问到
-                self.askAntigravity(pid: pid, token: token, ports: Array(ports.dropFirst()))  // 换下一个端口试
+                self.askAntigravity(pid: pid, token: token, ports: Array(ports.dropFirst()), done: done)  // 换下一个端口试
                 return
             }
             self.agyPort = (pid, port)
-            guard let json = try? JSONSerialization.data(withJSONObject: q), let arg = String(data: json, encoding: .utf8) else { return }
-            DispatchQueue.main.async { self.agyLast = (q, Date()); self.quotaJS("gemini", "setQuota('gemini', \(arg))") }
+            guard let json = try? JSONSerialization.data(withJSONObject: q), let arg = String(data: json, encoding: .utf8) else { done(false); return }
+            DispatchQueue.main.async {
+                self.agyLast = (q, Date())
+                self.agyLiveFromCli = false
+                self.quotaJS("gemini", "setQuota('gemini', \(arg))")
+                done(true)
+            }
         }.resume()
     }
 
@@ -192,9 +368,25 @@ extension App {
     ///   label = 「池名 窗口名」（Gemini 5小时 / Argon 本周 / Claude/GPT 本周）；left 是剩余比例 0–1；reset 是重置时刻（Unix 秒，没有就不写）；
     ///   group 是池名（额外加的，网页层不用去拆 label）。合并显示怎么排（Gemini + Arg 一行、Agy C/G 另起一行）由网页层按 bars 决定
     static func antigravitySummary(_ obj: Any) -> [String: Any]? {
-        guard let groups = ((obj as? [String: Any])?["response"] as? [String: Any])?["groups"] as? [[String: Any]] else { return nil }
+        guard let root = obj as? [String: Any] else { return nil }
+        let groups: [[String: Any]]?
+        if let gs = (root["response"] as? [String: Any])?["groups"] as? [[String: Any]] {
+            groups = gs
+        } else if (root["status"] as? String).map({ $0 == "SUCCESS" }) ?? true,
+                  let gs = ((root["command"] as? [String: Any])?["data"] as? [String: Any])?["groups"] as? [[String: Any]] {
+            groups = gs
+        } else {
+            groups = nil
+        }
+        guard let groups else { return nil }
         let iso = ISO8601DateFormatter()
+        let isoFrac = ISO8601DateFormatter()
+        isoFrac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let fmt = DateFormatter()
+        func parseISO(_ raw: String?) -> Date? {
+            guard let raw, !raw.isEmpty, let d = iso.date(from: raw) ?? isoFrac.date(from: raw), d.timeIntervalSince1970 > 0 else { return nil }
+            return d
+        }
         typealias Cell = (label: String, left: Double, reset: Date?)
         func piece(_ c: Cell) -> String {
             var s = "\(c.label) 剩余 \(Int((c.left * 100).rounded()))%"
@@ -207,11 +399,13 @@ extension App {
         var rows: [Cell] = []
         var bars: [[String: Any]] = []
         let sorted = groups.enumerated().sorted { a, b in
-            let ga = (a.element["displayName"] as? String ?? "").contains("Gemini") ? 0 : 1, gb = (b.element["displayName"] as? String ?? "").contains("Gemini") ? 0 : 1
+            let ta = (a.element["displayName"] as? String) ?? (a.element["name"] as? String) ?? ""
+            let tb = (b.element["displayName"] as? String) ?? (b.element["name"] as? String) ?? ""
+            let ga = ta.contains("Gemini") ? 0 : 1, gb = tb.contains("Gemini") ? 0 : 1
             return ga != gb ? ga < gb : a.offset < b.offset
         }.map { $0.element }
         for g in sorted {
-            let title = g["displayName"] as? String ?? ""
+            let title = (g["displayName"] as? String) ?? (g["name"] as? String) ?? ""
             // 只合并普通的两个池；「Gemini 4 Argon」这类独立额度池保留 Antigravity 给的名字，不然会和普通 Gemini 分不出来
             let isGemini = title.lowercased() == "gemini models", isGPT = !isGemini && (title.contains("Claude") || title.contains("GPT"))
             let name = isGemini ? "Gemini" : isGPT ? "Claude/GPT" : title
@@ -219,11 +413,15 @@ extension App {
             var cands: [(win: String, window: String, left: Double, reset: Date?)] = []
             for b in buckets {
                 // 比例为 0 时会被省略（protobuf 转 JSON 不写默认值）：窗口在、比例不在 = 用完了
-                let left = (b["remainingFraction"] as? NSNumber)?.doubleValue ?? 0
+                let left = ((b["remainingFraction"] as? NSNumber) ?? (b["remaining_fraction"] as? NSNumber))?.doubleValue ?? 0
                 // 认得的窗口写中文（和 Claude / GPT 的「5小时」「本周」一致）；不认得的先用接口给的名字，再不行用窗口 id，不留空
                 let win = b["window"] as? String ?? ""
-                let window = ["weekly": "本周", "daily": "今日", "5h": "5小时"][win] ?? ((b["displayName"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? win)
-                cands.append((win, window, left, (b["resetTime"] as? String).flatMap { iso.date(from: $0) }))
+                let disp = ((b["displayName"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+                    ?? ((b["name"] as? String).flatMap { $0.isEmpty ? nil : $0 })
+                    ?? win
+                let window = ["weekly": "本周", "daily": "今日", "5h": "5小时"][win] ?? disp
+                let reset = parseISO((b["resetTime"] as? String) ?? (b["reset_time"] as? String))
+                cands.append((win, window, left, reset))
             }
             // 每组在 text 里只留一行：
             // 有 5h 窗口、且 5h 没满 → 显示 5h（和它的重置时间）；5h 满了 → 显示别的窗口里最紧的（一般是周额度）；

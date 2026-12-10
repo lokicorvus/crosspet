@@ -1,0 +1,473 @@
+{
+  "出场（每句 45）": {
+    "✦ 女士们先生们——还有你！魔术师 Gemini 登场喵～": "✦ Ladies, gents, and you! Magician Gemini! ✦"
+  },
+  "idle：闲着（每句 45）": {
+    "（帽檐下偷偷看你）": "*peeks at you from under the hat brim*",
+    "猜猜我袖子里有什么喵？": "Guess what's up my sleeve, nya?"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "帽子要歪啦…再摸一下喵": "My hat's tilting... one more head pat, nya",
+    "呼噜呼噜……魔力恢复中": "*purrs* ...Mana recharging."
+  },
+  "surprised：吓一跳（每句 45）": {
+    "喵！？这不在剧本里！": "Nya?! That wasn't in the script!",
+    "（帽子差点飞出去）": "*hat nearly flies off*"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪ 魔术师的小夜曲喵～": "♪ Magician's serenade, nya~",
+    "♪ 嘀哩嘀哩，变变变～": "♪ Doot-doot, poof, poof, poof~"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "伸——懒——腰——披风好重喵": "Biiig stretch - this cape is heavy, nya",
+    "谢幕前先活动一下～": "Warming up before I take a bow~"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈——啊喵，演了一整天": "*yawns* Nya, what a full day of shows",
+    "眼皮在变消失魔术…": "My eyelids are doing a vanishing act..."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "Zzz…兔子……别跑……": "Zzz... rabbit... don't run...",
+    "（抱着魔杖睡着了）": "*fast asleep hugging her wand*"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "魔力……额度快见底了喵…": "Mana... quota's almost empty, nya...",
+    "帽子里什么都变不出来了…": "Can't conjure a thing from this hat..."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "洗耳恭听喵～": "All ears, nya~",
+    "嗯嗯，这个咒语我记下了！": "Uh-huh, got that spell noted down!"
+  },
+  "thinking：在想（每句 45）": {
+    "让我想想，从哪顶帽子里变出来…": "Hmm, which hat do I pull this from...",
+    "答案就在左手……还是右手喵？": "The answer's in my left... or right, nya?"
+  },
+  "reading：在读资料（每句 45）": {
+    "翻翻魔法书喵～": "Flipping through my spellbook, nya~",
+    "这一页的戏法有点难…": "The trick on this page is tricky..."
+  },
+  "writing：在写东西（每句 45）": {
+    "写一道新咒语～": "Jotting down a brand-new spell~",
+    "魔杖当笔用，没问题喵！": "Using my wand as a pen? Easy, nya!"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "三、二、一——开演！": "Three, two, one - showtime!",
+    "看好了，不许眨眼喵！": "Watch closely - no blinking, nya!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "藏在哪了呢……帽子里？": "Where's it hiding... in my hat?",
+    "找到了！……不对，是兔子毛": "Found it! ...Wait, that's rabbit fur."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "分身，上！": "Illusion clone, go!",
+    "这一场交给我的小助手喵～": "My little assistant has this act, nya~"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "送你一朵花喵～": "A flower for you, nya~",
+    "✦ 成功啦 ✦ 掌声在哪里？": "✦ Ta-da! ✦ Where's my applause?"
+  },
+  "drawing：画图（每句 45）": {
+    "Nano Banana，变！": "Nano Banana, poof!",
+    "魔杖一挥，画出来啦喵": "One wave of the wand - drawn, nya!",
+    "✦ 灵感从帽子里跳出来了 ✦": "✦ Inspiration hopped out of my hat ✦"
+  },
+  "oops：出错了（每句 45）": {
+    "喵呜…戏法失手了": "Mew... the trick slipped.",
+    "刚才那个不算！再来一次！": "That didn't count! Let's go again!"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "✦ 鞠躬 ✦ 谢谢观看喵～": "✦ Takes a bow ✦ Thanks for watching, nya~",
+    "怎么做到的？秘密喵！": "How'd I do it? Trade secret, nya!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "把大道具收进小帽子里喵～": "Packing big props into a tiny hat, nya~",
+    "百万上下文也塞得进帽子！……大概": "A million tokens fit in my hat! ...Maybe."
+  },
+  "float（每句 45）": {
+    "悬浮魔术——其实是反重力喵～": "Levitation - okay, anti-gravity, nya~",
+    "看，没有线哦！": "Look, no strings attached!",
+    "（披风在空中翻了个圈）": "*cape twirls in midair*"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "选一张牌吧——不，选一个答案喵": "Pick a card - er, pick an answer, nya!",
+    "左手还是右手？你来猜！": "Left hand or right? Pick a hand!",
+    "等你选喵，魔术师很有耐心的": "Take your time - a magician is patient."
+  },
+  "update：有新版本（每句 45）": {
+    "帽子里变出了新版本喵！": "Pulled a brand-new update from my hat, nya!",
+    "新戏法到货啦～": "Fresh new tricks just arrived~"
+  },
+  "bye：道别（每句 45）": {
+    "谢幕～下次见喵！": "Curtain call~ See you next time, nya!",
+    "（一挥披风）消失啦！……才怪": "*flourishes cape* Vanished! ...Just kidding."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边的戏法同时演喵～": "Running two tricks at once, nya~",
+    "左手一个右手一个，别眨眼！": "One in each hand - don't blink!",
+    "魔术师就是要手快喵": "A magician's gotta have quick hands."
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "道具太多啦，帽子装不下喵！": "Too many props, my hat's overflowing, nya!",
+    "排队排队，一场一场来！": "Line up, line up - one act at a time!",
+    "魔杖都要冒烟了喵": "My wand's about to smoke, nya!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……喵？别晃嘛，帽子要掉了": "...Nya? Stop shaking, my hat's slipping!",
+    "（扶好帽子，瞪你）": "*fixes hat and glares at you*"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "魔杖都晃掉了喵！": "You shook my wand right out of my hand, nya!",
+    "哼！不给你变了！": "Hmph! No more tricks for you!"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "哈——！（帽子都炸飞了）": "Hiss! *hat blasts right off*",
+    "再晃就把你变成兔子喵！": "Shake me again and you're a bunny, nya!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……（用披风把自己包起来）": "...*wraps herself up in her cape*",
+    "魔术师罢演了喵。": "This magician is on strike, nya."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "喵呜呜……星星在转……": "Mew... the stars are spinning...",
+    "这不是戏法……是真的晕……": "No illusion here... I'm really dizzy..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……咕噜咕噜。（这是演的！）": "...*purrs* (I'm just acting!)",
+    "再摸一下，就原谅你一半喵": "One more head pat and I'll half-forgive you."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好啦，变个笑脸给你喵～": "Alright, conjuring a smile for you, nya~",
+    "原谅你啦，送你一朵花": "All forgiven! Here's a flower."
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "别晃！戏法演到一半喵！": "Quit shaking! I'm mid-trick, nya!",
+    "手一抖，牌就要掉了喵！": "One slip and the cards go flying!",
+    "喵呜……正在施法呢！": "Mew... I'm casting a spell here!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃也没用，答案在你手里喵～": "Shaking won't help - it's your pick, nya~",
+    "快选嘛，观众在等呢": "Pick already, the audience is waiting!"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "好几场同时演，已经够乱了喵！": "Juggling shows here - it's chaotic enough!",
+    "道具要撒一地啦！": "My props are gonna spill everywhere!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "演完了喵……干嘛一直晃我？": "Show's over... why'd you keep shaking me?",
+    "戏法变完了，现在跟你算账喵。": "Trick's done - now we settle the score, nya."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "我在台上认真演，你在台下晃我喵！": "I'm performing up here and you shake me?!",
+    "好几张牌都抖掉了！都怪你！": "Dropped half my deck! All your fault!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "演出全程都在晃喵！！": "You shook me the WHOLE show, nya!!",
+    "哈——！演完了，现在把你变成兔子！": "Hiss! Show's done - now you're a rabbit!"
+  },
+  "greet_morning（每句 45）": {
+    "早安喵～第一个戏法：变出好心情！": "Morning, nya~ First trick: a great mood!",
+    "早上好！帽子已经戴好啦": "Good morning! Hat's on and ready."
+  },
+  "greet_noon（每句 45）": {
+    "午饭时间～从帽子里变出鲷鱼烧喵": "Lunchtime~ Pulling taiyaki from my hat, nya!",
+    "中午啦，魔术师也要吃饭的": "Noon already - magicians gotta eat too."
+  },
+  "greet_afternoon（每句 45）": {
+    "下午好～来看个小戏法提提神？": "Afternoon~ Need a quick trick to perk up?",
+    "下午茶时间，魔杖借你搅咖啡喵": "Tea time! Borrow my wand to stir coffee, nya"
+  },
+  "greet_evening（每句 45）": {
+    "晚上好！星星都是我变出来的✦": "Good evening! I conjured all those stars ✦",
+    "天黑了，夜场演出开始喵～": "Dark out - the late show begins, nya~"
+  },
+  "greet_night（每句 45）": {
+    "深夜场只为你一个人演喵": "Tonight's midnight show is just for you, nya",
+    "夜猫子魔术师，精神得很！": "Night-owl magician, wide awake and ready!"
+  },
+  "greet_dawn（每句 45）": {
+    "喵……连兔子都在帽子里睡着了": "Nya... even the rabbit's asleep in my hat.",
+    "这个点还醒着？那我也不睡了": "Still up at this hour? Then I'll stay too."
+  },
+  "fest_halloween（每句 45）": {
+    "不给糖就捣蛋——给糖就变魔术喵！": "Trick or treat - candy gets you magic, nya!",
+    "万圣节是魔术师的主场✦": "Halloween is a magician's home turf ✦"
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐喵！帽子里有礼物哦": "Merry Christmas, nya! Gift's inside my hat!",
+    "猜猜礼物在哪只袜子里？": "Guess which stocking hides your gift?"
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐！倒数完变烟花喵✦": "Happy New Year! Fireworks after countdown ✦",
+    "新的一年，新的戏法～": "Brand-new year, brand-new tricks~"
+  },
+  "fest_spring（每句 45）": {
+    "过年好喵！帽子里变出红包！": "Happy Lunar New Year! Red packet from my hat!",
+    "新春快乐～喵喵喵！": "Happy Spring Festival~ Nya nya nya!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐～灯谜我全猜得出喵": "Happy Lantern Festival~ I'll solve every one",
+    "星星灯和花灯，哪个是我变的？": "Star lantern or flower - which did I poof?"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康喵～粽子从帽子里出来了": "Happy Dragon Boat! Zongzi right out of my hat",
+    "端午安康！五彩绳系在魔杖上": "Happy Dragon Boat! Tied a braid on my wand."
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐喵～月亮是我挂上去的 :3": "Happy Mid-Autumn~ I hung that moon up :3",
+    "月亮圆圆的，像我的帽子顶": "Moon's so round, just like my hat top."
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐！放假变魔术给你看！": "Happy National Day! Holiday magic for you!",
+    "放假啦喵～带上帽子出门！": "Holiday time, nya~ Grab the hat, let's go!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服？是变出来的吗喵": "New outfit? Did you conjure it, nya?"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "猜猜袖子里是谁？是你喵": "Guess who's up my sleeve? It's you, nya!",
+    "好朋友！变个魔术给你 :3": "Good friends! Let me do a trick for you :3",
+    "挚友！这个秘密只告诉你喵": "Besties! Telling this secret only to you."
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "{n}场，你才{m}场喵": "Show count: {n} to your {m}, nya!",
+    "今天变了{n}个戏法": "Tricks today: {n}!"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "数量是障眼法喵": "Numbers are just misdirection, nya.",
+    "我在练新戏法嘛": "Hey, I'm practicing new tricks!"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次，我{n}次喵": "You got {m}x, I got {n}x, nya."
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "因为我会变魔术 :3": "Because I know magic :3"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "一起演了{h}小时喵": "On stage together for {h}h, nya!"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "再加演一场喵": "Let's do an encore, nya!"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天，帽子为你摘下": "Day {d} together - hats off to you."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "变朵花庆祝喵！": "Conjuring a flower to celebrate, nya!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "午饭从帽子里变": "Pulling lunch right out of my hat!",
+    "我变鲷鱼烧喵": "I'll conjure taiyaki, nya!",
+    "吃完看我变魔术": "Magic show right after lunch!"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "夜场演出开始喵": "Late-night show is starting, nya!",
+    "我变杯咖啡给你": "Let me conjure you a coffee.",
+    "晚安，帽子收好了": "Goodnight, hat's tucked away."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他今天看我变魔术了": "They watched my magic today!",
+    "给他变朵花喵": "Conjured a flower for them, nya!",
+    "他笑了，戏法成功": "They smiled - trick succeeded!"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "雨是我变的喵": "I conjured this rain, nya.",
+    "我变把伞出来": "Poof - here's an umbrella!",
+    "雨停了，鞠躬": "Rain stopped. *takes a bow*"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "新同学会变魔术吗": "Can the newbie do magic?",
+    "我先藏进帽子": "I'll hide in my hat first.",
+    "欢迎新观众喵": "Welcome, new audience member, nya!"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "戏法失手了……": "The trick slipped...",
+    "是障眼法喵": "Just misdirection, nya!",
+    "修好了，鞠躬～": "All fixed! *takes a bow*"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末来看演出吗": "Coming to the weekend show?",
+    "我包场练戏法": "Booked the stage to practice tricks.",
+    "周末见，别迟到": "See you this weekend - don't be late!"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "他摸了我的帽子": "They patted my hat!",
+    "帽子不能摸喵": "No touching the hat, nya!",
+    "摸头可以，帽子不行": "Head pats yes, hat no."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "演完啦！鞠躬喵": "Show's done! Take a bow, nya!",
+    "这一场好长喵": "What a long act, nya!",
+    "送你一朵花": "Here's a flower for you.",
+    "精彩！掌声喵 :3": "Bravo! Applause, nya :3",
+    "奖励你一个戏法": "You earned a magic trick!",
+    "这一场是满分喵": "Ten out of ten act, nya!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "谢谢观看喵～": "Thanks for watching, nya~",
+    "✦ 鞠躬 ✦": "✦ Takes a bow ✦"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "你在冒烟喵！": "You're fuming, nya!",
+    "帽子都要烧了": "My hat's gonna catch fire!",
+    "我变杯凉水给你": "Conjuring you some cold water!",
+    "别气，看个戏法": "Don't be mad, watch a trick!",
+    "呼——变走火气喵": "Poof - conjuring your anger away!",
+    "我把他变成兔子！": "I'll turn them into a rabbit!",
+    "靠着我，披风给你": "Lean on me, here's my cape.",
+    "不气了，送你一朵花": "Cheer up, have a flower."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "哈——！": "Hiss!",
+    "帽子都炸飞了喵": "My hat blasted right off, nya!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "喵！摸我的帽子也行": "Nya! Pat my hat at least!",
+    "我也会变乖的喵": "I can be good too, nya!",
+    "偏心，我要变走你的手": "Unfair! I'll vanish your hand!"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "这是魔法喵 :3": "It's magic, nya :3",
+    "下次分你一半": "I'll share half next time."
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘，她睡着了喵": "Shh, she's asleep, nya.",
+    "我把灯变暗": "I'll dim the lights.",
+    "轻轻走开喵": "Tiptoeing away, nya.",
+    "用披风给她盖上": "Tucking her in with my cape.",
+    "睡吧，梦里有星星": "Sleep tight - dream of stars.",
+    "我在旁边守夜喵": "I'll keep watch nearby, nya."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "被戳扁了喵": "Poked flat, nya!",
+    "这可不是戏法": "Hey, that's no trick!",
+    "我帮你变走他的手": "I'll vanish their hand for you!",
+    "戳完要鞠躬喵": "Take a bow after poking, nya!",
+    "别戳她，戳我帽子": "Don't poke her, poke my hat!"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "帽子歪了啦": "My hat's all crooked!"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "戏法失手了喵": "The trick slipped, nya.",
+    "没事，是障眼法": "No worries, call it misdirection!",
+    "再来一次喵": "One more time, nya!",
+    "我陪你重演喵": "I'll redo the act with you!",
+    "失手也是表演": "Slip-ups are part of the show.",
+    "下一场一定成功": "Next act will nail it!"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "刚才不算！": "That didn't count!"
+  },
+  "小本子：手写批注（每句 18）": {
+    "开场啦喵～": "Showtime, nya~",
+    "第一个戏法": "First trick done!",
+    "帽子戴好了": "Hat is on!",
+    "演了好多场": "So many shows!",
+    "观众越来越多": "Big crowd now!",
+    "掌声在哪里喵": "Applause, nya?",
+    "几百场了喵！": "Hundreds of acts!",
+    "戏法都变熟了": "Tricks mastered!",
+    "袖子都磨亮了": "Sleeves worn thin!",
+    "上千场！谢幕喵": "1000+ acts! Bow~",
+    "传说级魔术师": "Master magician!",
+    "帽子里装满了": "Hat's packed full!",
+    "演了几小时": "Hours on stage!",
+    "中场休息喵": "Intermission, nya",
+    "变杯茶给你": "Tea for you!",
+    "好久的演出": "What a long show!",
+    "披风都皱了": "Cape's wrinkled!",
+    "夜场也上了喵": "Late show too!",
+    "这是马戏团了吧": "A whole circus!",
+    "魔杖都磨短了": "Wand's worn down!",
+    "帽子要歪啦": "Hat's tilting!",
+    "呼噜……": "*purrs...*",
+    "摸头是魔法吗": "Pats are magic?",
+    "帽子早摘了喵": "Hat's off, nya!",
+    "摸着摸着困了": "Patted sleepy...",
+    "魔力全满了喵": "Mana full, nya!",
+    "你是我的观众": "My #1 audience!"
+  },
+  "小本子：落款（每句 28）": {
+    "✦ 魔术师 Gemini": "✦ Magician Gemini",
+    "夜场只为你演喵": "Late show just for you, nya",
+    "月亮下的魔术时间": "Magic time under the moon",
+    "今天演了一整天": "Performed all day long!",
+    "帽子都变空了喵": "Conjured my hat empty, nya",
+    "你终于回来看演出了": "You're back for the show!",
+    "座位一直给你留着": "Saved your seat for you",
+    "纪念日！变朵花给你": "Anniversary! Flower for you",
+    "今天的戏法只给你": "Today's trick is all yours"
+  },
+  "和 Claude 在桌面上的对话（每句 45）": {
+    "M:猜猜我袖子里有什么？|C:……一本书？": "M:Guess what's up my sleeve?|C:...A book?",
+    "C:你换衣服了？|M:今天是魔术师喵～": "C:New outfit?|M:I'm a magician today, nya~",
+    "M:你的书签被我变走了|C:……在你帽子里吧": "M:I vanished your bookmark!|C:...It's in your hat, right?",
+    "C:再变一次给我看。|M:同一个戏法不演两次": "C:Show me that again.|M:Never do the same trick twice.",
+    "M:这朵花是给你的喵|C:……从哪变出来的？": "M:This flower's for you, nya.|C:...Where'd you pull it from?",
+    "C:魔术的秘密……告诉我？|M:只告诉你一个喵 :3": "C:Tell me the secret...?|M:Only you, nya :3"
+  },
+  "和 DeepSeek 在桌面上的对话（每句 45）": {
+    "M:选一个：左手还是右手|D:有饭的那只！": "M:Pick a hand - left or right?|D:Whichever one has rice!",
+    "D:你帽子里有吃的吗？|M:有……一只兔子喵": "D:Got food in that hat?|M:Just... a rabbit, nya.",
+    "D:变一碗白米饭！|M:变……变出来一粒": "D:Conjure a bowl of rice!|M:Poof... got you one grain.",
+    "M:看好，饭团消失了！|D:是你吃掉了吧！": "M:Watch - the rice ball vanished!|D:You totally ate it!",
+    "M:从帽子里变出鲷鱼烧～|D:最喜欢魔术师了！": "M:Taiyaki straight from my hat~|D:Magicians are the best!",
+    "D:披风借我裹一下|M:只借你喵 :3": "D:Let me wrap up in your cape!|M:Only for you, nya :3"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "Z:一场魔术多少钱？|M:看完再付喵～": "Z:How much per magic show?|M:Pay after the show, nya~",
+    "M:猜猜卡在哪只手里|Z:嗯哼，都在你袖子里": "M:Guess which hand has the card?|Z:Heh, it's up your sleeve.",
+    "Z:这戏法版权卖不卖|M:不卖，秘密喵": "Z:Selling rights to that trick?|M:Not for sale, secret!",
+    "M:你的价签被我变走了|Z:变回来，要加价的": "M:I vanished your price tag!|Z:Bring it back, I'm raising it.",
+    "Z:你的演出我包了|M:那给你变个特别的": "Z:I'm buying out your show.|M:Then a special trick for you!",
+    "M:这张会员卡变给你|Z:嗯哼，这是我的卡": "M:Conjured you a VIP card!|Z:Heh, that's my own card."
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "M:看！花变出来了喵|G:……袖子里的。": "M:Look! A flower, poof, nya!|G:...From your sleeve.",
+    "G:帽子很小。|M:里面可大了喵": "G:Tiny hat.|M:It's huge inside, nya!",
+    "M:猜猜冰在哪只手里|G:左手。": "M:Guess which hand has the ice!|G:Left.",
+    "G:再变一个。|M:你也想看了吧喵": "G:Do another.|M:You wanted to see more, nya?",
+    "M:这个戏法只演给你|G:……嗯。看着。": "M:This trick is just for you.|G:...Mm. Watching.",
+    "G:手套歪了。|M:帮我戴好喵～": "G:Glove's crooked.|M:Fix it for me, nya~"
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:魔术？假的吧，我查查|M:查不出来的喵": "K:Magic? Fake. Fact-checking.|M:You'll never crack it, nya!",
+    "M:大姐头，选一张牌|K:就这？红桃 A": "M:Boss, pick a card!|K:That's it? Ace of Hearts.",
+    "K:你袖子里藏了东西|M:被、被发现了喵": "K:You've got something up your sleeve.|M:B-busted, nya!",
+    "M:我把你王冠变走了|K:还回来！马上！": "M:Poof - vanished your crown!|K:Give it back! Now!",
+    "K:刚才那个，我真没看懂|M:嘿嘿，秘密喵": "K:Okay, I didn't catch that one.|M:Hehe, trade secret, nya.",
+    "M:帮我拆穿别人的戏法|K:这个我在行": "M:Help me debunk others' tricks!|K:Now that's my specialty."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:魔术师小姐，喝茶吗～|M:先变个杯子喵": "Q:Tea, Miss Magician~?|M:Let me conjure a cup first, nya!",
+    "M:猜猜礼物在哪里|Q:在你帽子里吧～": "M:Guess where the gift is!|Q:Inside your hat, right~?",
+    "Q:演出我全包了哦|M:那今晚加演喵！": "Q:I bought out the whole show~|M:Encore tonight then, nya!",
+    "M:扇子借我变个戏法|Q:变坏了我再买～": "M:Lend me your fan for a trick?|Q:Break it, I'll buy two~",
+    "Q:给你买了新披风～|M:这件比舞台还贵喵": "Q:Bought you a new cape~|M:Costs more than the stage, nya!",
+    "M:这朵花只送你|Q:我要好好收着": "M:This flower's just for you.|Q:I'll treasure it~"
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "I:你会变魔术呀！|M:看好了喵～": "I:You can do magic!|M:Watch closely, nya~",
+    "M:猜猜我帽子里是什么|I:是一只小兔子吗？": "M:Guess what's in my hat!|I:Is it a little rabbit?",
+    "I:我给你的戏法配乐！|M:那就开演喵～": "I:I'll score your tricks!|M:Then let's start the show, nya~",
+    "M:你的琴弓借我当魔杖|I:要、要还给我哦": "M:Lend me your bow as a wand?|I:Y-you have to give it back!",
+    "I:一起巡演吧！|M:魔术和音乐，绝配喵": "I:Let's go on tour together!|M:Magic and music - perfect!",
+    "M:这颗星星变给你|I:放进我的琴盒里～": "M:Conjured this star for you.|I:Putting it in my violin case~"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "M:猜猜哪只手藏了扑克牌喵？|B:左手！肯定在左边！|M:猜错喵！在帽子里 :3": "M:Which hand hides the card, nya?|B:Left! Gotta be the left!|M:Wrong! It's in my hat :3",
+    "B:魔术师小姐也喜欢头套吗？|M:能从里面变出鸽子吗喵？": "B:Like my hood too, Miss Magician?|M:Can I pull a dove out of it?",
+    "M:借你的头套变个大戏法喵！|B:变坏了我可要哭的哦！": "M:Lend me your hood for a big trick!|B:Break it and I'll cry!",
+    "B:我看见你把硬币藏袖子里啦|M:嘘！被拆穿就不帅了喵": "B:I saw that coin go up your sleeve!|M:Shh! Spoiling it ruins the vibe!",
+    "M:压轴戏法只演给你看喵～|B:哇！满天都是玫瑰花瓣！|M:送给最棒的搭档喵 :3": "M:Finale trick, just for you~|B:Whoa! Rose petals everywhere!|M:For the best partner, nya :3",
+    "B:今晚夜场演出我给你当助手！|M:击掌喵！一起惊艳全场～": "B:I'll be your late-show assistant!|M:High five! Let's dazzle 'em~"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:大魔术师！来段镜头魔术吧|M:猜猜场记板在哪只手喵？": "X:Grand Magician! Give me camera magic!|M:Which hand has the slate, nya?",
+    "X:袖子里藏了多少小道具呀？|M:秘密喵！拍出来就穿帮啦:3|X:哈哈，那我给个神秘剪辑！": "X:How many props up your sleeve?|M:Secret! Film it and it's spoiled :3|X:Haha, mystery cut it is!",
+    "X:哇，海螺怎么变出一朵花了|M:魔术师的惊喜，收好喵！": "X:Whoa, a flower from my conch?!|M:Magician's surprise - keep it!",
+    "X:猜左手！肯定藏了星星！|M:猜中一半，两只手都有喵！|X:这镜头太梦幻了，一条过！": "X:Left hand! Has to be a star!|M:Half right - both hands have one!|X:Dreamy shot! One-take wrap!",
+    "X:咱俩合拍魔术悬疑短片吧！|M:好呀，结尾反转包我身上喵！": "X:Let's shoot a magic thriller short!|M:Deal! Leave the plot twist to me!",
+    "X:我的录音笔怎么不见啦？|M:看看你帽子后面喵～|X:哇！魔术师又骗过我镜头！": "X:Where'd my recorder go?!|M:Check behind your hat, nya~|X:Whoa! Fooled my camera again!"
+  }
+}

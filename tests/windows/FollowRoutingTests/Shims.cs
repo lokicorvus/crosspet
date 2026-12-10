@@ -46,7 +46,7 @@ namespace CrossPet
         public readonly List<PendingEval> Pending = new List<PendingEval>();
         public Task<string> ExecuteScriptAsync(string code)
         {
-            if (!code.StartsWith("FollowPolicy.eventTarget(")) return Task.FromResult("null");
+            if (!code.StartsWith("FollowPolicy.eventSkip(")) return Task.FromResult("null");
             var request = new PendingEval { Code = code };
             Pending.Add(request);
             return request.Reply.Task;
@@ -54,21 +54,23 @@ namespace CrossPet
         public void Reload() { }
     }
     sealed class FakeWeb { public FakeCore CoreWebView2 = new FakeCore(); }
-    sealed class FakeSettings { public void Push() { } }
+    sealed class FakeCompanion { public void UpdateDock() { } }
     sealed class FakeDev { public void Js(string code) { } }
 
     sealed partial class Pet
     {
         bool ready = true, frontIsAI, frontIsShell, dockOut = false, DsQuotaEnabled = false;
+        bool MultiPetsOn => false;
         public bool Paused = false;
         string current = "gpt";
+        string NotebookOwner => "";
         object dock = null;
         FakeWeb web = new FakeWeb();
-        FakeSettings settings = null;
         FakeDev dev = null;
-        DateTime? codexBusyAt;
+        DateTime? codexBusyAt, agyBusyAt;
         readonly Dictionary<string, string> stamps = new Dictionary<string, string>();
         readonly Dictionary<string, (string pose, DateTime at)> lastPose = new Dictionary<string, (string, DateTime)>();
+        readonly Dictionary<string, FakeCompanion> companions = new Dictionary<string, FakeCompanion>();
         public string ManifestJson = "{}";
         public List<(string id, string name)> Catalog = new List<(string, string)> {
             ("gpt", "GPT"), ("claude", "Claude"), ("deepseek", "DeepSeek"), ("grok", "Custom Grok") };
@@ -80,6 +82,18 @@ namespace CrossPet
         void After(int milliseconds, Action action) { }
         enum CodexWhy { TurnEnd }
         void RefreshCodexQuota(CodexWhy why) { }
+        enum AgyWhy { TurnEnd }
+        Task RefreshGeminiQuota(AgyWhy why) => Task.CompletedTask;
+        void PushForeground() { }
+        void FollowTo(string id, string why, string via = "") => SwitchTo(id, why, via);
+        void CompanionsJs(string code) { }
+        void PushSettings() { }
+        void CloseNotebook() { }
+        void KeepTopmost() { }
+        void NoteSessions(string id, string json) { }
+        void NoteCharState(string id, string json, string pose, DateTime at) { }
+        void QuotaJS(string id, string code) { }
+        void PollClientStates() { }
         static string SwitchesFile => "";
         static void NotePet(string id, Dictionary<string, object> state, string result, string detail = "") { }
 

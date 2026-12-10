@@ -10,6 +10,8 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gtk
 
+from . import lang
+
 _INDICATOR_CLS = None
 _STATUS_ACTIVE = None
 _CATEGORY_APP = None
@@ -60,7 +62,7 @@ class TrayIcon:
                 si.set_from_file(icon_str)
             else:
                 si.set_from_icon_name("face-smile")
-            si.set_tooltip_text("CrossPet：左键叫到最前面，右键打开菜单")
+            si.set_tooltip_text(lang.t("CrossPet：左键叫到最前面，右键打开菜单"))
             si.connect("activate", lambda _si: self._on_activate())
             si.connect("popup-menu", self._on_status_popup)
             self._status_icon = si
@@ -76,7 +78,7 @@ class TrayIcon:
         if self._indicator is None:
             return
         menu = self._build_menu()
-        front_item = Gtk.MenuItem(label="叫到最前面")
+        front_item = Gtk.MenuItem(label=lang.t("叫到最前面"))
         front_item.connect("activate", lambda _i: self._on_activate())
         menu.prepend(Gtk.SeparatorMenuItem())
         menu.prepend(front_item)

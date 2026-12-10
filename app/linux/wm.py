@@ -675,6 +675,7 @@ class X11Backend(WMBackend):
 
     def __init__(self, dispatcher: Callable[[Callable[[], None]], None] | None = None) -> None:
         self._has_xprop = shutil.which("xprop") is not None
+        self._win_classes: dict[str, set[str]] = {}  # 窗口 → 程序名，见 running_classes
         self._dispatch = dispatcher or _idle_dispatch
         self._hk_stop = threading.Event()
         self._hk_thread: threading.Thread | None = None
@@ -740,12 +741,21 @@ class X11Backend(WMBackend):
         out = scan_proc_names()
         if not self._has_xprop:
             return out
+        # 每 3 秒查一次（程序退出检查）：窗口的程序名不会变，记住，只问新开的窗口，不然每次要起几十个 xprop。
+        # 窗口列表没问到（超时）就用上次的，免得误当成程序都关了
         clist = self._run_xprop(["-root", "_NET_CLIENT_LIST"])
-        for wid in re.findall(r"0x[0-9a-fA-F]+", clist)[:64]:
-            info = self._run_xprop(["-id", wid, "WM_CLASS"])
-            for c in re.findall(r'"([^"]+)"', info):
-                if c.strip():
-                    out.add(c.strip().lower())
+        if clist:
+            wids = re.findall(r"0x[0-9a-fA-F]+", clist)[:64]
+            known = {w: c for w, c in self._win_classes.items() if w in wids}
+            for wid in wids:
+                if wid in known:
+                    continue
+                info = self._run_xprop(["-id", wid, "WM_CLASS"])
+                if info:
+                    known[wid] = {c.strip().lower() for c in re.findall(r'"([^"]+)"', info) if c.strip()}
+            self._win_classes = known
+        for classes in self._win_classes.values():
+            out |= classes
         return out
 
     def unregister_hotkey(self) -> None:

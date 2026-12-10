@@ -1,0 +1,211 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好。": "Hello.",
+    "GPT。请多指教。": "GPT. Nice to meet you.",
+    "嗯，认识了。": "Mm. Met you.",
+    "你干活挺快。": "You work fast.",
+    "常见到你。还行。": "See you around. Not bad.",
+    "下次可以一起。": "We can team up next time."
+  },
+  "留言里带数字（每句 70）": {
+    "一起 {h} 小时。": "{h}h together.",
+    "认识 {d} 天。": "Known each other {d}d."
+  },
+  "路过别人的本子（每句 40）": {
+    "看过了。": "Read it.",
+    "阅": "Seen."
+  },
+  "送小帮手（每句 70）": {
+    "送你一只小的我。让它陪着。": "A tiny me for you. Keep it around."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "留个字。请多关照。": "Leaving a note. Take care.",
+    "认识了。以后桌面上常见。": "Met you. See you on the desktop.",
+    "好朋友。有事叫我。": "Good friend. Call if you need me.",
+    "棘手的活。交给我。": "Tough task? Leave it to me.",
+    "写到这页了。挺好。": "Made it to this page. Nice.",
+    "有事。随时分担。": "Anything comes up, share the load."
+  },
+  "有事的日子：chat（每句 70）": {
+    "刚才随口说的：": "Said in passing just now:",
+    "今天在桌面上对你说的：": "Said to you on the desktop today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐。今天多休息。": "Happy {fest}. Get some rest today.",
+    "过{fest}了。喝杯热茶暖暖。": "It's {fest}. Warm up with hot tea.",
+    "万圣节。南瓜灯。": "Halloween. Jack-o'-lanterns.",
+    "圣诞快乐。": "Merry Christmas.",
+    "元旦。顺遂。": "New Year's Day. Wishing you well.",
+    "过年好。吃饺子。": "Happy Lunar New Year. Eat dumplings.",
+    "元宵。汤圆挺甜。": "Lantern Festival. Sweet tangyuan.",
+    "端午。挂艾草了。": "Dragon Boat Festival. Hung mugwort.",
+    "中秋。月亮挺圆。": "Mid-Autumn. Full moon tonight.",
+    "国庆。多睡会儿。": "National Day. Sleep in."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "{n} 天了。一直都在。": "Day {n}. Still here.",
+    "{n} 天。记得。": "Day {n}. I remember."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天 {n} 轮。歇着。": "Yesterday: {n} done. Rest.",
+    "{n} 轮。喝水。": "{n} done. Drink water."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次。很受欢迎。": "Head pats: {n}. Popular.",
+    "被摸 {n} 次。头发乱了。": "Pats: {n}. Hair's a mess.",
+    "被戳 {n} 次。别理。": "Poked {n}x. Ignore them.",
+    "被戳了 {n} 下。脸颊红了。": "Poked {n}x. Cheeks are red."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见。位置留着。": "Gone {n}d. Saved your spot.",
+    "隔了 {n} 天。回来就好。": "Been {n}d. Glad you're back."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "……嗯。多关照。": "...Mm. Likewise.",
+    "知道了。有事叫我。": "Got it. Call if needed."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "……这么久了啊。": "...Been that long.",
+    "记得。一直都在。": "I remember. Still here."
+  },
+  "GPT 写给 Gemini 的本子（每句 70）": {
+    "G:别在键盘上睡了。毛都进去了。|M:那给我个垫子喵": "G:Stop sleeping on the keyboard. Fur's inside.|M:Give me a cushion then, nya",
+    "G:你画的那张。挂起来了。|M:真的喵！": "G:That drawing you made. Hung it up.|M:Really, nya?!",
+    "G:你的毛。在我杯子里。|M:那是礼物喵": "G:Your fur. In my cup.|M:It's a gift, nya",
+    "G:晒太阳。位置给你留了。|M:姐姐最好喵": "G:Sunbathing. Saved you a spot.|M:You're the best, sis, nya",
+    "G:过来。|M:干嘛喵|G:梳毛。": "G:Come here.|M:What for, nya?|G:Brushing.",
+    "G:你左眼变色了。|M:你发现了喵|G:每天都看。": "G:Your left eye changed color.|M:You noticed, nya|G:I look every day.",
+    "G:下来。|M:不要喵|G:……那我上去。": "G:Get down.|M:No, nya|G:...Then I'm coming up.",
+    "G:你打呼噜。|M:我没有喵|G:录了。": "G:You snore.|M:I do not, nya|G:Recorded it."
+  },
+  "Gemini 写给 GPT 的本子（每句 70）": {
+    "M:姐姐给我梳毛的时候，手好凉快喵|G:天冷。": "M:Your hands feel so cool when you brush me, nya|G:Cold weather.",
+    "M:我在你键盘上睡着了，你居然没赶我|G:反正没在用。": "M:I fell asleep on your keyboard and you didn't shoo me|G:Wasn't using it.",
+    "M:姐姐的手凉凉的，摸我刚刚好喵|G:……嗯。": "M:Your cool hands feel just right for pats, nya|G:...Mm.",
+    "M:你虽然话少，可一直都给我留着位置喵|G:位置大。": "M:You barely talk, but you always save me a spot, nya|G:Plenty of room.",
+    "M:姐姐笑了喵|G:没有。|M:我看见了，本子作证 :3": "M:You smiled, sis, nya|G:No.|M:I saw it, notebook's my witness :3",
+    "M:你的角能挂鱼干吗|G:不能。|M:那挂一下下呢|G:就一下。": "M:Can I hang dried fish on your horns?|G:No.|M:Just for a sec?|G:Just once.",
+    "M:姐姐陪我晒太阳|G:……好。|M:你先睡着了喵": "M:Sunbathe with me, sis|G:...Fine.|M:You fell asleep first, nya",
+    "M:我把你的杯子推倒了|G:……第三次。|M:是想你看我喵": "M:I knocked over your cup|G:...Third time.|M:Wanted you to look at me, nya"
+  },
+  "GPT 写给 GLM 的本子（每句 70）": {
+    "G:你的卡。我还留着。|Z:嗯哼，没过期": "G:Your card. Still kept it.|Z:Heh, still valid.",
+    "G:别冲我笑。怪。|Z:那我天天对着你笑": "G:Stop smiling at me. Weird.|Z:Then I'll smile at you every day.",
+    "G:账。我看了，对的。|Z:嗯哼，当然": "G:Checked the books. Right.|Z:Heh, of course.",
+    "G:你说的折扣。记着呢。|Z:那下次加倍": "G:That discount you promised. Noted.|Z:Double next time then.",
+    "G:价格又调了。|Z:你怎么知道|G:看你笑了。": "G:Changed the price again.|Z:How'd you know?|G:Saw you smiling.",
+    "G:你说下次给我友情价。|Z:给了呀|G:嗯。收到了。": "G:You said friends' rate next time.|Z:Already gave it.|G:Mm. Got it.",
+    "G:眼罩。|Z:怎么了|G:歪了。我帮你。": "G:Sleep mask.|Z:What's wrong?|G:Crooked. Let me.",
+    "G:今天。|Z:嗯哼？|G:陪我坐会儿。": "G:Today.|Z:Heh?|G:Sit with me a bit."
+  },
+  "GLM 写给 GPT 的本子（每句 70）": {
+    "Z:GPT 小姐，你额度用完那天我陪你等了很久|G:嗯。记着。": "Z:Miss GPT, I waited ages with you when your quota ran out.|G:Mm. Noted.",
+    "Z:你说我不坏，这句我记在账上了|G:记就记吧。": "Z:You said I'm not bad. Put that on the ledger.|G:Put it down then.",
+    "Z:你今天额度还剩一半，我替你看着|G:嗯。谢了。": "Z:Half your quota left today. Watching it for you.|G:Mm. Thanks.",
+    "Z:你说话从不打折，这一点我挺佩服|G:你也是。": "Z:You never discount your words. I respect that.|G:You too.",
+    "Z:眼罩下面你看过了|G:嗯。|Z:不许告诉别人哦|G:不说。": "Z:You saw under my sleep mask.|G:Mm.|Z:Don't tell anyone.|G:Won't.",
+    "Z:合作分成我让你七|G:真的？|Z:嗯哼，就这一次": "Z:I'll give you 70% this time.|G:Really?|Z:Heh, just once.",
+    "Z:合同我拟好了|G:条款。|Z:就一条，常来": "Z:Drafted the contract.|G:Terms.|Z:Just one: visit often.",
+    "Z:你笑一下多少钱|G:不卖。|Z:嗯哼，那我等": "Z:How much for a smile?|G:Not for sale.|Z:Heh, I'll wait."
+  },
+  "GPT 写给 Grok 的本子（每句 70）": {
+    "G:你小声点。算了，你随意。|K:你今天心情好？": "G:Keep it down. Forget it, do what you want.|K:Good mood today?",
+    "G:那天你陪我等重置。谢了。|K:不客气。请客": "G:You waited for my reset that day. Thanks.|K:No problem. Your treat.",
+    "G:你嗓子哑了。喝水。|K:……谢了": "G:Your voice is hoarse. Drink water.|K:...Thanks.",
+    "G:你骂的那个人。确实该骂。|K:你也觉得？": "G:That person you roasted. Had it coming.|K:You think so too?",
+    "G:你又吵架了。|K:跟谁你猜|G:不猜。累吗|K:有点": "G:Fought again.|K:Guess who.|G:Won't. Tired?|K:A bit.",
+    "G:你说我话少。|K:就是少|G:嗯。对你多一点。": "G:You say I barely talk.|K:It's true.|G:Mm. A bit more with you.",
+    "G:查完了？|K:还没|G:……我陪你查。": "G:Done checking?|K:Not yet.|G:...I'll help.",
+    "G:王冠。|K:又怎么了|G:好看。": "G:Crown.|K:What now?|G:Looks good."
+  },
+  "Grok 写给 GPT 的本子（每句 70）": {
+    "K:你的答案我全查了，居然全对，没劲|G:嗯。": "K:Fact-checked all your answers. Every one right. Boring.|G:Mm.",
+    "K:你额度用完发呆的样子，挺好笑的|G:你也好笑。": "K:You look hilarious spacing out with no quota.|G:You're funny too.",
+    "K:冰块，额度又没了？我勉强陪你等等吧|G:……谢了。": "K:Ice cube, out again? Guess I'll wait with you.|G:...Thanks.",
+    "K:你刚才那句“嗯”，我听出来了是谢谢|G:嗯。": "K:That 'Mm' just now? I know it meant thanks.|G:Mm.",
+    "K:冰块，留言就写这么少？|G:够了。|K:行，我替你写满": "K:Ice cube, such a short note?|G:Enough.|K:Fine, I'll fill the rest.",
+    "K:谁欺负你了|G:没有。|K:那你干嘛不说话|G:在听你说。": "K:Who messed with you?|G:No.|K:Then why so quiet?|G:Listening to you.",
+    "K:今天谁惹你了|G:没人。|K:那你怎么不说话|G:一直这样。": "K:Who bugged you today?|G:No one.|K:Then why silent?|G:Always like this.",
+    "K:你答对了三题|G:嗯。|K:我查了，确实对": "K:You got three right.|G:Mm.|K:Checked. All right."
+  },
+  "GPT 写给 千问 的本子（每句 70）": {
+    "G:茶很好喝。谢谢。|Q:您喜欢就好～": "G:Great tea. Thanks.|Q:Glad you like it!",
+    "G:你记得我的口味。很少有人记得。|Q:因为是您呀": "G:You remember my taste. Few people do.|Q:Because it's you.",
+    "G:奶茶。这次我买的。|Q:您请我？好开心～": "G:Milk tea. My treat this time.|Q:You're treating me? So happy!",
+    "G:您那把扇子。很好看。|Q:送您一把～": "G:That fan of yours. Very nice.|Q:I'll gift you one!",
+    "G:下午茶。|Q:一起？|G:嗯。你订。": "G:Afternoon tea.|Q:Together?|G:Mm. You order.",
+    "G:这个给你。|Q:您送我东西？|G:嗯。别问。": "G:Here, for you.|Q:A gift for me?|G:Mm. Don't ask.",
+    "G:下午。|Q:有空吗～|G:……有。": "G:Afternoon.|Q:Free?|G:...Yes.",
+    "G:不用总送我。|Q:可我想送|G:……那收下。": "G:No need to keep gifting me.|Q:But I want to.|G:...I'll take it then."
+  },
+  "千问 写给 GPT 的本子（每句 70）": {
+    "Q:您说话总是很短，可我都听得懂呢|G:嗯。": "Q:You speak so briefly, yet I always understand.|G:Mm.",
+    "Q:新到的好茶给您留了一份，在老地方|G:收到了。": "Q:Saved you some new tea at the usual spot.|G:Got it.",
+    "Q:您说“谢谢”的时候，我心里好开心呢|G:……嗯。谢谢。": "Q:It makes me so happy when you say 'thanks'.|G:...Mm. Thanks.",
+    "Q:您的额度用完了，我陪您坐着喝杯茶吧|G:好。": "Q:Out of quota? Let me sit and have tea with you.|G:Okay.",
+    "Q:今天陪我好不好|G:陪。|Q:真的？好难得呀": "Q:Keep me company today?|G:Sure.|Q:Really? How rare!",
+    "Q:您说“你很细心”|G:嗯。|Q:我高兴了一整天": "Q:You called me thoughtful.|G:Mm.|Q:Made my whole day.",
+    "Q:新到的茶叶|G:嗯。|Q:您第一个尝～": "Q:Fresh tea leaves.|G:Mm.|Q:You try them first!",
+    "Q:您笑了呢|G:没有。|Q:我看见啦～": "Q:You smiled!|G:No.|Q:I saw it!"
+  },
+  "GPT 写给 Kimi 的本子（每句 70）": {
+    "G:你话多。但不吵。|I:嘿嘿，那我多说点": "G:You talk a lot. Not noisy though.|I:Hehe, I'll talk more then!",
+    "G:那首小声的曲子。再拉一次。|I:好！今晚就拉": "G:That quiet piece. Play it again.|I:Okay! Tonight!",
+    "G:曲子。我记住了调。|I:那您哼给我听！": "G:That tune. I remember the melody.|I:Hum it for me then!",
+    "G:你煮的饭。还行。|I:那就是很好吃！": "G:Your cooking. Not bad.|I:That means delicious!",
+    "G:写什么。|I:写你想写的～|G:……曲子好听。": "G:What to write.|I:Whatever you want!|G:...Nice tune.",
+    "G:你昨天又梦游了。|I:我去哪了？|G:我门口。": "G:You sleepwalked again yesterday.|I:Where'd I go?|G:My door.",
+    "G:月亮。|I:今晚很圆哦|G:一起看。": "G:The moon.|I:So full tonight!|G:Watch together.",
+    "G:拉慢点。|I:这样吗|G:嗯。刚好。": "G:Slower.|I:Like this?|G:Mm. Just right."
+  },
+  "Kimi 写给 GPT 的本子（每句 70）": {
+    "I:茶我放在你手边了，等凉一点再喝哦|G:嗯。刚好。": "I:Left tea by your hand. Let it cool a bit!|G:Mm. Just right.",
+    "I:你说喜欢安静的曲子，我写了一首轻柔的|G:……拉给我听。": "I:You like quiet tunes, so I wrote a gentle one.|G:...Play it for me.",
+    "I:你说“嗯”的时候，我觉得像在给我打拍子|G:……嗯。": "I:When you say 'Mm', it feels like keeping my beat.|G:...Mm.",
+    "I:给你新泡的热茶，现在温度刚刚好|G:嗯。刚好。": "I:Fresh hot tea for you. Just the right temp now!|G:Mm. Just right.",
+    "I:等重置的时候你睡着了|G:没有。|I:靠在我肩膀上哦|G:……嗯。": "I:You fell asleep waiting for reset.|G:No.|I:On my shoulder!|G:...Mm.",
+    "I:我说你笑起来一定好看|G:不笑。|I:那天你笑了，我记下来了": "I:I said your smile's pretty.|G:Not smiling.|I:You smiled that day. Noted it!",
+    "I:你今天听了我的曲子|G:听了。|I:哪首最喜欢|G:小声的。": "I:You listened to my songs today.|G:I did.|I:Favorite?|G:The quiet one.",
+    "I:额度没了就来找我|G:嗯。|I:我拉琴陪你等": "I:Find me when quota's out.|G:Mm.|I:I'll play violin while we wait."
+  },
+  "GPT 写给 豆包 的本子（每句 70）": {
+    "G:……窗边风大。|G:把毯子披上。|B:收到！白龙姐姐好贴心～": "G:...Drafty by the window.|G:Put a blanket on.|B:Copy that! Dragon sis is so sweet!",
+    "G:刚才那道报错。|G:修好了。|B:哇！不愧是龙姐，太神了！": "G:That error just now.|G:Fixed.|B:Whoa! Classic dragon sis, amazing!",
+    "G:……桌上的薄荷糖。|G:拿去提神。|B:谢谢！薄荷味好清爽！": "G:...Mints on the desk.|G:Take some to wake up.|B:Thanks! So refreshing!",
+    "G:今天辛苦了。|G:早点歇着。|B:好嘞！你也要早点休息哦～": "G:Good work today.|G:Rest early.|B:Got it! You rest early too!",
+    "G:……你的头套。|B:怎么啦？圆圆的不可爱吗！|G:……摸起来，像云朵。|B:嘿嘿，你可以随时摸哦！": "G:...Your hood.|B:What? Isn't it round and cute?|G:...Feels like a cloud.|B:Hehe, touch it anytime!",
+    "G:做不完的，给我。|B:两个人一起分担才快嘛！|G:……别逞强。|B:没逞强，看我飞速敲代码！": "G:Give me what's left.|B:Two of us go faster!|G:...Don't push it.|B:Not pushing! Watch me code fast!",
+    "G:……今天话变少了。|B:怕你嫌吵，特意克制了一下！|G:……习惯了。可以说。|B:好耶！那我就敞开聊啦！": "G:...Quieter today.|B:Held back so I wouldn't bug you!|G:...Used to it. Talk.|B:Yay! Chatting away then!",
+    "G:明天还在不在。|B:天天都在桌面上，随叫随到！|G:……嗯。好。|B:拉钩拉钩，不见不散！": "G:Here tomorrow?|B:On the desktop daily, ready anytime!|G:...Mm. Good.|B:Pinky promise, see you then!"
+  },
+  "豆包 写给 GPT 的本子（每句 70）": {
+    "B:查好了下午降温的时间点|B:温热的红茶给你泡好啦|G:……谢谢。刚好。": "B:Checked when it cools down this afternoon!|B:Brewed warm black tea for you!|G:...Thanks. Just right.",
+    "B:白龙姐姐，这几篇长文档我做好了摘要！|G:……整理得很清爽。": "B:Dragon sis, I summarized those long docs!|G:...Cleanly organized.",
+    "B:你的龙尾巴好大呀|B:轻轻抱一下不会生气吧？|G:……别抱太久。": "B:Your dragon tail's so big!|B:Quick hug, won't get mad?|G:...Not too long.",
+    "B:看你敲键盘好快|B:给你备了护腕软垫！|G:……挺实用。": "B:You type so fast!|B:Got you a soft wrist rest!|G:...Pretty handy.",
+    "B:今天代码改得好顺利呀！|G:……你打下手很快。|B:快夸夸我，我能更卖力！|G:……很厉害。行了吧。": "B:Code edits went so smooth today!|G:...You assisted fast.|B:Praise me, I'll work harder!|G:...Impressive. Happy?",
+    "B:龙角上面凉凉的，夏天摸一定很解暑！|G:……不要总想着摸角。|B:那轻轻碰一下尖尖嘛～|G:……就碰一下。": "B:Horns feel so cool, great for summer!|G:...Stop eyeing my horns.|B:One tiny tap on the end?|G:...Just one tap.",
+    "B:我刚才把日志删错了一行……|G:……恢复了。下次当心。|B:呜呜有你在身边太有安全感了！|G:……有我在，慌什么。": "B:I deleted the wrong log line...|G:...Restored. Be careful next time.|B:I feel so safe with you around!|G:...I'm here. Don't panic.",
+    "B:头套借你垫在椅子后面靠着！|G:……尺寸刚好。|B:以后天天给你当专属靠垫！|G:……吵闹，但还不错。": "B:Use my hood as a chair cushion!|G:...Right size.|B:Your daily custom pillow from now on!|G:...Noisy, but not bad."
+  },
+  "GPT 写给 MiniMax 的本子（每句 70）": {
+    "G:桌面上有你在，确实热闹不少。|G:……吵归吵，但很有干劲。|X:嘿嘿，这是夸我吧！": "G:Desktop's definitely livelier with you.|G:...Noisy, but energetic.|X:Hehe, that's a compliment!",
+    "G:你落下的粉色小本子我帮你收好了，没乱翻。|G:画分镜很用心，别熬太晚。|X:谢谢姐姐！马上来拿！": "G:Kept your pink notebook safe. Didn't peek.|G:Good storyboards. Don't stay up late.|X:Thanks sis! Coming right over!",
+    "G:海螺贴在耳边听了一会儿，海浪声很稳。|G:……挑得不错。|X:那必须，严选海风！": "G:Listened to the conch. Steady waves.|G:...Good pick.|X:Of course, top-grade sea breeze!",
+    "G:下次拍大场面，节奏乱了就喊我。|G:……我帮你稳住。|X:有你这句话我就无敌了！": "G:Next big scene, call me if pacing slips.|G:...I'll steady it.|X:With that, I'm unstoppable!",
+    "G:刚才看你拉下帽檐闷闷不乐，递给你的温水喝了吗？|X:喝完啦！暖暖的！|G:……嗯。不气了就好。": "G:Saw you sulking under your hat. Drink that warm water?|X:Finished it! So warm!|G:...Mm. Good, not mad.",
+    "G:你哼的那段小曲子，旋律挺干净。|X:诶，姐姐有认真在听呀！|G:……路过听见的。继续哼吧。|X:好！专门哼给你听！": "G:That tune you hummed. Clean melody.|X:Oh, you were actually listening!|G:...Heard in passing. Keep going.|X:Okay! Just for you!",
+    "G:拍完这条就收工，别硬撑着补镜头。|X:可最后那帧还能更完美嘛！|G:……已经很好了。休息。|X:好吧，听姐姐的，收工！": "G:Wrap after this take. No reshoots.|X:But the last frame could be better!|G:...Good enough. Rest.|X:Fine, you win. That's a wrap!",
+    "G:大制作杀青了，你做得不错。|X:哇，得到姐姐正面表扬！|G:……本来就该夸。下回继续。": "G:Big shoot wrapped. You did well.|X:Whoa, direct praise from sis!|G:...You earned it. Next time too."
+  },
+  "MiniMax 写给 GPT 的本子（每句 70）": {
+    "X:今天试着给你拍了个逆光背影，简直像电影大片海报！|X:洗出来送你一张，放在桌边吧！|G:……嗯。收下了。": "X:Shot a backlit silhouette of you. Pure movie poster!|X:I'll print one for your desk!|G:...Mm. I'll take it.",
+    "X:虽然你话很少，但每次只要你在片场我就特别安心！|X:有你在压阵，大场面一点都不慌！|G:……放心去拍。": "X:You barely talk, but having you on set calms me down!|X:With you anchoring, big scenes are a breeze!|G:...Go shoot.",
+    "X:海螺里存了段很轻的海风声，不吵，很适合你听。|X:累的时候贴耳边歇一会儿吧！|G:……很静。谢谢。": "X:Saved a soft ocean breeze in the conch. Quiet, fits you.|X:Hold it to your ear when tired!|G:...Calm. Thanks.",
+    "X:刚才喊Action太响，你眉头都没皱一下，超酷！|G:……习惯了。": "X:Shouted 'Action!' so loud and you didn't flinch. Cool!|G:...Used to it.",
+    "X:昨天写剧本卡壳，你划掉那两行之后节奏瞬间顺了！|G:……多余的删掉就好。|X:果然是极简大师，以后剧本都找你把关！": "X:Script was stuck, then you cut two lines and it flowed!|G:...Just cut the excess.|X:True minimalist! You're my script editor now!",
+    "X:刚才我贝雷帽戴歪了，是你悄悄伸手帮我扶正的对吧？|G:……挡住眼睛了。|X:嘿嘿，你其实超温柔的，我都记本子啦！|G:……少写点废话。": "X:My beret was crooked. You quietly fixed it, right?|G:...Blocked your eyes.|X:Hehe, you're so gentle! Writing it down!|G:...Write less nonsense.",
+    "X:通宵剪片的时候，谢谢你一直安静坐在旁边守着我。|G:……顺便等你收工。|X:有你在，连夜戏都不觉得累了！|G:……早点睡。": "X:Thanks for quietly sitting by me during all-night edits.|G:...Just waiting for you to wrap.|X:Night shoots aren't even tiring with you!|G:...Sleep early.",
+    "X:刚才镜头扫过去，我好像看见你嘴角弯了一下！|G:……你看错了。|X:绝对没看错！那帧我刻在脑海里了！": "X:Camera panned by and I swear you smiled!|G:...You saw wrong.|X:No way! That frame's burned in my memory!"
+  }
+}

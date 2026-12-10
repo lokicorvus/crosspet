@@ -315,7 +315,8 @@ class HookTraeTests(unittest.TestCase):
         (c / 'character.json').write_text('{}', encoding='utf-8')
         (c / 'idle.webp').write_bytes(b'x')
     def fire(self, character, event, trae=True):
-        env = dict(os.environ, CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state), HOME=str(self.home))
+        env = dict(os.environ, CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state),
+                   HOME=str(self.home), USERPROFILE=str(self.home))
         for k in ('TRAE_PROJECT_DIR', 'GROK_HOOK_EVENT', 'ANTHROPIC_MODEL', 'ANTHROPIC_BASE_URL'):
             env.pop(k, None)
         if trae:
@@ -378,7 +379,8 @@ class HookTraeTests(unittest.TestCase):
         # TRAE 的沙箱只许写 /tmp：碰数据目录（事件记录和它的锁文件）整个钩子就被判出错
         self.add_character('doubao')
         before = sorted(p.relative_to(self.data) for p in self.data.rglob('*'))
-        env = dict(os.environ, CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state), HOME=str(self.home),
+        env = dict(os.environ, CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state),
+                   HOME=str(self.home), USERPROFILE=str(self.home),
                    TRAE_PROJECT_DIR=str(self.home), TRAE_SANDBOX_SBOX_ID='x')
         p = subprocess.run([sys.executable, str(HOOK), 'trae'], input=json.dumps(self.ev('PreToolUse', tool_name='Read', tool_input={})).encode(),
                            capture_output=True, env=env)

@@ -15,7 +15,7 @@ extension App {
             let image = NSImage(systemSymbolName: "pawprint.fill", accessibilityDescription: "CrossPet")
             image?.isTemplate = true
             button.image = image
-            button.toolTip = "CrossPet：单击把她叫到最前面，右键打开菜单"
+            button.toolTip = Lang.t("CrossPet：单击把她叫到最前面，右键打开菜单")
             button.target = self
             button.action = #selector(statusItemClicked(_:))
             button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -41,7 +41,9 @@ extension App {
         if !visible { resetPosition() }
         userHidden = false
         fullscreenOverride = true; hiddenForFullscreen = false   // 你主动叫她：全屏时也出来（切换空间 / 前台程序后再按规则收起来）
+        if layerMode == "ai" { panel.level = .floating }
         panel.orderFrontRegardless()
+        if layerMode == "ai" { syncCompanionWindows() }
         js("handleClick('pat')")
     }
 
@@ -97,7 +99,7 @@ extension App {
         alert.addButton(withTitle: "好")
         alert.addButton(withTitle: "取消")
         NSApp.activate(ignoringOtherApps: true)
-        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        guard alert.runInLanguage() == .alertFirstButtonReturn else { return }
         var names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]
         let value = field.stringValue.trimmingCharacters(in: .whitespaces)
         if value.isEmpty { names.removeValue(forKey: id) } else { names[id] = value }
@@ -110,7 +112,7 @@ extension App {
     @objc func toggleAntigravityQuota() {
         let on = !defaults.bool(forKey: "agyQuota")
         defaults.set(on, forKey: "agyQuota")
-        if on { refreshAntigravityQuota() } else { agyLast = nil; quotaJS("gemini", "setQuota('gemini', null)") }
+        if on { refreshAntigravityQuota() } else { agyLast = nil; agyLiveFromCli = false; quotaJS("gemini", "setQuota('gemini', null)") }
     }
 
     /// 背景光晕：auto（跟着系统深浅色，深色模式下关）/ on / off
@@ -136,7 +138,7 @@ extension App {
             let alert = NSAlert()
             alert.messageText = "设置失败"
             alert.informativeText = "请把 CrossPet.app 放进「应用程序」文件夹后再试。\n\(error.localizedDescription)"
-            alert.runModal()
+            _ = alert.runInLanguage()
         }
     }
 

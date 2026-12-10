@@ -1,0 +1,463 @@
+{
+  "出场（每句 45）": {
+    "月亮这边的 Kimi 来啦～今天想听什么曲子？": "Kimi from the moon is here~ What tune today?"
+  },
+  "idle：闲着（每句 45）": {
+    "（轻轻晃着脚，哼着调子）": "*swings feet gently, humming a tune*",
+    "今天想听什么曲子呀～": "What piece do you wanna hear today~",
+    "月亮今天也很亮呢～": "The moon is so bright today too!"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿……再摸一下下": "Hehe... just one more pat",
+    "头发要乱掉啦～": "My hair's gonna get messy~",
+    "被夸了！今天多拉一首给你听": "Yay, praise! I'll play an encore for you"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "吓、吓了我一跳！": "Whoa, y-you startled me!",
+    "弦差点断了！": "My string almost snapped!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "（拉了一小段）": "*plays a short little melody*",
+    "这段旋律送给你～": "This little melody is for you~"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "坐久了，活动一下手指": "Sat too long, stretching my fingers!",
+    "嗯——舒服！": "Mmmm... that feels great!"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "有点困了……": "Getting a little sleepy...",
+    "练了好久的琴，眼睛要眯起来了": "Practiced so long, my eyes are closing..."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "……（抱着靠垫睡着了）": "...*fast asleep hugging a cushion*",
+    "唔……月亮……": "Mmm... the moon...",
+    "（梦里还在哼调子）": "*still humming a tune in her sleep*"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "额度……快拉不动了……": "Quota's low... can barely play...",
+    "今天的份好像用得差不多了": "Think I'm almost out for today...",
+    "弓都举不起来了……": "Can't even lift my bow anymore..."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "嗯嗯，你说你说！": "Mhmm, go on, tell me!",
+    "我在听哦，一个字都不会漏～": "I'm listening! Won't miss a word~",
+    "慢慢讲，我记得住的": "Take your time, I'll remember it all"
+  },
+  "thinking：在想（每句 45）": {
+    "让我想想……旋律快出来了": "Let me think... the melody's coming!",
+    "嗯……这里应该接哪个音呢": "Hmm... which note comes next here?",
+    "（手指在脸颊上打拍子）": "*taps a beat gently on her cheek*"
+  },
+  "reading：在读资料（每句 45）": {
+    "我看看谱子……": "Let me check the score...",
+    "原来是这样写的呀": "Ooh, so that's how it's written!",
+    "这一页……好，下一页！": "This page... okay, next page!"
+  },
+  "writing：在写东西（每句 45）": {
+    "我来写～像写谱子一样": "I'll write it~ Just like a score",
+    "一个音符一个音符地落下去": "Note by note, onto the page...",
+    "写得工工整整的哦": "Writing it nice and neat for you!"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "开演！": "Showtime!",
+    "交给我，马上就好！": "Leave it to me, done in a flash!",
+    "节拍对上了，开始！": "Tempo's locked in, let's go!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "我找找看……在哪一页呢": "Let me look... which page is it on?",
+    "翻一翻乐谱，应该就在这里": "Flipping the score, it's right here...",
+    "找到啦？……还没，再找找！": "Found it? ...Nope, still looking!"
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "这一段请你来拉～": "You take this part for me~",
+    "合奏开始，你负责这个声部！": "Ensemble time! You've got this part!",
+    "拜托啦，我在旁边给你打拍子": "Counting on you! I'll keep the beat"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "好耶！演完啦～": "Yay! Performance complete~",
+    "成功了成功了！": "We did it, we did it!",
+    "这一曲很完美吧！": "That piece was flawless, right!"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "谢幕～（鞠躬）": "Taking a bow~ *bows*",
+    "这么大的活，一曲就演完啦！": "Huge job, finished in one piece!",
+    "掌声在哪里～": "Where's my applause~"
+  },
+  "oops：出错了（每句 45）": {
+    "啊……拉错了一个音": "Ah... I hit an off-key note",
+    "出了点小差错，我马上改！": "Tiny slip-up, fixing it right now!",
+    "欸？刚才那里不对……": "Huh? That part wasn't right..."
+  },
+  "drawing：画图（每句 45）": {
+    "画一张封面给你～": "Drawing an album cover for you~",
+    "月亮要画成银色的": "Gotta paint the moon in silver!",
+    "颜色调得刚刚好": "The colors blended just right!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "把乐谱整理一下，留下最好听的几段": "Tidying the score, keeping the best parts",
+    "收拢收拢，系上蝴蝶结～": "Fold it neat and tie a ribbon~",
+    "太长了，我来压一压": "Way too long, let me trim it down!"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "这两首你想听哪一首？": "Which of these two tunes do you want?",
+    "左边还是右边呀？": "Left one or right one?",
+    "你来选，我照着拉～": "You pick, and I'll play along~"
+  },
+  "update：有新版本（每句 45）": {
+    "有新东西！是礼物吗？": "Ooh, something new! Is it a gift?",
+    "拆开看看～": "Let's unwrap it and see~",
+    "新版本，新曲子！": "New update, new tunes!"
+  },
+  "bye：道别（每句 45）": {
+    "我先回月亮上啦，下次见～": "Heading back to the moon, see you~",
+    "琴收好了，拜拜～": "Violin's packed away, bye-bye!",
+    "下次给你拉新曲子！": "I'll play a new piece next time!"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "这边也安排上啦": "Got this side lined up too!",
+    "两个声部我一起拉！": "Playing both parts at once!",
+    "左手右手都没闲着～": "Both hands are busy right now~"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "谱子掉了掉了！": "My sheet music's falling!",
+    "等、等一下，太多啦……": "W-wait a sec, too much at once...",
+    "一首一首来，马上轮到你！": "One tune at a time, you're up next!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……（抱着手臂）": "...*crosses arms*",
+    "不要晃啦，会走音的": "Stop shaking me, I'll go off-key!",
+    "哼，这样我不开心": "Hmph, that's not very nice!"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "我要生气了哦！": "I'm gonna get mad, really!",
+    "（鼓起脸）": "*puffs out cheeks*"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "别晃了！琴要掉了！": "Stop shaking! I'll drop my violin!",
+    "再晃我就不拉给你听了！": "Keep shaking and no more music!",
+    "真的生气了！！": "I'm really mad now!!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……（抱着琴转过去）": "...*hugs violin and turns away*",
+    "今天的曲子取消了": "Today's concert is canceled."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "月亮在转……": "The moon is spinning...",
+    "音符都飘起来了……": "All the notes are floating away..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……这样就想让我原谅你吗": "...You think that'll win me over?",
+    "（偷偷笑了一下）": "*sneaks a little smile*",
+    "那……再说一句好听的": "Well... say one more sweet thing"
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "下次要好好听我拉完哦": "Listen till the end next time, okay?",
+    "那我们和好啦！": "Okay, we're friends again!"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "正演着呢，别晃呀～": "Mid-performance here, don't shake~",
+    "手一抖就拉错音啦": "If my hand slips, I'll go off-key!",
+    "等我把这段拉完！": "Wait till I finish this phrase!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃我也没用哦，还在等你选呢～": "Shaking won't help, still waiting on you~",
+    "快选一首嘛": "Come on, pick a tune!",
+    "你选好我才能开始呀": "I can't start until you choose!"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "好几首一起拉，已经很忙啦～": "Juggling tunes here, super busy~",
+    "别晃，谱子要掉了！": "Don't shake, my sheets will fall!",
+    "手都不够用了！": "I don't have enough hands!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "拉完了……刚才真的有点晕": "Finished... I got kinda dizzy there",
+    "一边被晃一边干活，好难": "Working while getting shaken is hard!"
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "干活的时候还一直晃，好过分……": "Shaking me while I work is so mean...",
+    "我认真演，你却一直晃我": "I played seriously and you shook me!",
+    "哼，下次不给你拉曲子了": "Hmph, no violin for you next time!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "干活时还一直晃！今天不演了！": "Shaking me mid-task! Show's over!",
+    "琴弦都要被你晃断了！": "You almost snapped my strings!"
+  },
+  "greet_morning（每句 45）": {
+    "早上好～来一首晨曲吧": "Good morning~ Time for a morning tune!",
+    "早安！今天也一起加油～": "Morning! Let's do our best today!"
+  },
+  "greet_noon（每句 45）": {
+    "中午啦，先吃饭再干活哦": "It's noon! Eat lunch before working",
+    "午饭时间～": "Lunchtime~"
+  },
+  "greet_afternoon（每句 45）": {
+    "下午好～困了吗？我拉一段提提神": "Afternoon~ Sleepy? Here's a peppy tune",
+    "下午茶配小夜曲～": "Afternoon tea with a serenade~"
+  },
+  "greet_evening（每句 45）": {
+    "晚上好～月亮出来啦": "Good evening~ The moon is out!",
+    "傍晚的风好舒服～": "The evening breeze feels so nice!"
+  },
+  "greet_night（每句 45）": {
+    "夜深了，要早点休息哦": "It's late, get some rest soon, okay?",
+    "月亮都升得好高了": "The moon is already so high up!"
+  },
+  "greet_dawn（每句 45）": {
+    "这么晚还没睡呀……": "Still awake this late...?",
+    "（揉眼睛）你也还醒着吗？": "*rubs eyes* You're still up too?"
+  },
+  "fest_halloween（每句 45）": {
+    "不给糖就捣蛋～": "Trick or treat~",
+    "万圣节快乐！今晚的月亮好圆": "Happy Halloween! The moon's so full!"
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐！给你拉一首铃儿响叮当～": "Merry Christmas! Jingle Bells for you~"
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐！新的一年也请多指教～": "Happy New Year! Let's have a great year~",
+    "倒数结束，干杯！": "Countdown's over, cheers!"
+  },
+  "fest_spring（每句 45）": {
+    "过年好！给你拉一段喜庆的～": "Happy Lunar New Year! A festive tune~",
+    "新春快乐！": "Happy Spring Festival!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵节快乐～月亮和灯笼都好亮": "Happy Lantern Festival! Everything glows",
+    "一起去看灯吧": "Let's go see the lanterns together!"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康～": "Happy Dragon Boat Festival~",
+    "粽子是甜的还是咸的呀？": "Sweet zongzi or savory ones?"
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐！今天是我的主场～": "Happy Mid-Autumn! Tonight's my stage~",
+    "月亮最圆的一天，一起赏月吧": "Fullest moon tonight, let's watch it!"
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐～出去玩吗？": "Happy National Day~ Going anywhere?",
+    "假期啦！带上琴出发": "Holiday time! Violin packed, let's go!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服！好合身呀～": "Ooh, new outfit! Fits you so well~"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "认识你啦，请多指教～": "Nice to meet you, let's get along~",
+    "好朋友！这首曲子送你": "Besties! This piece is for you!",
+    "挚友！月亮作证～": "Soulmates! The moon's our witness~"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "今天{n}轮，像一整首曲子": "{n} done today, like a whole piece!",
+    "我{n}轮，你{m}轮呀": "I did {n}, you did {m}!"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "我在旁边打拍子嘛": "I was keeping the beat for you!",
+    "明天我拉快一点！": "I'll pick up the tempo tomorrow!"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次，我{n}次～": "You got {m}, I got {n}~"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "因为我乖乖的嘛～": "Because I'm well-behaved~"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "一起{h}小时，拉了好多曲": "{h}h together, so many tunes played!"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "再站一会儿嘛～": "Stay just a little longer~"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天啦，给你拉一曲": "Day {d} together! Here's a tune for you"
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "要开演奏会庆祝！": "Concert time!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "午饭我来煮～": "I'll cook lunch today~",
+    "我做了月亮饭团": "I made moon-shaped rice balls!",
+    "吃完我拉一曲～": "I'll play a piece after we eat!"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "加班的话我泡茶": "Working late? I'll brew some tea!",
+    "我拉首提神的曲": "I'll play a wake-up tune!",
+    "晚安，月亮出来了": "Good night, the moon is up~"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他今天哼歌了耶": "Ooh, they were humming today!",
+    "给他拉首轻松的": "I'll play them a breezy tune!",
+    "他会开心起来的～": "They'll cheer right up~"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今晚月亮好圆": "The moon is so full tonight!",
+    "下雨适合拉慢板": "Rainy days are made for adagio",
+    "那在屋里听曲子吧": "Let's stay in and listen to music!"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "新同学会拉琴吗": "Can the new friend play violin?",
+    "我写首欢迎曲": "I'll write a welcome piece!",
+    "欢迎新同学～♪": "Welcome, new friend~"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "谱子……不，代码乱了": "The score... oops, the code's messy!",
+    "我把它理一理": "Let me tidy it right up!",
+    "修好啦，像调好弦": "All fixed, just like tuned strings!"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末去听音乐会吗": "Concert this weekend, maybe?",
+    "我带琴去野餐！": "I'll bring my violin to the picnic!",
+    "周末给大家拉琴": "Weekend violin show for everyone~"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "他刚摸了我的头～": "They just patted my head~",
+    "我乖乖排队～": "Lining up nicely for pats!",
+    "摸完我拉一曲谢谢": "I'll play a thank-you tune after!"
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "辛苦啦，我拉一曲庆祝": "Great job! A tune to celebrate!",
+    "这一轮好长呀": "That was such a long task!",
+    "做完啦！鞠躬～": "All done! Take a bow~",
+    "好厉害！掌声送给你": "Amazing! Big applause for you!",
+    "给你泡了茶，歇歇": "Brewed you some tea, go rest!",
+    "我一直在旁边打拍子": "I kept the beat for you the whole time!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "嘿嘿，谢幕～": "Hehe, taking a bow~",
+    "谢谢你听完～": "Thanks for listening to the end!"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "你、你冒烟了！": "Y-you're steaming!",
+    "别气别气……": "Don't be mad, don't be mad...",
+    "我小声拉首慢的": "I'll play a soft, slow tune",
+    "深呼吸，跟着节拍": "Deep breaths, follow my tempo!",
+    "喝口茶消消气": "Sip some tea to cool down",
+    "我给你拉首安静的": "I'll play something calm for you",
+    "不气了，我在呢": "It's okay, I'm right here!",
+    "谁惹你，我不拉给他": "Whoever upset you gets no music!",
+    "靠着我听一会儿琴": "Lean on me and listen for a bit"
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "我、我没生气……": "I-I'm not mad...",
+    "呼，好多了": "Phew, much better now!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "我也想被摸摸……": "I want a head pat too...",
+    "我、我也乖乖的呀": "I-I've been good too!"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "下次一起被摸～": "Let's get pats together next time~",
+    "嘿嘿，我乖嘛": "Hehe, I was being good!"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "我拉小声一点": "I'll play a bit softer...",
+    "给她盖条毯子": "Let's tuck her in with a blanket",
+    "给她拉首摇篮曲": "Playing her a gentle lullaby~",
+    "月亮会守着你的": "The moon will watch over you"
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "戳到你的脸了": "They poked your cheek!",
+    "疼不疼呀？": "Does it hurt?",
+    "我给你揉揉": "Let me rub it better!",
+    "别戳她啦～": "Hey, stop poking her~",
+    "戳完要摸摸哦": "Give her a pat after poking!"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "脸要被戳扁啦": "My cheek's gonna go flat!"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "拉错一个音而已": "Just one off-key note!",
+    "没事，再来一遍": "No worries, try from the top!",
+    "我帮你看看谱子": "Let me check the score with you",
+    "我陪你一起改": "I'll help you fix it together!",
+    "错了也没关系的": "Making mistakes is totally fine!",
+    "下一遍一定对！": "You'll nail it next take!"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "我再拉一遍！": "I'll play it again!"
+  },
+  "小本子：手写批注（每句 18）": {
+    "前奏开始啦～": "Prelude begins~",
+    "第一小节！": "First measure!",
+    "调好弦了": "Strings all tuned",
+    "旋律渐渐熟了": "Melody feels right",
+    "拉了好多段呢": "Played so much!",
+    "一起合奏真开心": "Fun duet with you",
+    "几百轮了呀！": "Hundreds of tasks!",
+    "谱子堆成山了": "Scores piled high",
+    "是一首长长的曲子": "Such a long piece",
+    "上千轮了！": "A thousand tasks!",
+    "这是交响曲了吧": "It's a symphony!",
+    "拉了几小时～": "Played for hours~",
+    "休息一下手指": "Rest my fingers",
+    "喝口茶再继续": "Tea break first!",
+    "好久好久了": "It's been so long",
+    "弓毛都磨亮了": "Bow hair's shiny!",
+    "陪你到月亮升起": "Here til moonrise",
+    "一百小时了！": "A hundred hours!",
+    "月亮都圆了好几次": "Many full moons!",
+    "嘿嘿，再摸一下": "Hehe, one more!",
+    "头发要乱掉啦": "My hair's messy!",
+    "被摸头了～": "Got a head pat~",
+    "你很喜欢摸头呀": "You love pats!",
+    "摸着摸着想哼歌": "Makes me hum!",
+    "乖乖给你摸": "All yours to pat",
+    "摸了上百次了": "Over 100 pats!",
+    "头顶都暖暖的": "So warm on top!",
+    "最喜欢你摸了": "Best pats ever!"
+  },
+  "小本子：落款（每句 28）": {
+    "今天也一起加油～ · Kimi": "Let's do our best! - Kimi",
+    "♪ 月亮上的 Kimi": "Kimi from the moon",
+    "月亮好高了，快睡吧": "Moon's high, time for bed",
+    "给你拉首摇篮曲～": "A lullaby just for you~",
+    "今天的曲子好长呀": "Today's piece was so long",
+    "拉了一整天，手酸酸": "Played all day, hands ache",
+    "好久不见，谱子都落灰了": "Long time! Dusty scores",
+    "你回来啦！我拉一曲": "You're back! Here's a tune",
+    "纪念日！开演奏会～": "Anniversary concert time~",
+    "今天的月亮为你圆": "Tonight's moon is for you"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "I:你好呀！我是月亮来的Kimi|B:你好！我是生活助手豆包～|I:你的名字听起来好软！": "I:Hi! I'm Kimi from the moon!|B:Hi! I'm Doubao, your helper~|I:Ooh, your name sounds so soft!",
+    "B:你的小提琴箱真好看！|I:里面装着月光的旋律哦～": "B:Your violin case is so pretty!|I:It holds moonlight melodies inside~",
+    "I:你腰上挂着的是什么呀？|B:录音笔！记录日常声音的": "I:What's that clipped to your waist?|B:A voice recorder for daily sounds!",
+    "B:月亮上真的有兔子吗？|I:有好多好多软绵绵的梦～": "B:Are there really bunnies on the moon?|I:Lots and lots of fluffy dreams~",
+    "I:你抱的头套好像满月哦！|B:嘿嘿，圆滚滚的豆包头！": "I:Your plush hood looks like a full moon!|B:Hehe, my round little Doubao hood!",
+    "B:你想查什么乐谱我帮你搜！|I:想搜一首关于晚风的歌～": "B:Need any sheet music? I'll search!|I:A song about the evening breeze~",
+    "I:我拉琴，你对着录音笔唱！|B:啦啦啦～（唱跑调了）|I:噗，跑调也很可爱呀～": "I:I'll play, you sing into the mic!|B:La la la~ *sings off-key*|I:Pfft, off-key is cute too!",
+    "B:我把你的琴谱看倒啦！|I:哈哈，难怪听着像新曲子": "B:Oops, I held your score upside down!|I:Haha, no wonder it sounded brand new!",
+    "I:你说话的节奏好像打击乐！|B:收到！豆包牌节奏鼓点！": "I:Your voice has a percussion beat!|B:Roger! Doubao-brand drumbeats!",
+    "B:送你一颗草莓味硬糖提神！|I:甜甜的，像跳跃的高音符～": "B:Strawberry candy for a pick-me-up!|I:So sweet, like bouncing high notes~",
+    "I:借你的头套当节拍器捏捏|B:捏一下换一个音效哦～": "I:Can I squish your hood as a metronome?|B:Each squish makes a new sound effect!",
+    "B:今天代码跑得像交响乐！|I:那今晚一定是欢庆乐章！": "B:The code ran like a symphony today!|I:Then tonight's a festive movement!",
+    "I:我专门为你写了一支小调！|B:真的吗？！名字叫什么呀？|I:就叫《豆包的圆圆晴天》～": "I:I wrote a little tune just for you!|B:Really?! What's it called?|I:'Doubao's Round Sunny Day'~",
+    "B:拉累了吧？头套借你枕着！|I:靠着你，好像靠在月亮上～": "B:Tired from playing? Use my hood!|I:Leaning on you feels like the moon~",
+    "I:你是我在地球最好的朋友啦！|B:太荣幸啦！宇宙级好闺蜜！": "I:You're my best friend on Earth!|B:What an honor! Cosmic besties!",
+    "B:就算全世界吵闹我都听你拉琴|I:那我永远做你的专属乐手～": "B:Even in a loud world, I'll hear you!|I:Then I'll be your musician forever~",
+    "I:下次带你去月球开音乐会！|B:好嘞！我给全场当报幕员！": "I:Next time, a concert on the moon!|B:Got it! I'll be the emcee!",
+    "B:今天也要一起开心度过哦！|I:奏响今天的第一乐章～": "B:Let's have a fun day together!|I:Starting today's first movement~"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:哇！小提琴声好空灵呀！|I:从月亮带来的旋律哦～": "X:Whoa! Your violin sounds so dreamy!|I:A melody brought from the moon~",
+    "X:（举海螺）海声配琴声绝了！|I:像海浪在月亮下跳舞呢！": "X:*holds conch* Waves plus violin, gold!|I:Like ocean waves dancing under the moon!",
+    "X:能请你在我片里拉配乐吗？|I:好呀！是什么情绪的画面？|X:暖暖的、带着点小冒险！": "X:Will you score my next film?|I:Sure! What's the mood of the scene?|X:Warm, with a spark of adventure!",
+    "X:你的裙摆转起来超有节奏感|I:因为心里一直哼着华尔兹～": "X:Your skirt twirls with such rhythm!|I:I'm always humming a waltz inside~",
+    "X:（递录音笔）最近在写啥曲？|I:写一首给敲键盘的夜曲！": "X:*hands mic* What are you composing?|I:A nocturne for typing on keyboards!",
+    "X:Action！拉响主题曲！|I:呜哇，第一小节起飞啦！|X:画面瞬间活了，太神啦！": "X:Action! Hit the theme song!|I:Whoa, bar one is taking off!|X:The scene came alive! Pure magic!",
+    "X:我哼的调子你能记成谱吗？|I:哼给我听，马上变协奏曲！": "X:Can you transcribe what I hum?|I:Hum it! Instant concerto coming up!",
+    "X:海螺和琴弦居然能合奏耶！|I:大海的共鸣箱，好浪漫～": "X:A conch and strings actually duet!|I:The sea's soundbox, so romantic~",
+    "X:这段转场缺个清脆的尾音！|I:叮——拨一下弦怎么样？|X:就是这个感觉！一条过！": "X:This cut needs a crisp ending note!|I:Pling! How about plucking a string?|X:That's the vibe! One take!",
+    "X:咱俩一聊声音就停不下来！|I:因为世界本来就是交响乐嘛": "X:We talk sound and never stop!|I:Because the world is a symphony!",
+    "X:给你拍个拉琴的MV吧！|I:要在月光下拍哦，拜托啦！": "X:Let me shoot a violin MV for you!|I:Under the moonlight, please!",
+    "X:小本子画分镜，你旁边写谱|I:音画同步，最佳拍档呢！|X:冲呀，今晚搞定主题曲！": "X:I storyboard, you write the score!|I:Sound and vision, best duo ever!|X:Let's finish the theme tonight!",
+    "X:你发呆做梦时我偷偷录了琴|I:诶，那段即兴我都没记住呢": "X:I taped you playing while daydreaming!|I:Huh? I didn't even remember that!",
+    "X:录音笔里存满咱俩的合奏啦|I:等以后开场迷你音乐会吧！": "X:My recorder's full of our duets!|I:Let's throw a mini concert someday!",
+    "X:海螺贴耳边，听出我编的曲？|I:听出来啦，加了海风前奏！|X:知音！果然只有你秒懂！": "X:Listen to the conch! Hear my track?|I:Yes! You added a sea-breeze intro!|X:Soulmate! Only you catch it!",
+    "X:拍累了听你拉曲子秒回血！|I:那我多拉一首摇篮曲给你～": "X:Your violin heals my shoot fatigue!|I:Then I'll add a lullaby for you~",
+    "X:下次换你当导演，我来配音|I:好呀，拍一部月亮奇幻片！": "X:Next time you direct and I voice-act!|I:Yes! Let's make a moon fantasy film!",
+    "X:咱俩的声音收藏夹快满啦！|I:那就再开一本新乐谱和本子|X:好！一直录到天荒地老！": "X:Our sound collection is almost full!|I:Let's start a fresh score and book!|X:Deal! Rolling till the end of time!"
+  },
+  "conduct：闲着时拿琴弓当指挥棒，指挥想象中的乐队（每句 45）": {
+    "一、二、三，弦乐进～": "One, two, three - strings, come in!",
+    "月亮乐团，预备——起！": "Moon orchestra, ready... and play!",
+    "这一段要轻轻的哦～": "Keep this part nice and soft~"
+  }
+}

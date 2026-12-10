@@ -1,0 +1,65 @@
+{
+  "桌宠自己说的几句，{name} 是她的名字（每句 45）": {
+    "{name}到！": "{name}, here!",
+    "唔…你回来啦": "Mm... welcome back.",
+    "{name} 在这儿～": "{name} is right here.",
+    "我先走啦～下次重新打开 AI 我再出来": "Off for now. Open your AI and I'll be back!"
+  },
+  "小本子：手写批注（每句 18）": {
+    "刚开始": "Just starting.",
+    "开工啦": "Time to work!",
+    "不少轮了": "Quite a few now.",
+    "越来越熟": "Getting smoother.",
+    "继续加油": "Keep it up!",
+    "几百轮了": "Hundreds done!",
+    "一起好久了": "So long together.",
+    "上千轮了": "Over 1,000 tasks!",
+    "真了不起": "So impressive!",
+    "快写满了": "Almost full!",
+    "几个小时": "A few hours in.",
+    "休息下": "Take a break.",
+    "好久了": "Quite a while.",
+    "别太累": "Don't overdo it.",
+    "一百小时": "100 hours!",
+    "很久了": "A long time now.",
+    "谢谢陪伴": "Glad you're here!",
+    "再来": "One more!",
+    "好多次了": "So many times.",
+    "很舒服": "Feels so nice.",
+    "头发乱了": "My hair's messy.",
+    "习惯了": "Used to it now.",
+    "最喜欢": "My favorite!"
+  },
+  "小本子：落款（每句 28）": {
+    "写到这里": "That's all for today.",
+    "夜深了，晚安": "It's late. Good night.",
+    "早点睡吧": "Get some sleep soon.",
+    "今天好忙": "What a busy day.",
+    "辛苦啦": "Great work today!",
+    "好久不见": "Long time no see.",
+    "你回来啦": "Welcome back!",
+    "纪念日快乐": "Happy anniversary!",
+    "又一个纪念日": "Another anniversary!"
+  },
+  "小本子：角色没挑出落款时的默认落款（带名字的是那个角色的）（每句 28）": {
+    "—— 今天也加油 · Claude": "Do your best - Claude",
+    "—— 咕噜咕噜～": "Blub blub~",
+    "—— 已入账 · GLM": "On the books - GLM"
+  },
+  "朋友留言：刚认识、慢慢熟了（每句 70）": {
+    "你好呀": "Hi there!",
+    "初次见面": "Nice to meet you.",
+    "请多关照": "Looking forward to working with you.",
+    "最近常见到你": "Been seeing you around a lot lately.",
+    "一起站着挺好的": "It's nice standing here together.",
+    "下次再一起玩": "Let's hang out again sometime."
+  },
+  "朋友留言：带数字（每句 70）": {
+    "一起站了 {h} 小时": "We've stood together for {h}h.",
+    "认识 {d} 天了": "Day {d} of knowing each other."
+  },
+  "路过别人的本子（每句 40）": {
+    "我也来看看": "Just stopping by for a peek.",
+    "到此一游": "Was here!"
+  }
+}

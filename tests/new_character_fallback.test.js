@@ -1,4 +1,4 @@
-// 新角色刚加进来（比如 MiniMax）：只有立绘和基础台词，还没有和别人的成对对话、小本子留言时，
+// 新角色刚加进来：只有立绘和基础台词，还没有和别人的成对对话、小本子留言时，
 // 和别人一起站着、升级、互相反应、翻小本子都不能出错，只是她不参与。node --test tests/new_character_fallback.test.js
 const test = require('node:test')
 const assert = require('node:assert/strict')
@@ -10,7 +10,7 @@ const NL = require('../app/web/notebook-lines.js')
 const TH = require('../app/web/notebook-themes.js')
 const BF = require('../app/web/notebook-backfill.js')
 
-const NEW = 'minimax'
+const NEW = 'not-written-yet'   // 要一个哪张表里都没有的 id；写真角色的话，她的台词一补齐这里就什么都没测到
 const OTHERS = ['claude', 'gpt', 'doubao']
 const seq = vals => { let i = 0; return () => vals[i++ % vals.length] }
 const rnds = [() => 0, () => 0.5, () => 0.999, seq([0, 0.3, 0.7, 0.1, 0.9])]

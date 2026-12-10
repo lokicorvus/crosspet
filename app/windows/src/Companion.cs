@@ -212,6 +212,8 @@ namespace CrossPet
             {
                 pet.CloseNotebook();   // 在她身上按下：小本子先收起
                 // 拖窗口要进系统的移动循环（松手才返回）：排到网页控件的回调返回之后
+                if (Host.HandleAppClick(pointer, Character, m.TryGetValue("onPet", out var onPet) && true.Equals(onPet),
+                    () => pet.ActivateDesktopApp(Character, Client, Js))) return;
                 if (pointer == "drag") ui.BeginInvoke(new Action(Drag));
                 else if (pointer == "click")
                     Js($"handleClick('pat', {Pet.Num(Convert.ToDouble(m["x"]))}, {Pet.Num(Convert.ToDouble(m["y"]))})");
@@ -385,6 +387,7 @@ namespace CrossPet
             }
             menu.Items.Add(new Forms.ToolStripSeparator());
             Add("设置…", () => pet.OpenSettingsFromCompanion());
+            Lang.Menu(menu.Items);
             // 和主桌宠一样：窗口从不拿焦点，菜单收不到「失去焦点」，鼠标在菜单外面按下就自己关
             var watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
             watch.Tick += (_, ___) => { if (Forms.Control.MouseButtons != Forms.MouseButtons.None && !MenuCovers(menu, Forms.Cursor.Position)) menu.Close(); };
@@ -457,8 +460,9 @@ namespace CrossPet
             if (closed || hwnd == IntPtr.Zero) return;
             if (ZOrderRule.Reraise(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
             {
-                Native.BringToTop(hwnd);
-                Pet.LogReraise($"额外那只（{Id}）");
+                var owners = Pet.ReraiseLogDue($"额外那只（{Id}）") ? Native.DescribeOwners(hwnd) : null;   // 补之前的样子
+                var result = Host.RestoreTopmost();
+                Pet.LogReraise($"额外那只（{Id}）", detail: $"{result}；{owners}");
             }
             else if (ZOrderRule.Lower(Host.Topmost, concealedShown, Native.IsTopmost(hwnd)))
             {

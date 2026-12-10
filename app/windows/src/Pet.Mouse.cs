@@ -42,12 +42,77 @@ namespace CrossPet
             if (!(m.TryGetValue("pointer", out var pv) && pv is string pointer)) return false;
             CloseNotebook();   // 在她身上按下（拖、点、右键）：小本子先收起（同 macOS 点面板外面）
             // 拖窗口要进系统的移动循环（松手才返回）、菜单要等弹出：都排到网页控件的回调返回之后
+            if (Host.HandleAppClick(pointer, current, m.TryGetValue("onPet", out var onPet) && true.Equals(onPet),
+                () => ActivateDesktopApp(current, m.TryGetValue("client", out var client) ? client as string : null, Js))) return true;
             if (pointer == "drag") ui.BeginInvoke(new Action(Drag));
             // 点的位置是网页坐标（CSS 像素）：网页要知道是不是点在「新功能」卡片的按钮上
             else if (pointer == "click") Js($"handleClick('pat', {Num(Convert.ToDouble(m["x"]))}, {Num(Convert.ToDouble(m["y"]))})");
             // 按住 Shift 右键才出现「开发者控制台」（macOS 版是 ⌥）
             else if (pointer == "menu") { var shift = m.TryGetValue("shift", out var sv) && sv is bool b && b; ui.BeginInvoke(new Action(() => ShowMenu(shift))); }
             return true;
+        }
+
+        readonly HashSet<string> pendingDesktopApps = new HashSet<string>();
+
+        internal async void ActivateDesktopApp(string character, string client, Action<string> notify)
+        {
+            var key = character + "@" + client;
+            if (!pendingDesktopApps.Add(key)) return;
+            try
+            {
+                var candidates = DesktopApps.Candidates(character, client, Store.ReadJson(Store.AppMap));
+                if (candidates.Count > 0)
+                {
+                    var window = Native.FindDesktopWindow(candidates);
+                    string appId = null;
+                    if (window == IntPtr.Zero)
+                    {
+                        appId = await Task.Run(() => FindInstalledDesktopApp(candidates));
+                        window = Native.FindDesktopWindow(candidates);
+                    }
+                    if (window != IntPtr.Zero)
+                    {
+                        if (!Native.FocusDesktopWindow(window)) notify("say('找到了窗口，但没能切到前台')");
+                        return;
+                    }
+                    if (appId != null)
+                    {
+                        Process.Start(new ProcessStartInfo(@"shell:AppsFolder\" + appId) { UseShellExecute = true });
+                        return;
+                    }
+                }
+                notify("say('没找到对应的桌面应用')");
+            }
+            catch (Exception e)
+            {
+                Store.Log($"Double-click {character}: {e.Message}");
+                notify("say('桌面应用没能打开')");
+            }
+            finally { pendingDesktopApps.Remove(key); }
+        }
+
+        static string FindInstalledDesktopApp(List<string> candidates)
+        {
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true));
+            dynamic folder = shell.NameSpace("shell:AppsFolder");
+            string match = null;
+            int best = int.MaxValue;
+            foreach (dynamic item in folder.Items())
+            {
+                try
+                {
+                    string id = item.ExtendedProperty("System.AppUserModel.ID") as string;
+                    int rank = DesktopApps.MatchRank(candidates, (string)item.Name,
+                        item.ExtendedProperty("System.Link.TargetParsingPath") as string,
+                        item.ExtendedProperty("System.Link.Arguments") as string, id);
+                    if (rank >= best) continue;
+                    match = id;
+                    best = rank;
+                    if (best == 0) break;
+                }
+                catch (System.Runtime.InteropServices.COMException) { } // 扫描期间某个快捷方式可能刚被卸载。
+            }
+            return match;
         }
 
         void Drag()

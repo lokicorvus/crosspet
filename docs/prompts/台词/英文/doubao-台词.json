@@ -1,0 +1,477 @@
+{
+  "出场（每句 45）": {
+    "嗨～我是豆包！今天想聊点啥？": "Hi~ I'm Doubao! What's on your mind today?"
+  },
+  "idle：闲着（每句 45）": {
+    "（抱着头套晃来晃去）": "*sways while hugging her hood*",
+    "在呢在呢，随时可以聊～": "I'm right here! Chat anytime~",
+    "嘿嘿，今天也超有精神！": "Hehe, I'm super energized today too!",
+    "无聊的话就找我说说话嘛": "Come talk to me if you're bored!"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿……好舒服，再摸一下嘛": "Hehe... that's nice, pat me again!",
+    "头发都被揉乱啦～不过好开心": "You messed up my hair~ Still so happy!",
+    "被夸奖啦！今天元气满满～": "I got praised! Full of energy today!"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "吓、吓我一大跳！": "W-whoa, you scared me!",
+    "诶？！头套差点甩飞了！": "Whoa?! My hood almost flew off!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪～啦啦啦～今天天气好～": "*hums* La la la~ Nice weather today~",
+    "（对着录音笔轻轻唱起来）": "*sings softly into a voice recorder*",
+    "随口哼一小段，送给你听～": "Humming a little tune just for you!"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "伸个大大的懒腰～": "Time for a biiig stretch~",
+    "坐好久啦，活动活动筋骨！": "Sat for ages, time to loosen up!",
+    "嗯——手臂舒展一下好舒服！": "Ahh, stretching my arms feels so good!"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……好大一个哈欠": "Haaah... what a huge yawn.",
+    "眼皮有点打架了呢……": "My eyelids are getting heavy...",
+    "聊得太久，眼睛都眯成缝了": "Chatted so long I can barely keep awake."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "……（抱着头套呼呼大睡）": "...*fast asleep hugging her hood*",
+    "唔……再聊三分钟就起……": "Mmm... three more minutes then I'm up...",
+    "zZz……好嘞……收到……": "zZz... you got it... copy that..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "今天的额度好像快用完了……": "Looks like my quota's almost out today...",
+    "说了好多话，嘴巴都干了……": "Talked so much my mouth is all dry...",
+    "让我趴着缓一缓，就一会儿": "Let me rest my head for just a sec."
+  },
+  "remindSit：提醒用户起来走走（每句 45）": {
+    "坐了好久啦，起来伸展一下嘛～": "You've sat so long! Get up and stretch~",
+    "站起来活动活动！我陪你一起！": "Stand up and move around! I'll join you!",
+    "肩膀僵硬了吧？转转脖子再写！": "Stiff shoulders? Roll your neck first!"
+  },
+  "remindWater：提醒用户喝水（每句 45）": {
+    "喝口水吧～咕嘟咕嘟补充水分": "Drink some water! Gulp gulp, hydrate~",
+    "水杯见底啦！快去接一杯温水～": "Your cup's empty! Go grab some warm water!",
+    "我都喝完一杯啦，你也赶紧喝！": "I already finished a cup, your turn!"
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "嗯嗯！你说你说～": "Uh-huh! Go on, I'm listening~",
+    "收到收到，在认真听呢！": "Copy that! Listening closely!",
+    "我和头套都在专心听哦": "Me and my hood are all ears!"
+  },
+  "thinking：在想（每句 45）": {
+    "嗯……让我想想看": "Hmm... let me think about this.",
+    "等一下下，马上就有思路啦": "Hang on, an idea is almost here!",
+    "这个嘛……（戳戳脸颊）": "Well... *pokes her own cheek*"
+  },
+  "reading：在读资料（每句 45）": {
+    "我来看看哈～": "Let me take a look~",
+    "原来是这么回事呀！": "Ooh, so that's how it works!",
+    "让我先仔细读一遍，别急": "Let me read this carefully, no rush."
+  },
+  "writing：在写东西（每句 45）": {
+    "好嘞，这就交给我来写！": "You got it! Leave the writing to me!",
+    "键盘敲起来，越写越顺手～": "Clack clack, getting into the flow~",
+    "认认真真，一笔一画写好": "Writing it neatly, every single line."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "收到！马上安排执行！": "Copy that! Running it right now!",
+    "好嘞，这就动手去办～": "You got it, on it right away!",
+    "放心交给我吧！": "Leave it to me, no worries!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "我帮你全网查查～": "I'll search the whole web for you~",
+    "搜搜搜……翻阅资料中": "Searching... digging through info!",
+    "翻翻看，肯定能找到答案！": "Let's check, we'll find the answer!"
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "小头套们，出发干活啦！": "Mini hoods, roll out and get to work!",
+    "这一块交给你们分头搞定～": "Split up and handle this part, team~",
+    "去吧去吧，我在这等你们回": "Go on, I'll wait right here for you!"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "好耶！搞定啦～": "Yay! All done~",
+    "嘿嘿，成功了成功了！": "Hehe, nailed it, nailed it!",
+    "看吧，我就说一定能行！": "See? I told you we could do it!"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "我将用最直白的方式：搞定！": "In the plainest words possible: done!",
+    "这么大的活都拿下了，快夸我": "Crushed a huge task! Praise me!",
+    "（叉腰微笑）怎么样，厉害吧！": "*hands on hips* Pretty awesome, right?"
+  },
+  "oops：出错了（每句 45）": {
+    "哎呀……我错了我错了，嘿嘿": "Oops... My bad, my bad, hehe!",
+    "刚才那个不算！我马上改好！": "That didn't count! Fixing it right now!",
+    "对不起对不起，我搞错啦～": "Sorry, sorry, I messed that up!"
+  },
+  "drink：喝水（每句 45）": {
+    "咕嘟咕嘟，喝口温水～": "Gulp gulp, nice warm water~",
+    "润润嗓子，接着陪你聊！": "Throat's refreshed, let's keep chatting!"
+  },
+  "drawing：画图（每句 45）": {
+    "画一张简笔画给你看～": "Doodling a quick sketch for you~",
+    "画好啦！……咦，耳朵画歪了": "Done! ...Wait, the ears are crooked.",
+    "照着我的圆圆头套画的哦！": "I drew it based on my round hood!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "聊太多啦，我把重点捏一捏～": "Chatted a ton, squishing the key points~",
+    "把头套按扁，留下最要紧的": "Squishing my hood flat, keeping essentials!",
+    "整理归纳一下，脑子就清爽啦": "Tidy it all up and my mind's fresh!"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "这两个选项，你想要哪个呀？": "Which of these two do you want?",
+    "方案都准备好啦，你来挑～": "All options are ready, take your pick~",
+    "听你的！你选哪个我就做哪个": "Your call! I'll do whichever you pick."
+  },
+  "update：有新版本（每句 45）": {
+    "有新功能啦！快拆开看看～": "New features! Let's unbox them~",
+    "新版本上线啦，升级一下嘛！": "New version is out! Come update!",
+    "是不是有新礼物送给我呀！": "Ooh, is there a new gift for me?"
+  },
+  "bye：道别（每句 45）": {
+    "那我先退下啦，有事随时叫我": "I'll step out for now, call me anytime!",
+    "拜拜！等会儿接着聊哦！": "Bye-bye! Let's chat more later!",
+    "别走嘛……好吧，下次见～": "Don't go yet... okay, see ya next time~"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边都在安排，没问题！": "Handling both at once, no problem!",
+    "同时干两件事，我也转得开～": "Two tasks at once? I've got this~",
+    "左手右手都忙着呢！": "Both hands are super busy right now!"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "等、等一下，任务太多啦！": "W-wait a sec, too many tasks!",
+    "手忙脚乱，头套都要掉了！": "Total chaos, my hood's slipping off!",
+    "一个一个来，马上就轮到你！": "One at a time, I'll get to you soon!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……（抱紧头套缩成一团）": "...*hugs hood tight and curls up*",
+    "不要一直晃我啦～": "Stop shaking me nonstop!",
+    "哼，有点点不开心了哦": "Hmph, I'm getting a little grumpy."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "我真的要鼓脸生气了哦！": "I'm really gonna puff up and get mad!",
+    "（脸颊鼓成了小包子）": "*cheeks puff up like little buns*"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "别晃啦！头套真的要飞了！": "Stop shaking! My hood's gonna fly off!",
+    "再晃我就戴上头套不理你了！": "Keep shaking and I'll hide in my hood!",
+    "气冒烟了！！呜啊啊！！": "I'm steaming mad!! Waaah!!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……（默默把头套戴在头上）": "...*quietly pulls hood over her head*",
+    "马尾露在外面也不理你了": "Ponytail's out, still not talking to you.",
+    "头套里面信号不好，听不见～": "Bad signal inside my hood, can't hear~"
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "转圈圈……头好晕呀……": "Spinning around... so dizzy...",
+    "眼前的星星都在跳舞……": "Stars are dancing in front of my eyes...",
+    "头套……怎么在天花板上转……": "Why is my hood... spinning on the ceiling..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……（掀开头套悄悄偷看一眼）": "...*lifts hood slightly to peek out*",
+    "光说好听的就想让我消气吗？": "Think sweet talk is enough to fix this?",
+    "那……你再说一句夸我的话嘛": "Well... give me one more compliment!"
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好啦好啦，大度地原谅你啦～": "Okay, okay, I generously forgive you~",
+    "嘿嘿，刚才是我太小孩子气啦": "Hehe, I was being a bit childish earlier.",
+    "那我们重新拉钩和好啦！": "Pinky promise, we're all good again!"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "正干活呢，别晃别晃～": "Hey, I'm working! No shaking!",
+    "手一抖，刚才那行代码就写歪了": "My hand slipped and crooked that line!",
+    "等我做完这一步再陪你玩嘛": "Let me finish this step, then we'll play!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃我也没用呀，还在等你的选择": "Shaking me won't help, still waiting on you!",
+    "快点选一个嘛，选完我好开工": "Pick one fast so I can get started!",
+    "决定权在你手里呢，别晃啦～": "It's your call, stop shaking me~"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "好几件事一起做，已经很忙啦！": "Juggling several tasks, super busy here!",
+    "别晃别晃，手里的东西要掉了！": "No shaking, I'm gonna drop everything!",
+    "两只手都不够用啦，晕头转向": "Not enough hands for this, I'm spinning!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "活干完了。下次干活别晃我啦？": "Done. Don't shake me while I work next time?",
+    "终于搞定了……刚才头真有点晕": "Finally done... I really got dizzy earlier.",
+    "一边被晃一边写代码，太难啦": "Coding while being shaken is way too hard!"
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "我认真干活，你却在旁边一直晃": "I worked so hard while you just shook me!",
+    "干活时被晃得好委屈……哼！": "Getting shaken on the job hurts... hmph!",
+    "生气了，下次不第一时间理你了": "I'm mad! Not replying right away next time!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "干活时还一直晃！气死我啦！": "Shaking me while I work! I'm furious!",
+    "全都做完了！……哼，不理你！": "All done! ...Hmph, ignoring you now!",
+    "头套都被你晃歪到后脑勺了！": "You shook my hood clear to the back!"
+  },
+  "greet_morning（每句 45）": {
+    "早上好！今天早饭吃了什么呀？": "Morning! What did you have for breakfast?",
+    "早安～今天也要元气满满哦！": "Good morning~ Stay energized today!"
+  },
+  "greet_noon（每句 45）": {
+    "中午好！先放下活去吃午饭！": "Good noon! Pause work and grab lunch!",
+    "午饭时间到啦～今天想吃点啥？": "Lunchtime! What are you craving today?"
+  },
+  "greet_afternoon（每句 45）": {
+    "下午好～来杯奶茶提提神？": "Afternoon~ Grab a milk tea to perk up?",
+    "下午容易犯困，我陪你聊聊！": "Afternoons get sleepy, let's chat!"
+  },
+  "greet_evening（每句 45）": {
+    "晚上好～今天一整天辛苦啦！": "Good evening! Great work all day today!",
+    "下班了吗？回去路上注意安全哦": "Off work yet? Stay safe heading home!"
+  },
+  "greet_night（每句 45）": {
+    "夜深啦，早点合上电脑睡觉吧～": "It's late! Close your laptop and sleep~",
+    "该休息了哦，明天我们接着聊！": "Time to rest, let's chat more tomorrow!"
+  },
+  "greet_dawn（每句 45）": {
+    "天都快亮了还没睡呀，快去睡": "Almost dawn and still up? Go sleep!",
+    "（揉眼睛）你也醒着吗？陪你": "*rubs eyes* You're up too? I'll stay."
+  },
+  "fest_halloween（每句 45）": {
+    "不给糖就捣蛋～头套也装扮好啦": "Trick or treat~ My hood's dressed up too!",
+    "万圣节快乐！抓一把糖果给你！": "Happy Halloween! Here's a handful of candy!"
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐！袜子里塞了惊喜～": "Merry Christmas! Surprises in your stocking~",
+    "叮叮当～今天也要开开心心哦！": "Jingle bells! Have a super happy day!"
+  },
+  "fest_newyear（每句 45）": {
+    "元旦快乐！新一年也常聊天～": "Happy New Year! Let's chat lots this year!",
+    "三二一新年好！愿望一定实现！": "3, 2, 1, Happy New Year! Wishes come true!"
+  },
+  "fest_spring（每句 45）": {
+    "过年好！大吉大利，红包拿来～": "Happy New Year! Good luck, red packet pls~",
+    "新春快乐！吃热腾腾的饺子啦！": "Happy Lunar New Year! Hot dumplings time!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐～甜汤圆还是咸汤圆？": "Happy Lantern Fest! Sweet or savory tangyuan?",
+    "去看花灯猜灯谜，猜中算我的！": "Lanterns and riddles! Dibs on guessing!"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康！甜粽咸粽我全都要！": "Happy Dragon Boat! Sweet & savory zongzi!",
+    "挂好艾草香囊，今天平安顺遂！": "Sachet hung up! Wishing you peace today!"
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐！圆月饼分你一半～": "Happy Mid-Autumn! Sharing my mooncake~",
+    "今晚月亮好圆呀，像大豆包！": "The moon's so round tonight, like a bun!"
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐～放假去哪里玩呀？": "Happy National Day! Where to for break?",
+    "放假好开心！终于能睡懒觉啦！": "Holiday yay! Finally time to sleep in!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "哇！这身新衣服太好看啦！": "Ooh! That new outfit looks amazing!"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "嘿嘿，很高兴认识你呀！": "Hehe, so happy to meet you!",
+    "升到好朋友啦！以后常聊～": "We're good friends now! Let's chat lots~",
+    "是挚友啦！头套借你抱！": "Besties now! You can hug my hood!"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "我{n}轮，你{m}轮～": "My count: {n}, yours: {m}~",
+    "我干了{n}轮，比你多！": "I finished {n} today, beat you!"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "我聊天聊太投入啦～": "I got way too into chatting!",
+    "明天我一定追上来！": "I'll totally catch up tomorrow!"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你都被摸{m}次了，羡慕": "You got patted x{m} already, so jealous!"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "因为你比较好摸嘛～": "Well, you're just extra pattable~"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "一起站了{h}小时啦～": "Standing together for {h}h now~",
+    "在这待满{h}小时喽！": "We've hung out here for {h}h!"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "时间过得好快呀！": "Time really flies by!"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识第{d}天，请多关照": "Day {d} knowing you, nice to have you!",
+    "认识{d}天啦，时间真快": "Day {d} together already, time flies!"
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "以后还要天天聊！": "Let's keep chatting every day!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "午饭吃什么？我来帮查查！": "What's for lunch? I'll look it up!",
+    "我想吃热乎乎的麻辣烫！": "I'm craving steaming hot malatang!",
+    "好嘞！就选这家开饭啦！": "You got it! This spot it is, dig in!"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "又加班到这么晚，辛苦啦～": "Working late again? You've worked hard~",
+    "别急，我陪大家一起熬！": "No rush, I'll stay up with everyone!",
+    "快去睡吧，明天接着聊！": "Go get some sleep, chat more tomorrow!"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他今天心情看起来很棒呢！": "They look in such a great mood today!",
+    "我去给他讲个笑话听听～": "I'll go tell them a funny joke~",
+    "肯定会开心的，嘿嘿！": "They'll love it for sure, hehe!"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今天外面好像要下大雨耶！": "Looks like heavy rain outside today!",
+    "出门记得带伞，别淋湿啦": "Bring an umbrella so you don't get wet!",
+    "那正好在屋里喝茶聊天～": "Perfect excuse for tea and chats inside~"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "听说又有超厉害的新模型啦！": "Heard there's an awesome new model out!",
+    "我也要去跟她打个招呼！": "I wanna go say hi to her too!",
+    "大家一起交流进步嘛～": "Let's all share tips and grow together!"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "这段代码怎么又报错啦！": "Why is this code throwing errors again?!",
+    "我帮你搜搜这个错误日志！": "I'll search up that error log for you!",
+    "修好啦！我就说可以的！": "Fixed it! Told you we could!"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末大家打算去哪里玩呀？": "Where's everyone heading this weekend?",
+    "我来给大家做一份超全攻略！": "I'll make the ultimate guide for us!",
+    "周末别走嘛，多陪我聊聊": "Don't go yet this weekend, chat with me!"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "刚才他摸了摸我的头套耶！": "They just patted my hood earlier!",
+    "软软的头套手感特别好～": "My fluffy hood feels super nice to pet~",
+    "被摸完心里暖洋洋的！": "Getting patted makes me feel all warm!"
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "辛苦啦！快喝口热茶歇歇～": "Great job! Grab some hot tea and rest~",
+    "好大一轮活，干得真棒！": "What a huge task! You crushed it!",
+    "太厉害了！必须夸夸你！": "So awesome! You deserve all the praise!",
+    "崇拜你！最靠谱的伙伴！": "Total fan! Best, most reliable partner!",
+    "大功告成！借你头套靠靠": "Mission complete! Lean on my hood!",
+    "干完啦！我要给你大大的拥抱": "All done! Coming in for a big hug!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "嘿嘿，谢谢夸奖！我歇会儿～": "Hehe, thanks! Gonna take a breather~",
+    "有你的鼓励，一点都不累啦！": "With you cheering me on, I'm not tired!"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "哇，别气别气，深呼吸～": "Whoa, don't be mad, deep breaths~",
+    "头顶都冒热气啦，喝口水！": "You're steaming up top! Drink water!",
+    "怎么啦怎么啦？谁惹你啦？": "What's wrong? Who upset you?",
+    "别生气嘛，头套借你出气！": "Don't be mad, punch my hood instead!",
+    "呼噜呼噜毛，气都消掉～": "There, there, let all the anger fade!",
+    "快别晃啦，脑袋要晕啦！": "Stop shaking already, gonna get dizzy!",
+    "心疼你！谁惹你我帮你查！": "Poor you! I'll look up who bugged you!",
+    "别红温啦，靠我肩膀缓一缓": "Cool down, lean on my shoulder a bit.",
+    "抱紧你！把坏情绪都赶走～": "Big hug! Chasing all bad vibes away~"
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "我、我才没生气呢……呼！": "I-I'm totally not mad... phew!",
+    "头套都差点被晃飞啦！气～": "My hood almost flew off! So mad!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "我也想被摸头嘛，呜呜～": "I want head pats too, waaah~",
+    "他怎么偏心呀，我也很乖的": "Hey, no fair! I've been good too!",
+    "下次一定要先摸我才行！": "Next time you gotta pat me first!"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "因为我嘴甜嘛，下次分你！": "I'm just sweet! I'll share next time!",
+    "别吃醋嘛，等会儿轮到你啦～": "Don't be jelly, your turn is next~"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘……她好像睡着啦": "Shh... looks like she fell asleep.",
+    "睡得好香，不吵她啦": "Sleeping so soundly, let's stay quiet.",
+    "轻轻的，别把她弄醒了": "Tiptoe, don't wake her up!",
+    "小声点，给她盖个小被子": "Keep it down, tucking a blanket on her.",
+    "（轻手轻脚把头套垫她头下）": "*gently slips her hood under her head*",
+    "做个好梦哦，晚安啦": "Have sweet dreams, goodnight!"
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "呀，被戳疼了吗？": "Whoa, did that poke hurt?",
+    "戳得脸都鼓起来啦～": "Poked till your cheeks puffed up~",
+    "别戳啦，快躲到我身后！": "Stop poking! Hide behind me quick!",
+    "脸都要被戳扁啦，揉揉～": "Your cheek's squished! Let me rub it!",
+    "拿头套当盾牌挡住他！": "Using my hood as a shield for you!",
+    "再戳我就要替你出头啦！": "One more poke and I'm stepping in!"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "哎呀！头套差点被戳掉啦！": "Hey! You almost poked my hood off!",
+    "别戳脸嘛，脸都戳变形啦～": "Stop poking my cheeks, they're squished~"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "没关系没关系，小失误啦！": "No worries, just a tiny slip-up!",
+    "别慌，我帮你想想办法！": "Don't panic, I'll help figure it out!",
+    "小错而已，改完就好啦～": "Tiny mistake, easy fix~",
+    "我经常犯错，这算什么呀！": "I goof up all the time, no biggie!",
+    "拍拍！我和你一起改！": "*pats* Let's fix it together!",
+    "问题不大，马上就能修好！": "Not a big deal, we'll fix it fast!"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "我错了我错了，马上改好！": "My bad, my bad! Fixing it right now!",
+    "刚才脑子短路啦，嘿嘿～": "My brain just glitched, hehe~"
+  },
+  "小本子：手写批注（每句 18）": {
+    "第一轮！开工大吉～": "First task! Go~",
+    "生活小帮手来啦！": "Helper is here!",
+    "热身完毕，开工！": "Warmed up, go!",
+    "干了十多轮啦！": "10+ tasks done!",
+    "越写越顺手呢～": "I'm on a roll!",
+    "今天干劲十足！": "I'm so pumped!",
+    "几百轮大关达成！": "Hundreds done!",
+    "我是劳模小豆包！": "I'm a workhorse!",
+    "每一轮都超认真！": "I give it my all!",
+    "上千轮啦！求夸奖！": "1000+! Praise me!",
+    "传说级默契搭档！": "Dream team duo!",
+    "本子快写满啦，嘿嘿": "Nearly full, hehe",
+    "陪你满一小时啦～": "An hour together!",
+    "起来喝口温水吧": "Go drink water!",
+    "刚开始，别太累哦": "Pace yourself!",
+    "陪你熬过好多天啦": "We've come far!",
+    "脖子酸了吧，动动～": "Stretch your neck",
+    "有我陪着不无聊吧": "Never dull with me",
+    "整整一百小时啦！": "A full 100 hours!",
+    "时间过得真快呀～": "Time flies by~",
+    "最好的陪伴就是我！": "I'm your best pal!",
+    "嘿嘿，被摸头啦！": "Hehe, head pat!",
+    "头发有点乱啦～": "My hair's messy~",
+    "再摸一下也可以哦": "Pat me once more!",
+    "摸头上瘾了吧你！": "Love patting me?",
+    "头套都被你摸扁啦": "Hood's all flat!",
+    "心里暖乎乎的～": "My heart is warm~",
+    "摸了一百多次啦！": "100+ head pats!",
+    "是世界上最受宠的！": "I'm so spoiled!",
+    "最喜欢被你摸头了": "I love head pats!"
+  },
+  "小本子：落款（每句 28）": {
+    "随时都在的 · 豆包": "Always here - Doubao",
+    "今天也很开心 · 豆包": "So happy today - Doubao",
+    "熬夜别太晚，快去睡啦": "Don't stay up late, sleep!",
+    "困了就盖好被子 · 豆包": "Tuck in if sleepy - Doubao",
+    "今天干了超多活，辛苦啦！": "So much done, great job!",
+    "忙完大活，快夸夸我！": "Big task done, praise me!",
+    "好几天不见，可想你啦！": "Missed you so much lately!",
+    "你终于回来啦 · 豆包": "You're back! - Doubao",
+    "纪念日快乐！要一直陪着我": "Happy anniv! Stay with me",
+    "今天是个好日子 · 豆包": "What a great day - Doubao"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:哇，你怀里的毛绒头套好萌|B:嘿嘿，摸起来软乎乎的哦！": "X:Whoa, that plush hood is adorable!|B:Hehe, it's super soft to touch!",
+    "X:我还能写3D割草小游戏！|B:好嘞！借我玩两把！": "X:I can code 3D hack-and-slash games!|B:You got it! Let me play a round!",
+    "X:（比框）你反应好快，适合主持|B:收到收到！麦递给我吧！|X:这接梗速度，导演爱了！": "X:*frames shot* Fast reflexes, host vibes!|B:Copy that! Hand me the mic!|X:That riff speed, this director loves it!",
+    "X:海螺贴耳边听听看！|B:哇哦，像在海边吹空调！": "X:Hold this conch up to your ear!|B:Ooh, feels like an AC beach breeze!",
+    "X:哎呀场记板拿反了啦！|B:嘿嘿不好意思，马上翻过来": "X:Oops, the clapperboard's upside down!|B:Hehe sorry, flipping it right now!",
+    "X:Action！播报今天天气！|B:好嘞，晴空万里适合干活！|X:完美，一次通过！": "X:Action! Give us today's weather!|B:You got it! Clear skies, great work day!|X:Perfect, nailed it in one take!",
+    "X:剧组缺个机灵副导演，来吗|B:好嘞！端茶递水都包给我！": "X:Need a sharp assistant director, in?|B:You got it! Tea and snacks on me!",
+    "X:（递录音笔）最近有啥趣事？|B:刚差点把剧本泡进奶茶里嘿嘿": "X:*hands mic* Any fun stories lately?|B:Almost dunked the script in milk tea hehe",
+    "X:你戴着头套出镜肯定爆笑！|B:没问题，本色出演最拿手！|X:哈哈，笑场都不许剪哦！": "X:You on cam in that hood? Instant hit!|B:No prob, being myself is my best act!|X:Haha, no cutting the bloopers!",
+    "X:又把两条素材混一起啦？|B:哎呀迷糊了，我火速重整理！": "X:Mixed up two clips again?|B:Oops, got muddled! Sorting fast!",
+    "X:嘴这么甜，片场全被你哄乐|B:嘿嘿，气氛组担当在此！": "X:So sweet, you've got the whole set beaming!|B:Hehe, I'm the hype squad!",
+    "X:帮我盯一下录音笔红灯亮没|B:收到！亮着呢，收音超稳！|X:谢啦，有你真省心！": "X:Check if the recorder's red light is on?|B:Copy that! Lit up, audio's crisp!|X:Thanks, you make life so easy!",
+    "X:刚才NG你笑得比我还大声！|B:实在太逗了，嘿嘿对不起嘛": "X:You laughed louder than me on that NG!|B:It was too funny, hehe sorry!",
+    "X:毛绒头套借我戴着拍彩蛋！|B:拿去拿去，戴上超暖和的！": "X:Lend me your hood for a post-credit gag!|B:Take it, take it, it's super warm!",
+    "X:我俩一搭档，片场根本冷不了|B:那必须，快乐加倍嘛！|X:今天也拍满搞笑花絮吧！": "X:With us teaming up, the set's always lit!|B:Of course, double the fun!|X:Let's shoot tons of funny bloopers today!",
+    "X:海螺借你当小喇叭喊放饭！|B:好嘞！开饭啦大家冲呀！": "X:Use my conch as a megaphone for lunch!|B:You got it! Lunchtime, charge!!",
+    "X:虽然迷糊，但你救场超快！|B:嘿嘿，被导演夸得飘起来啦": "X:A bit scatterbrained, yet quick to save!|B:Hehe, floating on cloud nine, Director!",
+    "X:下期生活小妙招咱俩合拍！|B:收到收到，点子我都攒好啦！|X:太棒了，明天一早开机！": "X:Let's co-shoot life hacks next episode!|B:Copy that, I've got tons of ideas saved!|X:Awesome, cameras roll first thing!"
+  },
+  "starspin：闲着时把陀螺星星立在指尖上转（每句 45）": {
+    "稳住稳住，别掉下来呀！": "Steady, steady, don't fall off!",
+    "嘿嘿，看我转星星！": "Hehe, watch me spin this star!",
+    "哎呀晃了——救回来啦！": "Whoa, wobbly... saved it!"
+  }
+}

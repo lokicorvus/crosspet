@@ -31,9 +31,18 @@
 
 **卸载**：双击 `uninstall.cmd`。会撤销所有 AI 的接入（只删 CrossPet 自己加的条目），删除程序和开机启动；角色和设置留在 `%LOCALAPPDATA%\CrossPet`，不需要的话手动删掉。
 
+### Setup 安装器（试用）
+
+发布页提供 `CrossPet-Windows-Setup.exe` 时也可以用它：能选装到哪个盘，在 Windows「已安装的应用」里卸载，不需要管理员权限。和 ZIP 版不同的地方：
+
+- **已经装了 ZIP 版的**：先运行旧安装目录里的 `uninstall.cmd` 再装。设置和自己加的角色会保留，AI 要重新接入。
+- **更新**：和 ZIP 版一样，有新版时右键菜单或设置里点「更新」，自动下载新的 Setup、装到原来的文件夹、重新打开。发布页上那一版没有 Setup 安装包时，按钮变成「去下载」，打开发布页自己下载。不要用 ZIP 里的 `install.cmd` 覆盖。
+- 程序没有代码签名，第一次运行 Windows 可能弹安全提示。
+
 ## 使用
 
 - 单击摸头；拖动换位置（会记住）；右键菜单；按住 **Shift** 再右键，菜单里多一项「开发者控制台」。
+- 双击桌宠可以回到对应的桌面应用（连着快速摸两下也算双击）。在「设置 → 角色 → 点她打开对应应用」里可以改成单击或关掉；选单击时，从右键菜单摸头。如果窗口已最小化，会先还原；应用没开时，会尝试从 Windows 已安装的应用中启动。多桌宠按各自的客户端判断，例如代表 Cursor 的 Claude 会打开 Cursor。角色与程序的对应关系沿用 `windows-apps.json`。此操作定位到应用窗口，不定位聊天、浏览器标签页或终端会话。
 - 任务栏右下角的托盘图标：右键是同一个菜单，双击让桌宠回到右下角。
 - 切到 Claude、ChatGPT / Codex、DeepSeek Harness、Antigravity、WorkBuddy、ZCode 时自动换角色（后三个按它们当前用的模型）。按程序名识别，对照表在 `%LOCALAPPDATA%\CrossPet\windows-apps.json`，可以自己改：键是程序名（小写，带 `.exe`），值是角色 id；值留空（`""`）表示切到这个程序时不换角色。DeepSeek Harness 里用的是别家模型时，切过去会换成那个模型的角色。
 - 在终端里用 AI 时，没有对应的窗口：桌宠跟着最新一条工作事件换角色（右键可以关掉）。
@@ -61,7 +70,7 @@
 
 | 内容 | 位置 |
 |---|---|
-| 程序 | `%LOCALAPPDATA%\Programs\CrossPet` |
+| 程序 | `%LOCALAPPDATA%\Programs\CrossPet`（Setup 版是你选的文件夹） |
 | 设置、角色、日志 | `%LOCALAPPDATA%\CrossPet`（可用环境变量 `CROSSPET_DATA_DIR` 改） |
 | AI 写给桌宠的状态 | `%LOCALAPPDATA%\CrossPet\state`（可用 `CROSSPET_STATE_DIR` 改，桌宠和 AI 两边要一致） |
 | 日志 | `%LOCALAPPDATA%\CrossPet\windows.log` |
@@ -77,3 +86,9 @@ tools/build-windows.sh
 ```
 
 输出 `build/CrossPet-Windows.zip`。外壳在 `app/windows/`（C# + WPF，跑在 Windows 自带的 .NET Framework 4.8 上），桌宠画面、开发者控制台、钩子脚本、接入工具都和 macOS 版共用。
+
+Setup 安装器只能在 Windows 上打：装好 .NET 8 SDK 和 Inno Setup 6.7，在仓库根目录运行（按实际路径替换 `ISCC.exe`），输出 `build\windows-setup\CrossPet-Windows-Setup.exe`：
+
+```powershell
+.\tools\build-windows-setup.ps1 -Iscc 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+```

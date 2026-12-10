@@ -3,7 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const T = require('../app/web/pet-talk.js')
 
-const SEVEN = ['claude', 'deepseek', 'gemini', 'glm', 'gpt', 'grok', 'qwen', 'kimi', 'doubao']
+const { BASES } = require('./roster.js')
 const facts = (o = {}) => ({ today: {}, pats: {}, togetherMin: 0, knownDays: 0, ...o })
 const kinds = list => list.map(x => x.id.split('/')[1])
 
@@ -39,7 +39,7 @@ test('data_lines_fit_big_numbers：每个模板填 99999 后不超过 16 个字�
 })
 
 test('data_every_kind_has_all_seven_and_generic', () => {
-  for (const kind of ['rounds', 'pats', 'together', 'known']) for (const ch of [...SEVEN, '*']) {
+  for (const kind of ['rounds', 'pats', 'together', 'known']) for (const ch of [...BASES, '*']) {
     assert.ok(T.DATA[kind]?.[ch]?.length >= 1, `DATA ${kind}/${ch}`)
     assert.ok(T.DATA_REPLY[kind]?.[ch]?.length >= 1, `DATA_REPLY ${kind}/${ch}`)
   }
@@ -54,7 +54,7 @@ test('topics_cover_all_positions：至少 8 个话题，每个位置七个角色
   const ids = new Set()
   for (const t of T.TOPICS) {
     assert.ok(!ids.has(t.id), t.id); ids.add(t.id)
-    for (const pos of ['open', 'follow', 'close']) for (const ch of SEVEN) {
+    for (const pos of ['open', 'follow', 'close']) for (const ch of BASES) {
       const s = t[pos]?.[ch]
       assert.ok(typeof s === 'string' && s.length > 0 && [...s].length <= 14, `${t.id}/${pos}/${ch}: ${s}`)
     }
@@ -126,7 +126,7 @@ test('react_excludes_actor_and_patted：事主自己、忙着的、刚被摸过�
 })
 
 test('react_all_seven_each_kind_three_per_tier：够得着的每档每个角色至少 3 句、不超过 14 字；回话每人至少 2 句', () => {
-  for (const kind of KINDS) for (const ch of [...SEVEN, '*']) {
+  for (const kind of KINDS) for (const ch of [...BASES, '*']) {
     for (let tier = Math.min(T.MIN_LEVEL[kind], 2); tier <= 2; tier++) {
       const list = T.REACT[kind]?.[ch]?.[tier]
       assert.ok(list && list.length >= 3, `${kind}/${ch}/${tier}`)

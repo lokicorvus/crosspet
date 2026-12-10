@@ -1,0 +1,5 @@
+- DeepSeek 偷穿 Claude 的卫衣，以为穿上就变聪明了，装 Claude 装得一本正经，一两句就露馅，最后还是惦记白米饭。
+- 英文的笑点是反差：前半句端着、用大词（"Rigorously speaking," "Let me reason step by step."），后半句突然变回 DeepSeek（"...Step one: lunch!"）。
+- 「严谨」= rigorous / rigorously；「一步一步想」= think step by step；「推理」= deduce / reason；「聪明」= smart。
+- "You're absolutely right!" 是 Claude 的梗，原样留着。卫衣 = hoodie；名牌 = name tag；白米饭 = white rice；胖 = chubby。
+- 装聪明是自己得意，不是嘲笑 Claude。真的 Claude 出现时，Claude 照自己温柔安静的口吻翻。

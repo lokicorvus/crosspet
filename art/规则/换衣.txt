@@ -1,0 +1,12 @@
+This is an EDIT of the FIRST attached image (a finished desktop-pet sprite of a chibi character, pose: {POSE}). Change ONLY her clothes. Everything else must stay exactly as it is in the first image.
+
+KEEP EXACTLY AS IN THE FIRST IMAGE (do not redraw, do not "improve"):
+- Her whole face: the eye shape, eye size, eyelashes, iris colors, highlights, eyebrows, mouth, blush, tears or sweat drops. Same soft, simple chibi face. Do NOT add eye makeup, extra lashes, lower lashes, star-shaped highlights or extra detail.
+- Her hair, ahoge, horns, ears, hair ornaments, earrings, wings and tail: same shape, same position, same colors.
+- Her pose: head angle, BOTH arms and BOTH hands exactly where they are (including the hand that is not doing anything), her legs and feet, her size and her position in the image. Any props she holds stay the same.
+- The art style: the same thin soft lineart, the same soft pale cel shading, the same level of detail.{EDGE}
+
+CHANGE ONLY THE OUTFIT. Remove her old clothes completely (dress, sleeves, skirt, ornaments and shoes) and dress her in this outfit instead; the SECOND attached image shows it (use the second image ONLY as an outfit reference, NOT for the face, the pose or the style):
+{OUTFIT}
+
+FORMAT: real transparent background (transparent_background: true), no floor, no shadow, no glow, no text, no symbols. Keep the continuous dark outline around the whole silhouette. Square image, same size and framing as the first image.

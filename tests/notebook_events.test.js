@@ -3,6 +3,7 @@ const test = require('node:test')
 const assert = require('node:assert/strict')
 const E = require('../app/web/notebook-events.js')
 const NF = require('../app/web/notebook-friends.js')
+const { BASES } = require('./roster.js')
 
 const FESTS = ['halloween', 'christmas', 'newyear', 'spring', 'lantern', 'dragonboat', 'midautumn', 'national']
 const len = s => [...s].length
@@ -22,7 +23,7 @@ function checkWriter(w, { allFests }) {
 
 test('every_kind_has_generic_and_base_writers', () => {
   checkWriter('*', { allFests: false })
-  for (const w of NF.SEVEN) checkWriter(w, { allFests: true })
+  for (const w of BASES) checkWriter(w, { allFests: true })
   assert.deepEqual(Object.keys(E.FEST_NAMES).sort(), [...FESTS].sort())
 })
 
@@ -103,7 +104,7 @@ test('levelup_two_adds_gift_line：好朋友那句后面多一句送小帮手，
   assert.ok(E.GIFT_LINE.gpt.includes(sk.lines[1].text))
   const un = E.block({ ev: { ...ev, friend: 'mine' }, owner: 'claude', level: 2 })
   assert.ok(E.GIFT_LINE['*'].includes(un.lines[1].text))
-  for (const id of ['claude', 'deepseek', 'gemini', 'glm', 'gpt', 'grok', 'kimi', 'qwen']) {
+  for (const id of BASES) {
     assert.ok(E.GIFT_LINE[id].length >= 1)
     for (const t of E.GIFT_LINE[id]) assert.ok(len(t) <= 22, t)
   }

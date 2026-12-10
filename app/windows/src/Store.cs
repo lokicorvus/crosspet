@@ -21,6 +21,11 @@ namespace CrossPet
         public static string Python => Path.Combine(Install, "python", "python.exe");
         public static string Version => ReadText(Path.Combine(Install, "VERSION"))?.Trim() ?? "0";
 
+        /// <summary>是不是用 Setup 安装器装的这一份：安装器把 CrossPet.exe 的位置记在这个文件里。Setup 版不走 ZIP 的一键更新</summary>
+        public static bool SetupManaged => string.Equals(
+            ReadText(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrossPet", "windows-install-path.txt"))?.Trim(),
+            Path.Combine(Install, "CrossPet.exe"), StringComparison.OrdinalIgnoreCase);
+
         // 网页从两个虚拟域名读文件：程序自带的网页 https://crosspet.app/（安装目录\web，文件夹映射）
         // 和角色立绘 https://crosspet.data/characters/…（数据目录，用户可以改；程序自己读文件交出去，见 SpriteResources）
         public const string AppHost = "crosspet.app", DataHost = "crosspet.data";
@@ -70,6 +75,8 @@ namespace CrossPet
         }
         public static void SaveSettings() { try { WriteJson(SettingsFile, Settings); } catch (Exception e) { Log("保存设置失败: " + e.Message); } }
         public static bool Flag(string key) => Settings.TryGetValue(key, out var v) && v is bool b && b;
+        /// <summary>点她打开对应应用：double 双击（默认，单击摸头）/ single 单击 / off 关</summary>
+        public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "single" || s == "off") ? s : "double";
         public static Dictionary<string, object> Names => (Dictionary<string, object>)Settings["names"];
 
         /// <summary>

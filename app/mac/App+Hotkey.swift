@@ -38,6 +38,7 @@ extension App {
         if hidden { closeNotebook() }   // 藏起来：小本子也收起
         if !hidden {
             fullscreenOverride = true; hiddenForFullscreen = false   // 你主动叫她：全屏时也先出来
+            if layerMode == "ai" { panel.level = .floating }
             panel.orderFrontRegardless()
             if layerMode == "normal" { orderBelowFrontWindow() }
         }

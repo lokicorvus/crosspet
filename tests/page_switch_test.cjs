@@ -5,7 +5,7 @@
 const { makePage, START, WEB } = require('./page_harness.cjs')
 const path = require('path')
 
-const POSES = ['idle', 'thinking', 'listening', 'reading', 'writing', 'running', 'happy', 'oops', 'asking', 'busy_left', 'busy_right',
+const POSES = ['idle', 'thinking', 'listening', 'reading', 'writing', 'running', 'delegating', 'happy', 'oops', 'asking', 'busy_left', 'busy_right',
   'edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'sleeping', 'tired', 'surprised', 'pat']
 const frames = (id, list) => Object.fromEntries(list.map(p => [p, [`${id}/${p}.webp`]]))
 function manifest() {
@@ -89,6 +89,16 @@ const cases = [
     await e.advance(1000)
     s = e.state()
     assert(s.bubble === 'Claude hello' && !/^busy_/.test(s.pose), `Claude's greeting was cut by GPT's cards: ${JSON.stringify(s)}`)
+  }],
+  ['delegating_is_shown_before_the_subagent_makes_her_juggle', async e => {
+    // Antigravity 派子代理：子代理是另一个会话，紧跟着就开始思考。先演完派活，再手忙脚乱
+    e.run(`hook('gpt','delegating','PreToolUse'); setSessions('gpt', sess(['s1','delegating'],['s2','thinking','PreInvocation']))`)
+    await e.advance(1500)
+    let s = e.state()
+    assert(!s.multi && s.pose === 'delegating', `delegating was cut short: ${JSON.stringify(s)}`)
+    await e.advance(1500)
+    s = e.state()
+    assert(s.multi && s.cards === 2, `never juggles the two sessions: ${JSON.stringify(s)}`)
   }],
   ['current_sessions_join_own_sessions', async e => {
     // Cursor 这类多模型宿主的 current 会话：和她自己的会话一起演，谁也不盖掉谁（先到后到都一样）
@@ -703,6 +713,22 @@ const multiCases = [
     await e.advance(60000)
     assert(multiMsgs(e).length === 0, `multi-pet messages while off: ${JSON.stringify(multiMsgs(e))}`)
     assert(!e.run(`localStorage.getItem('crosspet-friendship')`), 'friendship recorded with a single pet')
+  }],
+  ['app_click_asks_shell_to_open_her_app', async e => {
+    // macOS 点她打开对应应用：外壳调 appClick(x, y)，页面只回 openApp 和她占着的客户端，不摸头
+    await multiOn(e, 'claude')
+    e.run(`setSessions('claude', csess(['d1','writing','claude-desktop']))`)
+    await e.advance(100)
+    const before = e.state().pose
+    e.run(`appClick(100, 200)`)
+    await e.advance(100)
+    const sent = e.msgs().filter(m => m.openApp)
+    assert(sent.length === 1 && sent[0].client === 'claude-desktop', `openApp: ${JSON.stringify(sent)}`)
+    assert(e.state().pose === before && !e.msgs().some(m => m.patted), `app click also patted: ${e.state().pose}`)
+    const c = await rolePage('companion')
+    c.run(`appClick(100, 200)`)
+    const csent = c.msgs().filter(m => m.openApp)
+    assert(csent.length === 1 && csent[0].client === null, `companion openApp: ${JSON.stringify(csent)}`)
   }],
   ['main_emits_companion_for_codex', async e => {
     await multiOn(e, 'claude')

@@ -1,0 +1,18 @@
+{
+ "about": "filming：filming · 开拍",
+ "items": [
+  {
+   "char": "minimax",
+   "pose": "filming",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

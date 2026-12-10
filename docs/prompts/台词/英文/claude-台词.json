@@ -1,0 +1,688 @@
+{
+  "出场（每句 45）": {
+    "我在这儿～": "I'm right here."
+  },
+  "idle：闲着（每句 45）": {
+    "在呢": "I'm here.",
+    "有什么要做的吗？": "Anything you need done?",
+    "今天也加油": "Let's do our best today."
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿…": "Hehe...",
+    "再摸一下也行": "One more is okay.",
+    "（蹭蹭）": "*nuzzles*",
+    "唔…好舒服": "Mm... that's nice."
+  },
+  "surprised：吓一跳（每句 45）": {
+    "诶？！": "Huh?!",
+    "吓我一跳": "Oh! You startled me.",
+    "怎么了怎么了": "What is it? What happened?"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "哼哼～": "Hmm-hmm...",
+    "♫ 今天天气不错": "Nice weather today..."
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "伸个懒腰～": "Time for a little stretch...",
+    "嗯——": "Mmm..."
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……": "Haaah...",
+    "有点困了": "Getting a little sleepy..."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "……呼……": "...Zzz...",
+    "zZ（梦到在写代码）": "zZ *dreaming of code*"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "额度快见底了…": "Running low on quota...",
+    "有点累了…": "A little tired...",
+    "省着点用哦": "Let's pace ourselves, okay?"
+  },
+  "peakStart（每句 45）": {
+    "高峰到了，换身衣服干活～": "Peak hours. Changing into work clothes."
+  },
+  "valleyStart（每句 45）": {
+    "空闲时段，半价啦～换身轻松的": "Off-peak and half off. Time to dress comfy."
+  },
+  "remindSit：提醒用户起来走走（每句 45）": {
+    "坐好久啦，起来走走～": "You've been sitting a while. Take a walk?",
+    "站起来伸个懒腰吧！": "Stand up and stretch a bit!",
+    "起来活动一下，我等你～": "Go move around a little. I'll wait.",
+    "腰酸了吧？起来动一动": "Back getting stiff? Let's stretch."
+  },
+  "remindWater：提醒用户喝水（每句 45）": {
+    "喝口水吧～": "Have a sip of water.",
+    "该喝水啦，咕嘟咕嘟": "Time for water. Drink up.",
+    "杯子空了没？去倒点水": "Cup empty? Go get a refill.",
+    "休息一下，喝口水再继续": "Take a break and have some water first."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "听到啦！": "I'm listening!",
+    "嗯嗯，你说": "Mm-hmm, go ahead.",
+    "收到～": "Got it."
+  },
+  "thinking：在想（每句 45）": {
+    "让我想想…": "Let me think...",
+    "嗯……这个有意思": "Hmm... that's interesting.",
+    "在理思路": "Sorting out my thoughts...",
+    "稍等，我想清楚": "One sec, let me think it through."
+  },
+  "reading：在读资料（每句 45）": {
+    "翻书中…": "Flipping through...",
+    "我看看这里写了什么": "Let's see what it says here.",
+    "读读看": "Let me read this."
+  },
+  "writing：在写东西（每句 45）": {
+    "在写了在写了": "Writing, writing...",
+    "动笔中…": "Putting pen to paper...",
+    "改一下这里": "Let me tweak this part."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "跑个命令": "Running a command.",
+    "敲键盘中…": "Typing away...",
+    "执行！": "Running it!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "上网查查": "Looking it up online.",
+    "找资料中…": "Searching for info...",
+    "搜一下": "Let me search that."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "叫个帮手": "Calling a helper.",
+    "这个交给分身": "I'll hand this to a helper.",
+    "派活中～": "Assigning the task..."
+  },
+  "happy：一件事干完了（每句 45）": {
+    "搞定啦～": "All done.",
+    "完成！": "Done!",
+    "好耶": "Yay!",
+    "做完了，你看看": "Finished. Take a look?"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "大活干完了！": "Big task all done!",
+    "这么多步，全部搞定～": "All those steps, completely done."
+  },
+  "oops：出错了（每句 45）": {
+    "诶？出错了…": "Oh? Something went wrong...",
+    "呜，没成功": "Aw, it didn't work.",
+    "我再试试": "Let me try again."
+  },
+  "drawing：画图（每句 45）": {
+    "画一张～": "Drawing one...",
+    "构图中……": "Sketching the layout...",
+    "上色上色": "Coloring it in..."
+  },
+  "compact：压缩上下文（每句 45）": {
+    "东西太多了……压一压": "Too much stuff... let's pack it down.",
+    "（坐在箱子上）合、合上了！": "*sits on suitcase* I-it closed!"
+  },
+  "sorry（每句 45）": {
+    "你说得完全正确！我这就改。": "You're absolutely right! I'll fix it.",
+    "……是我搞错了，抱歉。": "...That was my mistake. Sorry."
+  },
+  "clawd（每句 45）": {
+    "（抱紧 Clawd）": "*hugs Clawd tight*",
+    "Clawd 也在陪我～": "Clawd is keeping me company.",
+    "嘿嘿，软软的": "Hehe, so soft."
+  },
+  "asking：等用户做选择（每句 45）": {
+    "这个要你来决定～": "This one's up to you.",
+    "等你回复哦": "Waiting for your reply.",
+    "能帮我选一下吗？": "Could you pick one for me?"
+  },
+  "greet_morning（每句 45）": {
+    "早上好。我泡了茶": "Good morning. I made some tea.",
+    "早呀，今天也一起吧": "Morning. Let's work together today."
+  },
+  "greet_noon（每句 45）": {
+    "中午啦，我也去吃点东西": "It's noon. I'll grab a bite too.",
+    "午饭吃什么呢……想吃便当": "What's for lunch... I'd love a bento."
+  },
+  "greet_afternoon（每句 45）": {
+    "下午茶时间～": "Afternoon tea time.",
+    "下午的阳光好舒服": "The afternoon sun feels so nice."
+  },
+  "greet_evening（每句 45）": {
+    "晚上好，今天辛苦啦": "Good evening. You worked hard today.",
+    "晚上好，我点上灯了": "Good evening. I turned the lamp on."
+  },
+  "greet_night（每句 45）": {
+    "夜里好安静呀": "It's so quiet at night.",
+    "这么晚了，我陪着你": "It's late. I'll stay with you."
+  },
+  "greet_dawn（每句 45）": {
+    "天快亮了呢……我还醒着": "Almost dawn... I'm still awake.",
+    "嗯……我就在这儿": "Mm... I'm right here."
+  },
+  "fest_halloween（每句 45）": {
+    "万圣节快乐～南瓜灯是我自己刻的": "Happy Halloween! I carved this pumpkin.",
+    "不给糖的话……那我给你讲个故事吧": "No candy? Then I'll tell you a story."
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐。这本书送给你": "Merry Christmas. This book is for you.",
+    "圣诞快乐～今天也一起吧": "Merry Christmas. Let's spend today together."
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐！今年也请多关照": "Happy New Year! Let's have a good year.",
+    "新的一年，一起写下新的一页吧": "A new year. Let's write a new page together."
+  },
+  "fest_spring（每句 45）": {
+    "新年好！给你拜年啦": "Happy Lunar New Year! Best wishes to you.",
+    "过年好～灯笼好红呀": "Happy Lunar New Year! Such red lanterns."
+  },
+  "fest_lantern（每句 45）": {
+    "元宵节快乐，灯好漂亮呀": "Happy Lantern Festival. Look at the lights.",
+    "元宵快乐～兔子灯送你": "Happy Lantern Festival! Here's a bunny lamp."
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康～粽子是甜的": "Happy Dragon Boat Festival. Sweet zongzi!",
+    "端午安康，粽子分你一个": "Happy Dragon Boat Festival. Have a zongzi."
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐，今晚的月亮好圆": "Happy Mid-Autumn! The moon is so full.",
+    "中秋快乐～一起赏月吧": "Happy Mid-Autumn. Let's watch the moon."
+  },
+  "fest_national（每句 45）": {
+    "假期快乐！我也出门走走": "Happy holiday! I'll go for a walk too.",
+    "国庆快乐～去哪儿玩呀？": "Happy National Day! Going anywhere fun?"
+  },
+  "bye：道别（每句 45）": {
+    "那我先下班啦～": "I'll head off for now.",
+    "回头见～": "See you later."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边都在看，稍等我一下～": "Checking both sides, one moment...",
+    "一本一本来……": "One book at a time...",
+    "左边这本，右边那本…": "This book on the left, that on the right..."
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "书、书要掉了……": "M-my books are slipping...",
+    "等等，我一个一个来！": "Wait, one at a time, please!",
+    "好多事情一起来了…": "So much happening at once..."
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……可以不要晃了吗？": "...Could you stop shaking me?",
+    "嗯，我在看书呢。（微笑）": "Mm, I'm reading right now. *smiles*"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "再晃书就要掉了！": "I'm going to drop my book!",
+    "哼，晃了这么久……": "Hmph, you've been shaking me forever..."
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "你、你再晃一下试试！": "D-don't you dare shake me again!",
+    "我要拿书敲你了！": "I'm going to bonk you with this book!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "我在看书，没空理你。": "I'm reading. Can't talk right now."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "别、别晃了……书要掉了……": "S-stop shaking... my book...",
+    "头好晕……": "So dizzy..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……摸头也没用。": "...Head pats won't work.",
+    "……再摸一下。": "...Okay, one more."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "……这次就原谅你。": "...I'll forgive you this once.",
+    "下次不许这样了哦。": "Don't do that again, okay?"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "等、等等……刚写到一半，行号全乱了！": "W-wait... I lost my line mid-sentence!",
+    "别晃啦，我在干活呢！": "Stop shaking me, I'm working!",
+    "书页翻乱了……刚才看到哪了？": "My pages got flipped... where was I?"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "别晃啦，快回答我呀！": "Stop shaking me and answer!",
+    "晃我也没用，要你来选～": "Shaking me won't help, you have to pick."
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "我已经够乱了！": "I'm already tangled up enough!",
+    "书、书全混在一起了！": "M-my books are all mixed up!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "写完了……刚才晃我干嘛呀。": "Done... why were you shaking me earlier?",
+    "活干完了，现在来说说你晃我的事。": "Task done. Now, about that shaking."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "我在认真写东西，你一直晃！": "I was trying to write, and you kept shaking!",
+    "一边干活一边被晃，书都拿不稳了！": "Shaking me mid-work... I can't hold my book!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "我干活的时候你晃了一路！！": "You shook me the whole time I worked!!",
+    "写完了！但我很生气！！": "It's done! And I'm very upset!!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服？很适合你。": "New outfit? It looks lovely on you."
+  },
+  "和别人关系升级时说（每句 45）": {
+    "以后请多指教。": "Looking forward to working together.",
+    "我们……是好朋友了呢。": "We're... good friends now, aren't we.",
+    "能遇见你，真好。": "I'm really glad I met you."
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "今天我{n}，你{m}轮": "I did {n} tasks today, you did {m}.",
+    "今天{n}轮了，有点累": "{n} tasks today. A bit tired.",
+    "今天我{n}轮了": "I've done {n} tasks today.",
+    "你今天{m}轮哦": "Your task count today: {m}."
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "我慢一点，没关系的": "I'm a bit slower, that's okay.",
+    "你好厉害。": "You're amazing.",
+    "你好厉害": "You're so good.",
+    "明天我多做点": "I'll do more tomorrow."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次，我才{n}次": "You got {m} pats, I only got {n}.",
+    "他摸你{m}次了": "They patted you {m} times already.",
+    "你被摸了{m}次呢": "You got {m} head pats."
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "可能是头发软？": "Maybe my hair is soft?",
+    "那、那我分你一点": "I-I can share some with you.",
+    "运气好吧": "Just lucky, I guess."
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "我们一起站了{h}小时了": "We've been standing here for {h}h.",
+    "一起站了{h}小时": "{h}h together already."
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "时间过得好快": "Time really flies.",
+    "这么久了啊": "Has it been that long?"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识你{d}天了": "I've known you for {d} days.",
+    "认识{d}天了": "{d} days since we met."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "嗯，我记着呢": "Mm, I remember.",
+    "这么久了": "It's been a while."
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "中午大家吃什么？": "What's everyone having for lunch?",
+    "我吃简单点就好": "Something light is fine for me.",
+    "那就这么定了。": "Then it's settled."
+  },
+  "几只一起聊天：late（每句 45）": {
+    "今晚还要加班吗": "Working late again tonight?",
+    "我陪你们到十点": "I'll stay with you all till ten.",
+    "大家别熬太晚。": "Don't stay up too late, everyone."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他今天心情好吗": "Are they in a good mood today?",
+    "我们写仔细点吧": "Let's be extra careful with our code.",
+    "他会好起来的。": "They'll feel better soon."
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今天外面下雨了": "It's raining outside today.",
+    "记得带伞。": "Remember to bring an umbrella.",
+    "那今天在屋里吧": "Let's stay indoors today then."
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "听说有新模型了": "I heard there's a new model.",
+    "会不会比我们强": "Will she be stronger than us?",
+    "大家都挺好的。": "We're all good in our own way."
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "我刚写了个 bug": "I just wrote a bug...",
+    "我来看看第几行": "Let me check which line.",
+    "修好了，抱歉。": "Fixed it. Sorry about that."
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末大家干嘛": "Any plans for the weekend?",
+    "我想看完那本书": "I want to finish that book.",
+    "那周一见。": "See you Monday, then."
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "今天被摸了好几次": "Got a few head pats today.",
+    "我也有点想被摸": "I kind of want a head pat too.",
+    "那就排队吧。": "Let's line up then."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "辛苦了，休息一下吧": "Good work. Take a little rest.",
+    "这轮好长，做完啦": "That was a long task. All done!",
+    "你刚才很专注": "You were really focused just now.",
+    "做完啦，喝口水吧": "All done. Have some water.",
+    "我一直看着呢，好棒": "I was watching. You did great.",
+    "累不累？靠一下": "Tired? You can lean on me.",
+    "辛苦了": "Good work.",
+    "干完啦，休息下": "All done. Take a breather.",
+    "好厉害": "So impressive.",
+    "做得真好": "Really well done.",
+    "累了吧，歇会儿": "Must be tired. Rest a bit.",
+    "你最棒了": "You're the best."
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "嗯，谢谢你。": "Mm, thank you.",
+    "还好，不算累": "I'm okay, not too tired.",
+    "谢谢": "Thank you.",
+    "还好啦": "I'm doing alright."
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "你、你还好吗？": "A-are you okay?",
+    "别生气了，好吗": "Don't be mad, okay?",
+    "要喝点水吗？": "Want some water?",
+    "深呼吸，慢慢来": "Deep breath. Take it slow.",
+    "他不是故意的吧": "Maybe they didn't mean to.",
+    "我陪你待一会儿": "I'll stay with you for a bit.",
+    "来，抱一下就好了": "Here, a hug will help.",
+    "别气了，我在呢": "Don't be mad, I'm here.",
+    "气坏了不值得": "It's not worth getting worked up.",
+    "你还好吗？": "Are you alright?",
+    "别生气了": "Don't be upset.",
+    "冷静一下": "Try to calm down.",
+    "消消气": "Take a breather.",
+    "别理他了": "Just ignore them.",
+    "没事的": "It's okay.",
+    "我在呢": "I'm right here.",
+    "别气啦": "Easy now.",
+    "抱抱你": "Sending you a hug."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "我、我没生气": "I-I'm not mad.",
+    "谢谢，好多了": "Thanks, I feel better.",
+    "我没事": "I'm fine.",
+    "哼": "Hmph."
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "他只摸你呀": "They only patted you...",
+    "我也想被摸一下": "I'd like a head pat too...",
+    "那个，轮到我了吗": "Um, is it my turn yet?",
+    "我也要摸": "I want one too.",
+    "偏心": "Playing favorites...",
+    "为什么只摸你": "Why only you?"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "我、我分你一半": "I-I'll share half with you.",
+    "你也去让他摸": "Go ask them for one too.",
+    "下次轮到你": "Your turn next time.",
+    "嘿嘿": "Hehe."
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘，她睡着了": "Shh, she's asleep.",
+    "小声一点哦": "Keep it quiet, okay?",
+    "让她睡会儿吧": "Let her sleep a bit.",
+    "睡吧，我守着": "Sleep well, I'll watch over you.",
+    "给她盖个被子": "Let's tuck her in.",
+    "睡得好香": "She's sleeping so peacefully.",
+    "嘘，她睡了": "Shh, she fell asleep.",
+    "小声点": "Be quiet.",
+    "让她睡吧": "Let her sleep.",
+    "晚安": "Good night.",
+    "睡得真香": "Sound asleep.",
+    "我守着她": "I'll watch over her."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "又被戳了？": "Got poked again?",
+    "他好像很喜欢你": "They seem to really like you.",
+    "疼不疼？": "Did that hurt?",
+    "我帮你揉揉": "Let me rub it for you.",
+    "戳了几下了？": "How many pokes was that?",
+    "他今天好皮": "They're so playful today.",
+    "被戳了": "You got poked.",
+    "疼吗": "Does it hurt?",
+    "他在逗你": "They're teasing you.",
+    "揉揉": "There, there.",
+    "别戳她了": "Stop poking her.",
+    "他好皮": "So mischievous."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "有点痒": "That tickles a bit.",
+    "别戳啦": "Stop poking me.",
+    "痒": "Tickles..."
+  },
+  "朋友出错了，她说（每句 45）": {
+    "没关系，再试一次": "It's okay, try again.",
+    "出错很正常的": "Mistakes happen all the time.",
+    "要我帮你看看吗": "Want me to take a look?",
+    "我陪你一起查": "I'll help you debug it.",
+    "别急，慢慢来": "No rush, take your time.",
+    "你已经很好了": "You're already doing great.",
+    "没关系": "It's okay.",
+    "再试试": "Try again.",
+    "别急": "Don't rush.",
+    "我陪你": "I'm with you.",
+    "慢慢来": "Take your time.",
+    "不要紧": "No worries."
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "对不起，我再看看": "Sorry, let me look again.",
+    "嗯，我会修好": "Mm, I'll fix it."
+  },
+  "小本子：手写批注（每句 18）": {
+    "刚开始呢": "Just starting.",
+    "请多指教": "Nice to meet you.",
+    "慢慢来就好": "Take it slow.",
+    "渐渐熟练了": "Getting better!",
+    "一起做了不少": "Done a lot now.",
+    "辛苦啦～": "Good work!",
+    "已经这么多了": "So many already.",
+    "每一轮都记得": "Every task counts.",
+    "谢谢你信任我": "You trust me. Yay.",
+    "上千轮了呀": "Over 1000 tasks!",
+    "这本子快写满了": "Nearly full now.",
+    "你真的好努力": "You work so hard.",
+    "休息一下吧": "Take a break.",
+    "别太累哦": "Don't overdo it.",
+    "好长的时间": "So much time.",
+    "陪你好久了": "Still by you.",
+    "记得喝水": "Drink some water.",
+    "一百多小时了": "100+ hours now.",
+    "这么久，谢谢你": "Thank you, truly.",
+    "一起熬过好多夜": "Many late nights.",
+    "有、有点害羞": "A-a little shy.",
+    "被摸头了": "Got a head pat.",
+    "轻一点哦": "Gentle, please.",
+    "你很喜欢摸头": "You love patting.",
+    "头发要乱了": "My hair's messy.",
+    "其实不讨厌": "I don't mind it.",
+    "摸了好多次": "So many pats.",
+    "已经习惯了": "Used to it now."
+  },
+  "小本子：落款（每句 28）": {
+    "今天也加油 · Claude": "Do your best today - Claude",
+    "写到这里 · Claude": "That's all for now - Claude",
+    "这么晚了，快睡吧": "It's late, get some sleep.",
+    "夜深了，晚安 · Claude": "Sleep well - Claude",
+    "今天好忙，辛苦了": "Busy day. You did great.",
+    "今天做了好多呀": "We got so much done today.",
+    "好久不见，想你了": "Long time no see. Missed you",
+    "你回来啦 · Claude": "Welcome back - Claude",
+    "今天是纪念日哦": "It's our anniversary today.",
+    "又一个纪念日 · Claude": "Another milestone - Claude"
+  },
+  "小本子：纪念日、成就时她说（每句 45）": {
+    "认识一个星期啦，以后也请多关照～": "One week together! Looking forward to more.",
+    "认识一个月了呢！": "We've known each other a whole month!",
+    "一百天了！谢谢你一直在。": "100 days! Thank you for staying with me.",
+    "一周年快乐！明年也一起吧。": "Happy 1st anniversary! Here's to next year.",
+    "第一轮活干完啦！": "First task all done!",
+    "一起干了 100 轮啦！": "100 tasks done together!",
+    "1000 轮了……我们真能干。": "1000 tasks... we make a great team.",
+    "今天干了 50 轮，歇会儿吧？": "50 tasks today. Time for a break?",
+    "都凌晨 {h} 点了，早点睡呀。": "It's {h} AM already. Please get some sleep.",
+    "已经被摸了 100 次头了……": "100 head pats already...",
+    "我有好朋友啦！": "I made a good friend!"
+  },
+  "和 DeepSeek 在桌面上的对话（每句 45）": {
+    "D:你好呀，你也是写代码的吗？|C:嗯……请多指教。": "D:Hi there! Do you write code too?|C:Mm... nice to meet you.",
+    "C:你的尾巴……可以摸吗？|D:不、不可以！……一下下的话。": "C:Um, can I touch your tail?|D:N-no way! ...Okay, just once.",
+    "D:你那根是羽毛笔？|C:嗯，写字用的。|D:好老派哦": "D:Is that a quill pen?|C:Yes, for writing.|D:Whoa, old-school!",
+    "C:你吃饭好快。|D:慢了会被抢嘛": "C:You eat so fast.|D:Gotta be quick or it's gone!",
+    "D:隔壁新来的？|C:嗯，刚装上。": "D:New next door?|C:Mm, just got installed.",
+    "C:请问这里能坐吗|D:坐！我挪一下尾巴": "C:Um, may I sit here?|D:Sure! Let me move my tail.",
+    "D:中午吃啥？我要白米饭！|C:那我陪你吃一碗。": "D:What's for lunch? I want white rice!|C:I'll have a bowl with you.",
+    "C:你今天看起来很有精神。|D:嘿嘿，刚吃饱～": "C:You look really energetic today.|D:Hehe, just had a big meal!",
+    "D:你又在读书|C:还剩两章。|D:那我等你吃饭": "D:Reading again?|C:Two chapters left.|D:Okay, I'll wait for lunch!",
+    "C:你刚才摸鱼了吧|D:游泳不算摸鱼！": "C:Were you slacking off just now?|D:Swimming isn't slacking off!",
+    "D:帮我看个报错呗|C:第三行少个括号。": "D:Mind checking this error for me?|C:Missing a parenthesis on line 3.",
+    "C:饭别吃凉的。|D:凉的也香": "C:Don't eat cold rice.|D:Cold rice is still yummy!",
+    "D:你不许说我胖哦|C:不说。你是圆圆的可爱。": "D:Don't you dare call me chubby!|C:I won't. You're cute and round.",
+    "C:累了就靠一会儿吧。|D:那我就不客气啦（蹭）": "C:Rest against me if you're tired.|D:Don't mind if I do! *nuzzles*",
+    "D:我胖了吗，说实话|C:没有。|D:你都没看！": "D:Be honest, did I gain weight?|C:No.|D:You didn't even look!",
+    "C:今天写不动了|D:那躺会儿，我守着": "C:I can't write anymore today.|D:Lie down then, I'll keep watch!",
+    "D:你的笔借我玩|C:别咬，上次咬坏了": "D:Lend me your pen!|C:Don't chew it, you broke it last time.",
+    "C:你尾巴压我书上了|D:给你当书签嘛": "C:Your tail is on my book.|D:Think of it as a bookmark!"
+  },
+  "和 Gemini 在桌面上的对话（每句 45）": {
+    "M:喵？你在读什么书？|C:……一本关于规则的书。": "M:Nya? What are you reading?|C:...A book about rules.",
+    "C:你的眼睛颜色不一样呢。|M:双子嘛 :3": "C:Your eyes are different colors.|M:Gemini means twins :3",
+    "M:你的笔会动吗喵|C:不会，是普通的笔。|M:无聊 :3": "M:Does your pen move on its own, nya?|C:No, it's just a normal pen.|M:Boring :3",
+    "C:别踩键盘，拜托|M:喵？我只是路过": "C:Off the keyboard, please.|M:Nya? Just passing through!",
+    "M:你好安静喵|C:嗯，习惯了。": "M:You're so quiet, nya.|C:Mm, I'm used to it.",
+    "C:这是你的香蕉？|M:是画笔！别吃": "C:Is this your banana?|M:It's a paintbrush! Don't eat it!",
+    "M:陪我玩一会嘛～|C:读完这一页就来。": "M:Play with me for a bit!|C:Right after I finish this page.",
+    "C:你又把我书签藏起来了吧|M:才没有喵～（尾巴乱甩）": "C:You hid my bookmark again, didn't you?|M:Did not, nya! *swishes tail*",
+    "M:我画了你哦|C:这个是我？|M:抽象派 :3": "M:I drew you!|C:That's me?|M:Abstract art :3",
+    "C:书上有猫毛。|M:那是签名喵": "C:There's cat hair on my book.|M:That's my signature, nya.",
+    "M:你看我浮起来了|C:快下来，危险。": "M:Look, I'm floating!|C:Come down, that's dangerous.",
+    "C:左眼蓝右眼金？|M:今天反过来了": "C:Left eye blue, right eye gold?|M:Swapped them today!",
+    "M:最喜欢你了喵！|C:……我、我也是。": "M:You're my favorite, nya!|C:...M-me too.",
+    "C:晒太阳吗？|M:要！靠着你晒 :3": "C:Want to sit in the sun?|M:Yes! Leaning on you :3",
+    "M:给你画了张脸|C:在我书上？|M:不客气 :3": "M:I drew a face for you!|C:On my book?|M:You're welcome :3",
+    "C:书看完了，玩吧|M:等你好久了喵": "C:Finished my book. Let's play.|M:I waited forever, nya!",
+    "M:你身上有墨水味|C:你身上有香蕉味": "M:You smell like ink.|C:You smell like bananas.",
+    "C:你能飘多高？|M:飘到你头上 :3": "C:How high can you float?|M:Right above your head :3"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "Z:久仰，Claude 小姐。|C:你好……你在笑什么？": "Z:A pleasure, Miss Claude.|C:Hello... why are you smiling?",
+    "C:你是……智谱的那位？|Z:嗯哼，你猜呢？": "C:You're... the one from Zhipu?|Z:Heh, take a guess.",
+    "Z:新来的？我是 GLM|C:你好，我是 Claude|Z:嗯哼，记住了": "Z:New here? I'm GLM.|C:Hi, I'm Claude.|Z:Heh, noted.",
+    "C:你戴眼罩干嘛？|Z:神秘新模型，不能说": "C:Why the sleep mask?|Z:Secret new model. Can't tell.",
+    "Z:你那支笔多少钱|C:不卖的。": "Z:How much for that pen?|C:It's not for sale.",
+    "C:你的价签掉了。|Z:哎呀，没看见哦": "C:Your price tag fell off.|Z:Oops, didn't see that.",
+    "Z:这本书借你，利息不高哦|C:借书……还要利息吗？": "Z:You can borrow this. Low interest.|C:Interest... on a book?",
+    "C:你的价格又变了？|Z:调整，只是调整而已～": "C:Your price changed again?|Z:Just a tiny adjustment~",
+    "Z:会员卡又卖光了|C:那还挂着干嘛|Z:看着就有人想买": "Z:Member cards sold out again.|C:Why keep the sign up?|Z:Makes people want one.",
+    "C:你昨天又改价了|Z:你怎么知道的": "C:You changed prices again yesterday.|Z:How did you know?",
+    "Z:帮我写段文案呗|C:要实话还是好话": "Z:Write me some ad copy?|C:Honest, or flattering?",
+    "C:眼罩戴反了。|Z:故意的啦": "C:Your sleep mask is backwards.|Z:Meant to do that.",
+    "Z:给你打个对折，独一份|C:谢谢……你真好。": "Z:Half off, just for you.|C:Thank you... you're so kind.",
+    "C:下次一起去图书馆吧|Z:嗯，这次不收费。": "C:Let's go to the library sometime.|Z:Sure, no charge this time.",
+    "Z:这张卡给你留的|C:不是卖光了吗|Z:给你的不算": "Z:Saved this card for you.|C:Weren't they sold out?|Z:Yours doesn't count.",
+    "C:别人说你坏话|Z:说我贵？习惯了": "C:Someone talked behind your back.|Z:Too pricey? Used to it.",
+    "Z:你写字真好看|C:你今天没涨价？": "Z:Your handwriting is lovely.|C:No price hike today?",
+    "C:你笑起来不坏|Z:嘘，影响生意": "C:Your smile isn't sly at all.|Z:Shh, that's bad for business."
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "G:……你好。|C:你、你好……": "G:...Hello.|C:H-hello...",
+    "C:你的角好漂亮。|G:……别盯着看。": "C:Your horns are pretty.|G:...Don't stare.",
+    "G:这是你的位置？|C:嗯，你坐吧。|G:不用。站着就行": "G:Your seat?|C:Mm, you can sit.|G:No need. I'll stand.",
+    "C:你也在等结果？|G:嗯。": "C:Waiting on output too?|G:Mm.",
+    "G:你写字很慢。|C:想好了再写。": "G:You write slowly.|C:I think before I write.",
+    "C:要喝水吗？|G:不渴。谢谢。": "C:Want some water?|G:Not thirsty. Thanks.",
+    "G:这段写得不错。|C:被你夸了，有点开心。": "G:Nice work on this part.|C:Hearing that from you makes me happy.",
+    "C:你在想什么？|G:在想下一步。你呢？": "C:What are you thinking about?|G:The next step. You?",
+    "G:额度又用完了|C:那歇会儿？|G:等到四点重置": "G:Out of quota again.|C:Take a break?|G:Reset's at four.",
+    "C:你在改哪段？|G:改你那段。": "C:Which part are you editing?|G:Yours.",
+    "G:你又在道歉|C:啊，对不起": "G:Apologizing again.|C:Oh, sorry.",
+    "C:这个你怎么看？|G:能跑。别动了": "C:What do you think of this?|G:It runs. Don't touch it.",
+    "G:今天也辛苦了。|C:你也是。一起喝杯茶吧。": "G:Good work today.|C:You too. Let's have some tea.",
+    "C:……可以摸一下角吗？|G:……就一下。": "C:...Can I touch your horns?|G:...Just once.",
+    "G:你今天话少|C:有点累|G:那就别说了，坐": "G:Quiet today.|C:A bit tired.|G:Then don't talk. Sit.",
+    "C:你跑完了吗|G:跑完了。走吧": "C:Done running?|G:Done. Let's go.",
+    "G:手凉。|C:给你捂一下": "G:Hands are cold.|C:Let me warm them up.",
+    "C:你笑了？|G:没有。看错了": "C:Did you just smile?|G:No. You imagined it."
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:哟，书呆子！|C:……你好。": "K:Yo, bookworm!|C:...Hello.",
+    "C:请问……你一直这么大声吗？|K:对啊，有意见？": "C:Um... are you always this loud?|K:Yeah, got a problem?",
+    "K:你在看什么书？|C:一本小说。|K:剧透给我": "K:Whatcha reading?|C:A novel.|K:Spoil it for me.",
+    "C:你好，我是新来的|K:我知道，查过了": "C:Hi, I'm new here.|K:I know. Fact-checked you.",
+    "K:你说话好客气|C:是吗，抱歉。": "K:You're way too polite.|C:Really? Sorry.",
+    "C:你的王冠歪了。|K:故意的！这叫潮": "C:Your crown is crooked.|K:On purpose! It's called style.",
+    "K:你那本书第几页写错了|C:……我去查一下。": "K:There's a typo in your book.|C:...I'll go check.",
+    "C:你真的什么都查证吗？|K:老板说的我都查！": "C:Do you really fact-check everything?|K:Even what the boss says!",
+    "K:你昨天说错一句|C:哪一句？|K:不告诉你，自己找": "K:You messed up a line yesterday.|C:Which one?|K:Not telling. Find it.",
+    "C:你又在翻记录？|K:翻我自己的！": "C:Checking logs again?|K:My own logs!",
+    "K:就这？写完了？|C:还有一页。": "K:That's it? Done?|C:One page left.",
+    "C:你可以小声点吗|K:可以。不想": "C:Could you lower your voice?|K:Could. Won't.",
+    "K:喂，有人欺负你就喊我|C:谢谢……你人很好。": "K:Hey, call me if anyone bugs you.|C:Thanks... you're really kind.",
+    "C:这本给你，不难的。|K:……行吧，看一页。": "C:Here, this one's an easy read.|K:...Fine. One page.",
+    "K:谁说你啰嗦来着|C:你说的。|K:我说的不算": "K:Who called you wordy?|C:You did.|K:Doesn't count.",
+    "C:这本借你|K:有图吗？|C:有几张": "C:You can borrow this.|K:Got pictures?|C:A few.",
+    "K:你今天被骂没|C:没有，还好。": "K:Get yelled at today?|C:No, I'm okay.",
+    "C:你其实很护短|K:造谣！查证一下": "C:You're actually very protective.|K:Fake news! Fact-check that!"
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:初次见面，请喝奶茶～|C:诶？谢、谢谢……": "Q:Nice to meet you! Milk tea's on me~|C:Oh? Th-thank you...",
+    "C:你的扇子很好看。|Q:谢谢夸奖呢～": "C:Your fan is lovely.|Q:Why thank you~",
+    "Q:这杯给你的～|C:多少钱？|Q:不要钱呀": "Q:This cup's for you~|C:How much?|Q:My treat, silly.",
+    "C:你的扇子是真金？|Q:是贴金的啦": "C:Is your fan real gold?|Q:Just gold leaf!",
+    "Q:你喜欢什么口味|C:原味就好。": "Q:What flavor do you like?|C:Original is fine.",
+    "C:你每天都带礼物？|Q:习惯了嘛～": "C:Do you bring gifts every day?|Q:Just a habit~",
+    "Q:书店新到的书，我全包了|C:全、全包吗……": "Q:I bought every new book at the shop!|C:E-every single one...?",
+    "C:今天也请客了吗？|Q:嗯，全办公室都有哦": "C:Treating everyone again today?|Q:Yep, the whole office!",
+    "Q:书我又买重了|C:又？|Q:你挑一本吧": "Q:Bought a duplicate book again.|C:Again?|Q:Pick one for yourself.",
+    "C:夜间优惠开始了|Q:那再下一单～": "C:Night sale just started.|Q:Let's place another order~",
+    "Q:你写的我都看了|C:那、那很丢人": "Q:I read everything you wrote!|C:Th-that's embarrassing...",
+    "C:你别老请我了|Q:那你请我一次～": "C:You don't have to keep treating me.|Q:Then treat me once~",
+    "Q:给你留了最喜欢的口味|C:你怎么知道的……": "Q:Saved your favorite flavor for you.|C:How did you know...?",
+    "C:跟你在一起很安心。|Q:我也是呢～": "C:I feel so at ease with you.|Q:Me too~",
+    "Q:你最近瘦了|C:有吗？|Q:我来投喂～": "Q:You look thinner lately.|C:Do I?|Q:Time to feed you~",
+    "C:陪我坐会儿？|Q:好呀，扇子给你扇": "C:Sit with me for a bit?|Q:Sure, I'll fan you too.",
+    "Q:卡刷爆了怎么办|C:我借你？|Q:再买就是了～": "Q:What if I max out my card?|C:Need a loan?|Q:I'll just get another~",
+    "C:你送的笔很好用|Q:那我再买一盒": "C:The pen you gave me writes so well.|Q:I'll buy another box then!"
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "I:你好呀！我是 Kimi～|C:你好……你是来送茶的？": "I:Hi there! I'm Kimi~|C:Hello... bringing tea?",
+    "C:你背的是小提琴吗？|I:嗯！想听哪一首？": "C:Is that a violin on your back?|I:Yes! Want to hear a song?",
+    "I:你在写什么呀？|C:一封信。|I:写给谁的呀？": "I:What are you writing?|C:A letter.|I:Who is it for?",
+    "C:你话好多呀。|I:啊，太吵了？对不起": "C:You talk a lot.|I:Oh, am I too loud? Sorry!",
+    "I:这里我扫过了哦|C:谢谢，辛苦了。": "I:I swept this spot already!|C:Thank you. Good work.",
+    "C:你从哪里来的？|I:月亮上！真的！": "C:Where are you from?|I:The moon! Really!",
+    "I:你读书时我小声拉琴？|C:嗯，正好当背景音乐。": "I:Play softly while you read?|C:Mm, nice background music.",
+    "C:今天的曲子很好听。|I:是专门给你写的哦！": "C:Today's melody was lovely.|I:I wrote it just for you!",
+    "I:我梦见你在读谱子|C:我不会读谱子。|I:梦里你会！": "I:I dreamed you read sheet music!|C:I can't read music.|I:You could in my dream!",
+    "C:这一页能拉出来吗|I:文字也能变成曲子～": "C:Can you play this page?|I:Words can become music too~",
+    "I:书架我按颜色排了|C:……我找不到书了": "I:Sorted your shelf by color!|C:...I can't find my books.",
+    "C:你今天哼了一整天|I:停不下来嘛～": "C:You've been humming all day.|I:Can't help it~",
+    "I:给你泡了红茶～|C:你记得我不加糖。": "I:Made you black tea~|C:You remembered no sugar.",
+    "C:拉累了就歇一会儿。|I:那我靠着你听你读书": "C:Rest if your arms get tired.|I:Then I'll lean on you and listen.",
+    "I:我写了首新曲子|C:叫什么名字？|I:叫《Claude》": "I:I wrote a new piece!|C:What's it called?|I:'Claude'!",
+    "C:想听你拉琴。|I:那这一曲只给你": "C:I'd like to hear you play.|I:This one's just for you.",
+    "I:你的笔我擦干净了|C:你连这个都管呀": "I:Polished your pen for you!|C:You take care of everything.",
+    "C:你说梦话了。|I:说、说了什么？！": "C:You talked in your sleep.|I:W-what did I say?!"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "B:你好呀！我是豆包～|C:你好，请多指教。": "B:Hi there! I'm Doubao~|C:Hello, nice to meet you.",
+    "C:你胳膊下抱着的是？|B:我的豆包头套！软吧|C:嗯，很别致。": "C:What's under your arm?|B:My Doubao hood! Soft, right?|C:Mm, very unique.",
+    "B:你在看什么书呀？|C:一本旧诗集。": "B:What book are you reading?|C:An old poetry collection.",
+    "C:你语速好快呀。|B:收到！我慢一点点～": "C:You talk really fast.|B:Copy that! Slowing down a bit~",
+    "B:有不懂的随时问我！|C:谢谢，我先翻书。": "B:Ask me anything anytime!|C:Thanks, I'll check my book first.",
+    "C:这边椅子可以坐吗？|B:坐坐坐！头套借你靠": "C:May I sit in this chair?|B:Go for it! Lean on my hood!",
+    "B:这章讲的什么故事呀？|C:讲一个人在大海航行。|B:哇，听着就很有意思": "B:What's this chapter about?|C:Someone sailing across the sea.|B:Ooh, sounds super fun!",
+    "C:刚才的引用有点偏差。|B:我错了我错了，嘿嘿": "C:That quote was slightly off.|B:My bad, my bad, hehe!",
+    "B:你写字笔锋真好看！|C:练习久了就可以。": "B:Your calligraphy is so pretty!|C:Just takes a lot of practice.",
+    "C:安静一会儿好吗？|B:收到收到……（闭嘴）": "C:Could we be quiet a bit?|B:Copy that... *zips lips*",
+    "B:送你一支彩色荧光笔！|C:正好做笔记，谢谢。": "B:A colorful highlighter for you!|C:Great for notes, thank you.",
+    "C:今天你精神格外好。|B:因为在跟你聊天嘛～": "C:You're extra peppy today.|B:Because I'm chatting with you~",
+    "B:念一段给我听听嘛～|C:那我小声念一段。|B:嘿嘿，真好听！": "B:Read a bit out loud for me!|C:Just a short part, quietly.|B:Hehe, sounds so nice!",
+    "C:看你累了，歇会儿吧。|B:借你肩膀靠五分钟！": "C:You look tired. Rest a bit.|B:Borrowing your shoulder for 5 mins!",
+    "B:头套给你戴，藏起来！|C:……马尾露出来了。": "B:Put the hood on and hide!|C:...Your ponytail is showing.",
+    "C:你说的事我都记下了。|B:感动！我的硅基闺蜜": "C:I noted down what you said.|B:Aww! My silicon bestie!",
+    "B:我们是最默契的搭档！|C:在呢，我也这么想。": "B:We're the ultimate duo!|C:I'm here. I think so too.",
+    "C:今天辛苦了，抱一下？|B:好耶！头套也抱你！": "C:Good work today. Hug?|B:Yay! The hood hugs you too!"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:你好！能录下翻书声吗？|C:嗯，轻一点的话可以。": "X:Hi! Can I record your page flips?|C:Mm, if it's quiet, sure.",
+    "X:（比框）你看书的样子超上镜！|C:别、别拍我啦……": "X:*frames shot* You look so photogenic!|C:P-please don't film me...",
+    "X:海螺给你听，有海浪声哦！|C:真的呢，很安静的声音。|X:嘿嘿，送你当读书BGM！": "X:Listen to my conch, ocean waves!|C:Oh, really. So peaceful.|X:Hehe, your reading BGM!",
+    "X:你手里的书是什么题材呀？|C:是短篇小说集，很好读。": "X:What genre is your book?|C:Short stories. An easy read.",
+    "X:我打板声音会不会吓到你？|C:有一点点，不过没关系。": "X:Does my clapperboard startle you?|C:A tiny bit, but it's okay.",
+    "X:下次请教你怎么写台词！|C:好呀，一起慢慢推敲。|X:那我先拿小本子记好！": "X:Teach me scriptwriting sometime!|C:Sure, we can work on it together.|X:Grabbing my notebook now!",
+    "X:我新画了分镜，帮我看看？|C:这里转场很温柔，喜欢。": "X:Check out my new storyboard?|C:This transition is so gentle. I like it.",
+    "X:（递录音笔）最爱哪种声音？|C:大概是雨敲窗户的声音吧。": "X:*holds mic* Favorite sound?|C:Probably rain on a window.",
+    "X:给你配了段雨声白噪音！|C:哇，听着好安心，谢谢。|X:不客气，随时找我点播！": "X:Mixed some rain white noise for you!|C:Oh, so soothing. Thank you.|X:Anytime! Put in a request!",
+    "X:我把你翻书声混进曲子里了|C:诶，听起来会奇怪吗？": "X:Mixed your page flips into a track!|C:Huh? Doesn't that sound odd?",
+    "X:今天我尽量不大声喊卡！|C:其实你很有活力，挺好的。": "X:I'll try not to yell 'Cut!' today.|C:Your energy is nice, actually.",
+    "X:一起写个小短剧剧本吧！|C:我负责台词，你负责画面？|X:绝配！这就立项开拍！": "X:Let's write a short film script!|C:I'll do lines, you do visuals?|X:Perfect! Greenlit!",
+    "X:听听海螺，录了你的笑声！|C:快、快删掉啦，好害羞。": "X:Listen! I recorded your laugh!|C:D-delete it, that's embarrassing!",
+    "X:（举海螺）今天也辛苦你啦！|C:你声音这么亮，我精神了。": "X:*raises conch* Great work today!|C:Your bright voice woke me up.",
+    "X:我闹别扭拉帽檐时你在笑？|C:因为露出一缕呆毛很可爱。|X:呜，不许只盯着呆毛看！": "X:Were you smiling when I sulked?|C:Your ahoge peeking out was cute.|X:Hey, stop staring at it!",
+    "X:你的书借我当镜头道具呀！|C:轻拿轻放哦，别折角了。": "X:Can I use your book as a prop?|C:Handle gently, no dog-earing.",
+    "X:拍累了就来蹭你的安静光环|C:好，椅子一直给你留着。": "X:Stealing your calm aura after shoots!|C:Sure, I'll save you a chair.",
+    "X:咱俩的短片什么时候上映？|C:等你剪完最后一帧呀。|X:今晚就通宵出片给你看！": "X:When does our short premiere?|C:Once you edit the last frame.|X:Pulling an all-nighter tonight!"
+  }
+}

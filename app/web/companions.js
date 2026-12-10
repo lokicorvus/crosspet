@@ -17,6 +17,8 @@
   const WORKING_EXCLUDED = new Set(['idle', 'sleeping', 'happy', 'proud', 'tired'])
   // 跑在终端里的客户端
   const CLI_CLIENTS = new Set(['claude-cli', 'codex', 'deepseek', 'gemini', 'qwen', 'kimi', 'grok', 'hermes', 'qoder'])
+  // 桌面版和命令行共用一个标识、分不出来的：终端在前台时按命令行算（agy），其余（程序关了就走、角标）按桌面版算
+  const TERMINAL_TOO = new Set(['antigravity'])
   // 没有 client 的旧条目（key 是 角色@角色）：这些角色默认接入的是命令行客户端
   // （claude → Claude Code 命令行、gpt → codex，其余同名命令行）
   const LEGACY_CLI_CHARACTERS = new Set(['claude', 'gpt', 'deepseek', 'gemini', 'qwen', 'grok'])
@@ -61,6 +63,7 @@
   function isCli(c) {
     return CLI_CLIENTS.has(c.client) || (c.client === c.character && LEGACY_CLI_CHARACTERS.has(c.character))
   }
+  const inTerminal = c => isCli(c) || TERMINAL_TOO.has(c.client)
 
   // sessionsByChar: { 角色: { 会话 id: { pose, event, ts(秒), client? } } }
   // 同一个「角色@客户端」的会话并成一只：任一会话在干活就算干活，lastTs 取最新。
@@ -91,6 +94,15 @@
     return best
   }
 
+  // 多桌宠用主桌宠占着的客户端；单桌宠也可以从这个角色的近期会话找到宿主。
+  function clickClient(character, claim, sessions, nowMs) {
+    const prefix = character + '@'
+    if (claim?.key?.startsWith(prefix)) return claim.key.slice(prefix.length)
+    const clients = clientsOf({ [character]: sessions[character] }, nowMs)
+    const { key } = mainClaim({ mainCharacter: character, clients, nowMs })
+    return key ? key.slice(prefix.length) : null
+  }
+
   // 主桌宠占着她当前角色的哪个客户端。
   // 占着的客户端还在干活、或停下不到 CLAIM_STICK，就粘住不换（免得同一角色两个客户端都在干活时来回对调）；
   // 换了角色、或占着的客户端已经没有会话了，立刻重新选。只在 CLAIM_FRESH 内有过动静的会话里选，都没有就是 null（没占着）。
@@ -106,7 +118,7 @@
     const fg = foreground || {}
     let pick = null
     if (fg.kind === 'ai' && fg.client) pick = fresh.find(c => c.client === fg.client) || null
-    else if (fg.kind === 'terminal') pick = latest(fresh.filter(isCli))
+    else if (fg.kind === 'terminal') pick = latest(fresh.filter(inTerminal))
     if (!pick) pick = latest(fresh)
 
     const key = pick ? pick.key : null
@@ -120,7 +132,7 @@
     const kind = foreground && foreground.kind
     if (kind === 'ai' || kind === 'ours') return true
     if (kind !== 'terminal') return false
-    return (clients || []).some(c => isCli(c) && nowMs - c.lastTs * 1000 < CLI_RECENT)
+    return (clients || []).some(c => inTerminal(c) && nowMs - c.lastTs * 1000 < CLI_RECENT)
   }
 
   // 「AI 程序开着就在」（rest:'open'）：程序开着、还没会话时出哪个角色。
@@ -340,7 +352,7 @@
   const api = {
     STUCK_AFTER, LEAVE_AFTER, CLI_RECENT, CLAIM_STICK, CLAIM_FRESH,
     WORKING_EXCLUDED, CLI_CLIENTS,
-    isCli, stuckAfter, clientsOf, mainClaim, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
+    isCli, stuckAfter, clientsOf, mainClaim, clickClient, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
     endedByQuit, endSessionsByQuit,
   }
   root.Companions = api

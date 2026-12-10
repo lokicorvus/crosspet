@@ -12,6 +12,23 @@ static class Program
 
     static int Main()
     {
+        var apps = new Dictionary<string, object> {
+            ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
+            ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
+            ["antigravity ide.exe"] = "gemini"
+        };
+        List<string> Apps(string pet, string client) => DesktopApps.Candidates(pet, client, apps);
+        Check("Claude 模型在 Cursor 里时打开 Cursor", Apps("claude", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        Check("独立 Claude 桌面端", Apps("claude", "claude-desktop").SequenceEqual(new[] { "claude.exe" }));
+        Check("CLI 或未知客户端不跳到同模型的桌面程序", Apps("claude", "claude-cli").Count == 0 && Apps("claude", "unknown").Count == 0);
+        Check("无客户端时认用户对照表", Apps("browser", null).SequenceEqual(new[] { "my-browser.exe" }) && Apps("absent", null).Count == 0);
+        Check("程序别名和新版 ChatGPT 优先级", Apps("claude", "antigravity").Single() == "antigravity ide.exe"
+            && Apps("gpt", "codex").SequenceEqual(new[] { "chatgpt.exe", "codex.exe" }));
+        var browser = Apps("browser", null);
+        Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
+        Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
+        Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
+            && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
         var root = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "characters");
         string file, mime;
 
@@ -86,6 +103,44 @@ static class Program
         Check("Gemini bars：没有重置时间就不写 reset（" + g2 + "）", g2 == "[{\"label\":\"Gemini 本周\",\"left\":0.7,\"group\":\"Gemini\"}]");
         Check("Gemini bars：旧接口（用户状态）没有 bars", AgyBars("two-pools-with-unavailable") == "null");
         Check("Gemini 汇总：空的不显示", Agy("summary-empty") == "null");
+        var cliText = Agy("cli-usage");
+        var cliBars = AgyBars("cli-usage");
+        Check("Gemini CLI：command.data.groups 可解析且忽略 1970 重置时间（" + cliText + "）",
+            cliText.StartsWith("Gemini 5小时 剩余 70%") && cliText.Contains("Claude/GPT 本周 剩余 50%")
+            && !cliBars.Contains("\"reset\":0") && !cliBars.Contains("1970"));
+        Check("Gemini CLI：从含日志输出中提取最后一行 JSON",
+            AntigravityQuota.ExtractJsonLine("I1207 log\n{\"status\":\"SUCCESS\"}\n") == "{\"status\":\"SUCCESS\"}"
+            && AntigravityQuota.ExtractJsonLine("not json") == null);
+        Check("Gemini CLI：冷却节流（now / turnEnd / tick）",
+            AntigravityQuota.CliDue("now", 0, null)
+            && AntigravityQuota.CliDue("turnEnd", 25, null) && !AntigravityQuota.CliDue("turnEnd", 10, null)
+            && AntigravityQuota.CliDue("tick", 120, 30) && !AntigravityQuota.CliDue("tick", 60, 30)
+            && !AntigravityQuota.CliDue("tick", 200, null) && AntigravityQuota.CliDue("tick", 300, null));
+        object DeserializeJson(string s) => Js(JsonDocument.Parse(s).RootElement);
+        var obj1 = AntigravityQuota.ExtractJsonObject("{warning}\n{\"status\":\"SUCCESS\"}\n", DeserializeJson);
+        var obj2 = AntigravityQuota.ExtractJsonObject("I1207 init...\n{\n  \"status\": \"SUCCESS\",\n  \"x\": 1\n}\n", DeserializeJson);
+        var obj3 = AntigravityQuota.ExtractJsonObject("not json", DeserializeJson);
+        Check("Gemini CLI：ExtractJsonObject 容错（首行假大括号 + 末行 JSON / 前置日志 + 多行 JSON / 非法文本）",
+            obj1 != null && obj1["status"] as string == "SUCCESS"
+            && obj2 != null && obj2["status"] as string == "SUCCESS"
+            && obj3 == null);
+        var deskExe = Path.Combine("C:", "Antigravity", "agy.exe");
+        var deskBinCmd = Path.Combine("C:", "Antigravity", "bin", "agy.cmd");
+        var cliExe = Path.Combine("C:", "Users", "u", "AppData", "Local", "agy", "bin", "agy.exe");
+        var deskMarkers = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Path.Combine("C:", "Antigravity", "resources.pak") };
+        Check("Gemini CLI：LooksLikeCliPath 拦截同级及 bin/../ 桌面版并放行独立 CLI",
+            !AntigravityQuota.LooksLikeCliPath(deskExe, p => deskMarkers.Contains(p))
+            && !AntigravityQuota.LooksLikeCliPath(deskBinCmd, p => deskMarkers.Contains(p))
+            && AntigravityQuota.LooksLikeCliPath(cliExe, p => deskMarkers.Contains(p)));
+        AntigravityQuota.MarkProbeStart(4242);
+        var duringProbe = AntigravityQuota.IsProbeProcess(4242, "agy.exe", false)
+            && AntigravityQuota.IsProbeProcess(9999, "agy.exe", false)
+            && !AntigravityQuota.IsProbeProcess(9999, "agy.exe", true)
+            && !AntigravityQuota.IsProbeProcess(9999, "codex.exe", false);
+        AntigravityQuota.MarkProbeEnd(4242);
+        var afterProbe = AntigravityQuota.IsProbeProcess(4242, "agy.exe", false)
+            || AntigravityQuota.IsProbeProcess(9999, "agy.exe", false);
+        Check("Gemini CLI：IsProbeProcess 精准识别探针进程且不误伤桌面版", duringProbe && !afterProbe);
 
         // 网页大小核对（只记日志不修正）：量两次、两次一致且和画布差 2% 以上才算对不上——拖滑块时网页还没排完，量到的是半路的数
         Check("网页大小：对得上不记", !ZoomCheck.Off(260, 362, 260, 362, 260, 362));
@@ -195,6 +250,16 @@ static class Program
         Check("取消置顶：藏着（全屏、快捷键）、真实位还在：取消", ZOrderRule.Lower(true, true, true));
         Check("取消置顶：该置顶：不动", !ZOrderRule.Lower(true, false, true));
         Check("取消置顶：真实位已经没了：不动", !ZOrderRule.Lower(false, false, false) && !ZOrderRule.Lower(false, true, false));
+        // 谁要把置顶的她挪下去，要能认出来（1.4.2 用户反馈：额外那只反复掉置顶，补了又掉）
+        const uint noZ = 0x4, noMove = 0x13;
+        Check("掉置顶：取消置顶、放到最底下：会掉", ZOrderRule.LosesTop(noMove, -2, false) && ZOrderRule.LosesTop(noMove, 1, false));
+        Check("掉置顶：插到普通窗口后面：会掉；插到置顶窗口后面：不会", ZOrderRule.LosesTop(noMove, 0x1234, false) && !ZOrderRule.LosesTop(noMove, 0x1234, true));
+        Check("掉置顶：置顶、放到同层最前：不会", !ZOrderRule.LosesTop(noMove, -1, false) && !ZOrderRule.LosesTop(noMove, 0, false));
+        Check("掉置顶：只挪位置、不动层级：不会", !ZOrderRule.LosesTop(noMove | noZ, -2, false) && !ZOrderRule.LosesTop(noMove | noZ, 0x1234, false));
+        // 补回：先照常补；这一下没补上，或者十秒内补了三次，就换办法
+        Check("补置顶：补上了、不常掉：到此为止", !ZOrderRule.Escalate(true, 1) && !ZOrderRule.Escalate(true, 2));
+        Check("补置顶：没补上：换办法", ZOrderRule.Escalate(false, 1));
+        Check("补置顶：补上了又掉，十秒内三次：换办法", ZOrderRule.Escalate(true, 3));
         // 主桌宠贴边：谁干活她才跑出来（1.4.1 用户反馈：GPT、Claude 干活，贴着边的 DeepSeek 也出来）
         Check("贴边：只有一只时谁干活都跑出来", DockRule.Counts("gpt", "deepseek", false, null));
         Check("贴边：多桌宠时别的角色干活不跑出来", !DockRule.Counts("gpt", "deepseek", true, null));
@@ -288,6 +353,16 @@ static class Program
         // 现在左右相邻压着两边的透明边排（人物、名牌、额度条不压）
         var lCenter = Layout(R(618, 213, 310, 431), 6, new CompanionPlace.Size(310, 431), R(0, 25, 1512, 871), cores: true);
         Check("多桌宠位置：主桌宠在正中间时 6 只左右压着透明边排（" + lCenter + "）", lCenter == "ok");
+        // #59（@xxwl12122）：2560×1600、150%、大小 1.6（单窗 624×869）、9 只，主桌宠停在偏中左：和她对齐排时两边各剩半格，
+        // 第 7、8 只叠到前面那只上。现在排不下就贴屏幕边排、左右再压紧两档；主桌宠停在哪都不叠
+        var big = new CompanionPlace.Size(624, 869);
+        var l59 = new List<string>();
+        for (var mx = 0; mx <= 2560 - 624; mx += 40) for (var my = 0; my <= 1600 - 869; my += 40)
+        {
+            var one = Layout(R(mx, my, 624, 869), 8, big, R(0, 0, 2560, 1600), cores: true);
+            if (one != "ok") l59.Add($"({mx},{my}) {one}");
+        }
+        Check("多桌宠位置：2560×1600 大号 9 只，主桌宠停在哪都不叠（" + (l59.Count == 0 ? "ok" : l59.Count + " 处，比如 " + l59[0]) + "）", l59.Count == 0);
         // 默认大小在 1280×720 上放不下 12 只：躲不开重叠，但每只都夹在可见区里
         var crowded = CompanionPlace.Slots(R(1280 - 260 - 40, 680 - 362 - 100, 260, 362), 12, pet1, vis720);
         Check("多桌宠位置：放不下时 12 只照样都在可见区里", crowded.Length == 12

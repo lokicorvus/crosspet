@@ -94,7 +94,7 @@ extension App {
         add(menu, hotkeyLabel.map { "\(hideTitle)（\($0)）" } ?? hideTitle, #selector(toggleHidden))
         menu.addItem(.separator())
         add(menu, "退出 CrossPet", #selector(quit))
-        return menu
+        return menu.inLanguage()
     }
 
 }

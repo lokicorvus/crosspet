@@ -78,8 +78,60 @@ namespace CrossPet
         protected override void OnPaintBackground(Forms.PaintEventArgs e) { }   // 没有重定向画布，画了也看不见
         protected override void WndProc(ref Forms.Message m)
         {
+            if (m.Msg == 0x46 /* WM_WINDOWPOSCHANGING */ && m.LParam != IntPtr.Zero) GuardTopmost(m.LParam);
             if (MessageHook != null && MessageHook(m.Msg, m.WParam)) { m.Result = IntPtr.Zero; return; }
             base.WndProc(ref m);
+        }
+
+        // ---------------- 守住置顶（主桌宠、额外的都用这一套） ----------------
+        bool resyncing;
+        readonly Queue<DateTime> repairs = new Queue<DateTime>();
+        string lastPush = "没拦到过";
+
+        /// <summary>有人要把她挪出置顶层，而她现在就该置顶、也没藏着：只拦下换层级这一项，挪位置、改大小照常。
+        /// 我们自己取消置顶都是先改 topmost 或 ForcePassThrough 再动手，不会被拦</summary>
+        void GuardTopmost(IntPtr windowPos)
+        {
+            if (!topmost || ForcePassThrough || resyncing || !IsHandleCreated) return;
+            var after = Marshal.ReadIntPtr(windowPos, IntPtr.Size);   // WINDOWPOS：hwnd、hwndInsertAfter、x、y、cx、cy、flags
+            var flagsAt = IntPtr.Size * 2 + 16;
+            var flags = Marshal.ReadInt32(windowPos, flagsAt);
+            var code = unchecked((int)after.ToInt64());
+            if ((flags & (int)Native.SWP_NOZORDER) != 0 || !Native.IsTopmost(Handle)) return;
+            if (!ZOrderRule.LosesTop((uint)flags, code, code > 1 && Native.IsTopmost(after))) return;
+            Marshal.WriteInt32(windowPos, flagsAt, flags | (int)Native.SWP_NOZORDER);
+            var who = Native.FromOutside ? "别的程序" : "本程序线程：" + string.Join(" ← ", new System.Diagnostics.StackTrace(1, false).GetFrames()
+                .Select(f => f.GetMethod()).Where(x => x != null).Take(10).Select(x => x.DeclaringType?.Name + "." + x.Name));
+            lastPush = $"{DateTime.Now:HH:mm:ss} {(code == -2 ? "取消置顶" : code == 1 ? "放到最底下" : "插到普通窗口后面")}（{who}）";
+        }
+
+        /// <summary>置顶位被清掉了，补回来并当场核对。以前只调一次就当补好了，系统没照做、或者马上又掉，都不知道（1.4.2 用户反馈）。
+        /// 还不行：先取消再置顶，让系统重排；并且和 WinForms 给「不进任务栏」的窗口配的那个隐藏所有者脱开
+        /// （所有者和名下窗口的层级会互相牵连；她本来就是工具窗口，没有所有者也不进任务栏）。返回写进记录的结果</summary>
+        public string RestoreTopmost()
+        {
+            var h = Handle;
+            var now = DateTime.UtcNow;
+            while (repairs.Count > 0 && (now - repairs.Peek()).TotalSeconds > 10) repairs.Dequeue();
+            repairs.Enqueue(now);
+            var called = Native.BringToTop(h);
+            var error = called ? 0 : Marshal.GetLastWin32Error();
+            var first = Native.IsTopmost(h);
+            var result = first ? "补上了" : $"没补上（{(called ? "系统说成功" : "错误 " + error)}）";
+            if (ZOrderRule.Escalate(first, repairs.Count))
+            {
+                if (Native.OwnerOf(h) != IntPtr.Zero) { Native.SetWindowLong(h, Native.GWL_HWNDPARENT, 0); result += "，脱开所有者"; }
+                resyncing = true;
+                try
+                {
+                    if (!Native.IsTopmost(h))
+                        Native.SetWindowPos(h, Native.HWND_NOTOPMOST, 0, 0, 0, 0, Native.SWP_NOMOVE | Native.SWP_NOSIZE | Native.SWP_NOACTIVATE | Native.SWP_NOOWNERZORDER);
+                    Native.BringToTop(h, Native.SWP_NOOWNERZORDER);
+                }
+                finally { resyncing = false; }
+                result += Native.IsTopmost(h) ? "，重排后置顶了" : "，重排后还是没置顶";
+            }
+            return $"{result}；10 秒内第 {repairs.Count} 次；上次拦下：{lastPush}";
         }
 
         /// <summary>浏览器进程挂了（网页控件废了）：换一个新的网页控件，返回旧的（调用方 Dispose）</summary>
@@ -104,6 +156,34 @@ namespace CrossPet
         public void ClearHitRects() { hitRects = new List<Rectangle>(); MouseOverHit = false; }
         public int HitRectCount => hitRects.Count;
 
+        readonly System.Diagnostics.Stopwatch clickInterval = new System.Diagnostics.Stopwatch();
+        Rectangle doubleClickArea;
+        string clickedCharacter;
+
+        public bool HandleAppClick(string pointer, string character, bool onPet, Action activate)
+        {
+            var mode = Store.AppClick;
+            if (mode == "off" || pointer != "click" || !onPet || string.IsNullOrWhiteSpace(character) || !GetCursorPos(out var point))
+            {
+                clickInterval.Reset();
+                return false;
+            }
+            if (clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime
+                && clickedCharacter == character && doubleClickArea.Contains(point))
+            {
+                clickInterval.Reset();
+                if (mode == "double") activate();
+                return true;
+            }
+            var size = Forms.SystemInformation.DoubleClickSize;
+            doubleClickArea = new Rectangle(point.X - size.Width / 2, point.Y - size.Height / 2, size.Width, size.Height);
+            clickedCharacter = character;
+            clickInterval.Restart();
+            if (mode == "double") return false;
+            activate();
+            return true;
+        }
+
         /// <summary>按住左键时不改（拖动中，或在别的窗口上按着拖过来）</summary>
         void UpdatePassThrough()
         {
@@ -111,7 +191,10 @@ namespace CrossPet
             Native.GetWindowRect(Handle, out var wr);
             GetCursorPos(out var p);
             var local = new Point(p.X - wr.Left, p.Y - wr.Top);
-            var over = !ForcePassThrough && hitRects.Any(r => r.Contains(local));
+            // A pat animation may move the sprite between the two clicks.
+            var awaitingSecondClick = clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime
+                && doubleClickArea.Contains(p);
+            var over = !ForcePassThrough && (awaitingSecondClick || hitRects.Any(r => r.Contains(local)));
             MouseOverHit = over;
             if (!ForcePassThrough && (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
             SetYield(YieldRule.Next(yielding, over, YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0)));

@@ -11,6 +11,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
+from . import lang
 from .placement import (
     Rect,
     dock_busy,
@@ -201,7 +202,7 @@ class Companion:
         if role_changed:
             self.js(f"setRole('companion', {self.role_info_json})")
         if char_changed:
-            self.js(f"setCharacter({_js_quote(self.character)})")
+            self.js(f"setCharacter({_js_quote(self.character)}, true)")
         if client_changed:
             self.app.feed_companion(self)
         elif quota_changed:
@@ -543,5 +544,6 @@ class Companion:
         settings_item = Gtk.MenuItem(label="设置…")
         settings_item.connect("activate", lambda _i: self.app.open_settings_at(None))
         menu.append(settings_item)
+        lang.menu(menu)
         menu.show_all()
         menu.popup_at_pointer(ev)

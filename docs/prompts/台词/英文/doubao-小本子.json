@@ -1,0 +1,91 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好呀！我是豆包，什么都能聊的生活小帮手": "Hi there! I'm Doubao, your chatty everyday helper!",
+    "初次见面，以后有什么事随时呼叫我呀～": "Nice to meet you! Call on me anytime you need a hand~",
+    "你的本子好可爱，我能用荧光笔在上面留言吗？": "Your notebook's so cute! Can I write in it with a highlighter?",
+    "最近常常一起站着呢，随时找我聊天解闷哦": "We've been hanging out lots lately! Chat with me anytime.",
+    "你专心写代码的时候，我都在旁边抱头套看着呢": "While you focus on coding, I hug my hood and watch nearby.",
+    "下次有空一起喝下午茶，我负责查好吃的店！": "Let's grab afternoon tea next time! I'll scout the best spots!"
+  },
+  "留言里带数字（每句 70）": {
+    "一起在桌面待了 {h} 小时，聊了好多日常": "Spent {h}h together on the desktop chatting about everything!",
+    "认识第 {d} 天啦，今天也给你加满元气！": "Day {d} knowing you! Charging you up with full energy today!",
+    "不知不觉认识 {d} 天了，以后也常聊呀～": "Day {d} already without noticing! Let's keep chatting lots~"
+  },
+  "路过别人的本子（每句 40）": {
+    "路过听见你们在聊天，我也来凑个热闹～": "Heard you chatting, popping in to join~",
+    "收到收到": "Copy that!"
+  },
+  "送小帮手（每句 70）": {
+    "送你一只小小的我，替我陪着你～": "Gifting you a mini me to keep you company in my place~"
+  },
+  "有事的日子：levelup（每句 70）": {
+    "正式认识啦，以后天天找你玩！": "Officially acquainted! I'll come hang out every day now!",
+    "本子上写下第一笔，请多指教呀": "First entry in the notebook! Happy to be with you!",
+    "已经是好朋友啦！有事随时叫我": "We're good friends now! Holler anytime you need anything!",
+    "升到好朋友啦，头套借你抱抱！": "Leveled up to good friends! You can hug my hood!",
+    "挚友这一页，我用彩笔画满啦！": "Filled the besties page with colorful doodles!",
+    "最铁的好朋友！有心事都找我聊": "Besties for life! Tell me whatever's on your mind!"
+  },
+  "有事的日子：chat（每句 70）": {
+    "今天在桌面上随口跟你说的：": "Something I casually told you on the desktop today:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐！今天多歇歇～": "Happy {fest}! Take it easy and rest up today~",
+    "过{fest}啦，一起吃大餐！": "It's {fest}! Let's have a big feast together!",
+    "万圣节，在头套上贴个小蝙蝠": "Halloween! Stuck a tiny bat sticker on my hood.",
+    "圣诞快乐！给你塞了满满一袜礼物": "Merry Christmas! Stuffed your stocking full of gifts!",
+    "新年第一天，新愿望统统实现！": "Day one of the New Year! May every wish come true!",
+    "过年好！今天白米饭加红烧肉～": "Happy Lunar New Year! Steamed rice and braised pork today~",
+    "元宵节，煮了碗甜滋滋的芝麻汤圆": "Lantern Festival! Cooked sweet sesame rice balls for us.",
+    "端午安康！甜粽子咸粽子都要吃！": "Happy Dragon Boat Festival! Eating both sweet and savory zongzi!",
+    "中秋快乐！大月饼分你一半尝尝": "Happy Mid-Autumn! Splitting a big mooncake with you.",
+    "放长假啦！终于能好好出去玩啦！": "Long holiday at last! Time to go out and have a blast!"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "认识第 {n} 天啦！时间真快": "Day {n} since we met! Time flies so fast!",
+    "{n} 天了，以后也天天聊～": "Day {n} together! Let's keep chatting every day~"
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天忙了 {n} 轮，辛苦啦！": "Cleared {n} yesterday! You worked so hard!",
+    "干了 {n} 轮，今天好好歇着": "Finished {n} already! Take a nice rest today."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次，好受宠呀～": "Head pats x{n}! Feeling so spoiled~",
+    "今天被摸了 {n} 次，真舒服": "Got head pats x{n} today, feels so nice!",
+    "被戳了 {n} 下，脸都圆啦～": "Poked x{n}, your cheeks are all round~",
+    "被戳了 {n} 次，头套借你挡": "Poked x{n}! Let me shield you with my hood."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，可想死你啦！": "Missed you like crazy these {n}d apart!",
+    "{n} 天没见，又一起站着啦": "After {n}d apart, we're back standing together!"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "好朋友，请多关照～": "Good friends now! Let's get along~",
+    "嘿嘿，我也超级开心！": "Hehe, I'm super happy too!"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "认识这么久啦，真好": "Known each other so long, feels great!",
+    "以后也一直一起聊！": "Let's keep chatting forever!"
+  },
+  "豆包 写给 MiniMax 的本子（每句 70）": {
+    "B:导演导演！今天帮忙举录音笔举得稳不稳，夸夸我嘛！|B:下次有外景采风记得第一个喊我哦！|X:超稳！满分副导演！": "B:Director! Held the recorder steady today, right? Praise me!|B:Call me first for the next location shoot!|X:Rock steady! 10/10 assistant director!",
+    "B:你的海螺贴在耳朵上居然能听见海风，好神奇呀！|B:嘿嘿，我都想抱着头套假装去海边度假了！|X:随时借你免费听海风！": "B:Your conch actually plays ocean breezes by my ear, so cool!|B:Hehe, wanna hug my hood and pretend I'm on a beach trip!|X:Borrow it anytime for free sea breezes!",
+    "B:刚才不小心把你的场记板拿反了，嘿嘿不好意思嘛！|B:马上翻正，保证下一条绝对零失误！|X:哈哈，没事，再来一条！": "B:Accidentally held your clapperboard upside down, hehe sorry!|B:Flipping it now, zero mistakes next take!|X:Haha, no sweat, let's roll another take!",
+    "B:看你拿粉色小本子刷刷画分镜，感觉像在变魔术一样！|B:我端茶递水随时待命，有事尽管吩咐！|X:好嘞，有你真省心！": "B:Watching you sketch storyboards in that pink pad is like magic!|B:On standby with tea and snacks, just say the word!|X:Sweet, you make life so easy!",
+    "B:今天在片场跑前跑后好开心，跟你搭档根本不会冷场！|X:咱俩就是快乐制造机！|B:嘿嘿，明天也要拍满搞笑名场面！": "B:Had a blast running around set, never a dull moment with you!|X:We're pure joy machines!|B:Hehe, let's film tons of iconic funny moments tomorrow!",
+    "B:刚才我差点踩到数据线，多亏你眼疾手快一把拉住我！|X:保护副导演是导演职责！|B:哇，太帅啦！请你喝大杯奶茶答谢！|X:成交，记得加双倍快乐！": "B:Almost stepped on a cable, good thing you caught me so fast!|X:Protecting my AD is director's duty!|B:Whoa, so cool! Big milk tea on me as thanks!|X:Deal, make it double the fun!",
+    "B:偷偷告诉你，我练了好久怎么学你喊Action！|X:哇，现在就来打板试试！|B:啪——Action！怎么样，像不像？|X:太像了，这条直接通过！": "B:Secret: I practiced forever to shout Action like you!|X:Ooh, grab the slate and try it now!|B:*clap* Action! How was that, close?|X:Spot on! That take is approved!",
+    "B:每次干完大活听你喊杀青，成就感瞬间爆棚！|X:因为咱们配合得天衣无缝！|B:收到收到，以后也要一直并肩拍片！": "B:Hearing you yell 'That's a wrap!' feels so rewarding!|X:Because our teamwork is seamless!|B:Copy that, let's keep shooting side by side!"
+  },
+  "MiniMax 写给 豆包 的本子（每句 70）": {
+    "X:豆包你反应也太快了，递麦给你居然无缝接梗！|X:剧组首席主持人非你莫属！|B:好嘞！麦克风交给我吧！": "X:Doubao, your reflexes! Handed you the mic and you didn't miss!|X:Chief crew host belongs to you, hands down!|B:You got it! Leave the mic to me!",
+    "X:你抱着毛绒头套客串彩蛋，全组笑得差点拿不稳相机！|X:这条搞笑花絮绝对能封神！|B:嘿嘿，气氛组担当在此！": "X:Your cameo hugging that plush hood had the crew in stitches!|X:This blooper reel is gonna be legendary!|B:Hehe, I'm the hype squad!",
+    "X:刚才又把两条素材搞混了，不过火速认错的样子超乖！|X:下次贴上彩色标签就不迷糊咯！|B:收到收到，马上贴标签！": "X:Mixed up two clips again, yet owning up so fast was adorable!|X:Color-coded labels next time so no mix-ups!|B:Copy that, slapping labels on right now!",
+    "X:海螺借你当喇叭喊放饭，嗓门亮得整个桌面都听见了！|B:开饭啦大家冲呀嘿嘿！": "X:Lent you my conch for lunch call, the whole desktop heard you!|B:Lunchtime, everyone charge, hehe!",
+    "X:有你当副导演，场记板和录音笔再也没丢三落四过！|B:嘿嘿，贴心小帮手上线！|X:就是别再差点把剧本泡进奶茶里啦！": "X:With you as AD, the slate and recorder never go missing!|B:Hehe, your trusty helper is online!|X:Just stop almost dunking scripts in milk tea!",
+    "X:刚才NG你笑得比我还大声，差点连我也带跑偏！|B:对不起嘛，实在太逗了！|X:哈哈，算了，那段笑场留着当片尾彩蛋！|B:耶！本色出演最快乐！": "X:You laughed louder than me on that NG, nearly broke me too!|B:Sorry, it was just way too funny!|X:Haha, keeping that crack-up as the credits blooper!|B:Yay! Being myself is the best!",
+    "X:你的毛绒头套借我戴了一会儿，软乎乎的超暖和！|B:配你的贝雷帽肯定超萌！|X:快帮我拍张照，我也当回出镜嘉宾！|B:好嘞，三二一，茄子！": "X:Borrowed your plush hood for a bit, so fluffy and warm!|B:Bet it looks super cute with your beret!|X:Snap a pic for me, I'm the guest star today!|B:You got it! 3, 2, 1, cheese!",
+    "X:下期生活小妙招短片咱俩合拍吧，点子都攒好了吗？|B:收到收到，满满一箩筐！|X:太棒了，明天一早准时打板开机！": "X:Let's co-film a life-hacks short next! Got ideas saved up?|B:Copy that, a whole basket full!|X:Awesome, slate claps first thing tomorrow!"
+  }
+}

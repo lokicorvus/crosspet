@@ -86,6 +86,13 @@ test('导出时间常数', () => {
 })
 
 // ---- mainClaim ----
+test('双击主桌宠优先用已占用的客户端，单桌宠使用近期会话', () => {
+  const sessions = { claude: { a: { client: 'cursor', ts: NOW / 1000, pose: 'reading' } } }
+  assert.equal(C.clickClient('claude', null, sessions, NOW), 'cursor')
+  assert.equal(C.clickClient('claude', { key: 'claude@claude-desktop' }, sessions, NOW), 'claude-desktop')
+  assert.equal(C.clickClient('claude', { key: 'gpt@codex' }, sessions, NOW), 'cursor')
+  assert.equal(C.clickClient('gpt', null, sessions, NOW), null)
+})
 
 const desktopCli = (desktop, cli) => C.clientsOf({ claude: {
   a: { ts: ago(10), pose: 'running', client: 'claude-desktop', ...desktop },
@@ -742,4 +749,16 @@ test('endSessionsByQuit：只换掉关掉的客户端里还在干活的会话；
   assert.equal(C.endSessionsByQuit(map, { cursor: 950 }), map)
   const s = C.clientsOf({ doubao: out }, 960_000)
   assert.equal(s.find(c => c.key === 'doubao@trae')?.working ?? false, false)
+})
+
+test('antigravity：终端里的 agy 会话算在 AI 软件里，关掉桌面版照样马上走', () => {
+  const clients = C.clientsOf({ gemini: { s1: { pose: 'thinking', event: 'PreInvocation', ts: ago(120), client: 'antigravity' } } }, NOW)
+  assert.equal(C.inAISoftware({ foreground: { kind: 'terminal' }, clients, nowMs: NOW }), true)
+  assert.equal(C.mainClaim({ mainCharacter: 'gemini', clients, foreground: { kind: 'terminal' }, nowMs: NOW }).key, 'gemini@antigravity')
+  assert.equal(C.isCli(clients[0]), false)
+  const base = { rest: 'stay', mainCharacter: 'gpt', claimKey: 'gpt@codex', clients }
+  const a = run({ ...base, running: new Set(['gemini@antigravity']) })
+  assert.deepEqual(a.pets.map(p => p.key), ['gemini@antigravity'])
+  const b = run({ ...base, running: new Set(), prev: a.state })
+  assert.deepEqual([b.pets.length, b.leaving], [0, ['gemini@antigravity']])
 })

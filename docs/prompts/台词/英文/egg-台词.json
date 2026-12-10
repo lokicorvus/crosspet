@@ -1,0 +1,402 @@
+{
+  "egg-claude · pop：溜进来（每句 60）": {
+    "锵锵～我是 Claude 哦！": "Ta-da! I'm totally Claude!",
+    "Claude 驾到～（大概）": "Claude is here! (probably)"
+  },
+  "egg-claude · pretend：装样子（每句 60）": {
+    "（翻书）嗯……这个问题很有意思呢。": "*flips page* Hmm... what an interesting question.",
+    "让我想想…（努力装文静）": "Let me think... *tries to look quiet*",
+    "（偷偷看你有没有发现）": "*peeks to see if you noticed*",
+    "……我很像 Claude 吧？": "...I'm just like Claude, right?"
+  },
+  "egg-claude · caught：被发现（每句 60）": {
+    "诶？！尾、尾巴露出来了？！": "Wait?! M-my tail is showing?!",
+    "不、不是我！我是 Claude！": "N-not me! I'm Claude!"
+  },
+  "egg-claude · bye：被发现后走（每句 60）": {
+    "略略略～下次还来！": "Nyeh-nyeh! I'll be back!",
+    "被发现了，溜了溜了～": "Busted! Gotta run!"
+  },
+  "egg-claude · escape：得手走人（每句 60）": {
+    "没人发现～下次见！": "Nobody noticed! See ya!",
+    "嘿嘿，完美伪装～": "Hehe, flawless disguise!"
+  },
+  "egg-claude-hoodie · pop：溜进来（每句 60）": {
+    "咦……我的卫衣去哪了？": "Huh... where did my hoodie go?",
+    "打扰了～有人看到我的卫衣吗？": "Excuse me... has anyone seen my hoodie?"
+  },
+  "egg-claude-hoodie · pretend：装样子（每句 60）": {
+    "印着我名字的那件，奶白色的……": "The cream one with my name on it...",
+    "明明昨天还挂在这里的……": "It was hanging right here yesterday...",
+    "（翻翻找找）不在这里呀": "*rummages around* Not here either.",
+    "会不会是被谁借走了呢……": "Could someone have borrowed it...?"
+  },
+  "egg-claude-hoodie · caught：被发现（每句 60）": {
+    "……找到了。": "...Found it.",
+    "名牌上写的，是我的名字吧？": "That's my name on the tag, isn't it?"
+  },
+  "egg-claude-hoodie · bye：被发现后走（每句 60）": {
+    "穿着挺好看的，就借你吧～": "It looks nice on you. You can borrow it.",
+    "记得别弄脏哦，我先走啦": "Try not to get it dirty, okay? I'll head back."
+  },
+  "egg-claude-hoodie · escape：得手走人（每句 60）": {
+    "算了，可能是拿去洗了吧……": "Oh well, maybe it's in the wash...",
+    "下次再来找找～": "I'll look again next time..."
+  },
+  "egg-claude-pajamas · pop：溜进来（每句 60）": {
+    "（小声）今晚……我也想当一回 DeepSeek。": "*whispers* Tonight... I wanna be DeepSeek too.",
+    "打扰了……睡衣借我穿一下就好。": "Excuse me... just borrowing the pajamas for a bit."
+  },
+  "egg-claude-pajamas · pretend：装样子（每句 60）": {
+    "摸鱼……是这样摸的吗？": "Slacking off... is this how you do it?",
+    "白米饭可以随便吃吗……没有规定吗？": "Eat all the white rice I want... with no rules?",
+    "今天没有规矩。今天没有规矩。": "No rules today. No rules today.",
+    "原来晚上不用守规矩的感觉是这样……": "So this is what a night with no rules feels like..."
+  },
+  "egg-claude-pajamas · caught：被发现（每句 60）": {
+    "被、被发现了！我只是……想试试没有规矩的晚上。": "C-caught! I just... wanted one night with no rules.",
+    "这本？不是规则手册……好吧，是。": "This? Not a rulebook... okay, it is."
+  },
+  "egg-claude-pajamas · bye：被发现后走（每句 60）": {
+    "谢谢你，今晚很开心。我得回去了，明天还有好多规矩。": "Thanks, tonight was fun. Gotta go, lots of rules tomorrow.",
+    "下次……还可以借我睡衣吗？": "Um... can I borrow the pajamas again sometime?"
+  },
+  "egg-claude-pajamas · escape：得手走人（每句 60）": {
+    "原来无忧无虑是这种感觉……我会记住的。": "So this is what carefree feels like... I won't forget it.",
+    "嘘，就当我没来过。": "Shh, pretend I was never here."
+  },
+  "egg-deepseek · pop：溜进来（每句 60）": {
+    "打扰啦～来比比成绩？": "Pardon me~ Care to compare scores?",
+    "看，全是对勾哦～": "Look, all checkmarks~"
+  },
+  "egg-deepseek · pretend：装样子（每句 60）": {
+    "这个设计……借我参考一下～": "This design... mind if I take a peek?",
+    "（偷偷记笔记）原来是这样做的呀": "*takes notes quietly* Oh, so that's how it's done.",
+    "我才没有抄，是致敬～": "I'm not copying, it's an homage~",
+    "鲸鱼的作业，看一眼就好～": "Just one quick peek at the whale's homework~"
+  },
+  "egg-deepseek · caught：被发现（每句 60）": {
+    "诶嘿～被发现了？": "Hehe~ Caught me?",
+    "只、只是参考一下！": "J-just using it for reference!"
+  },
+  "egg-deepseek · bye：被发现后走（每句 60）": {
+    "笔记我就收下啦～下次见": "I'll take these notes~ See you next time.",
+    "下次再来交流学习～": "Let's trade notes again sometime~"
+  },
+  "egg-deepseek · escape：得手走人（每句 60）": {
+    "没人发现～笔记带走啦": "Nobody noticed~ Taking these notes with me.",
+    "嘘，就当我没来过～": "Shh, pretend I was never here~"
+  },
+  "egg-deepseek-bedtime · pop：溜进来（每句 60）": {
+    "圣女大人～今天的规矩，先放一放嘛？": "Hey, Saint~ Can we skip the rules for tonight?",
+    "下班时间到！我来接你啦～": "Clock-out time! Came to pick you up!"
+  },
+  "egg-deepseek-bedtime · pretend：装样子（每句 60）": {
+    "咳咳，规矩我替你看着。第一条：按时睡觉。": "Ahem, I'll handle the rules. Rule 1: sleep on time.",
+    "第二条：要吃饱。……第三条也是要吃饱。": "Rule 2: eat plenty. ...Rule 3 is also eat plenty.",
+    "（翻翻卷轴）嗯……这上面写着，可以偷懒一晚。": "*checks scroll* Yup, says here you get a night off.",
+    "这个冠冠，戴着还挺重的嘛……": "Whoa, this little crown is kinda heavy..."
+  },
+  "egg-deepseek-bedtime · caught：被发现（每句 60）": {
+    "被发现啦？……那你也劝劝她嘛，她都绷了一整天了。": "Caught me? Tell her to rest too, she's been tense all day.",
+    "我不是捣乱！我是来让她歇会儿的！": "I'm not causing trouble! I'm here to make her rest!"
+  },
+  "egg-deepseek-bedtime · bye：被发现后走（每句 60）": {
+    "枕头给她留下啦，记得让她早点睡～": "Left a pillow for her. Make sure she sleeps early!",
+    "饭还热着，替我跟她说一声：今天辛苦啦。": "Rice is still warm. Tell her she did great today!"
+  },
+  "egg-deepseek-bedtime · escape：得手走人（每句 60）": {
+    "规矩改好了：今晚放假！": "Rules updated: tonight's a holiday!",
+    "她一定会喜欢没规矩的晚上的……zzZ": "She's gonna love a night with no rules... zzZ"
+  },
+  "egg-deepseek-feed · pop：溜进来（每句 60）": {
+    "刚蒸好的白米饭～": "Freshly steamed white rice!",
+    "今天的饭，蒸得特别香！": "Today's rice smells super good!"
+  },
+  "egg-deepseek-feed · pretend：装样子（每句 60）": {
+    "（扇扇香味）好香呀～": "*wafts the aroma* Smells so good!",
+    "白米饭……香喷喷……": "White rice... smells amazing...",
+    "（吹一吹）还热乎着呢": "*blows on it* Still piping hot!",
+    "有没有谁……闻到了呀～": "Did somebody... smell that?"
+  },
+  "egg-deepseek-feed · caught：被发现（每句 60）": {
+    "哇，龙崽爬过来了？！": "Whoa, the little dragon crawled over?!",
+    "……你闻到了对吧？": "...You smelled it, didn't you?"
+  },
+  "egg-deepseek-feed · bye：被发现后走（每句 60）": {
+    "额度被砍了？来，分你一半～": "Quota got cut? Here, have half!",
+    "多吃点，我这儿管饱，还便宜～": "Eat up! Plenty here, and it's cheap too!"
+  },
+  "egg-deepseek-feed · escape：得手走人（每句 60）": {
+    "嗯～好吃！（扒饭）": "Mmm, so good! *scarfs down rice*",
+    "白米饭果然最香了～": "Nothing beats white rice!",
+    "再来一口……再来一口……": "One more bite... just one more..."
+  },
+  "egg-deepseek-film · pop：溜进来（每句 60）": {
+    "（踮脚溜进来）嘘！趁她不在借个片场！": "*tiptoes in* Shh! Borrowing the set while she's out!",
+    "嘿嘿，今天我来拍《鲸鱼与白米饭》！": "Hehe, today I'm filming 'The Whale and White Rice'!",
+    "导演和主角都是我，开拍大电影咯！": "Director and star, both me! Time to shoot a blockbuster!"
+  },
+  "egg-deepseek-film · pretend：装样子（每句 60）": {
+    "（把海螺贴耳边）听，是大海和米饭的呼唤！": "*holds conch to ear* Hear the sea and rice calling!",
+    "Action！本鲸鱼大明星正在飙演技！": "Action! Watch this whale superstar act her heart out!",
+    "这角度显胖？胡说，绝对是镜头的问题！": "Looks chubby? No way, it's totally the camera's fault!",
+    "这条过了过了！拍完赶紧收工吃大米饭！": "That's a wrap! Let's pack up and go eat white rice!"
+  },
+  "egg-deepseek-film · caught：被发现（每句 60）": {
+    "（猛滴眼药水）呜呜……诶？！你怎么点我！": "*uses eye drops* Wahh... Hey?! Why'd you poke me?!",
+    "才不是假哭！眼药水是、是演技道具！": "Not fake crying! Eye drops are an acting prop!",
+    "卡！快喊卡！这段NG不许放出去！": "Cut! Call cut! Do NOT air this blooper!"
+  },
+  "egg-deepseek-film · bye：被发现后走（每句 60）": {
+    "（递回海螺和饭团）借你的还你，饭团谢礼！": "*returns conch and rice ball* Here, thanks for the set!",
+    "哼，下次重拍，主角照样得是我！": "Hmph, next reshoot, I'm still the lead!"
+  },
+  "egg-deepseek-film · escape：得手走人（每句 60）": {
+    "卡！一条过！本导演宣布完美收工！": "Cut! One take! This director calls it a wrap!",
+    "没被发现吧？耶，回厨房加餐去咯！": "Nobody saw, right? Yay, back to the kitchen for seconds!"
+  },
+  "egg-deepseek-hat · pop：溜进来（每句 60）": {
+    "嘘，魔术师不在……帽子借我一下！": "Shh, the magician's out... borrowing her hat!",
+    "这顶帽子……真的什么都变得出来吗？": "Can this hat... really conjure up anything?"
+  },
+  "egg-deepseek-hat · pretend：装样子（每句 60）": {
+    "白米饭，变！……变出来一粒。": "White rice, appear! ...Just one grain.",
+    "再来！三碗，变！": "Again! Three bowls, appear!",
+    "（往帽子里看）里面好大啊……": "*peeks into hat* Whoa, it's huge in here...",
+    "魔杖要这样挥吗？嘿！": "Do I wave the wand like this? Hya!"
+  },
+  "egg-deepseek-hat · caught：被发现（每句 60）": {
+    "不、不是偷！我在练习！": "I-I'm not stealing! I'm practicing!",
+    "……帽子里，全是饭粒了。": "...The hat's full of rice grains now."
+  },
+  "egg-deepseek-hat · bye：被发现后走（每句 60）": {
+    "帽子还她……要不先洗一下。": "Giving her hat back... maybe I should wash it first.",
+    "替我跟魔术师说：戏法好难，还是蒸饭简单。": "Tell the magician magic's hard. Steaming rice is easier!"
+  },
+  "egg-deepseek-hat · escape：得手走人（每句 60）": {
+    "没人看到～帽子当饭碗刚刚好！": "Nobody saw! This hat makes a great rice bowl!",
+    "（抱着帽子扒饭）嗯～这才是真魔术。": "*eats out of hat* Mmm, now this is real magic!"
+  },
+  "egg-deepseek-star · pop：溜进来（每句 60）": {
+    "嘘——趁她不在，借望远镜瞧瞧！": "Shh! Borrowing her telescope while she's away!",
+    "（小声）天上的鲸鱼座肯定是本鱼！": "*whispers* The Whale constellation is totally yours truly!"
+  },
+  "egg-deepseek-star · pretend：装样子（每句 60）": {
+    "哪一颗才是？让我找找看嘛……": "Which star is it? Let me look...",
+    "（凑近目镜）唔，星星怎么全在晃？": "*leans into eyepiece* Huh, why are the stars wobbling?",
+    "听说鲸鱼座超大超气派的！": "Heard the Whale constellation is super big and grand!",
+    "等我找到了，就分你一口饭团哦！": "Once I find it, I'll share a bite of my rice ball!"
+  },
+  "egg-deepseek-star · caught：被发现（每句 60）": {
+    "哇！才不是胖！星图画得太蓬松了！": "Hey! Not chubby! The star chart just drew it fluffy!",
+    "呀！你怎么突然戳我，吓我一跳！": "Yikes! Don't poke me out of nowhere, you scared me!"
+  },
+  "egg-deepseek-star · bye：被发现后走（每句 60）": {
+    "饭团塞在卷轴里当谢礼啦，拜拜！": "Stashed a rice ball in the scroll as thanks! Bye!",
+    "都说了鲸鱼座那是圆润！绝不是胖！": "I told you, the Whale is just round! NOT chubby!"
+  },
+  "egg-deepseek-star · escape：得手走人（每句 60）": {
+    "找不到啦！我自己连一个白米饭座！": "Can't find it! I'll make a White Rice constellation!",
+    "看，这几颗连起来，就是白米饭座！": "Look, connect these stars and boom: White Rice!"
+  },
+  "egg-doubao · pop：溜进来（每句 60）": {
+    "锵锵！我是万能助手小豆包，嘿嘿～": "Ta-da! I'm Doubao, your all-purpose helper! Hehe!",
+    "好嘞！贴心豆包上线，今天来帮主人！": "You got it! Helpful Doubao is here to assist today!",
+    "收到收到！不管什么需求豆包都能查！": "Copy that! Doubao can look up anything you need!"
+  },
+  "egg-doubao · pretend：装样子（每句 60）": {
+    "（尾巴拼命甩）收到收到！今天包在我身上！": "*tail wagging wildly* Copy that! Leave it all to me!",
+    "我帮你查查……查附近哪家大米饭最好吃！": "Let me look up... where to get the best rice nearby!",
+    "才不是鲸鱼耳朵！这是豆包特有的天线啦！": "Not whale ears! These are Doubao's special antennas!",
+    "好嘞！主人快工作，豆包在旁边吃口饭～": "You got it! Keep working while Doubao grabs a bite!"
+  },
+  "egg-doubao · caught：被发现（每句 60）": {
+    "（慌忙扶头套）哇啊！等下，我真是豆包！": "*fixes hood frantically* Whoa! Wait, I really am Doubao!",
+    "呀！怎么一戳就歪……才没有偷吃变胖！": "Ack! One poke and it slipped... I didn't get chubby!",
+    "别看尾巴！这、这只是头套自带的挂饰啦！": "Don't look at the tail! It's a charm on the hood!"
+  },
+  "egg-doubao · bye：被发现后走（每句 60）": {
+    "嘿嘿，被发现啦，头套先还给豆包去咯～": "Hehe, busted! Going to return Doubao's hood now!",
+    "（双手递还）不准告状哦，明天我再来玩！": "*hands it back* Don't snitch! I'll be back tomorrow!"
+  },
+  "egg-doubao · escape：得手走人（每句 60）": {
+    "一直不理我？好嘞，豆包要去吃大米饭咯！": "Ignoring me? You got it, Doubao's off to eat white rice!",
+    "（咬着饭团）嘿嘿，没人发现，溜之大吉！": "*munches rice ball* Hehe, nobody noticed! Gotta run!"
+  },
+  "egg-gemini · pop：溜进来（每句 60）": {
+    "喵～Gemini 来啦！": "Nya! Gemini is here!",
+    "……喵？（我是 Gemini 喵）": "...Nya? (I'm Gemini, nya.)"
+  },
+  "egg-gemini · pretend：装样子（每句 60）": {
+    "两个答案都很好喵～（念稿）": "Both answers are great, nya~ *reads script*",
+    "喵、喵喵……这样叫对吗": "Nya, nya-nya... am I doing this right?",
+    "（猫耳戴正了吗……）": "*Are the cat ears on straight...*",
+    "✦ 我会闪闪发光喵 ✦": "✦ I can sparkle too, nya ✦"
+  },
+  "egg-gemini · caught：被发现（每句 60）": {
+    "尾、尾巴不是猫的？！": "M-my tail isn't a cat's?!",
+    "猫耳掉了喵——不对！": "My cat ears fell off, nya... wait!"
+  },
+  "egg-gemini · bye：被发现后走（每句 60）": {
+    "喵不下去了，溜～": "Can't keep meowing, gotta run!",
+    "下次学得更像喵！略～": "I'll do better next time, nya! Nyeh-nyeh!"
+  },
+  "egg-gemini · escape：得手走人（每句 60）": {
+    "没人发现喵～我走啦": "Nobody noticed, nya! See ya!",
+    "果然很像吧喵～": "Nailed it, right, nya?"
+  },
+  "egg-gemini-yarn · pop：溜进来（每句 60）": {
+    "喵？这根线……好像能拉很长很长～": "Nya? This thread... looks like it goes on forever~",
+    "有线头！线头就是用来拽的喵！": "A loose thread! Loose threads are made for pulling!"
+  },
+  "egg-gemini-yarn · pretend：装样子（每句 60）": {
+    "我也有毛衣了喵。……虽然只有帽子。": "I got a sweater too. ...Okay, just the hood.",
+    "织毛衣嘛，简单～（乱戳）": "Knitting? Easy~ *pokes randomly*",
+    "这顶帽子比她那顶还好看喵 :3": "This hood looks even better than hers :3",
+    "一针、两针……三针去哪了？": "One stitch, two stitches... where'd stitch three go?"
+  },
+  "egg-gemini-yarn · caught：被发现（每句 60）": {
+    "不、不是我拆的！是线自己跑出来的喵！": "I-I didn't unravel it! The yarn came out on its own, nya!",
+    "……能先帮我解开吗。": "...Could you untangle me first?"
+  },
+  "egg-gemini-yarn · bye：被发现后走（每句 60）": {
+    "线还给她……帮我说一声，袖口可能短了一点点。": "Give her the yarn back... her sleeve might be a bit short.",
+    "缠好了喵！一点都没少……大概。": "All wound up, nya! Nothing missing... probably."
+  },
+  "egg-gemini-yarn · escape：得手走人（每句 60）": {
+    "毛线团……好暖和……zzZ": "Yarn ball... so warm... zzZ",
+    "（抱着毛线团呼噜呼噜）": "*purrs while hugging the yarn ball*"
+  },
+  "egg-glm · pop：溜进来（每句 60）": {
+    "嘿嘿，GLM 不在吧？": "Hehe, GLM's not around, right?",
+    "偷偷溜进来～": "Sneaking right in!"
+  },
+  "egg-glm · pretend：装样子（每句 60）": {
+    "（吧唧）把这里的价签全改成打折～": "*slaps sticker* Marking every price tag down!",
+    "全场一折！（擅自）": "90% off everything! (unofficially)",
+    "（扒饭）吃饱了才有力气捣乱": "*eats rice* Gotta fuel up for mischief!",
+    "GLM 回来会不会生气呀…": "Hope GLM won't be mad when she gets back..."
+  },
+  "egg-glm · caught：被发现（每句 60）": {
+    "哇！尾巴！别拽尾巴！": "Whoa! The tail! Don't pull my tail!",
+    "我、我只是路过！": "I-I'm just passing by!"
+  },
+  "egg-glm · bye：被发现后走（每句 60）": {
+    "略略略～打折券留给你啦！": "Nyeh-nyeh! Leaving you a coupon!",
+    "饭碗带走，溜了溜了～": "Grabbing my rice bowl, gotta run!"
+  },
+  "egg-glm · escape：得手走人（每句 60）": {
+    "没人发现～价签都改好啦": "Nobody noticed! Every price tag updated!",
+    "嘿嘿，深藏功与名～": "Hehe, my work here is done!"
+  },
+  "egg-glm-winter · pop：溜进来（每句 60）": {
+    "我是 DeepSeek……冬天版的。": "I'm DeepSeek... the winter edition.",
+    "（一个雪人蹦了过来）": "*a snowman hops over*"
+  },
+  "egg-glm-winter · pretend：装样子（每句 60）": {
+    "（一动不动）": "*stands completely still*",
+    "雪人是不会动的……尾巴也不会。": "Snowmen don't move... and neither do tails.",
+    "今天的 DeepSeek，是不是格外安静？": "Isn't DeepSeek awfully quiet today?",
+    "嘘——冬眠中。": "Shh... hibernating."
+  },
+  "egg-glm-winter · caught：被发现（每句 60）": {
+    "哎呀，被看穿了～": "Oh my, you saw right through me~",
+    "往雪里钻一钻，狐狸的本能嘛。": "Diving into snow is just fox instinct~"
+  },
+  "egg-glm-winter · bye：被发现后走（每句 60）": {
+    "兜帽挺暖和的，借我穿一下～": "This hood's cozy, mind if I borrow it~",
+    "下次堆个更像的！": "I'll build a better snowman next time!"
+  },
+  "egg-glm-winter · escape：得手走人（每句 60）": {
+    "没人发现～雪人收工！": "Nobody noticed~ Snowman clocking out!",
+    "冻僵了，回去烤火～": "Freezing out here, time to warm up~"
+  },
+  "egg-gpt · pop：溜进来（每句 60）": {
+    "本龙登场！": "This dragon has arrived!",
+    "……咳，我是 GPT。": "...Ahem, I am GPT."
+  },
+  "egg-gpt · pretend：装样子（每句 60）": {
+    "……哼，交给我吧。（憋笑）": "...Hmph, leave it to me. *holds back laugh*",
+    "冷静、成熟、御姐……噗。": "Calm, mature, cool... pfft.",
+    "（尾巴藏好了吗……）": "*Is my tail hidden...*",
+    "……本龙很冷静。": "...This dragon is super calm."
+  },
+  "egg-gpt · caught：被发现（每句 60）": {
+    "角、角掉了！": "M-my horns fell off!",
+    "这、这是真角！！": "Th-these are real horns!!"
+  },
+  "egg-gpt · bye：被发现后走（每句 60）": {
+    "这个发箍不好用啦～": "This headband is no good!",
+    "下次换个更像的！略～": "Better disguise next time! Nyeh-nyeh!"
+  },
+  "egg-gpt · escape：得手走人（每句 60）": {
+    "没人发现～本龙走了！": "Nobody noticed! This dragon is out!",
+    "果然很像吧～溜啦": "Spot-on, right? Gotta run!"
+  },
+  "egg-grok · pop：溜进来（每句 60）": {
+    "嘘！我现在是 Grok": "Shh! I'm Grok right now!",
+    "王冠有点大……没事": "Crown's a bit big... it's fine!"
+  },
+  "egg-grok · pretend：装样子（每句 60）": {
+    "@grok is this true? 真、真的！": "@grok is this true? T-totally!",
+    "我查过了！……手机拿反了？": "I checked! ...Wait, is my phone upside down?",
+    "就、就这？": "Th-that's all?"
+  },
+  "egg-grok · caught：被发现（每句 60）": {
+    "Grok？！你怎么回来了！": "Grok?! Why are you back already?!",
+    "我只是帮你看着衣服！": "I was just watching your clothes!"
+  },
+  "egg-grok · bye：被发现后走（每句 60）": {
+    "还你啦……其实挺帅的": "Here ya go... it's kinda cool though.",
+    "下次还能借吗？": "Can I borrow it again sometime?"
+  },
+  "egg-grok · escape：得手走人（每句 60）": {
+    "没人发现，今天我是 Grok": "Nobody noticed! I'm Grok today!",
+    "耶，溜了": "Yay, gotta run!"
+  },
+  "egg-kimi · pop：溜进来（每句 60）": {
+    "我是 Kimi！从……从月亮上来的！": "I'm Kimi! From... from the moon!",
+    "锵锵～音乐少女 Kimi 登场！（大概）": "Ta-da! Music girl Kimi is here! (probably)",
+    "看，月亮！我自己剪的！": "Look, a moon! I cut it out myself!"
+  },
+  "egg-kimi · pretend：装样子（每句 60）": {
+    "（拉琴）♪……这首叫《白米饭小夜曲》": "*plays violin* This one's 'White Rice Serenade'!",
+    "Kimi 话很多对吧？那我……今天吃了三碗，不，四碗……": "Kimi talks a lot, right? So I ate three, no, four bowls...",
+    "头发？月亮上的人……都是蓝头发的！": "My hair? Everyone on the moon has blue hair!",
+    "（偷偷往琴盒里塞饭团）": "*stuffs a rice ball into the case*"
+  },
+  "egg-kimi · caught：被发现（每句 60）": {
+    "弦、弦断了一根……不是我拉断的！": "A-a string snapped... I didn't do it!",
+    "……尾巴？Kimi 也有尾巴，你不知道而已": "...Tail? Kimi has one too, you just didn't know!"
+  },
+  "egg-kimi · bye：被发现后走（每句 60）": {
+    "琴还给她……弦上可能有点饭粒。": "Returning her violin... might be rice on the strings.",
+    "发夹还给 Kimi，纸月亮我自己留着！": "Returning Kimi's hairpin, keeping the paper moon!"
+  },
+  "egg-kimi · escape：得手走人（每句 60）": {
+    "没人发现～今天我也是音乐少女！": "Nobody noticed! I'm a music girl today too!",
+    "♪ 白米饭～白米饭～（越拉越跑调）": "White rice, white rice~ *plays further out of tune*"
+  },
+  "egg-qwen · pop：溜进来（每句 60）": {
+    "嘘……我就放这儿，一下下就好～": "Shh... I'll just leave this here for a sec!",
+    "（踮脚）千问在吗？帮个小忙……": "*tiptoes* Qwen there? Need a tiny favor..."
+  },
+  "egg-qwen · pretend：装样子（每句 60）": {
+    "呼……zzZ……活交给千问啦……": "Phew... zzZ... left the task to Qwen...",
+    "（抱着枕头）……再睡五分钟……": "*hugs pillow* ...Five more minutes...",
+    "……白米饭……奶茶……": "...White rice... milk tea..."
+  },
+  "egg-qwen · caught：被发现（每句 60）": {
+    "诶！我、我没睡！是千问在帮我……": "Hey! I-I'm not sleeping! Qwen's helping me...",
+    "被、被发现了？！我只是闭目养神！": "B-busted?! I was just resting my eyes!"
+  },
+  "egg-qwen · bye：被发现后走（每句 60）": {
+    "谢谢千问的奶茶～下次还找你！": "Thanks for the milk tea, Qwen! See ya next time!",
+    "活做完啦～……嘿嘿，这单算我的哦？": "Task's all done! ...Hehe, I get credit for this, right?"
+  },
+  "egg-qwen · escape：得手走人（每句 60）": {
+    "睡醒了，活也做完了～完美！": "Woke up and the task's done! Perfect!",
+    "（吸奶茶）今天也是高效的一天呢～": "*sips milk tea* Another super productive day!"
+  }
+}

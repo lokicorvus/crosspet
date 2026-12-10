@@ -77,6 +77,12 @@ SIDE=0.065
 check_layout seq-center-6 618 338 310 431 6 310 431 0 86 1512 871
 MODE=--companion-place-probe
 check_layout center-6 618 338 310 431 6 310 431 0 86 1512 871
+# #59（@xxwl12122）：2560×1600、150%、大小 1.6（单窗 624×869）、9 只，主桌宠停在偏中左 / 贴着底：
+# 和她对齐排时两边各剩半格，后几只叠到前面那只上。现在贴屏幕边排、左右再压紧两档（最紧每边 0.19，见 App.sideShares）
+SIDE=0.19
+check_layout issue59-left 370 190 624 869 8 624 869 0 0 2560 1600
+check_layout issue59-low 300 20 624 869 8 624 869 0 0 2560 1600
+check_layout issue59-corner 0 0 624 869 8 624 869 0 0 2560 1600
 SIDE=0
 SHARE=0
 check_layout laptop-three-fit 1164 513 310 431 3 310 431 0 85 1512 859

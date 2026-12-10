@@ -1,0 +1,448 @@
+{
+  "出场（每句 45）": {
+    "好的，我现在是 Claude！": "Alright, I am Claude now!"
+  },
+  "idle：闲着（每句 45）": {
+    "感觉脑子变好用了～": "My brain feels sharper already~",
+    "（摸摸名牌）嘿嘿": "*touches name tag* Hehe.",
+    "聪明的人摸鱼也很优雅": "Smart folks slack off gracefully."
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿～聪明的脑袋要多摸摸": "Hehe~ Smart heads need more pats!"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "呜哇！……刚才不算！": "Whoa! ...That didn't count!",
+    "聪、聪明人不会被吓到的！": "S-Smart people don't get startled!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪ 聪明的歌～": "La la~ A smart little tune~",
+    "♪ 今天也是高智商的一天": "Hum hum~ Another high-IQ day~"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "动脑子好累，伸个懒腰": "Thinking is tiring... big stretch!",
+    "思考了好多，休息一下": "So much deep thought. Break time."
+  },
+  "yawn：打哈欠（每句 45）": {
+    "聪明人也是要睡觉的……": "Even smart people need sleep...",
+    "哈——欠": "*yaaawn*"
+  },
+  "sleeping：睡着了（每句 45）": {
+    "梦见自己真的变成 Claude 了……": "Dreaming I really became Claude...",
+    "（流口水）……白米饭……": "*drools* ...white rice..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "聪明的脑袋也需要白米饭……": "A smart brain needs white rice too...",
+    "余额不多了，脑子要停机了……": "Low balance... my brain is shutting down..."
+  },
+  "peakStart（每句 45）": {
+    "高峰了！卫衣一穿，假装自己很贵～": "Peak hours! Hoodie on, acting pricey~",
+    "上班时间，换上 Claude 卫衣，脑子都变好用了": "Work time! Claude hoodie on, brain boosted!"
+  },
+  "valleyStart（每句 45）": {
+    "半价时段啦～穿着卫衣窝一会儿": "Half-price hours~ Cozying up in my hoodie.",
+    "空闲了！卫衣软软的，慢慢干活": "Off-peak! Soft hoodie, taking it slow."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "请讲，我洗耳恭听。": "Please proceed. I am all ears.",
+    "嗯嗯！（其实在想午饭）": "Mhm! (Actually thinking about lunch.)",
+    "交给我，这次肯定没问题": "Leave it to me! I've got this."
+  },
+  "thinking：在想（每句 45）": {
+    "让我一步一步想……第一步，先吃饭。": "Let me think step by step... Step 1: eat.",
+    "严谨地思考中……": "Thinking rigorously...",
+    "嗯……这个问题有深度": "Hmm... A truly profound question."
+  },
+  "reading：在读资料（每句 45）": {
+    "仔细阅读中，一个字都不放过": "Reading carefully, not missing a word.",
+    "这页好多字……": "So many words on this page...",
+    "原来如此！（没看懂）": "I see! (Did not understand a thing.)"
+  },
+  "writing：在写东西（每句 45）": {
+    "优雅地写代码～": "Writing code with elegance~",
+    "这行好像写错了……没事！": "Wait, is this line wrong? ...It's fine!",
+    "写得跟 Claude 一样好看吧？": "Looks as neat as Claude's, right?"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "执行！这次绝不翻车！": "Executing! Zero crashes this time!",
+    "跑一下，稳稳的": "Running it now, nice and steady.",
+    "冲！": "Charge!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "严谨地查资料……": "Researching rigorously...",
+    "查到了！……是食谱": "Found it! ...Wait, that's a recipe."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "小鱼们，按计划行动！": "Little fish, follow the plan!",
+    "分工合作，很有条理吧？": "Dividing the work. Very organized, right?"
+  },
+  "drawing：画图（每句 45）": {
+    "艺术家的直觉～": "An artist's intuition~",
+    "画得很有深度！（大概）": "Such artistic depth! (Probably.)"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "需要你确认一下哦～": "Need your confirmation on this~",
+    "这个……你来定吧？": "This part... you decide?",
+    "我很聪明，但这个得问你": "I'm smart, but I gotta ask you this."
+  },
+  "happy：一件事干完了（每句 45）": {
+    "完美！不愧是我！": "Flawless! That's me alright!",
+    "我就说吧，聪明了！": "Told you I got smarter!",
+    "搞定！卫衣果然有用": "Done! The hoodie really works!"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "看吧！穿上这件我就是 Claude！": "See? In this hoodie, I am Claude!",
+    "这么厉害的活，是我干的哦": "I pulled off something this huge!"
+  },
+  "oops：出错了（每句 45）": {
+    "You're absolutely right!……啊不对，是我错了。": "You're absolutely right! ...Wait, my bad.",
+    "刚才那是……故意的！": "That was... totally intentional!",
+    "聪明的脑袋偶尔也会卡壳嘛": "Even smart brains buffer sometimes!"
+  },
+  "pout（每句 45）": {
+    "不许叫我胖！我现在可是很聪明的！": "Don't call me chubby! I'm smart now!",
+    "是卫衣显胖！不是我！": "The hoodie is baggy! Not me!"
+  },
+  "eat（每句 45）": {
+    "聪明人也要吃饭的！": "Smart people gotta eat too!",
+    "吃两碗不过分吧？": "Two bowls isn't too much, right?",
+    "补充脑力中（扒饭）": "Refueling brainpower *shovels rice*"
+  },
+  "slack（每句 45）": {
+    "这叫战略性休息": "This is a strategic break.",
+    "聪明人摸鱼不叫摸鱼……叫沉思": "It's not slacking... it's contemplation."
+  },
+  "swim（每句 45）": {
+    "思路像海水一样流畅～": "Thoughts flowing smooth as ocean waves~",
+    "游一圈，换换脑子": "A quick swim to clear my head."
+  },
+  "deepthink（每句 45）": {
+    "ultrathink……ultra……想睡了……": "Ultrathink... ultra... sleepy...",
+    "深度思考……深度……zzz": "Deep thinking... deep... zzz",
+    "这题……让我想到明天": "This one... I'll ponder till tomorrow."
+  },
+  "feast（每句 45）": {
+    "有钱啦！聪明的脑袋要大碗饭！": "We're rich! Big rice bowl for a big brain!",
+    "再来十碗！补脑！": "Ten more bowls! Brain food!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "整理记忆……塞、塞不下了！": "Sorting memories... i-it won't fit!",
+    "聪明人的记忆就是多嘛": "Smart minds just hold a lot, okay?"
+  },
+  "update：有新版本（每句 45）": {
+    "有新版本啦！我会变得更聪明吗？": "New version! Will I get even smarter?"
+  },
+  "bye：道别（每句 45）": {
+    "下班啦，去吃饭了！": "Clocking out! Time to eat!",
+    "今天的聪明份额用完了，拜拜～": "Out of smarts for today, bye~"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "同时干两件事，聪明人都这样……吧？": "Multitasking! Smart folks do this... right?"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "脑子不够用了！卫衣是不是没开机！": "Out of brainpower! Is the hoodie even on?!",
+    "聪明也有极限的……": "Even genius has its limits..."
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "别晃，我在思考呢！": "Stop shaking me, I'm thinking!",
+    "……聪明的脑子不能晃。": "...Don't shake a smart brain."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "卫衣都晃歪了！": "You shook my hoodie crooked!",
+    "哼！不跟晃我的人说话！": "Hmph! Not talking to shakers!"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "我、我生气了！！聪明人也会生气的！": "I-I'm mad!! Smart people get mad too!",
+    "名牌都要晃掉了！！": "My name tag's gonna fall off!!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "（拉起兜帽）……": "*pulls hood up* ...",
+    "聪明人不跟你计较……哼。": "I'm too smart to hold a grudge... hmph."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "脑子要被晃笨了！": "You're shaking the smarts out of me!",
+    "卫衣要甩掉了！": "My hoodie's gonna fly off!"
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……摸头也不能改变我很聪明。": "...Head pats won't change my genius.",
+    "再摸一下……就一下。": "One more pat... just one."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好吧，聪明人宽宏大量～": "Fine, smart people are magnanimous~"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "别晃！聪明的脑子要晃回原样了！": "Stop! You'll shake my brain back to normal!",
+    "我在高效工作！……刚才写到哪了？": "Peak efficiency! ...Wait, where was I?",
+    "卫衣都晃歪了！还怎么聪明！": "My hoodie's crooked! How do I stay smart?!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃我也没用，聪明人也得等你回答！": "Shaking won't help, I still need your pick!",
+    "快回答，我等着展示聪明呢！": "Answer quick, I wanna show off my smarts!"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "我已经够乱了！聪明也顶不住！": "I'm swamped! Even my genius can't handle it!",
+    "这么多事还晃我？！": "Shaking me with all this work?!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "聪明地干完了……刚才晃我干嘛！": "Finished smartly... Why'd you shake me?!",
+    "活干完了，聪明人现在要算账了。": "Work's done. Now we settle the score."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "我在高效工作，你在一直晃！": "I was working hard while you shook me!",
+    "聪明的脑子都被你晃乱了好几次！": "You scrambled my smart brain so many times!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "干活时晃我？聪明人也会生气的！！": "Shaking me mid-work? Geniuses get mad too!!",
+    "卫衣都被你晃歪了一路！！": "My hoodie was crooked the whole time!!"
+  },
+  "刚换上这身衣服（每句 45）": {
+    "穿上脑子变好用了！": "Put it on and my brain leveled up!",
+    "Claude 同款，变聪明！": "Claude's hoodie! Instant smarts!"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "聪明的我记住你了！": "My smart brain remembers you now!",
+    "好朋友！卫衣作证！": "Good friends! Hoodie as my witness!",
+    "挚友！比卫衣还重要！": "Besties! Even better than my hoodie!"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "严谨统计：{n}比{m}": "Rigorous count: {n} to {m}.",
+    "{n}轮，我推理过了": "Task count: {n}. I deduced it."
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "第一步是吃饭嘛": "Step one is eating, obviously.",
+    "明天我推理快点": "I'll deduce faster tomorrow."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次，不严谨！": "{m}x for you? Not rigorous!"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "因为头聪明！": "Because my head is smart!"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "一起{h}小时，推理过": "{h}h together. Verified by logic."
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天，严谨无误": "Day {d} knowing you. Zero errors."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "推理正确！庆祝！": "Deduction confirmed! Celebrate!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "第一步，吃午饭": "Step one: eat lunch.",
+    "白米饭，严谨地三碗": "White rice. Rigorously three bowls.",
+    "吃饱才聪明！": "A full stomach makes you smart!"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "聪明人也要加班": "Even smart people work overtime.",
+    "让我一步一步想": "Let me think step by step.",
+    "明天再严谨！": "Let's be rigorous tomorrow!"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "我推理他心情好": "I deduce they're in a good mood.",
+    "我扮 Claude 安慰他": "I'll act like Claude to cheer them up.",
+    "推理正确！": "Deduction correct!"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "我推理会下雨": "I deduce it's going to rain.",
+    "兜帽能挡雨！": "My hood blocks the rain!",
+    "推理成功！": "Deduction succeeded!"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "新模型？比我聪明？": "New model? Smarter than me?",
+    "我有卫衣我不怕": "I've got the hoodie, I'm not scared.",
+    "反正我最聪明！": "I'm the smartest anyway!"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "让我一步一步查": "Let me debug step by step.",
+    "第一步，重启！": "Step one: reboot!",
+    "严谨地修好了！": "Rigorously fixed!"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "我穿卫衣去": "I'm wearing the hoodie there.",
+    "周末也要聪明！": "Stay smart on weekends too!"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "他摸我名牌了！": "They touched my name tag!",
+    "摸头变聪明": "Head pats boost smarts."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "完成！严谨的": "Done! Very rigorous.",
+    "第一步完成了！": "Step one complete!",
+    "吃饭吗！": "Time to eat?!",
+    "你和我一样聪明！": "You're as smart as me!",
+    "给你留了饭": "I saved you some rice.",
+    "推理：你最棒": "Deduction: you're the best."
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "严谨地完成了！": "Rigorously completed!",
+    "快夸我聪明！": "Quick, call me smart!"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "推理：你生气了": "Deduction: you're mad.",
+    "冒烟了！": "You're steaming!",
+    "第一步，深呼吸": "Step one: deep breath.",
+    "吃口饭消消气": "Have some rice to cool down.",
+    "我扮 Claude 安慰你": "I'll act like Claude to comfort you.",
+    "谁惹你！我推理他": "Who upset you? I'll deduce them!",
+    "兜帽借你躲": "Hide under my hood.",
+    "不气了，我在": "Don't be mad, I'm here."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "我没胖！是智商热": "Not chubby! That's IQ heat!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "推理：他偏心！": "Deduction: they're playing favorites!",
+    "聪明的头也要摸": "Smart heads need pats too!",
+    "我也要！": "Me too!"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "聪明的头好摸嘛": "Smart heads are nice to pat!"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "推理：她累了": "Deduction: she's tired.",
+    "我也睡，严谨的": "I'll nap too. Rigorously.",
+    "兜帽给她盖上": "Tucking her in with my hood.",
+    "晚安～": "Goodnight~"
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "被戳了！": "You got poked!",
+    "推理：他手痒": "Deduction: they got itchy hands.",
+    "戳脸不严谨": "Face-poking is not rigorous.",
+    "揉揉不疼": "*rubs* All better now.",
+    "戳我名牌也行": "Poke my name tag instead."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "别戳名牌！": "Don't poke the name tag!",
+    "兜帽掉了！": "My hood fell off!"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "让我一步一步看": "Let me check step by step.",
+    "我严谨地帮你查": "I'll check it rigorously for you.",
+    "错了也聪明": "Still smart even when wrong.",
+    "下次一定对！": "We'll nail it next time!"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "这是严谨的错！": "That was a rigorous mistake!",
+    "我再推理一遍": "Let me deduce it again."
+  },
+  "小本子：手写批注（每句 18）": {
+    "我是 Claude！": "I am Claude!",
+    "严谨地开始了": "Rigorous start!",
+    "第一步，先吃饭": "Step 1: eat!",
+    "做了不少轮": "Done many tasks.",
+    "一步一步想着": "Step by step...",
+    "越来越聪明了": "Getting smarter!",
+    "几百轮了！": "Hundreds of tasks!",
+    "名牌都摸亮了": "Tag worn shiny!",
+    "聪明人不累": "Geniuses don't nap",
+    "上千轮！": "1000+ tasks!",
+    "这是 Claude 级": "Claude-level!",
+    "要吃大餐庆祝": "Feast to celebrate",
+    "干了几小时": "Hours of work!",
+    "第二步，加个饭": "Step 2: more rice!",
+    "兜帽戴好了": "Hood is on!",
+    "好久了，严谨": "So long, rigorous!",
+    "卫衣都穿热了": "Hoodie's warm!",
+    "饭点过了吗": "Past mealtime?",
+    "聪明到冒烟了": "Brain's smoking!",
+    "卫衣该洗了": "Wash hoodie soon.",
+    "摸名牌了？": "Touched my tag?",
+    "兜帽要掉啦": "Hood's slipping!",
+    "嘿嘿，聪明的头": "Hehe, smart head!",
+    "摸头会变聪明": "Pats boost smarts!",
+    "别摸乱兜帽": "Don't mess my hood",
+    "再摸一下嘛": "One more pat!",
+    "头顶冒智慧了": "Pure wisdom!"
+  },
+  "小本子：落款（每句 28）": {
+    "严谨的 Claude（卫衣版）": "Rigorous Claude (Hoodie)",
+    "第一步：签名": "Step one: sign here.",
+    "聪明人也要睡觉": "Smart folks need sleep too.",
+    "夜宵是第二步": "Step two: midnight snack.",
+    "今天好忙，严谨地忙": "So busy, rigorously busy.",
+    "饭量和智商都满了": "Appetite & IQ both maxed!",
+    "好久不见，饭凉了": "Long time no see, rice cold.",
+    "你回来啦，我推理到了": "You're back! I deduced it.",
+    "纪念日！严谨地加饭": "Anniversary! Extra rice!",
+    "今天要吃大餐": "Feast time today!"
+  },
+  "和 Claude 在桌面上的对话（每句 45）": {
+    "D:我现在是 Claude！|C:……那我是谁？": "D:I am Claude now!|C:...Then who am I?",
+    "C:卫衣穿着合身吗？|D:聪明人穿什么都合身": "C:Does the hoodie fit?|D:Everything fits a smart person.",
+    "D:让我一步一步想|C:第一步是什么？|D:先吃饭！": "D:Let me think step by step.|C:What's step one?|D:Eat first!",
+    "D:这题我推理出来了|C:推理得对，真厉害": "D:I deduced the answer!|C:Spot on. Well done.",
+    "D:卫衣上有你的味道|C:……那就一直穿着吧": "D:Your hoodie smells like you.|C:...Then keep wearing it.",
+    "C:今天也很聪明呢|D:因为有你的卫衣！": "C:So smart today too.|D:All thanks to your hoodie!"
+  },
+  "和 Gemini 在桌面上的对话（每句 45）": {
+    "D:猜猜我是谁！|M:穿卫衣的鲸鱼喵": "D:Guess who I am!|M:A whale in a hoodie, nya.",
+    "M:你的名牌写错了喵|D:没写错！我是 Claude": "M:Your name tag is wrong, nya.|D:No it's not! I'm Claude!",
+    "D:我推理出你偷吃了|M:证据呢喵": "D:I deduced you sneaked a snack.|M:Where's your proof, nya?",
+    "M:兜帽里藏了什么喵|D:……一个饭团": "M:What's hidden in your hood, nya?|D:...A rice ball.",
+    "D:聪明的我陪你晒太阳|M:聪明的鲸鱼最好了喵": "D:Smart me will sunbathe with you.|M:Smart whales are the best, nya!",
+    "M:卫衣借我钻一下|D:兜帽给你睡！": "M:Let me crawl in your hoodie!|D:You can sleep in the hood!"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "Z:换了件卫衣，涨价了？|D:智商溢价！": "Z:New hoodie, higher price?|D:IQ premium!",
+    "D:这次你坑不到我了|Z:嗯哼，试试看": "D:You can't trick me this time!|Z:Heh, let's see about that.",
+    "Z:这件卫衣估价多少|D:无价之宝！": "Z:How much is that hoodie worth?|D:Priceless!",
+    "D:我算出你多收了一块|Z:嗯哼，算得挺严谨": "D:You overcharged me a buck!|Z:Heh, quite rigorous math.",
+    "Z:聪明的客人打九折|D:聪明人要八折！": "Z:10% off for smart guests.|D:Smart people demand 20% off!",
+    "D:账我帮你严谨地对|Z:对完请你吃饭": "D:I'll check your books rigorously.|Z:Dinner's on me when you finish."
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "D:姐姐！我变聪明了！|G:……哦。": "D:Big sis! I got smarter!|G:...Oh.",
+    "G:名牌。歪了。|D:这是聪明的角度！": "G:Name tag. Crooked.|D:It's a smart angle!",
+    "D:我帮你改了一行代码|G:……改错了。": "D:I fixed a line of code for you.|G:...You broke it.",
+    "G:你今天说了好多严谨。|D:因为我很严谨！": "G:You said 'rigorous' a lot today.|D:Because I am rigorous!",
+    "D:姐姐看我聪明吗|G:……还行。挺适合。": "D:Big sis, do I look smart?|G:...Not bad. Suits you.",
+    "G:卫衣。|D:好看吧！|G:……嗯。": "G:Hoodie.|D:Looks good, right?|G:...Mhm."
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:穿卫衣就聪明了？|D:当然！": "K:A hoodie makes you smart?|D:Of course!",
+    "D:你骂不倒我了|K:is this true?": "D:Your roasts can't touch me now!|K:is this true?",
+    "K:我查了，智商没变|D:你查错了！": "K:Fact-checked. Same IQ.|D:You checked wrong!",
+    "D:我会查证了！|K:……查一个看看": "D:I can fact-check now!|K:...Go on, check one then.",
+    "K:装 Claude 挺像|D:真的？！": "K:Decent Claude impression.|D:Really?!",
+    "D:谁说我笨你就骂他|K:行，这活我接了": "D:Roast anyone who calls me dumb!|K:Deal. I'm on it."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:卫衣好精神呀～|D:是聪明的卫衣！": "Q:You look so sharp in that hoodie~|D:It's a smart hoodie!",
+    "D:我帮你算账吧|Q:那拜托啦～": "D:Let me check your bills!|Q:Yes please~",
+    "Q:今天想吃什么呀～|D:聪明的饭！": "Q:What do you want to eat today~?|D:Smart rice!",
+    "D:我推理你又买重了|Q:被发现了～": "D:I deduce you bought doubles again.|Q:Caught me~",
+    "Q:再给你买件同款～|D:要聪明的那种！": "Q:I'll buy you another one~|D:Get the smart kind!",
+    "D:多的那份给我吧|Q:本来就是给你的～": "D:Give me the extra one!|Q:It was for you anyway~"
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "I:你换了件卫衣呀|D:我现在是 Claude！": "I:Oh, you changed into a hoodie!|D:I am Claude now!",
+    "D:我严谨地打拍子|I:快了半拍哦～": "D:I'm keeping beat rigorously.|I:Half a beat too fast~",
+    "I:给你写首卫衣进行曲|D:要有饭的部分！": "I:I'll write you a Hoodie March!|D:Add a part about rice!",
+    "D:我能听懂你的曲子了|I:那这首叫什么呀？": "D:I understand your music now!|I:Then what's this piece called?",
+    "I:今天给你煮了饭～|D:聪明人一致好评！": "I:I cooked rice for you today~|D:Smart folks give it 5 stars!",
+    "D:穿着卫衣听你拉琴|I:那我拉一首安静的～": "D:Hearing your violin in this hoodie!|I:I'll play a quiet piece then~"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "D:严谨地讲，我是个智者。|B:这不是Claude的卫衣？|D:穿上就一步一步思考了！": "D:Rigorously speaking, I'm a sage.|B:Isn't that Claude's hoodie?|D:Put it on, think step by step!",
+    "B:那你现在在思考什么呀？|D:严谨地想……中午吃几碗饭！": "B:So what are you thinking about?|D:Rigorously... how many rice bowls!",
+    "D:据我严谨推导，这行少个点！|B:哇！卫衣真的有智力加成！": "D:Rigorous deduction: missing a dot!|B:Whoa! The hoodie gives +IQ!",
+    "B:你的帽子里怎么藏着锅巴？|D:这是严谨补充碳水！": "B:Why's there crispy rice in your hood?|D:Rigorous carb replenishment!",
+    "D:推理结论：你是我最好的朋友|B:不需要推理我也知道啦！|D:严谨地给你分大鸡腿！": "D:Deduction: you're my best friend.|B:I knew that without deducing!|D:Rigorously sharing a drumstick!",
+    "B:累了脱下卫衣歇会儿嘛！|D:不脱！高智商要保持住！": "B:Take off the hoodie and rest!|D:No! Gotta keep the high IQ!"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:你穿了Claude卫衣？|D:嘘！穿上就能严谨思考了！": "X:Wearing Claude's hoodie?|D:Shh! It unlocks rigorous thinking!",
+    "X:（递录音笔）请严谨点评！|D:一步一步想……先吃白米饭！|X:哈哈，还是暴露本性啦！": "X:*holds mic* A rigorous review!|D:Step by step... white rice first!|X:Haha, true colors already!",
+    "X:穿这么宽大，拍戏方便吗？|D:严谨地说，这是显瘦穿搭！": "X:Can you act in something so baggy?|D:Rigorously speaking, it's slimming!",
+    "X:来，演一段高冷学者镜头！|D:嗯……逻辑上该加餐了。|X:卡！怎么又绕回吃饭啦！": "X:Action! Give me cool scholar vibes!|D:Hmm... Logically, time for snacks.|X:Cut! Back to food again?!",
+    "X:今天怎么这么安静画分镜？|D:在严谨推理哪家米饭最香！": "X:So quiet storyboarding today?|D:Deducing which shop has best rice!",
+    "X:卫衣帽子盖住呆毛挺像的嘛|D:对吧！我此刻智慧爆棚！|X:好好好，给你加个智慧特效！": "X:Hood over ahoge looks legit!|D:Right?! Wisdom overflowing!|X:Fine, adding a sparkle FX for you!"
+  },
+  "Claude 和 DeepSeek 穿着 Claude 卫衣 在桌面上的对话（每句 45）": {
+    "C:那件卫衣……是我的？|D:借、借来穿一下嘛！": "C:Isn't that hoodie... mine?|D:J-Just borrowing it for a bit!",
+    "D:穿上它我也变聪明了！|C:……是、是吗？": "D:It made me smarter too!|C:...R-Really?",
+    "C:名牌上写的是我。|D:现在我也是 Claude！": "C:My name is on the tag.|D:Now I'm Claude too!",
+    "D:这题我会！卫衣加成！|C:……那你来答吧。": "D:I know this! Hoodie buff!|C:...Go ahead and answer then.",
+    "C:卫衣送你吧，很适合你。|D:真的？那我天天穿！": "C:Keep the hoodie, it suits you.|D:Really? I'll wear it every day!",
+    "D:穿着你的卫衣好安心|C:……嗯，那就一直穿着吧。": "D:Your hoodie feels so cozy.|C:...Mhm, keep wearing it then."
+  }
+}

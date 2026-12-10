@@ -148,7 +148,7 @@ cd crosspet
 ./install.sh
 ```
 
-详细依赖、快捷键绑定、窗口规则与更新方式见 [Linux 使用说明](docs/linux.md)。
+以后**更新**进入源码目录运行 `./update.sh`，**卸载**运行 `./uninstall.sh`；详细依赖、快捷键绑定、窗口规则与压缩包更新方式见 [Linux 使用说明](docs/linux.md)。
 
 > **测试情况**：实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护。已在 **Arch Linux + Hyprland 真机**，以及 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
 > **还没测过**：Sway、Niri、i3 等其他窗口管理器，以及 Ubuntu、Fedora 等发行版尚未实测。
@@ -261,8 +261,9 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
   - **macOS**：再运行一次「方式一」的安装命令（手动下载的，下载新的 `CrossPet-macOS.zip` 替换旧 App 也行）。
   - **Windows**：下载新的 `CrossPet-Windows.zip`，解压后再双击一次 `install.cmd` 覆盖安装。
 - **测试版**：发布页上标着 Pre-release 的是测试版，要手动下载安装；装了测试版之后，「检查更新」会收到后续的测试版和正式版。装正式版的只会收到正式版。
-- **从源码装的**：`./update.sh` 更新，`./uninstall.sh` 卸载。
-- **卸载**：macOS 用「方式一」里的卸载命令；Windows 双击安装目录里的 `uninstall.cmd`。
+- **从源码装的（macOS / Linux）**：`./update.sh` 更新，`./uninstall.sh` 卸载。
+- **Windows Setup 版（试用）**：更新要下载新的 Setup 再装一次，卸载在 Windows「已安装的应用」里。不要用 ZIP 里的 `install.cmd` 覆盖它。
+- **卸载**：macOS 用「方式一」里的卸载命令；Windows 的 ZIP 版双击安装目录里的 `uninstall.cmd`。
 
 遇到问题先看 [常见问题](docs/常见问题.md)。各版本改了什么见 [更新记录](CHANGELOG.md)。
 

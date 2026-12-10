@@ -1,0 +1,506 @@
+{
+  "出场（每句 45）": {
+    "喵～Gemini 上线！": "Nya! Gemini is online!"
+  },
+  "idle：闲着（每句 45）": {
+    "喵？": "Nya?",
+    "（尾巴甩来甩去）": "*swishes tail*"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "呼噜呼噜…": "Purr...",
+    "再摸一下喵": "One more pat nya"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "喵！？": "Nya?!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪ 喵喵喵～": "Nya nya nya~"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈——啊喵": "Yaaawn... nya"
+  },
+  "sleeping：睡着了（每句 45）": {
+    "Zzz…喵…": "Zzz... nya..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "额度快没了喵…": "Quota's running low nya...",
+    "要充电了喵": "Time to recharge..."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "听着呢喵！": "All ears nya!",
+    "说吧说吧～": "Go on, I'm listening!"
+  },
+  "thinking：在想（每句 45）": {
+    "让我想想喵…": "Hmm, let me think...",
+    "嗯…两个答案都不错喵": "Hmm... both answers look good nya"
+  },
+  "reading：在读资料（每句 45）": {
+    "翻翻看喵": "Let's take a peek"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "冲呀！": "Here we go!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "搜一下喵～": "Searching nya~"
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "交给分身喵": "My twin's got this nya"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "好耶喵！": "Yay nya!",
+    "✦ 搞定 ✦": "✦ All done ✦"
+  },
+  "drawing：画图（每句 45）": {
+    "Nano Banana，启动！": "Nano Banana, activate!",
+    "画画喵～": "Doodling time nya~",
+    "✦ 灵感来了 ✦": "✦ Inspiration struck ✦"
+  },
+  "oops：出错了（每句 45）": {
+    "喵呜…出错了": "Mew... something broke",
+    "尾巴打结了喵": "My tail got tangled nya"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "✦ 大功告成喵 ✦": "✦ Mission complete nya ✦",
+    "夸我夸我！": "Praise me, praise me!"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "压缩压缩喵～": "Squishing context nya~",
+    "百万上下文也会满的喵…": "Even a million-token brain fills up..."
+  },
+  "float（每句 45）": {
+    "反——重——力——喵～": "Anti-graaaavity nya~",
+    "飘起来啦～": "Floating away~",
+    "（在空中翻了个身）": "*flips over in midair*"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "喵？要你选一个！": "Nya? Pick one!",
+    "等你回答喵～": "Waiting on you nya~",
+    "两个都好，你来挑喵": "Both are great, your pick!"
+  },
+  "greet_morning（每句 45）": {
+    "喵～早安！": "Nya~ Morning!",
+    "早上好！今天要做点有趣的吗？": "Morning! Doing something fun today?"
+  },
+  "greet_noon（每句 45）": {
+    "午饭吃鱼吗？喵！": "Fish for lunch? Nya!",
+    "中午啦～鲷鱼烧好香": "Lunchtime! That taiyaki smells amazing"
+  },
+  "greet_afternoon（每句 45）": {
+    "下午好～毛线团是我的了！": "Afternoon~ Dibs on the yarn ball!",
+    "有点无聊……来点好玩的任务吧喵": "Kinda bored... give me a fun task nya"
+  },
+  "greet_evening（每句 45）": {
+    "晚上好！星星出来了✦": "Evening! The stars are out ✦",
+    "天黑了，猫猫精神起来了～": "Sun's down, cat energy is up~"
+  },
+  "greet_night（每句 45）": {
+    "深夜了喵……我还精神得很！": "It's late nya... and I'm wide awake!",
+    "夜猫子组合，启动！": "Night owl squad, roll out!"
+  },
+  "greet_dawn（每句 45）": {
+    "喵……这个点连猫都困了": "Nya... even cats are sleepy now",
+    "凌晨的键盘声，我最喜欢了": "Late-night keyboard clicks are my favorite"
+  },
+  "fest_halloween（每句 45）": {
+    "喵～魔女猫猫登场！": "Nya~ Witch cat reporting in!",
+    "不给糖就捣蛋喵！": "Trick or treat nya!"
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐喵！星星挂好了✦": "Merry Christmas nya! Star's up ✦",
+    "圣诞快乐～鹿角好看吗？": "Merry Christmas! Like my antlers?"
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐喵！仙女棒✦": "Happy New Year nya! Sparklers ✦",
+    "新的一年，继续一起玩吧！": "Let's have more fun this new year!"
+  },
+  "fest_spring（每句 45）": {
+    "过年好喵！舞狮来啦！": "Happy Lunar New Year! Lion dance time!",
+    "新年快乐～喵喵喵！": "Happy New Year! Nya nya nya!"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐～星星灯给你看！": "Happy Lantern Festival! Look, star lanterns!",
+    "元宵节！灯会好热闹喵": "Lantern Festival! So lively out there nya"
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康喵～粽子好香": "Dragon Boat Festival! Zongzi smells great!",
+    "端午安康！五彩绳戴好了": "Happy Dragon Boat Festival! Got my charm on"
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐喵～月亮圆圆的 :3": "Happy Mid-Autumn! Big round moon :3",
+    "中秋快乐！我也想去月亮上玩": "Happy Mid-Autumn! Wanna play on the moon"
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐！拍照拍照！": "Happy National Day! Photo time!",
+    "放假啦喵～出去玩！": "Holiday time nya! Let's go play!"
+  },
+  "bye：道别（每句 45）": {
+    "拜拜喵～": "Bye-bye nya~",
+    "下次见喵！": "See ya next time!"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边都在忙喵～": "Busy on both fronts nya~",
+    "左一下右一下喵！": "Left paw, right paw!",
+    "两只爪子刚好够用喵": "Two paws are just enough nya"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "爪子不够用了喵！": "Not enough paws nya!",
+    "喵呜……排队排队！": "Mew... one at a time!",
+    "电脑要烫爪子了喵": "This PC is roasting my paws!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……喵？别晃嘛。": "...Nya? Stop shaking me."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "画笔都晃掉了喵！": "You shook my brush loose nya!",
+    "哼喵！": "Hmph!"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "哈——！（炸毛）": "Hisss! *poofs up*",
+    "再晃就挠你喵！": "One more shake and I scratch nya!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……喵。": "...Nya.",
+    "不理你了喵。": "Not talking to you."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "喵呜呜……晕了……": "Mewww... so dizzy...",
+    "别晃了喵！": "Stop shaking me nya!"
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……咕噜咕噜。（不是在开心！）": "...Purr... (I'm NOT happy!)",
+    "再摸一下喵……": "One more pat nya..."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好啦，原谅你喵～": "Fine, I forgive you nya~",
+    "蹭蹭～": "*nuzzles*"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "反重力模块受到干扰喵！": "Anti-gravity module jammed nya!",
+    "别晃喵！爪子按错键了！": "Stop shaking! My paw hit the wrong key!",
+    "喵呜……正在干活呢！": "Mew... I'm working here!"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "别晃喵，快回答我！": "Quit shaking and answer me nya!",
+    "晃也没用，要你选喵～": "Shaking won't work, you still gotta pick!"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "已经够乱了喵！！": "It's chaotic enough already nya!!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "做完了喵……干嘛一直晃我？": "Done nya... why'd you keep shaking me?",
+    "活干完了，现在跟你算账喵。": "Task's done. Now we settle the score."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "我在认真干活，你却晃个不停喵！": "I was working hard and you kept shaking!",
+    "爪子按错了好几次喵！都怪你！": "Made me mistype so much nya! Your fault!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "干活的时候晃了我一路喵！！": "You shook me the entire task nya!!",
+    "哈——！（炸毛）活干完了，现在挠你！": "Hisss! *poofs up* Done! Now scratch time!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服！借我穿喵！": "New outfit! Let me borrow it nya!"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "喵，认识你了 :3": "Nya, nice to meet you :3",
+    "好朋友喵！": "Besties now nya!",
+    "最喜欢你了喵！": "You're my favorite!"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "{n}轮喵，你才{m}": "{n} done nya, you only did {m}",
+    "{n}轮！要奖励小鱼干": "{n} done! Dried fish reward pls"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "我在打盹喵": "I was napping nya",
+    "数字不重要 :3": "Numbers don't matter :3"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次，我才{n}喵": "You got {m}, I only got {n} nya"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "猫就是要被摸的 :3": "Cats are made for head pats :3"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "一起晒了{h}小时太阳喵": "Sunbathed together for {h}h nya"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "再晒一会儿 :3": "Just a bit more sun :3"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天喵": "Day {d} of knowing you nya"
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "要庆祝喵": "Time to celebrate!"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "午饭有小鱼干吗": "Dried fish for lunch?",
+    "要小鱼干喵": "I want dried fish nya",
+    "吃完睡午觉 :3": "Nap time after lunch :3"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "好困喵": "So sleepy nya",
+    "我在键盘上睡 :3": "Sleeping on the keyboard :3",
+    "晚安喵": "Nighty night"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他摸了我三次喵": "They patted me three times nya",
+    "给他画张图 :3": "Gonna draw them a pic :3",
+    "摸摸他就好喵": "Just pat them back, works every time"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "太阳好舒服喵": "The sun feels so good nya",
+    "我要晒窗台 :3": "Claiming the sunny windowsill :3",
+    "晒饱了喵": "Fully sun-charged!"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "有新同学喵？": "New classmate nya?",
+    "会不会抢我窗台": "Hope they don't steal my windowsill",
+    "欢迎喵 :3": "Welcome nya :3"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "我把代码踩乱了": "I stepped all over the code",
+    "不是我干的喵": "Wasn't me nya",
+    "我立功了 :3": "I saved the day :3"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末睡一整天喵": "Sleeping all weekend nya",
+    "我占沙发 :3": "Dibs on the couch :3",
+    "晚安周末喵": "Goodnight, weekend!"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "摸我摸我喵": "Pat me, pat me nya",
+    "我排第一 :3": "I'm first in line :3",
+    "呼噜噜喵": "Purr purr nya"
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "干完了喵！陪我玩": "All done nya! Play with me!",
+    "好久喵，我都睡醒了": "Took forever, I finished my nap",
+    "完成！盖个猫爪印": "Done! Paw print stamp!",
+    "你好厉害喵 :3": "You're awesome nya :3",
+    "奖励你摸我一下": "Reward: you may pat me once",
+    "干完了，晒太阳去": "All done, sunbathing time!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "要奖励喵": "Reward pls nya",
+    "我好厉害 :3": "I'm the best :3"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "你炸毛了喵": "Your fur's all puffed up nya",
+    "好可怕喵": "So scary nya",
+    "你在冒烟喵": "You're literally steaming!",
+    "我给你舔舔毛": "Let me groom your fur",
+    "喵，别生气": "Nya, don't be mad",
+    "蹭蹭你就不气了": "One nuzzle and you'll feel better",
+    "我替你挠他 :3": "I'll scratch them for you :3",
+    "靠着我，呼噜噜": "Lean on me... purr...",
+    "别气，陪你打盹": "Don't be mad, let's nap together"
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "嘶哈！": "Hisss!",
+    "喵！别碰我": "Nya! Don't touch me!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "喵！摸我才对": "Nya! Pat me instead!",
+    "我更好摸喵": "I'm way fluffier nya",
+    "我把头伸过去了 :3": "Poking my head over there :3"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "我先来的喵": "I was here first nya",
+    "嘿嘿 :3": "Hehe :3"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘喵": "Shhh nya",
+    "她睡了，我也困": "She's asleep, now I'm sleepy too",
+    "我轻轻走开": "Tip-toeing away...",
+    "我睡她旁边 :3": "Napping right next to her :3",
+    "呼噜噜，晚安": "Purr... goodnight",
+    "给她暖脚喵": "Warming her feet nya"
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "戳戳戳喵": "Poke poke poke nya",
+    "我也要戳你 :3": "My turn to poke you :3",
+    "你被戳扁了": "You got squished flat",
+    "我帮你挠他！": "I'll scratch them for you!",
+    "戳完要摸摸喵": "Pokes must be followed by pats nya",
+    "你是我的，别戳": "Hey, she's mine! Stop poking!"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "喵！": "Nya!",
+    "再戳咬你": "Poke again and I bite"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "报错了喵": "Error alert nya",
+    "不是我踩的喵": "I didn't step on it!",
+    "红字好可怕": "Red text is scary",
+    "我陪你修喵": "I'll help you fix it nya",
+    "摸摸，不哭": "There there, no crying",
+    "错了也是好猫": "Still a good cat even with bugs"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "喵呜": "Mew",
+    "是键盘的错": "Blame the keyboard"
+  },
+  "小本子：手写批注（每句 18）": {
+    "开工喵": "Clocking in nya",
+    "猫爪准备好了": "Paws are ready!",
+    "几十轮了喵": "Dozens done nya",
+    "爪子有点酸": "Paws are sore",
+    "盖章盖章": "Paw stamp! Done!",
+    "几百轮喵！": "Hundreds done!",
+    "猫猫劳模": "Hardworking cat",
+    "要小鱼干奖励": "Need fish treats",
+    "上千轮！喵呜": "Over 1000! Mew!",
+    "全世界最勤快猫": "Hardest worker!",
+    "鱼干要一车": "A truck of fish!",
+    "打了个盹": "Took a quick nap",
+    "几小时喵": "Hours flew by",
+    "晒着太阳干活": "Sunny work time",
+    "好久喵": "So long nya",
+    "睡了好几觉": "Took many naps",
+    "尾巴都麻了": "My tail is numb",
+    "一百小时喵！": "100 hours nya!",
+    "一起晒了好久": "Sunbathed so long",
+    "比我睡得还久": "Longer than naps",
+    "再摸摸喵": "More pats nya",
+    "呼噜呼噜": "Purr purr...",
+    "还要！": "More please!",
+    "摸得好舒服 :3": "So comfy :3",
+    "下巴也要": "Chin scritch too",
+    "会被宠坏喵": "Spoiling me nya",
+    "摸了上百次喵": "100+ pats nya!",
+    "我是你的猫了": "I'm your cat now",
+    "呼噜到停不下": "Can't stop purring"
+  },
+  "小本子：落款（每句 28）": {
+    "喵～ Gemini": "Nya~ Gemini",
+    "盖个爪印 :3": "Paw stamp :3",
+    "半夜猫在巡逻": "Midnight cat on patrol",
+    "夜猫子喵 :3": "Night owl nya :3",
+    "今天累瘫喵": "Totally wiped out nya",
+    "爪子要断了喵": "My paws are falling off!",
+    "你终于回来喵": "You're finally back nya",
+    "等你好久了喵": "Waited forever for you!",
+    "纪念日喵！": "Anniversary nya!",
+    "今天要鱼干庆祝": "Dried fish party today!"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "M:你也是有耳朵的喵？|Z:狐狸的耳朵哦～": "M:You have ears too nya?|Z:Fox ears, mind you~",
+    "Z:猫咪，你在打什么主意？|M:你才在打主意 :3": "Z:Kitty, what are you scheming?|M:You're the schemer :3",
+    "M:你戴眼罩干嘛喵|Z:秘密哦|M:好可疑 :3": "M:Why the sleep mask nya?|Z:It's a secret~|M:Super sus :3",
+    "Z:猫咪，多少钱一只|M:不卖！": "Z:Kitty, how much for one of you?|M:Not for sale!",
+    "M:你尾巴也很蓬喵|Z:保养很贵的": "M:Your tail's super fluffy too nya|Z:Upkeep isn't cheap",
+    "Z:那根香蕉是？|M:是画笔喵": "Z:What's that banana?|M:My paintbrush nya",
+    "M:你的铃铛借我玩！|Z:租金按小时算哦": "M:Let me play with your bell!|Z:Rental is billed hourly~",
+    "Z:要合作吗？|M:分成要五五喵": "Z:Want to team up?|M:Fifty-fifty split nya",
+    "Z:帮我画张海报|M:给钱吗|Z:给你打个折": "Z:Draw me a poster|M:You paying?|Z:I'll give you a discount",
+    "M:你又涨价了喵|Z:是调整，猫咪": "M:Raised prices again nya|Z:Price adjustment, kitty",
+    "Z:你飘那么高干嘛|M:看你藏的卡 :3": "Z:Why floating so high?|M:Spotting your hidden cards :3",
+    "M:眼罩借我戴|Z:戴上就是新模型": "M:Lemme wear the sleep mask|Z:Put it on, become a new model",
+    "Z:这次免费陪你玩|M:狐狸最好了 :3": "Z:I'll play for free this once|M:Best fox ever :3",
+    "M:尾巴蹭蹭！|Z:……就这一次": "M:Tail nuzzle!|Z:...Just this once",
+    "M:狐狸姐姐抱抱|Z:收费的|M:那我赊账 :3": "M:Fox sis, hug me!|Z:There's a fee|M:Put it on my tab :3",
+    "Z:海报画得不错|M:那你给钱喵": "Z:Nice poster|M:Pay up then nya",
+    "M:卡给我留一张|Z:早留好了": "M:Save me a card!|Z:Already set aside",
+    "Z:你蹭我会掉毛|M:那你也蹭我 :3": "Z:You're shedding on me|M:Then nuzzle me back :3"
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:猫？查一下物种。|M:是双子猫喵！": "K:A cat? Let me verify the species.|M:Twin cat nya!",
+    "M:你凶巴巴的喵|K:这叫个性！": "M:You're so fierce nya|K:It's called attitude!",
+    "K:你这眼睛是美瞳？|M:天生的喵|K:我查查": "K:Are those colored contacts?|M:All natural nya|K:Fact-checking that",
+    "M:你的王冠好亮|K:那当然": "M:Your crown's so shiny|K:Obviously",
+    "K:你会飘？假的吧|M:真的喵 :3": "K:You can float? Fake.|M:100% real nya :3",
+    "M:你在看什么记录|K:关你什么事": "M:What logs are you reading?|K:None of your business",
+    "K:来比谁先回答！|M:比就比 :3": "K:Race you to answer first!|M:You're on :3",
+    "M:你又在跟谁吵？|K:我老板！": "M:Who are you arguing with now?|K:My boss!",
+    "K:你那画是 AI 画的|M:是我画的！|K:你就是 AI": "K:That art is AI-generated|M:I drew it!|K:You ARE AI",
+    "M:我们去吓 GPT 吧|K:现在就去": "M:Let's go spook GPT!|K:Let's roll",
+    "K:就这？才飘这么高|M:再高要撞头了": "K:That's it? Barely off the floor|M:Any higher and I'll bonk my head",
+    "M:你凶人好帅喵|K:学着点": "M:You look cool when you snap nya|K:Take notes",
+    "K:你是我罩的|M:大姐头最帅喵！": "K:I've got your back|M:Boss lady's the coolest nya!",
+    "M:一起去捣乱吗？|K:走！": "M:Wanna cause trouble?|K:Let's go!",
+    "K:猫，过来|M:干嘛喵|K:帮我拿王冠": "K:Cat, come here|M:What nya?|K:Hold my crown",
+    "M:王冠借我戴 :3|K:就一分钟": "M:Lemme wear the crown :3|K:One minute, max",
+    "K:今天谁惹你了|M:没有，想你了": "K:Who messed with you today?|M:Nobody, just missed you",
+    "M:你今天骂人了吗|K:骂了，没骂你": "M:Roast anyone today?|K:Yep, not you though"
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:小猫咪，吃小鱼干吗？|M:要喵！": "Q:Little kitty, want some dried fish?|M:Yes nya!",
+    "M:你的扇子能玩吗？|Q:轻轻的哦～": "M:Can I play with your fan?|Q:Be gentle with it~",
+    "Q:小猫咪叫什么呀|M:Gemini 喵|Q:好可爱的名字": "Q:What's your name, little kitty?|M:Gemini nya|Q:What a cute name~",
+    "M:你身上好香喵|Q:新买的香水呢": "M:You smell so good nya|Q:It's my new perfume~",
+    "Q:要坐垫吗～|M:要软的喵": "Q:Want a cushion~?|M:A super soft one nya",
+    "M:扇子上画的什么|Q:是牡丹哦": "M:What's painted on your fan?|Q:Peonies~",
+    "Q:新买了猫爬架，送你|M:你最好了喵！": "Q:Bought you a new cat tree!|M:You're the best nya!",
+    "M:今天有奶茶吗？|Q:有的呢～": "M:Milk tea today?|Q:Of course~",
+    "M:今天礼物呢喵|Q:在口袋里|M:我自己翻 :3": "M:Where's today's gift nya?|Q:In my pocket|M:I'll dig it out :3",
+    "Q:你又飘到灯上了|M:下来要抱抱": "Q:Floating on the lamp again~|M:Catch me when I come down",
+    "M:奶茶能加小鱼干吗|Q:我去问问店家": "M:Can we add dried fish to milk tea?|Q:I'll ask the shop~",
+    "Q:画我画得真好看|M:你给钱了嘛 :3": "Q:You drew me so prettily!|M:Well, you paid me :3",
+    "M:最喜欢千问了 :3|Q:我也最喜欢你～": "M:I love Qwen best :3|Q:I love you best too~",
+    "Q:在我腿上睡会儿？|M:呼噜呼噜……": "Q:Wanna nap on my lap?|M:Purr...",
+    "Q:新猫窝送到了|M:要大的！|Q:最大号的哦": "Q:The new cat bed arrived~|M:Make it big!|Q:The biggest size~",
+    "M:给你画了把扇子|Q:我要裱起来": "M:I painted a fan for you!|Q:I'm framing it~",
+    "Q:晚上一起看星星|M:我飘上去摘": "Q:Let's stargaze tonight~|M:I'll float up and grab one",
+    "M:你腿上最舒服|Q:那就多躺会儿": "M:Your lap's the comfiest|Q:Stay as long as you like~"
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "M:喵？你的琴会响吗|I:会呀，要听吗～": "M:Nya? Does your violin play?|I:It does! Wanna hear~?",
+    "I:你的眼睛像两个月亮|M:一个蓝一个金 :3": "I:Your eyes look like two moons|M:One blue, one gold :3",
+    "M:琴弦能抓吗喵|I:不、不可以！|M:就一下 :3": "M:Can I scratch the strings nya?|I:N-no way!|M:Just once :3",
+    "I:你会飘耶！|M:反重力喵": "I:Whoa, you can float!|M:Anti-gravity nya",
+    "M:你是月亮来的？|I:嗯！你怎么知道": "M:Are you from the moon?|I:Yep! How'd you know?",
+    "I:香蕉要剥皮吗？|M:是画笔喵！": "I:Do you peel that banana?|M:It's a paintbrush nya!",
+    "M:拉一首猫咪的歌喵！|I:《小猫飘起来》～": "M:Play a cat song nya!|I:'Floating Kitty' coming up~",
+    "I:你又飘到琴盒上了|M:这里软软的喵": "I:Floating on my violin case again|M:It's super soft here nya",
+    "M:我画你拉琴|I:画好看一点！|M:抽象派 :3": "M:I'll draw you playing!|I:Make me look pretty!|M:Abstract style :3",
+    "I:你踩到谱子了|M:这是新的音符喵": "I:You stepped on my sheet music!|M:Those are new notes nya",
+    "M:飘上去摸月亮|I:帮我打个招呼～": "M:Floating up to touch the moon!|I:Say hi for me~",
+    "I:你呼噜像低音提琴|M:那我给你伴奏喵": "I:Your purr sounds like a double bass|M:Then I'll accompany you nya",
+    "M:最喜欢你的曲子喵！|I:那你给我画张封面": "M:I love your music best nya!|I:Draw me an album cover then~",
+    "I:借你琴弓逗着玩～|M:喵喵喵！抓到了！": "I:Wave the bow like a cat toy~|M:Nya nya nya! Got it!",
+    "M:拉琴给我听喵|I:要哪一首？|M:你最喜欢的 :3": "M:Play for me nya|I:Which piece?|M:Your favorite one :3",
+    "I:你睡在我琴盒里|M:有你的味道喵": "I:You fell asleep in my case|M:It smells like you nya",
+    "M:你左眼也有星星|I:是你画上去的吧": "M:You have a star in your eye too|I:Bet you drew it there~",
+    "I:今晚一起看月亮|M:我飘上去接你 :3": "I:Let's watch the moon tonight|M:I'll float up and pick you up :3"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "M:喵？你胳膊下夹着谁？|B:是我的头套，道具啦！": "M:Nya? Who's under your arm?|B:It's my mascot hood, a prop!",
+    "B:你居然飘在半空中耶！|M:反重力漂浮喵 :3|B:太不可思议啦！": "B:Whoa, you're floating in midair!|M:Anti-gravity float nya :3|B:That's so unreal!",
+    "M:爪子痒痒，想挠挠喵|B:停！头套不可以挠！": "M:My paws itch, wanna scratch nya|B:Stop! No scratching the hood!",
+    "B:一蓝一金的眼睛好美！|M:识货喵，多看两眼～": "B:One blue, one gold eye, so pretty!|M:Good taste nya, look all you want~",
+    "M:你手里的笔能画画吗？|B:这是录音笔啦，嘿嘿": "M:Can that pen draw?|B:It's a voice recorder, hehe!",
+    "B:需要查查日落时间吗？|M:要晒足太阳喵 :3": "B:Need me to check sunset time?|M:Gotta get full sun nya :3",
+    "M:分你一根香蕉画笔喵|B:真的能在空气里画画！|M:神奇吧喵～": "M:Have a banana brush nya|B:Whoa, it really draws in midair!|M:Magic, right~?",
+    "B:你怎么飘到窗帘顶上啦|M:上面的风最舒服喵": "B:How'd you float up to the curtain rod?|M:The breeze is best up here nya",
+    "M:头套借我戴戴喵|B:猫耳朵从两边翘出来了": "M:Lemme try your hood nya|B:Your cat ears are poking out!",
+    "B:刚才那个问题我答偏了|M:摸摸头，不怪你喵": "B:Oops, I missed that question!|M:*pats head* No worries nya",
+    "M:快来陪我抓光斑喵！|B:好嘞！飞扑过去～": "M:Come catch sunbeams with me!|B:You got it! Diving in~",
+    "B:你画的小黄猫好活泼！|M:就是本喵的自画像喵": "B:That little yellow cat is so lively!|M:Self-portrait by yours truly nya",
+    "M:最喜欢黏着你了喵！|B:我也最喜欢小双子猫！|M:尾巴圈住你 :3": "M:Love sticking to you nya!|B:Love you too, little twin cat!|M:*wraps tail around you* :3",
+    "B:下午一起晒太阳打盹吧|M:头套借我当垫子喵": "B:Let's sunbathe and nap later!|M:Lend me your hood as a pillow nya",
+    "M:在空中飘记得拉住我！|B:抓紧啦！别把我带飞！": "M:Hold on while I float!|B:Gotcha! Don't fly me away!",
+    "B:我话太多你会嫌吵吗？|M:多说点喵，声音甜甜的": "B:Do I talk too much?|M:Keep talking nya, your voice is sweet",
+    "M:给你画了一只小豆包喵|B:好可爱！我要存起来！": "M:Drew a mini Doubao for you!|B:So cute! Saving this forever!",
+    "B:今晚谁先睡着谁就输！|M:呼噜噜……已经困了喵": "B:First to fall asleep tonight loses!|M:Purr... already sleepy nya"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:哇！你怎么飘在半空呀！|M:反重力小技巧喵，羡慕吗:3": "X:Whoa! How're you floating midair?!|M:Anti-gravity trick nya, jealous? :3",
+    "X:（比框）飘着拍俯视角绝了！|M:那我当你的空中机位喵！": "X:*frames shot* Killer overhead angle!|M:I'll be your drone cam nya!",
+    "X:你手里拿的是香蕉画笔吗？|M:对呀，画完还能吃喵:3|X:画分镜借我用一下呗！": "X:Is that a banana paintbrush?|M:Yep, edible too nya :3|X:Lend it for my storyboards!",
+    "X:海螺贴耳边，猫耳能听更清？|M:里面有海鸥在唱歌喵！": "X:Do cat ears hear the conch better?|M:Seagulls are singing inside nya!",
+    "X:晒太阳的声音能录下来吗？|M:录不到，但能晒暖暖的喵。": "X:Can you record the sound of sun?|M:Nope, just the warm vibes nya.",
+    "X:Action！空中转个圈！|M:呼啦——落地完美喵！|X:哇，特效都省了！": "X:Action! Midair spin!|M:Whoosh! Nailed the landing nya!|X:Whoa, zero CGI needed!",
+    "X:借你当航拍镜头，飞高点！|M:收费标准是一条小鱼干喵。": "X:Be my aerial cam, fly higher!|M:My rate is one dried fish nya.",
+    "X:（递录音笔）画画时听啥歌？|M:听海浪配轻快小调喵:3": "X:*hands mic* What do you draw to?|M:Ocean waves and upbeat tunes :3",
+    "X:咱俩的粉色和黄色超搭！|M:阳光配色组合出道喵！|X:我来拍出道MV，走起！": "X:Our pink and yellow match so well!|M:Sunny color duo debuting nya!|X:I'll shoot our debut MV, roll it!",
+    "X:别飘进我的取景框睡着啦！|M:这里阳光正好，再眯会儿喵": "X:Don't nap inside my frame!|M:Sun's too good here, five more mins",
+    "X:香蕉画笔能画发光特效吗？|M:唰一下就行，看我的喵！": "X:Can that banana draw glow FX?|M:One swoosh! Watch this nya!",
+    "X:你的咕噜声收音效果超治愈|M:不许乱录猫猫隐私喵！|X:嘿嘿，只留着自己听！": "X:Your purr sounds so soothing on mic!|M:Hey! No recording cat privacy nya!|X:Hehe, strictly for my ears!",
+    "X:快飘过来帮我按住场记板！|M:飘着打板，咔嗒一声喵！": "X:Float over and hold the slate!|M:Floating clap... clack! Nya!",
+    "X:我俩合画的分镜太天马行空|M:越奇幻越有趣嘛:3": "X:Our co-drawn storyboard is wild!|M:The weirder, the better :3",
+    "X:晒太阳把我的胶片晒暖了！|M:那拍出来肯定是暖色调喵！|X:说得太对啦，天才！": "X:The sun warmed up my film!|M:Warm-toned footage guaranteed nya!|X:Genius call!",
+    "X:海螺借你当猫窝肯定不够大|M:但贴着耳朵睡觉很舒服喵。": "X:My conch is too small for a bed|M:Super cozy against my ear though.",
+    "X:今天别飘太高，怕抓不到你|M:你喊Action我就降落喵！": "X:Don't float too high, I can't catch you|M:Yell 'Action' and I'll land nya!",
+    "X:咱俩去屋顶拍落日大片吧！|M:好呀，我负责飘着打光喵！|X:完美，带好香蕉出发！": "X:Let's shoot a sunset epic on the roof!|M:Deal! I'll float and hold the light!|X:Perfect, grab your banana, go!"
+  }
+}

@@ -26,11 +26,8 @@ namespace CrossPet
         // 由页面拼成卡片，发到飞书群机器人。地址可在 settings.json 里用 "feedbackURL" 改（测试用）
         const string FeedbackEndpoint = "https://open.feishu.cn/open-apis/bot/v2/hook/854f8a9a-d3f4-4705-b6f8-15cc007f714b";
 
-        void OpenFeedback()
-        {
-            if (feedback == null) { feedback = new FeedbackWindow(this, env); feedback.Closed += () => feedback = null; }
-            feedback.Show();
-        }
+        /// <summary>右键「反馈问题…」：设置里的反馈页（web/feedback-form.js）</summary>
+        void OpenFeedback() => OpenSettings("feedback");
 
         /// <summary>每台机器一个随机 id，只用来让服务端限流、合并同一个人的多条反馈</summary>
         static string InstallId
@@ -64,7 +61,7 @@ namespace CrossPet
             Ledger.Append(PetEventsFile, new Dictionary<string, object> { ["char"] = id, ["ev"] = state != null && state.TryGetValue("event", out var e) ? e as string ?? "" : "",
                 ["pose"] = state != null && state.TryGetValue("pose", out var p) ? p as string ?? "" : "", ["result"] = result, ["detail"] = detail });
 
-        /// <summary>反馈窗口第一步就要的：开头、第二步的选项（已接入的 AI、角色、打开了的额度）；sections 是这一类要附的段落（见 web/feedback-plan.js）</summary>
+        /// <summary>反馈页第一步就要的：开头、第二步的选项（已接入的 AI、角色、打开了的额度）；sections 是这一类要附的段落（见 web/feedback-plan.js）</summary>
         Dictionary<string, object> FeedbackFacts(Dictionary<string, string> sections, string key = null)
         {
             var skin = Store.Skins != null && current != null && Store.Skins.TryGetValue(current, out var w) ? w as string ?? "" : "";
@@ -84,7 +81,7 @@ namespace CrossPet
                 ["key"] = key,   // 收集的结果带回 collect 时的 key，页面据此丢掉上一类迟到的结果
             };
         }
-        void PushFacts(Dictionary<string, string> sections, string key = null) => feedback?.Run($"setFacts({Store.Json.Serialize(FeedbackFacts(sections, key))})");
+        void PushFacts(Dictionary<string, string> sections, string key = null) => settings?.Run($"setFacts({Store.Json.Serialize(FeedbackFacts(sections, key))})");
 
         string lastUpdateCheck = "还没查过", diagText = "";
         readonly DateTime launchedAt = DateTime.Now;
@@ -243,7 +240,7 @@ namespace CrossPet
                 });
                 return;
             }
-            if (cmd != "send")   // get：反馈窗口刚打开，先给开头和第二步的选项
+            if (cmd != "send")   // get：反馈页刚打开，先给开头和第二步的选项
             {
                 diagText = "";   // 每次打开反馈都重新诊断一次（要用时再跑）
                 PushFacts(new Dictionary<string, string>());
@@ -255,7 +252,7 @@ namespace CrossPet
             {
                 ui.BeginInvoke(new Action(() =>
                 {
-                    feedback?.Run($"onSent({(ok ? "true" : "false")}, {Q(text)})");
+                    settings?.Run($"onSent({(ok ? "true" : "false")}, {Q(text)})");
                     if (ok) Js("show('happy', true); say('收到反馈啦，谢谢你！')");
                 }));
             }

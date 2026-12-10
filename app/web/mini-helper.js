@@ -12,7 +12,7 @@
   // 画布（#stage 250×241）里的尺寸：站着的小人 43 高（桌宠画布 580×560 里 100 高，人物 420 高）
   const K = 43 / 140
   const W = CELL_W * K, H = CELL_H * K
-  const RX = 88, BASE = 13, RY = 6, LAP = 5.2   // 绕圈：半宽、离底、前后半高、一圈秒数
+  const RX = 88, BASE = 13, RY = 6, LAP = 5.2, TAIL_R = 850, TAIL_L = 450   // 绕圈：半宽、离底、前后半高、一圈秒数；身后右边 / 左边那只晚多少毫秒起跑
 
   // 主桌宠的姿态 → 小帮手在干嘛。没列出的都是 idle
   const MOOD = {}
@@ -37,7 +37,7 @@
   // 第一个是她自己的，位置不随人数变；|x| ≤ 104 才不出画布（画布半宽 125，小人半宽约 21）
   const SPOTS = [[88, 2], [-88, 2], [42, 11], [-42, 11], [104, -12], [-104, -12]]
   // 人少（3 个以内）挤在她右边站成一小堆：她自己的照旧在右边，第二个站到脚前偏右，第三个在右后方从头上探出来。
-  // 待机一起跑一圈时第二个跟在第一个后面，像排队；干活时照旧在圈上均匀错开
+  // 待机一起跑一圈时第二个领头、第一个跟着，第三个晚一步起跑跟在队尾；干活时照旧在圈上均匀错开
   const FEW = [[88, 2], [48, 11], [104, -12]]
   const spotsFor = n => {
     const k = Math.max(0, Math.min(n, SPOTS.length))
@@ -53,10 +53,11 @@
   }
   const HOP = LAP / 6   // 扑跳：一圈 6 跳
   // 绕圈的前后起伏，lift = 离地多高（飞 25、游 10）
-  const lapY = (id, lift) => `@keyframes ${id} { 0% { transform: translateY(${-lift}px); animation-timing-function: ease-out }
-  25% { transform: translateY(${RY - lift}px) scale(1.05); animation-timing-function: ease-in }
-  50% { transform: translateY(${-lift}px); animation-timing-function: ease-out }
-  75% { transform: translateY(${-RY - lift}px) scale(.9); animation-timing-function: ease-in } 100% { transform: translateY(${-lift}px) } }`
+  const at = (y, s) => `transform: translateY(calc(${y}px + var(--dy, 0px))) scale(calc(${s} * var(--ds, 1)))`
+  const lapY = (id, lift) => `@keyframes ${id} { 0% { ${at(-lift, 1)}; animation-timing-function: ease-out }
+  25% { ${at(RY - lift, 1.05)}; animation-timing-function: ease-in }
+  50% { ${at(-lift, 1)}; animation-timing-function: ease-out }
+  75% { ${at(-RY - lift, .9)}; animation-timing-function: ease-in } 100% { ${at(-lift, 1)} } }`
   function css() {
     const f = n => `.mini .spr.f-${n} { background-position: ${pos(n)} }`
     return `
@@ -68,6 +69,8 @@
 ${FRAMES.map(f).join('\n')}
 /* 绕圈：从她右边出发，前半圈从她前面往左跑（大一点、翻过来），后半圈绕到她身后往右跑（小一点、被她挡住）。
    错开、从自己的位置起跑都靠行内的 animation-delay / animation-iteration-count */
+/* 身后两侧那两只（三只时是右后方那只）：站在跑道外，跑一条宽一点、靠后一点的圈，起点终点就是她站的地方 */
+.mini.tail { --rx: ${FEW[2][0]}px; --dy: ${FEW[2][1]}px; --ds: ${1 + FEW[2][1] / 100}; }
 .mini.lap { animation: mini-z ${LAP}s infinite; }
 .mini.lap .mx { animation: mini-x ${LAP}s infinite; }
 .mini.lap .my { animation: mini-y ${LAP}s infinite; }
@@ -79,7 +82,7 @@ ${FRAMES.map(f).join('\n')}
 .mini.lap.m-swim .mh { animation: mini-paddle 2.2s ease-in-out infinite; }
 .mini.lap.m-pounce .mh { animation: mini-leap ${HOP.toFixed(3)}s infinite; }
 @keyframes mini-z { 0%, 49.9% { z-index: 1 } 50%, 100% { z-index: -1 } }
-@keyframes mini-x { 0% { transform: translateX(${RX}px); animation-timing-function: ease-in-out } 50% { transform: translateX(${-RX}px); animation-timing-function: ease-in-out } 100% { transform: translateX(${RX}px) } }
+@keyframes mini-x { 0%, 100% { transform: translateX(var(--rx, ${RX}px)); animation-timing-function: ease-in-out } 50% { transform: translateX(calc(-1 * var(--rx, ${RX}px))); animation-timing-function: ease-in-out } }
 ${lapY('mini-y', 0)}
 ${lapY('mini-y-fly', 25)}
 ${lapY('mini-y-swim', 10)}
@@ -129,7 +132,7 @@ html.tucked .mini { visibility: hidden; }`
     let order = [], mood = 'idle', on = true
     let lapEpoch = 0             // 这一轮干活开始绕圈的时刻
     const laps = new Set()       // 待机时正在一起跑一圈的
-    const onTrack = m => Math.abs(m.spot.x) <= RX   // 站位在跑道上（前四个）
+    const onTrack = m => Math.abs(m.spot.x) <= RX   // 站位在跑道上
     const visible = () => on && mood !== 'hidden'
 
     function make(c) {
@@ -158,25 +161,28 @@ html.tucked .mini { visibility: hidden; }`
     function stop(m) {
       clearTimeout(m.timer); m.timer = null; m.el.onanimationend = null
       laps.delete(m)
-      m.el.classList.remove('f-gift')
+      m.el.classList.remove('f-gift', 'tail')
     }
     function idle(m) {   // 站在自己的位置轻轻晃，隔 9–20 秒自己找点事：跑一圈 / 挥手 / 坐下看书（她自己的偶尔记笔记）
       stop(m); lap(m, false); frame(m, 'idle', 'bob')
       m.timer = setTimeout(() => {
-        // 身后两侧那两个（在跑道外）不跑：从那里起跑和最前面那只同一个起点，会叠在一起
-        const tricks = [...(onTrack(m) ? ['lap'] : []), 'wave', 'read', ...(m.i === 0 ? ['notes'] : [])]
+        const tricks = ['lap', 'wave', 'read', ...(m.i === 0 ? ['notes'] : [])]
         let t = tricks[Math.floor(Math.random() * tricks.length)]
         if (t === 'lap' && laps.size) t = 'wave'   // 已经在跑了就改成挥手
         if (t === 'lap') {
-          // 站在跑道上的一起跑：各自从自己的位置起跑、跑一圈回到原位，不会有人站在跑道上挡路
-          // （分两边站时左右两只正好在两端；人少挤在右边时第二个跟在第一个后面跑）
+          // 一起跑：各自从自己的位置起跑、跑一圈回到原位，不会有人站在跑道上挡路
+          // （分两边站时左右两只正好在两端；人少挤在右边时第二个领头、第一个跟着；身后两侧的和前面左右两只起点挨着，等前面的跑开一段再从原地起跑；左边的少等一点，插在第二、第四只中间）
           for (const o of order) {
-            if (!onTrack(o) || o.el.classList.contains('f-gift')) continue
+            if (o.el.classList.contains('f-gift')) continue
             stop(o); laps.add(o)
-            const p = phaseOf(o.spot)
-            lap(o, true, (-p * LAP).toFixed(3), (1 + p).toFixed(3)); frame(o, null, runAnim(o, false))
-            o.el.onanimationend = e => { if (e.target === o.el) idle(o) }
-            o.timer = setTimeout(() => idle(o), LAP * 1000 + 500)   // 兜底：animationend 丢了也会回来；先到的那个调 idle，idle 里 stop 掉另一个
+            const tail = !onTrack(o), p = tail ? (o.spot.x > 0 ? 0 : .5) : phaseOf(o.spot)
+            const go = () => {
+              o.el.classList.toggle('tail', tail)
+              lap(o, true, (-p * LAP).toFixed(3), (1 + p).toFixed(3)); frame(o, null, runAnim(o, false))
+              o.el.onanimationend = e => { if (e.target === o.el) idle(o) }
+              o.timer = setTimeout(() => idle(o), LAP * 1000 + 500)   // 兜底：animationend 丢了也会回来；先到的那个调 idle，idle 里 stop 掉另一个
+            }
+            if (tail) { frame(o, 'idle', 'bob'); o.timer = setTimeout(go, o.spot.x > 0 ? TAIL_R : TAIL_L) } else go()
           }
         } else if (t === 'wave') { frame(m, 'wave', 'wave'); m.timer = setTimeout(() => idle(m), 1800) }
         else { frame(m, t, 'breathe'); m.timer = setTimeout(() => idle(m), 5000) }

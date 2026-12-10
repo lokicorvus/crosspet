@@ -56,17 +56,19 @@ crosspet
 
 官方 Releases 只提供 macOS 和 Windows 安装包，不提供 Linux 安装包；Linux 版检测到新版本时，点菜单顶部的更新提示只会打开 GitHub 发布页查看更新说明，**不会自动下载安装**。
 
-- **更新（保留已有设置、自定义角色与小本子记录）**：进入源码目录拉取最新代码后重新运行 `./install.sh`，会自动刷新已接入的 AI 钩子并重启桌宠：
+- **从源码更新（推荐，保留已有设置、自定义角色与小本子记录）**：
   ```bash
   cd crosspet
-  git pull --ff-only
-  CROSSPET_CONNECT=none ./install.sh   # 跳过对未接入 AI 的逐个询问；想补接新支持的 AI 可去掉 CROSSPET_CONNECT=none
+  ./update.sh
   ```
+  `./update.sh` 会自动拉取最新代码（`git pull --ff-only`）、刷新启动命令与已接入的 AI 钩子并重启桌宠；如果新版增加了你想接入的 AI，更新后可在桌宠右键 →「设置… → 接入 AI」中开启，或运行 `git pull --ff-only && ./install.sh` 逐个询问。
+- **从发布压缩包（`CrossPet-Linux.tar.gz`）更新**：下载新版压缩包解压后重新运行 `./install.sh`（想跳过新 AI 询问可加 `CROSSPET_CONNECT=none ./install.sh`），会覆盖 `~/.local/share/crosspet/bundle` 并保留你的设置、自定义角色与小本子记录。
 - **卸载**：
   ```bash
   cd crosspet
   ./uninstall.sh
   ```
+  压缩包安装的则运行 `bash ~/.local/share/crosspet/bundle/uninstall.sh`。
 
 ## Hyprland 推荐配置
 
@@ -85,9 +87,9 @@ layerrule = no_anim on, match:namespace crosspet-companion
 layerrule = no_anim on, match:namespace crosspet-notebook
 ```
 
-> **提示**：如果你希望设置窗口、换角色窗口在 Hyprland 中浮动打开，可以加：
+> **提示**：如果你希望设置窗口在 Hyprland 中浮动打开，可以加：
 > ```ini
-> windowrule = float on, match:class ^(crosspet-settings|crosspet-characters|crosspet-feedback|crosspet-devconsole)$
+> windowrule = float on, match:class ^(crosspet-settings|crosspet-devconsole)$
 > ```
 
 ### 可用的 CLI 控制命令

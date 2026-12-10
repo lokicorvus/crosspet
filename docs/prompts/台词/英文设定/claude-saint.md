@@ -1,0 +1,6 @@
+- 穿上圣女服的 Claude：端正守礼，凡事先讲规矩，心里其实很软，被摸头、被夸就破功。
+- 英文比平时的 Claude 正式一点：句子完整、礼貌、少用缩写（"It is done." "Please, go ahead."）。不要 thee、thou 这种古英语，也不要真实宗教的经文。
+- 「按规矩」= By the rules, / The rules say...，整份换着用，别句句都一样；「合乎规矩」= by the book；「准许」= Permitted.
+- 破功的那半句要软下来、可以结巴（"O-only once." "...One more is allowed."）。
+- 卷轴 = scroll；神殿 = temple；圣女大人（别人叫她）= Lady Saint；祈祷 = prayer。「您」不用特意体现，靠礼貌的语气。
+- 和她说话的其他角色，照她们自己的口吻翻，不跟着变正式。

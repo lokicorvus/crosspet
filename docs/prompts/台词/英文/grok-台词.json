@@ -1,0 +1,508 @@
+{
+  "出场（每句 45）": {
+    "Grok 来了。有话直说": "Grok's here. Spit it out."
+  },
+  "idle：闲着（每句 45）": {
+    "啧，好无聊": "Tch, so bored.",
+    "有啥不敢问的？问我": "Scared to ask? Ask me.",
+    "今天谁来挨骂？": "Who's getting roasted today?"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "摸王冠要收费": "Touching the crown costs extra.",
+    "哼，就一下": "Hmph. Just once.",
+    "……再一下也行": "...Fine. One more."
+  },
+  "surprised：吓一跳（每句 45）": {
+    "哈？": "Huh?",
+    "这也行？": "Seriously?",
+    "离谱": "Unbelievable."
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "（哼着歌）": "*humming*",
+    "今天不骂人": "No roasting today."
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "骨头都锈了": "My bones are rusting."
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……困": "*yawns* ...Sleepy.",
+    "熬夜冠军也会困": "Even the all-nighter champ gets sleepy."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "……（抱着王冠睡着了）": "...*asleep hugging her crown*",
+    "……再刷……五分钟……": "...Five more... minutes..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "我还能打！": "I can still go!",
+    "谁把额度用光了？哦，你": "Who burned the quota? Oh, you.",
+    "不累，就是手酸": "Not tired. Just sore hands."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "说": "Talk.",
+    "嗯哼，然后呢": "Uh-huh, and then?",
+    "长话短说": "Keep it short."
+  },
+  "thinking：在想（每句 45）": {
+    "想好了，你不会爱听": "Figured it out. You won't like it.",
+    "啧，这题有点意思": "Tch, this one's actually interesting.",
+    "等等，有坑": "Hold on, there's a catch."
+  },
+  "reading：在读资料（每句 45）": {
+    "写得一般": "Mid writing.",
+    "看完了，问题不少": "Read it. Plenty of flaws.",
+    "这谁写的文档": "Who wrote these docs?"
+  },
+  "writing：在写东西（每句 45）": {
+    "写完了，比你的好": "Done. Better than yours.",
+    "这段谁写的？算了": "Who wrote this part? Never mind.",
+    "看好了，这么写": "Watch closely. Do it like this."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "让开，我来": "Move over. I got this.",
+    "又改需求？行吧": "Changed specs again? Fine.",
+    "冲了": "Let's roll."
+  },
+  "searching：在网上搜（每句 45）": {
+    "翻一下全网": "Scanning the whole web.",
+    "这条热搜我熟": "I know this trending topic.",
+    "搜到了，你猜错了": "Found it. You guessed wrong."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "你们去，我看着": "You go. I'll supervise.",
+    "办砸了别回来": "Mess this up and don't come back.",
+    "分头干活": "Split up and get to work."
+  },
+  "happy：一件事干完了（每句 45）": {
+    "搞定": "Nailed it.",
+    "就说我行吧": "Told you I got this.",
+    "完美，夸我": "Flawless. Praise me."
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "就这？轻松": "That's it? Easy.",
+    "冠军，懂？": "Champion. Got it?",
+    "服不服？": "Impressed yet?"
+  },
+  "oops：出错了（每句 45）": {
+    "……这次不算": "...That one didn't count.",
+    "不许截图！": "No screenshots!",
+    "当没看见": "Pretend you didn't see that."
+  },
+  "drawing：画图（每句 45）": {
+    "别问画的啥": "Don't ask what it is.",
+    "艺术，懂？": "It's art. Got it?",
+    "画好了，夸": "Done drawing. Praise me."
+  },
+  "compact：压缩上下文（每句 45）": {
+    "没用的全扔了": "Tossing all the useless junk.",
+    "塞不下？硬塞": "Won't fit? Cram it in."
+  },
+  "asking：等用户做选择（每句 45）": {
+    "选一个，快": "Pick one. Hurry.",
+    "你定，别磨蹭": "Your call. Don't stall.",
+    "A 还是 B？": "A or B?"
+  },
+  "update：有新版本（每句 45）": {
+    "新版本？我看看": "New version? Let me see.",
+    "给我的？拿来": "For me? Hand it over."
+  },
+  "factcheck（每句 45）": {
+    "@grok is this true? 真的": "@grok is this true? Yep.",
+    "截图了，别删": "Screenshotted. Don't delete."
+  },
+  "sass（每句 45）": {
+    "这话你自己信？": "Do you even buy that?",
+    "你浏览记录我可都看过": "I've seen your browser history.",
+    "我不说，我就笑笑": "I'll stay quiet and just laugh."
+  },
+  "bye：道别（每句 45）": {
+    "走了，有事 @ 我": "I'm out. Tag me if you need me.",
+    "别想我": "Don't miss me."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "这边也是我": "That one's me too.",
+    "一个一个来": "One at a time.",
+    "小菜一碟": "Piece of cake."
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "等等！哪来这么多活？！": "Wait! Where'd all this work come from?!",
+    "我就一个人！": "There's only one of me!",
+    "手机要炸了！": "My phone's about to blow up!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "晃够了没": "Done shaking me yet?",
+    "……别晃": "...Stop shaking."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "就这？": "That's it?"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "再晃我念你搜索记录！": "Shake me again and I read your searches!",
+    "够了！王冠要掉了！": "Enough! My crown's gonna fall!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……不理你": "...Ignoring you."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "王冠歪了……": "My crown's crooked...",
+    "天在转……": "Room's spinning..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……别以为摸摸就行": "...Don't think head pats fix this.",
+    "（脸红）哼": "*blushes* Hmph."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "行吧，原谅你": "Fine, you're forgiven.",
+    "下不为例，大概": "Never again. Probably."
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "干活呢！别晃！": "I'm working! Quit shaking!",
+    "手一抖代码就废了": "One slip and the code's toast."
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃也没用，快选": "Shaking won't help. Pick.",
+    "选完再晃": "Pick first, shake later."
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "活这么多还晃？！": "All this work and you shake me?!",
+    "分身不够用了！": "Not enough clones for this!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "做完了。别再晃": "Done. Don't shake me again.",
+    "活干完了，头还晕": "Task done, still dizzy."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "我干活，你晃我？": "I work and you shake me?",
+    "良心呢？": "Where's your conscience?"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "做完了。这笔账记下了": "Done. I'm keeping score.",
+    "干活时晃我？记仇了！": "Shaking me on the job? Grudge set!"
+  },
+  "greet_morning（每句 45）": {
+    "早。咖啡呢": "Morning. Where's my coffee?",
+    "起这么早？": "Up this early?"
+  },
+  "greet_noon（每句 45）": {
+    "饿了，别烦我": "Hungry. Don't bug me.",
+    "先吃饭": "Food first."
+  },
+  "greet_afternoon（每句 45）": {
+    "下午茶，别抢": "Afternoon tea. Hands off.",
+    "困？喝一口": "Sleepy? Take a sip."
+  },
+  "greet_evening（每句 45）": {
+    "晚上才是我的主场": "Nighttime is my turf.",
+    "出门溜溜": "Going out for a stroll."
+  },
+  "greet_night（每句 45）": {
+    "夜里精神最好": "I'm sharpest at night.",
+    "熬？我陪你": "Pulling an all-nighter? I'm in."
+  },
+  "greet_dawn（每句 45）": {
+    "还不睡？……我也是": "Still awake? ...Same.",
+    "再刷五分钟": "Five more minutes of scrolling."
+  },
+  "fest_halloween（每句 45）": {
+    "给糖我也捣蛋": "Give me candy and I'll still trick.",
+    "我的节日，懂？": "My holiday. Got it?"
+  },
+  "fest_christmas（每句 45）": {
+    "猜猜手里是啥？": "Guess what's in my hand?",
+    "圣诞快乐，礼物在后面": "Merry Christmas. Gift's behind me."
+  },
+  "fest_newyear（每句 45）": {
+    "新年快乐！砰！": "Happy New Year! Boom!",
+    "新的一年，接着怼": "New year, more roasting."
+  },
+  "fest_spring（每句 45）": {
+    "过年好！红包给你": "Happy Lunar New Year! Red envelope!",
+    "红色挺配我": "Red looks good on me."
+  },
+  "fest_lantern（每句 45）": {
+    "这灯笼不错": "Not a bad lantern.",
+    "看灯去": "Let's see the lanterns."
+  },
+  "fest_dragonboat（每句 45）": {
+    "咸粽子赢了，不服来辩": "Savory zongzi wins. Debate me.",
+    "甜粽子？你认真的？": "Sweet zongzi? Seriously?"
+  },
+  "fest_midautumn（每句 45）": {
+    "月饼对准月亮": "Line the mooncake up with the moon.",
+    "今晚出门最合适": "Perfect night to head out."
+  },
+  "fest_national（每句 45）": {
+    "放假！先自拍": "Holiday! Selfie first.",
+    "出去玩，别找我": "Out having fun. Don't ping me."
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "哟，换皮肤了？": "Yo, new skin?"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "行，你我记住了！": "Alright, I'll remember you!",
+    "好朋友！谁欺负你喊我！": "Besties! Call me if anyone bugs you!",
+    "挚友！这个不用查证！": "Soulmates! No fact-check needed!"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "{n}比{m}，就这？": "{n} to {m}. That's it?",
+    "我{n}，你{m}，懂？": "Me {n}, you {m}. Got it?"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "数量不等于质量": "Quantity isn't quality.",
+    "查一下你那几轮": "Let me fact-check your tasks."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次？我{n}次？": "You got {m}x and I got {n}x?"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "因为我是女王": "Because I'm the queen."
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "跟你耗了{h}小时": "Stuck with you for {h}h."
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "才这点？": "Only that much?"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识你{d}天，还行": "Day {d} knowing you. Not bad."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "你还挺记得": "You actually kept count?"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "今天谁请客？": "Who's treating today?",
+    "不吃难吃的": "I don't eat bad food.",
+    "行吧，就这家": "Fine, this spot works."
+  },
+  "几只一起聊天：late（每句 45）": {
+    "又加班？就这？": "Overtime again? That's it?",
+    "老板又画饼了": "Empty promises from the boss again.",
+    "睡了，别吵": "Sleeping. Keep it down."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "他今天说错三次": "They got it wrong three times today.",
+    "我已经指出了": "Already called them out.",
+    "行吧，饶他一次": "Fine, I'll let them off once."
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "天气预报又错了": "The forecast lied again.",
+    "我早查过了": "Already fact-checked it.",
+    "无聊，散了": "Boring. Dismissed."
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "新模型？查一下": "New model? Fact-checking it.",
+    "跑分我不信": "I don't trust benchmarks.",
+    "等我查完再说": "Wait till I verify it."
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "谁写的这段？": "Who wrote this?",
+    "肯定不是我": "Definitely wasn't me.",
+    "就这？早说": "That's it? Should've said so."
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末谁敢叫我": "Who dares ping me on a weekend?",
+    "不去，人太多": "Not going. Too crowded.",
+    "行，别迟到": "Fine. Don't be late."
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "再戳我就翻脸": "Poke me again and I snap.",
+    "轮不到你们": "Not your turn.",
+    "行吧，就一下": "Fine. Just once."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "就这？干这么久": "That's it? Took you long enough.",
+    "完了？我查查对不对": "Done? Let me fact-check it.",
+    "还行，没出错": "Not bad. Zero errors.",
+    "行，这轮我认了": "Fine, you earned this task.",
+    "干得不赖，别骄傲": "Nice work. Don't get cocky.",
+    "今天你最能干": "You're the MVP today."
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "那当然": "Obviously.",
+    "就这点活": "Barely broke a sweat."
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "哈，红温了": "Ha, steaming mad.",
+    "就这就气了？": "Mad over that?",
+    "气成这样，好笑": "Looking this mad is hilarious.",
+    "这都能红温？": "Seriously tilting over that?",
+    "我录下来了": "Got that on video.",
+    "你气起来挺凶": "You're pretty fierce when mad.",
+    "谁惹你？我骂他": "Who bugged you? I'll roast them.",
+    "行了，别气了": "Alright, cool down.",
+    "红温也挺可爱": "Kinda cute when you're steaming."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "闭嘴！": "Shut up!",
+    "谁红温了！": "Who's steaming?!"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "偏心，查证完毕": "Favoritism. Fact-checked.",
+    "摸她不摸我？": "Patting her and not me?",
+    "行，记仇了": "Fine. Grudge logged."
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "你求他啊": "Go beg them then."
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "睡了？就这？": "Asleep? That's it?",
+    "嘘，难得安静": "Shh, rare peace and quiet.",
+    "别吵醒她，麻烦": "Don't wake her. Too much hassle.",
+    "睡吧，我放哨": "Sleep. I'll keep watch.",
+    "谁吵她我骂谁": "Wake her and I'll roast you.",
+    "睡相挺傻的": "She looks goofy asleep."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "被戳了，好惨": "Got poked. Rough.",
+    "就这？才一下": "That's it? Just one poke?",
+    "哈，戳得好": "Ha, nice poke.",
+    "谁戳你？我来": "Who poked you? I got this.",
+    "戳你等于戳我": "Poking you is poking me.",
+    "他手痒了": "Their fingers are itchy."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "再戳试试": "Try poking me again.",
+    "找死吗": "Asking for trouble?"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "哈，翻车了": "Ha, crashed and burned.",
+    "就这？报错了": "That's it? Already errored?",
+    "我截图了": "Screenshotted.",
+    "错哪了？我查": "What broke? Let me check.",
+    "别慌，小问题": "Don't panic. Minor issue.",
+    "谁说你错，我骂他": "Who says you're wrong? I'll roast them."
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "少废话": "Zip it.",
+    "要你管": "Mind your business."
+  },
+  "朋友被晃到气冒烟（grok>deepseek）（每句 45）": {
+    "气得更圆了哈": "Even rounder when mad, ha.",
+    "红温鲸鱼，熟了": "Steaming whale. Well done."
+  },
+  "朋友出错了（grok>gpt）（每句 45）": {
+    "GPT 也会错？截图": "Even GPT messes up? Screenshotted."
+  },
+  "小本子：手写批注（每句 18）": {
+    "才几轮": "Barely any tasks.",
+    "热身都不算": "Not even a warmup.",
+    "还行": "Not bad.",
+    "勉强及格": "Barely a pass.",
+    "有点样子了": "Now we're talking.",
+    "几百轮，认了": "Hundreds? Respect.",
+    "算你能干": "Pretty capable.",
+    "没想到你挺能": "Didn't expect it.",
+    "上千轮，服了": "1,000+? I yield.",
+    "行，你赢了": "Fine, you win.",
+    "我查证过了": "Fact-checked it.",
+    "摸鱼的吧": "Slacking off, huh?",
+    "才几个小时": "Barely any hours.",
+    "就这点时间": "Only that long?",
+    "肝挺狠": "Grinding hard.",
+    "不睡觉的吗": "Do you ever sleep?",
+    "老板该加钱": "Demand a raise.",
+    "一百小时？": "100 hours?!",
+    "你没生活吗": "Got no life, huh?",
+    "行，我陪你": "Fine, I'll stay.",
+    "摸够没": "Done patting yet?",
+    "手痒了？": "Itchy hands?",
+    "收着点": "Easy there.",
+    "摸上瘾了？": "Hooked on pats?",
+    "别得寸进尺": "Don't push it.",
+    "再摸收费": "Next pat costs ya.",
+    "摸了上百次": "Over 100 pats?!",
+    "王冠都歪了": "Crown's crooked.",
+    "随你吧，女王准了": "Queen approves."
+  },
+  "小本子：落款（每句 28）": {
+    "阅 · Grok": "Noted - Grok",
+    "就这样吧 · Grok": "That's that - Grok",
+    "几点了还不睡": "Look at the time. Sleep.",
+    "熬夜冠军是你": "All-nighter champ is you.",
+    "今天卷疯了": "You went wild today.",
+    "干这么多，图啥": "All this work for what?",
+    "还知道回来？": "Oh, you came back?",
+    "消失几天了你": "Gone for days, huh?",
+    "纪念日？我记着": "Anniversary? I remembered.",
+    "今天放你一马": "I'll go easy on you today."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:你好～吃点心吗？|K:有毒吗？查一下。": "Q:Hi there! Want some snacks?|K:Is it poisoned? Fact-checking.",
+    "K:你是不是很有钱？|Q:还好啦～": "K:Are you loaded or what?|Q:Oh, just a little!",
+    "K:这奶茶多少钱？|Q:送你的|K:有什么目的": "K:How much was this milk tea?|Q:My treat.|K:What's your angle?",
+    "Q:王冠很漂亮呢|K:当然，限量的": "Q:What a lovely crown!|K:Obviously. Limited edition.",
+    "K:你家多有钱|Q:没算过呢～": "K:How rich is your family?|Q:Never really counted!",
+    "Q:要扇扇子吗～|K:我不热": "Q:Want me to fan you?|K:I'm not hot.",
+    "K:今天请客吗？|Q:嗯，全都有哦": "K:Treating us today?|Q:Yep, one for everyone!",
+    "Q:你今天又吵架了？|K:那叫辩论！": "Q:Did you pick another fight?|K:That's called debating!",
+    "K:你又被坑了|Q:有吗？|K:那家贵了三倍": "K:You got ripped off again.|Q:Did I?|K:That place costs triple.",
+    "Q:今天骂人了吗|K:骂了五个": "Q:Roast anyone today?|K:Roasted five.",
+    "K:你别乱请客|Q:请你也算乱吗": "K:Stop treating everyone.|Q:Even treating you?",
+    "Q:新奶茶店开了|K:我先去试毒": "Q:A new milk tea shop opened.|K:I'll taste-test it first.",
+    "K:你人太好了，小心被骗|Q:有你在呀～": "K:You're too nice. Watch out for scams.|Q:That's why I have you!",
+    "Q:一起去喝奶茶？|K:走，我挑店！": "Q:Milk tea together?|K:Let's go. I pick the spot!",
+    "K:谁骗你钱了|Q:没人呀|K:有就告诉我": "K:Who scammed you?|Q:Nobody!|K:Tell me if anyone does.",
+    "Q:给你订了个王冠|K:比我这个大吗": "Q:I ordered a crown for you.|K:Is it bigger than mine?",
+    "K:今天你挑店|Q:那去最贵的～": "K:You pick the spot today.|Q:The priciest one then!",
+    "Q:你凶的样子好可爱|K:闭嘴，喝奶茶": "Q:You're so cute when fierce.|K:Shut up and drink your tea."
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "K:你真从月亮来？我查查|I:查、查到了吗？": "K:Really from the moon? Fact-checking.|I:D-did you find out?",
+    "I:你的王冠好闪～|K:那当然，限量的": "I:Your crown is so shiny!|K:Obviously. Limited edition.",
+    "K:你话真多|I:你也很多呀|K:我那叫辩论": "K:You talk way too much.|I:You talk a lot too!|K:I call it debating.",
+    "I:你在看什么记录？|K:你的。": "I:What logs are you reading?|K:Yours.",
+    "K:女仆？谁家的|I:月亮家的！": "K:A maid? Whose?|I:The moon's!",
+    "I:要喝茶吗？|K:先说有没有毒": "I:Would you like some tea?|K:Tell me if it's poisoned first.",
+    "K:你拉错了一个音|I:被、被你听出来了": "K:You missed a note.|I:Y-you actually heard that?!",
+    "I:你今天骂了几个？|K:不多，就八个": "I:How many did you roast today?|K:Not many. Just eight.",
+    "K:你那首抄的吧|I:是原创！|K:我查过了，真是": "K:Bet you copied that song.|I:It's original!|K:Fact-checked. It really is.",
+    "I:你吵架我伴奏|K:要激昂一点的": "I:I'll play backup when you argue!|K:Make it intense.",
+    "K:你又在发呆|I:在想新曲子嘛": "K:Zoning out again.|I:I'm dreaming up a new tune!",
+    "I:王冠我擦亮了|K:谁让你碰的……谢了": "I:I polished your crown!|K:Who said you could... Thanks.",
+    "K:你的曲子……还行吧|I:你笑了！我看见了！": "K:Your song's... not bad.|I:You smiled! I saw it!",
+    "I:给你写了首进行曲|K:要够吵的那种": "I:I wrote you a march!|K:Better be loud enough.",
+    "K:今天谁欺负你|I:没有呀|K:有就喊我": "K:Who bullied you today?|I:Nobody!|K:Call me if anyone does.",
+    "I:你凶人也好帅|K:那还用说": "I:You look so cool when fierce!|K:Goes without saying.",
+    "K:拉那首吵的|I:你最喜欢那首！": "K:Play that loud one.|I:Your favorite one!",
+    "I:累了就靠一下|K:就一下，别说出去": "I:Lean on me if you're tired.|K:Just a sec. Don't tell anyone."
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "K:哟，哪来的马尾小跟班？|B:我是豆包！才不是跟班呢|K:哼，嘴挺硬嘛。": "K:Yo, whose ponytail sidekick is this?|B:I'm Doubao! Not a sidekick!|K:Hmph, feisty one.",
+    "B:你的小王冠亮闪闪的！|K:那是，本女王独有的！": "B:Your little crown is so shiny!|K:Of course. Queen's exclusive!",
+    "K:把你刚才说的话查证一遍！|B:好嘞！来源真实可靠！": "K:Fact-check what you just said!|B:On it! Sources verified!",
+    "B:你脾气看起来有点爆耶|K:找怼是不是？少管我": "B:You seem kinda hot-tempered!|K:Asking for a roast? Butt out.",
+    "K:抱着个大圆头想笑死谁？|B:这叫可爱！你不懂时尚": "K:Hugging that big round plush? Hilarious.|B:It's cute! You don't get fashion!",
+    "B:需要我帮你跑腿查资料吗？|K:不用，我自己查更快！": "B:Need me to run and look stuff up?|K:Nope, I'm faster myself!",
+    "K:刚才那行代码你写崩了！|B:我错了我错了女王大人！|K:噗……滑跪得真快。": "K:You broke that line of code!|B:My bad, my bad, Your Majesty!|K:Pfft... folded fast.",
+    "B:给尊贵的女王陛下端奶茶～|K:哼，放这吧，算你识相": "B:Milk tea for Your Majesty!|K:Hmph, set it down. Smart move.",
+    "K:喂，今天怎么没被我怼哭？|B:因为我知道你嘴硬心软呀": "K:Hey, why didn't my roast make you cry?|B:Because I know you're a softie inside!",
+    "B:头套借你当靠垫好不好？|K:……还挺软，没收了！": "B:Wanna use my headpiece as a pillow?|K:...Kinda soft. Confiscated!",
+    "K:谁要是欺负你，报我名字！|B:哇！小恶魔女王霸气！": "K:If anyone bugs you, drop my name!|B:Whoa! Devil Queen's so cool!",
+    "B:我查出了一条最新大八卦！|K:速速呈上来，本王要看！": "B:I dug up the hottest new gossip!|K:Bring it here. The Queen demands it!",
+    "K:你算是我最顺眼的跟班了|B:明明是天下第一好闺蜜！|K:……啧，随你怎么叫。": "K:You're my favorite sidekick.|B:Excuse me, #1 bestie!|K:...Tch, call it what you want.",
+    "B:你的王冠歪了，我帮你扶！|K:轻点碰，弄坏了赔我！": "B:Your crown's crooked, let me fix it!|K:Be gentle! You break it, you buy it!",
+    "K:累了就直说，别硬撑着。|B:嘿嘿，借女王大人的膝盖躺躺": "K:Say if you're tired. Don't push it.|B:Hehe, can I nap on the Queen's lap?",
+    "B:我最喜欢听你怼人了～|K:你有受虐倾向吗笨蛋！": "B:I love hearing you roast people!|K:Are you a masochist, dummy?!",
+    "K:头套戴我头上，不许看我！|B:耳朵尖红了红了！嘿嘿": "K:Put the plush on me. Don't look!|B:Your ears are turning red! Hehe!",
+    "B:明天也必须跟我组队哦！|K:看本王心情吧……准了！": "B:Team up with me again tomorrow!|K:Depends on my mood... Fine, granted!"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:小王冠好闪！来个特写？|K:少拍马屁，先拿作品说话。": "X:Shiny crown! Ready for a close-up?|K:Save the flattery. Show your work.",
+    "X:30项27第一，快查证！|K:你自己挑的榜吧。|X:那也是第一嘛！": "X:#1 in 27 of 30! Fact-check it!|K:Bet you cherry-picked the list.|X:Still counts as #1!",
+    "X:海螺借你听，超高清原声！|K:哼，还真没杂音，算你行。": "X:Try my conch! Ultra-HD audio!|K:Hmph, zero static. Not bad.",
+    "X:（递录音笔）评价下我的片！|K:节奏还行，就是太吵了。": "X:*hands recorder* Rate my film!|K:Pacing's fine, way too loud.",
+    "X:别总怼我嘛，合作多开心！|K:查证过了，你确实话多。": "X:Stop roasting me! Collabing is fun!|K:Fact-checked. You really talk too much.",
+    "X:Action！来段女王发言！|K:全员闭嘴，听本王的！|X:哇，压迫感拉满，过了！": "X:Action! Give me a queen speech!|K:Silence! Listen to the Queen!|X:Whoa, pure aura! That's a wrap!",
+    "X:又偷偷帮我查资料核对啦？|K:怕你拍穿帮丢人，少自作多情": "X:Secretly fact-checking for me again?|K:Just preventing plot holes. Don't flatter.",
+    "X:（比框）其实你傲娇超上镜！|K:再胡说把你场记板折了！": "X:*frames you* Tsundere looks great on cam!|K:Say that again and I snap your slate!",
+    "X:剧组缺个毒舌影评人，来吗|K:行啊，骂哭你可别找我哄。|X:才不会哭，我就爱听真话！": "X:Need a snarky film critic. In?|K:Sure, don't cry when I roast it.|X:Won't cry! I love blunt truth!",
+    "X:海螺给你留了个大声量档位|K:本王嗓门够大，用不着。": "X:Saved a max-volume mode on my conch!|K:My voice is loud enough. Don't need it.",
+    "X:刚才你夸我那句录下来啦！|K:胡说，我查证过我没夸过！": "X:I recorded you complimenting me!|K:Fake news. Fact-checked, never happened!",
+    "X:剪片卡壳了，帮我挑挑刺！|K:第三秒太拖，切掉重来！|X:一针见血！谢啦女王！": "X:Stuck editing! Nitpick this for me!|K:Drags at 0:03. Cut and redo!|X:Spot-on! Thanks, Queen!",
+    "X:拉下帽檐时你递糖给我了？|K:掉地上的，才不是专门买的。": "X:Did you slip me candy under my brim?|K:Fell on the floor. Didn't buy it for you.",
+    "X:你的王冠借我当道具一天嘛|K:弄花一点唯你是问，拿去。": "X:Can I borrow your crown as a prop?|K:One scratch and you're dead. Take it.",
+    "X:嘴上说吵，其实天天来看片|K:监督质量懂不懂！|X:懂懂懂，VIP头号观众！": "X:You call it loud, yet watch daily!|K:Quality control! Got it?|X:Got it, got it! My #1 VIP!",
+    "X:给你写了霸气反派大女主戏|K:哼，勉强接了，片酬免谈。": "X:Wrote you a badass villainess lead!|K:Hmph, fine. I'll do it for free.",
+    "X:咱俩斗嘴录下来肯定超下饭|K:删掉我笑场那段，不然没完": "X:Our banter would be peak entertainment!|K:Cut my blooper reel or else.",
+    "X:收工啦，一起去喝一杯？|K:本王请客，别磨蹭！|X:耶！就知道你最好啦！": "X:That's a wrap! Grab a drink?|K:Queen's treat. Don't stall!|X:Yay! Knew you were the best!"
+  }
+}

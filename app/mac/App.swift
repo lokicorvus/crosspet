@@ -33,11 +33,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var devWeb: WKWebView?
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
-    var charactersWindow: NSWindow?   // 换角色窗口：和设置页同一套状态（pushSettings 两个都推）
-    var charactersWeb: WKWebView?
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）
-    var feedbackWindow: NSWindow?
-    var feedbackWeb: WKWebView?
     var defaultNames: [String: String] = [:]   // id → character.json 里的原名（设置页显示占位用）
     var accents: [String: String] = [:]   // id → character.json 的 accent（设置页角色卡底色）
     var pauseRealEvents = false {              // 控制台里测试时，先不让真实 AI 的状态打扰桌宠
@@ -62,7 +58,12 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // Gemini 额度 用的
     var agySession: URLSession?
     var agyPort: (pid: Int32, port: Int)?
+    var agyTurnEnd: DispatchWorkItem?   // Antigravity 回完一轮后要查的那次额度
     var agyLast: (quota: [String: Any], at: Date)?   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
+    var agyInFlight = false
+    var agyLiveFromCli = false
+    var agyCliAt = Date.distantPast
+    var agyBusyAt: Date?
     var pageCrashes: [Date] = []   // 主桌宠页面的网页进程最近几次退出的时间（见 webViewWebContentProcessDidTerminate）
 
     // 快捷键隐藏 用的
@@ -158,7 +159,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     // 反馈问题 用的
     let launchedAt = Date()
-    var diagText = ""   // 接入工具的诊断（integrate.py diagnose），反馈窗口打开时跑一次
+    var diagText = ""   // 接入工具的诊断（integrate.py diagnose），反馈页打开时跑一次
 
     // MARK: 启动
 
@@ -198,10 +199,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         let drag = DragView(frame: container.bounds)
         drag.autoresizingMask = [.width, .height]
         // 点的位置换成网页坐标（CSS 像素：除掉人物大小的缩放，y 轴翻过来）
-        drag.onClick = { [weak self, weak drag] p in
+        drag.onClick = { [weak self, weak drag] p, count in
             guard let self, let drag else { return }
             let z = max(self.web.pageZoom, 0.01)
-            self.js(String(format: "handleClick('pat', %.1f, %.1f)", p.x / z, (drag.bounds.height - p.y) / z))
+            self.petClicked(count: count, x: p.x / z, y: (drag.bounds.height - p.y) / z) { self.js($0) }
         }
         drag.onMenu = { [weak self] e in self?.showMenu(e, in: drag) }
         drag.onDragStart = { [weak self] in self?.closeNotebook(); self?.undock() }   // 拖她：小本子收起
@@ -238,7 +239,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         }
         // 多桌宠：每 5 秒告诉主桌宠页面哪些有窗口的 AI 程序在跑（开关打开或正集合时才做）
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pushRunning() }
-        quotaTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.refreshCodexQuota(.tick); self?.refreshAntigravityQuota() }
+        quotaTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.refreshCodexQuota(.tick); self?.refreshAntigravityQuota(.tick) }
         Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in self?.watchClaudeConfig() }
         // 检查更新：启动后 20 秒、之后每 3 小时，电脑从睡眠中醒来时也查一次（很多人的电脑一直不关机，只是合盖）
         Timer.scheduledTimer(withTimeInterval: 3 * 3600, repeats: true) { [weak self] _ in self?.checkForUpdate(manual: false) }

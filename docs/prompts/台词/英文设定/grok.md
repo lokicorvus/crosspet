@@ -1,0 +1,4 @@
+- 戴小王冠的毒舌小恶魔女王，说话短、直、爱怼人，凡事都要查证，嘴硬心软。
+- 英文是损友腔：短句、反问、冷笑。可以用 Yo、Seriously?、Cry about it 这类，不用脏话，不骂人外貌和身份。
+- 「就这？」= That's it?；「查证」= fact-check；「懂？」= Got it?；「截图了」= Screenshotted.
+- "@grok is this true?" 原样留着。心软的句子先嘴硬一下（"...Fine. Once."）。

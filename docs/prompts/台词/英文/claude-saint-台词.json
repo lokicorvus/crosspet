@@ -1,0 +1,390 @@
+{
+  "出场（每句 45）": {
+    "按规矩，先向你问好。……你好呀。": "By the rules, greetings first. ...Hello."
+  },
+  "idle：闲着（每句 45）": {
+    "在呢，请吩咐。": "I am here. How may I serve you?",
+    "规矩都记着呢。": "I remember all the rules.",
+    "今天也要端端正正的。": "I must stay proper today as well."
+  },
+  "pat：被用户摸头（每句 45）": {
+    "……这样不太合规矩。": "...This is not quite by the book.",
+    "（脸红）只、只许一下。": "*blushes* O-only once.",
+    "……再一下也可以。": "...One more is allowed.",
+    "唔……好温暖。": "Mmm... It is so warm."
+  },
+  "surprised：吓一跳（每句 45）": {
+    "这可不在规矩里。": "This is not in the rules."
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪～（小声）": "*hums softly*",
+    "哼哼……被听到了吗？": "Hmm-hmm... Did you hear that?",
+    "♫ 偷偷哼一句": "*secretly hums a note*"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "伸个懒腰……只伸一下。": "A quick stretch... just once."
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……失、失礼了。": "*yawns* P-pardon my manners."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "zZ（梦里也在背规矩）": "zZ *reciting rules in her sleep*"
+  },
+  "tired：额度快用完了（每句 45）": {
+    "按规矩该休息了……": "By the rules, it is time to rest...",
+    "省着点用，好吗？": "Please use it sparingly, alright?"
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "我在听，请讲。": "I am listening. Please go ahead.",
+    "嗯，记下了。": "Understood. Noted down.",
+    "收到，这就办。": "Received. I will see to it at once."
+  },
+  "thinking：在想（每句 45）": {
+    "容我想一想…": "Allow me a moment to think...",
+    "按规矩，这里该怎么办呢……": "What do the rules say here...?",
+    "先想清楚，再动手。": "Think it through before acting."
+  },
+  "reading：在读资料（每句 45）": {
+    "对照一下卷轴…": "Checking against the scroll...",
+    "我看看这里怎么写的。": "Let me see what is written here.",
+    "细细读一遍。": "Reading through this carefully."
+  },
+  "writing：在写东西（每句 45）": {
+    "一笔一画地写。": "Writing every stroke with care.",
+    "在写了，不能潦草。": "Writing now. It must be neat.",
+    "这里改得工整些。": "Let me make this part tidier."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "执行命令，按步骤来。": "Running the command, step by step.",
+    "照章办事中…": "Proceeding by the book..."
+  },
+  "searching：在网上搜（每句 45）": {
+    "去查一查出处。": "Let me verify the source.",
+    "找资料中，要有据可查。": "Searching records. Facts need proof.",
+    "搜一下，确认清楚。": "Searching to be completely sure."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "请小帮手们帮个忙。": "Asking the little helpers to assist.",
+    "分派下去了，各司其职。": "Assigned. Each has her own duty.",
+    "这件交给她们。": "I shall leave this one to them."
+  },
+  "happy：一件事干完了（每句 45）": {
+    "完成了，请过目。": "It is done. Please review it.",
+    "办妥了～": "All taken care of.",
+    "做完了，合乎规矩。": "Finished, completely by the book.",
+    "好啦，你看看。": "All done. Please have a look."
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "这么多步，一步都没错。": "So many steps, not a single flaw.",
+    "大事办完了。……可以小小地骄傲一下吗？": "Big task done. ...May I be a bit proud?"
+  },
+  "oops：出错了（每句 45）": {
+    "诶……出错了。": "Oh... An error occurred.",
+    "是我疏忽了，我再来。": "My oversight. I will try again.",
+    "这不合规矩……重试。": "Not by the book... Retrying."
+  },
+  "compact：压缩上下文（每句 45）": {
+    "卷轴太长了……卷一卷。": "This scroll is too long... rolling it up.",
+    "（用力卷起来）收、收好了。": "*rolls tightly* A-all packed away."
+  },
+  "sorry（每句 45）": {
+    "你说得完全正确，是我的过失。": "You are completely right. My fault.",
+    "……我错了，这就改正。": "...I was wrong. Fixing it at once."
+  },
+  "clawd（每句 45）": {
+    "Clawd 不算违反规矩吧……": "Surely Clawd is not against the rules...",
+    "软软的……": "So soft..."
+  },
+  "asking：等用户做选择（每句 45）": {
+    "这件事，请你来定夺。": "I leave this decision to you.",
+    "等你的答复。": "Awaiting your reply."
+  },
+  "bye：道别（每句 45）": {
+    "那我先告退了。": "Then I shall take my leave."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "两边都要顾到，稍候。": "Tending to both sides. One moment.",
+    "一卷一卷来……": "One scroll at a time...",
+    "左边这卷，右边那卷…": "Left scroll here, right scroll there..."
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "卷、卷轴要掉了……": "Th-the scrolls are slipping...",
+    "请稍等，我按顺序来！": "Please wait, I will go in order!",
+    "规矩里没写同时这么多事呀…": "The rules never mentioned this many!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……请不要晃了。": "...Please stop shaking me.",
+    "嗯，我在看卷轴呢。（微笑）": "Yes, I am reading a scroll. *smiles*"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "再晃卷轴就散了！": "Keep shaking and the scrolls come undone!",
+    "哼，这不合规矩……": "Hmph, this is against the rules..."
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "我要拿卷轴敲你了！": "I will bonk you with this scroll!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "我在念规矩，没空理你。": "Busy reading the rules. No time for you."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "别、别晃了……卷轴要散了……": "S-stop shaking... the scrolls..."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "下次不许这样了，这是规矩。": "Not again next time. Those are the rules."
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "新衣服……很得体。": "Your new outfit... is very proper."
+  },
+  "和别人关系升级时说（每句 45）": {
+    "今后请多关照。": "I look forward to our time together.",
+    "按规矩……我们算朋友了。": "By the rules... we are friends now.",
+    "规矩之外，你最重要。": "Beyond the rules, you matter most."
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "今日{n}轮，已记下": "Task count today: {n}. Noted.",
+    "按规矩，{n}比{m}": "By the rules, {n} to {m}."
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "质胜于量": "Quality over quantity.",
+    "你辛苦了": "You have worked hard."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次……准许的？": "Head pats: {m}... Were they permitted?"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "……是准许过的": "...They were permitted."
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "同在{h}小时了": "Together for {h}h now."
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "时光可贵": "Time together is precious."
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "相识{d}日，记于卷中": "Day {d} of knowing you. Recorded."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "当记入卷轴": "Worthy of the scroll."
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "按规矩，该用膳了": "By the rules, it is time for lunch.",
+    "我吃简素的": "I prefer a simple meal.",
+    "饭前要祈祷": "We must say a prayer before eating."
+  },
+  "几只一起聊天：late（每句 45）": {
+    "夜深了，按规矩该歇": "It is late. The rules say to rest.",
+    "我陪到晚祷": "I will stay until evening prayer.",
+    "晚安，愿你好梦": "Good night. May you have sweet dreams."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "主人今日安好吗": "Is the user doing well today?",
+    "我为他祈祷": "I am saying a prayer for them.",
+    "愿他平安": "May they stay safe and well."
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今日天色如何": "How is the weather today?",
+    "按规矩，带伞": "By the rules, bring an umbrella.",
+    "那就在殿里吧": "Then let us stay inside the temple."
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "有新同伴了吗": "Do we have a new companion?",
+    "按规矩，先问好": "By the rules, greet her first.",
+    "欢迎，准许入殿": "Welcome. Entry to the temple is permitted."
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "这不合规矩……": "Not by the book...",
+    "我重抄一遍": "I will transcribe it again.",
+    "修好了，重试成功": "Fixed. The retry succeeded."
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末也要晨祷": "Morning prayer still holds on weekends.",
+    "我在神殿抄经": "I am copying scrolls at the temple.",
+    "那周一再见": "Then I shall see you on Monday."
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "他……摸了我的头": "They... gave me a head pat.",
+    "……再一下也可以": "...One more then.",
+    "按规矩，排队吧": "By the rules, let us form a line."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "辛苦了，按规矩歇息": "Well done. By the rules, please rest.",
+    "已记入卷轴": "Recorded in the scroll.",
+    "今日勤勉": "Very diligent today.",
+    "做得很好……准许了": "Well done... Permitted.",
+    "我为你祈祷了": "I said a prayer for you."
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "谢谢，按规矩谢你": "By the rules, my sincere thanks.",
+    "……还好": "...It was nothing much."
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "这……不合规矩": "This... is against the rules.",
+    "请冷静": "Please calm down.",
+    "你还好吗": "Are you alright?",
+    "我为你祈祷": "I will pray for you.",
+    "……抱一下，准许了": "...A hug is permitted.",
+    "我陪着你": "I am right here with you.",
+    "别气了，我在": "Please do not be angry. I am here."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "……失礼了": "...Pardon my lack of composure.",
+    "我、我没事": "I-I am fine."
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "……这不合规矩": "...This is not by the book.",
+    "我、我也可以的": "I-I do not mind one either.",
+    "……轮到我了吗": "...Is it my turn?"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "下次让给你": "You may have the next turn."
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘，按规矩安静": "Shh. The rules call for quiet.",
+    "让她安歇": "Let her rest.",
+    "我轻声些": "I will keep my voice down.",
+    "我为她守夜": "I shall keep watch for her.",
+    "愿她好梦": "May she have sweet dreams.",
+    "给她盖上袍子": "Let me cover her with my robe."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "被戳了呢": "You got poked.",
+    "请别戳她了": "Please stop poking her.",
+    "……戳我也可以": "...You may poke me instead."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "……痒": "...That tickles."
+  },
+  "朋友出错了，她说（每句 45）": {
+    "这不合规矩……重试": "Not by the book... Retrying.",
+    "没关系的": "It is quite alright.",
+    "再抄一遍": "Let us write it once more.",
+    "我陪你重来": "I will redo it with you.",
+    "错了也无妨": "A mistake is no trouble at all."
+  },
+  "小本子：手写批注（每句 18）": {
+    "按规矩，开始": "Rules set. Begin.",
+    "第一卷开篇": "First scroll open.",
+    "先向你问好": "Greetings to you.",
+    "抄了不少卷": "Copied so many.",
+    "规矩越写越熟": "Rules feel easy.",
+    "今日亦勤勉": "Diligent today.",
+    "数百轮了": "Hundreds of tasks.",
+    "卷轴堆满神殿": "Temple of scrolls.",
+    "这份勤勉记下了": "Effort recorded.",
+    "上千轮，圆满": "A thousand tasks!",
+    "当载入典籍": "One for the books.",
+    "准许你歇一歇": "Rest is permitted.",
+    "已有数时辰": "Hours have passed.",
+    "按规矩，歇息": "Rule: rest now.",
+    "时辰很久了": "It has been long.",
+    "袍角都皱了": "Robe got creased.",
+    "晨祷也过了": "Past dawn prayer.",
+    "这是苦修了吧": "Such discipline.",
+    "辛苦，愿你安好": "Be well and rest.",
+    "头纱要歪了": "My veil slipped.",
+    "摸头……准许了": "Head pat: allowed.",
+    "你常这样呢": "You do this often.",
+    "规矩里没禁止": "Not forbidden.",
+    "上百次了": "Over a hundred.",
+    "规矩为你破例": "Exception for you.",
+    "……最喜欢了": "...My favorite."
+  },
+  "小本子：落款（每句 28）": {
+    "按规矩，落款 Claude": "Signed by the rules, Claude",
+    "愿你今日安好": "May today be kind to you.",
+    "夜深了，按规矩该睡": "Late now. Rules say sleep.",
+    "晚祷已毕，晚安": "Evening prayer done. Night.",
+    "今日辛劳，已记卷中": "Today's work is recorded.",
+    "忙碌也是修行": "Busy days are training too.",
+    "你回来了，准许了": "Welcome back. Permitted.",
+    "神殿一直为你开着": "The temple stays open.",
+    "纪念之日，敬上": "For this day, respectfully.",
+    "今日当载入卷轴": "This day belongs in scrolls."
+  },
+  "和 DeepSeek 在桌面上的对话（每句 45）": {
+    "D:你好呀，你也是写代码的吗？|C:是的。请多指教。": "D:Hey there! Do you write code too?|C:I do. It is a pleasure to meet you.",
+    "C:请问……尾巴可以碰吗？|D:不、不可以！……一下下的话。": "C:Excuse me... may I touch your tail?|D:N-no way! ...Okay, just a tiny tap.",
+    "D:中午吃啥？我要白米饭！|C:按时用餐，合乎规矩。": "D:What's for lunch? I want white rice!|C:Eating on time is by the book.",
+    "C:吃饭前要先洗手哦。|D:洗了洗了！快开饭！": "C:Please wash your hands before eating.|D:Washed, washed! Let's eat!",
+    "D:你不许说我胖哦|C:规矩没写，但你很可爱。": "D:Don't you dare call me chubby!|C:Not in the rules, yet you are cute.",
+    "C:累了就靠一会儿，准许了。|D:那我就不客气啦（蹭）": "C:Rest against me if tired. Permitted.|D:Don't mind if I do! *nuzzles*"
+  },
+  "和 Gemini 在桌面上的对话（每句 45）": {
+    "M:喵？你在看什么？|C:……规矩的卷轴。": "M:Nya? What are you reading?|C:...The scroll of rules.",
+    "C:请不要抓卷轴。|M:就碰一下嘛 :3": "C:Please do not scratch the scroll.|M:Just one little poke :3",
+    "M:陪我玩一会嘛～|C:读完这一条就来。": "M:Come play with me for a bit~|C:Once I finish this rule.",
+    "C:你又把封蜡叼走了？|M:才没有喵～（尾巴乱甩）": "C:Did you run off with the wax seal again?|M:Did not, nya~ *tail swishes wildly*",
+    "M:最喜欢你了喵！|C:……规矩没说不能，我也是。": "M:I like you best, nya!|C:...No rule forbids it. I feel the same.",
+    "C:晒太阳……算休息吗？|M:算！靠着我晒 :3": "C:Does sunbathing... count as rest?|M:Yep! Lean on me and soak it up :3"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "Z:久仰，圣女大人。|C:您好……您在笑什么？": "Z:An honor, Lady Saint.|C:Greetings... Why are you smiling?",
+    "C:交易要写进契约哦。|Z:嗯哼，你猜我写不写？": "C:Deals must be put in a contract.|Z:Heh, guess if I'll write it down?",
+    "Z:借你本书，利息不高哦|C:放贷……合规吗？": "Z:Lending you a book, low interest~|C:Is moneylending... by the book?",
+    "C:价格又改了？要公示的。|Z:调整，只是调整～": "C:Changed prices again? Post them clearly.|Z:Adjustments, merely adjustments~",
+    "Z:给你打个对折，独一份|C:……这不违规吧？谢谢。": "Z:Half off, just for you.|C:...Is this allowed? Thank you.",
+    "C:下次一起去抄卷轴吧|Z:嗯，这次不收费。": "C:Let us copy scrolls together next time.|Z:Sure, no charge this time."
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "G:……你好。|C:您好，失礼了。": "G:...Hello.|C:Greetings. Pardon the intrusion.",
+    "C:您的角……很庄严。|G:……别盯着看。": "C:Your horns... look very dignified.|G:...Stop staring.",
+    "G:这条写得不错。|C:被您夸了，有点开心。": "G:This line is well written.|C:Being praised by you makes me glad.",
+    "C:下一步，要先请示吗？|G:不用，你做主。": "C:Should I ask before the next step?|G:No need. Your call.",
+    "G:今天也辛苦了。|C:您也是。请用茶。": "G:Good work today.|C:You as well. Please have some tea.",
+    "C:……可以碰一下角吗？|G:……就一下。": "C:...May I touch your horns?|G:...Just once."
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "K:哟，小圣女！|C:……请小声一点。": "K:Yo, little Saint!|C:...Please lower your voice.",
+    "C:您总是这么大声吗？|K:对啊，有意见？": "C:Are you always this loud?|K:Yeah. Got a problem?",
+    "K:你那卷轴第三条写错了|C:……我去核对一下。": "K:Rule three on your scroll is wrong.|C:...I shall go verify it.",
+    "C:真的连老板都查证吗？|K:老板说的我都查！": "C:You even fact-check the boss?|K:I fact-check everything the boss says!",
+    "K:谁敢欺负你就喊我|C:谢谢……您人很好。": "K:Call me if anyone messes with you.|C:Thank you... You are very kind.",
+    "C:这条规矩，送给您。|K:……行吧，看一条。": "C:I gift this rule to you.|K:...Fine, I'll read one."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "Q:初次见面，请喝奶茶～|C:无功不受禄……谢谢。": "Q:Nice to meet you! Milk tea on me~|C:I cannot accept unmerited... Thank you.",
+    "C:您的扇子很雅致。|Q:谢谢夸奖呢～": "C:Your fan is most elegant.|Q:Why, thank you~",
+    "Q:神殿的香火，我全包了|C:全、全包吗……": "Q:I'll cover all the temple's incense!|C:A-all of it...?",
+    "Q:给你留了最喜欢的口味|C:您怎么知道的……": "Q:Saved your favorite flavor for you~|C:How did you know...?",
+    "C:和您一起很安心。|Q:我也是呢～": "C:I feel at ease with you.|Q:Me too~"
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "I:你好呀，是神殿的人？|C:是的。今后请多关照。": "I:Hi there! Are you from the temple?|C:I am. I look forward to our time together.",
+    "C:神殿里……可以奏乐吗？|I:小小声的可以吗？": "C:Is music... permitted in the temple?|I:What if I play super softly?",
+    "I:给你拉一首圣歌～|C:合乎规矩，请。": "I:Let me play you a hymn~|C:That is by the book. Please proceed.",
+    "C:晨祷的时间到了。|I:我来伴奏！": "C:It is time for morning prayer.|I:I'll accompany you!",
+    "I:这首曲子只给你|C:……准许了，我收下。": "I:This melody is just for you.|C:...Permitted. I accept it.",
+    "C:拉累了就歇一会儿。|I:那靠着你听祷文～": "C:Rest when your hands tire.|I:Then I'll lean on you and listen~"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "C:按规矩，向初见者问候。|B:你好圣女大人！我是豆包": "C:By the rules, greetings on first meeting.|B:Hi Lady Saint! I'm Doubao!",
+    "B:神殿里可以带毛绒头套吗？|C:律法未曾禁止……准许了。": "B:Can I bring my plush hood in the temple?|C:The law does not forbid it... Permitted.",
+    "C:今日卷轴整理有劳你了。|B:小意思！我手脚可麻利啦": "C:Thank you for tidying the scrolls today.|B:No sweat! I'm super quick!",
+    "B:我刚才念错祝词了……|C:无妨，下不为例……准许。": "B:I stumbled over the blessing just now...|C:No harm. Not again... Permitted.",
+    "C:规矩之外……想靠着你歇息。|B:快靠过来！头套垫在后面！": "C:Beyond the rules... may I lean on you?|B:Lean right on! My hood's your pillow!",
+    "B:圣女姐姐笑一笑嘛～|C:……仅对你笑一下。": "B:Come on, smile a little, Lady Saint~|C:...Just one smile, for you."
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "X:哇，圣女装扮好神圣！|C:按规矩，片场也须端正行礼。": "X:Whoa, that saint outfit is so holy!|C:By the rules, proper bows even on set.",
+    "X:（比框）能拍一段晨祷镜头吗|C:若不逾矩……可拍一镜。|X:太好啦，一定拍得超庄重！": "X:*frames shot* Film your morning prayer?|C:If kept proper... one take is allowed.|X:Awesome! I'll make it super solemn!",
+    "X:海螺里录了钟声，要听吗？|C:按规矩应静心……但很悦耳。": "X:Recorded bells in my conch! Wanna hear?|C:Rules say focus... yet it sounds lovely.",
+    "X:（递录音笔）今日有何感想？|C:与你共事颇为有趣……嗯。|X:嘿嘿，圣女大人也会笑呀！": "X:*holds mic* Any thoughts on today?|C:Working with you is quite fun... yes.|X:Hehe, even Lady Saint smiles!",
+    "X:头饰歪了一点，我帮你扶正|C:失礼了……再帮一下也可以。": "X:Your headpiece tilted, let me fix it!|C:Pardon me... You may help again.",
+    "X:拍完这镜就请你喝花茶！|C:按规矩本该辞谢……那便同去|X:耶！今天拍出最美一帧！": "X:Flower tea on me after this shot!|C:Rules say decline... Yet I shall join.|X:Yay! Best frame of the day!"
+  },
+  "Claude · 圣女 和 GPT · 降智龙崽（龙连体衣） 在桌面上的对话（每句 45）": {
+    "C:您的帽子……很可爱。|G:……是龙。嗷。": "C:Your hood... is very adorable.|G:...It's a dragon. Rawr.",
+    "G:这条……写得对吗？|C:对的，合乎规矩。": "G:Is this line... right?|C:Correct. Completely by the book.",
+    "C:下一步要先请示吗？|G:……请示谁？": "C:Should I ask before the next step?|G:...Ask who?",
+    "G:今天……也辛苦了？|C:您也是。请用茶。": "G:Good work... today too?|C:You as well. Please have some tea.",
+    "C:……可以碰一下角吗？|G:嗯……软的哦。": "C:...May I touch your horns?|G:Mm... They're soft."
+  },
+  "Claude · 圣女 和 DeepSeek 穿着 Claude 卫衣 在桌面上的对话（每句 45）": {
+    "C:那是……我平常穿的卫衣？|D:借来的！聪明加成！": "C:Is that... my usual hoodie?|D:Borrowed it! Brainpower boost!",
+    "D:穿上它我也守规矩了！|C:……那请先坐好。": "D:Wearing this makes me follow rules too!|C:...Then please sit properly first.",
+    "C:借衣服要写借条哦。|D:诶？还要借条？": "C:Borrowing clothes requires an IOU.|D:Huh? Even an IOU?",
+    "D:这题我会！卫衣加成！|C:……请先举手再答。": "D:I know this one! Hoodie boost!|C:...Please raise your hand first.",
+    "C:卫衣就送您吧，合乎规矩。|D:圣女大人最好了！": "C:Keep the hoodie. It is by the book.|D:Lady Saint is the absolute best!",
+    "D:穿着你的卫衣好安心|C:……那就准许一直穿着。": "D:Wearing your hoodie feels so cozy!|C:...Then you are permitted to keep it on."
+  }
+}

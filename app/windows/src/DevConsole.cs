@@ -9,7 +9,7 @@ using Microsoft.Web.WebView2.Wpf;
 
 namespace CrossPet
 {
-    /// <summary>设置、反馈窗口默认开到内容基本放得下的高度（反馈的四步一页排开、角色页的卡片墙），屏幕矮就缩到放得下。和 macOS 的 fitHeight 一致</summary>
+    /// <summary>设置窗口默认开到内容基本放得下的高度，屏幕矮就缩到放得下。和 macOS 的 fitHeight 一致</summary>
     static class WindowSize
     {
         public static double FitHeight(double h) => Math.Min(h, SystemParameters.WorkArea.Height - 40);
@@ -94,12 +94,11 @@ namespace CrossPet
         readonly WebView2 web;
         public event Action Closed;
 
-        /// <summary>page：设置页 settings.html，或者换角色窗口 characters.html（同一套状态和命令，只是单独一个大窗口）</summary>
-        public SettingsWindow(Pet pet, CoreWebView2Environment env, string page = "settings.html", string title = "CrossPet 设置", double width = 560, double height = 780)
+        public SettingsWindow(Pet pet, CoreWebView2Environment env)
         {
             this.pet = pet;
             web = new WebView2();
-            window = new Window { Title = title, Width = width, Height = WindowSize.FitHeight(height), MinWidth = 420, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+            window = new Window { Title = Lang.T("CrossPet 设置"), Width = 560, Height = WindowSize.FitHeight(780), MinWidth = 420, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
             window.Closed += (_, __) => Closed?.Invoke();
             window.Loaded += async (_, __) =>
             {
@@ -116,7 +115,7 @@ namespace CrossPet
                     loaded = true;
                     if (pendingTab != null) { var t = pendingTab; pendingTab = null; ShowTab(t); }
                 };
-                web.CoreWebView2.Navigate(Store.PageUrl(page));
+                web.CoreWebView2.Navigate(Store.PageUrl("settings.html"));
             };
         }
 
@@ -129,43 +128,11 @@ namespace CrossPet
         }
 
         public void Show() { window.Show(); window.Activate(); }
-        public Size Size => new Size(window.ActualWidth, window.ActualHeight);
+        /// <summary>在页面里执行一段代码（反馈页的 setFacts / onSent）</summary>
+        public void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
         public void Push()
         {
-            try { web.CoreWebView2?.ExecuteScriptAsync($"setState({Store.Json.Serialize(pet.SettingsState())})"); } catch { }
+            try { window.Title = Lang.T("CrossPet 设置"); web.CoreWebView2?.ExecuteScriptAsync($"setState({Store.Json.Serialize(pet.SettingsState())})"); } catch { }
         }
-    }
-
-    /// <summary>
-    /// 反馈窗口（右键「反馈问题…」）：加载和 macOS 共用的 app/web/feedback.html，
-    /// 页面发 {cmd: get / send}，Pet.HandleFeedback 处理；Run 在页面里执行一段代码（setInfo / onSent）
-    /// </summary>
-    sealed class FeedbackWindow
-    {
-        readonly WebView2 web;
-        readonly Window window;
-        public event Action Closed;
-
-        public FeedbackWindow(Pet pet, CoreWebView2Environment env)
-        {
-            web = new WebView2();
-            window = new Window { Title = "CrossPet 反馈问题", Width = 560, Height = WindowSize.FitHeight(700), Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
-            window.Closed += (_, __) => Closed?.Invoke();
-            window.Loaded += async (_, __) =>
-            {
-                await web.EnsureCoreWebView2Async(env);
-                Pet.Map(web.CoreWebView2);
-                web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-                web.CoreWebView2.WebMessageReceived += (_, e) =>
-                {
-                    if (Store.Json.DeserializeObject(e.WebMessageAsJson) is Dictionary<string, object> msg)
-                        try { pet.HandleFeedback(msg); } catch (Exception ex) { Store.Log("反馈出错: " + ex); }
-                };
-                web.CoreWebView2.Navigate(Store.PageUrl("feedback.html"));
-            };
-        }
-
-        public void Show() { window.Show(); window.Activate(); }
-        public void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
     }
 }
