@@ -26,6 +26,24 @@ namespace CrossPet
             return true;
         }
 
+        /// <summary>用户插件 https://crosspet.data/plugins/&lt;id&gt;/plugin.js → 插件目录里的 plugin.js，只认这一个文件名</summary>
+        public static bool TryResolvePlugin(string pluginsRoot, string absolutePath, out string file, out string mime)
+        {
+            file = mime = null;
+            var parts = (absolutePath ?? "").Split('/');
+            if (parts.Length != 4 || parts[0] != "" || parts[1] != "plugins" || parts[3] != "plugin.js") return false;
+            var id = Uri.UnescapeDataString(parts[2]);
+            if (!SafeSegment(id)) return false;
+            var root = Path.GetFullPath(pluginsRoot).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+            var full = Path.GetFullPath(Path.Combine(root, id, "plugin.js"));
+            if (!full.StartsWith(root, StringComparison.OrdinalIgnoreCase)) return false;
+            file = full;
+            mime = "text/javascript";
+            return true;
+        }
+
+        public static string PluginUrlPath(string id) => $"/plugins/{Uri.EscapeDataString(id)}/plugin.js";
+
         // 一段目录名 / 文件名：解码后不能是空、. 、..，不能带路径分隔符、盘符冒号、Windows 不认的字符，结尾不能是点或空格
         // （Windows 会悄悄去掉结尾的点和空格，换成另一个文件）。这些按 Windows 的规矩写死，在 macOS 上测也一样
         const string Bad = "/\\:*?\"<>|";

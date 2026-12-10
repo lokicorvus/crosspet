@@ -6,6 +6,16 @@ import WebKit
 extension App {
     // MARK: 角色
 
+    /// 用户插件：plugins/<id>/plugin.js，按 id 排序，跳过 . 开头的。外壳只列文件，加载、分发在网页 plugins.js。和 Windows Store.Plugins、Linux plugin_list 一致
+    func pluginList() -> [[String: String]] {
+        let fm = FileManager.default
+        let ids = ((try? fm.contentsOfDirectory(atPath: pluginsDir.path)) ?? []).sorted()
+        return ids.filter { !$0.hasPrefix(".") }.compactMap { id in
+            let file = pluginsDir.appendingPathComponent(id).appendingPathComponent("plugin.js")
+            return fm.fileExists(atPath: file.path) ? ["id": id, "src": file.absoluteString] : nil
+        }
+    }
+
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
     func cardImages(_ id: String) -> [String: String] {
@@ -92,7 +102,7 @@ extension App {
             displayNames[id] = info["name"] as? String ?? id
             for app in (info["apps"] as? [String]) ?? [] { appToCharacter[app] = id }
         }
-        guard let json = try? JSONSerialization.data(withJSONObject: ["characters": chars]),
+        guard let json = try? JSONSerialization.data(withJSONObject: ["characters": chars, "plugins": pluginList()]),
               let arg = String(data: json, encoding: .utf8) else { return }
         manifestJSON = arg
         reactTo = chars.compactMapValues { ($0 as? [String: Any])?["reactTo"] }

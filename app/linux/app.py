@@ -34,6 +34,7 @@ from .paths import (
     current_version,
     data_dir,
     log_path,
+    plugin_list,
     repo_root,
     state_dir,
     sync_bundled_resources,
@@ -167,6 +168,7 @@ class CrossPetApp:
         sync_bundled_resources(self.root, self.src_root)
         self._mark_launched()
         self.events_dir.mkdir(parents=True, exist_ok=True)
+        self.plugins_dir.mkdir(parents=True, exist_ok=True)  # 用户插件（docs/插件.md）：建好空文件夹方便放，不往里同步东西
         app_log(f"启动 {self.version}，{_os_summary()}")
 
         self.wm = detect_wm_backend()
@@ -354,6 +356,10 @@ class CrossPetApp:
     @property
     def events_dir(self) -> Path:
         return self.root / "events"
+
+    @property
+    def plugins_dir(self) -> Path:
+        return self.root / "plugins"
 
     @property
     def pet_events_url(self) -> Path:
@@ -779,7 +785,7 @@ class CrossPetApp:
                 if isinstance(app_name, str) and app_name:
                     self.app_to_character.setdefault(app_name.lower(), cid)
 
-        self.manifest_json = json.dumps({"characters": chars}, ensure_ascii=False)
+        self.manifest_json = json.dumps({"characters": chars, "plugins": plugin_list(self.plugins_dir)}, ensure_ascii=False)
         self.js(f"init({self.manifest_json})")
         self.companions_js(f"init({self.manifest_json})")
         self.dev_js(f"boot({self.manifest_json})")

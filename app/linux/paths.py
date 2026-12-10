@@ -200,6 +200,17 @@ def app_log(text: str, path: Path | None = None) -> None:
             pass
 
 
+def plugin_list(plugins: Path) -> list[dict[str, str]]:
+    """用户插件：plugins/<id>/plugin.js，按 id 排序，跳过 . 开头的。和 macOS pluginList、Windows Store.PluginList 一致。"""
+    if not plugins.is_dir():
+        return []
+    return [
+        {"id": d.name, "src": (d / "plugin.js").as_uri()}
+        for d in sorted(plugins.iterdir(), key=lambda p: p.name)
+        if not d.name.startswith(".") and (d / "plugin.js").is_file()
+    ]
+
+
 def _copy_replace(src: Path, dst: Path) -> None:
     if not src.exists():
         return

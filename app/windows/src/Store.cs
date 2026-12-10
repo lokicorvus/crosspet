@@ -16,6 +16,7 @@ namespace CrossPet
         public static readonly string Codex = Env("CODEX_HOME") ??
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
         public static string Characters => Path.Combine(Data, "characters");
+        public static string Plugins => Path.Combine(Data, "plugins");
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
         public static string AppMap => Path.Combine(Data, "windows-apps.json");
         public static string Python => Path.Combine(Install, "python", "python.exe");
@@ -87,6 +88,7 @@ namespace CrossPet
         {
             Directory.CreateDirectory(Characters);
             Directory.CreateDirectory(State);
+            Directory.CreateDirectory(Plugins);   // 用户插件（docs/插件.md）：建好空文件夹方便放，不往里同步东西
             Directory.CreateDirectory(Path.Combine(Data, "events"));   // 钩子 / 插件的事件记录（反馈用）；Claude Code 的 mod 只能写文件、不能建文件夹
             var src = Path.Combine(Install, "characters");
             foreach (var dir in Directory.GetDirectories(src))
@@ -205,7 +207,19 @@ namespace CrossPet
                 info["poses"] = poses; info["blink"] = blink; info["blinkBase"] = blinkBase;
                 chars[id] = info;
             }
-            return new Dictionary<string, object> { ["characters"] = chars };
+            return new Dictionary<string, object> { ["characters"] = chars, ["plugins"] = PluginList() };
+        }
+
+        /// <summary>用户插件：plugins\&lt;id&gt;\plugin.js，按 id 排序，跳过 . 开头的和 SpritePath 读不出的名字。网页从 crosspet.data 读（SpriteResources）。
+        /// 和 macOS pluginList、Linux plugin_list 一致</summary>
+        public static List<Dictionary<string, object>> PluginList()
+        {
+            if (!Directory.Exists(Plugins)) return new List<Dictionary<string, object>>();
+            return Directory.GetDirectories(Plugins).Select(d => Path.GetFileName(d)).OrderBy(id => id, StringComparer.Ordinal)
+                .Where(id => !id.StartsWith(".") && File.Exists(Path.Combine(Plugins, id, "plugin.js"))
+                             && SpritePath.TryResolvePlugin(Plugins, SpritePath.PluginUrlPath(id), out _, out _))
+                .Select(id => new Dictionary<string, object> { ["id"] = id, ["src"] = $"https://{DataHost}{SpritePath.PluginUrlPath(id)}" })
+                .ToList();
         }
     }
 }
