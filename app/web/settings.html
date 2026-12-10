@@ -249,8 +249,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 </header>
 
 <div class="card hidden" id="updateCard">
-  <div class="item"><div class="label"><b id="updateText"></b><small>自动下载、安装并重新打开，设置、角色和 AI 接入都保留。</small></div>
-    <div class="ctl"><button class="primary" data-action="update">更新</button></div></div>
+  <div class="item"><div class="label"><b id="updateText"></b><small id="updateNote">自动下载、安装并重新打开，设置、角色和 AI 接入都保留。</small></div>
+    <div class="ctl"><button class="primary" data-action="update" id="updateBtn">更新</button></div></div>
 </div>
 
 <nav class="tabs" id="tabs">
@@ -615,6 +615,9 @@ function setState(s) {
   $('updateCard').classList.toggle('hidden', !s.update)
   if (s.update) $('updateText').textContent = s.updating ? `正在更新到 ${s.update}…` : `有新版本 ${s.update}`
   document.querySelector('[data-action=update]').disabled = !!s.updating
+  // 没有一键更新（Windows 的 Setup 版）：按钮打开发布页，自己下载新的安装包装到原来的文件夹
+  $('updateNote').textContent = s.updateManual ? '在发布页下载新的 Setup 安装包，装到原来的文件夹，设置、角色和 AI 接入都保留。' : '自动下载、安装并重新打开，设置、角色和 AI 接入都保留。'
+  $('updateBtn').textContent = s.updateManual ? '去下载' : '更新'
   if (document.activeElement !== $('size')) $('size').value = s.size
   $('sizeVal').textContent = Math.round(s.size * 100) + '%'
   // 文字大小：锁着时显示的就是人物大小（规则在 text-size.js）

@@ -56,9 +56,20 @@ namespace CrossPet
                     var first = latestRelease?.tag != tag;
                     latestRelease = (tag, url);
                     lastUpdateCheck = $"{DateTime.Now:MM-dd HH:mm} 最新 {tag}";
-                    updateZip = null;
-                    // Setup 版交给新版 Setup 更新，旧 ZIP 更新器会整体替换目录并删掉卸载器。
-                    if (!Store.SetupManaged && fromPage) updateZip = $"https://github.com/{Repo}/releases/download/{tag}/CrossPet-Windows.zip";
+                    updateZip = null; updateSetup = null;
+                    // Setup 版用新版的 Setup.exe 更新（ZIP 的更新脚本会整体替换目录、删掉卸载器）：发布页上有 Setup.exe 才能一键更新，没有就退回「去下载」
+                    if (Store.SetupManaged)
+                    {
+                        var setup = $"https://github.com/{Repo}/releases/download/{tag}/CrossPet-Windows-Setup.exe";
+                        if (body != null && body.TryGetValue("assets", out var sa) && sa is object[] setupAssets)
+                        {
+                            foreach (var asset in setupAssets.OfType<Dictionary<string, object>>())
+                                if (asset.TryGetValue("name", out var n) && n as string == "CrossPet-Windows-Setup.exe" &&
+                                    asset.TryGetValue("browser_download_url", out var d) && d is string dl && dl.StartsWith($"https://github.com/{Repo}/releases/download/{tag}/")) updateSetup = dl;
+                        }
+                        else try { if ((await http.SendAsync(new HttpRequestMessage(HttpMethod.Head, setup))).IsSuccessStatusCode) updateSetup = setup; } catch (Exception e) { Store.Log("检查 Setup 安装包失败: " + e.Message); }
+                    }
+                    else if (fromPage) updateZip = $"https://github.com/{Repo}/releases/download/{tag}/CrossPet-Windows.zip";
                     else if (!Store.SetupManaged && body != null && body.TryGetValue("assets", out var a) && a is object[] assets)
                         foreach (var asset in assets.OfType<Dictionary<string, object>>())
                             if (asset.TryGetValue("name", out var n) && n as string == "CrossPet-Windows.zip" &&
@@ -66,9 +77,9 @@ namespace CrossPet
                                 dl.StartsWith($"https://github.com/{Repo}/releases/download/{tag}/")) updateZip = dl;
                     // 手动检查时也让她在气泡里说、设置里出现「更新」按钮（和 macOS 一样），不跳到网页；
                     // 只有新版本没有 Windows 安装包、没法一键更新时才打开下载页
-                    if (first || manual) Js($"notifyUpdate({Q(tag)})");
+                    if (first || manual) Js($"notifyUpdate({Q(tag)}, {(CanSelfUpdate ? "false" : "true")})");
                     PushSettings();
-                    if (manual && updateZip == null) Open(url);
+                    if (manual && !CanSelfUpdate) Open(url);
                 }
                 else
                 {
@@ -89,6 +100,7 @@ namespace CrossPet
         /// </summary>
         async Task SelfUpdate()
         {
+            if (updateSetup != null) { await SelfUpdateSetup(); return; }
             if (updating || !(latestRelease is var (tag, page)) || updateZip == null) return;
             if (MessageBox.Show($"更新到 {tag}？\n\n会自动下载（约 20 MB）、安装并重新打开，设置、角色和 AI 接入都保留。",
                     "CrossPet 更新", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
@@ -134,6 +146,60 @@ namespace CrossPet
             {
                 updating = false;
                 Store.Log("一键更新失败: " + e);
+                Js("endUpdate()");
+                if (MessageBox.Show("自动更新没成功：" + e.Message + "\n\n要打开下载页手动更新吗？", "CrossPet 更新",
+                        MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) Open(page);
+            }
+        }
+
+        /// <summary>
+        /// Setup 版一键更新：下载新版 CrossPet-Windows-Setup.exe → 静默装到原来的文件夹（安装器先关掉正在跑的 CrossPet，
+        /// 装完刷新已接入的 AI、再把她打开，见 setup.iss）。设置、角色、接入都在数据目录里，不受影响。失败了就打开下载页
+        /// </summary>
+        async Task SelfUpdateSetup()
+        {
+            if (updating || !(latestRelease is var (tag, page)) || updateSetup == null) return;
+            if (MessageBox.Show($"更新到 {tag}？\n\n会自动下载、安装并重新打开，设置、角色和 AI 接入都保留。",
+                    "CrossPet 更新", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+            updating = true;
+            try
+            {
+                Js($"setUpdateProgress(0, {Q("正在下载新版本…")})");
+                var dir = Path.Combine(Path.GetTempPath(), "CrossPet-update", tag);
+                if (Directory.Exists(dir)) Directory.Delete(dir, true);
+                Directory.CreateDirectory(dir);
+                var exe = Path.Combine(dir, "CrossPet-Windows-Setup.exe");
+                using (var res = await download.GetAsync(updateSetup, HttpCompletionOption.ResponseHeadersRead))
+                {
+                    res.EnsureSuccessStatusCode();
+                    var total = res.Content.Headers.ContentLength ?? 0;
+                    using (var src = await res.Content.ReadAsStreamAsync())
+                    using (var f = File.Create(exe))
+                    {
+                        var buf = new byte[81920]; long got = 0; int read, shown = -1;
+                        while ((read = await src.ReadAsync(buf, 0, buf.Length)) > 0)
+                        {
+                            await f.WriteAsync(buf, 0, read);
+                            got += read;
+                            var pct = total > 0 ? (int)(got * 100 / total) : -1;
+                            if (pct >= 0 && pct != shown && (pct - shown >= 2 || pct == 100)) { shown = pct; Js($"setUpdateProgress({pct}, {Q(pct >= 100 ? "下载好了，正在安装…" : $"正在下载新版本 {pct}%…")})"); }
+                        }
+                    }
+                }
+                // 下了一半、或者拿到的是网页（不是程序）就不装
+                using (var f = File.OpenRead(exe))
+                    if (f.Length < 1024 * 1024 || f.ReadByte() != 'M' || f.ReadByte() != 'Z') throw new Exception("下载的安装包不完整");
+                Js($"setUpdateProgress(100, {Q("下载好了，正在安装…")})");
+                Store.Log($"更新（Setup）：{Store.Version} → {tag}");
+                var log = Path.Combine(dir, "setup.log");
+                Process.Start(new ProcessStartInfo(exe, $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /DIR=\"{Store.Install}\" /LOG=\"{log}\"")
+                    { UseShellExecute = false, WorkingDirectory = dir });
+                Quit();   // 安装器等这边退出后再覆盖文件，装完自己把她打开
+            }
+            catch (Exception e)
+            {
+                updating = false;
+                Store.Log("一键更新（Setup）失败: " + e);
                 Js("endUpdate()");
                 if (MessageBox.Show("自动更新没成功：" + e.Message + "\n\n要打开下载页手动更新吗？", "CrossPet 更新",
                         MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) Open(page);

@@ -67,6 +67,8 @@ Name: "{userprograms}\CrossPet"; Filename: "{app}\CrossPet.exe"; WorkingDir: "{a
 [Run]
 Filename: "{app}\python\python.exe"; Parameters: "-X utf8 ""{app}\tools\integrate.py"" refresh"; WorkingDir: "{app}"; Flags: runhidden waituntilterminated
 Filename: "{app}\CrossPet.exe"; Description: "{cm:LaunchProgram,CrossPet}"; WorkingDir: "{app}"; Flags: postinstall nowait skipifsilent
+; 桌宠里点「更新」是静默安装（/VERYSILENT）：装完直接把她打开
+Filename: "{app}\CrossPet.exe"; WorkingDir: "{app}"; Flags: nowait skipifnotsilent
 
 [Code]
 const

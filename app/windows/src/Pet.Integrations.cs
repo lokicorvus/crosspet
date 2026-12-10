@@ -179,7 +179,8 @@ namespace CrossPet
                     { ["id"] = t.id, ["label"] = t.label, ["note"] = t.note, ["installed"] = integrated.Contains(t.id),
                       ["lastSeen"] = SeenAt(SeenKeys.TryGetValue(t.id, out var sk) ? sk : "") is double ts ? (object)(Now - ts) : null }).ToList(),
             };
-            if (latestRelease is var (tag, _) && updateZip != null) state["update"] = tag;
+            // Setup 版的新版本没有 Setup.exe（没法一键更新）时也显示，按钮改成「去下载」，点了打开发布页
+            if (latestRelease is var (tag, _) && (CanSelfUpdate || Store.SetupManaged)) { state["update"] = tag; if (!CanSelfUpdate) state["updateManual"] = true; }
             return state;
         }
 
@@ -291,7 +292,7 @@ namespace CrossPet
                 case "action":
                     switch (msg.TryGetValue("name", out var an) ? an as string : null)
                     {
-                        case "update": _ = SelfUpdate(); break;
+                        case "update": if (CanSelfUpdate) _ = SelfUpdate(); else if (latestRelease is var (_, releasePage)) Open(releasePage); break;
                         case "checkUpdate": _ = CheckForUpdate(true); break;
                         case "openCharacters": Open(Store.Characters); break;
                         case "openCodexResets": Open("https://codex-resets.com"); break;

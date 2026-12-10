@@ -46,6 +46,8 @@ namespace CrossPet
         readonly Dictionary<string, string> stamps = new Dictionary<string, string>();
         (string tag, string url)? latestRelease;
         string updateZip;    // 新版本的 Windows 安装包下载地址（只认本仓库 Releases 里的）
+        string updateSetup;  // Setup 版：新版本的 CrossPet-Windows-Setup.exe 下载地址（同样只认本仓库 Releases）
+        bool CanSelfUpdate => updateZip != null || updateSetup != null;
         bool updating;
         Forms.NotifyIcon tray;
         Native.ForegroundWatcher foreground;
