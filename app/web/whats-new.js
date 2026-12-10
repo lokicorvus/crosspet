@@ -4,6 +4,12 @@
 // 设计见 docs/superpowers/specs/2026-10-16-whats-new-design.md；测试 tests/whats_new.test.js
 ;(function (root) {
   const LIST = [
+    { version: '1.4.3', items: [
+      { icon: '🌏', title: '繁體中文和 English', text: '在「通用」页的「语言」里可以换成繁体中文或英文，默认跟随系统。界面、菜单、台词、小本子都跟着换。', en: ['Traditional Chinese and English', 'Change the language under General → Language; by default it follows your system. Menus, lines and the notebook all switch.'], go: { tab: 'general' } },
+      { icon: '🖱️', title: '双击打开她的 AI', text: '双击桌宠，切到她代表的 AI 应用，没开就帮你打开；单击还是摸头。在「角色」页可以改成单击，或者关掉。', en: ['Double-click to open her AI', 'Double-click her to jump to the AI app she stands for, opening it if needed; a single click is still a head pat. Change it under Characters.'], go: { tab: 'character', key: 'appClick' } },
+      { icon: '🪞', title: '新的设置窗口', text: '顶上是当前角色，整页颜色跟着她；换角色、换衣服、改名、反馈都并进了设置，换衣服时旁边就是整张立绘。', en: ['A new settings window', 'Your current character sits on top and colors the whole page. Switching characters and outfits, renaming and feedback all live here now.'], go: { tab: 'character' } },
+      { icon: '🎬', title: '新的小动作', text: '闲着时 Kimi 拿琴弓当指挥棒、豆包在指尖转星星、MiniMax 把海螺当摄像机拍你。', en: ['New idle moves', 'When idle, Kimi conducts with her bow, Doubao spins a star on her fingertip, and MiniMax films you with her conch.'] },
+    ] },
     { version: '1.4.2', items: [
       { icon: '🐚', title: '新角色：MiniMax', text: '抱着大海螺的片场小导演：白色贝雷帽、橙到粉的蓬松短卷发，活泼、点子多，跑命令时打板喊「Action！」，大活干完拿海螺当喇叭宣布「年度大片出炉！」。用 MiniMax 的模型时她来演。她在桌面上时，DeepSeek 偶尔会溜进片场给自己拍大片……', en: ['New character: MiniMax', 'A tiny film director hugging a big conch shell: white beret, fluffy orange-to-pink curls, full of ideas. She snaps the clapperboard for commands and plays MiniMax models. Sometimes DeepSeek sneaks onto her set…'], go: { tab: 'character' } },
       { icon: '🔌', title: '接入 MiniMax Code、Qoder', text: 'MiniMax Code 和 Qoder（阿里，国际版、国内版都行）里干活时她也会跟着动，按当前模型换角色。在「接入 AI」页点一下就好，新开的对话生效。', en: ['Connect MiniMax Code and Qoder', 'She now follows along in MiniMax Code and Qoder (both editions), switching with the current model. Connect them under Connect AI; applies to new chats.'], go: { tab: 'ai' } },
