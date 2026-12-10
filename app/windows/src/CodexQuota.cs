@@ -122,6 +122,8 @@ namespace CrossPet
                         Dictionary<string, object> rl = null;
                         if (r != null && r.TryGetValue("rateLimitsByLimitId", out var by) && by is Dictionary<string, object> byd && byd.TryGetValue("codex", out var c)) rl = c as Dictionary<string, object>;
                         if (rl == null && r != null && r.TryGetValue("rateLimits", out var rr)) rl = rr as Dictionary<string, object>;
+                        // 免费重置次数（rateLimitResetCredits）在 result 里、不在额度里：原样挂到额度上带给网页，怎么数在 codex-quota.js。和另一端一致
+                        if (rl != null && r.TryGetValue("rateLimitResetCredits", out var credits)) rl["resetCredits"] = credits;
                         return (rl, rl == null ? "Codex 服务没给额度" : null);
                     }
                     return ((Dictionary<string, object>)null, "Codex 服务提前退出");

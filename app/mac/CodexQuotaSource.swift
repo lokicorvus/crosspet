@@ -63,7 +63,9 @@ enum CodexQuotaSource {
                 guard let msg = try? JSONSerialization.jsonObject(with: line) as? [String: Any], (msg["id"] as? Int) == 2 else { continue }
                 if let e = msg["error"] as? [String: Any] { finish(nil, e["message"] as? String ?? "Codex 服务返回错误"); return }
                 let r = msg["result"] as? [String: Any]
-                let rl = (r?["rateLimitsByLimitId"] as? [String: Any])?["codex"] as? [String: Any] ?? r?["rateLimits"] as? [String: Any]
+                var rl = (r?["rateLimitsByLimitId"] as? [String: Any])?["codex"] as? [String: Any] ?? r?["rateLimits"] as? [String: Any]
+                // 免费重置次数（rateLimitResetCredits）在 result 里、不在额度里：原样挂到额度上带给网页，怎么数在 codex-quota.js。和另一端一致
+                if let credits = r?["rateLimitResetCredits"] { rl?["resetCredits"] = credits }
                 finish(rl, rl == nil ? "Codex 服务没给额度" : nil); return
             }
         }

@@ -1,7 +1,7 @@
 process.env.TZ = 'Asia/Shanghai'
 const test = require('node:test')
 const assert = require('node:assert')
-const { view } = require('../app/web/codex-quota.js')
+const { view, resetsLines } = require('../app/web/codex-quota.js')
 
 const NOW = Date.UTC(2026, 9, 12, 4, 0, 0) / 1000   // 2026-10-12 12:00 北京时间
 const win = (used, mins, reset) => ({ usedPercent: used, windowDurationMins: mins, resetsAt: reset })
@@ -58,4 +58,19 @@ test('额度条的百分比和文字一致：used 是小数时先取整（69.5 �
   const v = view({ source: 'live', at: NOW, rateLimits: { primary: win(69.5, 300, NOW + 3600) } }, NOW)
   assert.match(v.text, /剩余 30%/)
   assert.strictEqual(v.bars[0].left, 0.3)
+})
+
+const credit = (status, expiresAt) => ({ id: 'x', resetType: 'codexRateLimits', status, grantedAt: NOW - 86400, expiresAt })
+test('免费重置次数：只数还能用、没过期的，until 是最早过期的那张', () => {
+  const rl = r => ({ source: 'live', at: NOW, rateLimits: { primary: win(100, 10080, NOW + 86400), resetCredits: r } })
+  const v = view(rl({ availableCount: 3, credits: [credit('available', NOW + 30 * 86400), credit('available', NOW - 10), credit('used', NOW + 86400), credit('available', NOW + 5 * 86400)] }), NOW)
+  assert.deepStrictEqual(v.resets, { n: 2, until: NOW + 5 * 86400 })
+  assert.strictEqual(view(rl({ availableCount: 1 }), NOW).resets.n, 1)                      // 没明细就信 availableCount
+  assert.strictEqual(view(rl({ availableCount: 0, credits: [] }), NOW).resets, undefined)
+  assert.strictEqual(view(rl(undefined), NOW).resets, undefined)                             // 老版本 Codex 没这个字段
+})
+
+test('免费重置那一行：只列有的，带最早的过期日', () => {
+  const lines = resetsLines([{ name: 'GPT', resets: { n: 1, until: NOW + 30 * 86400 } }, { name: 'Claude' }, { name: 'X', resets: { n: 2, until: 0 } }], NOW)
+  assert.deepStrictEqual(lines, ['GPT 可重置 1 次 · 11/11 前用', 'X 可重置 2 次'])
 })

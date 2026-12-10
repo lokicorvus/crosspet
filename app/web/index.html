@@ -115,7 +115,8 @@ html.no-name #caption { display: none; }
 #quota:empty { display: none; }
 #quota div { white-space: nowrap; }
 #quota.low { color: #c0392b; background: rgba(255,236,236,.92); }
-#quota .notice { color: #6b4a3a; font-weight: 600; }   /* 重置提醒那一行：不跟着额度紧张变红 */
+#quota .notice { color: #6b4a3a; font-weight: 600; }
+#quota .resets { color: #6b4a3a; }   /* 免费重置次数：不跟着额度紧张变红 */   /* 重置提醒那一行：不跟着额度紧张变红 */
 /* 额度条样式（quota-bars.js）：每个额度一行——名字、条、剩余百分比、重置时间；条按剩余分三档变色 */
 #quota.bars:not(:empty) { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; text-align: left; min-width: calc(170px * var(--k)); }
 #quota .qbar { display: contents; white-space: nowrap; }   /* 一行四格：名字、条、百分比、时间，各行对齐成表 */
@@ -699,6 +700,17 @@ function devResetsDone() {
   resetsOn = false; setCodexResets(was)
 }
 // 额度下方那一行（只在官方宣布、还没执行时有）
+// 还能用的免费重置次数（目前只有 Codex 给，见 codex-quota.js）：额度栏最后一行，三种排版都放这里
+function appendResetCredits(el, ids) {
+  const rows = ids.map(id => ({ name: manifest?.characters?.[id]?.name || id, resets: quota[id]?.resets }))
+  for (const t of CodexQuota.resetsLines(rows, Date.now() / 1000)) {
+    const line = document.createElement('div')
+    line.className = 'resets'
+    line.textContent = t
+    if (el.classList.contains('agg') || el.classList.contains('bars')) line.style.gridColumn = '1 / -1'
+    el.appendChild(line)
+  }
+}
 function appendResetNotice(el) {
   if (!resetsOn || charId !== 'gpt') return
   const t = CodexResets.notice(resetsData, codexResetSeenAt, Date.now() / 1000)
@@ -839,6 +851,7 @@ function renderQuota() {
     if (!quotaAggregate) ids = StandIn.quotaIds(reactTo, charId, ids)
     QuotaAggregate.render(el, QuotaAggregate.rows(quota, charId, ids, id => manifest?.characters?.[id]?.name || id), undefined, quotaStyle)
     appendResetNotice(el)
+    appendResetCredits(el, ids)
     appendPeakBar(el)
     return
   }
@@ -848,6 +861,7 @@ function renderQuota() {
     QuotaBars.render(el, bars)
     el.className = 'bars'   // 不加 low：快用完的那一行自己变红，整块不变红底
     appendResetNotice(el)
+    appendResetCredits(el, [charId])
     appendPeakBar(el)
     // 底栏高度预算（同 appendPeakBar）：额度条加上重置提醒、峰谷条还是放不下，就这一次按文字画，人物不被顶上去
     const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
@@ -859,6 +873,7 @@ function renderQuota() {
   }))
   el.className = q?.low ? 'low' : ''
   appendResetNotice(el)
+  appendResetCredits(el, [charId])
   appendPeakBar(el)
 }
 // 临时动作（打招呼、开心、被摸头……）演完回到哪：AI 还在干活 / 等你回答就回到那个样子，
