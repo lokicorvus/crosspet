@@ -255,6 +255,7 @@ addEventListener('error', e => {
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script>
 <script src="notebook-backfill.js"></script>
+<script src="plugins.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
 //   init(manifest)          角色清单（characters/*/character.json + 立绘）
@@ -323,6 +324,25 @@ let characterGeneration = 0, characterTimer = null, characterTarget = null
 // 这个页面是主桌宠（'main'，默认）还是额外那只（'companion'，外壳 setRole 交来）；roleInfo = { id, key, character, client, label }。
 // 放在最前面：下面不少函数开头要看它（额外那只不做只该做一次的事），有的在脚本加载时就会被调
 let role = 'main', roleInfo = null
+// 用户插件（plugins.js、docs/插件.md）：只在主桌宠页面加载（init 里），额外那几只不加载
+const pluginSrcs = {}   // 脚本地址 → 插件 id：插件自己的脚本抛出来的错（顶层、定时器里）按地址认是谁的
+const userPlugins = CrossPetPlugins.create({
+  say: line => say(line),
+  // 一次性姿态照 TRANSIENT 收回；别的姿态过 ms 毫秒回到常态，插件忘了收也不会一直卡在那个动作上
+  show: (p, ms) => { show(p, true); if (pose === p && !TRANSIENT[p]) revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, ms) },
+  character: () => { const c = char(); return c ? { id: charId, name: c.name } : null },
+  current: () => document.currentScript?.dataset?.plugin || null,
+  insert(p, fail) {
+    const s = document.createElement('script')
+    s.dataset.plugin = p.id
+    s.onerror = () => fail('load', `cannot load ${p.src}`)
+    s.src = p.src
+    pluginSrcs[s.src] = p.id
+    document.body.appendChild(s)
+  },
+})
+window.CrossPet = userPlugins.api
+addEventListener('error', e => { const id = e.filename && pluginSrcs[e.filename]; if (id) userPlugins.fail(id, 'run', e.error || e.message) })
 function characterTimeout(fn, ms, owner = charId, generation = characterGeneration) {
   return setTimeout(() => { if (owner === charId && generation === characterGeneration) fn() }, ms)
 }
@@ -917,6 +937,7 @@ function init(m) {
     if (want && manifest.characters[want] && !manifest.characters[want].egg) setCharacter(want, !!roleInfo?.parked)
     else setCharacter(Object.keys(m.characters).sort().find(k => !m.characters[k].egg), true)
   } else { $('caption').textContent = char().name; syncMini() }   // 换衣服时外壳重新 init：小帮手也换成这套的
+  if (role === 'main') userPlugins.load(m.plugins)
   sendStoredFriendship()
   askNotebookBackfill()
   restoreGathered()
@@ -1047,6 +1068,7 @@ function setCharacter(id, quiet) {
     if (pend && Date.now() - pend.at < 10 * 60 * 1000) characterTimeout(() => celebrate(id, pend.ev), 1200)
     // 新立绘加载好再淡入，避免先看到空白（名字、气泡一起出来）
     whenImagesReady(() => { if (charId === id && generation === characterGeneration) revealStage() })
+    userPlugins.emit('character', id)
   }, 330)
 }
 
@@ -1561,7 +1583,7 @@ function diagnoseDisplay() {
     img: { file: file(active), complete: active.complete, w: active.naturalWidth, h: active.naturalHeight },
     spare: { file: file(spare), complete: spare.complete },
     swapping: $('stage').classList.contains('swap'), tucked, egg: egg ? egg.host || true : false, pageHidden,
-    imageErrors: imageErrors.slice(), verdicts: petVerdicts.slice(),
+    imageErrors: imageErrors.slice(), verdicts: petVerdicts.slice(), plugins: userPlugins.diagnose(),
   }
 }
 // 反馈「几只桌宠不对」附的多桌宠状态（FeedbackPlan.formatPets 排版）：设置、主桌宠占着谁、开着的程序、会话、网页算出来的那几只；
@@ -1580,7 +1602,13 @@ function diagnosePets(windows) {
     windows: Array.isArray(windows) ? windows : null,
   }
 }
+// 插件在她自己演完之后才收到：插件说的话不会马上被这次动作的台词盖掉
 function applyCharState(id, s) {
+  const who = id === 'current' ? charId : id
+  handleCharState(id, s)
+  userPlugins.emit('state', who, s)
+}
+function handleCharState(id, s) {
   noteNotebookEvent(id === 'current' ? charId : id, s)
   s = Companions.endedByQuit(s, clientQuitAt)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
@@ -2425,6 +2453,7 @@ function setAgyQuotaMode(m) { agyQuotaMode = m === 'cg' ? 'cg' : 'week'; showQuo
 function setQuota(id, q) {
   if (id === 'gemini') { agyRaw = q; q = AgyQuota.view(q, agyQuotaMode, Date.now() / 1000) }
   showQuota(id, q)
+  userPlugins.emit('quota', id, q)
 }
 function showQuota(id, q) {
   const wasLow = quota[id]?.low
@@ -2452,6 +2481,7 @@ function handleClick(kind, x, y) {
       return
     }
   }
+  userPlugins.emit('click', kind)
   if (egg) { catchEgg(); return }
   lastActive = Date.now()
   // 摸头记给友谊：主桌宠自己记；额外那只告诉外壳，外壳转给主桌宠页面 notePat(角色)

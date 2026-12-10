@@ -51,6 +51,16 @@ static class Program
         Check("结尾是点", !SpritePath.TryResolve(root, "/characters/claude./idle.webp", out file, out mime));
         Check("控制字符", !SpritePath.TryResolve(root, "/characters/claude/a%00.webp", out file, out mime));
 
+        var plugins = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "plugins");
+        Check("插件脚本", SpritePath.TryResolvePlugin(plugins, SpritePath.PluginUrlPath("my plugin"), out file, out mime)
+            && file == Path.GetFullPath(Path.Combine(plugins, "my plugin", "plugin.js")) && mime == "text/javascript");
+        Check("插件目录是 ..", !SpritePath.TryResolvePlugin(plugins, "/plugins/%2E%2E/plugin.js", out file, out mime));
+        Check("插件里别的文件不给", !SpritePath.TryResolvePlugin(plugins, "/plugins/a/config.json", out file, out mime));
+        Check("插件多一层目录不给", !SpritePath.TryResolvePlugin(plugins, "/plugins/a/b/plugin.js", out file, out mime));
+        Check("插件编码的斜杠", !SpritePath.TryResolvePlugin(plugins, "/plugins/..%2F..%2Fx/plugin.js", out file, out mime));
+        Check("立绘路径不当插件", !SpritePath.TryResolvePlugin(plugins, "/characters/claude/plugin.js", out file, out mime));
+        Check("插件路径不当立绘", !SpritePath.TryResolve(root, "/plugins/a/plugin.js", out file, out mime));
+
         // 藏起来时鼠标穿透（WS_EX_TRANSPARENT = 0x20）：只动这一位，别的样式原样保留
         const int layered = 0x80000, noActivate = 0x08000000, toolWindow = 0x80, transparent = 0x20;
         int ex = layered | noActivate | toolWindow;
