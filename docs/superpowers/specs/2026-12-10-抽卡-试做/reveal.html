@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>开包演出（一次性）</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#1b1d26; font-family:-apple-system,"PingFang SC",sans-serif; color:#ddd; }
+  body.light { background:#ecebe6; color:#333; }
+  header { padding:18px 28px 0; display:flex; align-items:baseline; gap:16px; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.6; width:100%; }
+  .row { display:flex; flex-wrap:wrap; gap:42px; padding:30px 34px 10px; align-items:flex-end; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:14px; }
+  .lab { font-size:12px; opacity:.7; text-align:center; line-height:1.5; }
+  button { font:inherit; font-size:13px; padding:7px 16px; border-radius:18px; border:0; background:#3b5bb5; color:#fff; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid currentColor; color:inherit; opacity:.7; }
+
+  /* ===== 一种卡，四档只换颜色和强度 ===== */
+  .c { --w:220px; width:var(--w); aspect-ratio:2/3; position:relative; perspective:900px; flex:none; }
+  .c .in { position:absolute; inset:0; border-radius:16px; transform-style:preserve-3d; transition:transform .15s ease-out;
+           box-shadow:0 0 var(--g1,10px) var(--g2,1px) var(--glow), 0 10px 22px rgba(0,0,0,.35); }
+  .art { position:absolute; inset:0; border-radius:16px; background-size:cover; background-position:center 30%; }
+  .shade { position:absolute; left:0; right:0; bottom:0; height:34%; border-radius:0 0 16px 16px; background:linear-gradient(transparent, rgba(0,0,0,.5)); }
+  .edge { position:absolute; inset:0; border-radius:16px; padding:var(--bw,2px); pointer-events:none;
+    background:var(--edge);
+    -webkit-mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .inglow { position:absolute; inset:0; border-radius:16px; pointer-events:none; box-shadow:inset 0 0 var(--ig,10px) var(--glow); }
+  .name { position:absolute; left:14px; bottom:14px; font:800 15px/1 "PingFang SC"; color:#fff; letter-spacing:.5px; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .name small { font-weight:500; font-size:11px; opacity:.9; margin-left:5px; }
+  .num { position:absolute; right:14px; bottom:15px; font:8px/1 Georgia,serif; color:rgba(255,255,255,.85); letter-spacing:1px; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  .rar { position:absolute; right:12px; top:12px; font:italic 900 14px/1 Georgia,serif; color:#fff; padding:4px 7px; border-radius:6px;
+         background:var(--tag); box-shadow:0 0 8px var(--glow); text-shadow:0 1px 2px rgba(0,0,0,.35); }
+  .holo { position:absolute; inset:0; border-radius:16px; pointer-events:none; mix-blend-mode:color-dodge; opacity:0; transition:opacity .2s;
+    background:repeating-linear-gradient(115deg,#ff9ec4 0%,#ffe08a 6%,#9af0d0 12%,#9ac4ff 18%,#d6b0ff 24%,#ff9ec4 30%);
+    background-size:300% 300%; background-position:var(--mx,30%) var(--my,30%); }
+  .c:hover .holo { opacity:var(--holo,0); }
+
+  /* R 蓝光：细、静 */
+  .r { --glow:rgba(90,150,255,.55); --edge:linear-gradient(160deg,#a9cbff,#4f86e8); --tag:linear-gradient(135deg,#7fb0ff,#3d6fd6);
+       --g1:8px; --g2:0px; --ig:6px; --holo:0; }
+
+  /* SR 紫光：稍粗，光沿着边慢慢流 */
+  .sr { --glow:rgba(170,110,255,.7); --tag:linear-gradient(135deg,#c79bff,#7d4bdc); --bw:2.5px;
+        --edge:conic-gradient(from var(--ang,0deg),#7d4bdc,#e2c8ff,#9b6bf0,#7d4bdc,#d0a8ff,#7d4bdc);
+        --g1:14px; --g2:1px; --ig:10px; --holo:.12; }
+  .sr .edge { animation:spin 6s linear infinite; }
+
+  /* SSR 金光：更粗更亮，流得更快，外光会呼吸，边上有闪点 */
+  .ssr { --glow:rgba(255,196,70,.85); --tag:linear-gradient(135deg,#ffe08a,#e0a024); --bw:3px;
+         --edge:conic-gradient(from var(--ang,0deg),#c98a14,#fff3c4,#f2b93a,#fff8de,#c98a14,#ffe08a,#c98a14);
+         --g1:20px; --g2:2px; --ig:14px; --holo:.25; }
+  .ssr .edge { animation:spin 4s linear infinite; }
+  .ssr .in { animation:breathe 2.4s ease-in-out infinite alternate; }
+  @keyframes breathe { to { box-shadow:0 0 28px 5px var(--glow), 0 10px 22px rgba(0,0,0,.35); } }
+
+  /* UR 彩虹光：最粗最亮，闪粉，鼠标镭射最强 */
+  .ur { --glow:rgba(190,160,255,.9); --tag:linear-gradient(135deg,#ff7eb3,#ffd36e,#7ef0c2,#7eb8ff,#c99bff); --bw:3.5px;
+        --edge:conic-gradient(from var(--ang,0deg),#ff7eb3,#ffd36e,#7ef0c2,#7eb8ff,#c99bff,#ff7eb3);
+        --g1:26px; --g2:4px; --ig:18px; --holo:.4; }
+  .ur .edge { animation:spin 2.5s linear infinite; }
+  .ur .in { animation:hueglow 3s linear infinite; }
+  @keyframes hueglow { 0% { box-shadow:0 0 26px 4px rgba(255,126,179,.8),0 10px 22px rgba(0,0,0,.35) } 33% { box-shadow:0 0 30px 6px rgba(126,240,194,.8),0 10px 22px rgba(0,0,0,.35) } 66% { box-shadow:0 0 30px 6px rgba(126,184,255,.85),0 10px 22px rgba(0,0,0,.35) } 100% { box-shadow:0 0 26px 4px rgba(255,126,179,.8),0 10px 22px rgba(0,0,0,.35) } }
+  .ur .rar { background-size:200% 200%; animation:hue 3s linear infinite; }
+  @keyframes hue { to { filter:hue-rotate(360deg) } }
+
+  @property --ang { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  @keyframes spin { to { --ang:360deg; } }
+
+  .spark { position:absolute; inset:0; border-radius:16px; pointer-events:none; opacity:0;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23fff'%3E%3Cpath d='M14 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Cpath d='M66 40l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'/%3E%3Cpath d='M34 72l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z'/%3E%3C/g%3E%3C/svg%3E");
+    -webkit-mask:radial-gradient(ellipse at center, transparent 55%, #000 80%); mask:radial-gradient(ellipse at center, transparent 55%, #000 80%); }
+  .ssr .spark { opacity:.8; animation:tw 1.8s ease-in-out infinite alternate; }
+  .ur .spark { opacity:1; animation:tw 1.2s ease-in-out infinite alternate; }
+  @keyframes tw { from { opacity:.2 } }
+
+  /* 开包 */
+  .pack { display:flex; gap:26px; padding:24px 34px 50px; min-height:360px; }
+  .flip { width:190px; aspect-ratio:2/3; perspective:900px; cursor:pointer; flex:none; }
+  .flip .both { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .6s cubic-bezier(.3,1.4,.5,1); }
+  .flip.open .both { transform:rotateY(180deg); }
+  .flip.slow .both { transition-duration:1.3s; }
+  .flip .back, .flip .front { position:absolute; inset:0; backface-visibility:hidden; border-radius:16px; }
+  .flip .back { background:radial-gradient(circle at 50% 40%,#3a4170,#14172a); display:grid; place-items:center; color:#fff; font-size:30px;
+                box-shadow:0 0 12px 1px var(--glow); }
+  .flip .back.ur { animation:hueglow 1.5s linear infinite; }
+  .flip .front { transform:rotateY(180deg); }
+  .flip .front .c { --w:190px; }
+  /* ====== 开出演出 ====== */
+  #stage { position:fixed; inset:0; z-index:50; pointer-events:none; }
+  #stage.on { pointer-events:auto; cursor:pointer; }
+  #dim { position:absolute; inset:0; background:#05060c; opacity:0; }
+  #rays { position:absolute; left:50%; top:50%; width:200vmax; height:200vmax; margin:-100vmax 0 0 -100vmax; opacity:0; border-radius:50%;
+          -webkit-mask:radial-gradient(circle closest-side, #000 0, rgba(0,0,0,.55) 14%, transparent 34%); mask:radial-gradient(circle closest-side, #000 0, rgba(0,0,0,.55) 14%, transparent 34%); }
+  #rays.gold { background:repeating-conic-gradient(from 0deg, rgba(255,214,120,.5) 0 3deg, transparent 3deg 12deg); }
+  #rays.rainbow { background:repeating-conic-gradient(from 0deg, rgba(255,126,179,.5) 0 4deg, transparent 4deg 10deg, rgba(126,240,194,.5) 10deg 14deg, transparent 14deg 20deg, rgba(126,184,255,.55) 20deg 24deg, transparent 24deg 30deg); }
+  #fx { position:absolute; inset:0; width:100%; height:100%; }
+  #flash { position:absolute; inset:0; background:#fff; opacity:0; }
+  #splash { position:absolute; inset:0; background-size:cover; background-position:center 30%; opacity:0; }
+  #title { position:absolute; left:0; right:0; text-align:center; opacity:0; font:italic 900 64px/1 Georgia,serif; letter-spacing:6px; }
+  #title.gold { color:#ffe9a8; text-shadow:0 0 18px rgba(255,196,70,.95), 0 0 2px #8a5a0c; }
+  #title.rainbow { background:linear-gradient(90deg,#ff7eb3,#ffd36e,#7ef0c2,#7eb8ff,#c99bff,#ff7eb3); background-size:200% 100%;
+                   -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 14px rgba(200,170,255,.9)); animation:slide 2s linear infinite; }
+  @keyframes slide { to { background-position:200% 0 } }
+  #sub { position:absolute; left:0; right:0; text-align:center; opacity:0; color:#fff; font:700 18px/1 "PingFang SC"; letter-spacing:3px; text-shadow:0 1px 6px rgba(0,0,0,.6); }
+  #hint { position:absolute; left:0; right:0; bottom:26px; text-align:center; font-size:12px; color:rgba(255,255,255,.5); opacity:0; }
+  .hero { position:absolute; z-index:2; perspective:1200px; }
+  .hero .both { position:relative; width:100%; height:100%; transform-style:preserve-3d; }
+  .hero .back, .hero .front { position:absolute; inset:0; backface-visibility:hidden; border-radius:16px; }
+  .hero .back { background:radial-gradient(circle at 50% 40%,#3a4170,#14172a); display:grid; place-items:center; color:#fff; font-size:40px; }
+  .hero .front { transform:rotateY(180deg); }
+  .hero .front .c { --w:100%; width:100%; }
+  .tools { padding:4px 34px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<header>
+  <h1>开包演出 · SSR / UR 加强版</h1>
+  <p>点「开一包」后点卡背。想直接看效果，用「必出 SSR」「必出 UR」。演出中点任意处收起。</p>
+</header>
+<div class="tools">
+  <button id="pull">开一包（3 张）</button>
+  <button class="ghost" id="fSSR">必出 SSR</button>
+  <button class="ghost" id="fUR">必出 UR</button>
+</div>
+<div class="pack" id="pack"></div>
+
+<div id="stage"><div id="dim"></div><div id="rays"></div><canvas id="fx"></canvas><div id="splash"></div><div id="flash"></div>
+  <div id="title"></div><div id="sub"></div><div id="hint">点任意处收下</div></div>
+
+<script>
+const img = id => `url('/characters/${id}/portrait.webp')`
+const P = [
+  ['claude','Claude','','R'], ['deepseek','DeepSeek','','R'], ['gemini','Gemini','','R'], ['kimi','Kimi','','R'], ['minimax','MiniMax','','R'],
+  ['qwen','Qwen','','R'], ['doubao','豆包','','R'], ['glm','GLM','','R'], ['grok','Grok','','R'], ['gpt','GPT','','R'],
+  ['deepseek-knit','DeepSeek','毛衣','SR'], ['deepseek-pajamas','DeepSeek','睡衣','SR'], ['gpt-onesie','GPT','降智龙崽','SR'], ['deepseek-hoodie','DeepSeek','Claude 卫衣','SR'],
+  ['claude-saint','Claude','圣女','SSR'], ['gemini-magician','Gemini','魔术师','SSR'], ['deepseek-winter','DeepSeek','冬装','SSR'],
+  ['gpt-astra','GPT','群星','UR'],
+]
+const W = { R:62, SR:27, SSR:8.5, UR:2.5 }
+const GLOW = { R:'rgba(90,150,255,.6)', SR:'rgba(170,110,255,.8)', SSR:'rgba(255,196,70,.95)', UR:'rgba(190,160,255,.9)' }
+function card([id,name,skin,rar], i, w) {
+  const c = document.createElement('div'); c.className = 'c ' + rar.toLowerCase()
+  if (w) c.style.setProperty('--w', w+'px')
+  c.innerHTML = `<div class="in"><div class="art" style="background-image:${img(id)}"></div><div class="holo"></div><div class="shade"></div>
+    <div class="inglow"></div><div class="spark"></div><div class="edge"></div>
+    <div class="rar">${rar}</div><div class="name">${name}${skin?`<small>${skin}</small>`:''}</div><div class="num">${String(i+1).padStart(3,'0')}/118</div></div>`
+  const inner = c.querySelector('.in'), k = {R:5, SR:10, SSR:14, UR:18}[rar]
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height
+    inner.style.transform = `rotateY(${(x-.5)*k}deg) rotateX(${(.5-y)*k}deg)`
+    c.style.setProperty('--mx', (x*100)+'%'); c.style.setProperty('--my', (y*100)+'%')
+  })
+  c.addEventListener('mouseleave', () => { inner.style.transform = '' })
+  return c
+}
+function roll(min) {
+  const rr = {...W}; if (min) delete rr.R
+  let t = Math.random()*Object.values(rr).reduce((a,b)=>a+b), rar
+  for (const k in rr) if ((t -= rr[k]) < 0) { rar = k; break }
+  const pool = P.map((p,i)=>[p,i]).filter(([p])=>p[3]===rar); return pool[Math.floor(Math.random()*pool.length)]
+}
+const pick = rar => { const pool = P.map((p,i)=>[p,i]).filter(([p])=>p[3]===rar); return pool[Math.floor(Math.random()*pool.length)] }
+
+/* ---------- 粒子 ---------- */
+const cv = document.getElementById('fx'), cx = cv.getContext('2d'); let parts = [], raf = 0
+function fit() { cv.width = innerWidth*devicePixelRatio; cv.height = innerHeight*devicePixelRatio; cx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0) }
+fit(); addEventListener('resize', fit)
+const PAL = { gold:['#fff3c4','#ffd36e','#f2b93a','#ffffff'], rainbow:['#ff7eb3','#ffd36e','#7ef0c2','#7eb8ff','#c99bff','#ffffff'] }
+function burst(x, y, n, pal, speed=9, life=70, star=true) {
+  for (let i=0;i<n;i++) { const a = Math.random()*Math.PI*2, v = speed*(.3+Math.random())
+    parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.06,life,age:0,r:1.5+Math.random()*3,c:PAL[pal][i%PAL[pal].length],star:star&&Math.random()<.4}) }
+  loop()
+}
+function converge(x, y, n, pal, dur=40) {
+  for (let i=0;i<n;i++) { const a = Math.random()*Math.PI*2, d = 180+Math.random()*260
+    parts.push({x:x+Math.cos(a)*d,y:y+Math.sin(a)*d,tx:x,ty:y,conv:true,life:dur,age:0,r:1.2+Math.random()*2.2,c:PAL[pal][i%PAL[pal].length]}) }
+  loop()
+}
+function warp(x, y, n, frames) { // 星光从中心往外拉成线，越来越快
+  for (let i=0;i<n;i++) { const a = Math.random()*Math.PI*2, d = 10+Math.random()*120
+    parts.push({warp:true, x:x+Math.cos(a)*d, y:y+Math.sin(a)*d, a, v:1+Math.random()*2, life:50+Math.random()*40, age:-Math.random()*frames, c:PAL.rainbow[i%6]}) }
+  loop()
+}
+function ring(x, y, pal, n=1) { for (let k=0;k<n;k++) parts.push({x,y,ring:true,life:50,age:-k*10,r:10,c:PAL[pal][k%PAL[pal].length]}); loop() }
+function drawStar(x,y,r){ cx.beginPath(); for(let i=0;i<8;i++){const a=i*Math.PI/4, rr=i%2?r*.35:r*1.8; cx.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)} cx.closePath(); cx.fill() }
+function loop() { if (raf) return; const step = () => {
+  cx.clearRect(0,0,innerWidth,innerHeight); cx.globalCompositeOperation = 'lighter'
+  parts = parts.filter(p => p.age < p.life)
+  for (const p of parts) { p.age++; if (p.age < 0) continue; const t = p.age/p.life
+    if (p.ring) { cx.strokeStyle = p.c; cx.globalAlpha = 1-t; cx.lineWidth = 3*(1-t)+.5; cx.beginPath(); cx.arc(p.x,p.y,p.r+t*Math.max(innerWidth,innerHeight)*.6,0,Math.PI*2); cx.stroke(); continue }
+    if (p.warp) { const ox = p.x, oy = p.y; p.v *= 1.05; p.x += Math.cos(p.a)*p.v; p.y += Math.sin(p.a)*p.v
+      cx.strokeStyle = p.c; cx.globalAlpha = Math.min(1, t*4)*(1-t*.5); cx.lineWidth = 1+t*2.5
+      cx.beginPath(); cx.moveTo(ox - Math.cos(p.a)*p.v*2, oy - Math.sin(p.a)*p.v*2); cx.lineTo(p.x,p.y); cx.stroke(); continue }
+    if (p.conv) { const e = t*t; p.cx = p.x+(p.tx-p.x)*e; p.cy = p.y+(p.ty-p.y)*e; cx.globalAlpha = Math.min(1,t*3); cx.fillStyle = p.c; cx.beginPath(); cx.arc(p.cx,p.cy,p.r,0,Math.PI*2); cx.fill(); continue }
+    p.vx *= .97; p.vy = p.vy*.97 + p.g; p.x += p.vx; p.y += p.vy
+    cx.globalAlpha = 1-t; cx.fillStyle = p.c
+    if (p.star) drawStar(p.x,p.y,p.r); else { cx.beginPath(); cx.arc(p.x,p.y,p.r,0,Math.PI*2); cx.fill() } }
+  cx.globalAlpha = 1
+  if (parts.length) raf = requestAnimationFrame(step); else { raf = 0; cx.clearRect(0,0,innerWidth,innerHeight) } }
+  raf = requestAnimationFrame(step) }
+
+/* ---------- 工具 ---------- */
+const $ = id => document.getElementById(id)
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const anim = (el, kf, o) => el.animate(kf, {fill:'forwards', easing:'ease-out', ...o}).finished
+const center = () => ({ x:innerWidth/2, y:innerHeight/2 })
+let waitClick = () => new Promise(r => { $('stage').classList.add('on'); $('stage').onclick = () => { $('stage').onclick = null; $('stage').classList.remove('on'); r() } })
+let busy = false
+
+/* 把卡背从格子里「提起来」放到舞台上，返回这个替身 */
+function resetStage() {
+  for (const id of ['dim','rays','flash','splash','title','sub','hint']) { const el = $(id); el.getAnimations().forEach(a => a.cancel()); el.style.opacity = 0 }
+  $('splash').style.clipPath = ''; $('splash').style.transform = ''; $('splash').style.filter = ''
+}
+function lift(slot, p, i) {
+  resetStage()
+  const r = slot.getBoundingClientRect()
+  const h = document.createElement('div'); h.className = 'hero'
+  Object.assign(h.style, { left:r.left+'px', top:r.top+'px', width:r.width+'px', height:r.height+'px' })
+  h.innerHTML = `<div class="both"><div class="back" style="box-shadow:0 0 14px 2px ${GLOW.SSR}">✦</div><div class="front"></div></div>`
+  h.querySelector('.front').append(card(p, i))
+  $('stage').append(h); slot.style.visibility = 'hidden'
+  return { h, r }
+}
+async function toCenter(h, r, scale) {
+  const c = center(), w = r.width*scale, hh = r.height*scale
+  await anim(h, [{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'},
+                 {left:(c.x-w/2)+'px',top:(c.y-hh/2)+'px',width:w+'px',height:hh+'px'}], {duration:520, easing:'cubic-bezier(.2,.8,.2,1)'})
+}
+async function putBack(h, r, slot) {
+  const fade = ['dim','rays','title','sub','hint','splash'].map(id => anim($(id), [{opacity:getComputedStyle($(id)).opacity},{opacity:0}], {duration:350}))
+  await anim(h, [{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'}], {duration:450, easing:'cubic-bezier(.5,0,.2,1)'})
+  await Promise.all(fade); slot.style.visibility = ''; slot.classList.add('open'); h.remove()
+}
+function showTitle(text, kind, y) {
+  const t = $('title'); t.className = kind; t.textContent = text; t.style.top = y+'px'
+  return anim(t, [{opacity:0, transform:'scale(2.6)', filter:'blur(6px)'},{opacity:1, transform:'scale(1)', filter:'blur(0)'}], {duration:380, easing:'cubic-bezier(.2,1.6,.4,1)'})
+}
+function showSub(text, y) { const s = $('sub'); s.textContent = text; s.style.top = y+'px'; return anim(s, [{opacity:0, transform:'translateY(10px)'},{opacity:1, transform:'none'}], {duration:500, delay:200}) }
+
+/* ---------- SSR ---------- */
+async function revealSSR(slot, p, i) {
+  const { h, r } = lift(slot, p, i), back = h.querySelector('.back'), both = h.querySelector('.both'), c = center()
+  // 1 卡背在原位抖、金光变强，金粒子往里收
+  const rr = h.getBoundingClientRect(); converge(rr.left+rr.width/2, rr.top+rr.height/2, 70, 'gold', 45)
+  back.animate([{transform:'translate(0,0)'},{transform:'translate(-2px,1px) rotate(-1deg)'},{transform:'translate(2px,-1px) rotate(1deg)'}], {duration:80, iterations:8})
+  await anim(back, [{boxShadow:`0 0 14px 2px ${GLOW.SSR}`},{boxShadow:`0 0 40px 12px ${GLOW.SSR}`}], {duration:650})
+  // 2 暗场，卡浮到中间放大，金色光束转起来
+  $('rays').className = 'gold'
+  anim($('dim'), [{opacity:0},{opacity:.82}], {duration:420})
+  anim($('rays'), [{opacity:0, transform:'rotate(0) scale(.6)'},{opacity:1, transform:'rotate(40deg) scale(1)'}], {duration:900})
+  $('rays').animate([{rotate:'0deg'},{rotate:'360deg'}], {duration:24000, iterations:Infinity, composite:'add'})
+  await toCenter(h, r, 1.75)
+  // 3 转两圈半翻开，翻到正面那一下闪白 + 金粒子炸开
+  const spin = both.animate([{transform:'rotateY(0)'},{transform:'rotateY(900deg)'}], {duration:1100, easing:'cubic-bezier(.3,0,.2,1)', fill:'forwards'})
+  await sleep(950)
+  anim($('flash'), [{opacity:.85},{opacity:0}], {duration:450})
+  burst(c.x, c.y, 160, 'gold', 11, 90); ring(c.x, c.y, 'gold', 2)
+  await spin.finished
+  both.animate([{transform:'rotateY(900deg) scale(1)'},{transform:'rotateY(900deg) scale(1.06)'},{transform:'rotateY(900deg) scale(1)'}], {duration:300})
+  const hb = h.getBoundingClientRect()
+  await showTitle('SSR', 'gold', hb.top - 82)
+  showSub(`${p[1]}${p[2] ? ' · '+p[2] : ''}`, hb.bottom + 22)
+  anim($('hint'), [{opacity:0},{opacity:1}], {duration:400, delay:600})
+  await waitClick(); await putBack(h, r, slot)
+}
+
+/* ---------- UR ---------- */
+async function revealUR(slot, p, i) {
+  const { h, r } = lift(slot, p, i), back = h.querySelector('.back'), both = h.querySelector('.both'), c = center()
+  const rr = h.getBoundingClientRect(), mx = rr.left+rr.width/2, my = rr.top+rr.height/2
+  // 1 先装成 SSR：金光、抖、收粒子……
+  converge(mx, my, 60, 'gold', 45)
+  back.animate([{transform:'translate(0,0)'},{transform:'translate(-2px,1px) rotate(-1deg)'},{transform:'translate(2px,-1px) rotate(1deg)'}], {duration:80, iterations:8})
+  await anim(back, [{boxShadow:`0 0 14px 2px ${GLOW.SSR}`},{boxShadow:`0 0 40px 12px ${GLOW.SSR}`}], {duration:650})
+  // 2 ……停一拍，光从金色「升格」成彩虹：彩光从卡中心往外漫开、一圈彩色光环
+  await sleep(320)
+  back.animate([{transform:'scale(1)'},{transform:'scale(1.08)'},{transform:'scale(1)'}], {duration:420, easing:'ease-out'})
+  back.animate([{boxShadow:`0 0 40px 12px ${GLOW.SSR}`},{boxShadow:'0 0 46px 14px rgba(255,126,179,.95)'},{boxShadow:'0 0 52px 16px rgba(126,240,194,.95)'},{boxShadow:'0 0 56px 18px rgba(126,184,255,.95)'},{boxShadow:'0 0 60px 20px rgba(201,155,255,.95)'}], {duration:900, fill:'forwards'})
+  back.animate([{background:'radial-gradient(circle at 50% 40%,#3a4170,#14172a)'},{background:'radial-gradient(circle at 50% 45%,#ffffff,#c99bff 35%,#3a4170 75%)'}], {duration:900, fill:'forwards'})
+  ring(mx, my, 'rainbow', 2); burst(mx, my, 50, 'rainbow', 4, 50)
+  await sleep(900)
+  // 3 全黑，彩虹光束，卡浮到中间
+  $('rays').className = 'rainbow'
+  anim($('dim'), [{opacity:0},{opacity:.96}], {duration:380})
+  anim($('rays'), [{opacity:0, transform:'scale(.5)'},{opacity:1, transform:'scale(1)'}], {duration:800})
+  $('rays').animate([{rotate:'0deg'},{rotate:'360deg'}], {duration:16000, iterations:Infinity, composite:'add'})
+  await toCenter(h, r, 1.6)
+  ring(c.x, c.y, 'rainbow', 3)
+  await sleep(200)
+  // 4 翻到一半，全屏白闪；整张插画铺满屏幕，从模糊变清楚、慢慢推近
+  both.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}], {duration:420, easing:'ease-in', fill:'forwards'})
+  await sleep(380)
+  await anim($('flash'), [{opacity:0},{opacity:1}], {duration:120})
+  const sp = $('splash'); sp.style.backgroundImage = img(p[0])
+  sp.animate([{opacity:1},{opacity:1}], {duration:1, fill:'forwards'}); h.style.opacity = 0
+  anim($('flash'), [{opacity:1},{opacity:0}], {duration:700})
+  burst(c.x, c.y, 220, 'rainbow', 14, 110)
+  await anim(sp, [{filter:'blur(16px) brightness(1.6)', transform:'scale(1.25)'},{filter:'blur(0) brightness(1)', transform:'scale(1.05)'}], {duration:1500, easing:'cubic-bezier(.2,.7,.2,1)'})
+  await sleep(500)
+  // 5 插画收进卡里，卡正面落定
+  both.getAnimations().forEach(a => a.cancel()); both.style.transform = 'rotateY(180deg)'; h.style.opacity = 1
+  const hb = h.getBoundingClientRect()
+  const sx = hb.width/innerWidth, sy = hb.height/innerHeight
+  anim(h, [{opacity:0, transform:'scale(1.15)'},{opacity:1, transform:'scale(1)'}], {duration:520, easing:'cubic-bezier(.2,1.3,.4,1)'})
+  await anim(sp, [{transform:'scale(1.05)', opacity:1, clipPath:'inset(0 round 0)'},
+                  {transform:'scale(1)', opacity:0, clipPath:`inset(${hb.top}px ${innerWidth-hb.right}px ${innerHeight-hb.bottom}px ${hb.left}px round 16px)`}], {duration:600, easing:'cubic-bezier(.6,0,.2,1)'})
+  sp.style.clipPath = ''; ring(c.x, c.y, 'rainbow', 2); burst(c.x, c.y, 90, 'rainbow', 8, 80)
+  await showTitle('UR', 'rainbow', hb.top - 82)
+  showSub(`${p[1]}${p[2] ? ' · '+p[2] : ''}`, hb.bottom + 22)
+  anim($('hint'), [{opacity:0},{opacity:1}], {duration:400, delay:800})
+  await waitClick(); await putBack(h, r, slot)
+}
+
+/* ---------- 开包 ---------- */
+function deal(list) {
+  const pack = $('pack'); pack.innerHTML = ''
+  list.forEach(([p,i]) => {
+    const f = document.createElement('div'); f.className = 'flip'
+    f.innerHTML = `<div class="both"><div class="back ${p[3]==='UR'?'':''}" style="--glow:${p[3]==='UR' ? GLOW.SSR : GLOW[p[3]]}">✦</div><div class="front"></div></div>`
+    f.querySelector('.front').append(card(p, i, 190))
+    f.onclick = async () => {
+      if (busy || f.classList.contains('open')) return
+      if (p[3]==='SSR' || p[3]==='UR') { busy = true; try { await (p[3]==='SSR' ? revealSSR : revealUR)(f, p, i) } finally { busy = false } }
+      else { f.classList.add('open'); if (p[3]==='SR') { const r = f.getBoundingClientRect(); burst(r.left+r.width/2, r.top+r.height/2, 26, 'rainbow', 4, 40, false) } }
+    }
+    pack.append(f)
+  })
+}
+$('pull').onclick = () => deal([roll(), roll(), roll(true)])
+$('fSSR').onclick = () => deal([roll(), pick('SSR'), roll()])
+$('fUR').onclick  = () => deal([roll(), roll(), pick('UR')])
+deal([pick('R'), pick('SSR'), pick('UR')])
+</script>
+</body>
+</html>
