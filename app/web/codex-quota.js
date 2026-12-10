@@ -20,6 +20,16 @@
     const d = new Date(sec * 1000)
     return sec - nowSec < 86400 ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : `${d.getMonth() + 1}/${d.getDate()}`
   }
+  // 免费重置次数：外壳把 Codex 的 rateLimitResetCredits 原样挂在 rateLimits.resetCredits 上。
+  // 有明细就只数还能用、没过期的（availableCount 是服务端算好的，过期前不会刷新）；until 是最早过期的那张，0 = 不过期
+  function resetsOf(c, nowSec) {
+    if (!c || typeof c !== 'object') return null
+    const list = Array.isArray(c.credits) ? c.credits.filter(x => x && x.status === 'available' && !(x.expiresAt > 0 && x.expiresAt <= nowSec)) : null
+    const n = list ? list.length : (typeof c.availableCount === 'number' ? c.availableCount : 0)
+    if (!(n > 0)) return null
+    const ends = (list || []).map(x => x.expiresAt).filter(x => x > 0)
+    return { n, until: ends.length ? Math.min(...ends) : 0 }
+  }
   function view(p, nowSec) {
     if (!p || !p.rateLimits) return null
     const windows = windowsOf(p.rateLimits)
@@ -39,8 +49,14 @@
     // 额度条样式（quota-bars.js）用的结构化数据：剩余比例和重置时刻；过了重置时间的由那边当成满的。
     // 剩余比例和文字一样先取整，卡在颜色档位边上时百分比和颜色才对得上
     const bars = windows.map(w => ({ label: w.label, left: Math.max(0, 100 - Math.round(w.used)) / 100, ...(w.reset > 0 ? { reset: w.reset } : {}) }))
-    return { text, low: maxUsed >= 90, windows, bars, ...(note ? { note } : {}), source: p.source || 'live' }
+    const resets = resetsOf(p.rateLimits.resetCredits, nowSec)
+    return { text, low: maxUsed >= 90, windows, bars, ...(note ? { note } : {}), ...(resets ? { resets } : {}), source: p.source || 'live' }
   }
-  root.CodexQuota = { view }
-  if (typeof module !== 'undefined') module.exports = { view }
+  // 额度栏最后那行「GPT 可重置 1 次 · 1/9 前」：rows = [{ name, resets }]，没有可用的不显示
+  function resetsLines(rows, nowSec) {
+    return rows.filter(r => r.resets && r.resets.n > 0)
+      .map(r => `${r.name} 可重置 ${r.resets.n} 次` + (r.resets.until > nowSec ? ` · ${when(r.resets.until, nowSec)} 前用` : ''))
+  }
+  root.CodexQuota = { view, resetsLines }
+  if (typeof module !== 'undefined') module.exports = { view, resetsLines }
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -158,6 +158,9 @@ class CodexQuotaSource:
                         rl = by_id["codex"]
                     elif isinstance(res.get("rateLimits"), dict):
                         rl = res["rateLimits"]
+                    # 免费重置次数（rateLimitResetCredits）在 result 里、不在额度里：原样挂到额度上带给网页，怎么数在 codex-quota.js
+                    if rl is not None and "rateLimitResetCredits" in res:
+                        rl = {**rl, "resetCredits": res["rateLimitResetCredits"]}
                     finish(rl, None if rl is not None else "Codex 服务没给额度")
                     return
             except Exception as exc:
