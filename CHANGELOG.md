@@ -1,5 +1,9 @@
 # 更新记录
 
+## 未发布
+
+- 修复：DeepSeek Harness 插件配置里自己加的设置（比如 `officialProviders`、`lowBalance`），在设置「接入 AI」里点更新插件、或者 CrossPet 更新后，会被清掉，余额又不显示了。现在更新插件时原样保留，卸载时才一起去掉（感谢 @suiahae，#55）
+
 ## 1.4.3 · 繁体中文和英文、新设置窗口、双击打开她的 AI（2026-12-10）
 
 - 新增：Kimi、豆包、MiniMax 各有一个专属小动作：闲着时 Kimi 拿琴弓当指挥棒、豆包在指尖转星星、MiniMax 把海螺当摄像机拍你；Kimi、豆包、MiniMax、毛衣 DeepSeek、魔术师 Gemini 各多了两张待机图轮换

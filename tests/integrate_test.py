@@ -626,6 +626,28 @@ class DeepSeekPatchTests(unittest.TestCase):
         text = DSH_USER + integrate.DSH_BLOCK.replace(DSH_OURS_ONLY, DSH_PROVIDER.split('\n', 1)[1] + DSH_OURS_ONLY)
         self.assertEqual(integrate.dsh_strip(text), DSH_USER + DSH_PROVIDER)
 
+    def test_refresh_keeps_user_config_on_our_item(self):
+        # #55：用户在我们这一项下面加了 config（officialProviders 是个列表），点「更新插件」不能清掉
+        config = "      config:\n        officialProviders:\n          - magpie\n        lowBalance: 5\n"
+        self.patch.write_text(DSH_USER, encoding='utf-8')
+        self.run_dsh(True)
+        installed = self.patch.read_text(encoding='utf-8')
+        self.patch.write_text(installed.replace(DSH_OURS_ONLY, DSH_OURS_ONLY + config) + DSH_PROVIDER, encoding='utf-8')
+        out = self.run_dsh(True)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertIn(DSH_OURS_ONLY + config + integrate.DSH_BLOCK_END, text)
+        self.assertEqual(text.count('- magpie'), 1)
+        self.assertIn('provider-siliconflow', text)
+        self.assertIn('保留了插件配置', out)
+        self.run_dsh(True)   # 再更新一次也不重复、不丢
+        self.assertEqual(self.patch.read_text(encoding='utf-8'), text)
+        # 卸载时连同配置一起去掉，别人的不动
+        self.run_dsh(False)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertNotIn('magpie', text)
+        self.assertNotIn('crosspet', text)
+        self.assertIn('provider-siliconflow', text)
+
     def test_strip_plain_block_restores_original(self):
         self.assertEqual(integrate.dsh_strip(DSH_USER + integrate.DSH_BLOCK), DSH_USER)
         self.assertEqual(integrate.dsh_strip(integrate.DSH_BLOCK), '')

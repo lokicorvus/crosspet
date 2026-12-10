@@ -458,7 +458,8 @@ def dsh_strip(text: str) -> str:
         elif re.fullmatch(r"-\s+id:\s*['\"]?crosspet['\"]?", s):
             body = [i]
             j = i + 1
-            while j < len(lines) and lines[j].strip() and _indent(lines[j]) > _indent(line) and not lines[j].lstrip().startswith("-"):
+            # 我们这一项下面缩进更深的都算（包括 config 里的列表 - magpie）；同级的下一项「    - id: …」才停
+            while j < len(lines) and lines[j].strip() and _indent(lines[j]) > _indent(line):
                 body.append(j)
                 j += 1
             if not any(DSH_PLUGIN_NAME in lines[k] for k in body):
@@ -476,6 +477,25 @@ def dsh_strip(text: str) -> str:
             drop.add(k)
     out = "\n".join(l for i, l in enumerate(lines) if i not in drop).rstrip("\n")
     return out + "\n" if out.strip() else ""
+
+
+def dsh_item_extra(text: str) -> list:
+    """我们那一项里 id、name 以外用户自己加的行（config: 下的 officialProviders、lowBalance……），
+    缩进换算成 DSH_BLOCK 里的位置。更新插件时整段重写，靠它把这些配置原样带回去（#55）"""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if not re.fullmatch(r"-\s+id:\s*['\"]?crosspet['\"]?", line.strip()):
+            continue
+        body, j = [], i + 1
+        while j < len(lines) and lines[j].strip() and _indent(lines[j]) > _indent(line):
+            body.append(lines[j])
+            j += 1
+        if not any(DSH_PLUGIN_NAME in l for l in body):
+            continue
+        shift = 4 - _indent(line)   # DSH_BLOCK 里「- id: crosspet」缩进 4
+        extra = [l for l in body if not re.fullmatch(r"name:\s*['\"]?" + re.escape(DSH_PLUGIN_NAME) + r"['\"]?", l.strip())]
+        return [" " * max(0, _indent(l) + shift) + l.lstrip() for l in extra]
+    return []
 
 
 def dsh_units(text: str) -> list:
@@ -583,6 +603,7 @@ def deepseek(install: bool) -> None:
     pkg = load_json(pkg_path)
     deps = pkg.setdefault("dependencies", {})
     patch = patch_path.read_text(encoding="utf-8") if patch_path.exists() else ""
+    extra = dsh_item_extra(patch)   # 用户在我们这一项里加的配置（officialProviders 等），重写时带回去
     patch = dsh_restore(dsh_strip(patch), patch_path)   # 先去掉旧的那几行（只去我们自己的）；找回要赶在下面备份删掉老备份之前
     if install:
         if DSH_PLUGIN_DIR.exists():
@@ -601,8 +622,11 @@ def deepseek(install: bool) -> None:
         link.parent.mkdir(parents=True, exist_ok=True)
         remove_link(link)
         make_link(link, DSH_PLUGIN_DIR)
-        patch = patch.rstrip("\n") + "\n" + DSH_BLOCK
+        block = DSH_BLOCK.replace(DSH_BLOCK_END, "".join(l + "\n" for l in extra) + DSH_BLOCK_END) if extra else DSH_BLOCK
+        patch = patch.rstrip("\n") + "\n" + block
         print(f"  已安装插件到 {DSH_PLUGIN_DIR}")
+        if extra:
+            print("  保留了插件配置（config）里你自己加的设置")
     else:
         deps.pop(DSH_PLUGIN_NAME, None)
         remove_link(link)
