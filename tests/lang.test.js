@@ -97,3 +97,9 @@ test('英文：小本子里通用的批注、留言、提示和桌宠自己拼�
     'Claude到！', 'Claude 在这儿～', '唔…你回来啦', '我先走啦～下次重新打开 AI 我再出来', '已阅', '一般 · 还能更好', '咕噜 · 咕噜', '喵 · GEMINI', 'GROK · 别乱翻', '嗯哼，仅对你全天免费。 ']
   assert.deepEqual(all.map(fill).filter(s => HAN.test(english(s))), [])
 })
+
+test('设置页和卡册都引共用样式 ui-base.css，颜色变量只在那里定义', () => {
+  for (const f of ['settings.html']) assert.match(web(f), /href="ui-base\.css"/, f)
+  assert.match(web('ui-base.css'), /--accent:/)
+  assert.doesNotMatch(web('settings.html'), /--accent:\s*color-mix/)
+})
