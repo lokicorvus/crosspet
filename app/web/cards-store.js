@@ -10,6 +10,8 @@
   const DAILY = 3    // 每天给几包（暂定，loki 定）
   const CAP = 21     // 没开的包最多攒到几包：很久没打开也不会一下子给几百包
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
+  // 弹名、卡号来自存档和弹包，可能叫 toString、constructor：只认对象自己的键，不然会读到原型上的函数
+  const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined)
 
   function empty() { return { v: 1, packs: { got: 0, used: 0 }, lastDay: null, sets: {} } }
 
@@ -37,7 +39,7 @@
     return { ...s, packs: { ...s.packs, got: s.packs.got + add }, lastDay: today }
   }
 
-  function setOf(s, set) { return s.sets[set] || { owned: {}, dustGot: 0, dustUsed: 0 } }
+  function setOf(s, set) { return own(s.sets, set) || { owned: {}, dustGot: 0, dustUsed: 0 } }
   function dustOf(s, set) { const x = setOf(s, set); return Math.max(0, x.dustGot - x.dustUsed) }
 
   // 开一包：用掉一包，按 drawPack 的顺序记；之前没有的算新卡，有了的换星屑（一包里两张一样的，第二张算重复）
@@ -50,9 +52,9 @@
     const owned = { ...before.owned }
     let dustGot = before.dustGot
     const drawn = Rules.drawPack(cards, rng).map(key => {
-      const tier = tierOf[key], isNew = !owned[key]
+      const tier = own(tierOf, key), isNew = !own(owned, key)
       const dust = isNew ? 0 : Rules.DUST_GET[tier]
-      owned[key] = (owned[key] || 0) + 1
+      owned[key] = (own(owned, key) || 0) + 1
       dustGot += dust
       return { key, tier, isNew, dust }
     })
@@ -65,14 +67,14 @@
     const card = list.find(c => c.key === key)
     if (!card) return null
     const x = setOf(s, set), cost = Rules.DUST_COST[card.tier]
-    if (x.owned[key] || dustOf(s, set) < cost) return null
+    if (own(x.owned, key) || dustOf(s, set) < cost) return null
     return { ...s, sets: { ...s.sets, [set]: { ...x, owned: { ...x.owned, [key]: 1 }, dustUsed: x.dustUsed + cost } } }
   }
 
   // 只数这一弹 cards.json 里的卡：存档里有、卡单里删了的不算
   function progress(s, set, list) {
     const owned = setOf(s, set).owned
-    return { have: list.filter(c => owned[c.key] > 0).length, total: list.length }
+    return { have: list.filter(c => own(owned, c.key) > 0).length, total: list.length }
   }
 
   // ---- 合并（localStorage 和外壳的 cards.json）----
@@ -86,9 +88,9 @@
     const packs = isObj(x.packs) ? x.packs : {}
     const sets = {}
     for (const [name, raw] of Object.entries(isObj(x.sets) ? x.sets : {})) {
-      if (!isObj(raw)) continue
+      if (!isObj(raw) || name === '__proto__') continue
       const owned = {}
-      for (const [k, n] of Object.entries(isObj(raw.owned) ? raw.owned : {})) if (Number.isInteger(n) && n > 0) owned[k] = n
+      for (const [k, n] of Object.entries(isObj(raw.owned) ? raw.owned : {})) if (Number.isInteger(n) && n > 0 && k !== '__proto__') owned[k] = n
       const set = { owned, dustGot: count(raw.dustGot), dustUsed: count(raw.dustUsed) }
       if (Object.keys(owned).length || set.dustGot || set.dustUsed) sets[name] = set
     }
@@ -106,9 +108,9 @@
     if (!x || !y) return x || y
     const sets = {}
     for (const name of new Set([...Object.keys(x.sets), ...Object.keys(y.sets)])) {
-      const p = x.sets[name] || { owned: {}, dustGot: 0, dustUsed: 0 }, q = y.sets[name] || { owned: {}, dustGot: 0, dustUsed: 0 }
+      const p = own(x.sets, name) || { owned: {}, dustGot: 0, dustUsed: 0 }, q = own(y.sets, name) || { owned: {}, dustGot: 0, dustUsed: 0 }
       const owned = { ...p.owned }
-      for (const [k, n] of Object.entries(q.owned)) owned[k] = Math.max(owned[k] || 0, n)
+      for (const [k, n] of Object.entries(q.owned)) owned[k] = Math.max(own(owned, k) || 0, n)
       sets[name] = { owned, dustGot: Math.max(p.dustGot, q.dustGot), dustUsed: Math.max(p.dustUsed, q.dustUsed) }
     }
     const lastDay = !x.lastDay ? y.lastDay : !y.lastDay ? x.lastDay : (x.lastDay > y.lastDay ? x.lastDay : y.lastDay)

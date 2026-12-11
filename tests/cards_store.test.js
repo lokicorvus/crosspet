@@ -82,3 +82,12 @@ test('merge：坏数据当没有，两边都坏返回 null', () => {
   assert.deepEqual(S.merge(ok, { v: 1, packs: { got: 'x' }, sets: { 'CP-T': { owned: { a: -1, b: 'y' } } } }), ok)
   assert.equal(S.merge(null, 42), null)
 })
+test('merge：弹名、卡号是 toString / constructor 这类名字也不出错，两边顺序结果一样', () => {
+  const bad = JSON.parse('{"v":1,"packs":{"got":3,"used":0},"lastDay":"2026-12-20","sets":{"toString":{"owned":{"constructor":1},"dustGot":5,"dustUsed":0}}}')
+  const a = S.merge(bad, S.empty()), b = S.merge(S.empty(), bad)
+  assert.deepEqual(a, b)
+  assert.deepEqual(a.sets.toString, { owned: { constructor: 1 }, dustGot: 5, dustUsed: 0 })
+  assert.equal(S.dustOf(a, 'toString'), 5)
+  assert.equal(S.dustOf(S.empty(), 'constructor'), 0)
+  assert.deepEqual(S.progress(S.empty(), 'toString', [{ key: 'constructor', tier: 'R', pets: [] }]), { have: 0, total: 1 })
+})

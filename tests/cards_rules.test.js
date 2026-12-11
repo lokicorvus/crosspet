@@ -58,3 +58,7 @@ test('drawPack：抽到的档位卡池里没有就往下降，降到底再往上
 test('drawPack：卡池是空的返回 []', () => {
   assert.deepEqual(R.drawPack([], seeded(1)), [])
 })
+test('cardList：不认识的档位（新一弹加了档、旧版程序）整张不要，不进卡池也不算总数', () => {
+  const list = R.cardList({ 卡: [{ 卡号: 'X-1', 稀有度: '传说', 角色: ['claude'] }, { 卡号: 'R-1', 稀有度: 'R', 角色: ['claude'] }], N卡: [] })
+  assert.deepEqual(list.map(c => c.key), ['R-1'])
+})

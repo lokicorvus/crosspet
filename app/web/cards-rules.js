@@ -27,10 +27,11 @@
   // 弹包的 cards.json → [{ key, tier, pets }]：主线卡在前，N 卡在后
   function cardList(bundle) {
     const main = (bundle && bundle['卡']) || [], n = (bundle && bundle['N卡']) || []
+    // 不认识的档位整张不要：新一弹不用发版本就能上，旧版程序可能遇到新档位，没有概率和星屑数会把星屑算坏
     return [
       ...main.map(c => ({ key: c['卡号'], tier: c['稀有度'], pets: petsOf(Array.isArray(c['角色']) ? c['角色'] : []) })),
       ...n.map(c => ({ key: c['卡号'], tier: 'N', pets: petsOf([c['角色']]) })),
-    ]
+    ].filter(c => TIERS.includes(c.tier) && typeof c.key === 'string')
   }
 
   // 商店里能买的包：综合包在前，后面是这一弹里有她的卡的角色专包
