@@ -1,0 +1,193 @@
+{
+ "批次": "CP-01-第四批",
+ "说明": "CP-01 第四批 23 张：每个 pet 第四张 R（Claude、DeepSeek 第五张）；补 SR 绘本 / 贴纸（Claude 本人第一次出 SR）、DeepSeek 毛衣第一张、魔术师 Gemini 第二张；SSR 补 Claude 异画、豆包像素、Kimi 水墨画风反转，双人 Claude+Kimi、Gemini+Grok。UR、群像、隐藏卡暂不画。",
+ "卡": [
+  {
+   "编号": "R-claude-05",
+   "卡种": "R-日常",
+   "角色": [
+    "claude"
+   ],
+   "画面": "a small train compartment on a rainy afternoon. She sits by the window with her book open on her lap, but she has looked up from it to watch the raindrops race down the glass, a paper cup of tea steaming on the little fold-down table. Soft grey window light."
+  },
+  {
+   "编号": "R-deepseek-05",
+   "卡种": "R-日常",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "a picnic blanket in a sunny park at noon. She proudly holds up a big, perfectly round white rice ball with both hands, cheeks puffed from a sneaky bite, a lunch box full of more rice balls open beside her; her tail curls happily."
+  },
+  {
+   "编号": "R-doubao-04",
+   "卡种": "R-日常",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a busy train station hall in the morning. She holds a little paper map in one hand and cheerfully points the way with the other for someone just out of frame, mid-sentence with her big happy smile, her lanyard badge swinging."
+  },
+  {
+   "编号": "R-gemini-04",
+   "卡种": "R-日常",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "a sunny laundry room. She has curled up asleep inside a laundry basket full of warm fresh towels, one cat ear twitching, her fluffy tail draped over the edge of the basket, a :3 smile even in her sleep."
+  },
+  {
+   "编号": "R-glm-04",
+   "卡种": "R-日常",
+   "角色": [
+    "glm"
+   ],
+   "画面": "a morning street market. She stands at a fruit stall with a sweet closed-eye fox smile, holding up two fingers to bargain over the price, a small basket of apples on one arm and her black Z book tucked under the other; her tail swishes slyly."
+  },
+  {
+   "编号": "R-gpt-04",
+   "卡种": "R-日常",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "a quiet art museum gallery in the afternoon. She sits on a long bench in a calm three-quarter view, sketching the big painting in front of her in a small notebook with a pencil, composed and focused, her tail curled neatly beside her."
+  },
+  {
+   "编号": "R-grok-04",
+   "卡种": "R-日常",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a colorful arcade in the evening. She grips the joystick of a claw machine with intense focus, fangs bared and tongue poking out, as the claw hovers over a plush bat toy; her twin-tails swing with the effort."
+  },
+  {
+   "编号": "R-kimi-04",
+   "卡种": "R-日常",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a sunny backyard in the morning. She hangs freshly washed white sheets on a clothesline, humming with her eyes half-closed and a happy smile, a laundry basket at her feet; the sheets billow gently in the breeze."
+  },
+  {
+   "编号": "R-minimax-04",
+   "卡种": "R-日常",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "a small cinema at night. She sits in a red velvet seat holding a huge bucket of popcorn, completely absorbed in the film with her mouth open, her face lit by the soft light of the screen; her tote bag sits on the seat beside her."
+  },
+  {
+   "编号": "R-qwen-04",
+   "卡种": "R-日常",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a warm little bakery in the afternoon. She happily points at the whole display case as if ordering one of everything, while her other arm already hugs a tall stack of pastry boxes tied with ribbons."
+  },
+  {
+   "编号": "SR-claude-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "claude"
+   ],
+   "画面": "a gentle hillside under a big old tree on a breezy spring afternoon. She sits among the roots reading her book aloud to a small audience of rabbits, a hedgehog and a little bird; a few petals drift past."
+  },
+  {
+   "编号": "SR-claude-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "claude"
+   ],
+   "画面": "the sticker shows her hugging her book to her chest with a shy happy smile, eyes closed and a small blush. Smaller stickers around her: her brown book with the orange flower, an orange flower, a cup of tea, a ribbon bookmark."
+  },
+  {
+   "编号": "SR-glm-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "glm"
+   ],
+   "画面": "the sticker shows her with a closed-eye fox smile, holding up her black Z book like a ledger and raising one finger as if quoting a price, her tail fluffed up behind her. Smaller stickers around her: an abacus, a gold coin, a little fox face, her Z book."
+  },
+  {
+   "编号": "SR-grok-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a pumpkin patch at dusk in autumn. She sits on a giant pumpkin with a cheeky fang-showing grin, carving a silly face into a small pumpkin on her lap, while a few little bats peek curiously from the old wooden fence behind her."
+  },
+  {
+   "编号": "SR-qwen-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a spring meadow picnic. She kneels at the head of a long picnic blanket covered with little cakes and pours tea for a row of small forest guests (a fox kit, two rabbits, a squirrel), smiling warmly as if she is treating everyone."
+  },
+  {
+   "编号": "SR-gpt-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "the sticker shows her composed and elegant, giving a calm confident thumbs-up with a slight knowing smile, her tail curled neatly beside her. Smaller stickers around her: a white flower, a teacup, a quill pen, a small crystal."
+  },
+  {
+   "编号": "SR-deepseek-knit-换装-01",
+   "卡种": "SR-换装",
+   "角色": [
+    "deepseek-knit"
+   ],
+   "画面": "an autumn street lined with golden ginkgo trees on a cool afternoon. In her knit outfit she stands on a carpet of fallen leaves, holding a warm roasted sweet potato in both hands and blowing on it, cheeks pink from the cold; her whole outfit visible from beret to shoes."
+  },
+  {
+   "编号": "SR-gemini-magician-换装-02",
+   "卡种": "SR-换装",
+   "角色": [
+    "gemini-magician"
+   ],
+   "画面": "the moonlit rooftop of an old theater after the show. Mid-trick, she pulls a long string of colorful silk scarves out of her top hat with a smug :3 smile, her cape swirling, a white dove peeking out from the hat brim; her whole outfit visible from head to toe."
+  },
+  {
+   "编号": "SSR-claude-异画-01",
+   "卡种": "SSR-异画",
+   "角色": [
+    "claude"
+   ],
+   "画面": "high above the clouds at sunset, she kneels on a gigantic open book that soars through the sky like a flying carpet, holding on to the edge of its cover, hair and ribbons streaming back. A vast whirlwind of loose pages spirals up around her and turns into a flock of paper birds. Low angle, with huge flapping pages close in the foreground."
+  },
+  {
+   "编号": "SSR-doubao-像素-01",
+   "卡种": "SSR-像素",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a 16-bit pixel art seaside harbor town from an RPG, in the morning: she stands on the wooden pier next to a little pixel sailboat, waving with a big happy smile, with seagulls, a red-and-white lighthouse and sparkling pixel waves behind her."
+  },
+  {
+   "编号": "SSR-kimi-画风反转-01",
+   "卡种": "SSR-画风反转",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a quiet moonlit night by a lake. She stands on a small wooden boardwalk playing her violin with her eyes closed, her long hair and the ribbons of her headdress drifting in the night wind, a big full moon above and its reflection on the still water, a few reeds and a distant pavilion.",
+   "风格": "STYLE: a traditional Chinese ink wash painting (shuimo): expressive brush strokes of varying weight, soft ink washes and gradients of grey and black on warm rice paper, lots of empty white space, only a few touches of soft muted color (her blue hair, a pale gold moon), visible paper texture. Her face stays cute and anime-like, drawn with fine delicate brush lines."
+  },
+  {
+   "编号": "SSR-claude-kimi-双人-01",
+   "卡种": "SSR-双人",
+   "角色": [
+    "claude",
+    "kimi"
+   ],
+   "画面": "a quiet window seat in a music room at dusk. Kimi sits playing her violin softly with her eyes closed; Claude sits close beside her, leaning lightly against her shoulder, her book open on her lap but forgotten, eyes drifted up to listen with a small soft smile. Warm golden light from the window."
+  },
+  {
+   "编号": "SSR-gemini-grok-双人-01",
+   "卡种": "SSR-双人",
+   "角色": [
+    "gemini",
+    "grok"
+   ],
+   "画面": "a living room late at night. The two sit on the floor under one shared blanket in front of the TV, playing a video game together. Grok throws her arms up in triumph with a huge fang-showing grin, having just won; Gemini leans against her, ears flattened, gripping her controller and pouting. The glow of the TV screen is the only light."
+  }
+ ]
+}

@@ -1,0 +1,201 @@
+{
+ "批次": "CP-01-第三批",
+ "说明": "CP-01 第三批 24 张：每个 pet 第三张 R（DeepSeek、Claude 多一张），补 SR 绘本 / 贴纸 / 皮肤换装，双人卡按新规矩再出两张。UR、群像、隐藏卡暂不画。",
+ "卡": [
+  {
+   "编号": "R-deepseek-03",
+   "卡种": "R-日常",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "a quiet aquarium on a weekday. She stands in a blue glass tunnel with both hands and her nose pressed against the glass, eyes wide with wonder, watching a gentle whale shark glide past right in front of her; her tail sways happily. Soft blue light rippling over her."
+  },
+  {
+   "编号": "R-deepseek-04",
+   "卡种": "R-日常",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "a calm beach in the late afternoon. She crouches at the water's edge holding up a pink seashell she just found, beaming at the viewer, a small bucket of shells beside her, her skirt hem a little wet, gentle waves around her feet."
+  },
+  {
+   "编号": "R-claude-03",
+   "卡种": "R-日常",
+   "角色": [
+    "claude"
+   ],
+   "画面": "a small warm kitchen in the morning. She is kneading bread dough on a floured wooden table, sleeves rolled up, a smudge of flour on her cheek, laughing softly; a finished round loaf cooling on a rack, an open recipe book propped against a jar."
+  },
+  {
+   "编号": "R-claude-04",
+   "卡种": "R-日常",
+   "角色": [
+    "claude"
+   ],
+   "画面": "a tall old library in the afternoon. She stands on a rolling wooden ladder, reaching for a book on a high shelf with one hand while holding two more books against her chest, a soft concentrated smile. Dust motes in the window light."
+  },
+  {
+   "编号": "R-doubao-03",
+   "卡种": "R-日常",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a sunny tree-lined road in summer. She rides a small bicycle, ringing the bell with her thumb and laughing, her ponytail streaming behind her, her mascot head sitting in the front basket. Dappled sunlight through the leaves."
+  },
+  {
+   "编号": "R-gemini-03",
+   "卡种": "R-日常",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "a small garden full of flowers in spring. She crouches low with her tail up and ears forward, about to pounce on a butterfly sitting on a flower in front of her, eyes wide and focused, a tiny excited smile."
+  },
+  {
+   "编号": "R-glm-03",
+   "卡种": "R-日常",
+   "角色": [
+    "glm"
+   ],
+   "画面": "a rainy street in the evening. She hurries along the wet pavement holding her black Z book over her head as an umbrella, her ears flattened against the rain, a sly embarrassed grin; her big tail is soaked and fluffed up. Shop lights reflected in the puddles."
+  },
+  {
+   "编号": "R-gpt-03",
+   "卡种": "R-日常",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "a bright, calm living room in the morning. She arranges white flowers in a tall glass vase on a table, trimming a stem with small scissors, head tilted in careful thought, her wings slightly folded. Soft window light, a few cut leaves on the table."
+  },
+  {
+   "编号": "R-grok-03",
+   "卡种": "R-日常",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a convenience store late at night. She sits at the window counter slurping a cup of instant noodles, chopsticks in one hand and her small black smartphone in the other, grinning at something funny on the screen, cheeks puffed with noodles. Neon light from the street outside."
+  },
+  {
+   "编号": "R-kimi-03",
+   "卡种": "R-日常",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a subway station passage in the evening. She plays her violin for passers-by, eyes closed and swaying, her open violin case at her feet with a few coins and a paper flower in it. Warm tile walls, soft overhead lights, blurred passers-by."
+  },
+  {
+   "编号": "R-minimax-03",
+   "卡种": "R-日常",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "a quiet back alley in the afternoon. She crouches down filming a sleepy stray cat with a small handheld camera, one eye closed at the viewfinder, a delighted grin, her tote bag on her shoulder. Potted plants, sunlight on old brick walls."
+  },
+  {
+   "编号": "R-qwen-03",
+   "卡种": "R-日常",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a busy shopping street on a sunny afternoon. She walks along happily with many colorful gift bags hanging from both arms, presents for everyone, smiling warmly at the viewer, her closed fan tucked in her sash. Shop windows and paper decorations behind her."
+  },
+  {
+   "编号": "SR-deepseek-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "a quiet lily pond on a rainy summer day. She floats on her back in the water among lily pads, holding a big lotus leaf over her face like an umbrella, little fish swimming around her tail, raindrops making soft rings on the water."
+  },
+  {
+   "编号": "SR-glm-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "glm"
+   ],
+   "画面": "an autumn forest. She sits under a big chestnut tree with a small basket of chestnuts, secretly counting them on her fingers with a sly smile, while a squirrel peeks at her basket from behind the trunk. Falling orange leaves."
+  },
+  {
+   "编号": "SR-gpt-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "night over a sleeping little village. She glides slowly over the rooftops with her wings open, gently placing small glowing stars into the sky one by one from a basket on her arm, a soft calm smile. Lit windows below, a pale moon."
+  },
+  {
+   "编号": "SR-minimax-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "a sunny forest path. She walks backwards filming with a small camera as a little parade of forest animals (a bear cub, a deer, rabbits) marches after her, pointing and laughing; her tote bag bouncing on her shoulder, wildflowers along the path.",
+   "选用": "v1"
+  },
+  {
+   "编号": "SR-deepseek-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "the sticker shows her hugging a big plush whale and grinning with her eyes closed. Around her on the scrapbook page: blue and white washi tape strips, a small whale sticker, a small wave sticker, a tiny teacup sticker, doodled bubbles. Paper: light blue grid paper."
+  },
+  {
+   "编号": "SR-gemini-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "the sticker shows her in a big cat stretch, front paws reaching forward and tail up, with her smug :3 smile. Around her on the scrapbook page: purple and pink washi tape strips, a small ball of yarn sticker, a small star sticker, a paw print sticker, doodled sparkles. Paper: lilac dotted paper."
+  },
+  {
+   "编号": "SR-kimi-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "the sticker shows her playing her violin with her eyes closed and a happy open-mouthed smile. Around her on the scrapbook page: navy and silver washi tape strips, a small crescent moon sticker, a small treble clef sticker, a sheet music sticker with only notes, doodled stars. Paper: navy grid paper with white lines."
+  },
+  {
+   "编号": "SR-claude-saint-换装-02",
+   "卡种": "SR-换装",
+   "角色": [
+    "claude-saint"
+   ],
+   "画面": "a quiet walled garden in the morning. She sits on a stone bench reading her rule scroll unrolled across her lap, and a small white butterfly has landed on the scroll; she has frozen, holding her breath so as not to scare it, a gentle surprised smile. Roses on the wall, soft morning light."
+  },
+  {
+   "编号": "SR-gpt-onesie-换装-02",
+   "卡种": "SR-换装",
+   "角色": [
+    "gpt-onesie"
+   ],
+   "画面": "a cozy kitchen at night. In her dragon-cub onesie she stands on tiptoe at the counter stirring a pot of hot chocolate, the stuffed tail dragging on the floor, blowing on a spoon to taste it, sleeve-paws pushed back. Warm under-cabinet light, a mug with marshmallows waiting."
+  },
+  {
+   "编号": "SR-deepseek-winter-换装-02",
+   "卡种": "SR-换装",
+   "角色": [
+    "deepseek-winter"
+   ],
+   "画面": "a snowy park in the morning. With her whale hood up, she proudly puts the last touch on a small snowman shaped like a whale, a carrot in her mittened hand, cheeks red from the cold, a big proud grin. Snow-covered trees, a pale winter sun."
+  },
+  {
+   "编号": "SSR-qwen-glm-双人-01",
+   "卡种": "SSR-双人",
+   "角色": [
+    "qwen",
+    "glm"
+   ],
+   "画面": "a small quiet tea house at night. GLM is busily adding up the bill on her abacus with a sly businesslike face; Qwen leans over and gently lays her hand on GLM's hand to stop her, smiling warmly as if saying 'it's my treat'. GLM looks up at her, ears drooping, cheeks a little pink, caught off guard. Two empty teacups and a plate of sweets between them, one warm paper lamp above the table."
+  },
+  {
+   "编号": "SSR-doubao-minimax-双人-01",
+   "卡种": "SSR-双人",
+   "角色": [
+    "doubao",
+    "minimax"
+   ],
+   "画面": "a park bench at sunset. MiniMax shows Doubao the footage she just shot on the little screen of her handheld camera; they sit shoulder to shoulder with their heads close together, Doubao laughing with a hand over her mouth, MiniMax grinning proudly. Doubao's mascot head sits on her lap, MiniMax's tote bag on the bench beside her. Warm low sun from the side, the park behind them soft and quiet."
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+You are drawing the FRONT ARTWORK of a sealed foil BOOSTER PACK for a collectible card game. The program wraps this picture onto a 3D foil pack and adds the seals, the tear line and the printed title itself, so draw ONLY the artwork.
+
+FORMAT RULES:
+- Portrait image 1024x1536 (2:3), full-bleed edge to edge: no frame, no border, no pack outline, no seals, no tear line, no transparency.
+- No text of any kind: no letters, numbers, titles, logos, signatures or watermarks (logos and letters already part of the character's outfit stay).
+- LAYOUT ZONES (very important): the top 16% and the bottom 22% of the image will be covered by the pack seals, the tear line and the printed title, so put ONLY background pattern there, no face, hands or key prop. The character fits inside the middle zone, from about 18% to 76% of the height, and inside the central 84% of the width.
+- It must read instantly at small size on a store shelf: one big character with a strong clear silhouette, a bold saturated background built from HER OWN color palette, high contrast between her and the background.
+- Graphic, premium booster-pack look: a bold background of large simple shapes (a big burst, rings or stripes) plus ONE repeating motif pattern taken from her design, in two or three tones of her colors. NO glitter, sparkles, floating particles or tiny busy details.
+- The attached images are the CHARACTER DESIGN references; ignore their plain or transparent backgrounds. Her design stays exactly as in the reference.

@@ -1,0 +1,87 @@
+{
+ "批次": "CP-01-卡包",
+ "通用": "包面-通用.txt",
+ "说明": "角色专包的包面图案（2026-12-11 loki 定要画，替代原来「拿 portrait.webp 当包面」）。程序把图贴到铝箔包上，再加封口、撕口和包上的名字，所以图上不写字、上 16% 和下 22% 只放底纹。综合包还用卡背图。",
+ "卡": [
+  {
+   "编号": "包面-claude",
+   "卡种": "包面",
+   "角色": [
+    "claude"
+   ],
+   "画面": "Claude leans out toward the viewer holding her brown book open against her chest with a shy, warm smile. Background: warm orange and cream, a big soft sunburst behind her, and a repeating pattern of her orange daisy flowers and small open books."
+  },
+  {
+   "编号": "包面-deepseek",
+   "卡种": "包面",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "DeepSeek waves at the viewer with a big cheerful smile, holding a white rice ball in the other hand, her whale tail curling up beside her. Background: deep navy to bright blue, big curved wave shapes behind her, and a repeating pattern of small whales and water spouts."
+  },
+  {
+   "编号": "包面-doubao",
+   "卡种": "包面",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "Doubao jumps toward the viewer with a big laugh and a peace sign, her spinning-top star resting on her other palm. Background: lavender to aqua-cyan, big concentric rings like her ring logo, and a repeating pattern of small spinning-top stars."
+  },
+  {
+   "编号": "包面-gemini",
+   "卡种": "包面",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "Gemini peeks at the viewer with her smug ':3' cat smile, one paw-like hand raised beside her face, her cat tail curling. Background: deep blue-violet to pink-magenta, one big four-pointed star shape behind her, and a repeating pattern of small four-pointed stars and cat paw prints."
+  },
+  {
+   "编号": "包面-glm",
+   "卡种": "包面",
+   "角色": [
+    "glm"
+   ],
+   "画面": "GLM holds her black 'Z' book up beside her face and smiles slyly at the viewer, one finger at her lips, her big fox tail swishing. Background: black, white and deep blue, big diagonal stripes, and a repeating pattern of small fox tails and price-tag shapes."
+  },
+  {
+   "编号": "包面-gpt",
+   "卡种": "包面",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "GPT gives the viewer a calm, knowing little smile, one hand raised gracefully, her small white wings open behind her and her dragon tail curling. Background: deep lavender to midnight navy so her white figure stands out strongly, big soft circular rings behind her, and a repeating pattern of small white interlaced-knot symbols."
+  },
+  {
+   "编号": "包面-grok",
+   "卡种": "包面",
+   "角色": [
+    "grok"
+   ],
+   "画面": "Grok grins at the viewer with her fangs showing and a cocky wink, pointing straight at the viewer, her twin-tails flaring. Background: black and deep red with gold, a big jagged burst shape behind her, and a repeating pattern of small bat wings and gold circle-slash emblems."
+  },
+  {
+   "编号": "包面-kimi",
+   "卡种": "包面",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "Kimi beams at the viewer with a big open-mouthed smile, holding a small warm-wood violin and bow, swaying as she plays. Background: navy and silver-white with icy blue, big curving music-staff lines behind her, and a repeating pattern of small crescent moons and music notes."
+  },
+  {
+   "编号": "包面-minimax",
+   "卡种": "包面",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "MiniMax laughs and frames the viewer with her fingers like a director, her conch shell held in the other hand. Background: warm coral, pink and cream, a big film-reel circle behind her, and a repeating pattern of small film strips and sound-wave shapes."
+  },
+  {
+   "编号": "包面-qwen",
+   "卡种": "包面",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "Qwen opens her blue folding fan beside her face and smiles warmly and graciously at the viewer. Background: periwinkle blue and navy with gold, a big round moon-gate circle behind her, and a repeating pattern of small gold Greek-key corners and cups of milk tea."
+  }
+ ]
+}

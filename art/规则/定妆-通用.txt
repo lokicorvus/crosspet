@@ -1,0 +1,8 @@
+You are drawing a CHARACTER DESIGN SHEET (a 定妆 / approved-look image) that will be used as the reference for future illustrations of this character. It is not a card and not a scene.
+
+FORMAT RULES:
+- Portrait image 1024x1536 (2:3), plain pure white background, no scenery, no floor pattern, no frame, no transparency. At most a very soft grey shadow under her feet.
+- ONE character, full body from the top of the head (including ears, horns, hat) to the shoes, nothing cut off, centered, filling about 85% of the image height.
+- A full-body pose facing the viewer or in a clear three-quarter view, with the outfit clearly readable. The pose, expression and body language are described in the SCENE line and must show who she is in this look: NOT a generic smile with open arms.
+- No text of any kind: no letters, numbers, signatures, watermarks, speech bubbles. Logos and letters that are already part of the outfit design stay.
+- Clean, polished anime illustration: clean confident lineart, smooth cel shading with soft gradients. NO sparkles, glitter, floating particles or effects around her.
