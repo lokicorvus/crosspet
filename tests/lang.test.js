@@ -111,7 +111,7 @@ test('卡册页接上了 lang.js，写着的字都有译文', () => {
   const miss = []
   for (const m of t.matchAll(/>([^<>]+)<|(?:title|placeholder|aria-label)="([^"]*)"/g)) { const s = (m[1] || m[2]).trim(); if (HAN.test(s) && HAN.test(english(s))) miss.push(s) }
   // 脚本里拼出来的字（按钮、副标题、空状态）
-  for (const s of ['可以领了', '还要 {0}', '{0} 张 · 免费', '{0} 张 · {1} 星屑', '全部角色', '全部档位', '综合包', '{0} 专包', '+{0} 星屑', '已收集 {0} / {1}', 'N 卡 {0} / {1}', '领 3 包', '收下'])
+  for (const s of ['可以领了', '还要 {0}', '{0} 张 · 免费', '{0} 张 · {1} 星屑', '全部角色', '全部档位', '综合包', '{0} 专包', '+{0} 星屑', '已收集 {0} / {1}', 'N 卡 {0} / {1}', '领 3 包', '收下', '全部翻开', '全部开完（{0} 包）'])
     if (HAN.test(english(s.replace(/\{\d\}/g, '2')))) miss.push(s)
   assert.deepEqual(miss, [])
 })

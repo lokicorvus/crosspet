@@ -35,26 +35,58 @@
 .grid .slot.wide { grid-column: span 2; }
 .slot { all: unset; cursor: default; display: block; }
 .slot.have { cursor: zoom-in; }
-/* 一张卡的正面：画铺满、细边、角标、名字、编号（发光边在下一步换成照 glow.html 的那套） */
-.face { position: relative; aspect-ratio: 2 / 3; border-radius: 9px; overflow: hidden; background: #ddd8d2; --edge: #cfd5dc; box-shadow: 0 0 0 2px var(--edge), 0 3px 8px rgba(0, 0, 0, .18); }
+/* 一张卡的正面（图鉴、摊开、大图共用）：画铺满 + 照 glow.html 的光：外光、内光、流动的边、闪点、镭射。
+   五档只换颜色和强度；--gs 是外光的倍数（图鉴里小卡调小） */
+@property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes spin { to { --ang: 360deg; } }
+.face { --glow: transparent; --edge: #ccc; --bw: 2px; --g1: 8px; --g2: 0px; --ig: 6px; --holo: 0; --tagbg: rgba(0, 0, 0, .45); --gs: 1;
+  position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: #ddd8d2;
+  box-shadow: 0 0 calc(var(--g1) * var(--gs)) calc(var(--g2) * var(--gs)) var(--glow), 0 3px 8px rgba(0, 0, 0, .2); }
 .face.wide { aspect-ratio: 3 / 2; }
-.face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.face.t-N { --edge: #e6e9ee; background: #fbfaf7; }
-.face.t-R { --edge: #6f9fea; }
-.face.t-SR { --edge: #a77ff0; }
-.face.t-SSR { --edge: #e9b43c; }
-.face.t-UR { --edge: #ff8fc0; box-shadow: 0 0 0 2px #ffd36e, 0 0 0 4px #7eb8ff, 0 3px 8px rgba(0, 0, 0, .18); }
-.face.t-LR { --edge: #fff3c4; box-shadow: 0 0 0 2px #fff8de, 0 0 0 4px #ff8fc0, 0 3px 8px rgba(0, 0, 0, .18); }
+.face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+.face .holo, .face .inglow, .face .spark, .face .edge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
+.face .holo { mix-blend-mode: color-dodge; opacity: 0; transition: opacity .2s; background: repeating-linear-gradient(115deg, #ff9ec4 0%, #ffe08a 6%, #9af0d0 12%, #9ac4ff 18%, #d6b0ff 24%, #ff9ec4 30%); background-size: 300% 300%; background-position: var(--mx, 30%) var(--my, 30%); }
+.face .inglow { box-shadow: inset 0 0 var(--ig) var(--glow); }
+.face .edge { padding: var(--bw); background: var(--edge); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.face .spark { opacity: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23fff'%3E%3Cpath d='M14 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Cpath d='M66 40l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'/%3E%3Cpath d='M34 72l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask: radial-gradient(ellipse at center, transparent 55%, #000 80%); mask: radial-gradient(ellipse at center, transparent 55%, #000 80%); }
+@keyframes tw { from { opacity: .2; } }
+@keyframes breathe { to { box-shadow: 0 0 calc(28px * var(--gs)) calc(5px * var(--gs)) var(--glow), 0 3px 8px rgba(0, 0, 0, .2); } }
+@keyframes hueglow { 0%, 100% { box-shadow: 0 0 calc(26px * var(--gs)) calc(4px * var(--gs)) rgba(255, 126, 179, .8), 0 3px 8px rgba(0, 0, 0, .2); } 33% { box-shadow: 0 0 calc(30px * var(--gs)) calc(6px * var(--gs)) rgba(126, 240, 194, .8), 0 3px 8px rgba(0, 0, 0, .2); } 66% { box-shadow: 0 0 calc(30px * var(--gs)) calc(6px * var(--gs)) rgba(126, 184, 255, .85), 0 3px 8px rgba(0, 0, 0, .2); } }
+@keyframes hue { to { filter: hue-rotate(360deg); } }
+/* N：银白细边，几乎不发光 */
+.face.t-N { background: #fbfaf7; --glow: rgba(200, 206, 216, .45); --edge: linear-gradient(160deg, #ffffff, #c9cfd8 55%, #eef1f5); --g1: 5px; --ig: 0px; --tagbg: linear-gradient(135deg, #b9c0ca, #8a929e); }
+/* R 蓝光：细、静 */
+.face.t-R { --glow: rgba(90, 150, 255, .55); --edge: linear-gradient(160deg, #a9cbff, #4f86e8); --tagbg: linear-gradient(135deg, #7fb0ff, #3d6fd6); --g1: 8px; --ig: 6px; }
+/* SR 紫光：稍粗，光沿着边慢慢流 */
+.face.t-SR { --glow: rgba(170, 110, 255, .7); --tagbg: linear-gradient(135deg, #c79bff, #7d4bdc); --bw: 2.5px; --edge: conic-gradient(from var(--ang), #7d4bdc, #e2c8ff, #9b6bf0, #7d4bdc, #d0a8ff, #7d4bdc); --g1: 14px; --g2: 1px; --ig: 10px; --holo: .12; }
+.face.t-SR .edge { animation: spin 6s linear infinite; }
+/* SSR 金光：更粗更亮，流得更快，外光呼吸，边上有闪点 */
+.face.t-SSR { --glow: rgba(255, 196, 70, .85); --tagbg: linear-gradient(135deg, #ffe08a, #e0a024); --bw: 3px; --edge: conic-gradient(from var(--ang), #c98a14, #fff3c4, #f2b93a, #fff8de, #c98a14, #ffe08a, #c98a14); --g1: 20px; --g2: 2px; --ig: 14px; --holo: .25; animation: breathe 2.4s ease-in-out infinite alternate; }
+.face.t-SSR .edge { animation: spin 4s linear infinite; }
+.face.t-SSR .spark { opacity: .8; animation: tw 1.8s ease-in-out infinite alternate; }
+/* UR 彩虹光：最粗最亮，闪粉，镭射最强 */
+.face.t-UR, .face.t-LR { --glow: rgba(190, 160, 255, .9); --tagbg: linear-gradient(135deg, #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff); --bw: 3.5px; --edge: conic-gradient(from var(--ang), #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff, #ff7eb3); --g1: 26px; --g2: 4px; --ig: 18px; --holo: .4; animation: hueglow 3s linear infinite; }
+.face.t-UR .edge, .face.t-LR .edge { animation: spin 2.5s linear infinite; }
+.face.t-UR .spark, .face.t-LR .spark { opacity: 1; animation: tw 1.2s ease-in-out infinite alternate; }
+.face.t-UR .tag, .face.t-LR .tag { animation: hue 3s linear infinite; }
+/* LR（群像）两版待 loki 挑：a = 彩虹光再加一圈白金外光；b = 卡边换成流动的白金光带。地址带 ?lr=b 看 b 版 */
+@keyframes lrglow { 0%, 100% { box-shadow: 0 0 0 calc(2px * var(--gs)) rgba(255, 248, 222, .95), 0 0 calc(34px * var(--gs)) calc(8px * var(--gs)) rgba(255, 232, 160, .75), 0 0 calc(18px * var(--gs)) calc(3px * var(--gs)) rgba(255, 126, 179, .7), 0 3px 8px rgba(0, 0, 0, .2); } 50% { box-shadow: 0 0 0 calc(2px * var(--gs)) rgba(255, 255, 255, .95), 0 0 calc(40px * var(--gs)) calc(10px * var(--gs)) rgba(255, 240, 190, .8), 0 0 calc(20px * var(--gs)) calc(4px * var(--gs)) rgba(126, 184, 255, .75), 0 3px 8px rgba(0, 0, 0, .2); } }
+.face.t-LR { animation: lrglow 3s ease-in-out infinite; }
+html.lr-b .face.t-LR { --glow: rgba(255, 236, 180, .9); --bw: 4.5px; --tagbg: linear-gradient(135deg, #ffffff, #ffe9a8, #e0b84c); --edge: conic-gradient(from var(--ang), #fff 0deg, #fff8de 30deg, #e0b84c 70deg, #fff 110deg, #f2d48a 160deg, #ffffff 200deg, #c99a3a 250deg, #fff8de 300deg, #fff 360deg); animation: breathe 2s ease-in-out infinite alternate; }
+html.lr-b .face.t-LR .edge { animation: spin 1.6s linear infinite; }
+html.lr-b .face.t-LR .tag { animation: none; color: #6b4a08; }
 /* N 卡：铅笔线背景 + 立绘（只缩不放，脚踩在 81% 高）+ 身后一圈淡灰影 */
-.face .nbg { object-fit: cover; }
-.face .spr { position: absolute; left: 50%; bottom: 19%; max-width: 78%; max-height: 68%; width: auto; height: auto; inset: auto auto 19% 50%; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .4)); }
-.face .tag { position: absolute; left: 6px; top: 6px; font: 700 10px/1 -apple-system, "Segoe UI", sans-serif; padding: 3px 6px; border-radius: 6px; color: #fff; background: rgba(0, 0, 0, .45); letter-spacing: .5px; }
+.face .spr { inset: auto auto 19% 50%; max-width: 78%; max-height: 68%; width: auto; height: auto; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .4)); }
+.face .tag { position: absolute; left: 6px; top: 6px; font: italic 900 10px/1 Georgia, serif; padding: 3px 6px; border-radius: 6px; color: #fff; background: var(--tagbg); box-shadow: 0 0 6px var(--glow); letter-spacing: .5px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
 .face .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; padding: 14px 7px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); color: #fff; font-size: 10.5px; line-height: 1.2; }
-.face .cap b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.face .cap span { opacity: .85; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.face .cap b { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 3px rgba(0, 0, 0, .6); }
+.face .cap span { opacity: .85; font: 9px/1.2 Georgia, serif; letter-spacing: 1px; white-space: nowrap; }
 .face .count { position: absolute; right: 6px; top: 6px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); padding: 1px 6px; border-radius: 8px; }
-/* 没抽到：卡背压暗 + 编号 */
-.face.miss { --edge: var(--line); background: var(--off); }
+.face .new { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 800; color: #fff; background: #e0303f; padding: 1px 6px; border-radius: 8px; }
+.grid .face { --gs: .5; }
+.slot.have:hover .face .holo { opacity: var(--holo); }
+/* 没抽到：卡背压暗 + 编号，不发光 */
+.face.miss { --glow: transparent; background: var(--off); animation: none; }
 .face.miss > img { filter: grayscale(1) brightness(.55); opacity: .5; }
 .face.miss .no { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
 .empty { padding: 30px 16px; text-align: center; color: var(--muted); }
@@ -63,16 +95,60 @@
 .veil.show { opacity: 1; pointer-events: auto; }
 #view .big { height: min(82vh, 760px); perspective: 900px; }
 #view .big.wide { height: auto; width: min(86vw, 1100px); }
-#view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; box-shadow: 0 0 0 3px var(--edge), 0 20px 50px rgba(0, 0, 0, .5); }
+#view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; }
+#view .face .holo { opacity: var(--holo); }
 #view .big.wide .face { height: auto; width: 100%; }
-#view .face .tag { font-size: 13px; left: 12px; top: 12px; }
+#view .face .tag { font-size: 15px; left: 12px; top: 12px; padding: 4px 8px; }
 #view .face .cap { font-size: 15px; padding: 30px 14px 10px; }
+#view .face .cap span { font-size: 11px; }
 #view .laser { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) calc(var(--lx, 50%) - 6%), rgba(160, 220, 255, .22) var(--lx, 50%), rgba(255, 170, 230, .18) calc(var(--lx, 50%) + 6%), transparent 70%); }
-#spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; }
-#spread .slot { width: clamp(120px, 17vw, 200px); }
-#spread .slot.wide { width: clamp(220px, 34vw, 400px); }
-#spread .new { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 800; color: #fff; background: #e0303f; padding: 1px 6px; border-radius: 8px; }
-#spread .dust { display: block; text-align: center; margin-top: 6px; font-size: 11.5px; color: #e9dfff; }
+/* 开包：卡背一张张摊开，点一张翻一张 */
+#spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; max-height: 78vh; overflow-y: auto; padding: 24px; }
+#spread .flip { width: clamp(120px, 17vw, 200px); perspective: 900px; cursor: pointer; }
+#spread .flip.wide { width: clamp(220px, 34vw, 400px); }
+#spread.many { gap: 12px; }
+#spread.many .flip { width: clamp(84px, 10vw, 120px); }
+#spread.many .flip.wide { width: clamp(150px, 20vw, 240px); }
+.flip .both { position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.flip.wide .both { aspect-ratio: 3 / 2; }
+.flip.open .both { transform: rotateY(180deg); }
+.flip .back, .flip .front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; }
+.flip .back { background: #14172a center / cover; box-shadow: 0 0 14px 2px var(--bglow, transparent); }
+.flip .back.b-N { --bglow: rgba(220, 225, 235, .45); }
+.flip .back.b-R { --bglow: rgba(90, 150, 255, .6); }
+.flip .back.b-SR { --bglow: rgba(170, 110, 255, .8); }
+.flip .back.b-SSR { --bglow: rgba(255, 196, 70, .95); }
+.flip .front { transform: rotateY(180deg); }
+.flip .front .face { height: 100%; }
+.flip .dust { display: block; text-align: center; margin-top: 6px; font-size: 11.5px; color: #e9dfff; opacity: 0; transition: opacity .3s .5s; }
+.flip.open .dust { opacity: 1; }
+/* 演出层：盖在开包暗幕上面 */
+#fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
+#fx.on { pointer-events: auto; cursor: pointer; }
+#fxDim { position: absolute; inset: 0; background: #05060c; opacity: 0; }
+#fxRays { position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; opacity: 0; border-radius: 50%; -webkit-mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); }
+#fxRays.gold { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .5) 0 3deg, transparent 3deg 12deg); }
+#fxRays.rainbow { background: repeating-conic-gradient(from 0deg, rgba(255, 126, 179, .5) 0 4deg, transparent 4deg 10deg, rgba(126, 240, 194, .5) 10deg 14deg, transparent 14deg 20deg, rgba(126, 184, 255, .55) 20deg 24deg, transparent 24deg 30deg); }
+#fxRays.platinum { background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .5) 0 3deg, transparent 3deg 9deg, rgba(255, 233, 168, .5) 9deg 12deg, transparent 12deg 18deg); }
+#fxCanvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+#fxFlash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#fxSplash { position: absolute; inset: 0; background: #05060c center 30% / cover no-repeat; opacity: 0; }
+#fxSplash.contain { background-size: contain; background-position: center; }
+#fxTitle { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; font: italic 900 64px/1 Georgia, serif; letter-spacing: 6px; }
+#fxTitle.gold { color: #ffe9a8; text-shadow: 0 0 18px rgba(255, 196, 70, .95), 0 0 2px #8a5a0c; }
+#fxTitle.rainbow { background: linear-gradient(90deg, #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff, #ff7eb3); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 14px rgba(200, 170, 255, .9)); animation: titleslide 2s linear infinite; }
+#fxTitle.platinum { background: linear-gradient(90deg, #fff, #ffe9a8, #fff, #e0b84c, #fff); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(255, 236, 180, .95)); animation: titleslide 2.4s linear infinite; }
+@keyframes titleslide { to { background-position: 200% 0; } }
+#fxSub { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; color: #fff; font: 700 18px/1 -apple-system, "PingFang SC", sans-serif; letter-spacing: 3px; text-shadow: 0 1px 6px rgba(0, 0, 0, .6); }
+#fxHint { position: absolute; left: 0; right: 0; bottom: 26px; text-align: center; font-size: 12px; color: rgba(255, 255, 255, .55); opacity: 0; }
+#fxFaces { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); display: flex; justify-content: center; gap: 1.2vw; }
+#fxFaces img { width: 7.5vw; max-width: 84px; aspect-ratio: 1; object-fit: cover; object-position: left bottom; border-radius: 50%; opacity: 0; filter: brightness(0); box-shadow: 0 0 18px 4px rgba(255, 236, 180, .7); }
+.lift { position: absolute; z-index: 2; perspective: 1200px; }
+.lift .both { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
+.lift .back, .lift .front { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 10px; }
+.lift .back { background: #14172a center / cover; }
+.lift .front { transform: rotateY(180deg); }
+.lift .front .face { width: 100%; height: 100%; }
 .veil button.primary { min-width: 120px; }
 @media (max-width: 560px) { .hero-pet { display: none; } }
 </style></head>
@@ -89,6 +165,7 @@
   <div class="body row">
     <button class="primary" id="claim">领 3 包</button>
     <span class="grow muted" id="claimNote"></span>
+    <button class="hidden" id="openAll"></button>
     <span class="stat"><span id="packsLeft"></span><span id="dust"></span></span>
   </div>
 </section>
@@ -105,6 +182,8 @@
 
 <div class="veil" id="view" role="dialog" aria-label="看大图"><div class="big" id="big"></div></div>
 <div class="veil" id="stage" role="dialog" aria-label="开包"><div id="spread"></div><button class="primary" id="keep">收下</button></div>
+<div id="fx" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
+  <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
 
 <script src="zh-hant.js"></script>
 <script src="en.js"></script>
@@ -112,6 +191,7 @@
 <script src="cards-rules.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
+<script src="cards-fx.js"></script>
 <script>
 // 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang })、restoreCards(saved)
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）
@@ -120,6 +200,7 @@ const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(m
 const KEY = 'crosspet-cards'
 const BACK = 'img/card-back.webp'
 const TIER_NAMES = ['N', 'R', 'SR', 'SSR', 'UR', 'LR']
+const DEV = /[?&]dev\b/.test(location.search)
 
 let sets = [], spriteBase = '', names = {}, current = null   // current：选中的那一弹 { m, list }
 let filter = {}
@@ -194,7 +275,8 @@ function face(c, { have = 1, big = false } = {}) {
     el.innerHTML = `<img alt="">`
     el.querySelector('img').src = big ? c.img : c.thumb
   }
-  el.insertAdjacentHTML('beforeend', `<span class="tag" data-no-lang></span><span class="cap"><b data-no-lang></b><span data-no-lang></span></span>`)
+  el.insertAdjacentHTML('beforeend', `<span class="holo"></span><span class="inglow"></span><span class="spark"></span><span class="edge"></span>`
+    + `<span class="tag" data-no-lang></span><span class="cap"><b data-no-lang></b><span data-no-lang></span></span>`)
   el.querySelector('.tag').textContent = c.tier
   el.querySelector('.cap b').textContent = c.name
   el.querySelector('.cap span').textContent = c.label
@@ -235,6 +317,8 @@ function renderShop() {
   $('dust').textContent = `星屑 ${s.dust}`
   $('claim').disabled = !s.claim.ready
   $('claimNote').textContent = s.claim.ready ? '可以领了' : `还要 ${s.claim.wait}`
+  $('openAll').classList.toggle('hidden', s.packsLeft < 2)
+  $('openAll').textContent = `全部开完（${s.packsLeft} 包）`
   const box = $('packs')
   box.innerHTML = ''
   for (const p of s.packs) {
@@ -283,29 +367,321 @@ $('claim').onclick = () => {
 // 先写存档再演：演出中关窗口、刷新也不会丢卡、不会多扣包
 function openPack(kind) {
   if (!current || $('stage').classList.contains('show')) return
-  const r = CardsStore.open(state, current.m.id, current.list, kind, Math.random)
+  const r = drawOne(kind)
   if (!r) return
   save(r.state)
   showSpread(r.drawn)
 }
-function showSpread(drawn) {
+// 开发用：?dev&force=SSR|UR|LR 一直抽到包里有这一档为止（只在 dev 下）
+const FORCE = DEV && (location.search.match(/[?&]force=(SSR|UR|LR)\b/) || [])[1]
+function drawOne(kind) {
+  const once = () => CardsStore.open(state, current.m.id, current.list, kind, Math.random)
+  let r = once()
+  for (let i = 0; FORCE && r && i < 50000 && !r.drawn.some(d => d.tier === FORCE); i++) r = once()
+  return r
+}
+// 手上的免费包一口气开完：不撕包；SSR 以上一张张演，其余最后一起翻开
+function openAll() {
+  if (!current || $('stage').classList.contains('show')) return
+  const drawn = []
+  while (CardsStore.packsLeft(state) > 0) {
+    const r = drawOne('all')
+    if (!r) break
+    save(r.state)
+    drawn.push(...r.drawn)
+  }
+  if (!drawn.length) return
+  showSpread(drawn, true)
+  revealAll(true)
+}
+$('openAll').onclick = openAll
+
+let busy = false
+function showSpread(drawn, many = false) {
   const byKey = Object.fromEntries(current.m.cards.map(c => [c.key, c]))
   const spread = $('spread')
   spread.innerHTML = ''
+  spread.classList.toggle('many', many)
   for (const d of drawn) {
     const c = byKey[d.key]
     if (!c) continue
     const slot = document.createElement('div')
-    slot.className = 'slot' + (c.wide ? ' wide' : '')
-    const f = face(c)
+    slot.className = 'flip' + (c.wide ? ' wide' : '')
+    slot.innerHTML = `<div class="both"><div class="back b-${CardsView.backGlow(c.tier)}"></div><div class="front"></div></div>`
+    slot.querySelector('.back').style.backgroundImage = `url('${BACK}')`
+    const f = face(c, { big: c.tier !== 'N' && !many })
     if (d.isNew) f.insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
-    slot.append(f)
+    slot.querySelector('.front').append(f)
     if (d.dust) slot.insertAdjacentHTML('beforeend', `<span class="dust">+${d.dust} 星屑</span>`)
+    slot.card = c
+    slot.onclick = async () => {
+      if (busy || slot.classList.contains('open')) return
+      busy = true
+      try { await reveal(slot, c) } finally { busy = false; keepLabel() }
+    }
     spread.append(slot)
   }
+  keepLabel()
   $('stage').classList.add('show')
 }
-$('keep').onclick = () => { $('stage').classList.remove('show'); render() }
+// 底下的按钮：还有没翻的写「全部翻开」，都翻完了写「收下」
+function keepLabel() {
+  const left = $('spread').querySelectorAll('.flip:not(.open)').length
+  $('keep').textContent = left ? '全部翻开' : '收下'
+}
+async function revealAll(bigFirst = false) {
+  if (busy) return
+  busy = true
+  try {
+    const closed = [...$('spread').querySelectorAll('.flip:not(.open)')]
+    const big = t => ['SSR', 'UR', 'LR'].includes(t)
+    const order = bigFirst ? [...closed.filter(f => big(f.card.tier)), ...closed.filter(f => !big(f.card.tier))] : closed
+    for (const f of order) {
+      if (big(f.card.tier)) await reveal(f, f.card)
+      else { f.classList.add('open'); if (!bigFirst) await sleep(140) }
+    }
+  } finally { busy = false; keepLabel() }
+}
+$('keep').onclick = () => {
+  if (busy) return
+  if ($('spread').querySelector('.flip:not(.open)')) return revealAll()
+  $('stage').classList.remove('show')
+  render()
+}
+
+// ---- 翻卡演出（照 docs/superpowers/specs/2026-12-10-抽卡-试做/reveal.html）----
+// reveal(slot, card)：按 CardsView.revealKind 走 flip / sparkle / ssr / ur / lr。每次开始先清掉上一次的残留
+const LR_MODE = /[?&]lr=b\b/.test(location.search) ? 'b' : 'a'
+document.documentElement.classList.toggle('lr-b', LR_MODE === 'b')
+CardsFx.attach($('fxCanvas'))
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const anim = (el, kf, o) => el.animate(kf, { fill: 'forwards', easing: 'ease-out', ...o }).finished.catch(() => {})
+const center = () => ({ x: innerWidth / 2, y: innerHeight / 2 })
+const GLOW = { SSR: 'rgba(255,196,70,.95)' }
+const FX_PARTS = ['fxDim', 'fxRays', 'fxFlash', 'fxSplash', 'fxTitle', 'fxSub', 'fxHint', 'fxFaces']
+function resetFx() {
+  CardsFx.clear()
+  for (const id of FX_PARTS) { const el = $(id); el.getAnimations().forEach(a => a.cancel()); el.style.opacity = 0 }
+  for (const el of $('fx').querySelectorAll('.lift')) el.remove()
+  $('fxFaces').innerHTML = ''
+  const sp = $('fxSplash')
+  sp.style.clipPath = sp.style.transform = sp.style.filter = sp.style.backgroundImage = ''
+  sp.className = ''
+}
+function waitClick() {
+  return new Promise(r => {
+    const fx = $('fx')
+    fx.classList.add('on')
+    const done = () => { fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key); r() }
+    const key = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); done() } }
+    fx.onclick = done
+    addEventListener('keydown', key, true)
+  })
+}
+// 把卡背从摊开的那排里「提起来」放到演出层上
+function lift(slot) {
+  const r = slot.querySelector('.both').getBoundingClientRect()
+  const h = document.createElement('div')
+  h.className = 'lift'
+  Object.assign(h.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' })
+  h.innerHTML = `<div class="both"><div class="back"></div><div class="front"></div></div>`
+  h.querySelector('.back').style.backgroundImage = `url('${BACK}')`
+  h.querySelector('.back').style.boxShadow = `0 0 14px 2px ${GLOW.SSR}`
+  h.querySelector('.front').append(slot.querySelector('.front .face').cloneNode(true))
+  $('fx').append(h)
+  slot.style.visibility = 'hidden'
+  return { h, r }
+}
+async function toCenter(h, r, scale) {
+  const c = center(), max = Math.min(innerWidth * .8 / r.width, innerHeight * .62 / r.height)
+  const k = Math.min(scale, max), w = r.width * k, hh = r.height * k
+  await anim(h, [{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px' },
+    { left: (c.x - w / 2) + 'px', top: (c.y - hh / 2) + 'px', width: w + 'px', height: hh + 'px' }], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' })
+}
+async function putBack(h, r, slot) {
+  const fade = FX_PARTS.map(id => anim($(id), [{ opacity: getComputedStyle($(id)).opacity }, { opacity: 0 }], { duration: 350 }))
+  await anim(h, [{ left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.5,0,.2,1)' })
+  await Promise.all(fade)
+  slot.classList.add('open')
+  // 先关掉翻面的过渡，免得放回去以后又翻一次
+  const both = slot.querySelector('.both')
+  both.style.transition = 'none'
+  slot.style.visibility = ''
+  both.offsetWidth
+  both.style.transition = ''
+  resetFx()
+}
+function showTitle(text, kind, y) {
+  const t = $('fxTitle')
+  t.className = kind
+  t.textContent = text
+  t.style.top = Math.max(8, y) + 'px'
+  return anim(t, [{ opacity: 0, transform: 'scale(2.6)', filter: 'blur(6px)' }, { opacity: 1, transform: 'scale(1)', filter: 'blur(0)' }], { duration: 380, easing: 'cubic-bezier(.2,1.6,.4,1)' })
+}
+function showSub(card, y) {
+  const s = $('fxSub')
+  s.textContent = `${card.name} · ${card.label}`
+  s.style.top = Math.min(innerHeight - 60, y) + 'px'
+  return anim(s, [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 200 })
+}
+function shake(el) {
+  el.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-2px,1px) rotate(-1deg)' }, { transform: 'translate(2px,-1px) rotate(1deg)' }], { duration: 80, iterations: 8 })
+}
+async function ending(h, r, slot, card, title, kind) {
+  const hb = h.getBoundingClientRect()
+  await showTitle(title, kind, hb.top - 82)
+  showSub(card, hb.bottom + 22)
+  anim($('fxHint'), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 700 })
+  await waitClick()
+  await putBack(h, r, slot)
+}
+
+// SSR：卡背在原位抖、金光变强 → 暗场、卡浮到中间 → 转两圈半翻开，闪白、金粒子炸开（约 3 秒）
+async function revealSSR(slot, card) {
+  resetFx()
+  const { h, r } = lift(slot), back = h.querySelector('.back'), both = h.querySelector('.both'), c = center()
+  CardsFx.converge(r.left + r.width / 2, r.top + r.height / 2, 70, 'gold', 45)
+  shake(back)
+  await anim(back, [{ boxShadow: `0 0 14px 2px ${GLOW.SSR}` }, { boxShadow: `0 0 40px 12px ${GLOW.SSR}` }], { duration: 650 })
+  $('fxRays').className = 'gold'
+  anim($('fxDim'), [{ opacity: 0 }, { opacity: .82 }], { duration: 420 })
+  anim($('fxRays'), [{ opacity: 0, transform: 'rotate(0) scale(.6)' }, { opacity: 1, transform: 'rotate(40deg) scale(1)' }], { duration: 900 })
+  $('fxRays').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 24000, iterations: Infinity, composite: 'add' })
+  await toCenter(h, r, 1.75)
+  const spin = both.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(900deg)' }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' })
+  await sleep(950)
+  anim($('fxFlash'), [{ opacity: .85 }, { opacity: 0 }], { duration: 450 })
+  CardsFx.burst(c.x, c.y, 160, 'gold', 11, 90)
+  CardsFx.ring(c.x, c.y, 'gold', 2)
+  await spin.finished.catch(() => {})
+  both.animate([{ transform: 'rotateY(900deg) scale(1)' }, { transform: 'rotateY(900deg) scale(1.06)' }, { transform: 'rotateY(900deg) scale(1)' }], { duration: 300 })
+  await ending(h, r, slot, card, 'SSR', 'gold')
+}
+
+// UR：先装成 SSR → 停一拍「升格」成彩虹 → 全黑、彩虹光束 → 翻到一半全屏白闪，整张插画铺满再收进卡里（约 5 秒）
+// LR 的 a 版也走这套：最后多一下全屏展开横版大图
+async function revealUR(slot, card, lr = false) {
+  resetFx()
+  const { h, r } = lift(slot), back = h.querySelector('.back'), both = h.querySelector('.both'), c = center()
+  const mx = r.left + r.width / 2, my = r.top + r.height / 2
+  CardsFx.converge(mx, my, 60, 'gold', 45)
+  shake(back)
+  await anim(back, [{ boxShadow: `0 0 14px 2px ${GLOW.SSR}` }, { boxShadow: `0 0 40px 12px ${GLOW.SSR}` }], { duration: 650 })
+  await sleep(320)
+  back.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' })
+  back.animate([{ boxShadow: `0 0 40px 12px ${GLOW.SSR}` }, { boxShadow: '0 0 46px 14px rgba(255,126,179,.95)' }, { boxShadow: '0 0 52px 16px rgba(126,240,194,.95)' }, { boxShadow: '0 0 56px 18px rgba(126,184,255,.95)' }, { boxShadow: lr ? '0 0 64px 22px rgba(255,244,210,.98)' : '0 0 60px 20px rgba(201,155,255,.95)' }], { duration: 900, fill: 'forwards' })
+  CardsFx.ring(mx, my, 'rainbow', 2)
+  CardsFx.burst(mx, my, 50, 'rainbow', 4, 50)
+  await sleep(900)
+  $('fxRays').className = 'rainbow'
+  anim($('fxDim'), [{ opacity: 0 }, { opacity: .96 }], { duration: 380 })
+  anim($('fxRays'), [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 800 })
+  $('fxRays').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 16000, iterations: Infinity, composite: 'add' })
+  await toCenter(h, r, 1.6)
+  CardsFx.ring(c.x, c.y, lr ? 'platinum' : 'rainbow', 3)
+  await sleep(200)
+  both.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' })
+  await sleep(380)
+  await anim($('fxFlash'), [{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
+  const sp = $('fxSplash')
+  sp.style.backgroundImage = `url('${card.img}')`
+  sp.classList.toggle('contain', card.wide)
+  sp.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'forwards' })
+  h.style.opacity = 0
+  anim($('fxFlash'), [{ opacity: 1 }, { opacity: 0 }], { duration: 700 })
+  CardsFx.burst(c.x, c.y, 220, 'rainbow', 14, 110)
+  if (lr) CardsFx.burst(c.x, c.y, 120, 'platinum', 10, 120)
+  await anim(sp, [{ filter: 'blur(16px) brightness(1.6)', transform: 'scale(1.25)' }, { filter: 'blur(0) brightness(1)', transform: 'scale(1.05)' }], { duration: 1500, easing: 'cubic-bezier(.2,.7,.2,1)' })
+  await sleep(500)
+  await landSplash(h, c, lr ? 'platinum' : 'rainbow')
+  if (lr) {
+    // LR 的 a 版：卡落定、标题出来以后，横版大图再全屏展开一次，点一下收回
+    const hb = h.getBoundingClientRect()
+    await showTitle('LR', 'platinum', hb.top - 82)
+    await sleep(900)
+    anim($('fxTitle'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 })
+    sp.classList.add('contain')
+    await anim(sp, [{ opacity: 0, transform: 'scale(.6)', clipPath: `inset(${hb.top}px ${innerWidth - hb.right}px ${innerHeight - hb.bottom}px ${hb.left}px round 10px)` },
+      { opacity: 1, transform: 'scale(1)', clipPath: 'inset(0 round 0)' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' })
+    CardsFx.ring(c.x, c.y, 'platinum', 2)
+    anim($('fxHint'), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 500 })
+    await waitClick()
+    await anim(sp, [{ opacity: 0 }], { duration: 400 })
+    return ending(h, r, slot, card, 'LR', 'platinum')
+  }
+  await ending(h, r, slot, card, 'UR', 'rainbow')
+}
+// 全屏的插画收进卡里，卡正面落定
+async function landSplash(h, c, pal) {
+  const both = h.querySelector('.both'), sp = $('fxSplash')
+  both.getAnimations().forEach(a => a.cancel())
+  both.style.transform = 'rotateY(180deg)'
+  h.style.opacity = 1
+  const hb = h.getBoundingClientRect()
+  anim(h, [{ opacity: 0, transform: 'scale(1.15)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 520, easing: 'cubic-bezier(.2,1.3,.4,1)' })
+  await anim(sp, [{ transform: 'scale(1.05)', opacity: 1, clipPath: 'inset(0 round 0)' },
+    { transform: 'scale(1)', opacity: 0, clipPath: `inset(${hb.top}px ${innerWidth - hb.right}px ${innerHeight - hb.bottom}px ${hb.left}px round 10px)` }], { duration: 600, easing: 'cubic-bezier(.6,0,.2,1)' })
+  sp.style.clipPath = ''
+  CardsFx.ring(c.x, c.y, pal, 2)
+  CardsFx.burst(c.x, c.y, 90, pal, 8, 80)
+}
+
+// LR 的 b 版：全黑里卡上的人一个个亮起来 → 白闪 → 横版大图从模糊变清楚 → 收进卡里
+async function revealLRb(slot, card) {
+  resetFx()
+  const { h, r } = lift(slot), back = h.querySelector('.back'), c = center()
+  CardsFx.converge(r.left + r.width / 2, r.top + r.height / 2, 80, 'platinum', 50)
+  shake(back)
+  await anim(back, [{ boxShadow: `0 0 14px 2px ${GLOW.SSR}` }, { boxShadow: '0 0 56px 18px rgba(255,248,222,.98)' }], { duration: 750 })
+  await anim($('fxDim'), [{ opacity: 0 }, { opacity: 1 }], { duration: 500 })
+  h.style.opacity = 0
+  const row = $('fxFaces')
+  row.innerHTML = ''
+  row.style.opacity = 1
+  for (const p of card.pets) {
+    const img = new Image()
+    img.alt = ''
+    img.src = `${spriteBase}characters/${p}/avatar.webp`
+    row.append(img)
+  }
+  for (const img of row.children) {
+    anim(img, [{ opacity: 0, filter: 'brightness(0)', transform: 'scale(.7)' }, { opacity: 1, filter: 'brightness(1)', transform: 'scale(1)' }], { duration: 420, easing: 'cubic-bezier(.2,1.4,.4,1)' })
+    const b = img.getBoundingClientRect()
+    CardsFx.burst(b.left + b.width / 2, b.top + b.height / 2, 14, 'platinum', 3, 40, false)
+    await sleep(230)
+  }
+  $('fxRays').className = 'platinum'
+  anim($('fxRays'), [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 800 })
+  $('fxRays').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 20000, iterations: Infinity, composite: 'add' })
+  await sleep(500)
+  await anim($('fxFlash'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160 })
+  row.style.opacity = 0
+  await toCenter(h, r, 1.6)
+  const sp = $('fxSplash')
+  sp.style.backgroundImage = `url('${card.img}')`
+  sp.classList.add('contain')
+  sp.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'forwards' })
+  anim($('fxFlash'), [{ opacity: 1 }, { opacity: 0 }], { duration: 800 })
+  CardsFx.burst(c.x, c.y, 200, 'platinum', 13, 120)
+  CardsFx.ring(c.x, c.y, 'platinum', 3)
+  await anim(sp, [{ filter: 'blur(16px) brightness(1.8)', transform: 'scale(1.2)' }, { filter: 'blur(0) brightness(1)', transform: 'scale(1)' }], { duration: 1700, easing: 'cubic-bezier(.2,.7,.2,1)' })
+  await sleep(700)
+  await landSplash(h, c, 'platinum')
+  await ending(h, r, slot, card, 'LR', 'platinum')
+}
+
+async function reveal(slot, card) {
+  const kind = CardsView.revealKind(card.tier)
+  if (kind === 'ssr') return revealSSR(slot, card)
+  if (kind === 'ur') return revealUR(slot, card)
+  if (kind === 'lr') return LR_MODE === 'b' ? revealLRb(slot, card) : revealUR(slot, card, true)
+  slot.classList.add('open')
+  if (kind === 'sparkle') {
+    const b = slot.getBoundingClientRect()
+    CardsFx.burst(b.left + b.width / 2, b.top + b.height / 2, 26, 'violet', 4, 40, false)
+  }
+  await sleep(300)
+}
 
 // ---- 看大图：跟着鼠标倾斜，表面一道镭射 ----
 function openView(c) {
@@ -327,7 +703,7 @@ $('view').onmousemove = e => {
   f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
   f.style.setProperty('--lx', `${(x + .5) * 100}%`)
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeView(); if ($('stage').classList.contains('show')) $('keep').click() } })
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeView() })
 
 // 到了能领的时间按钮自己亮：每 30 秒、窗口重新可见时刷新
 setInterval(() => { if (current) renderShop() }, 30_000)
@@ -338,7 +714,7 @@ let gotCards = false
 render()
 post({ cardsReady: true })
 // 开发用：浏览器里直接打开 cards.html?dev（仓库根目录起本地服务），读 build/卡册/CP-01
-if (/[?&]dev\b/.test(location.search)) setTimeout(async () => {
+if (DEV) setTimeout(async () => {
   if (gotCards) return
   try {
     const data = await (await fetch('../../build/卡册/CP-01/cards.json')).json()

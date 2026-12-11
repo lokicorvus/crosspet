@@ -595,5 +595,8 @@ globalThis.EN =
 "{0} 专包": "{0} pack",
 "+{0#} 星屑": "+{0} stardust",
 "已收集 {0#} / {1#}": "Collected {0} / {1}",
-"N 卡 {0#} / {1#}": "N cards {0} / {1}"
+"N 卡 {0#} / {1#}": "N cards {0} / {1}",
+"全部翻开": "Reveal all",
+"全部开完（{0#} 包）": "Open all ({0} packs)",
+"点任意处收下": "Click anywhere to keep"
 }
