@@ -598,5 +598,6 @@ globalThis.EN =
 "N 卡 {0#} / {1#}": "N cards {0} / {1}",
 "全部翻开": "Reveal all",
 "全部开完（{0#} 包）": "Open all ({0} packs)",
-"点任意处收下": "Click anywhere to keep"
+"点任意处收下": "Click anywhere to keep",
+"卡册 ●": "Cards ●"
 }

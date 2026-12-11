@@ -140,6 +140,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var companionTarget = 0                   // 这一轮主桌宠页面发来的列表里一共几只额外桌宠：新开的那只按这个数排格子（companionOrigin）
     var eggAllowed = true                     // 有别的桌宠在场时页面发 false：右键「召唤彩蛋」变灰
     var friendshipRows: [Any] = []            // 主桌宠页面最后一次发来的友谊行，设置页显示
+    // 卡册（App+Cards.swift）
+    var cardsWindow: NSWindow?
+    var cardsWeb: WKWebView?
+    var cardsBadge = false                    // 现在能领包：右键菜单写「卡册 ●」
     // 小本子（App+Notebook.swift）
     var notebookPanel: NSPanel?
     var notebookWeb: WKWebView?

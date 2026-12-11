@@ -15,7 +15,7 @@ final class LocalhostTrust: NSObject, URLSessionDelegate {
 
 /// 控制台页面 → App 的消息通道（单独一个对象，避免 WKUserContentController 强引用 App 造成循环）
 final class DevBridge: NSObject, WKScriptMessageHandler {
-    enum Kind { case dev, settings, pet, companion, notebook }
+    enum Kind { case dev, settings, pet, companion, notebook, cards }
     weak var app: App?
     weak var companion: Companion?   // kind 是 companion 时：消息是哪只额外桌宠的页面发来的
     let kind: Kind
@@ -27,6 +27,7 @@ final class DevBridge: NSObject, WKScriptMessageHandler {
         case .pet: app?.handlePet(message.body)
         case .companion: companion?.handleMessage(message.body)
         case .notebook: app?.handleNotebook(message.body)
+        case .cards: app?.handleCards(message.body)
         }
     }
 }

@@ -255,6 +255,9 @@ addEventListener('error', e => {
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script>
 <script src="notebook-backfill.js"></script>
+<script src="cards-rules.js"></script>
+<script src="cards-store.js"></script>
+<script src="cards-view.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
 //   init(manifest)          角色清单（characters/*/character.json + 立绘）
@@ -2189,6 +2192,10 @@ setInterval(() => {
   for (const ch of present.slice(1)) store = Notebook.checkMilestones(store, ch, nowMs, { friendLevel: noteFriendLevel(ch) }).store
   noteCommit(store, present[0], nowMs)
 }, NOTE_TICK)
+// 外壳建右键菜单时问：卡册现在能领包吗（「卡册 ●」）。存档在卡册页的 localStorage，同一个来源读得到
+function cardsBadge() {
+  try { return CardsView.badge(CardsStore.merge(JSON.parse(localStorage.getItem('crosspet-cards') || 'null'), null) || CardsStore.empty(), Date.now()) } catch { return false }
+}
 // 外壳打开小本子时取：面板要的数据 + 她的批注 / 落款（character.json 的 notebook，没写就是 null，用主题里的）
 function notebookFor(ch) {
   const chars = manifest.characters || {}
