@@ -4,6 +4,7 @@
   python3 tools/gacha.py prompts <批次>   按 art/抽卡/<批次>/卡单.json 生成 提示词/ 和 任务.md
                                           （要重画的卡在卡单里加 "重画": "原因"，画完重画的那版后删掉这行；
                                           不用最新一版时加 "选用": "v1"）
+  python3 tools/gacha.py pack <弹>        把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>.zip + 索引.json
   python3 tools/gacha.py check <批次>     检查 成品/ 里每张卡图：有没有、尺寸是不是 1024x1536（卡单里写了 "横版": true 的是 1536x1024）
 
 提示词由这些拼成：art/规则/卡图-通用.txt（卡单里写了 "通用" 的换成那个文件） + art/规则/卡种-<卡种>.txt（+ 画风反转的 STYLE 行）
@@ -131,7 +132,100 @@ def check(batch):
     return 0 if ok == len(spec["卡"]) else 1
 
 
+RARITY = ["R", "SR", "SSR", "UR", "隐藏", "群像"]   # 从低到高；N 卡另算
+PETS = ["claude", "deepseek", "doubao", "gemini", "glm", "gpt", "grok", "kimi", "minimax", "qwen"]
+
+
+def chosen(d, c):
+    """卡单里这张卡用哪版成品：写了「选用」用那版，否则最新一版；没画返回 None。"""
+    if c.get("选用"):
+        p = d / "成品" / f"{c['编号']}__{c['选用']}.png"
+        return p if p.exists() else None
+    vs = sorted((d / "成品").glob(f"{c['编号']}__v*.png"),
+                key=lambda p: int(re.sub(r"\D", "", p.stem.rsplit("__v", 1)[1]) or 0))
+    return vs[-1] if vs else None
+
+
+def pack(dan):
+    """把一弹的成品打成弹包：build/卡册/<弹>/（cards.json + img/ 大图 + thumb/ 小图）、<弹>.zip、索引.json。"""
+    import hashlib, io, shutil, zipfile
+    from PIL import Image
+    out = ROOT / "build" / "卡册" / dan
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "img").mkdir(parents=True)
+    (out / "thumb").mkdir()
+
+    def put(src, thumb=None):
+        """存成 WebP，文件名用内容的哈希（无意义编号，翻文件夹看不出是哪张）。"""
+        im = Image.open(src).convert("RGB")
+        b = io.BytesIO(); im.save(b, "WEBP", quality=88, method=6)
+        name = hashlib.sha1(b.getvalue()).hexdigest()[:12] + ".webp"
+        (out / "img" / name).write_bytes(b.getvalue())
+        if thumb:
+            t = im.copy(); t.thumbnail(thumb, Image.LANCZOS)
+            t.save(out / "thumb" / name, "WEBP", quality=80, method=6)
+        return name
+
+    cards, packs, missing = [], {}, []
+    for f in sorted((ART / "抽卡").glob(f"{dan}-*/卡单.json")):
+        d, spec = f.parent, json.loads(f.read_text())
+        if spec.get("通用") == "包面-通用.txt":
+            for c in spec["卡"]:
+                p = chosen(d, c)
+                if p: packs[c["角色"][0]] = "img/" + put(p)
+                else: missing.append(c["编号"])
+            continue
+        if spec.get("通用"):          # 定妆之类不是卡
+            continue
+        for c in spec["卡"]:
+            p = chosen(d, c)
+            if not p:
+                missing.append(c["编号"]); continue
+            rar = c.get("稀有度") or c["卡种"].split("-")[0]
+            if rar not in RARITY:
+                sys.exit(f"{c['编号']}：不认识的稀有度 {rar}")
+            wide = bool(c.get("横版"))
+            name = put(p, (512, 342) if wide else (342, 512))
+            cards.append({"卡号": c["编号"], "稀有度": rar, "卡种": c["卡种"], "角色": c["角色"],
+                          "横版": wide, "图": "img/" + name, "小图": "thumb/" + name})
+    # 编号：按稀有度、再按 pet 顺序排；隐藏和群像排在总数之后（如 141/139）
+    def key(c):
+        base = c["角色"][0].split("-")[0]
+        return (RARITY.index(c["稀有度"]), PETS.index(base) if base in PETS else 99, c["卡号"])
+    cards.sort(key=key)
+    total = sum(1 for c in cards if c["稀有度"] in RARITY[:4])
+    for i, c in enumerate(cards, 1):
+        c["编号"] = f"{i:03d}"
+    ncards = []
+    nf = ART / "抽卡" / f"{dan}-N卡" / "N卡单.json"
+    if nf.exists():
+        for i, c in enumerate(json.loads(nf.read_text())["卡"], 1):
+            ncards.append({"编号": f"N{i:03d}", "卡号": c["编号"], "角色": c["角色"], "立绘": c["立绘"]})
+    nbg = ART / "抽卡" / "N卡背景" / "成品" / "N卡背景__v1.png"   # loki 定的 v1
+    data = {"弹": dan, "总数": total, "卡": cards, "N卡": ncards,
+            "N卡背景": "img/" + put(nbg) if nbg.exists() else None, "卡包": packs}
+    (out / "cards.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
+    z = out.parent / f"{dan}.zip"
+    with zipfile.ZipFile(z, "w", zipfile.ZIP_STORED) as zf:   # WebP 已经压过，zip 不再压
+        for p in sorted(out.rglob("*")):
+            if p.is_file():
+                zf.write(p, p.relative_to(out).as_posix())
+    sha = hashlib.sha256(z.read_bytes()).hexdigest()
+    idx_f = out.parent / "索引.json"
+    idx = json.loads(idx_f.read_text()) if idx_f.exists() else {"弹": []}
+    idx["弹"] = [x for x in idx["弹"] if x["id"] != dan] + [{"id": dan, "文件": z.name, "大小": z.stat().st_size, "sha256": sha}]
+    idx_f.write_text(json.dumps(idx, ensure_ascii=False, indent=1))
+    by = {r: sum(1 for c in cards if c["稀有度"] == r) for r in RARITY}
+    print(f"{dan}：{len(cards)} 张卡 {by}，N 卡 {len(ncards)}，包面 {len(packs)}，"
+          f"{z.relative_to(ROOT)} {z.stat().st_size / 1e6:.1f}MB sha256 {sha[:12]}…")
+    for m in missing:
+        print(f"  ⚠️ 没有成品，没打进去：{m}")
+    return 1 if missing else 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("prompts", "check"):
+    cmds = {"prompts": prompts, "check": check, "pack": pack}
+    if len(sys.argv) != 3 or sys.argv[1] not in cmds:
         sys.exit(__doc__)
-    sys.exit({"prompts": prompts, "check": check}[sys.argv[1]](sys.argv[2]))
+    sys.exit(cmds[sys.argv[1]](sys.argv[2]))
