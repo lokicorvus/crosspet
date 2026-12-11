@@ -34,7 +34,7 @@ test('open：用掉一包，抽 3 张，第一次抽到算新卡，不给星屑'
   assert.equal(first.dust, 0)
   assert.equal(r.state.sets['CP-T'].owned[first.key] >= 1, true)
 })
-test('open：重复卡换星屑，按档位给', () => {
+test('open：重复卡换星屑，按档位给（全有了）', () => {
   let s = S.grant(S.empty(), at(12, 20))
   s.sets['CP-T'] = { owned: Object.fromEntries(list.map(c => [c.key, 1])), dustGot: 0, dustUsed: 0 }
   const r = S.open(s, 'CP-T', list, 'all', seeded(2))
@@ -52,15 +52,28 @@ test('open：没包了或卡池是空的返回 null', () => {
   assert.equal(S.open(S.empty(), 'CP-T', list, 'all', seeded(1)), null)
   assert.equal(S.open(S.grant(S.empty(), at(12, 20)), 'CP-T', list, 'doubao-x', seeded(1)), null)
 })
-test('exchange：星屑够、没这张、卡号在这一弹里才换', () => {
+test('open 角色包：花 300 星屑、5 张都带她，不用免费包', () => {
   let s = S.empty()
-  s.sets['CP-T'] = { owned: {}, dustGot: R.DUST_COST.UR, dustUsed: 0 }
-  const after = S.exchange(s, 'CP-T', list, 'UR-deepseek-01')
-  assert.equal(after.sets['CP-T'].owned['UR-deepseek-01'], 1)
-  assert.equal(S.dustOf(after, 'CP-T'), 0)
-  assert.equal(S.exchange(after, 'CP-T', list, 'UR-deepseek-01'), null)
-  assert.equal(S.exchange(after, 'CP-T', list, 'R-claude-01'), null)
-  assert.equal(S.exchange(s, 'CP-T', list, 'not-a-card'), null)
+  s.sets['CP-T'] = { owned: {}, dustGot: R.PACK_PRICE, dustUsed: 0 }
+  const r = S.open(s, 'CP-T', list, 'deepseek', seeded(4))
+  assert.equal(r.drawn.length, 5)
+  for (const d of r.drawn) assert.ok(list.find(c => c.key === d.key).pets.includes('deepseek'))
+  assert.equal(r.state.sets['CP-T'].dustUsed, R.PACK_PRICE)
+  assert.equal(r.state.packs.used, 0)
+})
+test('open 角色包：星屑不够返回 null；canOpen 说得一样', () => {
+  let s = S.grant(S.empty(), at(12, 20))
+  s.sets['CP-T'] = { owned: {}, dustGot: R.PACK_PRICE - 1, dustUsed: 0 }
+  assert.equal(S.open(s, 'CP-T', list, 'deepseek', seeded(1)), null)
+  assert.equal(S.canOpen(s, 'CP-T', list, 'deepseek'), false)
+  assert.equal(S.canOpen(s, 'CP-T', list, 'all'), true)
+  assert.equal(S.canOpen(S.empty(), 'CP-T', list, 'all'), false)
+})
+test('open：最后一张是新卡（有没有的卡时）', () => {
+  let s = S.grant(S.empty(), at(12, 20))
+  s.sets['CP-T'] = { owned: Object.fromEntries(list.filter(c => c.key !== 'SR-claude-01').map(c => [c.key, 1])), dustGot: 0, dustUsed: 0 }
+  const r = S.open(s, 'CP-T', list, 'all', seeded(8))
+  assert.deepEqual(r.drawn[2], { key: 'SR-claude-01', tier: 'SR', isNew: true, dust: 0 })
 })
 test('progress：只数这一弹 cards.json 里的卡', () => {
   const s = S.empty()

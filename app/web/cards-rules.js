@@ -1,15 +1,16 @@
-// 卡册的规则：一弹有哪些卡、角色专包的卡池、开一包抽到什么、星屑的数。
+// 卡册的规则：一弹有哪些卡、角色专包的卡池、开一包抽到什么、星屑和包价。
 // 纯函数，不碰存档（存档在 cards-store.js）。随机数由调用方传进来（rng() 返回 [0,1)），测试用固定种子。
 // 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md
 ;(function (root) {
   const TIERS = ['N', 'R', 'SR', 'SSR', 'UR', 'LR']   // LR 是群像卡；皮肤大人卡（隐藏卡）算 UR（2026-12-11 loki 定）
   // ↓ 数值是暂定的：等集齐模拟（tools/cards_sim.js）的结果 loki 定。改数只改这一处
   const RATES = { N: 45, R: 24, SR: 20, SSR: 8, UR: 2.85, LR: 0.15 }   // 每格的概率（百分数）
-  const DUST_GET = { N: 4, R: 18, SR: 60, SSR: 190, UR: 600, LR: 2400 } // 抽到重复卡给多少星屑
-  const DUST_COST = { N: 3, R: 10, SR: 40, SSR: 150, UR: 500, LR: 2000 } // 星屑换一张要多少
+  const DUST_GET = { N: 1, R: 5, SR: 15, SSR: 50, UR: 150, LR: 600 } // 抽到重复卡给多少星屑
+  const PACK_PRICE = 300   // 角色包卖多少星屑（综合包每天免费领，不卖）
   // ↑
-  const PACK_SIZE = 3
-  const LAST_SLOT_MIN = 'SR'   // 每包最后一张保底这一档以上
+  // 星屑只能买角色包，不能直接换卡（2026-12-11 loki 定）。一包重复卡给的星屑要远少于包价，不然买包、开包、再买停不下来
+  const PACK_SIZE = { all: 3, pet: 5 }   // 综合包 3 张，角色包 5 张
+  const LAST_SLOT_MIN = 'R'   // 每包最后一张保底这一档以上（两种包一样）
   const PETS = ['claude', 'deepseek', 'doubao', 'gemini', 'glm', 'gpt', 'grok', 'kimi', 'minimax', 'qwen']
 
   // 'deepseek-knit' → 'deepseek'：皮肤算本人；彩蛋（egg-…）和不认识的不算任何人
@@ -53,28 +54,35 @@
     return tiers[tiers.length - 1]   // 浮点误差落到最后
   }
 
-  // 这一档卡池里没有：往下一档一档找，下面都没有再往上找
-  function pickIn(byTier, tier, rng) {
+  function packSize(kind) { return kind === 'all' ? PACK_SIZE.all : PACK_SIZE.pet }
+
+  // 这一档卡池里没有：往下一档一档找，下面都没有再往上找。keep 只留想要的卡（新卡保底用），一张都不剩返回 null
+  function pickIn(byTier, tier, rng, keep) {
     const i = TIERS.indexOf(tier)
     const order = [...TIERS.slice(0, i + 1).reverse(), ...TIERS.slice(i + 1)]
     for (const t of order) {
-      const cards = byTier[t]
-      if (cards && cards.length) return cards[Math.min(cards.length - 1, Math.floor(rng() * cards.length))].key
+      const cards = (byTier[t] || []).filter(keep || (() => true))
+      if (cards.length) return cards[Math.min(cards.length - 1, Math.floor(rng() * cards.length))].key
     }
     return null
   }
 
-  // 开一包：前几格随便抽，最后一格保底 LAST_SLOT_MIN 以上；返回卡号（卡池空返回 []）
-  function drawPack(cards, rng) {
+  // 开一包：前几格随便抽，最后一格保底 LAST_SLOT_MIN 以上，而且是 owned 里没有的卡（没有的卡都没了就照常抽）。
+  // 新卡保底是为了后期不一直开重复：不能直接换卡，靠它把集齐控制在几周（2026-12-11 loki 定）。
+  // owned：{ 卡号: 张数 }，开包前的。返回卡号（卡池空返回 []）
+  function drawPack(cards, rng, size = PACK_SIZE.all, owned = {}) {
     if (!cards || !cards.length) return []
     const byTier = {}
     for (const c of cards) (byTier[c.tier] = byTier[c.tier] || []).push(c)
+    const isNew = c => !(Object.hasOwn(owned, c.key) && owned[c.key] > 0)
     const keys = []
-    for (let i = 0; i < PACK_SIZE; i++) keys.push(pickIn(byTier, rollTier(rng, i === PACK_SIZE - 1 ? LAST_SLOT_MIN : null), rng))
+    for (let i = 0; i < size - 1; i++) keys.push(pickIn(byTier, rollTier(rng), rng))
+    const tier = rollTier(rng, LAST_SLOT_MIN)
+    keys.push(pickIn(byTier, tier, rng, isNew) || pickIn(byTier, tier, rng))
     return keys
   }
 
-  const api = { TIERS, RATES, DUST_GET, DUST_COST, PACK_SIZE, LAST_SLOT_MIN, PETS, basePet, cardList, packKinds, pool, rollTier, drawPack }
+  const api = { TIERS, RATES, DUST_GET, PACK_PRICE, PACK_SIZE, LAST_SLOT_MIN, PETS, basePet, cardList, packKinds, pool, packSize, rollTier, drawPack }
   root.CardsRules = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

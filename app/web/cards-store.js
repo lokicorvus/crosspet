@@ -1,4 +1,4 @@
-// 卡册的存档：每天领包、开包、重复卡换星屑、星屑换卡、和外壳备份合并。
+// 卡册的存档：每天领综合包、开包、重复卡换星屑、星屑买角色包、和外壳备份合并。
 // 纯函数，都不改传进来的对象。只由卡册页面调用并存进 localStorage（crosspet-cards），外壳另存一份 cards.json。
 // 会花掉的东西（包、星屑）存「累计得到」「累计用掉」两个数，余额现算：两份存档合并时各取多的，花掉的不会退回来。
 // 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md
@@ -42,33 +42,31 @@
   function setOf(s, set) { return own(s.sets, set) || { owned: {}, dustGot: 0, dustUsed: 0 } }
   function dustOf(s, set) { const x = setOf(s, set); return Math.max(0, x.dustGot - x.dustUsed) }
 
-  // 开一包：用掉一包，按 drawPack 的顺序记；之前没有的算新卡，有了的换星屑（一包里两张一样的，第二张算重复）
+  // 能不能开这种包：综合包要有免费的包，角色包要有 PACK_PRICE 星屑（这一弹的）；卡池空的不能开
+  function canOpen(s, set, list, kind) {
+    if (!Rules.pool(list, kind).length) return false
+    return kind === 'all' ? packsLeft(s) >= 1 : dustOf(s, set) >= Rules.PACK_PRICE
+  }
+
+  // 开一包：综合包用掉一个免费包，角色包花 PACK_PRICE 星屑。按 drawPack 的顺序记：
+  // 之前没有的算新卡，有了的换星屑（一包里两张一样的，第二张算重复）。开不了返回 null
   function open(s, set, list, kind, rng) {
-    if (packsLeft(s) < 1) return null
-    const cards = Rules.pool(list, kind)
-    if (!cards.length) return null
+    if (!canOpen(s, set, list, kind)) return null
+    const pet = kind !== 'all'
     const tierOf = Object.fromEntries(list.map(c => [c.key, c.tier]))
     const before = setOf(s, set)
     const owned = { ...before.owned }
     let dustGot = before.dustGot
-    const drawn = Rules.drawPack(cards, rng).map(key => {
+    const drawn = Rules.drawPack(Rules.pool(list, kind), rng, Rules.packSize(kind), before.owned).map(key => {
       const tier = own(tierOf, key), isNew = !own(owned, key)
       const dust = isNew ? 0 : Rules.DUST_GET[tier]
       owned[key] = (own(owned, key) || 0) + 1
       dustGot += dust
       return { key, tier, isNew, dust }
     })
-    const state = { ...s, packs: { ...s.packs, used: s.packs.used + 1 }, sets: { ...s.sets, [set]: { ...before, owned, dustGot } } }
+    const after = { ...before, owned, dustGot, dustUsed: before.dustUsed + (pet ? Rules.PACK_PRICE : 0) }
+    const state = { ...s, packs: { ...s.packs, used: s.packs.used + (pet ? 0 : 1) }, sets: { ...s.sets, [set]: after } }
     return { state, drawn }
-  }
-
-  // 星屑换一张没有的卡；卡号不在这一弹里、已经有了、星屑不够都返回 null
-  function exchange(s, set, list, key) {
-    const card = list.find(c => c.key === key)
-    if (!card) return null
-    const x = setOf(s, set), cost = Rules.DUST_COST[card.tier]
-    if (own(x.owned, key) || dustOf(s, set) < cost) return null
-    return { ...s, sets: { ...s.sets, [set]: { ...x, owned: { ...x.owned, [key]: 1 }, dustUsed: x.dustUsed + cost } } }
   }
 
   // 只数这一弹 cards.json 里的卡：存档里有、卡单里删了的不算
@@ -117,7 +115,7 @@
     return { v: 1, packs: { got: Math.max(x.packs.got, y.packs.got), used: Math.max(x.packs.used, y.packs.used) }, lastDay, sets }
   }
 
-  const api = { DAILY, CAP, empty, dayOf, packsLeft, grant, open, dustOf, exchange, progress, merge }
+  const api = { DAILY, CAP, empty, dayOf, packsLeft, grant, canOpen, open, dustOf, progress, merge }
   root.CardsStore = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)
