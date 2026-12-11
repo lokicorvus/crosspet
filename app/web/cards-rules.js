@@ -4,7 +4,7 @@
 ;(function (root) {
   const TIERS = ['N', 'R', 'SR', 'SSR', 'UR', '隐藏', '群像']
   // ↓ 数值是暂定的：等集齐模拟（tools/cards_sim.js）的结果 loki 定。改数只改这一处
-  const RATES = { N: 33, R: 36, SR: 20, SSR: 8, UR: 2.4, 隐藏: 0.45, 群像: 0.15 }   // 每格的概率（百分数）
+  const RATES = { N: 45, R: 24, SR: 20, SSR: 8, UR: 2.4, 隐藏: 0.45, 群像: 0.15 }   // 每格的概率（百分数）
   const DUST_GET = { N: 5, R: 22, SR: 70, SSR: 220, UR: 700, 隐藏: 1400, 群像: 2800 } // 抽到重复卡给多少星屑
   const DUST_COST = { N: 3, R: 10, SR: 40, SSR: 150, UR: 500, 隐藏: 1000, 群像: 2000 } // 星屑换一张要多少
   // ↑
