@@ -171,6 +171,13 @@
 </header>
 <nav class="tabs" id="tabs"><button data-go="shop" class="on">商店</button><button data-go="album">图鉴</button></nav>
 
+<section class="card on hidden" data-tab="shop" id="testCard">
+  <h2>测试模式</h2>
+  <div class="body row">
+    <span class="grow muted">包和星屑不限。抽到的卡单独存一份，不进你的卡册</span>
+    <button id="testReset">清空测试存档</button>
+  </div>
+</section>
 <section class="card on" data-tab="shop" id="claimCard">
   <h2>领包</h2>
   <div class="body row">
@@ -208,7 +215,8 @@
 <script src="vendor/three/RoomEnvironment.js"></script>
 <script src="cards-pack3d.js"></script>
 <script>
-// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang })、restoreCards(saved)
+// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang, test })、restoreCards(saved)
+//   test：测试模式（按住 ⌥ / Shift 右键点「卡册」）：包和星屑不限，另存一份测试存档，不发 cardsStore、不碰真存档
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）
 const $ = id => document.getElementById(id)
 const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(msg) : window.webkit?.messageHandlers?.cards?.postMessage(msg)
@@ -221,16 +229,30 @@ let sets = [], spriteBase = '', names = {}, current = null   // current：选中
 let filter = {}
 
 // ---- 存档 ----
-function readStore() {
-  try { return CardsStore.merge(JSON.parse(localStorage.getItem(KEY) || 'null'), null) || CardsStore.empty() } catch { return CardsStore.empty() }
+const TEST_KEY = 'crosspet-cards-test'
+let TEST = false
+function readStore(key = KEY) {
+  try { return CardsStore.merge(JSON.parse(localStorage.getItem(key) || 'null'), null) || CardsStore.empty() } catch { return CardsStore.empty() }
+}
+// 测试模式：每次存档前把包和星屑补满
+function topUp(s) {
+  const all = { ...s.sets }
+  for (const x of sets) { const o = all[x.id] || { owned: {}, dustGot: 0, dustUsed: 0 }; all[x.id] = { ...o, dustGot: o.dustUsed + 99999 } }
+  return { ...s, packs: { ...s.packs, got: s.packs.used + 99 }, sets: all }
 }
 let state = readStore()
 function save(next) {
+  if (TEST) {
+    state = topUp(next)
+    try { localStorage.setItem(TEST_KEY, JSON.stringify(state)) } catch {}
+    return
+  }
   state = next
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
   post({ cardsStore: state })
 }
 function restoreCards(saved) {
+  if (TEST) return
   const merged = CardsStore.merge(readStore(), saved) || CardsStore.empty()
   const json = JSON.stringify(merged)
   state = merged
@@ -252,7 +274,20 @@ function setCards(p) {
   sel.innerHTML = ''
   for (const s of sets) sel.append(new Option(s.id, s.id))
   sel.classList.toggle('hidden', sets.length < 2)
+  if (p.test && !TEST) {
+    TEST = true
+    state = topUp(readStore(TEST_KEY))
+    $('testCard').classList.remove('hidden')
+    document.title += ' · ' + (window.Lang ? Lang.t('测试模式') : '测试模式')
+  }
   pick(sets.length ? sets[sets.length - 1].id : null)   // 默认最新一弹
+}
+$('testReset').onclick = () => {
+  if (!TEST || busy) return
+  try { localStorage.removeItem(TEST_KEY) } catch {}
+  state = topUp(CardsStore.empty())
+  try { localStorage.setItem(TEST_KEY, JSON.stringify(state)) } catch {}
+  render()
 }
 function pick(id) {
   const s = sets.find(x => x.id === id)
@@ -303,7 +338,7 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
 function render() {
   const has = !!current
   $('empty').classList.toggle('hidden', has)
-  for (const c of document.querySelectorAll('.card[data-tab]')) c.classList.toggle('hidden', !has)
+  for (const c of document.querySelectorAll('.card[data-tab]')) c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
   $('tabs').classList.toggle('hidden', !has)
   if (!has) { $('sub').textContent = ''; return }
   const { m } = current
@@ -811,7 +846,7 @@ if (DEV) setTimeout(async () => {
   if (gotCards) return
   try {
     const data = await (await fetch('../../build/卡册/CP-01/cards.json')).json()
-    setCards({ sets: [{ id: data['弹'], base: '../../build/卡册/CP-01/', data }], spriteBase: '../../', names: { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }, hero: '../../characters/claude/idle.webp' })
+    setCards({ sets: [{ id: data['弹'], base: '../../build/卡册/CP-01/', data }], spriteBase: '../../', names: { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }, hero: '../../characters/claude/idle.webp', test: /[?&]test\b/.test(location.search) })
   } catch (e) { console.warn('dev 读弹包失败', e) }
 }, 1000)
 </script>

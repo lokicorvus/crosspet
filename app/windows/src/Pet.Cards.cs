@@ -16,10 +16,10 @@ namespace CrossPet
         readonly WebView2 web;
         public event Action Closed;
 
-        public CardsWindow(Pet pet, CoreWebView2Environment env)
+        public CardsWindow(Pet pet, CoreWebView2Environment env, bool test)
         {
             web = new WebView2();
-            window = new Window { Title = Lang.T("CrossPet 卡册"), Width = 960, Height = WindowSize.FitHeight(700), MinWidth = 720, MinHeight = 520, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+            window = new Window { Title = Lang.T("CrossPet 卡册") + (test ? " · " + Lang.T("测试模式") : ""), Width = 960, Height = WindowSize.FitHeight(700), MinWidth = 720, MinHeight = 520, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
             window.Closed += (_, __) => Closed?.Invoke();
             window.Loaded += async (_, __) =>
             {
@@ -36,6 +36,7 @@ namespace CrossPet
         }
 
         public void Show() { window.Show(); window.Activate(); }
+        public void Close() => window.Close();
         void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
     }
 
@@ -65,11 +66,15 @@ namespace CrossPet
                 .ToList();
         }
 
-        void OpenCards()
+        bool cardsTest;   // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）
+
+        void OpenCards(bool test)
         {
+            if (cards != null && cardsTest != test) { cards.Close(); cards = null; }   // 开着的是另一种模式：关掉重开
+            cardsTest = test;
             if (cards == null)
             {
-                cards = new CardsWindow(this, env);
+                cards = new CardsWindow(this, env, test);
                 cards.Closed += () => { cards = null; _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
             }
             cards.Show();
@@ -82,7 +87,7 @@ namespace CrossPet
             {
                 var payload = new Dictionary<string, object>
                 {
-                    ["sets"] = CardSets(), ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current,
+                    ["sets"] = CardSets(), ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
                     ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
                 };
                 if (current != null)
@@ -96,7 +101,7 @@ namespace CrossPet
                 }
                 run($"restoreCards({SavedCardsJson()}); setCards({Store.Json.Serialize(payload)})");
             }
-            if (m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);
+            if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);   // 测试模式不写真存档
         }
 
         /// <summary>菜单是每次右键现建的：先用上一次的结果，同时问一次桌宠页面，下次右键就是新的</summary>

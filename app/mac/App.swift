@@ -143,6 +143,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // 卡册（App+Cards.swift）
     var cardsWindow: NSWindow?
     var cardsWeb: WKWebView?
+    var cardsTest = false                     // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）
     var cardsBadge = false                    // 现在能领包：右键菜单写「卡册 ●」
     // 小本子（App+Notebook.swift）
     var notebookPanel: NSPanel?

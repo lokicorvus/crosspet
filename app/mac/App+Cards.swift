@@ -36,7 +36,12 @@ extension App {
 
     // MARK: 窗口
 
-    @objc func openCards() {
+    @objc func openCards() { showCards(test: false) }
+    @objc func openCardsTest() { showCards(test: true) }
+
+    func showCards(test: Bool) {
+        if let w = cardsWindow, cardsTest != test { w.close() }   // 开着的是另一种模式：关掉重开
+        cardsTest = test
         if let w = cardsWindow {
             NSApp.activate(ignoringOtherApps: true)
             w.makeKeyAndOrderFront(nil)
@@ -49,7 +54,7 @@ extension App {
         config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: Self.fitHeight(700)),
                          styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-        w.title = Lang.t("CrossPet 卡册")
+        w.title = Lang.t("CrossPet 卡册") + (test ? " · " + Lang.t("测试模式") : "")
         w.isReleasedWhenClosed = false
         w.minSize = NSSize(width: 720, height: 520)
         w.center()
@@ -73,7 +78,7 @@ extension App {
     func handleCards(_ body: Any) {
         guard let d = body as? [String: Any], let v = cardsWeb else { return }
         if d["cardsReady"] as? Bool == true {
-            var payload: [String: Any] = ["sets": cardSets(), "spriteBase": "../", "names": displayNames, "lang": Lang.current]
+            var payload: [String: Any] = ["sets": cardSets(), "spriteBase": "../", "names": displayNames, "lang": Lang.current, "test": cardsTest]
             if let id = currentId {
                 if let accent = accents[id] { payload["accent"] = accent }
                 let skin = (defaults.dictionary(forKey: "skins") as? [String: String])?[id] ?? ""
@@ -82,7 +87,7 @@ extension App {
             let json = (try? JSONSerialization.data(withJSONObject: payload)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
             v.evaluateJavaScript("restoreCards(\(savedCardsJSON())); setCards(\(json))", completionHandler: nil)
         }
-        if let store = d["cardsStore"] as? [String: Any] { saveCardsFile(store) }
+        if !cardsTest, let store = d["cardsStore"] as? [String: Any] { saveCardsFile(store) }   // 测试模式不写真存档（网页本来也不发，这里再拦一道）
     }
 
     // MARK: 菜单上的点（现在能领包）

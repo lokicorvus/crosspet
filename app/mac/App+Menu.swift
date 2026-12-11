@@ -89,6 +89,7 @@ extension App {
         add(menu, "反馈问题…", #selector(openFeedback))
         if NSEvent.modifierFlags.contains(.option) {  // 按住 ⌥ 右键才出现：给自己换立绘、加角色的人检查效果用
             add(menu, "开发者控制台…", #selector(openDevConsole))
+            add(menu, "卡册（测试模式）", #selector(openCardsTest))   // 包和星屑不限、另存测试存档
         }
         add(menu, "回到右下角", #selector(resetPosition))
         // 藏着时（只能从菜单栏图标打开菜单）写成「取消隐藏」，不然看不出来怎么叫她回来（1.4.x 用户反馈：暂时隐藏之后不出来了）

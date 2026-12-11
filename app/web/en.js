@@ -602,5 +602,9 @@ globalThis.EN =
 "卡册 ●": "Cards ●",
 "沿虚线划开（左右都行），或者点一下": "Swipe along the dotted line (either way), or just tap",
 "卡册 · 第 {0#} 弹 · {1#} 张": "Cards · Set {0} · {1} cards",
-"{0} 专包 · {1#} 张": "{0} pack · {1} cards"
+"{0} 专包 · {1#} 张": "{0} pack · {1} cards",
+"测试模式": "Test mode",
+"包和星屑不限。抽到的卡单独存一份，不进你的卡册": "Unlimited packs and dust. Cards you pull here are saved separately and don't go into your album.",
+"清空测试存档": "Clear test save",
+"卡册（测试模式）": "Cards (test mode)"
 }

@@ -43,7 +43,7 @@ namespace CrossPet
             menu.Items.Add(Item("摸摸头", () => Js("handleClick('pat')")));
             menu.Items.Add(Item("戳一下", () => Js("handleClick('poke')")));
             menu.Items.Add(Item("我们的小本子", OpenOwnNotebook));
-            menu.Items.Add(Item(cardsBadge ? "卡册 ●" : "卡册", OpenCards));
+            menu.Items.Add(Item(cardsBadge ? "卡册 ●" : "卡册", () => OpenCards(false)));
             _ = RefreshCardsBadge();
             var eggItem = Item("召唤彩蛋", () => Js("playEgg(true)"));
             eggItem.Enabled = eggAllowed;   // 有别的桌宠在场时不演彩蛋（页面发 eggAllowed:false）
@@ -102,6 +102,7 @@ namespace CrossPet
             if (developer)
             {
                 menu.Items.Add(Item("开发者控制台…", OpenDev));
+                menu.Items.Add(Item("卡册（测试模式）", () => OpenCards(true)));   // 包和星屑不限、另存测试存档
                 menu.Items.Add(Item("测试渲染失败并重启…", () =>
                 {
                     if (MessageBox.Show("这会主动触发渲染失败的恢复流程，桌宠及设置窗口会关闭，然后尝试自动重开。是否继续？",
