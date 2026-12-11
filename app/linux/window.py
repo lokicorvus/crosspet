@@ -189,6 +189,8 @@ class PetSurface:
         self._hit_rects: list[Rect] = []
         self._slide_timer: int | None = None
         self._current_monitor_name: str | None = None
+        self._current_gdk_monitor: Gdk.Monitor | None = None
+        self._mon_removed_sig: tuple[Any, int] | None = None
         self._x11_noncomp_logged = False
 
         self._on_click = on_click
@@ -210,6 +212,9 @@ class PetSurface:
         self._shake_said = 0.0
         self._last_fallback_drag = 0.0
         self._pointer_over = False
+        # 拖动中固定住 layer surface 所属的显示器，见 set_geometry
+        self._drag_monitor: MonitorRect | None = None
+        self._drag_gdk_monitor: Gdk.Monitor | None = None
 
         self.win = Gtk.Window(type=Gtk.WindowType.TOPLEVEL)
         self.win.set_title("CrossPet")
@@ -270,6 +275,9 @@ class PetSurface:
             self.webview.connect("web-process-terminated", lambda _wv, _reason: on_crash())
 
         if interactive_bridge:
+            self.win.add_events(Gdk.EventMask.KEY_PRESS_MASK | Gdk.EventMask.FOCUS_CHANGE_MASK)
+            self.win.connect("focus-out-event", self._on_focus_out)
+            self.win.connect("key-press-event", self._on_key_press)
             self.webview.add_events(
                 Gdk.EventMask.BUTTON_PRESS_MASK
                 | Gdk.EventMask.BUTTON_RELEASE_MASK
@@ -281,8 +289,13 @@ class PetSurface:
             self.webview.connect("button-press-event", self._on_button_press)
             self.webview.connect("motion-notify-event", self._on_motion)
             self.webview.connect("button-release-event", self._on_button_release)
+            self.webview.connect("grab-broken-event", self._on_grab_broken)
             self.webview.connect("enter-notify-event", self._on_enter)
             self.webview.connect("leave-notify-event", self._on_leave)
+            display = Gdk.Display.get_default()
+            if display is not None:
+                hid = display.connect("monitor-removed", self._on_monitor_removed)
+                self._mon_removed_sig = (display, hid)
 
         self.set_geometry(initial_rect.x, initial_rect.y, initial_rect.w, initial_rect.h)
 
@@ -314,6 +327,20 @@ class PetSurface:
 
     def close(self) -> None:
         self.cancel_slide()
+        self._down_local = None
+        self._down_global = None
+        self._dragged = False
+        self._shook = False
+        self._drag_monitor = None
+        self._drag_gdk_monitor = None
+        sig = getattr(self, "_mon_removed_sig", None)
+        if sig is not None:
+            display, hid = sig
+            self._mon_removed_sig = None
+            try:
+                display.disconnect(hid)
+            except Exception:
+                pass
         try:
             self.webview.stop_loading()
         except Exception:
@@ -354,6 +381,8 @@ class PetSurface:
     def set_hidden(self, hidden: bool) -> None:
         if hidden == self.hidden:
             return
+        if hidden and getattr(self, "_down_local", None) is not None:
+            self._end_drag(commit=False)
         self.hidden = hidden
         if not self.use_layer_shell:
             screen = self.win.get_screen()
@@ -372,6 +401,8 @@ class PetSurface:
     def set_yielding(self, yielding: bool) -> None:
         if yielding == self.yielding:
             return
+        if yielding and getattr(self, "_down_local", None) is not None:
+            self._end_drag(commit=False)
         self.yielding = yielding
         self._apply_input_region()
 
@@ -403,12 +434,32 @@ class PetSurface:
             except Exception:
                 pass
 
+    @staticmethod
+    def _select_monitor(x: float, y: float, w: float, h: float, mons: list[MonitorRect]) -> MonitorRect | None:
+        """Pick the monitor owning rect (x, y, w, h) by max overlap area, then nearest edge."""
+        if not mons:
+            return None
+        cx, cy = x + w / 2.0, y + h / 2.0
+
+        def _overlap(m: MonitorRect) -> float:
+            iw = min(x + w, m.frame.max_x) - max(x, m.frame.min_x)
+            ih = min(y + h, m.frame.max_y) - max(y, m.frame.min_y)
+            return max(0.0, iw) * max(0.0, ih)
+
+        best = max(mons, key=lambda m: (_overlap(m), m.frame.contains_point(cx, cy), m.focused))
+        if _overlap(best) > 0.0:
+            return best
+
+        def _dist2(m: MonitorRect) -> float:
+            dx = max(m.x - cx, 0.0, cx - m.frame.max_x)
+            dy = max(m.y - cy, 0.0, cy - m.frame.max_y)
+            return dx * dx + dy * dy
+
+        return min(mons, key=lambda m: (_dist2(m), not m.focused))
+
     def _find_monitor_and_gdk(self, x: float, y: float, w: float, h: float) -> tuple[MonitorRect | None, Gdk.Monitor | None]:
         mons = self.wm.monitors()
-        cx, cy = x + w / 2.0, y + h / 2.0
-        target = next((m for m in mons if m.frame.contains_point(cx, cy)), None)
-        if target is None and mons:
-            target = next((m for m in mons if m.focused), mons[0])
+        target = self._select_monitor(x, y, w, h, mons)
 
         gdk_mon: Gdk.Monitor | None = None
         display = Gdk.Display.get_default()
@@ -417,6 +468,10 @@ class PetSurface:
                 best_dist = float("inf")
                 for i in range(display.get_n_monitors()):
                     gm = display.get_monitor(i)
+                    conn = gm.get_connector() if hasattr(gm, "get_connector") else None
+                    if conn and conn == target.name:
+                        gdk_mon = gm
+                        break
                     gg = gm.get_geometry()
                     dist = abs(gg.x - target.x) + abs(gg.y - target.y)
                     if dist < best_dist:
@@ -437,14 +492,28 @@ class PetSurface:
         self.win.set_size_request(iw, ih)
         self.win.resize(iw, ih)
         if self.use_layer_shell:
-            mon, gdk_mon = self._find_monitor_and_gdk(x, y, w, h)
-            if gdk_mon is not None:
-                mname = mon.name if mon else ""
-                if mname != self._current_monitor_name:
-                    self._current_monitor_name = mname
-                    GtkLayerShell.set_monitor(self.win, gdk_mon)
-            ox = mon.x if mon else 0.0
-            oy = mon.y if mon else 0.0
+            # 拖动时不要换 wl_output：gtk_layer_set_monitor 会把窗口重映射一遍，
+            # wl_pointer 的隐式抓取随旧表面一起销毁，拖动当场断掉（跨屏就得重新按一次）。
+            # KWin 会把 layer surface 画到所属 output 之外，所以拖动期间留在起始屏、
+            # 让 margin 变负 / 超出屏宽就行；松手后再换回来（见 _end_drag）。
+            if self._drag_monitor is not None and self.wm.layer_shell_spans_outputs:
+                mon, gdk_mon = self._drag_monitor, self._drag_gdk_monitor
+            else:
+                mon, gdk_mon = self._find_monitor_and_gdk(x, y, w, h)
+                if gdk_mon is not None:
+                    mname = mon.name if mon else ""
+                    cur_gdk = getattr(self, "_current_gdk_monitor", None)
+                    if gdk_mon != cur_gdk or mname != self._current_monitor_name:
+                        self._current_monitor_name = mname
+                        self._current_gdk_monitor = gdk_mon
+                        GtkLayerShell.set_monitor(self.win, gdk_mon)
+            if mon is not None:
+                ox, oy = mon.x, mon.y
+            elif gdk_mon is not None:
+                gg = gdk_mon.get_geometry()
+                ox, oy = float(gg.x), float(gg.y)
+            else:
+                ox, oy = 0.0, 0.0
             GtkLayerShell.set_margin(self.win, GtkLayerShell.Edge.LEFT, int(round(x - ox)))
             GtkLayerShell.set_margin(self.win, GtkLayerShell.Edge.TOP, int(round(y - oy)))
         else:
@@ -492,16 +561,108 @@ class PetSurface:
         self._pointer_over = False
         return False
 
+    def _rebind_and_clamp_on_release(self, frozen_output: bool) -> MonitorRect | None:
+        x, y, w, h = self.rect.x, self.rect.y, self.rect.w, self.rect.h
+        mons = self.wm.monitors() if hasattr(self.wm, "monitors") else []
+        mon = self._select_monitor(x, y, w, h, mons)
+        if mon is not None:
+            top_fn = getattr(self, "_top_room", None)
+            room = max(0.0, top_fn() if top_fn else 0.0)
+            has_above = any(
+                m != mon and m.frame.max_y <= mon.frame.min_y + 2.0 and m.frame.min_x < x + w and m.frame.max_x > x
+                for m in mons
+            )
+            has_below = any(
+                m != mon and m.frame.min_y >= mon.frame.max_y - 2.0 and m.frame.min_x < x + w and m.frame.max_x > x
+                for m in mons
+            )
+            if not has_above:
+                y = max(y, mon.work_y - room)
+            if not has_below:
+                y = min(y, max(mon.work_y - room, mon.work_area.max_y - h))
+        if frozen_output or y != self.rect.y:
+            self.set_geometry(x, y, w, h)
+        return mon
+
+    def _clamp_horizontal_after_release(self, mon: MonitorRect) -> None:
+        x, y, w, h = self.rect.x, self.rect.y, self.rect.w, self.rect.h
+        mons = self.wm.monitors() if hasattr(self.wm, "monitors") else []
+        if not mons:
+            return
+        has_left = any(
+            m != mon and m.frame.min_y < y + h and m.frame.max_y > y and abs(m.frame.max_x - mon.frame.min_x) < 2.0
+            for m in mons
+        )
+        has_right = any(
+            m != mon and m.frame.min_y < y + h and m.frame.max_y > y and abs(m.frame.min_x - mon.frame.max_x) < 2.0
+            for m in mons
+        )
+        nx = x
+        if not has_left and nx < mon.work_x:
+            nx = mon.work_x
+        if not has_right and nx + w > mon.work_area.max_x:
+            nx = max(mon.work_x, mon.work_area.max_x - w)
+        if nx != x:
+            self.set_geometry(nx, y, w, h)
+
+    def _end_drag(self, *, commit: bool) -> None:
+        was_dragged = self._dragged
+        was_shook = self._shook
+        frozen_output = self._drag_monitor is not None
+        self._down_local = None
+        self._down_global = None
+        self._dragged = False
+        self._shook = False
+        self._drag_monitor = None
+        self._drag_gdk_monitor = None
+        if not was_dragged:
+            return
+        mon = self._rebind_and_clamp_on_release(frozen_output)
+        pre_cb_pos = (self.rect.x, self.rect.y)
+        if commit and self._on_drag_end:
+            self._on_drag_end(was_shook)
+        if (
+            mon is not None
+            and getattr(self, "_slide_timer", None) is None
+            and (self.rect.x, self.rect.y) == pre_cb_pos
+        ):
+            self._clamp_horizontal_after_release(mon)
+
+    def _on_grab_broken(self, _w: Gtk.Widget, _ev: Any) -> bool:
+        if self._down_local is not None:
+            self._end_drag(commit=True)
+        return False
+
+    def _on_focus_out(self, _w: Gtk.Widget, _ev: Any) -> bool:
+        if self._down_local is not None:
+            self._end_drag(commit=True)
+        return False
+
+    def _on_key_press(self, _w: Gtk.Widget, ev: Any) -> bool:
+        if ev.keyval == Gdk.KEY_Escape and self._down_local is not None:
+            self._end_drag(commit=False)
+            return True
+        return False
+
+    def _on_monitor_removed(self, _display: Any, _mon: Any) -> None:
+        if self._drag_monitor is not None:
+            self._end_drag(commit=True)
+
     def _on_button_press(self, _w: Gtk.Widget, ev: Gdk.EventButton) -> bool:
         if ev.button == 3:
+            if self._down_local is not None:
+                self._end_drag(commit=False)
             shift = bool(ev.state & Gdk.ModifierType.SHIFT_MASK)
             if self._on_menu:
                 self._on_menu(ev, shift)
             return True
         if ev.button == 1:
+            self.cancel_slide()
             self._down_local = (float(ev.x), float(ev.y))
             self._down_global = self._global_cursor(ev)
             self._origin_at = (self.rect.x, self.rect.y)
+            self._drag_monitor = None
+            self._drag_gdk_monitor = None
             self._dragged = False
             self._shook = False
             self._swing_x = 0.0
@@ -512,7 +673,10 @@ class PetSurface:
 
     def _on_motion(self, _w: Gtk.Widget, ev: Gdk.EventMotion) -> bool:
         self._pointer_over = True
-        if self._down_local is None or not (ev.state & Gdk.ModifierType.BUTTON1_MASK):
+        if self._down_local is None:
+            return False
+        if not (ev.state & Gdk.ModifierType.BUTTON1_MASK):
+            self._end_drag(commit=True)
             return False
 
         cur = self._global_cursor(ev)
@@ -537,6 +701,10 @@ class PetSurface:
             if abs(dx) + abs(dy) <= 3.0:
                 return True
             self._dragged = True
+            if self.use_layer_shell and self.wm.layer_shell_spans_outputs:
+                self._drag_monitor, self._drag_gdk_monitor = self._find_monitor_and_gdk(
+                    self.rect.x, self.rect.y, self.rect.w, self.rect.h
+                )
             self._swing_x = gx
             self._swing_dir = 0.0
             self._swings = []
@@ -561,25 +729,30 @@ class PetSurface:
                 if self._on_shake:
                     self._on_shake()
 
-        mon, _ = self._find_monitor_and_gdk(nx, ny, self.rect.w, self.rect.h)
+        mons = self.wm.monitors() if hasattr(self.wm, "monitors") else []
+        mon = self._select_monitor(nx, ny, self.rect.w, self.rect.h, mons)
         if mon is not None:
             room = max(0.0, self._top_room() if self._top_room else 0.0)
-            ny = max(mon.work_y - room, ny)
+            upper = [
+                m
+                for m in mons
+                if m != mon
+                and m.frame.min_y < mon.frame.min_y
+                and m.frame.max_x > nx
+                and m.frame.min_x < nx + self.rect.w
+            ]
+            ceil_mon = min(upper, key=lambda m: m.work_y) if upper else mon
+            ny = max(ceil_mon.work_y - room, ny)
         self.set_geometry(nx, ny, self.rect.w, self.rect.h)
         return True
 
     def _on_button_release(self, _w: Gtk.Widget, ev: Gdk.EventButton) -> bool:
         if ev.button != 1 or self._down_local is None:
             return False
-        was_dragged = self._dragged
-        was_shook = self._shook
-        self._down_local = None
-        self._down_global = None
-        self._dragged = False
-        if was_dragged:
-            if self._on_drag_end:
-                self._on_drag_end(was_shook)
+        if self._dragged:
+            self._end_drag(commit=True)
         else:
+            self._end_drag(commit=False)
             if self._on_click:
                 self._on_click(float(ev.x) / self.zoom, float(ev.y) / self.zoom)
         return True
