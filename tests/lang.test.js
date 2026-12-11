@@ -99,7 +99,19 @@ test('英文：小本子里通用的批注、留言、提示和桌宠自己拼�
 })
 
 test('设置页和卡册都引共用样式 ui-base.css，颜色变量只在那里定义', () => {
-  for (const f of ['settings.html']) assert.match(web(f), /href="ui-base\.css"/, f)
+  for (const f of ['settings.html', 'cards.html']) assert.match(web(f), /href="ui-base\.css"/, f)
   assert.match(web('ui-base.css'), /--accent:/)
   assert.doesNotMatch(web('settings.html'), /--accent:\s*color-mix/)
+})
+
+test('卡册页接上了 lang.js，写着的字都有译文', () => {
+  const html = web('cards.html')
+  assert.match(html, /src="lang\.js"/)
+  const t = html.split('<script')[0].replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>/g, '').replace(/<(\w+)[^>]*data-no-lang[^>]*>[^<]*<\/\1>/g, '')
+  const miss = []
+  for (const m of t.matchAll(/>([^<>]+)<|(?:title|placeholder|aria-label)="([^"]*)"/g)) { const s = (m[1] || m[2]).trim(); if (HAN.test(s) && HAN.test(english(s))) miss.push(s) }
+  // 脚本里拼出来的字（按钮、副标题、空状态）
+  for (const s of ['可以领了', '还要 {0}', '{0} 张 · 免费', '{0} 张 · {1} 星屑', '全部角色', '全部档位', '综合包', '{0} 专包', '+{0} 星屑', '已收集 {0} / {1}', 'N 卡 {0} / {1}', '领 3 包', '收下'])
+    if (HAN.test(english(s.replace(/\{\d\}/g, '2')))) miss.push(s)
+  assert.deepEqual(miss, [])
 })

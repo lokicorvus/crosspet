@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrossPet 卡册</title>
+<link rel="stylesheet" href="ui-base.css">
+<style>
+/* 卡册：样子照设置页（共用 ui-base.css：颜色跟当前角色、跟系统深浅色）。开包、看大图在暗幕里，演完回到原界面。
+   设计 docs/superpowers/specs/2026-12-10-抽卡-design.md；判断在 cards-rules / cards-store / cards-view.js */
+.hero select { margin-top: 2px; }
+.hidden { display: none !important; }
+.tabs { justify-content: flex-start; gap: 6px; }   /* 只有两个标签：靠左，不像设置页那样撑满 */
+.card .body { padding: 6px 16px 14px; }
+.row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row .grow { flex: 1; min-width: 0; }
+.muted { color: var(--muted); }
+.stat { display: inline-flex; gap: 14px; color: var(--muted); }
+.stat span { font-variant-numeric: tabular-nums; }
+/* 商店：一格一个包 */
+.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; padding: 8px 16px 16px; }
+.pack { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
+.pack img { width: 72px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
+.pack:hover:not(:disabled) img { transform: translateY(-3px) rotate(-2deg); }
+.pack b { font-size: 12.5px; }
+.pack small { color: var(--muted); font-size: 11.5px; }
+/* 图鉴 */
+.filters { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 6px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { border-radius: 14px; padding: 2px 11px; font-size: 12px; }
+.chip.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* pet 筛选：探头小头像，选中描主题色 */
+.chip.face-chip { width: 34px; height: 34px; padding: 0; border-radius: 10px; overflow: hidden; }
+.chip.face-chip img { width: 100%; height: 100%; object-fit: cover; object-position: left bottom; }
+.chip.face-chip.on { box-shadow: 0 0 0 2px var(--accent); background: var(--field); }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 8px 16px 16px; }
+.grid .slot.wide { grid-column: span 2; }
+.slot { all: unset; cursor: default; display: block; }
+.slot.have { cursor: zoom-in; }
+/* 一张卡的正面：画铺满、细边、角标、名字、编号（发光边在下一步换成照 glow.html 的那套） */
+.face { position: relative; aspect-ratio: 2 / 3; border-radius: 9px; overflow: hidden; background: #ddd8d2; --edge: #cfd5dc; box-shadow: 0 0 0 2px var(--edge), 0 3px 8px rgba(0, 0, 0, .18); }
+.face.wide { aspect-ratio: 3 / 2; }
+.face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.face.t-N { --edge: #e6e9ee; background: #fbfaf7; }
+.face.t-R { --edge: #6f9fea; }
+.face.t-SR { --edge: #a77ff0; }
+.face.t-SSR { --edge: #e9b43c; }
+.face.t-UR { --edge: #ff8fc0; box-shadow: 0 0 0 2px #ffd36e, 0 0 0 4px #7eb8ff, 0 3px 8px rgba(0, 0, 0, .18); }
+.face.t-LR { --edge: #fff3c4; box-shadow: 0 0 0 2px #fff8de, 0 0 0 4px #ff8fc0, 0 3px 8px rgba(0, 0, 0, .18); }
+/* N 卡：铅笔线背景 + 立绘（只缩不放，脚踩在 81% 高）+ 身后一圈淡灰影 */
+.face .nbg { object-fit: cover; }
+.face .spr { position: absolute; left: 50%; bottom: 19%; max-width: 78%; max-height: 68%; width: auto; height: auto; inset: auto auto 19% 50%; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .4)); }
+.face .tag { position: absolute; left: 6px; top: 6px; font: 700 10px/1 -apple-system, "Segoe UI", sans-serif; padding: 3px 6px; border-radius: 6px; color: #fff; background: rgba(0, 0, 0, .45); letter-spacing: .5px; }
+.face .cap { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; align-items: flex-end; gap: 4px; padding: 14px 7px 5px; background: linear-gradient(transparent, rgba(0, 0, 0, .55)); color: #fff; font-size: 10.5px; line-height: 1.2; }
+.face .cap b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.face .cap span { opacity: .85; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.face .count { position: absolute; right: 6px; top: 6px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); padding: 1px 6px; border-radius: 8px; }
+/* 没抽到：卡背压暗 + 编号 */
+.face.miss { --edge: var(--line); background: var(--off); }
+.face.miss > img { filter: grayscale(1) brightness(.55); opacity: .5; }
+.face.miss .no { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
+.empty { padding: 30px 16px; text-align: center; color: var(--muted); }
+/* 暗幕：看大图、开包 */
+.veil { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(12, 10, 14, .82); opacity: 0; pointer-events: none; transition: opacity .25s; }
+.veil.show { opacity: 1; pointer-events: auto; }
+#view .big { height: min(82vh, 760px); perspective: 900px; }
+#view .big.wide { height: auto; width: min(86vw, 1100px); }
+#view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; box-shadow: 0 0 0 3px var(--edge), 0 20px 50px rgba(0, 0, 0, .5); }
+#view .big.wide .face { height: auto; width: 100%; }
+#view .face .tag { font-size: 13px; left: 12px; top: 12px; }
+#view .face .cap { font-size: 15px; padding: 30px 14px 10px; }
+#view .laser { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) calc(var(--lx, 50%) - 6%), rgba(160, 220, 255, .22) var(--lx, 50%), rgba(255, 170, 230, .18) calc(var(--lx, 50%) + 6%), transparent 70%); }
+#spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; }
+#spread .slot { width: clamp(120px, 17vw, 200px); }
+#spread .slot.wide { width: clamp(220px, 34vw, 400px); }
+#spread .new { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 800; color: #fff; background: #e0303f; padding: 1px 6px; border-radius: 8px; }
+#spread .dust { display: block; text-align: center; margin-top: 6px; font-size: 11.5px; color: #e9dfff; }
+.veil button.primary { min-width: 120px; }
+@media (max-width: 560px) { .hero-pet { display: none; } }
+</style></head>
+<body>
+<header class="hero">
+  <div class="hero-text"><h1>卡册</h1><div class="sub" id="sub"></div>
+    <select id="setSel" class="hidden" aria-label="哪一弹"></select></div>
+  <div class="hero-pet" aria-hidden="true"><img id="heroImg" class="hidden" alt=""></div>
+</header>
+<nav class="tabs" id="tabs"><button data-go="shop" class="on">商店</button><button data-go="album">图鉴</button></nav>
+
+<section class="card on" data-tab="shop" id="claimCard">
+  <h2>领包</h2>
+  <div class="body row">
+    <button class="primary" id="claim">领 3 包</button>
+    <span class="grow muted" id="claimNote"></span>
+    <span class="stat"><span id="packsLeft"></span><span id="dust"></span></span>
+  </div>
+</section>
+<section class="card on" data-tab="shop">
+  <h2>卡包<em>综合包每 3 小时领一次；星屑能买综合包和角色专包</em></h2>
+  <div class="packs" id="packs"></div>
+</section>
+<section class="card" data-tab="album">
+  <h2>图鉴</h2>
+  <div class="filters"><div class="chips" id="petChips"></div><div class="chips" id="tierChips"></div></div>
+  <div class="grid" id="grid"></div>
+</section>
+<div class="card empty hidden" id="empty">还没有卡包</div>
+
+<div class="veil" id="view" role="dialog" aria-label="看大图"><div class="big" id="big"></div></div>
+<div class="veil" id="stage" role="dialog" aria-label="开包"><div id="spread"></div><button class="primary" id="keep">收下</button></div>
+
+<script src="zh-hant.js"></script>
+<script src="en.js"></script>
+<script src="lang.js"></script>
+<script src="cards-rules.js"></script>
+<script src="cards-store.js"></script>
+<script src="cards-view.js"></script>
+<script>
+// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang })、restoreCards(saved)
+// 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）
+const $ = id => document.getElementById(id)
+const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(msg) : window.webkit?.messageHandlers?.cards?.postMessage(msg)
+const KEY = 'crosspet-cards'
+const BACK = 'img/card-back.webp'
+const TIER_NAMES = ['N', 'R', 'SR', 'SSR', 'UR', 'LR']
+
+let sets = [], spriteBase = '', names = {}, current = null   // current：选中的那一弹 { m, list }
+let filter = {}
+
+// ---- 存档 ----
+function readStore() {
+  try { return CardsStore.merge(JSON.parse(localStorage.getItem(KEY) || 'null'), null) || CardsStore.empty() } catch { return CardsStore.empty() }
+}
+let state = readStore()
+function save(next) {
+  state = next
+  try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
+  post({ cardsStore: state })
+}
+function restoreCards(saved) {
+  const merged = CardsStore.merge(readStore(), saved) || CardsStore.empty()
+  const json = JSON.stringify(merged)
+  state = merged
+  try { localStorage.setItem(KEY, json) } catch {}
+  if (json !== JSON.stringify(saved)) post({ cardsStore: merged })
+  render()
+}
+
+// ---- 外壳给数据 ----
+function setCards(p) {
+  gotCards = true
+  sets = (p.sets || []).filter(s => s && s.id && s.data && typeof s.data === 'object')
+  spriteBase = p.spriteBase || ''
+  names = p.names || {}
+  if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) document.documentElement.style.setProperty('--c', p.accent)
+  if (p.lang && window.setLanguage) setLanguage(p.lang)
+  if (p.hero) { $('heroImg').src = p.hero; $('heroImg').classList.remove('hidden') }
+  const sel = $('setSel')
+  sel.innerHTML = ''
+  for (const s of sets) sel.append(new Option(s.id, s.id))
+  sel.classList.toggle('hidden', sets.length < 2)
+  pick(sets.length ? sets[sets.length - 1].id : null)   // 默认最新一弹
+}
+function pick(id) {
+  const s = sets.find(x => x.id === id)
+  current = s ? { m: CardsView.model(s, spriteBase, names), list: CardsRules.cardList(s.data) } : null
+  if (s) $('setSel').value = id
+  filter = {}
+  buildChips()
+  render()
+}
+$('setSel').onchange = e => pick(e.target.value)
+
+// ---- 标签页 ----
+function showTab(tab) {
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.go === tab)
+  for (const c of document.querySelectorAll('.card[data-tab]')) c.classList.toggle('on', c.dataset.tab === tab)
+}
+for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => showTab(b.dataset.go)
+
+// ---- 画 ----
+function face(c, { have = 1, big = false } = {}) {
+  const el = document.createElement('div')
+  el.className = `face t-${c.tier}` + (c.wide ? ' wide' : '') + (have ? '' : ' miss')
+  if (!have) {
+    el.innerHTML = `<img alt=""><span class="no"></span>`
+    el.querySelector('img').src = BACK
+    el.querySelector('.no').textContent = c.label
+    return el
+  }
+  if (c.tier === 'N') {
+    el.innerHTML = `<img class="nbg" alt=""><img class="spr" alt="">`
+    if (current?.m.nBack) el.querySelector('.nbg').src = current.m.nBack
+    else el.querySelector('.nbg').remove()
+    el.querySelector('.spr').src = c.sprite
+  } else {
+    el.innerHTML = `<img alt="">`
+    el.querySelector('img').src = big ? c.img : c.thumb
+  }
+  el.insertAdjacentHTML('beforeend', `<span class="tag" data-no-lang></span><span class="cap"><b data-no-lang></b><span data-no-lang></span></span>`)
+  el.querySelector('.tag').textContent = c.tier
+  el.querySelector('.cap b').textContent = c.name
+  el.querySelector('.cap span').textContent = c.label
+  if (have > 1) el.insertAdjacentHTML('beforeend', `<span class="count" data-no-lang>×${have}</span>`)
+  return el
+}
+
+function render() {
+  const has = !!current
+  $('empty').classList.toggle('hidden', has)
+  for (const c of document.querySelectorAll('.card[data-tab]')) c.classList.toggle('hidden', !has)
+  $('tabs').classList.toggle('hidden', !has)
+  if (!has) { $('sub').textContent = ''; return }
+  const { m } = current
+  const all = CardsView.album(m, state, {})
+  const main = all.filter(c => c.tier !== 'N'), ns = all.filter(c => c.tier === 'N')
+  // 「已收集」只数编号在总数以内的（LR 编在总数之后，不算进分母）；N 卡单独数
+  const got = a => a.filter(c => c.have > 0).length
+  $('sub').textContent = `${m.id} · 已收集 ${got(main.filter(c => c.tier !== 'LR'))} / ${m.total} · N 卡 ${got(ns)} / ${ns.length}`
+  renderShop()
+  // 图鉴
+  const grid = $('grid')
+  grid.innerHTML = ''
+  for (const c of CardsView.album(m, state, filter)) {
+    const b = document.createElement('button')
+    b.className = 'slot' + (c.wide ? ' wide' : '') + (c.have ? ' have' : '')
+    b.setAttribute('aria-label', c.have ? `${c.name} ${c.label}` : c.label)
+    b.append(face(c, { have: c.have }))
+    if (c.have) b.onclick = () => openView(c)
+    grid.append(b)
+  }
+}
+
+function renderShop() {
+  const { m, list } = current
+  const s = CardsView.shop(state, m, list, Date.now())
+  $('packsLeft').textContent = `手上 ${s.packsLeft} 包`
+  $('dust').textContent = `星屑 ${s.dust}`
+  $('claim').disabled = !s.claim.ready
+  $('claimNote').textContent = s.claim.ready ? '可以领了' : `还要 ${s.claim.wait}`
+  const box = $('packs')
+  box.innerHTML = ''
+  for (const p of s.packs) {
+    const b = document.createElement('button')
+    b.className = 'pack'
+    b.disabled = !p.canOpen
+    b.innerHTML = `<img alt=""><b></b><small></small>`
+    b.querySelector('img').src = m.packArt[p.kind] || BACK
+    b.querySelector('b').textContent = p.name
+    b.querySelector('small').textContent = `${p.size} 张 · ` + (p.price === 'free' ? '免费' : `${p.price} 星屑`)
+    b.onclick = () => openPack(p.kind)
+    box.append(b)
+  }
+}
+
+function buildChips() {
+  const pets = $('petChips'), tiers = $('tierChips')
+  pets.innerHTML = tiers.innerHTML = ''
+  if (!current) return
+  const chip = (box, label, key, value, face) => {
+    const b = document.createElement('button')
+    b.className = 'chip' + ((filter[key] || '') === value ? ' on' : '') + (face ? ' face-chip' : '')
+    if (face) {
+      const img = new Image()
+      img.alt = ''
+      img.onerror = () => { img.remove(); b.classList.remove('face-chip'); b.textContent = label }   // 没有头像就写名字
+      img.src = face
+      b.append(img)
+      b.title = label
+      b.dataset.noLang = ''
+    } else b.textContent = label
+    b.onclick = () => { filter = { ...filter, [key]: value || undefined }; buildChips(); render() }
+    box.append(b)
+  }
+  chip(pets, '全部角色', 'pet', '')
+  for (const p of CardsRules.packKinds(current.list).filter(k => k !== 'all')) chip(pets, names[p] || p, 'pet', p, `${spriteBase}characters/${p}/avatar.webp`)
+  chip(tiers, '全部档位', 'tier', '')
+  for (const t of TIER_NAMES) if (current.m.cards.some(c => c.tier === t)) chip(tiers, t, 'tier', t)
+}
+
+// ---- 领包、开包 ----
+$('claim').onclick = () => {
+  const next = CardsStore.claim(state, Date.now())
+  if (next) { save(next); render() }
+}
+// 先写存档再演：演出中关窗口、刷新也不会丢卡、不会多扣包
+function openPack(kind) {
+  if (!current || $('stage').classList.contains('show')) return
+  const r = CardsStore.open(state, current.m.id, current.list, kind, Math.random)
+  if (!r) return
+  save(r.state)
+  showSpread(r.drawn)
+}
+function showSpread(drawn) {
+  const byKey = Object.fromEntries(current.m.cards.map(c => [c.key, c]))
+  const spread = $('spread')
+  spread.innerHTML = ''
+  for (const d of drawn) {
+    const c = byKey[d.key]
+    if (!c) continue
+    const slot = document.createElement('div')
+    slot.className = 'slot' + (c.wide ? ' wide' : '')
+    const f = face(c)
+    if (d.isNew) f.insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
+    slot.append(f)
+    if (d.dust) slot.insertAdjacentHTML('beforeend', `<span class="dust">+${d.dust} 星屑</span>`)
+    spread.append(slot)
+  }
+  $('stage').classList.add('show')
+}
+$('keep').onclick = () => { $('stage').classList.remove('show'); render() }
+
+// ---- 看大图：跟着鼠标倾斜，表面一道镭射 ----
+function openView(c) {
+  const big = $('big')
+  big.className = 'big' + (c.wide ? ' wide' : '')
+  big.innerHTML = ''
+  const f = face(c, { have: c.have, big: true })
+  f.insertAdjacentHTML('beforeend', '<span class="laser"></span>')
+  big.append(f)
+  $('view').classList.add('show')
+}
+function closeView() { $('view').classList.remove('show') }
+$('view').onclick = e => { if (!e.target.closest('.face')) closeView() }
+$('view').onmousemove = e => {
+  const f = $('big').querySelector('.face')
+  if (!f) return
+  const r = f.getBoundingClientRect()
+  const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
+  f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
+  f.style.setProperty('--lx', `${(x + .5) * 100}%`)
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeView(); if ($('stage').classList.contains('show')) $('keep').click() } })
+
+// 到了能领的时间按钮自己亮：每 30 秒、窗口重新可见时刷新
+setInterval(() => { if (current) renderShop() }, 30_000)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && current) renderShop() })
+
+// ---- 启动 ----
+let gotCards = false
+render()
+post({ cardsReady: true })
+// 开发用：浏览器里直接打开 cards.html?dev（仓库根目录起本地服务），读 build/卡册/CP-01
+if (/[?&]dev\b/.test(location.search)) setTimeout(async () => {
+  if (gotCards) return
+  try {
+    const data = await (await fetch('../../build/卡册/CP-01/cards.json')).json()
+    setCards({ sets: [{ id: data['弹'], base: '../../build/卡册/CP-01/', data }], spriteBase: '../../', names: { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }, hero: '../../characters/claude/idle.webp' })
+  } catch (e) { console.warn('dev 读弹包失败', e) }
+}, 1000)
+</script>
+</body></html>
