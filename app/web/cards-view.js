@@ -1,0 +1,92 @@
+// 卡册界面要的数据：弹包 + 存档 → 每张卡的编号、名字、图的地址，商店的按钮，开包用哪种演出。
+// 纯函数，只由卡册页面（cards.html）和桌宠页面（菜单上「有包可领」的点）调用。
+// 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md
+;(function (root) {
+  const Rules = root.CardsRules || (typeof require === 'function' ? require('./cards-rules.js') : null)
+  const Store = root.CardsStore || (typeof require === 'function' ? require('./cards-store.js') : null)
+  const own = (o, k) => (o && Object.hasOwn(o, k) ? o[k] : undefined)
+
+  // 卡上写的名字：一人写她，两人「A & B」，三人以上（群像）写全员
+  function cardName(pets, names) {
+    const n = p => own(names, p) || p
+    if (!pets.length) return 'CrossPet'
+    if (pets.length === 1) return n(pets[0])
+    if (pets.length === 2) return `${n(pets[0])} & ${n(pets[1])}`
+    return 'CrossPet 全员'
+  }
+
+  // set：外壳给的 { id, base, data }，base 是这一弹的图所在的地址前缀；spriteBase 是立绘（characters/…）的前缀
+  function model(set, spriteBase, names) {
+    const data = set.data || {}, base = set.base || ''
+    const total = data['总数'] || 0
+    const known = c => Rules.TIERS.includes(c.tier) && typeof c.key === 'string'
+    const main = (Array.isArray(data['卡']) ? data['卡'] : []).map(c => {
+      const pets = Rules.cardList({ 卡: [c] })[0]?.pets || []
+      return {
+        key: c['卡号'], tier: c['稀有度'], num: c['编号'], label: `${c['编号']}/${total}`, name: cardName(pets, names), pets,
+        img: base + c['图'], thumb: base + c['小图'], wide: !!c['横版'], sprite: null,
+      }
+    })
+    const n = (Array.isArray(data['N卡']) ? data['N卡'] : []).map(c => {
+      const pets = Rules.cardList({ N卡: [c] })[0]?.pets || []
+      return {
+        key: c['卡号'], tier: 'N', num: c['编号'], label: c['编号'], name: cardName(pets, names), pets,
+        img: null, thumb: null, wide: false, sprite: spriteBase + c['立绘'],
+      }
+    })
+    const packArt = { all: null }
+    for (const [pet, p] of Object.entries(data['卡包'] || {})) packArt[pet] = base + p
+    return { id: set.id, total, names, cards: [...main, ...n].filter(known), packArt, nBack: data['N卡背景'] ? base + data['N卡背景'] : null }
+  }
+
+  // 图鉴：主线按编号、N 卡排最后；按 pet、档位筛；带上有几张
+  function album(m, state, filter = {}) {
+    const owned = (own(state.sets, m.id) || { owned: {} }).owned
+    const order = c => (c.tier === 'N' ? 1 : 0)
+    return m.cards
+      .filter(c => (!filter.pet || c.pets.includes(filter.pet)) && (!filter.tier || c.tier === filter.tier))
+      .sort((a, b) => order(a) - order(b) || (a.num < b.num ? -1 : a.num > b.num ? 1 : 0))
+      .map(c => ({ ...c, have: own(owned, c.key) || 0 }))
+  }
+
+  // 还要等多久：「2 小时 15 分」「45 分」「不到 1 分」（分钟往上取整，整点不写「0 分」）
+  function waitText(ms) {
+    if (ms < 60_000) return '不到 1 分'
+    const total = Math.ceil(ms / 60_000), h = Math.floor(total / 60), m = total % 60
+    return [h ? `${h} 小时` : '', m ? `${m} 分` : ''].filter(Boolean).join(' ')
+  }
+
+  // 商店：领包一行、手上几包、星屑，和一格一格的卡包（综合包在前；免费包优先，没有了标星屑价）
+  function shop(state, m, list, nowMs) {
+    const at = Store.nextClaimAt(state, nowMs), ready = at <= nowMs
+    const left = Store.packsLeft(state)
+    const packs = [{ kind: 'all', name: '综合包', size: Rules.packSize('all'), price: left >= 1 ? 'free' : Rules.PACK_PRICE.all, canOpen: Store.canOpen(state, m.id, list, 'all') }]
+    for (const kind of Rules.packKinds(list)) {
+      if (kind === 'all') continue
+      packs.push({ kind, name: `${cardName([kind], m.names || {})} 专包`, size: Rules.packSize(kind), price: Rules.PACK_PRICE.pet, canOpen: Store.canOpen(state, m.id, list, kind) })
+    }
+    return { packsLeft: left, dust: Store.dustOf(state, m.id), claim: { ready, at, wait: ready ? '' : waitText(at - nowMs) }, packs }
+  }
+
+  const GLOW = ['R', 'SR', 'SSR']
+  const disguise = t => (t === 'UR' || t === 'LR' ? 'SSR' : t)
+  // 包里漏出来的光只看最好的那张；UR、LR 装成金（SSR），N 当 R
+  function packGlow(tiers) {
+    let best = 0
+    for (const t of tiers) best = Math.max(best, GLOW.indexOf(disguise(t === 'N' ? 'R' : t)))
+    return GLOW[best]
+  }
+  // 卡背开之前的光：UR、LR 也装成金
+  function backGlow(tier) { return disguise(tier) }
+
+  function revealKind(tier) {
+    return { N: 'flip', R: 'flip', SR: 'sparkle', SSR: 'ssr', UR: 'ur', LR: 'lr' }[tier] || 'flip'
+  }
+
+  // 菜单上「卡册」要不要标点：现在能领包
+  function badge(state, nowMs) { return Store.nextClaimAt(state, nowMs) <= nowMs }
+
+  const api = { cardName, model, album, waitText, shop, packGlow, backGlow, revealKind, badge }
+  root.CardsView = api
+  if (typeof module !== 'undefined') module.exports = api
+})(typeof window !== 'undefined' ? window : globalThis)
