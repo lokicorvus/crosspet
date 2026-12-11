@@ -1,6 +1,6 @@
 {
  "批次": "CP-01-UR",
- "说明": "UR 大人形态：卡种「UR-大人」（干净少噪点 + 专属礼服 + 宏大但干净的构图），参考图最后一张是 art/抽卡/UR定妆/<id>.webp。DeepSeek 两张 v2 loki 定了（2026-12-11）。2026-12-11 loki：所有角色都出；皮肤的大人卡作为隐藏卡（卡单里 \"稀有度\": \"隐藏\"，编号以「隐藏-」开头），和 UR 共用一份卡种规则。",
+ "说明": "UR 大人形态：卡种「UR-大人」（干净少噪点 + 专属礼服 + 宏大但干净的构图），参考图最后一张是 art/抽卡/UR定妆/<id>.webp。DeepSeek 两张 v2 loki 定了（2026-12-11）。2026-12-11 loki：所有角色都出；皮肤的大人卡作为隐藏卡（编号以「隐藏-」开头）；同日 loki 又定：隐藏卡就是特殊点的 UR，不另分档，卡单里 \"稀有度\": \"UR\"，和 UR 共用一份卡种规则。",
  "卡": [
   {
    "编号": "UR-deepseek-01",
@@ -135,7 +135,7 @@
     "art/抽卡/UR定妆/deepseek-hoodie.webp"
    ],
    "画面": "late evening in a cozy, spacious attic study that clearly belongs to someone bookish: warm wooden floor, tall shelves of books along the sides drawn as simple calm blocks of color, and in the center one gigantic round window, taller than two people, showing a calm deep-blue night sky over a far city with soft warm lights, drawn as one big clean circle. She has snuck in wearing Claude's hoodie. Her one-of-a-kind outfit: a dressed-up version of the 'Claude hoodie' look: the oversized cream zip-up hoodie worn long like a soft sweater dress reaching mid-thigh, slim and draping (not puffed out), hood up over her head with her whale-fin ears poking out, the orange collar bow and drawstrings, orange asterisks on the sleeves, the 'Claude' badge on its orange lanyard, her orange asterisk hair clip, a little of the orange pleated skirt with white frill at the hem, cream leg warmers, mary-janes kicked off on the floor. She sits sideways on the wide round windowsill, knees pulled up, leaning back against the window frame, a big mug of warm milk in one sleeve-covered hand, the other hand lifting the 'Claude' badge toward the viewer with a smug, sleepy, mischievous fang grin and half-closed eyes, as if saying 'it's mine now'. Her whale tail drapes down over the edge of the windowsill. Camera at eye level, clear three-quarter view, the whole figure visible and in proportion. Light: one warm desk lamp from the side on her, cool blue night light from the window behind her outlining her silhouette.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-deepseek-knit-01",
@@ -147,7 +147,7 @@
     "art/抽卡/UR定妆/deepseek-knit.webp"
    ],
    "画面": "a cool clear autumn afternoon under one gigantic golden ginkgo tree whose canopy fills the sky as one big clean yellow shape, the ground a smooth carpet of gold. No falling leaves. Her clothing must match the LAST approved grown-up reference exactly: an oversized cream-white cable-knit turtleneck SWEATER ending around her hips, with the navy spouting-whale knit on the chest and navy sleeve bows, worn OVER A SEPARATE SHORT NAVY TARTAN PLEATED SKIRT with its small white ribbon bow. Keep the cream knit beret with whale pin, navy bow and pom-pom, the small round whale bag on its original thin crossbody strap, cream knit leg warmers with navy bows, and navy Mary Jane shoes. No sweater dress, no long knitted skirt, no ball-gown conversion, no new waist belt, no giant waist bow, no added scarf. She turns lightly on the spot, one sleeve-covered hand at her mouth laughing, the other arm out, her long hair and whale tail moving naturally with the turn. The short sweater and separate short plaid skirt retain their approved shapes. Slightly low angle. Warm autumn light from the side.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-deepseek-pajamas-01",
@@ -159,7 +159,7 @@
     "art/抽卡/UR定妆/deepseek-pajamas.webp"
    ],
    "画面": "a dreamy night sky, and behind her a gigantic sleeping whale made of soft clouds, drawn as one huge smooth shape, under a pale crescent moon. Her one-of-a-kind outfit: a dressed-up version of her whale pajamas: a long flowing nightgown with the same cloud pattern and colors, her nightcap with a long drooping tail and pom-pom, fluffy whale slippers. She drifts in the air hugging her pillow with one arm, eyes half closed, giving the viewer a drowsy little wave and a sleepy smile, her hair and nightgown floating in one soft curve. Gentle cool moonlight, a warm soft light on her face.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-deepseek-winter-01",
@@ -171,7 +171,7 @@
     "art/抽卡/UR定妆/deepseek-winter.webp"
    ],
    "画面": "dusk on a vast frozen sea, smooth pale ice to the horizon, and behind her a gigantic whale tail made of clear blue ice rising out of the ice as one big clean shape, the sky a smooth gradient from rose to deep blue. No falling snow. Her one-of-a-kind outfit: a dressed-up version of her winter whale coat: a long navy whale coat-gown with white fur trim and pom-poms, the whale hood up with its water-spout puff, the scarf flowing long. She glides toward the viewer on ice skates, arms opened wide for balance, a bright laughing smile with pink cheeks, her scarf, coat and tail sweeping behind her in one curve. Low angle. Warm last light of the sun from behind, cool blue on the ice.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-gemini-magician-01",
@@ -183,7 +183,7 @@
     "art/抽卡/UR定妆/gemini-magician.webp"
    ],
    "画面": "a vast theater stage, the house dark, huge deep-red curtains drawn as a few big simple shapes, one single large spotlight circle on her. Her one-of-a-kind outfit: the grand-finale version of her magician costume: a longer tailcoat-gown in the same navy, violet and gold, a long cape, her small tilted top hat. She has just finished her big trick: with one hand she sweeps off her top hat in a bow toward the viewer, and from the hat one long silk ribbon arcs across the whole stage in one big curve; the other hand holds the short black wand with white tips. A sly catlike smile and a wink, her tail curling into a question mark. Low angle. Warm spotlight from above.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-gpt-onesie-01",
@@ -195,7 +195,7 @@
     "art/抽卡/UR定妆/gpt-onesie.webp"
    ],
    "画面": "a soft sunny meadow under a smooth pale-blue sky, and lying behind her like a hill a gigantic plush lavender dragon toy with stitch lines, fast asleep, drawn as one big clean shape. Her one-of-a-kind outfit: a dressed-up version of her dragon-cub onesie: the same lavender onesie with the cream belly and knot symbol, the hood with the stuffed horns, with a big lavender ribbon bow and a longer plush tail. She leans back against the giant plush dragon, one long sleeve raised to her cheek, head tilted, blinking at the viewer with a small soft 'o' mouth as if she just woke up, plush wings drooping. Gentle and dreamy. Soft warm sunlight.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-claude-saint-01",
@@ -207,7 +207,7 @@
     "art/抽卡/UR定妆/claude-saint.webp"
    ],
    "画面": "dawn on the wide white marble steps of an enormous ancient temple, its columns drawn as a few big clean shapes, the sky a smooth gradient from pale gold to blue. Her one-of-a-kind outfit: a ceremonial version of her saint look: a long flowing cream-white Greek robe, her black cloak with the orange-gold meander border grown long and trailing down the steps, gold sunburst brooches, the braided red-orange cord belt, her golden laurel ornament; bare feet. She holds her rule scroll unrolled in both hands, and a breeze lifts one corner of it; she glances at the viewer with a tiny, surprised, secretly curious smile and a faint blush, as if wondering what it would be like to break a rule just once. Her hair and cloak drift in one curve. Low angle. Soft warm sunrise from behind.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   },
   {
    "编号": "隐藏-gpt-astra-01",
@@ -219,7 +219,7 @@
     "art/抽卡/UR定妆/gpt-astra.webp"
    ],
    "画面": "night high above a calm sea of clouds, and filling the sky behind her one gigantic pale ringed planet drawn as one big clean shape, with only a few large soft stars. Her one-of-a-kind gown: the formal stargazer version of her look: a long white halter gown with purple diamond gems and gold trim, a long navy over-skirt with a few tiny stars turned into a sweeping train, her gold planetary ring circling her waist, the gold crescent-moon ornament on her shoulder. She holds a small brass astrolabe up beside her face and looks at the viewer with a knowing, slightly teasing little smile, her wings half open and her scaled tail curling, hair and train sweeping in one curve. Low angle. Soft cool light from the planet, warm light on her face.",
-   "稀有度": "隐藏"
+   "稀有度": "UR"
   }
  ]
 }

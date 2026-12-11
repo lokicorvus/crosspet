@@ -132,7 +132,7 @@ def check(batch):
     return 0 if ok == len(spec["卡"]) else 1
 
 
-RARITY = ["R", "SR", "SSR", "UR", "隐藏", "群像"]   # 从低到高；N 卡另算
+RARITY = ["R", "SR", "SSR", "UR", "LR"]   # 从低到高；N 卡另算。LR 是群像（2026-12-11 loki 定）；皮肤大人卡算 UR
 PETS = ["claude", "deepseek", "doubao", "gemini", "glm", "gpt", "grok", "kimi", "minimax", "qwen"]
 
 
@@ -189,7 +189,7 @@ def pack(dan):
             name = put(p, (512, 342) if wide else (342, 512))
             cards.append({"卡号": c["编号"], "稀有度": rar, "卡种": c["卡种"], "角色": c["角色"],
                           "横版": wide, "图": "img/" + name, "小图": "thumb/" + name})
-    # 编号：按稀有度、再按 pet 顺序排；隐藏和群像排在总数之后（如 141/139）
+    # 编号：按稀有度、再按 pet 顺序排；LR（群像）排在总数之后（如 141/139）
     def key(c):
         base = c["角色"][0].split("-")[0]
         return (RARITY.index(c["稀有度"]), PETS.index(base) if base in PETS else 99, c["卡号"])

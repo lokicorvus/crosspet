@@ -2,11 +2,11 @@
 // 纯函数，不碰存档（存档在 cards-store.js）。随机数由调用方传进来（rng() 返回 [0,1)），测试用固定种子。
 // 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md
 ;(function (root) {
-  const TIERS = ['N', 'R', 'SR', 'SSR', 'UR', '隐藏', '群像']
+  const TIERS = ['N', 'R', 'SR', 'SSR', 'UR', 'LR']   // LR 是群像卡；皮肤大人卡（隐藏卡）算 UR（2026-12-11 loki 定）
   // ↓ 数值是暂定的：等集齐模拟（tools/cards_sim.js）的结果 loki 定。改数只改这一处
-  const RATES = { N: 45, R: 24, SR: 20, SSR: 8, UR: 2.4, 隐藏: 0.45, 群像: 0.15 }   // 每格的概率（百分数）
-  const DUST_GET = { N: 5, R: 22, SR: 70, SSR: 220, UR: 700, 隐藏: 1400, 群像: 2800 } // 抽到重复卡给多少星屑
-  const DUST_COST = { N: 3, R: 10, SR: 40, SSR: 150, UR: 500, 隐藏: 1000, 群像: 2000 } // 星屑换一张要多少
+  const RATES = { N: 45, R: 24, SR: 20, SSR: 8, UR: 2.85, LR: 0.15 }   // 每格的概率（百分数）
+  const DUST_GET = { N: 4, R: 18, SR: 60, SSR: 190, UR: 600, LR: 2400 } // 抽到重复卡给多少星屑
+  const DUST_COST = { N: 3, R: 10, SR: 40, SSR: 150, UR: 500, LR: 2000 } // 星屑换一张要多少
   // ↑
   const PACK_SIZE = 3
   const LAST_SLOT_MIN = 'SR'   // 每包最后一张保底这一档以上
