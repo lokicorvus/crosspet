@@ -122,6 +122,20 @@ html.lr-b .face.t-LR .tag { animation: none; color: #6b4a08; }
 .flip .front .face { height: 100%; }
 .flip .dust { display: block; text-align: center; margin-top: 6px; font-size: 11.5px; color: #e9dfff; opacity: 0; transition: opacity .3s .5s; }
 .flip.open .dust { opacity: 1; }
+/* 撕包：画布上一个 3D 卡包（cards-pack3d.js），沿虚线划开；光从开口漏出来 */
+#arena { position: absolute; inset: 0; --lc: rgba(255, 200, 80, .95); }
+#arena .pk { position: absolute; left: 50%; top: 50%; width: 250px; height: 400px; margin: -200px 0 0 -125px; cursor: grab; touch-action: none; }
+#arena .ground { position: absolute; left: 15%; right: 15%; bottom: -46px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); animation: ground 2.6s ease-in-out infinite alternate; }
+@keyframes ground { from { transform: scale(.82); opacity: .6; } to { transform: scale(1); opacity: 1; } }
+#arena .float { position: absolute; inset: 0; animation: float 2.6s ease-in-out infinite alternate; }
+@keyframes float { from { translate: 0 -7px; } to { translate: 0 7px; } }
+#arena .tilt { position: absolute; inset: 0; }
+#arena canvas { position: absolute; left: -60px; top: -50px; width: 370px; height: 500px; pointer-events: none; }
+#leak { position: absolute; left: 50%; width: 230px; margin-left: -115px; top: calc(50% - 444px); height: 300px; opacity: 0; transform-origin: 50% 100%; pointer-events: none; background: linear-gradient(to top, #fff 0, var(--lc) 18%, transparent 85%); mix-blend-mode: screen; -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, rgba(0, 0, 0, .25) 7px 19px); mask: repeating-linear-gradient(90deg, #000 0 7px, rgba(0, 0, 0, .25) 7px 19px); filter: blur(1.5px); }
+#swipe { position: absolute; left: 50%; top: calc(50% - 146px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none; background: #fff; box-shadow: 0 0 12px 5px rgba(255, 230, 160, .9); animation: swipe 1.8s ease-in-out infinite; transition: opacity .2s; }
+#arena.dragging #swipe { opacity: 0; }
+@keyframes swipe { 0% { transform: translateX(-105px); opacity: 0; } 15% { opacity: 1; } 70% { transform: translateX(105px); opacity: 1; } 85%, 100% { transform: translateX(105px); opacity: 0; } }
+#tip { position: absolute; left: 0; right: 0; bottom: 22px; text-align: center; font-size: 13px; color: rgba(255, 255, 255, .6); }
 /* 演出层：盖在开包暗幕上面 */
 #fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #fx.on { pointer-events: auto; cursor: pointer; }
@@ -181,7 +195,8 @@ html.lr-b .face.t-LR .tag { animation: none; color: #6b4a08; }
 <div class="card empty hidden" id="empty">还没有卡包</div>
 
 <div class="veil" id="view" role="dialog" aria-label="看大图"><div class="big" id="big"></div></div>
-<div class="veil" id="stage" role="dialog" aria-label="开包"><div id="spread"></div><button class="primary" id="keep">收下</button></div>
+<div class="veil" id="stage" role="dialog" aria-label="开包"><div id="spread"></div><button class="primary" id="keep">收下</button>
+  <div id="arena" class="hidden"><div id="leak"></div><div class="pk" id="pk"><div class="ground"></div><div class="float"><div class="tilt" id="pkTilt"></div></div></div><div id="swipe"></div><div id="tip">沿虚线划开（左右都行），或者点一下</div></div></div>
 <div id="fx" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
   <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
 
@@ -192,6 +207,7 @@ html.lr-b .face.t-LR .tag { animation: none; color: #6b4a08; }
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
 <script src="cards-fx.js"></script>
+<script type="module" src="cards-pack3d.js"></script>
 <script>
 // 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang })、restoreCards(saved)
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）
@@ -370,7 +386,87 @@ function openPack(kind) {
   const r = drawOne(kind)
   if (!r) return
   save(r.state)
-  showSpread(r.drawn)
+  if (window.CardsPack3D) showPack(kind, r.drawn)
+  else showSpread(r.drawn)   // 3D 卡包没加载成（没有 WebGL 之类）：直接摊开
+}
+
+// ---- 撕包：出包 → 划开 → 封口飞走、光冲出来 → 卡背从包里升起、摊开 ----
+const LEAK = { R: ['rgba(110,165,255,.85)', 'blue'], SR: ['rgba(180,120,255,.9)', 'violet'], SSR: ['rgba(255,200,80,.95)', 'gold'] }
+let pack3d = null
+function packText(kind) {
+  const n = Number((current.m.id.match(/(\d+)$/) || [])[1]) || 1, size = CardsRules.packSize(kind)
+  const sub = kind === 'all' ? `卡册 · 第 ${n} 弹 · ${size} 张` : `${names[kind] || kind} 专包 · ${size} 张`
+  return window.Lang ? Lang.t(sub) : sub
+}
+function showPack(kind, drawn) {
+  const arena = $('arena'), holder = $('pkTilt'), best = CardsView.packGlow(drawn.map(d => d.tier))
+  if (pack3d) { pack3d.dispose(); pack3d = null }
+  holder.innerHTML = ''
+  for (const el of [$('pk'), $('leak'), holder]) el.getAnimations().forEach(a => a.cancel())
+  const canvas = document.createElement('canvas')   // 每包一张新画布：上一包的 WebGL 上下文已经放掉了
+  holder.append(canvas)
+  $('spread').innerHTML = ''
+  $('keep').classList.add('hidden')
+  arena.classList.remove('hidden', 'dragging')
+  arena.style.setProperty('--lc', LEAK[best][0])
+  $('stage').classList.add('show')
+  try {
+    pack3d = CardsPack3D.createPack(canvas, { art: kind === 'all' ? BACK : current.m.packArt[kind] || BACK, title: 'CrossPet', sub: packText(kind), hit: arena })
+  } catch (e) {
+    console.warn('3D 卡包出错，直接摊开', e)
+    arena.classList.add('hidden'); $('keep').classList.remove('hidden')
+    return showSpread(drawn)
+  }
+  arena.addEventListener('packdrag', () => arena.classList.add('dragging'))
+  arena.addEventListener('packcancel', () => arena.classList.remove('dragging'))
+  $('pk').animate([{ transform: 'translateY(-60px) scale(.9)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 500, easing: 'cubic-bezier(.2,1.3,.4,1)' })
+  const p = pack3d
+  p.onSwipe(() => tearPack(p, drawn, best))
+}
+async function tearPack(p, drawn, best) {
+  if (busy) return
+  busy = true
+  try {
+    const arena = $('arena'), leak = $('leak'), r = $('pk').getBoundingClientRect(), big = best === 'SSR'
+    arena.classList.add('dragging')
+    $('tip').style.opacity = 0
+    // 好卡的包（有 SSR 以上，UR / LR 也装成金）：撕开前光从缝里先透出来、包抖一下
+    if (big) {
+      anim(leak, [{ opacity: 0, transform: 'scaleY(.1)' }, { opacity: .55, transform: 'scaleY(.35)' }], { duration: 500 })
+      $('pkTilt').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-2px,1px) rotate(-1deg)' }, { transform: 'translate(2px,-1px) rotate(1deg)' }], { duration: 70, iterations: 7 })
+      await sleep(560)
+    }
+    const flew = p.tear()
+    anim(leak, [{ opacity: big ? .55 : 0, transform: 'scaleY(.3)' }, { opacity: 1, transform: 'scaleY(1)', offset: .35 }, { opacity: 0, transform: 'scaleY(1.15)' }], { duration: 1500 })
+    CardsFx.burst(r.left + r.width / 2, r.top + r.height * .14, big ? 90 : 40, LEAK[best][1], big ? 7 : 4, 60, big)
+    await sleep(350)
+    await deal(drawn, r)
+    await flew
+    p.dispose()
+    if (pack3d === p) pack3d = null
+    $('pkTilt').innerHTML = ''
+    arena.classList.add('hidden')
+    $('tip').style.opacity = ''
+  } finally { busy = false; $('keep').classList.remove('hidden'); keepLabel() }
+}
+// 发牌：卡背从卡包里升起来，停一下，再摊开到各自的位置
+async function deal(drawn, from) {
+  showSpread(drawn)
+  const flips = [...$('spread').querySelectorAll('.flip')], n = flips.length
+  const fx = from.left + from.width / 2, fy = from.top + from.height * .55
+  const runs = flips.map((f, k) => {
+    const r = f.getBoundingClientRect(), dx = fx - (r.left + r.width / 2), dy = fy - (r.top + r.height / 2), s = (from.width * .84) / r.width
+    const c = k - (n - 1) / 2, up = -from.height * .6 + c * -10, rot = c * 5
+    const mid = `translate(${dx + c * 16}px,${dy + up}px) scale(${s}) rotate(${rot}deg)`
+    return f.animate([
+      { transform: `translate(${dx}px,${dy}px) scale(${s})`, easing: 'cubic-bezier(.2,.7,.3,1)' },
+      { transform: mid, offset: .36, easing: 'linear' },
+      { transform: mid, offset: .58, easing: 'cubic-bezier(.3,0,.15,1)' },
+      { transform: 'none' }], { duration: 1600, delay: (n - 1 - k) * 90, fill: 'backwards' }).finished.catch(() => {})
+  })
+  await sleep(640)
+  await anim($('pk'), [{ transform: 'none', opacity: 1 }, { transform: 'translateY(120px) scale(.9)', opacity: 0 }], { duration: 320, easing: 'ease-in' })
+  await Promise.all(runs)
 }
 // 开发用：?dev&force=SSR|UR|LR 一直抽到包里有这一档为止（只在 dev 下）
 const FORCE = DEV && (location.search.match(/[?&]force=(SSR|UR|LR)\b/) || [])[1]
@@ -445,6 +541,7 @@ async function revealAll(bigFirst = false) {
 $('keep').onclick = () => {
   if (busy) return
   if ($('spread').querySelector('.flip:not(.open)')) return revealAll()
+  if (pack3d) { pack3d.dispose(); pack3d = null }
   $('stage').classList.remove('show')
   render()
 }

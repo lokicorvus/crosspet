@@ -599,5 +599,8 @@ globalThis.EN =
 "全部翻开": "Reveal all",
 "全部开完（{0#} 包）": "Open all ({0} packs)",
 "点任意处收下": "Click anywhere to keep",
-"卡册 ●": "Cards ●"
+"卡册 ●": "Cards ●",
+"沿虚线划开（左右都行），或者点一下": "Swipe along the dotted line (either way), or just tap",
+"卡册 · 第 {0#} 弹 · {1#} 张": "Cards · Set {0} · {1} cards",
+"{0} 专包 · {1#} 张": "{0} pack · {1} cards"
 }

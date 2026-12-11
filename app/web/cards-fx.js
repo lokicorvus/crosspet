@@ -4,6 +4,7 @@
   const PAL = {
     gold: ['#fff3c4', '#ffd36e', '#f2b93a', '#ffffff'],
     violet: ['#e2c8ff', '#c79bff', '#9b6bf0', '#ffffff'],
+    blue: ['#cfe1ff', '#8fb8ff', '#5a8ef0', '#ffffff'],
     rainbow: ['#ff7eb3', '#ffd36e', '#7ef0c2', '#7eb8ff', '#c99bff', '#ffffff'],
     platinum: ['#ffffff', '#fff8de', '#ffe9a8', '#f2d48a', '#e8eef8'],
   }
