@@ -1,10 +1,11 @@
 // 卡册开包：three.js 画的一个鼓起来的卡包，沿虚线划开（左右都行、甩一下、点一下自动划），封口飞走。
 // 照 本地交接/抽卡试画/开包.html 移植（包面贴图、形状 bulge / makeGeo、划开识别、封口飞走）；three.js 在 vendor/three/（本地，不连外网）。
-// 用法：const p = createPack(canvas, { art, title, sub, hit }); p.onSwipe(() => …); await p.tear(); p.dispose()
+// 普通脚本，不是 ES 模块：macOS 的 WKWebView 用 file:// 打开页面，不放行模块。先载 vendor/three/three.js 和 RoomEnvironment.js
+// 用法：const p = CardsPack3D.createPack(canvas, { art, title, sub, hit }); p.onSwipe(() => …); await p.tear(); p.dispose()
 //   art：包面图地址；title / sub：包面上的字；hit：接鼠标的元素（默认 canvas 的父元素）
 // 漏光、发牌由页面（cards.html）做；这里只管包本身
-import * as THREE from './vendor/three/three.module.min.js'
-import { RoomEnvironment } from './vendor/three/RoomEnvironment.js'
+(function () {
+const THREE = window.THREE, { RoomEnvironment } = THREE
 
 const W = 2.5, H = 4, CZ = .06, SPLIT = .86   // 封口占 6%，撕口在离顶 14%
 const TW = 1000, TH = 1600                    // 包面贴图的尺寸
@@ -30,7 +31,7 @@ function makeGeo(v0, v1, side) {
   return geo
 }
 
-export function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
+function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
   const cw = canvas.clientWidth || 370, ch = canvas.clientHeight || 500
   const ren = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
   ren.setPixelRatio(Math.min(2, devicePixelRatio || 1))
@@ -53,6 +54,8 @@ export function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = 
   const tex = new THREE.CanvasTexture(tc); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8
   const img = new Image()
   img.onload = () => draw()
+  // Windows 上卡包图在 crosspet.data、页面在 crosspet.app：要按跨域请求（外壳回了 Access-Control-Allow-Origin），不然画进 canvas 传不进 WebGL
+  if (art && /^https?:$/.test(new URL(art, location.href).protocol)) img.crossOrigin = 'anonymous'
   if (art) img.src = art
   let prog = 0, pdir = 1
   function draw() {
@@ -191,4 +194,5 @@ export function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = 
   }
 }
 
-if (typeof window !== 'undefined') window.CardsPack3D = { createPack }
+window.CardsPack3D = { createPack }
+})()

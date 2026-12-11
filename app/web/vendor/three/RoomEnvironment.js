@@ -1,16 +1,9 @@
+(function () {
 /**
  * https://github.com/google/model-viewer/blob/master/packages/model-viewer/src/three-components/EnvironmentScene.ts
  */
 
-import {
- 	BackSide,
- 	BoxGeometry,
- 	Mesh,
-	MeshBasicMaterial,
- 	MeshStandardMaterial,
- 	PointLight,
- 	Scene,
-} from './three.module.min.js';
+const { BackSide, BoxGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PointLight, Scene } = window.THREE;
 
 class RoomEnvironment extends Scene {
 
@@ -141,4 +134,6 @@ function createAreaLightMaterial( intensity ) {
 
 }
 
-export { RoomEnvironment };
+window.THREE.RoomEnvironment = RoomEnvironment;
+
+})();

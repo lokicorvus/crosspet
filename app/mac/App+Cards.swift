@@ -44,6 +44,9 @@ extension App {
         }
         let config = WKWebViewConfiguration()
         config.userContentController.add(DevBridge(app: self, kind: .cards), name: "cards")
+        // file:// 下 WebKit 把每张图都当跨域：画进 canvas 就被「污染」，撕包的卡包贴图传不进 WebGL（包不显示）。
+        // 打开这项后同一数据目录下的图算同源（数据目录本来就整个给了读权限）
+        config.preferences.setValue(true, forKey: "allowFileAccessFromFileURLs")
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: Self.fitHeight(700)),
                          styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
         w.title = Lang.t("CrossPet 卡册")
