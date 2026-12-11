@@ -32,7 +32,6 @@
 .chip.face-chip img { width: 100%; height: 100%; object-fit: cover; object-position: left bottom; }
 .chip.face-chip.on { box-shadow: 0 0 0 2px var(--accent); background: var(--field); }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; padding: 8px 16px 16px; }
-.grid .slot.wide { grid-column: span 2; }
 .slot { all: unset; cursor: default; display: block; }
 .slot.have { cursor: zoom-in; }
 /* 一张卡的正面（图鉴、摊开、大图共用）：画铺满 + 照 glow.html 的光：外光、内光、流动的边、闪点、镭射。
@@ -69,12 +68,10 @@
 .face.t-UR .edge, .face.t-LR .edge { animation: spin 2.5s linear infinite; }
 .face.t-UR .spark, .face.t-LR .spark { opacity: 1; animation: tw 1.2s ease-in-out infinite alternate; }
 .face.t-UR .tag, .face.t-LR .tag { animation: hue 3s linear infinite; }
-/* LR（群像）两版待 loki 挑：a = 彩虹光再加一圈白金外光；b = 卡边换成流动的白金光带。地址带 ?lr=b 看 b 版 */
-@keyframes lrglow { 0%, 100% { box-shadow: 0 0 0 calc(2px * var(--gs)) rgba(255, 248, 222, .95), 0 0 calc(34px * var(--gs)) calc(8px * var(--gs)) rgba(255, 232, 160, .75), 0 0 calc(18px * var(--gs)) calc(3px * var(--gs)) rgba(255, 126, 179, .7), 0 3px 8px rgba(0, 0, 0, .2); } 50% { box-shadow: 0 0 0 calc(2px * var(--gs)) rgba(255, 255, 255, .95), 0 0 calc(40px * var(--gs)) calc(10px * var(--gs)) rgba(255, 240, 190, .8), 0 0 calc(20px * var(--gs)) calc(4px * var(--gs)) rgba(126, 184, 255, .75), 0 3px 8px rgba(0, 0, 0, .2); } }
-.face.t-LR { animation: lrglow 3s ease-in-out infinite; }
-html.lr-b .face.t-LR { --glow: rgba(255, 236, 180, .9); --bw: 4.5px; --tagbg: linear-gradient(135deg, #ffffff, #ffe9a8, #e0b84c); --edge: conic-gradient(from var(--ang), #fff 0deg, #fff8de 30deg, #e0b84c 70deg, #fff 110deg, #f2d48a 160deg, #ffffff 200deg, #c99a3a 250deg, #fff8de 300deg, #fff 360deg); animation: breathe 2s ease-in-out infinite alternate; }
-html.lr-b .face.t-LR .edge { animation: spin 1.6s linear infinite; }
-html.lr-b .face.t-LR .tag { animation: none; color: #6b4a08; }
+/* LR（群像）：卡边是流动的白金光带（loki 2026-12-11 挑的 b 版） */
+.face.t-LR { --glow: rgba(255, 236, 180, .9); --bw: 4.5px; --tagbg: linear-gradient(135deg, #ffffff, #ffe9a8, #e0b84c); --edge: conic-gradient(from var(--ang), #fff 0deg, #fff8de 30deg, #e0b84c 70deg, #fff 110deg, #f2d48a 160deg, #ffffff 200deg, #c99a3a 250deg, #fff8de 300deg, #fff 360deg); animation: breathe 2s ease-in-out infinite alternate; }
+.face.t-LR .edge { animation: spin 1.6s linear infinite; }
+.face.t-LR .tag { animation: none; color: #6b4a08; }
 /* N 卡：铅笔线背景 + 立绘（只缩不放，脚踩在 81% 高）+ 身后一圈淡灰影 */
 .face .spr { inset: auto auto 19% 50%; max-width: 78%; max-height: 68%; width: auto; height: auto; transform: translateX(-50%); object-fit: contain; filter: drop-shadow(0 0 6px rgba(0, 0, 0, .4)); }
 .face .tag { position: absolute; left: 6px; top: 6px; font: italic 900 10px/1 Georgia, serif; padding: 3px 6px; border-radius: 6px; color: #fff; background: var(--tagbg); box-shadow: 0 0 6px var(--glow); letter-spacing: .5px; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
@@ -103,10 +100,10 @@ html.lr-b .face.t-LR .tag { animation: none; color: #6b4a08; }
 #view .face .cap span { font-size: 11px; }
 #view .laser { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) calc(var(--lx, 50%) - 6%), rgba(160, 220, 255, .22) var(--lx, 50%), rgba(255, 170, 230, .18) calc(var(--lx, 50%) + 6%), transparent 70%); }
 /* 开包：卡背一张张摊开，点一张翻一张 */
-#spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; max-height: 78vh; overflow-y: auto; padding: 24px; }
+#spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; padding: 24px; }
 #spread .flip { width: clamp(120px, 17vw, 200px); perspective: 900px; cursor: pointer; }
 #spread .flip.wide { width: clamp(220px, 34vw, 400px); }
-#spread.many { gap: 12px; }
+#spread.many { gap: 12px; max-height: 78vh; overflow-y: auto; }   /* 只有很多张时才滚动：滚动框会把从卡包里升起来的卡截掉 */
 #spread.many .flip { width: clamp(84px, 10vw, 120px); }
 #spread.many .flip.wide { width: clamp(150px, 20vw, 240px); }
 .flip .both { position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
@@ -273,9 +270,10 @@ function showTab(tab) {
 for (const b of document.querySelectorAll('#tabs button')) b.onclick = () => showTab(b.dataset.go)
 
 // ---- 画 ----
-function face(c, { have = 1, big = false } = {}) {
+// wide：横着画（LR 只在开出来以后、看大图时横；图鉴、卡背摊开时和别的卡一样竖着，不提前露底）
+function face(c, { have = 1, big = false, wide = false } = {}) {
   const el = document.createElement('div')
-  el.className = `face t-${c.tier}` + (c.wide ? ' wide' : '') + (have ? '' : ' miss')
+  el.className = `face t-${c.tier}` + (wide ? ' wide' : '') + (have ? '' : ' miss')
   if (!have) {
     el.innerHTML = `<img alt=""><span class="no"></span>`
     el.querySelector('img').src = BACK
@@ -318,7 +316,7 @@ function render() {
   grid.innerHTML = ''
   for (const c of CardsView.album(m, state, filter)) {
     const b = document.createElement('button')
-    b.className = 'slot' + (c.wide ? ' wide' : '') + (c.have ? ' have' : '')
+    b.className = 'slot' + (c.have ? ' have' : '')
     b.setAttribute('aria-label', c.have ? `${c.name} ${c.label}` : c.label)
     b.append(face(c, { have: c.have }))
     if (c.have) b.onclick = () => openView(c)
@@ -502,11 +500,12 @@ function showSpread(drawn, many = false) {
     const c = byKey[d.key]
     if (!c) continue
     const slot = document.createElement('div')
-    slot.className = 'flip' + (c.wide ? ' wide' : '')
+    slot.className = 'flip'
     slot.innerHTML = `<div class="both"><div class="back b-${CardsView.backGlow(c.tier)}"></div><div class="front"></div></div>`
     slot.querySelector('.back').style.backgroundImage = `url('${BACK}')`
     const f = face(c, { big: c.tier !== 'N' && !many })
     if (d.isNew) f.insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
+    if (d.isNew) slot.dataset.isNew = '1'
     slot.querySelector('.front').append(f)
     if (d.dust) slot.insertAdjacentHTML('beforeend', `<span class="dust">+${d.dust} 星屑</span>`)
     slot.card = c
@@ -548,8 +547,6 @@ $('keep').onclick = () => {
 
 // ---- 翻卡演出（照 docs/superpowers/specs/2026-12-10-抽卡-试做/reveal.html）----
 // reveal(slot, card)：按 CardsView.revealKind 走 flip / sparkle / ssr / ur / lr。每次开始先清掉上一次的残留
-const LR_MODE = /[?&]lr=b\b/.test(location.search) ? 'b' : 'a'
-document.documentElement.classList.toggle('lr-b', LR_MODE === 'b')
 CardsFx.attach($('fxCanvas'))
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const anim = (el, kf, o) => el.animate(kf, { fill: 'forwards', easing: 'ease-out', ...o }).finished.catch(() => {})
@@ -656,8 +653,7 @@ async function revealSSR(slot, card) {
 }
 
 // UR：先装成 SSR → 停一拍「升格」成彩虹 → 全黑、彩虹光束 → 翻到一半全屏白闪，整张插画铺满再收进卡里（约 5 秒）
-// LR 的 a 版也走这套：最后多一下全屏展开横版大图
-async function revealUR(slot, card, lr = false) {
+async function revealUR(slot, card) {
   resetFx()
   const { h, r } = lift(slot), back = h.querySelector('.back'), both = h.querySelector('.both'), c = center()
   const mx = r.left + r.width / 2, my = r.top + r.height / 2
@@ -666,7 +662,7 @@ async function revealUR(slot, card, lr = false) {
   await anim(back, [{ boxShadow: `0 0 14px 2px ${GLOW.SSR}` }, { boxShadow: `0 0 40px 12px ${GLOW.SSR}` }], { duration: 650 })
   await sleep(320)
   back.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' })
-  back.animate([{ boxShadow: `0 0 40px 12px ${GLOW.SSR}` }, { boxShadow: '0 0 46px 14px rgba(255,126,179,.95)' }, { boxShadow: '0 0 52px 16px rgba(126,240,194,.95)' }, { boxShadow: '0 0 56px 18px rgba(126,184,255,.95)' }, { boxShadow: lr ? '0 0 64px 22px rgba(255,244,210,.98)' : '0 0 60px 20px rgba(201,155,255,.95)' }], { duration: 900, fill: 'forwards' })
+  back.animate([{ boxShadow: `0 0 40px 12px ${GLOW.SSR}` }, { boxShadow: '0 0 46px 14px rgba(255,126,179,.95)' }, { boxShadow: '0 0 52px 16px rgba(126,240,194,.95)' }, { boxShadow: '0 0 56px 18px rgba(126,184,255,.95)' }, { boxShadow: '0 0 60px 20px rgba(201,155,255,.95)' }], { duration: 900, fill: 'forwards' })
   CardsFx.ring(mx, my, 'rainbow', 2)
   CardsFx.burst(mx, my, 50, 'rainbow', 4, 50)
   await sleep(900)
@@ -675,37 +671,20 @@ async function revealUR(slot, card, lr = false) {
   anim($('fxRays'), [{ opacity: 0, transform: 'scale(.5)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 800 })
   $('fxRays').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 16000, iterations: Infinity, composite: 'add' })
   await toCenter(h, r, 1.6)
-  CardsFx.ring(c.x, c.y, lr ? 'platinum' : 'rainbow', 3)
+  CardsFx.ring(c.x, c.y, 'rainbow', 3)
   await sleep(200)
   both.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg)' }], { duration: 420, easing: 'ease-in', fill: 'forwards' })
   await sleep(380)
   await anim($('fxFlash'), [{ opacity: 0 }, { opacity: 1 }], { duration: 120 })
   const sp = $('fxSplash')
   sp.style.backgroundImage = `url('${card.img}')`
-  sp.classList.toggle('contain', card.wide)
   sp.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'forwards' })
   h.style.opacity = 0
   anim($('fxFlash'), [{ opacity: 1 }, { opacity: 0 }], { duration: 700 })
   CardsFx.burst(c.x, c.y, 220, 'rainbow', 14, 110)
-  if (lr) CardsFx.burst(c.x, c.y, 120, 'platinum', 10, 120)
   await anim(sp, [{ filter: 'blur(16px) brightness(1.6)', transform: 'scale(1.25)' }, { filter: 'blur(0) brightness(1)', transform: 'scale(1.05)' }], { duration: 1500, easing: 'cubic-bezier(.2,.7,.2,1)' })
   await sleep(500)
-  await landSplash(h, c, lr ? 'platinum' : 'rainbow')
-  if (lr) {
-    // LR 的 a 版：卡落定、标题出来以后，横版大图再全屏展开一次，点一下收回
-    const hb = h.getBoundingClientRect()
-    await showTitle('LR', 'platinum', hb.top - 82)
-    await sleep(900)
-    anim($('fxTitle'), [{ opacity: 1 }, { opacity: 0 }], { duration: 300 })
-    sp.classList.add('contain')
-    await anim(sp, [{ opacity: 0, transform: 'scale(.6)', clipPath: `inset(${hb.top}px ${innerWidth - hb.right}px ${innerHeight - hb.bottom}px ${hb.left}px round 10px)` },
-      { opacity: 1, transform: 'scale(1)', clipPath: 'inset(0 round 0)' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' })
-    CardsFx.ring(c.x, c.y, 'platinum', 2)
-    anim($('fxHint'), [{ opacity: 0 }, { opacity: 1 }], { duration: 400, delay: 500 })
-    await waitClick()
-    await anim(sp, [{ opacity: 0 }], { duration: 400 })
-    return ending(h, r, slot, card, 'LR', 'platinum')
-  }
+  await landSplash(h, c, 'rainbow')
   await ending(h, r, slot, card, 'UR', 'rainbow')
 }
 // 全屏的插画收进卡里，卡正面落定
@@ -723,8 +702,8 @@ async function landSplash(h, c, pal) {
   CardsFx.burst(c.x, c.y, 90, pal, 8, 80)
 }
 
-// LR 的 b 版：全黑里卡上的人一个个亮起来 → 白闪 → 横版大图从模糊变清楚 → 收进卡里
-async function revealLRb(slot, card) {
+// LR：全黑里卡上的人一个个亮起来 → 白闪 → 横版大图从模糊变清楚 → 收进卡里，卡这时才变成横的
+async function revealLR(slot, card) {
   resetFx()
   const { h, r } = lift(slot), back = h.querySelector('.back'), c = center()
   CardsFx.converge(r.left + r.width / 2, r.top + r.height / 2, 80, 'platinum', 50)
@@ -753,7 +732,8 @@ async function revealLRb(slot, card) {
   await sleep(500)
   await anim($('fxFlash'), [{ opacity: 0 }, { opacity: 1 }], { duration: 160 })
   row.style.opacity = 0
-  await toCenter(h, r, 1.6)
+  if (card.wide) widen(h, card)
+  else await toCenter(h, r, 1.6)
   const sp = $('fxSplash')
   sp.style.backgroundImage = `url('${card.img}')`
   sp.classList.add('contain')
@@ -764,14 +744,28 @@ async function revealLRb(slot, card) {
   await anim(sp, [{ filter: 'blur(16px) brightness(1.8)', transform: 'scale(1.2)' }, { filter: 'blur(0) brightness(1)', transform: 'scale(1)' }], { duration: 1700, easing: 'cubic-bezier(.2,.7,.2,1)' })
   await sleep(700)
   await landSplash(h, c, 'platinum')
-  await ending(h, r, slot, card, 'LR', 'platinum')
+  let to = r
+  if (card.wide) {
+    slot.classList.add('wide')
+    slot.querySelector('.front').replaceChildren(face(card, { big: true, wide: true }))
+    if (slot.dataset.isNew) slot.querySelector('.front .face').insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
+    to = slot.querySelector('.both').getBoundingClientRect()
+  }
+  await ending(h, to, slot, card, 'LR', 'platinum')
+}
+// 提起来的卡（这时看不见）换成横的、摆到屏幕正中：插画收进来时落进横卡里
+function widen(h, card) {
+  const w = Math.min(innerWidth * .8, innerHeight * .62 * 1.5), hh = w / 1.5, c = center()
+  h.getAnimations().forEach(a => a.cancel())
+  Object.assign(h.style, { left: (c.x - w / 2) + 'px', top: (c.y - hh / 2) + 'px', width: w + 'px', height: hh + 'px' })
+  h.querySelector('.front').replaceChildren(face(card, { big: true, wide: true }))
 }
 
 async function reveal(slot, card) {
   const kind = CardsView.revealKind(card.tier)
   if (kind === 'ssr') return revealSSR(slot, card)
   if (kind === 'ur') return revealUR(slot, card)
-  if (kind === 'lr') return LR_MODE === 'b' ? revealLRb(slot, card) : revealUR(slot, card, true)
+  if (kind === 'lr') return revealLR(slot, card)
   slot.classList.add('open')
   if (kind === 'sparkle') {
     const b = slot.getBoundingClientRect()
@@ -785,7 +779,7 @@ function openView(c) {
   const big = $('big')
   big.className = 'big' + (c.wide ? ' wide' : '')
   big.innerHTML = ''
-  const f = face(c, { have: c.have, big: true })
+  const f = face(c, { have: c.have, big: true, wide: c.wide })
   f.insertAdjacentHTML('beforeend', '<span class="laser"></span>')
   big.append(f)
   $('view').classList.add('show')
