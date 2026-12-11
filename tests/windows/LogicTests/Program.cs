@@ -51,6 +51,19 @@ static class Program
         Check("结尾是点", !SpritePath.TryResolve(root, "/characters/claude./idle.webp", out file, out mime));
         Check("控制字符", !SpritePath.TryResolve(root, "/characters/claude/a%00.webp", out file, out mime));
 
+        // 卡册的卡图：https://crosspet.data/cards/<弹>/(img|thumb)/<名>.webp → 数据目录 cards/ 里的文件
+        var dataRoot = Path.Combine(Path.GetTempPath(), "crosspet-card-test");
+        Check("卡册大图", CardPath.TryResolve(dataRoot, "/cards/CP-01/img/cba339d96ce8.webp", out file, out mime)
+            && mime == "image/webp" && file == Path.GetFullPath(Path.Combine(dataRoot, "cards", "CP-01", "img", "cba339d96ce8.webp")));
+        Check("卡册小图", CardPath.TryResolve(dataRoot, "/cards/CP-01/thumb/cba339d96ce8.webp", out file, out mime));
+        Check("卡册：弹号是 ..", !CardPath.TryResolve(dataRoot, "/cards/%2E%2E/img/x.webp", out file, out mime));
+        Check("卡册：编码的斜杠", !CardPath.TryResolve(dataRoot, "/cards/CP-01/img/..%2F..%2Fx.webp", out file, out mime));
+        Check("卡册：cards.json 不给", !CardPath.TryResolve(dataRoot, "/cards/CP-01/cards.json", out file, out mime));
+        Check("卡册：不是 webp 不给", !CardPath.TryResolve(dataRoot, "/cards/CP-01/img/a.png", out file, out mime));
+        Check("卡册：img、thumb 以外的目录不给", !CardPath.TryResolve(dataRoot, "/cards/CP-01/other/a.webp", out file, out mime));
+        Check("卡册：段数不对", !CardPath.TryResolve(dataRoot, "/cards/CP-01/img/a/b.webp", out file, out mime)
+            && !CardPath.TryResolve(dataRoot, "/cards/a.webp", out file, out mime));
+
         // 藏起来时鼠标穿透（WS_EX_TRANSPARENT = 0x20）：只动这一位，别的样式原样保留
         const int layered = 0x80000, noActivate = 0x08000000, toolWindow = 0x80, transparent = 0x20;
         int ex = layered | noActivate | toolWindow;
