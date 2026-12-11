@@ -6,7 +6,7 @@
                                           不用最新一版时加 "选用": "v1"）
   python3 tools/gacha.py pack <弹>        把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>.zip + 索引.json
   python3 tools/gacha.py install <弹> [数据目录]  把打好的弹包装进本机：<数据目录>/cards/<弹>/（下载做好之前试卡册用；
-                                          数据目录默认 macOS ~/Library/Application Support/CrossPet、Windows %LOCALAPPDATA%\CrossPet）
+                                          数据目录默认 macOS ~/Library/Application Support/CrossPet、Windows %LOCALAPPDATA%\\CrossPet）
   python3 tools/gacha.py check <批次>     检查 成品/ 里每张卡图：有没有、尺寸是不是 1024x1536（卡单里写了 "横版": true 的是 1536x1024）
 
 提示词由这些拼成：art/规则/卡图-通用.txt（卡单里写了 "通用" 的换成那个文件） + art/规则/卡种-<卡种>.txt（+ 画风反转的 STYLE 行）
