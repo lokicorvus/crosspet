@@ -5,6 +5,8 @@
                                           （要重画的卡在卡单里加 "重画": "原因"，画完重画的那版后删掉这行；
                                           不用最新一版时加 "选用": "v1"）
   python3 tools/gacha.py pack <弹>        把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>.zip + 索引.json
+  python3 tools/gacha.py install <弹> [数据目录]  把打好的弹包装进本机：<数据目录>/cards/<弹>/（下载做好之前试卡册用；
+                                          数据目录默认 macOS ~/Library/Application Support/CrossPet、Windows %LOCALAPPDATA%\CrossPet）
   python3 tools/gacha.py check <批次>     检查 成品/ 里每张卡图：有没有、尺寸是不是 1024x1536（卡单里写了 "横版": true 的是 1536x1024）
 
 提示词由这些拼成：art/规则/卡图-通用.txt（卡单里写了 "通用" 的换成那个文件） + art/规则/卡种-<卡种>.txt（+ 画风反转的 STYLE 行）
@@ -15,7 +17,9 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+import os
+
+ROOT = Path(os.environ.get("CROSSPET_ART_ROOT") or Path(__file__).resolve().parent.parent)   # 环境变量只给测试用
 ART = ROOT / "art"
 RULES = ART / "规则"
 
@@ -224,8 +228,29 @@ def pack(dan):
     return 1 if missing else 0
 
 
+def install(dan, dest=None):
+    """把 build/卡册/<弹>/ 装进本机数据目录的 cards/<弹>/（先删旧的），和下载装好的位置一样。"""
+    import shutil
+    src = ROOT / "build" / "卡册" / dan
+    if not (src / "cards.json").exists():
+        print(f"{dan} 还没打包：先跑 python3 tools/gacha.py pack {dan}")
+        return 1
+    if dest:
+        data = Path(dest)
+    elif sys.platform == "win32":
+        data = Path(os.environ["LOCALAPPDATA"]) / "CrossPet"
+    else:
+        data = Path.home() / "Library" / "Application Support" / "CrossPet"
+    out = data / "cards" / dan
+    if out.exists():
+        shutil.rmtree(out)
+    shutil.copytree(src, out)
+    print(f"{dan} 装好了：{out}")
+    return 0
+
+
 if __name__ == "__main__":
-    cmds = {"prompts": prompts, "check": check, "pack": pack}
-    if len(sys.argv) != 3 or sys.argv[1] not in cmds:
+    cmds = {"prompts": prompts, "check": check, "pack": pack, "install": install}
+    if len(sys.argv) not in (3, 4) or sys.argv[1] not in cmds or (len(sys.argv) == 4 and sys.argv[1] != "install"):
         sys.exit(__doc__)
-    sys.exit(cmds[sys.argv[1]](sys.argv[2]))
+    sys.exit(cmds[sys.argv[1]](*sys.argv[2:]))
