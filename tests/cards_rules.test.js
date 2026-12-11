@@ -68,3 +68,9 @@ test('cardList：不认识的档位（新一弹加了档、旧版程序）整张
   const list = R.cardList({ 卡: [{ 卡号: 'X-1', 稀有度: '传说', 角色: ['claude'] }, { 卡号: 'R-1', 稀有度: 'R', 角色: ['claude'] }], N卡: [] })
   assert.deepEqual(list.map(c => c.key), ['R-1'])
 })
+
+// loki 2026-12-11 定：原来的数金光包太常见（约 3 包一次），收到「A + 重复卡星屑翻倍」
+test('概率和重复卡星屑是 loki 定的数', () => {
+  assert.deepEqual(R.RATES, { N: 52, R: 27, SR: 15, SSR: 4.5, UR: 1.4, LR: 0.1 })
+  assert.deepEqual(R.DUST_GET, { N: 2, R: 10, SR: 30, SSR: 100, UR: 300, LR: 1200 })
+})

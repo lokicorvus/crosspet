@@ -4,8 +4,8 @@
 ;(function (root) {
   const TIERS = ['N', 'R', 'SR', 'SSR', 'UR', 'LR']   // LR 是群像卡；皮肤大人卡（隐藏卡）算 UR（2026-12-11 loki 定）
   // ↓ 数值是暂定的：等集齐模拟（tools/cards_sim.js）的结果 loki 定。改数只改这一处
-  const RATES = { N: 45, R: 24, SR: 20, SSR: 8, UR: 2.85, LR: 0.15 }   // 每格的概率（百分数）
-  const DUST_GET = { N: 1, R: 5, SR: 15, SSR: 50, UR: 150, LR: 600 } // 抽到重复卡给多少星屑
+  const RATES = { N: 52, R: 27, SR: 15, SSR: 4.5, UR: 1.4, LR: 0.1 }   // 每格的概率（百分数）
+  const DUST_GET = { N: 2, R: 10, SR: 30, SSR: 100, UR: 300, LR: 1200 } // 抽到重复卡给多少星屑
   const PACK_PRICE = { all: 100, pet: 300 }   // 星屑买一包：综合包 100、角色包 300（综合包也能免费领）
   // ↑
   // 星屑只能买包，不能直接换卡；也没有新卡保底，每包纯靠运气（2026-12-11 loki 定）。集齐的节奏靠一天能领几次包。
