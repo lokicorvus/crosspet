@@ -569,7 +569,7 @@ function waitClick() {
   return new Promise(r => {
     const fx = $('fx')
     fx.classList.add('on')
-    const done = () => { fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key); r() }
+    const done = () => { fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key, true); r() }
     const key = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); done() } }
     fx.onclick = done
     addEventListener('keydown', key, true)
