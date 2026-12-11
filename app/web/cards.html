@@ -216,7 +216,7 @@
 <script src="cards-pack3d.js"></script>
 <script>
 // 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang, test })、restoreCards(saved)
-//   test：测试模式（按住 ⌥ / Shift 右键点「卡册」）：包和星屑不限，另存一份测试存档，不发 cardsStore、不碰真存档
+//   test：测试模式（按住 Shift 右键桌宠，点「卡册（测试模式）」）：包和星屑不限，另存一份测试存档，不发 cardsStore、不碰真存档
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）
 const $ = id => document.getElementById(id)
 const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(msg) : window.webkit?.messageHandlers?.cards?.postMessage(msg)

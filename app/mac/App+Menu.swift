@@ -87,7 +87,10 @@ extension App {
         menu.addItem(layerItem)
         add(menu, "设置…", #selector(openSettings))
         add(menu, "反馈问题…", #selector(openFeedback))
-        if NSEvent.modifierFlags.contains(.option) {  // 按住 ⌥ 右键才出现：给自己换立绘、加角色的人检查效果用
+        // 按住 Shift 右键才出现（和 Windows 一样）：给自己换立绘、加角色、测卡册的人用。
+        // 不用 ⌥：鼠标在桌宠身上按 ⌥ 是「让开」（她变透明、点击穿过去），右键点不到她。从菜单栏图标右键时 ⌥ 也认
+        let flags = NSEvent.modifierFlags
+        if flags.contains(.shift) || flags.contains(.option) {
             add(menu, "开发者控制台…", #selector(openDevConsole))
             add(menu, "卡册（测试模式）", #selector(openCardsTest))   // 包和星屑不限、另存测试存档
         }
