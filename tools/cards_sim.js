@@ -14,23 +14,15 @@ function mulberry32(s) {
 }
 
 // 一个玩家集齐要几天（到 MAX_DAYS 还没齐按 MAX_DAYS 算）。
-// 每天：领综合包、全开掉；再用星屑买角色包，每次挑这一弹里缺卡最多的那个角色
+// 每天：8、11、14、17 点各领一次（领满 4 次），每次把包全开掉；星屑够就买综合包（比角色包每张便宜）接着开
 function playOne(list, rng) {
-  const pets = Rules.packKinds(list).filter(k => k !== 'all')
   let s = Store.empty()
-  const start = new Date(2027, 0, 1, 12).getTime()
+  const start = new Date(2027, 0, 1).getTime()
   for (let day = 1; day <= MAX_DAYS; day++) {
-    s = Store.grant(s, start + (day - 1) * 86_400_000)
-    while (Store.canOpen(s, SET, list, 'all')) s = Store.open(s, SET, list, 'all', rng).state
-    for (;;) {
-      const owned = (s.sets[SET] || { owned: {} }).owned
-      let best = null, most = 0
-      for (const p of pets) {
-        const missing = Rules.pool(list, p).filter(c => !owned[c.key]).length
-        if (missing > most) { most = missing; best = p }
-      }
-      if (!best || !Store.canOpen(s, SET, list, best)) break
-      s = Store.open(s, SET, list, best, rng).state
+    for (const h of [8, 11, 14, 17]) {
+      const next = Store.claim(s, start + (day - 1) * 86_400_000 + h * 3_600_000)
+      if (next) s = next
+      while (Store.canOpen(s, SET, list, 'all')) s = Store.open(s, SET, list, 'all', rng).state
     }
     const p = Store.progress(s, SET, list)
     if (p.have === p.total) return day
@@ -53,5 +45,5 @@ if (require.main === module) {
   if (!file) { console.error('用法：node tools/cards_sim.js <cards.json> [人数]'); process.exit(2) }
   const list = Rules.cardList(JSON.parse(require('fs').readFileSync(file, 'utf8')))
   const r = simulate(list, { players: Number(n) || 1000, seed: 1 })
-  console.log(`${list.length} 张，每天 ${Store.DAILY} 包、角色包 ${Rules.PACK_PRICE} 星屑：p50 ${r.p50} 天，p90 ${r.p90} 天`)
+  console.log(`${list.length} 张，每天最多 ${Store.CLAIM_PACKS * Store.CLAIMS_PER_DAY} 包、综合包 ${Rules.PACK_PRICE.all} 星屑：p50 ${r.p50} 天，p90 ${r.p90} 天`)
 }
