@@ -7,6 +7,7 @@ from typing import Any
 
 BUBBLE_SHARE = 59.0 / 362.0
 SIDE_SHARE = 0.065
+SIDE_SHARES: tuple[float, ...] = (0.0, SIDE_SHARE, 0.12, 0.16, 0.19)
 HEAD_ROOM = 0.29
 
 
@@ -152,7 +153,7 @@ def body_rect(r: Rect, tuck: float | None = None) -> Rect:
 
 def core_rect(r: Rect) -> Rect:
     """Overlap check area: excludes top bubble margin and left/right transparent margins."""
-    return body_rect(r).inset(r.w * SIDE_SHARE, 0.0)
+    return body_rect(r).inset(r.w * SIDE_SHARES[-1], 0.0)
 
 
 def free_slots(slots: list[Rect], taken: list[Rect]) -> list[Rect]:
@@ -184,9 +185,19 @@ def companion_slots(main: Rect, count: int, w: float, h: float, visible: Rect) -
 
     top0 = min(max(main.max_y - h, vy), max(vy, vb - h))
     side = 0.0
+    edge = 0
 
     def row(y: float, center: bool) -> list[Rect]:
         out: list[Rect] = []
+        if edge != 0:
+            k = 0
+            while True:
+                x = vx + k * (w - side) if edge == 1 else vr - w - k * (w - side)
+                if x < vx - 0.01 or x + w > vr + 0.01:
+                    break
+                out.append(Rect(x, y, w, h))
+                k += 1
+            return out
         if center:
             out.append(Rect(main.x, y, w, h))
         x = main.x - w + side
@@ -231,21 +242,27 @@ def companion_slots(main: Rect, count: int, w: float, h: float, visible: Rect) -
 
     tight = h * BUBBLE_SHARE
     cands = layout(0.0)
-    for s in (0.0, w * 2.0 * SIDE_SHARE):
-        side = s
-        for fn in (
-            lambda: layout(0.0),
-            lambda: layout(tight),
-            lambda: grid(0.0, False),
-            lambda: grid(tight, False),
-            lambda: grid(0.0, True),
-            lambda: grid(tight, True),
-        ):
+    for share in SIDE_SHARES:
+        for e in (0, 1, 2):
+            side = w * 2.0 * share
+            edge = e
+            for fn in (
+                lambda: layout(0.0),
+                lambda: layout(tight),
+                lambda: grid(0.0, False),
+                lambda: grid(tight, False),
+                lambda: grid(0.0, True),
+                lambda: grid(tight, True),
+            ):
+                if len(cands) >= count:
+                    break
+                more = fn()
+                if len(more) > len(cands):
+                    cands = more
             if len(cands) >= count:
                 break
-            more = fn()
-            if len(more) > len(cands):
-                cands = more
+        if len(cands) >= count:
+            break
 
     out = list(cands[:count])
     i = 0
