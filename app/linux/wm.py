@@ -171,13 +171,18 @@ class WMBackend:
             if display is None:
                 return []
             out: list[MonitorRect] = []
+            seen: dict[str, int] = {}
             for i in range(display.get_n_monitors()):
                 m = display.get_monitor(i)
                 g = m.get_geometry()
                 wa = m.get_workarea()
+                base_name = (m.get_connector() if hasattr(m, "get_connector") else None) or m.get_model() or f"monitor-{i}"
+                count = seen.get(base_name, 0)
+                seen[base_name] = count + 1
+                name = base_name if count == 0 else f"{base_name}#{i}"
                 out.append(
                     MonitorRect(
-                        name=(m.get_connector() if hasattr(m, "get_connector") else None) or m.get_model() or f"monitor-{i}",
+                        name=name,
                         x=float(g.x),
                         y=float(g.y),
                         w=float(g.width),

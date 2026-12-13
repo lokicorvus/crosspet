@@ -2604,9 +2604,11 @@ class CrossPetApp:
         self.undock()
 
     def _on_pet_drag_end(self, shook: bool) -> None:
-        self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
         if not shook:
             self.check_dock()
+        if self.dock is None:
+            self.surface.clamp_horizontal_to_monitor()
+        self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
 
     def _on_pet_menu(self, ev: Gdk.EventButton, shift: bool) -> None:
         menu = self.build_menu(show_dev=shift)

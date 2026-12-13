@@ -561,13 +561,35 @@ class PetSurface:
         self._pointer_over = False
         return False
 
-    def _rebind_and_clamp_on_release(self, frozen_output: bool) -> MonitorRect | None:
+    def _bottom_room(self) -> float:
+        if not self._hit_rects:
+            return 0.0
+        return max(0.0, self.rect.h - max(r.max_y for r in self._hit_rects) * self.zoom)
+
+    def _side_rooms(self) -> tuple[float, float]:
+        if not self._hit_rects:
+            return 0.0, 0.0
+        left = max(0.0, min(r.min_x for r in self._hit_rects) * self.zoom)
+        right = max(0.0, self.rect.w - max(r.max_x for r in self._hit_rects) * self.zoom)
+        return left, right
+
+    def _resolve_bound_monitor(self) -> tuple[MonitorRect | None, Gdk.Monitor | None]:
+        cur_gdk = getattr(self, "_current_gdk_monitor", None)
+        if cur_gdk is not None:
+            mons = self.wm.monitors()
+            gg = cur_gdk.get_geometry()
+            matched = min(mons, key=lambda m: abs(m.x - gg.x) + abs(m.y - gg.y)) if mons else None
+            return matched, cur_gdk
+        return self._find_monitor_and_gdk(self.rect.x, self.rect.y, self.rect.w, self.rect.h)
+
+    def _rebind_and_clamp_on_release(self, frozen_output: bool, *, clamp: bool = True) -> MonitorRect | None:
         x, y, w, h = self.rect.x, self.rect.y, self.rect.w, self.rect.h
         mons = self.wm.monitors() if hasattr(self.wm, "monitors") else []
         mon = self._select_monitor(x, y, w, h, mons)
-        if mon is not None:
+        if clamp and mon is not None:
             top_fn = getattr(self, "_top_room", None)
             room = max(0.0, top_fn() if top_fn else 0.0)
+            bottom_room = self._bottom_room()
             has_above = any(
                 m != mon and m.frame.max_y <= mon.frame.min_y + 2.0 and m.frame.min_x < x + w and m.frame.max_x > x
                 for m in mons
@@ -579,16 +601,20 @@ class PetSurface:
             if not has_above:
                 y = max(y, mon.work_y - room)
             if not has_below:
-                y = min(y, max(mon.work_y - room, mon.work_area.max_y - h))
+                y = min(y, max(mon.work_y - room, mon.work_area.max_y - h + bottom_room))
         if frozen_output or y != self.rect.y:
             self.set_geometry(x, y, w, h)
         return mon
 
-    def _clamp_horizontal_after_release(self, mon: MonitorRect) -> None:
+    def clamp_horizontal_to_monitor(self, mon: MonitorRect | None = None) -> bool:
         x, y, w, h = self.rect.x, self.rect.y, self.rect.w, self.rect.h
         mons = self.wm.monitors() if hasattr(self.wm, "monitors") else []
         if not mons:
-            return
+            return False
+        if mon is None:
+            mon = self._select_monitor(x, y, w, h, mons)
+        if mon is None:
+            return False
         has_left = any(
             m != mon and m.frame.min_y < y + h and m.frame.max_y > y and abs(m.frame.max_x - mon.frame.min_x) < 2.0
             for m in mons
@@ -597,13 +623,21 @@ class PetSurface:
             m != mon and m.frame.min_y < y + h and m.frame.max_y > y and abs(m.frame.min_x - mon.frame.max_x) < 2.0
             for m in mons
         )
+        left_room, right_room = self._side_rooms()
+        min_x = mon.work_x - left_room
+        max_x = mon.work_area.max_x + right_room - w
         nx = x
-        if not has_left and nx < mon.work_x:
-            nx = mon.work_x
-        if not has_right and nx + w > mon.work_area.max_x:
-            nx = max(mon.work_x, mon.work_area.max_x - w)
+        if not has_left and nx < min_x:
+            nx = min_x
+        if not has_right and nx > max_x:
+            nx = max(min_x, max_x)
         if nx != x:
             self.set_geometry(nx, y, w, h)
+            return True
+        return False
+
+    def _clamp_horizontal_after_release(self, mon: MonitorRect) -> None:
+        self.clamp_horizontal_to_monitor(mon)
 
     def _end_drag(self, *, commit: bool) -> None:
         was_dragged = self._dragged
@@ -617,16 +651,17 @@ class PetSurface:
         self._drag_gdk_monitor = None
         if not was_dragged:
             return
-        mon = self._rebind_and_clamp_on_release(frozen_output)
+        mon = self._rebind_and_clamp_on_release(frozen_output, clamp=commit)
         pre_cb_pos = (self.rect.x, self.rect.y)
         if commit and self._on_drag_end:
             self._on_drag_end(was_shook)
         if (
-            mon is not None
+            commit
+            and mon is not None
             and getattr(self, "_slide_timer", None) is None
             and (self.rect.x, self.rect.y) == pre_cb_pos
         ):
-            self._clamp_horizontal_after_release(mon)
+            self.clamp_horizontal_to_monitor(mon)
 
     def _on_grab_broken(self, _w: Gtk.Widget, _ev: Any) -> bool:
         if self._down_local is not None:
@@ -702,9 +737,7 @@ class PetSurface:
                 return True
             self._dragged = True
             if self.use_layer_shell and self.wm.layer_shell_spans_outputs:
-                self._drag_monitor, self._drag_gdk_monitor = self._find_monitor_and_gdk(
-                    self.rect.x, self.rect.y, self.rect.w, self.rect.h
-                )
+                self._drag_monitor, self._drag_gdk_monitor = self._resolve_bound_monitor()
             self._swing_x = gx
             self._swing_dir = 0.0
             self._swings = []
