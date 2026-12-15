@@ -18,9 +18,9 @@ sealed class Fixture : IDisposable
         File.WriteAllText(Store.AppMap, "{\"cursor.exe\":\"cursor\"}");
         Native.Exe = "terminal.exe";
     }
-    public void Host(string role)
+    public void Host(string role, string host = "cursor")
     {
-        var path = Path.Combine(Root, "cursor-host.json");
+        var path = Path.Combine(Root, host + "-host.json");
         File.WriteAllText(path, Store.Json.Serialize(new { character = role }));
         File.SetLastWriteTimeUtc(path, new DateTime(stamp += TimeSpan.TicksPerSecond, DateTimeKind.Utc));
     }
@@ -57,6 +57,14 @@ static class Program
 
     static async Task<int> Main()
     {
+        await Check("Pi host follows the selected model when mapped to a foreground app", () => {
+            using (var f = new Fixture()) {
+                File.WriteAllText(Store.AppMap, "{\"pi.exe\":\"pi\"}");
+                Native.Exe = "pi.exe";
+                f.Host("claude", "pi"); f.Pet.Tick(); Equal("claude", f.Pet.Selected);
+                f.Host("deepseek", "pi"); f.Pet.Tick(); Equal("deepseek", f.Pet.Selected);
+            } return Task.CompletedTask;
+        });
         await Check("first Cursor host record immediately replaces fallback", () => {
             using (var f = new Fixture()) {
                 Native.Exe = "cursor.exe"; f.Pet.Activate(); Equal("gpt", f.Pet.Selected);

@@ -132,6 +132,7 @@ class CrossPetApp:
         ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
         ("grok", "Grok Build（xAI）", "新开的会话生效；新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次"),
         ("opencode", "OpenCode V2", "按当前模型换角色；重开或重载插件后生效"),
+        ("pi", "Pi Coding Agent", "按当前模型换角色；重开 Pi 或运行 /reload 生效"),
         ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」"),
         ("minimax", "MiniMax Code", "按当前模型换角色，默认由 MiniMax 来演；新开的对话生效"),
     ]
@@ -154,6 +155,7 @@ class CrossPetApp:
         "trae": "trae",
         "ccgui": "ccgui",
         "minimax": "minimax",
+        "pi": "pi",
     }
 
     def __init__(self) -> None:
@@ -1157,7 +1159,7 @@ class CrossPetApp:
         for c in list(self.companions.values()):
             c.update_dock()
 
-        for host in ("deepseek", "workbuddy", "zcode", "claude", "gpt", "qwen", "qoder", "kimi", "cursor", "opencode", "trae", "ccgui", "minimax"):
+        for host in ("deepseek", "workbuddy", "zcode", "claude", "gpt", "qwen", "qoder", "kimi", "cursor", "opencode", "trae", "ccgui", "minimax", "pi"):
             url = self.state_dir / f"{host}-host.json"
             try:
                 stamp = url.stat().st_mtime

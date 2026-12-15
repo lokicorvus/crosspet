@@ -83,7 +83,8 @@ namespace CrossPet
         enum CodexWhy { TurnEnd }
         void RefreshCodexQuota(CodexWhy why) { }
         enum AgyWhy { TurnEnd }
-        Task RefreshGeminiQuota(AgyWhy why) => Task.CompletedTask;
+        int agyTurnEnds;
+        void RefreshQuota(AgyWhy why) { }
         void PushForeground() { }
         void FollowTo(string id, string why, string via = "") => SwitchTo(id, why, via);
         void CompanionsJs(string code) { }

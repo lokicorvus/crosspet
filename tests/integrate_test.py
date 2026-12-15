@@ -546,6 +546,78 @@ class OpenCodeIntegrationTests(unittest.TestCase):
         self.assertIn('crosspet.js', text)
 
 
+class PiIntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(prefix='crosspet-pi-integration-')
+        self.addCleanup(self.tmp.cleanup)
+        self.home = Path(self.tmp.name) / 'agent'
+        self.ext = self.home / 'extensions/crosspet.ts'
+        patch = mock.patch.multiple(integrate, PI_HOME=self.home, PI_EXTENSION=self.ext)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def run_target(self, install):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            integrate.pi(install)
+        return out.getvalue()
+
+    def test_skips_when_pi_has_not_run(self):
+        self.assertIn('没找到 Pi Coding Agent', self.run_target(True))
+        self.assertFalse(self.home.exists())
+        self.assertFalse(integrate.has_pi())
+
+    def test_install_is_idempotent_and_uninstall_only_removes_ours(self):
+        self.home.mkdir(parents=True)
+        other = self.home / 'extensions/other.ts'
+        other.parent.mkdir()
+        other.write_text('export default function () {}\n', encoding='utf-8')
+        settings = self.home / 'settings.json'
+        settings.write_text('{"defaultModel":"keep/me"}\n', encoding='utf-8')
+        self.run_target(True)
+        self.assertTrue(integrate.has_pi())
+        self.assertEqual(self.ext.read_bytes(), (integrate.REPO / 'integrations/pi/crosspet.ts').read_bytes())
+        first = self.ext.read_bytes()
+        self.run_target(True)
+        self.assertEqual(self.ext.read_bytes(), first)
+        self.assertFalse(list(self.ext.parent.glob('crosspet.ts.bak-crosspet-*')))
+        self.assertEqual(other.read_text(encoding='utf-8'), 'export default function () {}\n')
+        self.assertEqual(settings.read_text(encoding='utf-8'), '{"defaultModel":"keep/me"}\n')
+        self.assertIn('pi', integrate.installed())
+        self.run_target(False)
+        self.assertFalse(self.ext.exists())
+        self.assertTrue(other.exists())
+        self.assertTrue(settings.exists())
+        self.assertFalse(integrate.has_pi())
+
+    def test_install_and_uninstall_preserve_unknown_files(self):
+        self.ext.parent.mkdir(parents=True)
+        for content in (b'// my extension\n', b'\xff', ('// mine\n' + integrate.PI_MARK).encode()):
+            with self.subTest(content=content):
+                self.ext.write_bytes(content)
+                self.assertIn('跳过接入', self.run_target(True))
+                self.assertFalse(integrate.has_pi())
+                self.run_target(False)
+                self.assertEqual(self.ext.read_bytes(), content)
+
+    def test_upgrade_backs_up_old_extension(self):
+        self.ext.parent.mkdir(parents=True)
+        old = (integrate.PI_MARK + 'old\n').encode()
+        self.ext.write_bytes(old)
+        self.run_target(True)
+        self.assertNotEqual(self.ext.read_bytes(), old)
+        self.assertEqual([p.read_bytes() for p in self.ext.parent.glob('crosspet.ts.bak-crosspet-*')], [old])
+
+    def test_registered_with_heartbeat_and_diagnostics(self):
+        self.assertIn('pi', integrate.TARGETS)
+        self.assertEqual(integrate.SEEN_KEY['pi'], 'pi')
+        self.home.mkdir(parents=True)
+        self.run_target(True)
+        with mock.patch.object(integrate, 'STATE_DIR', Path(self.tmp.name) / 'state'):
+            text = integrate.diagnose()
+        self.assertIn('[Pi Coding Agent]', text)
+        self.assertIn('crosspet.ts', text)
+
+
 class GrokIntegrationTests(unittest.TestCase):
     """Grok Build：CrossPet 单独占 ~/.grok/hooks/crosspet.json，接入写它、撤销删它，用户自己的钩子文件不动"""
     def setUp(self):

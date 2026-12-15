@@ -435,6 +435,7 @@ globalThis.EN =
 "新开的会话生效。Kimi 客户端没有接口": "Applies to new sessions. The Kimi app can't be connected",
 "新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次": "In each new folder, run /hooks-trust once in Grok",
 "重开或重载插件后生效": "Restart or reload plugins to apply",
+"重开 Pi 或运行 /reload 生效": "Restart Pi or run /reload to apply",
 "默认由豆包来演": "Played by Doubao by default",
 "还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」": "Also turn on configured hooks in TRAE Settings → Hooks",
 "还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」，并把「Hooks 命令运行方式」改成不用沙箱（沙箱不让写 %LOCALAPPDATA%\\CrossPet）": "Also turn on configured hooks in TRAE Settings → Hooks and run hook commands without the sandbox (it blocks %LOCALAPPDATA%\\CrossPet)",

@@ -17,7 +17,7 @@ set -euo pipefail
 
 REPO_SLUG="lokicorvus/crosspet"
 ACTION="${1:-install}"
-TARGETS="claude-mod claude-hooks codex deepseek antigravity gemini workbuddy zcode hermes qwen qoder kimi trae ccgui minimax"
+TARGETS="claude-mod claude-hooks codex deepseek antigravity gemini workbuddy zcode hermes qwen qoder kimi trae ccgui minimax pi"
 
 bold() { printf "\n\033[1m%s\033[0m\n" "$1"; }
 die() { printf "\n\033[31m%s\033[0m\n" "$1" >&2; exit 1; }
@@ -163,6 +163,7 @@ want kimi "接入 Kimi Code（月之暗面，按当前模型换角色）？" && 
 want trae "接入 TRAE（字节，默认由豆包来演；还要在 TRAE 设置里打开 Hooks）？" && python3 "$INTEGRATE" install trae || true
 want ccgui "接入 CC GUI（一次接入所有 CLI，重开 CC GUI 生效）？" && python3 "$INTEGRATE" install ccgui || true
 want minimax "接入 MiniMax Code（新开的对话生效）？" && python3 "$INTEGRATE" install minimax || true
+want pi "接入 Pi Coding Agent（安装扩展到 ~/.pi/agent/extensions，按当前模型换角色）？" && python3 "$INTEGRATE" install pi || true
 
 bold "装好了！桌宠在屏幕右下角。"
 echo "· 单击摸摸头，拖动换位置，右键打开菜单（改名、换角色、开机自启……）"

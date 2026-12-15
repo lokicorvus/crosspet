@@ -636,10 +636,10 @@ try:
 except Exception:
     pass
 
-# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
+# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code、Pi Coding Agent）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
 # 写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
-MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax")
+MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax", "pi")
 # ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
 # 之后的事件按会话 id 查当时记下的模型
 # TRAE 的钩子事件里一直没有模型名（2026-11 TRAE CN 3.4 实测），只能按默认：字节自家的豆包
@@ -798,12 +798,23 @@ if character in SELF_HOSTS:
     except Exception:
         pass
 
+pi_provider = ""
 if character in MULTI_MODEL_HOSTS:
     host = character
     if host == "qoder" and event.get("hook_event_name") == "UserPromptSubmit" and not event.get("model"):
         event["model"] = qoder_transcript_model()
     model = remember_session_model(host)
-    mapped = qoder_character(model) if host == "qoder" else character_for_model(model)
+    if host == "pi":
+        # Pi 的服务商可自定义，名字里也可能带别家品牌。先认模型，兼容缓存里的 provider/厂商/模型。
+        prefix, separator, model_id = model.partition("/")
+        pi_provider = event.get("provider")
+        if not isinstance(pi_provider, str) or not pi_provider:
+            pi_provider = prefix if separator else ""
+        mapped = (character_for_model(model.rsplit("/", 1)[-1])
+                  or character_for_model(model_id)
+                  or character_for_model(pi_provider))
+    else:
+        mapped = qoder_character(model) if host == "qoder" else character_for_model(model)
     # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
     if mapped and not installed(mapped):
         mapped = None
@@ -819,7 +830,10 @@ if character in MULTI_MODEL_HOSTS:
         try:
             state_dir.mkdir(parents=True, exist_ok=True)
             hp = state_dir / f".{host}-host.json"
-            hp.write_text(json.dumps({"character": mapped, "model": str(event.get("model")), "ts": time.time()}))
+            route = {"character": mapped, "model": model, "ts": time.time()}
+            if pi_provider:
+                route["provider"] = pi_provider
+            hp.write_text(json.dumps(route))
             hp.replace(state_dir / f"{host}-host.json")
         except Exception:
             pass
@@ -872,7 +886,7 @@ def pose_for_tool(t: str) -> str:
     # Hermes Agent：在本地找文件 / 翻历史会话 / 看终端输出 / 看图，都算看资料（名字里带 search，别当成上网搜）
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"
-    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):   # zoom_image：Qwen Code 放大看图；LS：TRAE 列目录
+    if "view_image" in t or t in ("find_by_name", "find", "zoom_image", "ls"):   # zoom_image：Qwen Code 放大看图；LS：TRAE 列目录；find：Pi 找文件
         return "reading"
     if t in ("read_url_content",) or t.startswith("browser"):
         return "searching"
@@ -1013,6 +1027,8 @@ client_state = state_dir / f"{character}@{client}-state.json" if re.fullmatch(r"
 
 state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
          "host": source_host, "session": turn_sid, "turn": effective_turn}
+if pi_provider:
+    state["provider"] = pi_provider
 borrowed = False
 if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
     # 快的工具（ls、读文件、grep）从开始到结束常常不到 0.3 秒，桌宠每 0.3 秒才读一次，
