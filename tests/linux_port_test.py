@@ -1200,6 +1200,7 @@ class V142SyncTests(unittest.TestCase):
         class _StubItem:
             def __init__(self, label=""):
                 self.label = label
+                self.submenu = None
                 self.callbacks = []
 
             def connect(self, _sig, cb):
@@ -1211,8 +1212,17 @@ class V142SyncTests(unittest.TestCase):
             def set_active(self, _v):
                 pass
 
-            def set_submenu(self, _m):
-                pass
+            def get_label(self):
+                return self.label
+
+            def set_label(self, label):
+                self.label = label
+
+            def set_submenu(self, menu):
+                self.submenu = menu
+
+            def get_submenu(self):
+                return self.submenu
 
         class _StubMenu:
             def __init__(self):
@@ -1220,6 +1230,9 @@ class V142SyncTests(unittest.TestCase):
 
             def append(self, item):
                 self.items.append(item)
+
+            def get_children(self):
+                return self.items
 
         class _StubGtk:
             Menu = _StubMenu
