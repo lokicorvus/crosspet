@@ -1267,7 +1267,10 @@ class V142SyncTests(unittest.TestCase):
         inst.refresh_codex_quota = lambda _w="tick": None
         inst.refresh_antigravity_quota = lambda _w="wake": None
 
-        with mock.patch.object(linux_app, "Gtk", _StubGtk):
+        with (
+            mock.patch.object(linux_app, "Gtk", _StubGtk),
+            mock.patch.object(linux_app.lang, "current", return_value="zh-Hans"),
+        ):
             menu_hidden = inst.build_menu()
             labels_hidden = [i.label for i in menu_hidden.items]
             self.assertIn("取消隐藏", labels_hidden)
