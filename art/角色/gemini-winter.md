@@ -19,3 +19,12 @@ Keep exactly (body from Gemini, outfit from the festive winter design):
 - A fluffy blue-violet fading to pink-magenta cat tail.
 Palette: festive crimson red, warm cream white, antique gold, and Gemini's signature blue-violet/pink-magenta hair and heterochromia.
 ```
+
+## 动作
+
+每行「- 姿态: 动作」。没写的姿态用 art/姿态/ 里的默认动作；皮肤没写的用「基于」那个角色的。
+
+- edge_left: She is hiding beyond the LEFT border of the image and peeking in toward the right in her Festive Winter crimson fur-trimmed capelet: the left border cuts through her body, her face and near hand are just inside it, one paw-hand gripping the left border with white fur cuffs visible. Peeking like a curious festive cat: ears perked forward, star hairclip and side buns with pink ribbons visible, a playful ":3" face; her fluffy blue-violet-to-pink tail curls up around the border.
+- edge_left_peek: Leaning out further from the LEFT border like a curious cat in her crimson fur-trimmed capelet, ears perked straight forward, head tilted, one paw-hand raised from the fur-trimmed sleeve as if about to bat at the cursor, playful ":3" mouth, golden frog-button tassels swaying and fluffy tail curled up.
+- edge_right: Same as edge_left but she is hiding beyond the RIGHT border and peeking in toward the left: the right border cuts through her body, the near paw-hand gripping the right border with white fur cuffs visible. Same festive capelet, expression, and curling tail.
+- edge_right_peek: Leaning out further from the RIGHT border like a curious cat in her crimson fur-trimmed capelet, ears perked straight forward, head tilted, one paw-hand raised from the fur-trimmed sleeve as if about to bat at the cursor, playful ":3" mouth, golden frog-button tassels swaying and fluffy tail curled up.

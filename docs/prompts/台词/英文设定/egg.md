@@ -15,6 +15,7 @@
 | egg-deepseek-film | DeepSeek | 借 MiniMax 的片场当导演兼主角，用眼药水假哭 |
 | egg-deepseek-hat | DeepSeek | 借魔术师 Gemini 的帽子，想变白米饭 |
 | egg-deepseek-star | DeepSeek | 借观星的 GPT 的望远镜，找鲸鱼座（the Whale constellation） |
+| egg-deepseek-winter | DeepSeek | 偷穿贺岁冬装 Gemini 的红白毛领斗篷和歪猫耳发箍，假扮贺岁猫猫讨红包、蹭年夜饭，结果鲸鱼尾巴和鱼鳍耳朵露馅 |
 | egg-deepseek-feed | DeepSeek | 端着白米饭逗穿连体衣的小龙崽 GPT，最后分她一半 |
 | egg-deepseek-bedtime | DeepSeek | 来劝绷了一天的圣女 Claude 下班睡觉，温柔的一段 |
 | egg-claude-hoodie | Claude | 来找自己的卫衣，卫衣正穿在 DeepSeek 身上，温柔地不拆穿 |

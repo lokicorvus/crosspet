@@ -5,7 +5,7 @@
 ;(function (root) {
   const LIST = [
     { version: '1.4.4', items: [
-      { icon: '❄️', title: '贺岁冬装 Gemini', text: 'Gemini 换上了红白毛领的贺岁冬装斗篷：盘扣流苏、双色猫耳与蓬松尾巴一应俱全。在「角色」页选择「Gemini · 贺岁冬装」即可换上。', en: ['Festive Winter Gemini', 'Gemini wears a crimson-and-white fur-trimmed winter capelet with festive knots and tassels. Switch under Characters → Gemini · Festive Winter.'], go: { tab: 'character' } },
+      { icon: '❄️', title: '贺岁冬装 Gemini', text: 'Gemini 换上了红白毛领的贺岁冬装斗篷：盘扣流苏、双色猫耳、蓬松尾巴与专属贴边探头动作一应俱全。在「角色」页选择「Gemini · 贺岁冬装」即可换上。穿着它时，DeepSeek 偶尔会偷披红斗篷假扮贺岁猫猫来讨红包……', en: ['Festive Winter Gemini', 'Gemini wears a crimson-and-white fur-trimmed winter capelet with festive knots, tassels, and custom edge-peek poses. Switch under Characters → Gemini · Festive Winter. Sometimes DeepSeek sneaks in wearing her red capelet for red envelopes…'], go: { tab: 'character' } },
     ] },
     { version: '1.4.3', items: [
       { icon: '🌏', title: '繁體中文和 English', text: '在「通用」页的「语言」里可以换成繁体中文或英文，默认跟随系统。界面、菜单、台词、小本子都跟着换。', en: ['Traditional Chinese and English', 'Change the language under General → Language; by default it follows your system. Menus, lines and the notebook all switch.'], go: { tab: 'general' } },

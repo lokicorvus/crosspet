@@ -2,7 +2,7 @@
 
 ## 未发布
 
-- 新增：Gemini 换装皮肤「贺岁冬装」（`characters/gemini-winter`）：红白绒边新年斗篷全套立绘、展示卡片与迷你小帮手（灵感与立绘源自 hagemi-pet-agy#8）
+- 新增：Gemini 换装皮肤「贺岁冬装」（`characters/gemini-winter`）：红白绒边新年斗篷全套立绘、专属左右贴边探头动作、展示卡片、迷你小帮手，以及专属彩蛋「偷穿红斗篷讨红包的 DeepSeek」（`characters/egg-deepseek-winter`）（灵感与立绘源自 hagemi-pet-agy#8）
 - 修复：DeepSeek Harness 插件配置里自己加的设置（比如 `officialProviders`、`lowBalance`），在设置「接入 AI」里点更新插件、或者 CrossPet 更新后，会被清掉，余额又不显示了。现在更新插件时原样保留，卸载时才一起去掉（感谢 @suiahae，#55）
 
 ## 1.4.3 · 繁体中文和英文、新设置窗口、双击打开她的 AI（2026-12-10）

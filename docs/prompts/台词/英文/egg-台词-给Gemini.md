@@ -40,6 +40,7 @@ CrossPet 是一款桌宠软件：每个 AI 都是一个动漫少女，站在用�
 | egg-deepseek-film | DeepSeek | 借 MiniMax 的片场当导演兼主角，用眼药水假哭 |
 | egg-deepseek-hat | DeepSeek | 借魔术师 Gemini 的帽子，想变白米饭 |
 | egg-deepseek-star | DeepSeek | 借观星的 GPT 的望远镜，找鲸鱼座（the Whale constellation） |
+| egg-deepseek-winter | DeepSeek | 偷穿贺岁冬装 Gemini 的红白毛领斗篷和歪猫耳发箍，假扮贺岁猫猫讨红包、蹭年夜饭，结果鲸鱼尾巴和鱼鳍耳朵露馅 |
 | egg-deepseek-feed | DeepSeek | 端着白米饭逗穿连体衣的小龙崽 GPT，最后分她一半 |
 | egg-deepseek-bedtime | DeepSeek | 来劝绷了一天的圣女 Claude 下班睡觉，温柔的一段 |
 | egg-claude-hoodie | Claude | 来找自己的卫衣，卫衣正穿在 DeepSeek 身上，温柔地不拆穿 |
@@ -273,6 +274,28 @@ CrossPet 是一款桌宠软件：每个 AI 都是一个动漫少女，站在用�
   "egg-deepseek-star · escape：得手走人（每句 60）": {
     "找不到啦！我自己连一个白米饭座！": "",
     "看，这几颗连起来，就是白米饭座！": ""
+  },
+  "egg-deepseek-winter · pop：溜进来（每句 60）": {
+    "嘘——趁她不在，红斗篷借本鱼穿穿！": "",
+    "锵锵！贺岁冬装猫猫来讨红包和年夜饭咯！": ""
+  },
+  "egg-deepseek-winter · pretend：装样子（每句 60）": {
+    "喵、喵喵！恭喜发财，红包和大米饭拿来喵！": "",
+    "（偷偷扶歪了的猫耳发箍）这身红毛领暖烘烘的～": "",
+    "才不是撑圆了！是、是斗篷毛领本来就蓬松！": "",
+    "年夜饭准备好了吗喵？本猫要吃三大碗白米饭！": ""
+  },
+  "egg-deepseek-winter · caught：被发现（每句 60）": {
+    "哇啊！鲸鱼尾巴和鱼鳍耳朵露出来了？！不许看！": "",
+    "才不是冒牌货！才没有胖到把猫耳发箍挤歪！": ""
+  },
+  "egg-deepseek-winter · bye：被发现后走（每句 60）": {
+    "哼，红斗篷叠好还她啦，记得分本鱼一口年夜饭！": "",
+    "猫耳发箍也还她～明年本鱼再来蹭红包，溜了溜了！": ""
+  },
+  "egg-deepseek-winter · escape：得手走人（每句 60）": {
+    "没人发现～裹紧红斗篷抱走白米饭，完美收工！": "",
+    "（裹着斗篷抱紧饭碗蹦走）暖和又有饭吃，赚大啦！": ""
   },
   "egg-doubao · pop：溜进来（每句 60）": {
     "锵锵！我是万能助手小豆包，嘿嘿～": "",
