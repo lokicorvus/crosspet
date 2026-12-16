@@ -303,7 +303,7 @@ const POSE_FALLBACK = { compact: 'writing', reset: 'happy', feast: 'eat', sorry:
   busy_left: 'thinking', busy_right: 'thinking', swamped_left: 'busy_left', swamped_right: 'busy_right', edge_left: 'idle', edge_right: 'idle', edge_left_peek: 'edge_left', edge_right_peek: 'edge_right',
   annoyed: 'pout', puffed: 'pout', redhot: 'pout', sulk: 'pout', pout: 'surprised', dizzy: 'oops', coaxed: 'pat', forgiven: 'happy', friend_up: 'happy',
   drink: 'happy' }   // 喝水提醒（还没画喝水的立绘）
-const TRANSIENT = { happy: 5000, proud: 6000, oops: 4000, surprised: 3000, pat: 4000, hum: 4000, stretch: 3200, yawn: 3000,
+const TRANSIENT = { happy: 5000, proud: 6000, oops: 4000, surprised: 3000, pat: 4000, hum: 5600, stretch: 3200, yawn: 3000,
   annoyed: 4500, puffed: 5000, dizzy: 3000, coaxed: 3500, forgiven: 5000, roll_call: 6000 }
 for (const p of Object.keys(MOTION)) if (p.startsWith('greet_')) TRANSIENT[p] = 5500; else if (p.startsWith('fest_')) TRANSIENT[p] = 6500
 const DWELL = 2500              // 每个状态至少停留这么久，太快的切换合并成最后一个
@@ -337,6 +337,10 @@ const standsIn = id => StandIn.covers(manifest?.characters?.[charId]?.reactTo, c
 const linesOf = p => (char()?.lines && char().lines[p]) || LOCAL_LINES[p]
 function framesFor(p) {
   const c = char(); if (!c) return []
+  // 贺岁冬装睡觉时在站着打盹与趴背包小憩（greet_night）之间轮换
+  if (p === 'sleeping' && c.skin === 'gemini-winter' && c.poses.sleeping && c.poses.greet_night) {
+    return [...c.poses.sleeping, ...c.poses.greet_night]
+  }
   for (let q = p, i = 0; q && i < 4; q = POSE_FALLBACK[q], i++) if (c.poses[q]) return c.poses[q]   // 没画的顺着替补往下找
   return c.poses.idle || c.poses.default || []
 }
@@ -382,8 +386,9 @@ function setFx(p, instant, as) {
   const render = () => {
     if (owner !== charId || generation !== characterGeneration || pose !== poseAt || multi) return
     // 角色可以在 character.json 的 fx 里把某个姿态的特效换成 effects.js 里的其他特效，比如 DeepSeek 思考时冒泡泡
-    const named = char()?.fx?.[as || p]
-    const inner = !window.CrossFx || as === 'none' ? '' : named && CrossFx.named?.[named] ? CrossFx.named[named] : CrossFx.surroundings(as || p)
+    const key = as || p
+    const named = char()?.fx?.[key] || (char()?.skin === 'gemini-winter' && key === 'hum' ? 'cocoa' : null)
+    const inner = !window.CrossFx || as === 'none' ? '' : named && CrossFx.named?.[named] ? CrossFx.named[named] : CrossFx.surroundings(key)
     fx.innerHTML = inner ? `<svg viewBox="0 0 ${CrossFx.CW} ${CrossFx.CH}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : ''
     fx.classList.remove('hide')
   }
@@ -2460,10 +2465,17 @@ function handleClick(kind, x, y) {
   if (kind === 'poke') { if (role === 'main') notePoke(mainCharacter()); else toShell({ poked: true }) }
   if (kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
   if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦'); return }
-  if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
+  if (kind === 'pat' && (sulking || angerNow() >= 20)) { patStreak = 0; coaxHer(); return }   // 生着气的时候摸她 = 哄她
+  if (kind === 'pat') {
+    const now = Date.now()
+    patStreak = now - lastPatAt < 4500 ? patStreak + 1 : 1
+    lastPatAt = now
+    if (patStreak >= 3) { patStreak = 0; show('coaxed', true); return }
+  }
   const pokePose = char()?.pokePose && hasPose(char().pokePose) ? char().pokePose : 'surprised'
   show(kind === 'poke' ? pokePose : 'pat', true)
 }
+let patStreak = 0, lastPatAt = 0
 
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
@@ -2638,14 +2650,26 @@ function devStatus() {
 }
 
 // ---- 闲着的时候：偶尔哼歌 / 伸懒腰 / 打哈欠，太久没动静就睡 ----
+function idlePoolFor(c, curPose, quiet, hour = new Date().getHours()) {
+  const has = p => !!c?.poses?.[p]
+  const late = curPose === 'tired' || hour >= 23 || hour < 5
+  const builtin = ['hum', 'stretch', ...(quiet > 3 * 60 * 1000 ? ['yawn'] : [])]
+  if (c?.skin === 'gemini-winter') {
+    const winter = late
+      ? ['hum', 'greet_night', 'stretch', 'yawn']
+      : ['hum', 'hum', 'forgiven', 'greet_afternoon', 'fest_spring', 'stretch', ...(quiet > 3 * 60 * 1000 ? ['yawn'] : [])]
+    const own = (c.idleActions || []).filter(has)
+    return [...winter.filter(has), ...own]
+  }
+  const own = (c?.idleActions || []).filter(has)
+  return own.length ? [...own, ...own, ...builtin] : builtin  // 有专属动作时优先用专属的
+}
 setInterval(() => {
   if (devHeld() || egg || (pose !== 'idle' && pose !== 'tired')) return
   const quiet = Date.now() - lastActive
   if (quiet > SLEEP_AFTER && !neverSleep) { setPose('sleeping'); say(pick(linesOf('sleeping') || [''])); return }
   if (Math.random() > .42) return
-  const builtin = ['hum', 'stretch', ...(quiet > 3 * 60 * 1000 ? ['yawn'] : [])]
-  const own = (char()?.idleActions || []).filter(hasPose)
-  const pool = own.length ? [...own, ...own, ...builtin] : builtin  // 有专属动作时优先用专属的
+  const pool = idlePoolFor(char(), pose, quiet)
   const a = pick(pool)
   if (!TRANSIENT[a]) TRANSIENT[a] = 4000
   show(a, true)
