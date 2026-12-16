@@ -4,6 +4,9 @@
 // 设计见 docs/superpowers/specs/2026-10-16-whats-new-design.md；测试 tests/whats_new.test.js
 ;(function (root) {
   const LIST = [
+    { version: '1.4.4', items: [
+      { icon: '❄️', title: '贺岁冬装 Gemini', text: 'Gemini 换上了红白毛领的贺岁冬装斗篷：盘扣流苏、双色猫耳与蓬松尾巴一应俱全。在「角色」页选择「Gemini · 贺岁冬装」即可换上。', en: ['Festive Winter Gemini', 'Gemini wears a crimson-and-white fur-trimmed winter capelet with festive knots and tassels. Switch under Characters → Gemini · Festive Winter.'], go: { tab: 'character' } },
+    ] },
     { version: '1.4.3', items: [
       { icon: '🌏', title: '繁體中文和 English', text: '在「通用」页的「语言」里可以换成繁体中文或英文，默认跟随系统。界面、菜单、台词、小本子都跟着换。', en: ['Traditional Chinese and English', 'Change the language under General → Language; by default it follows your system. Menus, lines and the notebook all switch.'], go: { tab: 'general' } },
       { icon: '🖱️', title: '双击打开她的 AI', text: '双击桌宠，切到她代表的 AI 应用，没开就帮你打开；单击还是摸头。在「角色」页可以改成单击，或者关掉。', en: ['Double-click to open her AI', 'Double-click her to jump to the AI app she stands for, opening it if needed; a single click is still a head pat. Change it under Characters.'], go: { tab: 'character', key: 'appClick' } },

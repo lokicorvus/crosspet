@@ -27,6 +27,7 @@
 | Grok | 哥特小恶魔女王：B 站 **ZipZipPipe**（「爱查证、爱抬杠的小恶魔」的性格和专属动作是 CrossPet 的二创） |
 | 彩蛋（DeepSeek 偷穿 Grok 的衣服） | CrossPet 原创情节，基于以上角色 |
 | Gemini | 社区流行的 Gemini 娘设定（猫耳、异色瞳、四芒星发饰） |
+| Gemini（贺岁冬装） | 基于社区 Gemini 娘设定的贺岁冬装二创皮肤，立绘由 [@Baizhi-Angelica](https://github.com/Baizhi-Angelica) 贡献自 [hagemi-pet-agy#8](https://github.com/KCFindstr/hagemi-pet-agy/issues/8) / [#9](https://github.com/KCFindstr/hagemi-pet-agy/pull/9)，按 CC BY-NC-SA 4.0 授权 |
 | Claude | 社区流行的 Claude 娘设定（铜橙色长发、橙花发饰、书） |
 | 彩蛋（DeepSeek cos Claude / GPT） | CrossPet 原创情节，基于以上角色 |
 
