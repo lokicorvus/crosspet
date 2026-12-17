@@ -55,6 +55,29 @@ class GatherPlacementV143Tests(unittest.TestCase):
                         )
         self.assertGreater(checked, 3000)
 
+    # #85：同一块屏幕 10 只，上下再压着头顶空白；一只一只放（真实集合的放法）也不叠
+    def test_10_pets_at_2560x1600_rarely_overlap(self):
+        vf = Rect(0.0, 0.0, 2560.0, 1600.0)
+        w, h = 624.0, 869.0
+
+        def overlaps(main, slots):
+            cores = [placement.core_rect(r, tight=True) for r in [main] + slots]
+            return any(a.intersects(b, inset=0.5) for i, a in enumerate(cores) for b in cores[:i])
+
+        bad = total = 0
+        for mx in range(0, int(vf.w - w) + 1, 20):
+            for my in range(0, int(vf.h - h) + 1, 20):
+                total += 1
+                main = Rect(float(mx), float(my), w, h)
+                bad += overlaps(main, placement.companion_slots(main, 9, w, h, vf))
+        self.assertLess(bad * 33, total, f"{bad} / {total}")
+
+        main = Rect(146.0, 694.0, w, h)
+        placed = []
+        for _ in range(9):
+            placed.append(placement.companion_pick(main, placed, None, 9, w, h, vf))
+        self.assertFalse(overlaps(main, placed))
+
     def test_edge_flush_fallback_avoids_wasting_half_columns(self):
         vf = Rect(0.0, 0.0, 1400.0, 400.0)
         main = Rect(300.0, 20.0, 260.0, 362.0)

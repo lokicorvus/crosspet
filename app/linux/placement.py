@@ -8,6 +8,9 @@ from typing import Any
 BUBBLE_SHARE = 59.0 / 362.0
 SIDE_SHARE = 0.065
 SIDE_SHARES: tuple[float, ...] = (0.0, SIDE_SHARE, 0.12, 0.16, 0.19)
+# 头顶到气泡之间还有一截空白（59 + 51）：上面几档都放不下时，上下两排再压着这截；最后两档左右再多挤一点（#85，同 macOS / Windows）
+HEAD_SHARE = 109.0 / 362.0
+LAST_SIDE_SHARES: tuple[float, ...] = (0.22, 0.24)
 HEAD_ROOM = 0.29
 
 
@@ -151,18 +154,27 @@ def body_rect(r: Rect, tuck: float | None = None) -> Rect:
     return Rect(r.x, r.y + t, r.w, max(0.0, r.h - t))
 
 
-def core_rect(r: Rect) -> Rect:
-    """Overlap check area: excludes top bubble margin and left/right transparent margins."""
+def core_rect(r: Rect, tight: bool = False) -> Rect:
+    """Overlap check area: excludes top bubble margin and left/right transparent margins.
+
+    tight: the slots came from the head-room tiers (see `is_tight`), so compare with those margins."""
+    if tight:
+        return body_rect(r, r.h * HEAD_SHARE).inset(r.w * LAST_SIDE_SHARES[-1], 0.0)
     return body_rect(r).inset(r.w * SIDE_SHARES[-1], 0.0)
 
 
-def free_slots(slots: list[Rect], taken: list[Rect]) -> list[Rect]:
+def is_tight(slots: list[Rect], main: Rect) -> bool:
+    """Whether `slots` overlap by the normal check, i.e. they came from the head-room tiers."""
+    return len(free_slots(slots, [main])) < len(slots)
+
+
+def free_slots(slots: list[Rect], taken: list[Rect], tight: bool = False) -> list[Rect]:
     """Return slots from `slots` that do not overlap `taken` (or previously selected slots)."""
     used = list(taken)
     out: list[Rect] = []
     for s in slots:
-        cs = core_rect(s)
-        if not any(cs.intersects(core_rect(t), inset=1.0) for t in used):
+        cs = core_rect(s, tight)
+        if not any(cs.intersects(core_rect(t, tight), inset=1.0) for t in used):
             out.append(s)
             used.append(s)
     return out
@@ -186,6 +198,7 @@ def companion_slots(main: Rect, count: int, w: float, h: float, visible: Rect) -
     top0 = min(max(main.max_y - h, vy), max(vy, vb - h))
     side = 0.0
     edge = 0
+    tuck_share = BUBBLE_SHARE
 
     def row(y: float, center: bool) -> list[Rect]:
         out: list[Rect] = []
@@ -214,11 +227,11 @@ def companion_slots(main: Rect, count: int, w: float, h: float, visible: Rect) -
         return Rect(r.x + side / 2.0, r.y, max(0.0, r.w - side), r.h)
 
     def keep(cands: list[Rect], tuck: float) -> list[Rect]:
-        main_body = narrow(body_rect(main, main.h * BUBBLE_SHARE if tuck > 0 else 0.0))
+        main_body = narrow(body_rect(main, main.h * tuck_share if tuck > 0 else 0.0))
         return [r for r in cands if fits(r) and not narrow(body_rect(r, tuck)).intersects(main_body, inset=0.5)]
 
     def layout(tuck: float) -> list[Rect]:
-        main_tuck = main.h * BUBBLE_SHARE if tuck > 0 else 0.0
+        main_tuck = main.h * tuck_share if tuck > 0 else 0.0
         pitch = h - tuck
         cands = row(top0, center=False)
         y = min(top0 + tuck, main.y + main_tuck) - h
@@ -240,9 +253,10 @@ def companion_slots(main: Rect, count: int, w: float, h: float, visible: Rect) -
             y += pitch if from_top else -pitch
         return keep(cands, tuck)
 
-    tight = h * BUBBLE_SHARE
     cands = layout(0.0)
-    for share in SIDE_SHARES:
+    tiers = [(s, BUBBLE_SHARE) for s in SIDE_SHARES] + [(s, HEAD_SHARE) for s in SIDE_SHARES + LAST_SIDE_SHARES]
+    for share, tuck_share in tiers:
+        tight = h * tuck_share
         for e in (0, 1, 2):
             side = w * 2.0 * share
             edge = e
@@ -288,12 +302,14 @@ def companion_pick(
     planned = companion_slots(main, target, w, h, visible)
     slots = planned + companion_slots(main, 2 * len(others) + 1, w, h, visible)
 
+    tight = is_tight(planned, main)
+
     def clear(s: Rect, taken: list[Rect]) -> bool:
-        cs = core_rect(s)
-        return not any(cs.intersects(core_rect(t), inset=1.0) for t in taken)
+        cs = core_rect(s, tight)
+        return not any(cs.intersects(core_rect(t, tight), inset=1.0) for t in taken)
 
     if saved is not None and clear(saved, [main] + others):
-        if len(free_slots(planned, others + [saved])) >= target - len(others) - 1:
+        if len(free_slots(planned, others + [saved], tight)) >= target - len(others) - 1:
             return saved
     for s in slots:
         if clear(s, others):
