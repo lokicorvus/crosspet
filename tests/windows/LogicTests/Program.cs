@@ -10,6 +10,36 @@ static class Program
     static int fails;
     static void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + name); if (!ok) fails++; }
 
+    // 商店版 AI 写的状态被系统转进它的私有目录：抄回真目录
+    static void PackagedStateTests()
+    {
+        var local = Path.Combine(Path.GetTempPath(), "crosspet-packaged-" + Guid.NewGuid().ToString("N"));
+        var real = Path.Combine(local, "CrossPet", "state");
+        var priv = Path.Combine(local, "Packages", "Claude_abc", "LocalCache", "Local", "CrossPet", "state");
+        try
+        {
+            Directory.CreateDirectory(real); Directory.CreateDirectory(Path.Combine(local, "Packages", "Other_x"));
+            var log = new List<string>();
+            var s = new PackagedState(local, real, log.Add);
+            s.Scan();
+            Check("商店版状态：没有私有目录时不动", s.Sync() == 0 && log.Count == 0);
+            Directory.CreateDirectory(priv);
+            var t0 = DateTime.UtcNow.AddMinutes(-5);
+            void Put(string dir, string name, string text, int sec) { var f = Path.Combine(dir, name); File.WriteAllText(f, text); File.SetLastWriteTimeUtc(f, t0.AddSeconds(sec)); }
+            string Real(string name) { var f = Path.Combine(real, name); return File.Exists(f) ? File.ReadAllText(f) : null; }
+            Put(priv, "claude-state.json", "a", 10); Put(priv, "seen-claude-mod", "1", 10); Put(priv, "pet.pid", "9", 10);
+            Put(priv, "gpt-state.json", "old", 10); Put(real, "gpt-state.json", "new", 20);
+            s.Scan(); s.Scan();
+            Check("商店版状态：新文件抄回来，时间不变", s.Sync() == 2 && Real("claude-state.json") == "a" && Real("seen-claude-mod") == "1"
+                && Math.Abs((File.GetLastWriteTimeUtc(Path.Combine(real, "claude-state.json")) - t0.AddSeconds(10)).TotalSeconds) < 1);
+            Check("商店版状态：真目录更新的不覆盖，pet.pid 不抄", Real("gpt-state.json") == "new" && Real("pet.pid") == null);
+            Check("商店版状态：没变就不重抄，日志只记一次", s.Sync() == 0 && log.Count == 1);
+            Put(priv, "claude-state.json", "b", 30);
+            Check("商店版状态：变了就再抄", s.Sync() == 1 && Real("claude-state.json") == "b");
+        }
+        finally { try { Directory.Delete(local, true); } catch { } }
+    }
+
     static int Main()
     {
         var apps = new Dictionary<string, object> {
@@ -35,6 +65,11 @@ static class Program
         Check("程序别名和新版 ChatGPT 优先级", Apps("claude", "antigravity").Single() == "antigravity ide.exe"
             && Apps("gpt", "codex").SequenceEqual(new[] { "chatgpt.exe", "codex.exe" }));
         var browser = Apps("browser", null);
+        var bundled = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "../../../../../../app/windows/apps.json"))).RootElement
+            .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
+        Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
+            && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        PackagedStateTests();
         Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
