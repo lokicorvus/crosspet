@@ -684,5 +684,139 @@
     "X:你的书借我当镜头道具呀！|C:轻拿轻放哦，别折角了。": "X:Can I use your book as a prop?|C:Handle gently, no dog-earing.",
     "X:拍累了就来蹭你的安静光环|C:好，椅子一直给你留着。": "X:Stealing your calm aura after shoots!|C:Sure, I'll save you a chair.",
     "X:咱俩的短片什么时候上映？|C:等你剪完最后一帧呀。|X:今晚就通宵出片给你看！": "X:When does our short premiere?|C:Once you edit the last frame.|X:Pulling an all-nighter tonight!"
+  },
+  "穿「驯鹿暖冬」：出场（每句 45）": {
+    "换好了，这身很暖和呢。": "All changed. It's nice and warm."
+  },
+  "穿「驯鹿暖冬」：被夸、关系升级（每句 45）": {
+    "谢谢，围巾软软的很暖和。": "Thank you. The scarf is so soft.",
+    "发箍没戴歪吧？谢谢你…": "Um, is my headband straight? Thanks...",
+    "请多指教，天冷记得保暖哦。": "Nice to meet you. Please stay warm.",
+    "和你一起看书，心里暖暖的。": "Reading with you feels so cozy.",
+    "有你在，冬天也变得很温柔。": "Winter feels gentler with you here."
+  },
+  "穿「驯鹿暖冬」：闲着（每句 45）": {
+    "嗯，我在呢。": "Mm, I'm right here.",
+    "泡杯热茶，慢慢看书吧。": "Let's have hot tea and read a bit."
+  },
+  "穿「驯鹿暖冬」：用户在打字、她在听（每句 45）": {
+    "嗯嗯，我在认真听。": "Mm-hmm, I'm listening closely.",
+    "你说吧，不着急。": "Go ahead. Take your time."
+  },
+  "穿「驯鹿暖冬」：在想（每句 45）": {
+    "嗯……让我想一会儿。": "Hmm... give me a moment.",
+    "这个想法，有点意思呢。": "Oh, that's a nice thought."
+  },
+  "穿「驯鹿暖冬」：在读资料（每句 45）": {
+    "稍等，我细细读一下。": "One moment, let me read carefully.",
+    "冬青书签正好夹在这一页。": "The holly bookmark's right on this page."
+  },
+  "穿「驯鹿暖冬」：在写东西（每句 45）": {
+    "蘸好墨水，记下来了。": "Ink's ready. Writing it down.",
+    "羽毛笔沙沙的，正在写哦。": "Just jotting it down with my quill."
+  },
+  "穿「驯鹿暖冬」：在跑命令、动手干活（每句 45）": {
+    "交给我来试试看。": "Let me give it a try.",
+    "这就动手跑一下。": "I'll run that right now."
+  },
+  "穿「驯鹿暖冬」：在网上搜（每句 45）": {
+    "凑近看看，应该藏在这儿。": "Let's look closer... should be here.",
+    "举起放大镜，仔细找一找。": "Looking closely with my magnifier."
+  },
+  "穿「驯鹿暖冬」：派小帮手去干活（每句 45）": {
+    "加油哦，你们两个可以的！": "You two got this! Good luck!",
+    "分给小帮手们一起做吧。": "Let's share this with my helpers."
+  },
+  "穿「驯鹿暖冬」：一件事干完了（每句 45）": {
+    "太好了，顺利完成啦！": "Oh good, it went smoothly!",
+    "叮铃叮铃，好开心呀～": "Jingle, jingle... I'm so happy."
+  },
+  "穿「驯鹿暖冬」：一件大活干完了（每句 45）": {
+    "这么难也做完了，真好呢。": "We got through it. I'm so glad.",
+    "捧着这颗金星星，好有成就感。": "Holding this gold star feels lovely."
+  },
+  "穿「驯鹿暖冬」：出错了（每句 45）": {
+    "呜，好像弄出小差错了…": "Oh no... I think something slipped...",
+    "呀，丝带缠到发箍上了……": "Ah, the ribbon caught on my antlers..."
+  },
+  "穿「驯鹿暖冬」：吓一跳（每句 45）": {
+    "呀！吓了我一跳……": "Oh! You startled me...",
+    "铃铛都跟着响起来了！": "Even my little bell chimed!"
+  },
+  "穿「驯鹿暖冬」：被用户摸头（每句 45）": {
+    "唔……发箍要被摸歪啦。": "Um... my headband's slipping.",
+    "轻一点呀，鹿角歪了呢…": "Gently, please... the antlers tilted."
+  },
+  "穿「驯鹿暖冬」：睡着了（每句 45）": {
+    "呼……暖烘烘的……": "Mmm... so warm...",
+    "（抱紧小玩偶）zZz…": "*hugs little plush* zZz..."
+  },
+  "穿「驯鹿暖冬」：额度快用完了（每句 45）": {
+    "书突然变得好沉呀……": "My book suddenly feels heavy...",
+    "额度不多了，歇一会儿吧。": "Running low... let's rest a little."
+  },
+  "穿「驯鹿暖冬」：闲着哼歌（每句 45）": {
+    "叮当，叮当，啦啦～": "Jingle, jingle, la la~",
+    "跟着小铃铛哼一曲～": "Humming along with my little bell~"
+  },
+  "穿「驯鹿暖冬」：伸懒腰（每句 45）": {
+    "唔——伸展一下好舒服。": "Mmm... a nice stretch feels good.",
+    "活动一下肩膀吧～": "Let me loosen my shoulders~"
+  },
+  "穿「驯鹿暖冬」：打哈欠（每句 45）": {
+    "哈啊……好暖和，有点困。": "Yawn... it's so warm, I'm sleepy.",
+    "唔……眼皮打架了。": "Mm... my eyes are getting heavy."
+  },
+  "穿「驯鹿暖冬」：压缩上下文（每句 45）": {
+    "盖子快合上呀，呼……": "Come on, lid, close up... whew...",
+    "塞得太满了，用力压一压！": "It's packed full... pushing it down!"
+  },
+  "穿「驯鹿暖冬」：等用户做选择（每句 45）": {
+    "这两张卡片，你选哪一个？": "Which of these two cards do you pick?",
+    "我在等你做决定哦。": "I'm waiting for your choice."
+  },
+  "穿「驯鹿暖冬」：道别（每句 45）": {
+    "背好袋子回家啦，明天见。": "Got my sack ready. See you tomorrow.",
+    "外面冷，路上小心哦。": "It's cold out. Take care on the way."
+  },
+  "穿「驯鹿暖冬」：同时干两件事（每句 45）": {
+    "左边看一行，右边看一行…": "A line on the left, one on the right...",
+    "两本书同时翻，请稍等哦。": "Reading two books at once, one sec."
+  },
+  "穿「驯鹿暖冬」：同时干太多事、手忙脚乱（每句 45）": {
+    "哇，最上面那本要滑掉了！": "Oh! The top book's about to slide off!",
+    "抱不下了，慢一点呀……": "I can't hold them all... slow down..."
+  },
+  "穿「驯鹿暖冬」：被用户晃，有点不高兴（每句 45）": {
+    "别晃啦，字都看不清了。": "Please don't shake me, I can't read.",
+    "铃铛一直在响，会分心的。": "The bell keeps ringing, I'll lose focus."
+  },
+  "穿「驯鹿暖冬」：被晃得生气了（每句 45）": {
+    "再晃下去，我真要生气了。": "Keep that up and I really will be mad.",
+    "哼，发箍都快掉下来了！": "Hmph, my headband's about to fall off."
+  },
+  "穿「驯鹿暖冬」：被晃得很生气（每句 45）": {
+    "太过分了！书都要举起来了！": "That's too much! I'm raising my book!",
+    "不许再晃了！真的生气了！": "No more shaking! I mean it this time!"
+  },
+  "穿「驯鹿暖冬」：闹别扭（每句 45）": {
+    "（把围巾拉高）……不说话。": "*pulls scarf up* ...Not talking.",
+    "闷在围巾里，不想理你。": "Hiding in my scarf. Not looking at you."
+  },
+  "穿「驯鹿暖冬」：被晃晕了（每句 45）": {
+    "天旋地转的……停一下……": "Everything's spinning... please stop...",
+    "头晕乎乎的，站不稳了…": "So dizzy... I can barely stand..."
+  },
+  "穿「驯鹿暖冬」：用户在哄她（每句 45）": {
+    "……围巾先拉下来一点点。": "...I'll lower my scarf just a little.",
+    "好吧……声音小点我就听。": "Okay... talk softly and I'll listen."
+  },
+  "穿「驯鹿暖冬」：原谅用户了（每句 45）": {
+    "发箍扶正了，这次原谅你。": "Headband's straight. I forgive you.",
+    "抱好书，我们和好吧。": "Book's safe now. Let's make up."
+  },
+  "穿「驯鹿暖冬」：clawd（每句 45）": {
+    "抱紧 Clawd，好暖和。": "Hugging Clawd feels so warm.",
+    "Clawd 陪我待一会儿～": "Staying cozy with Clawd for a bit~"
   }
 }

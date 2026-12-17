@@ -4,6 +4,11 @@
 // 设计见 docs/superpowers/specs/2026-10-16-whats-new-design.md；测试 tests/whats_new.test.js
 ;(function (root) {
   const LIST = [
+    { version: '1.4.4', items: [
+      { icon: '🪐', title: '反重力 Gemini', text: 'Gemini 的新皮肤：浅蓝紫双马尾、水手服、会发光的猫耳耳机，轻得头发和裙摆总往上飘，尾巴还会帮忙拿东西。右键「换角色 → Gemini · 反重力」。', en: ['Antigravity Gemini', 'A new Gemini outfit: sailor uniform, long twin tails and glowing cat-ear headphones. Everything floats a little, and her tail lends a hand. Right-click → Switch character.'], go: { tab: 'character' } },
+      { icon: '🦌', title: '驯鹿暖冬 Claude', text: 'Claude 的新皮肤：小鹿角发箍、挂着金铃铛的红格子围巾、毛绒大衣。摸她的头，她会扶一下歪掉的鹿角。右键「换角色 → Claude · 驯鹿暖冬」。', en: ['Reindeer Winter Claude', 'A new Claude outfit: an antler headband, a plaid scarf with a golden bell and a fluffy coat. Pat her head and she straightens her antlers. Right-click → Switch character.'], go: { tab: 'character' } },
+      { icon: '🎁', title: '圣诞奇迹 GPT', text: 'GPT 的新皮肤：红绿金礼服和小金冠，礼盒里住着一只小白龙，什么都爱学她，还会踩到回车键。右键「换角色 → GPT · 圣诞奇迹」。', en: ['Christmas Miracle GPT', 'A new GPT outfit: a royal red, green and gold gown, and a gift box with a baby dragon inside. It copies everything she does and steps on Enter. Right-click → Switch character.'], go: { tab: 'character' } },
+    ] },
     { version: '1.4.3', items: [
       { icon: '🌏', title: '繁體中文和 English', text: '在「通用」页的「语言」里可以换成繁体中文或英文，默认跟随系统。界面、菜单、台词、小本子都跟着换。', en: ['Traditional Chinese and English', 'Change the language under General → Language; by default it follows your system. Menus, lines and the notebook all switch.'], go: { tab: 'general' } },
       { icon: '🖱️', title: '双击打开她的 AI', text: '双击桌宠，切到她代表的 AI 应用，没开就帮你打开；单击还是摸头。在「角色」页可以改成单击，或者关掉。', en: ['Double-click to open her AI', 'Double-click her to jump to the AI app she stands for, opening it if needed; a single click is still a head pat. Change it under Characters.'], go: { tab: 'character', key: 'appClick' } },

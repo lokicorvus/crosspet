@@ -818,6 +818,9 @@
     'deepseek-winter': ['好冷……兜帽要戴好', '冬天就该吃热米饭！'],
     'deepseek-knit': ['毛衣暖暖的～', '不许说我穿毛衣显胖！'],
     'gpt-astra': ['……裙摆上的星光，好看吧。', '观星服。尾巴很舒服。'],
+    'claude-antlers': ['谢谢，围巾软软的很暖和。', '发箍没戴歪吧？谢谢你…'],
+    'gemini-antigravity': ['嘿嘿，耳机上的猫耳会发光哦！', '这身水手服超轻盈的 :3'],
+    'gpt-miracle': ['嗯。红袍还算合身。', '多谢。蝴蝶结是它缠上的。'],
   }
   // 夸新衣服怎么开口：按对方穿的（皮肤 id 或角色 id）
   const PRAISE = {
@@ -848,6 +851,9 @@
     doubao: ['嘿嘿，很高兴认识你呀！', '升到好朋友啦！以后常聊～', '是挚友啦！头套借你抱！'],
     minimax: ['开机大吉！以后多多合作呀！', '升级好搭档！海螺分你听！', '绝对主角位，永远留给你！'],
     'gpt-astra': ['……星图上，记下你的名字。', '好朋友。星盘留了你的位置。', '挚友。今夜整片星空都分你。'],
+    'claude-antlers': ['请多指教，天冷记得保暖哦。', '和你一起看书，心里暖暖的。', '有你在，冬天也变得很温柔。'],
+    'gemini-antigravity': ['请多关照，一起玩吧喵！', '耳机分你一半，一起听歌 :3', '有你在身边，整颗心都亮晶晶！'],
+    'gpt-miracle': ['请多关照。它倒是很喜欢你。', '嗯，信任你。它也是。', '有你在，这里很安稳。'],
   }
   // 每句升级台词配的立绘（和 LEVEL_LINES 一一对应）：害羞、温柔的用 pat / forgiven，得意的用 proud，欢呼的用 happy，
   // 说到吃的用 eat，轻松随口的用 hum。都是每个角色都画了的；1.3.9-beta.1 一律用 friend_up（没画，退成 happy 那张庆祝图）
@@ -870,6 +876,9 @@
     doubao: ['happy', 'hum', 'pat'],
     minimax: ['happy', 'hum', 'proud'],
     'gpt-astra': ['hum', 'forgiven', 'proud'],
+    'claude-antlers': ['hum', 'forgiven', 'pat'],
+    'gemini-antigravity': ['happy', 'hum', 'proud'],
+    'gpt-miracle': ['happy', 'pat', 'forgiven'],
   }
   // 在场又都闲着的几对里，有没有升了级还没演的：levelOf(键) 现在的关系，shownOf(键) 演过的最高关系。
   // 有就返回 { key, level, lines }（一下升了好几档只演最高那档），谁先说随机。lines 每项是 [谁, 台词, 立绘, 特效]

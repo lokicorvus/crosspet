@@ -1,0 +1,45 @@
+{
+ "about": "delegating：delegating · 派小帮手；tired：tired · 额度快用完；greet_dawn：greet_dawn · 凌晨问候",
+ "items": [
+  {
+   "char": "claude-antlers",
+   "pose": "delegating",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "tired",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "greet_dawn",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  }
+ ]
+}

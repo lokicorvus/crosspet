@@ -1,0 +1,78 @@
+{
+ "about": "busy_left：busy_left · 忙碌（朝左）；busy_right：busy_right · 忙碌（朝右）；bye：bye · 道别；drawing：drawing · 画图；oops：oops · 出错",
+ "items": [
+  {
+   "char": "claude-antlers",
+   "pose": "busy_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "bye",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "drawing",
+   "state": "已导入",
+   "notes": [
+    "眼皮压得太平，像没睡醒、嫌弃。不要垂眼，改成从手里的东西上抬头看向观众，眼睛和定妆图一样正常睁开。"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "oops",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "busy_right",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  }
+ ]
+}
