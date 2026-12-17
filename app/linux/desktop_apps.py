@@ -494,6 +494,7 @@ def find_desktop_entry(
 
 def launch_desktop_entry(entry: DesktopEntry) -> tuple[bool, str]:
     """Launch a parsed `.desktop` entry via Gio, gtk-launch, or detached Exec."""
+    gio_err = ""
     if Gio is not None and hasattr(Gio, "DesktopAppInfo"):
         try:
             info = Gio.DesktopAppInfo.new_from_filename(str(entry.path))
@@ -501,8 +502,6 @@ def launch_desktop_entry(entry: DesktopEntry) -> tuple[bool, str]:
                 return True, ""
         except Exception as exc:
             gio_err = str(exc)
-    else:
-        gio_err = ""
 
     if shutil.which("gtk-launch"):
         try:
