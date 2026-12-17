@@ -1156,12 +1156,16 @@ function endUpdate() {
 }
 
 // 有新版本：演几秒「收到礼物」（没画 update 立绘时用 happy），气泡一直留着，等下次说别的话再换掉
-// manual：没有一键更新（Windows 的 Setup 版），右键菜单里那一项是「有新版本 …，点这里下载」
+// manual：没有一键更新（Windows 的 Setup 版或 Linux 版），传字符串时直接用作提示文案
 function notifyUpdate(tag, manual = false) {
   if (role !== 'main') return
   if (egg) return
   show('update', true)
-  say(manual ? `有新版本 ${tag} 啦～右键菜单里点「点这里下载」，装到原来的文件夹就好` : `有新版本 ${tag} 啦～右键菜单里点「更新」就好`)
+  say(typeof manual === 'string' && manual
+    ? manual
+    : manual
+      ? `有新版本 ${tag} 啦～右键菜单里点「点这里下载」，装到原来的文件夹就好`
+      : `有新版本 ${tag} 啦～右键菜单里点「更新」就好`)
   clearTimeout(revertTimer)
   revertTimer = characterTimeout(() => setPose(restPose()), 6500)
 }

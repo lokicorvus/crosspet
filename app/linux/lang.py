@@ -17,8 +17,12 @@ _file: Path | None = None
 
 
 def setup(web_dir: Path, choice: str | None) -> None:
-    global _file, _choice
-    _file = Path(web_dir) / "zh-hant.js"
+    global _file, _choice, _TABLE, _EN
+    new_file = Path(web_dir) / "zh-hant.js"
+    if new_file != _file:
+        _TABLE = None
+        _EN = None
+    _file = new_file
     _choice = choice if choice in ("zh-Hans", "zh-Hant", "en") else "auto"
 
 
@@ -124,6 +128,8 @@ def t(s: str) -> str:
 
 def menu(m):
     """整个菜单（连子菜单）换成现在的语言"""
+    if not hasattr(m, "get_children"):
+        return m
     for item in m.get_children():
         label = item.get_label()
         if label:
