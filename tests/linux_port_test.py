@@ -1200,6 +1200,7 @@ class V142SyncTests(unittest.TestCase):
         class _StubItem:
             def __init__(self, label=""):
                 self.label = label
+                self.submenu = None
                 self.callbacks = []
 
             def connect(self, _sig, cb):
@@ -1211,8 +1212,17 @@ class V142SyncTests(unittest.TestCase):
             def set_active(self, _v):
                 pass
 
-            def set_submenu(self, _m):
-                pass
+            def get_label(self):
+                return self.label
+
+            def set_label(self, label):
+                self.label = label
+
+            def set_submenu(self, menu):
+                self.submenu = menu
+
+            def get_submenu(self):
+                return self.submenu
 
         class _StubMenu:
             def __init__(self):
@@ -1220,6 +1230,9 @@ class V142SyncTests(unittest.TestCase):
 
             def append(self, item):
                 self.items.append(item)
+
+            def get_children(self):
+                return self.items
 
         class _StubGtk:
             Menu = _StubMenu
@@ -1254,7 +1267,10 @@ class V142SyncTests(unittest.TestCase):
         inst.refresh_codex_quota = lambda _w="tick": None
         inst.refresh_antigravity_quota = lambda _w="wake": None
 
-        with mock.patch.object(linux_app, "Gtk", _StubGtk):
+        with (
+            mock.patch.object(linux_app, "Gtk", _StubGtk),
+            mock.patch.object(linux_app.lang, "current", return_value="zh-Hans"),
+        ):
             menu_hidden = inst.build_menu()
             labels_hidden = [i.label for i in menu_hidden.items]
             self.assertIn("取消隐藏", labels_hidden)
