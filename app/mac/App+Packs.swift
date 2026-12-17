@@ -37,6 +37,13 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         report(m)
     }
 
+    /// 还剩多少空间。算上系统能腾出来的那种只有系统盘有，别的卷（外接盘）上报 0：改看普通的可用空间；都拿不到就是 nil，不拦
+    private static func freeSpace(_ dir: URL) -> Int64? {
+        let v = try? dir.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey, .volumeAvailableCapacityKey])
+        if let n = v?.volumeAvailableCapacityForImportantUsage, n > 0 { return n }
+        return v?.volumeAvailableCapacity.map(Int64.init)
+    }
+
     func get(_ m: [String: Any]) { queue.addOperation { self.begin(m) } }
     func cancel(kind: String, id: String) { queue.addOperation { if let j = self.job, j.kind == kind, j.id == id { self.finish("cancelled") } } }
     /// 页面重新载入，队列没了：正在下的停掉，不再报状态
@@ -57,8 +64,7 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         guard !j.folder.isEmpty, [id, version, tag].allSatisfy(PackStore.validName), !parts.isEmpty, parts.count == raw.count else { say(j, "failed", error: "install"); return }
         // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍
         try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        if let free = (try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage,
-           Double(free) < Double(j.total) * 2.5 { say(j, "failed", error: "space"); return }
+        if let free = Self.freeSpace(root), Double(free) < Double(j.total) * 2.5 { say(j, "failed", error: "space"); return }
         job = j; shownPct = -1
         do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { finish("failed", error: "install"); return }
         fetch()

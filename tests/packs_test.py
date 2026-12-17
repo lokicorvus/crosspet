@@ -77,6 +77,20 @@ class PacksTest(unittest.TestCase):
         self.assertEqual(len(packs.compare(cat, [{**good, "digest": "sha256:00"}])), 1)  # 内容不对
         self.assertEqual(len(packs.compare(cat, [{**good, "digest": None}])), 1)         # 查不到校验值也不放行
 
+    def test_refuses_crlf_json(self):
+        """Windows 上的旧克隆可能还是 CRLF：照它算出来的版本和传上去的包对不上，用户下载全是 404"""
+        with tempfile.TemporaryDirectory() as t:
+            t = Path(t)
+            d = t / "characters/gpt-x"
+            d.mkdir(parents=True)
+            (d / "character.json").write_bytes(b'{"skinOf":"gpt"}\r\n')
+            (d / "idle.webp").write_bytes(b"A\r\n")
+            with self.assertRaises(SystemExit) as e:
+                packs.build(t / "characters", t / "out")
+            self.assertIn("character.json", str(e.exception))
+            (d / "character.json").write_bytes(b'{"skinOf":"gpt"}\n')   # 图里碰巧有这两个字节不算
+            packs.build(t / "characters", t / "out")
+
 
 if __name__ == "__main__":
     unittest.main()

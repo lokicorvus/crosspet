@@ -60,6 +60,9 @@ def build(characters, out):
     entries = []
     for sid, info in skins(characters):
         folder = characters / sid
+        # 仓库里是 LF。.gitattributes 加上之前的 Windows 克隆可能还是 CRLF，算出来的版本和传上去的包对不上，用户下载全是 404
+        if b"\r\n" in (folder / "character.json").read_bytes():
+            sys.exit(f"{sid}/character.json 的换行被改成了 CRLF。先确认 characters/ 里没有要留的改动，再删掉 characters/，运行 git checkout -- characters 重新检出")
         version = version_of(folder)
         z = out / f"{sid}-{version}.zip"
         # 时间、权限都写死：同样的图在哪台机器上打出来都是同一个文件，校验值才对得上

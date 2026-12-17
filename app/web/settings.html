@@ -466,7 +466,8 @@ function renderWardrobe(s, c) {
       if (o.image) { const i = document.createElement('img'); i.src = o.image; i.alt = ''; i.className = o.art ? 'art' : ''; b.append(i) }
       b.setAttribute('aria-label', o.name)
       if (o.missing) { const d = document.createElement('span'); d.className = 'dl'; b.classList.add('missing'); b.append(d) }
-      b.onclick = () => {
+      b.onclick = e => {
+        if (o.missing && e?.detail > 1) return   // 习惯双击的人：第二下不算取消
         if (o.missing) { post({ cmd: b.classList.contains('busy') ? 'skinCancel' : 'skinGet', skin: o.id }); return }
         stopPeek(); post({ cmd: 'skin', id: c.id, skin: o.id })
       }

@@ -58,6 +58,12 @@ const cases = [
     assert.ok(b.classList.contains('busy'))
     click(b); assert.deepStrictEqual(p.posted.at(-1), { cmd: 'skinCancel', skin: 'a' })
   }],
+  ['设置页：双击没下载的 = 下载，第二下不算取消', () => {
+    const p = settingsPage(); p.push(base)
+    const b = cards(p)[1]
+    b.onclick({ detail: 1 }); p.push(row('downloading', { pct: 0 })); b.onclick({ detail: 2 })
+    assert.deepStrictEqual(p.posted.filter(m => /^skin/.test(m.cmd)), [{ cmd: 'skinGet', skin: 'a' }])
+  }],
   ['设置页：失败能重试，空间不够说清楚', () => {
     const p = settingsPage(); p.push(row('failed', { error: 'network' }))
     assert.equal(badge(p), '没下成，点这里重试')
