@@ -138,11 +138,35 @@ begin
   Result := DestinationProblem();
 end;
 
+{ 1.4.3 以前的版本把皮肤装进了安装目录，更新时安装程序不会删旧文件。数据目录里有一份，这里的用不上了，删掉。
+  删不掉也没关系：程序启动时不会再用它（PackStore.ShouldSync） }
+procedure RemoveBundledSkins();
+var
+  Root, Dir: String;
+  Info: AnsiString;
+  FindRec: TFindRec;
+begin
+  Root := ExpandConstant('{app}\characters\');
+  if not FindFirst(Root + '*', FindRec) then Exit;
+  try
+    repeat
+      Dir := Root + FindRec.Name;
+      if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0) and (FindRec.Name <> '.') and (FindRec.Name <> '..') and
+         not FileExists(Dir + '\.crosspet-pack.json') and
+         LoadStringFromFile(Dir + '\character.json', Info) and (Pos('"skinOf"', String(Info)) > 0) then
+        DelTree(Dir, True, True, True);
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Exe, Old: String;
 begin
   if CurStep <> ssPostInstall then Exit;
+  RemoveBundledSkins();
   Exe := ExpandConstant('{app}\CrossPet.exe');
   if not ForceDirectories(ExtractFileDir(InstallLocationFile())) or
      not SaveStringToFile(InstallLocationFile(), UTF8Encode(Exe), False) then

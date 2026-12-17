@@ -19,7 +19,7 @@ mkdir -p "$OUT/tools"
 cp "$BIN"/CrossPet.exe "$BIN"/CrossPet.exe.config "$BIN"/Microsoft.Web.WebView2.*.dll "$OUT/"
 cp -R "$BIN/runtimes" "$OUT/runtimes"
 cp -R app/web "$OUT/web"
-rsync -a --exclude raw --exclude .DS_Store characters/ "$OUT/characters/"
+python3 tools/packs.py stage "$OUT"   # 基础角色、彩蛋和皮肤目录；皮肤不进包，用户点了再下载
 rsync -a --exclude .DS_Store integrations/ "$OUT/integrations/"
 cp tools/integrate.py "$OUT/tools/"
 cp VERSION LICENSE app/windows/apps.json app/windows/install.cmd app/windows/install.ps1 app/windows/uninstall.cmd app/windows/uninstall.ps1 "$OUT/"
