@@ -482,6 +482,24 @@ class AppAndCompanionV143Tests(unittest.TestCase):
                 finally:
                     lang.setup(REPO / "app" / "web", "auto")
 
+    def test_follow_system_language(self):
+        for line in (REPO / "tests/fixtures/system-language.txt").read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                tag, want = line.split()
+                self.assertEqual(lang.for_system(tag), want, tag)
+        lang.setup(REPO / "app" / "web", "auto")
+        for env, want in (
+            ({"LANG": "en_US.UTF-8"}, "en"),
+            ({"LANG": "zh_CN.UTF-8"}, "zh-Hans"),
+            ({"LANG": "zh_TW.UTF-8"}, "zh-Hant"),
+            ({"LANG": "de_DE@euro"}, "en"),
+            ({"LANG": "en_US.UTF-8", "LANGUAGE": "zh_CN:en"}, "zh-Hans"),
+            ({"LANG": "C.UTF-8"}, "zh-Hans"),
+            ({"LANG": "POSIX"}, "zh-Hans"),
+        ):
+            with mock.patch.dict(os.environ, env, clear=True):
+                self.assertEqual(lang.current(), want, env)
+
     def test_antigravity_turn_end_debounce_cancels_prior_timers(self):
         with tempfile.TemporaryDirectory() as tmp:
             inst = self._make_stub_app(Path(tmp))

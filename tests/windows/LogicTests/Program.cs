@@ -19,6 +19,13 @@ static class Program
         };
         List<string> Apps(string pet, string client) => DesktopApps.Candidates(pet, client, apps);
         Check("Claude 模型在 Cursor 里时打开 Cursor", Apps("claude", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        foreach (var sample in File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "../../../../../fixtures/system-language.txt")))
+        {
+            if (sample.Length == 0 || sample[0] == '#') continue;
+            var p = sample.Split(' ');
+            Check("跟随系统：" + p[0] + " → " + p[1], LangRule.ForSystem(p[0]) == p[1]);
+        }
+        Check("跟随系统：读不到语言用简体", LangRule.ForSystem("") == "zh-Hans" && LangRule.ForSystem(null) == "zh-Hans");
         Check("独立 Claude 桌面端", Apps("claude", "claude-desktop").SequenceEqual(new[] { "claude.exe" }));
         Check("CLI 或未知客户端不跳到同模型的桌面程序", Apps("claude", "claude-cli").Count == 0 && Apps("claude", "unknown").Count == 0);
         Check("无客户端时认用户对照表", Apps("browser", null).SequenceEqual(new[] { "my-browser.exe" }) && Apps("absent", null).Count == 0);

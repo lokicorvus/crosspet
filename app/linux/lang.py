@@ -38,8 +38,17 @@ def current() -> str:
         sys_lang = os.environ.get(k, "").split(":")[0]
         if sys_lang:
             break
-    sys_lang = (sys_lang or locale.getlocale()[0] or "").lower().replace("_", "-")
-    return "zh-Hant" if sys_lang.startswith(("zh-hant", "zh-tw", "zh-hk", "zh-mo")) else "zh-Hans"
+    return for_system(sys_lang or locale.getlocale()[0] or "")
+
+
+def for_system(tag: str) -> str:
+    """跟随系统：中文用对应的简体 / 繁体（粤语没写简体的算繁体），别的语言都用英文，读不到就用简体。三个外壳同一套规则。"""
+    s = re.split(r"[.@]", tag.lower().replace("_", "-"))[0]  # zh_CN.UTF-8 → zh-cn
+    if s in ("", "c", "posix") or s.startswith("yue-hans"):  # C / POSIX = 没设语言
+        return "zh-Hans"
+    if s.startswith(("zh-hant", "zh-tw", "zh-hk", "zh-mo", "yue")):
+        return "zh-Hant"
+    return "zh-Hans" if s == "zh" or s.startswith("zh-") else "en"
 
 
 def _table() -> tuple[dict[str, str], dict[str, str], int]:
