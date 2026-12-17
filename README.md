@@ -36,7 +36,7 @@
   - **Claude**：闲着会抱着 Clawd 发呆；刚出错就被你纠正时，会先来一句「You're absolutely right!」
   - **GPT**：Codex 额度在该重置之前突然满血（reset）时，平时冷静的她会难得地笑出来
   - **DeepSeek**：闲着会扒白饭、摸鱼、游泳，被戳会生气，想得太久会揉太阳穴；余额变多时抱着比脑袋还大的饭碗开吃
-  - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有一套魔术师皮肤（见下面）
+  - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有魔术师、反重力两套皮肤（见下面）
   - **GLM**：笑眯眯的「心机涨价狐」，戳她会被抓到偷偷改价签；闲着会拉下眼罩假装自己是「神秘新模型」，或者抱着一摞售罄的会员卡得意；大活干完时掀开眼罩揭晓真身
   - **Qwen（千问）**：温柔大方的富家千金，拿扇子表达情绪；大活干完请你喝奶茶，额度快用完时掏出金卡「再买就是了～」，闲着会从手提包里掏小礼物分给大家。彩蛋：DeepSeek 把你交代的活偷偷外包给她，自己抱着枕头睡大觉。目前只在 Qwen Code 里能跟着干活（见下表）
   - **Kimi**：月亮上来的音乐少女小女仆，银白长发、拉小提琴。话多、有点爱做梦，干活时把资料当乐谱翻，大活干完谢幕鞠躬，闲着会拉一小段曲子。彩蛋：DeepSeek 借了她的发夹和小提琴、举着自己剪的纸板月亮来冒充她，头发和鲸鱼尾巴一点没藏
@@ -221,6 +221,14 @@ Claude 换上了「圣女」的长袍：白色长裙、带回纹边的黑披风�
 
 星空猫猫 Gemini 换上了舞台魔术师的行头：歪戴的藏青小礼帽（帽带上一颗小星星）、金边马甲和领结、白手套、带星点内衬的短披风，手里一根黑身白头的小魔杖。机灵、好奇，袖子里总藏着点小秘密，最爱让你猜「哪只手」。43 张立绘、选角色窗口里一张舞台上的展示图，和一套魔术师口吻的台词（小本子里的批注、朋友留言、和别人搭话也都换成她的口吻），右键「换角色 → Gemini · 魔术师」就能换上。穿着魔术师皮肤时，DeepSeek 偶尔会趁她不在偷用帽子和魔杖「变」白米饭，饭从帽子里撒了一围裙，没人发现就把帽子当饭碗吃。
 
+## 皮肤：反重力 Gemini、驯鹿暖冬 Claude、圣诞奇迹 GPT
+
+三套新衣服，性格不变，各有整套立绘、自己的迷你小帮手和一套新台词。右键「换角色」就能换上。
+
+- **Gemini · 反重力**：浅蓝紫双马尾配白色水手服、蓝色背带裙，戴着会发光的猫耳耳机。轻得头发、裙摆和尾巴总往上飘；尾巴像第三只手，帮忙拉箱子、拿插头，大活干完高高举起一颗彩虹星星。
+- **Claude · 驯鹿暖冬**：小鹿角发箍、挂着金铃铛的红格子围巾、牛角扣毛绒大衣，还是抱着那本书。被摸头时要扶一下歪掉的鹿角，闹别扭时把围巾拉高挡住嘴。
+- **GPT · 圣诞奇迹**：白龙女王的红绿金礼服和小金冠，手里的礼盒住着一只小白龙。小龙什么都爱学她，还会踩到回车键；话少的她嘴上嫌弃，其实很宠它。脚边的迷你小帮手也是这只小龙。
+
 ## 皮肤：贺岁冬装 Gemini
 
 寒来暑往，星空猫猫 Gemini 也换上了红白绒边的新年斗篷：金色盘扣、流苏发饰、绒球短靴配上异色猫眼与星光发卡，温暖又喜庆，在「设置 → 角色」选择「Gemini · 贺岁冬装」或右键「换角色 → Gemini · 贺岁冬装」即可换上。
@@ -288,7 +296,11 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **穿 Claude 卫衣的大肥鱼**、**睡衣 / 冬装 / 毛衣的大肥鱼**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **降智龙崽**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣女 Claude**：CrossPet 在「Claude 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
-- **魔术师 Gemini**、**贺岁冬装 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权（贺岁冬装立绘由 [@Baizhi-Angelica](https://github.com/Baizhi-Angelica) 贡献自 [hagemi-pet-agy#8](https://github.com/KCFindstr/hagemi-pet-agy/issues/8) / [#9](https://github.com/KCFindstr/hagemi-pet-agy/pull/9)）。
+- **魔术师 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **反重力 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤；造型和服装参考「谷歌gemini吧」的「Gemini 4 Carbon」设定图（作者同意非商用使用），感谢原作者。
+- **驯鹿暖冬 Claude**：CrossPet 在「Claude 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **圣诞奇迹 GPT**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **贺岁冬装 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权（贺岁冬装立绘由 [@Baizhi-Angelica](https://github.com/Baizhi-Angelica) 贡献自 [hagemi-pet-agy#8](https://github.com/KCFindstr/hagemi-pet-agy/issues/8) / [#9](https://github.com/KCFindstr/hagemi-pet-agy/pull/9)）。
 
 感谢为 CrossPet 出过力的朋友：[@windyduan](https://github.com/windyduan) 在 [#7](https://github.com/lokicorvus/crosspet/pull/7) 里提出并仔细测量了桌宠常驻时的耗电问题，1.3.0 的省电改动就是顺着这个思路做的。[@SkywingJam](https://github.com/SkywingJam) 在 [#9](https://github.com/lokicorvus/crosspet/pull/9) 里发现 macOS 切换桌面后特效会闪，并录屏逐帧对照、写了 WebKit 回归测试，1.3.2 据此修好了特效时钟。他还贡献了额度小窗的「合并显示各家额度」（[#11](https://github.com/lokicorvus/crosspet/pull/11)），这是 CrossPet 第一份直接合并的外部代码；之后又修好了 macOS 重启后不记得角色的问题（[#13](https://github.com/lokicorvus/crosspet/pull/13)）、全屏后切换桌面她会消失的问题（[#15](https://github.com/lokicorvus/crosspet/pull/15)），还细致排查了 DeepSeek 双币种余额（[#10](https://github.com/lokicorvus/crosspet/issues/10)）。[@chin190](https://github.com/chin190) 在 [#16](https://github.com/lokicorvus/crosspet/issues/16) 里提出了 Codex 重置提醒，连跑通的演示、数据接口说明和几种呈现方案都准备好了，1.3.6 据此做出了这个功能；1.3.7 之前他又在 Windows 上实测，定位了预测窗口写法变成 `within 24h` 后她会说出英文的问题。多桌宠的思路来自 [@coco2listen](https://github.com/coco2listen) 的 [#33](https://github.com/lokicorvus/crosspet/pull/33)（认不出来源的会话怎么算、很久没动静的会话怎么处理）和 [@GongShun-123](https://github.com/GongShun-123) 在 Windows 上的 [#20](https://github.com/lokicorvus/crosspet/pull/20)。「我们的小本子」每个角色一套自己风格的样式，这个想法来自 [@OvCherryBlossomRain](https://github.com/OvCherryBlossomRain) 在 [#46](https://github.com/lokicorvus/crosspet/pull/46) 里给七个角色各做一套主题的悬停菜单。[@Ink-Stained-Clouds](https://github.com/Ink-Stained-Clouds) 在 [#45](https://github.com/lokicorvus/crosspet/pull/45) 里查出没装 Git Bash 时 Windows 钩子会拦住 Claude 读文件，并给出了直接调 Python、写记录不久等的修法。[@TianlinglingOvO](https://github.com/TianlinglingOvO) 在 [#44](https://github.com/lokicorvus/crosspet/issues/44) 里定位了 Claude Code 增强版 mod 一直显示「还没收到过它的消息」的原因。[@ShiningCrevice](https://github.com/ShiningCrevice) 在 [#48](https://github.com/lokicorvus/crosspet/issues/48) 里把 Windows 偶尔弹出 `git.exe` 0xc0000142 错误窗口的原因一路查到 CrossPet 强行结束 Codex，并给出了先让它自己退出的修法。[@msksbr515](https://github.com/msksbr515) 在 [#51](https://github.com/lokicorvus/crosspet/pull/51) 里把 CrossPet 搬到了 Linux，并负责维护。[@Julian-Yu](https://github.com/Julian-Yu) 在 [#57](https://github.com/lokicorvus/crosspet/pull/57) 里接入了 Qoder。
 

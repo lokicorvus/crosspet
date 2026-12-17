@@ -5,6 +5,9 @@
 ;(function (root) {
   const LIST = [
     { version: '1.4.4', items: [
+      { icon: '🪐', title: '反重力 Gemini', text: 'Gemini 的新皮肤：浅蓝紫双马尾、水手服、会发光的猫耳耳机，轻得头发和裙摆总往上飘，尾巴还会帮忙拿东西。右键「换角色 → Gemini · 反重力」。', en: ['Antigravity Gemini', 'A new Gemini outfit: sailor uniform, long twin tails and glowing cat-ear headphones. Everything floats a little, and her tail lends a hand. Right-click → Switch character.'], go: { tab: 'character' } },
+      { icon: '🦌', title: '驯鹿暖冬 Claude', text: 'Claude 的新皮肤：小鹿角发箍、挂着金铃铛的红格子围巾、毛绒大衣。摸她的头，她会扶一下歪掉的鹿角。右键「换角色 → Claude · 驯鹿暖冬」。', en: ['Reindeer Winter Claude', 'A new Claude outfit: an antler headband, a plaid scarf with a golden bell and a fluffy coat. Pat her head and she straightens her antlers. Right-click → Switch character.'], go: { tab: 'character' } },
+      { icon: '🎁', title: '圣诞奇迹 GPT', text: 'GPT 的新皮肤：红绿金礼服和小金冠，礼盒里住着一只小白龙，什么都爱学她，还会踩到回车键。右键「换角色 → GPT · 圣诞奇迹」。', en: ['Christmas Miracle GPT', 'A new GPT outfit: a royal red, green and gold gown, and a gift box with a baby dragon inside. It copies everything she does and steps on Enter. Right-click → Switch character.'], go: { tab: 'character' } },
       { icon: '❄️', title: '贺岁冬装 Gemini', text: 'Gemini 换上了红白毛领的贺岁冬装斗篷：盘扣流苏、双色猫耳、蓬松尾巴与专属贴边探头动作一应俱全。在「角色」页选择「Gemini · 贺岁冬装」即可换上。穿着它时，DeepSeek 偶尔会偷披红斗篷假扮贺岁猫猫来讨红包……', en: ['Festive Winter Gemini', 'Gemini wears a crimson-and-white fur-trimmed winter capelet with festive knots, tassels, and custom edge-peek poses. Switch under Characters → Gemini · Festive Winter. Sometimes DeepSeek sneaks in wearing her red capelet for red envelopes…'], go: { tab: 'character' } },
     ] },
     { version: '1.4.3', items: [

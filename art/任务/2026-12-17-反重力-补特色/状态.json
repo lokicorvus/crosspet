@@ -1,0 +1,101 @@
+{
+ "about": "float：float · 反重力悬浮；hum：hum · 哼歌；listening：listening · 倾听；drawing：drawing · 画图；coaxed：coaxed · 红温⑤被哄；greet_afternoon：greet_afternoon · 下午好；friend_up：friend_up · 关系升级",
+ "items": [
+  {
+   "char": "gemini-antigravity",
+   "pose": "float",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "hum",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "drawing",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "coaxed",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "greet_afternoon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "friend_up",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  }
+ ]
+}

@@ -649,6 +649,27 @@ class DeepSeekPatchTests(unittest.TestCase):
         self.assertNotIn('crosspet', text)
         self.assertIn('provider-siliconflow', text)
 
+    def test_refresh_keeps_config_with_blank_lines(self):
+        # #55：手改 config 时中间空了行（也可能只有空格），空行后面的也是我们这一项的：不丢、不留残行，别人的不动
+        config = "      config:\n        officialProviders: [ magpie ]\n\n   \n        lowBalance: 10\n"
+        other = "    - id: someone-else\n      name: 'x'\n"
+        self.patch.write_text(DSH_USER, encoding='utf-8')
+        self.run_dsh(True)
+        installed = self.patch.read_text(encoding='utf-8')
+        self.patch.write_text(installed.replace(DSH_OURS_ONLY, DSH_OURS_ONLY + config + "\n" + other) + "\n" + DSH_PROVIDER, encoding='utf-8')
+        self.run_dsh(True)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertIn(DSH_OURS_ONLY + config.replace("   \n ", "\n ") + integrate.DSH_BLOCK_END, text)
+        self.assertEqual((text.count('lowBalance'), text.count('magpie'), text.count('someone-else')), (1, 1, 1))
+        self.run_dsh(True)
+        self.assertEqual(self.patch.read_text(encoding='utf-8'), text)
+        self.run_dsh(False)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertNotIn('lowBalance', text)
+        self.assertNotIn('crosspet', text)
+        self.assertIn('someone-else', text)
+        self.assertIn('provider-siliconflow', text)
+
     def test_strip_plain_block_restores_original(self):
         self.assertEqual(integrate.dsh_strip(DSH_USER + integrate.DSH_BLOCK), DSH_USER)
         self.assertEqual(integrate.dsh_strip(integrate.DSH_BLOCK), '')
