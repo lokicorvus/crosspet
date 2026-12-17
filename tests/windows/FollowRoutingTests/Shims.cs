@@ -10,8 +10,12 @@ namespace CrossPet
     static class Native
     {
         public static string Exe = "terminal.exe";
+        public static string Title = "";
+        public static Func<int, double, bool> Alive = (_, __) => true;
         public static string ForegroundExe() => Exe;
+        public static string ForegroundTitle() => Title;
         public static bool ForegroundIsShell() => false;
+        public static bool IsProcessAlive(int pid, double expectedStartedAt = 0) => Alive(pid, expectedStartedAt);
     }
 
     static class Store
@@ -68,6 +72,7 @@ namespace CrossPet
         FakeWeb web = new FakeWeb();
         FakeDev dev = null;
         DateTime? codexBusyAt, agyBusyAt;
+        int agyTurnEnds;
         readonly Dictionary<string, string> stamps = new Dictionary<string, string>();
         readonly Dictionary<string, (string pose, DateTime at)> lastPose = new Dictionary<string, (string, DateTime)>();
         readonly Dictionary<string, FakeCompanion> companions = new Dictionary<string, FakeCompanion>();
@@ -82,10 +87,19 @@ namespace CrossPet
         void After(int milliseconds, Action action) { }
         enum CodexWhy { TurnEnd }
         void RefreshCodexQuota(CodexWhy why) { }
-        enum AgyWhy { TurnEnd }
+        enum AgyWhy { Tick, Now, TurnEnd }
         Task RefreshGeminiQuota(AgyWhy why) => Task.CompletedTask;
+        void RefreshQuota(AgyWhy why = AgyWhy.Now) { }
         void PushForeground() { }
-        void FollowTo(string id, string why, string via = "") => SwitchTo(id, why, via);
+        public string LastFollowExe, LastFollowVia;
+        void FollowTo(string id, string why, string exe, string via = null)
+        {
+            LastFollowExe = exe;
+            LastFollowVia = via ?? exe;
+            // 模拟 Pet.Companions.FollowToAsk 的关键前台比对：exe 必须是裸进程名，否则多桌宠下会静默失败
+            if (Native.ForegroundExe() != exe) return;
+            SwitchTo(id, why, LastFollowVia);
+        }
         void CompanionsJs(string code) { }
         void PushSettings() { }
         void CloseNotebook() { }
@@ -98,6 +112,7 @@ namespace CrossPet
         static void NotePet(string id, Dictionary<string, object> state, string result, string detail = "") { }
 
         public string Selected => current;
+        public bool FrontIsAI => frontIsAI;
         public List<PendingEval> Requests => web.CoreWebView2.Pending;
         public void Tick() => Poll();
         public void Activate() => FollowForeground();

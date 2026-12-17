@@ -12,15 +12,29 @@ import { join } from "node:path";
 import { homedir } from "node:os";
 import { lowThresholds, summarize } from "./balance.js";
 import { writeAtomic } from "./atomic.js";
+import {
+  FOCUS_PATH,
+  FOCUS_STALE_SEC,
+  MAX_FOCUS_BODY_BYTES,
+  buildFocusScript,
+  focusEndpoint,
+  hostPortFromUrl,
+  isAllowedFocusOrigin,
+  isLoopbackHost,
+  mergeFocusState,
+  resolveWebUrl,
+  sanitizeLoopbackClientUrl,
+} from "./web.js";
 
 export const name = "crosspet";
 export const inject = ["credentials"];
 
 const ID = "deepseek";
 const CLIENT = "deepseek";   // 多桌宠按「角色 + 客户端」各站一只：Harness 本身就是一个客户端（同 crosspet-hook.py 的 detect_client 用接入名）
-const PLUGIN_VERSION = "1.3.15";  // 出现在 deepseek-plugin.json 里，用来确认跑的是哪一版插件。必须是三段的合法版本号（同步写进 package.json，Harness 装插件时会校验）
+const PLUGIN_VERSION = "1.4.0";  // 出现在 deepseek-plugin.json 里，用来确认跑的是哪一版插件。必须是三段的合法版本号（同步写进 package.json，Harness 装插件时会校验）
 const BIG_JOB_TOOLS = 8;
 const BALANCE_EVERY_MS = 60 * 1000;   // 定时查余额：充了值、没再对话，最多等 1 分钟（以前 10 分钟，用户充值后半天没变）。只是要一次账户余额，不耗 token
+const PROCESS_STARTED_AT = Math.floor(Date.now() / 1000 - process.uptime());   // 供 Windows 宿主校验进程创建时间，防止 PID 复用误判
 
 function poseForTool(name, args) {
   const t = String(name ?? "").toLowerCase();
@@ -85,28 +99,75 @@ export function apply(ctx, config = {}) {
   }
   // 当前在用的模型对应的角色：每条会话事件都看一眼会话的请求路由（和 Harness 自带插件一样用 requestContext）
   const custom = config.characters && typeof config.characters === "object" ? config.characters : {};
+  const defaultWebTitle = typeof config.webTitle === "string" && config.webTitle.trim() ? config.webTitle.trim().slice(0, 120) : "DeepSeek Harness";
+  const profileName = (() => { try { return String(ctx.get?.("profileContext")?.name || ""); } catch { return ""; } })();
   let character = ID;
-  // 最近一次请求走的服务商：记在 <状态目录>/deepseek-host.json，Harness 重新打开、还没发消息时先按上次的算
+  // 最近一次请求走的服务商 / 模型：记在 <状态目录>/deepseek-host.json，Harness 重新打开、还没发消息时先按上次的算
   let provider = null;
-  try { provider = JSON.parse(readFileSync(join(dir, `${ID}-host.json`), "utf8")).provider || null; } catch {}
+  let model = "";
+  try {
+    const savedHost = JSON.parse(readFileSync(join(dir, `${ID}-host.json`), "utf8"));
+    if (savedHost && typeof savedHost === "object") {
+      provider = savedHost.provider || null;
+      model = savedHost.model || "";
+      if (typeof savedHost.character === "string" && savedHost.character) character = savedHost.character;
+    }
+  } catch {}
+  let webServerRef = null;
+  let webAppRef = null;
+  let lastClientUrl = "";
+  let lastWebTitle = defaultWebTitle;
+  function webMeta() {
+    const isWeb = Boolean((webServerRef || webAppRef) && profileName !== "desktop");
+    if (!isWeb) return profileName ? { profile: profileName, pid: process.pid } : {};
+    let advertised = "";
+    try { advertised = webAppRef?.getAdvertisedUrl?.() || ""; } catch {}
+    let origin = "";
+    try { origin = webServerRef?.getOrigin?.() || ""; } catch {}
+    const url = resolveWebUrl({ configUrl: config.webUrl, advertisedUrl: advertised, origin });
+    const parsed = hostPortFromUrl(url);
+    const host = String(webServerRef?.host || parsed.host || "");
+    const rawPort = webServerRef?.port;
+    const port = Number.isInteger(rawPort) && rawPort > 0 ? rawPort : parsed.port;
+    return {
+      surface: "web",
+      profile: profileName || "web",
+      url,
+      ...(lastClientUrl ? { clientUrl: lastClientUrl } : {}),
+      host,
+      port,
+      title: lastWebTitle || defaultWebTitle,
+      pid: process.pid,
+      startedAt: PROCESS_STARTED_AT,
+    };
+  }
+  function writeHost(who = character, prov = provider ?? "", mod = model ?? "") {
+    return writeJson(`${ID}-host.json`, {
+      character: who,
+      provider: prov,
+      model: mod,
+      ...webMeta(),
+      ts: Date.now() / 1000,
+    }).catch(() => {});
+  }
   function noteRoute(session) {
     let route;
     try { route = session?.requestContext?.(); } catch { return; }
     if (!route?.provider && !route?.model) return;
     const next = characterFor(route.provider, route.model, custom);
     const switched = route.provider && route.provider !== provider;
+    model = route.model ?? "";
     if (switched) {
       provider = route.provider;
       publishQuota();   // 换了服务商：余额该显示还是该藏起来
     }
     if (next === character && !switched) {
-      writeJson(`${ID}-host.json`, { character, provider: route.provider ?? "", model: route.model ?? "", ts: Date.now() / 1000 }).catch(() => {});
+      writeHost(character, route.provider ?? "", model);
       return;
     }
     const prev = character;
     character = next;
-    writeJson(`${ID}-host.json`, { character, provider: route.provider ?? "", model: route.model ?? "", ts: Date.now() / 1000 })
-      .catch(() => {});
+    writeHost(character, route.provider ?? "", model);
     // 中途换了模型：一轮开头（agent/pre-step 不带会话，看不到换了模型）已经记到了换下来的那个角色身上，
     // 后面的工具、完成都记到新角色，换下来的就一直停在听 / 思考。别的会话还在用她干活时不动她
     if (next !== prev && !busyElsewhere(prev, session?.id)) state("idle", "Stop", "", prev);
@@ -312,6 +373,145 @@ export function apply(ctx, config = {}) {
     else if (event?.type === "compaction/end") state("thinking", "PostCompact");
   });
   ctx.on("subagent/end", () => state("thinking", "SubagentStop"));
+
+  // ---- Web 端上下文与标签页焦点探针 ----
+  // 仅在 dsh web 存在 webServer 且非 desktop profile 时启用；全链路动态读取监听端口，不硬编码 3080 或 8877。
+  // 焦点探针默认仅对本机回环监听开启，避免远程部署时外部访问者触发本机桌宠切换。
+  const tabs = new Map();
+  let focusTimer = null;
+  function flushFocus(forceEntry) {
+    const nowSec = Date.now() / 1000;
+    for (const [tid, info] of tabs.entries()) {
+      if (nowSec - info.ts > FOCUS_STALE_SEC) tabs.delete(tid);
+    }
+    let activeTab = null;
+    for (const info of tabs.values()) {
+      if (info.focused && (!activeTab || info.ts >= activeTab.ts)) activeTab = info;
+    }
+    if (activeTab?.title) lastWebTitle = activeTab.title;
+    if (activeTab?.clientUrl) lastClientUrl = activeTab.clientUrl;
+    const meta = webMeta();
+    const entry = forceEntry === null ? null : {
+      profile: meta.profile || "web",
+      url: meta.url || "",
+      clientUrl: lastClientUrl,
+      host: meta.host || "",
+      port: meta.port || 0,
+      title: lastWebTitle || defaultWebTitle,
+      focused: forceEntry === undefined ? Boolean(activeTab) : Boolean(forceEntry.focused),
+      startedAt: PROCESS_STARTED_AT,
+      ts: nowSec,
+    };
+    const file = `${ID}-web-focus.json`;
+    const next = (queues.get(file) || Promise.resolve()).catch(() => {}).then(async () => {
+      let existing = null;
+      try { existing = JSON.parse(await readFile(join(dir, file), "utf8")); } catch {}
+      const merged = mergeFocusState(existing, process.pid, entry, nowSec);
+      await writeNow(file, merged);
+    }).catch(() => {});
+    queues.set(file, next);
+    next.finally(() => { if (queues.get(file) === next) queues.delete(file); }).catch(() => {});
+    return next;
+  }
+  function scheduleFocus(delayMs = 150) {
+    if (focusTimer) return;
+    focusTimer = setTimeout(() => { focusTimer = null; flushFocus(); }, delayMs);
+  }
+  function currentAdvertisedUrl() {
+    let advertised = "";
+    try { advertised = webAppRef?.getAdvertisedUrl?.() || ""; } catch {}
+    let origin = "";
+    try { origin = webServerRef?.getOrigin?.() || ""; } catch {}
+    return resolveWebUrl({ configUrl: config.webUrl, advertisedUrl: advertised, origin });
+  }
+  function attachWebSurface(sub) {
+    const ws = sub.webServer;
+    if (!ws || profileName === "desktop") return;
+    sub.effect(() => {
+      webServerRef = ws;
+      writeHost();
+      flushFocus();   // 依 tabs 真实状态写入，避免热重载或延迟挂载时覆盖已聚焦标签页
+      const disposers = [];
+      const allowFocus = config.webFocus !== false && isLoopbackHost(String(ws.host || ""));
+      if (allowFocus) {
+        try {
+          if (typeof ws.register === "function") {
+            const unreg = ws.register({
+              kind: "exact",
+              path: FOCUS_PATH,
+              auth: "required",
+              handler: async (req, res) => {
+                if (req.method !== "POST") { res.statusCode = 405; res.end(); return; }
+                const headers = req.headers || {};
+                if (!isAllowedFocusOrigin(headers.origin, headers.host)) { res.statusCode = 403; res.end(); return; }
+                const ctype = String(headers["content-type"] || "").toLowerCase();
+                if (!ctype.includes("application/json")) { res.statusCode = 415; res.end(); return; }
+                let size = 0;
+                const chunks = [];
+                try {
+                  for await (const chunk of req) {
+                    const buf = Buffer.isBuffer(chunk) ? chunk : Buffer.from(String(chunk), "utf8");
+                    size += buf.byteLength;
+                    if (size > MAX_FOCUS_BODY_BYTES) { res.statusCode = 413; res.end(); return; }
+                    chunks.push(buf);
+                  }
+                } catch {
+                  // 页面卸载（beforeunload）或客户端中途断流时安静结束，避免在 dsh 控制台刷 warn
+                  if (!res.writableEnded && !res.destroyed) { res.statusCode = 400; res.end(); }
+                  return;
+                }
+                let payload;
+                try { payload = JSON.parse(Buffer.concat(chunks).toString("utf8")); } catch { res.statusCode = 400; res.end(); return; }
+                const tabId = typeof payload?.tabId === "string" && payload.tabId.trim() ? payload.tabId.trim().slice(0, 80) : "";
+                if (!tabId) { res.statusCode = 400; res.end(); return; }
+                const focused = Boolean(payload?.focused);
+                const title = typeof payload?.title === "string" ? payload.title.trim().slice(0, 120) : "";
+                // 只记录无凭据的根路径（含 --public-url 子路径），不把具体会话子路径落盘
+                const basePath = focusEndpoint(currentAdvertisedUrl()).slice(0, -FOCUS_PATH.length) || "/";
+                const clientUrl = sanitizeLoopbackClientUrl(payload?.origin, basePath);
+                if (focused) tabs.set(tabId, { focused: true, title, clientUrl, ts: Date.now() / 1000 });
+                else tabs.delete(tabId);
+                if (clientUrl && clientUrl !== lastClientUrl) { lastClientUrl = clientUrl; writeHost(); }
+                scheduleFocus(120);
+                res.statusCode = 204;
+                res.end();
+              },
+            });
+            if (typeof unreg === "function") disposers.push(unreg);
+          }
+          if (typeof sub.on === "function") {
+            const off = sub.on("webserver/index-inject", (table) => {
+              if (!Array.isArray(table)) return;
+              const ep = focusEndpoint(currentAdvertisedUrl());
+              table.push({ kind: "script", placement: "body", text: buildFocusScript(ep) });
+            });
+            if (typeof off === "function") disposers.push(off);
+          }
+        } catch (e) {
+          ctx.logger?.warn?.(`crosspet: 注册 Web 焦点探针失败 ${String(e?.message ?? e)}`);
+        }
+      }
+      return () => {
+        if (focusTimer) { clearTimeout(focusTimer); focusTimer = null; }
+        tabs.clear();
+        for (const d of disposers) { try { d(); } catch {} }
+        flushFocus(null);
+        if (webServerRef === ws) webServerRef = null;
+      };
+    }, "crosspet: web surface");
+  }
+  try { ctx.inject(["webServer"], attachWebSurface); } catch {}
+  try {
+    ctx.inject(["webApp"], (sub) => {
+      if (profileName === "desktop") return;
+      sub.effect(() => {
+        webAppRef = sub.webApp;
+        writeHost();
+        flushFocus();
+        return () => { if (webAppRef === sub.webApp) webAppRef = null; };
+      }, "crosspet: web app url");
+    });
+  } catch {}
 
   // ---- 余额 ----
   // 两条路，都是 Harness 官方接口，Key / 登录凭据都只在 Harness 内部使用，插件只拿到余额数字：

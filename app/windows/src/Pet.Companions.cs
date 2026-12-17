@@ -423,20 +423,15 @@ namespace CrossPet
             var exe = Native.ForegroundExe();
             if (exe == "") return new Dictionary<string, object> { ["kind"] = "other" };
             if (exe == "crosspet.exe") return new Dictionary<string, object> { ["kind"] = "ours" };   // 设置窗口（桌宠窗口从不拿焦点）
-            var match = ForegroundMatch(exe);
+            var match = ResolveForegroundHost(exe, out var viaWeb);
             if (!string.IsNullOrWhiteSpace(match))
             {
                 var f = new Dictionary<string, object> { ["kind"] = "ai", ["character"] = HostCharacter(match) };
-                if (exe == "claude.exe") f["client"] = "claude-desktop";
+                if (viaWeb) f["client"] = "deepseek";
+                else if (exe == "claude.exe") f["client"] = "claude-desktop";
                 return f;
             }
             return new Dictionary<string, object> { ["kind"] = TerminalExes.Contains(exe) ? "terminal" : "other" };
-        }
-
-        static string ForegroundMatch(string exe)
-        {
-            var map = Store.ReadJson(Store.AppMap);
-            return exe == "" ? null : map?.FirstOrDefault(kv => string.Equals(kv.Key, exe, StringComparison.OrdinalIgnoreCase)).Value as string;
         }
 
         void PushForeground()
@@ -449,27 +444,30 @@ namespace CrossPet
         /// 客户端名见 RunningClient.Of（Codex 和 ChatGPT 桌面版都是 codex），其余用它在对照表里的名字
         /// （多模型宿主是宿主名，其余是角色名，和钩子写的接入名一致）。同一个程序里可能跑着好几个模型的角色（Codex 接了 DeepSeek 接口就是
         /// deepseek@codex），所以每个客户端都和所有角色配一遍。枚举进程放到后台</summary>
-        static List<string> RunningKeys(Dictionary<string, object> map, List<string> characterIds)
+        static List<string> RunningKeys(Dictionary<string, object> map, List<string> characterIds, bool deepSeekWebAlive = false)
         {
             var clients = new HashSet<string>();
-            if (map == null) return new List<string>();
-            var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
-            foreach (var p in Process.GetProcesses())
+            if (map != null)
             {
-                try
+                var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
+                foreach (var p in Process.GetProcesses())
                 {
-                    var exe = p.ProcessName + ".exe";
-                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
-                    var name = exe.ToLowerInvariant();
-                    var hasWin = p.MainWindowHandle != IntPtr.Zero;
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWin)) continue;
-                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
-                    if (client != null) clients.Add(client);
+                    try
+                    {
+                        var exe = p.ProcessName + ".exe";
+                        if (!byExe.TryGetValue(exe, out var mapped)) continue;
+                        var name = exe.ToLowerInvariant();
+                        var hasWin = p.MainWindowHandle != IntPtr.Zero;
+                        if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWin)) continue;
+                        var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
+                        if (client != null) clients.Add(client);
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
                 }
-                catch { }
-                finally { p.Dispose(); }
             }
+            if (deepSeekWebAlive) clients.Add("deepseek");
             return clients.SelectMany(cl => characterIds.Select(id => id + "@" + cl)).OrderBy(k => k, StringComparer.Ordinal).ToList();
         }
 
@@ -482,8 +480,9 @@ namespace CrossPet
             quitScanInFlight = true;
             try
             {
-                var map = Store.ReadJson(Store.AppMap);
-                var now = await Task.Run(() => PresentClients(map));
+                var map = CachedAppMap();
+                var dsWebAlive = ActiveDeepSeekWeb().HasValue;
+                var now = await Task.Run(() => PresentClients(map, dsWebAlive));
                 var quit = RunningClient.Quit(presentClients, now);
                 presentClients = now;
                 if (!ready) return;
@@ -499,25 +498,28 @@ namespace CrossPet
             finally { quitScanInFlight = false; }
         }
 
-        static HashSet<string> PresentClients(Dictionary<string, object> map)
+        static HashSet<string> PresentClients(Dictionary<string, object> map, bool deepSeekWebAlive = false)
         {
             var clients = new HashSet<string>();
-            if (map == null) return clients;
-            var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
-            foreach (var p in Process.GetProcesses())
+            if (map != null)
             {
-                try
+                var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
+                foreach (var p in Process.GetProcesses())
                 {
-                    var exe = p.ProcessName + ".exe";
-                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
-                    var name = exe.ToLowerInvariant();
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
-                    if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
+                    try
+                    {
+                        var exe = p.ProcessName + ".exe";
+                        if (!byExe.TryGetValue(exe, out var mapped)) continue;
+                        var name = exe.ToLowerInvariant();
+                        if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
+                        if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
+                    }
+                    catch { }
+                    finally { p.Dispose(); }
                 }
-                catch { }
-                finally { p.Dispose(); }
             }
+            if (deepSeekWebAlive) clients.Add("deepseek");
             return clients;
         }
 
@@ -529,9 +531,10 @@ namespace CrossPet
             runningInFlight = true;
             try
             {
-                var map = Store.ReadJson(Store.AppMap);
+                var map = CachedAppMap();
                 var ids = Characters().Select(c => c.id).ToList();
-                var keys = await Task.Run(() => RunningKeys(map, ids));
+                var dsWebAlive = ActiveDeepSeekWeb().HasValue;
+                var keys = await Task.Run(() => RunningKeys(map, ids, dsWebAlive));
                 if (!ready || !CompanionsForwarding) return;
                 var json = Store.Json.Serialize(keys);
                 if (!force && json == sentRunning) return;
@@ -544,12 +547,13 @@ namespace CrossPet
 
         /// <summary>「跟随前台」要换角色：开关开着时先问页面（固定了主桌宠、要换成的已经有一只站着：不换）；关着时照旧直接换。
         /// 答复回来时前台变了、手动换了人、页面重载了（followEventGeneration 变了）就作废</summary>
-        void FollowTo(string id, string why, string exe)
+        void FollowTo(string id, string why, string exe, string via = null)
         {
-            if (!MultiPetsOn) { SwitchTo(id, why, exe); return; }
-            _ = FollowToAsk(id, why, exe);
+            var label = string.IsNullOrEmpty(via) ? exe : via;
+            if (!MultiPetsOn) { SwitchTo(id, why, label); return; }
+            _ = FollowToAsk(id, why, exe, label);
         }
-        async Task FollowToAsk(string id, string why, string exe)
+        async Task FollowToAsk(string id, string why, string exe, string via)
         {
             var generation = followEventGeneration;
             var standing = companions.Values.Select(c => c.Character).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
@@ -557,8 +561,10 @@ namespace CrossPet
             var answer = await Eval($"FollowPolicy.foregroundTarget(Object.assign({input}, {{ mainClaimed: mainClaimed() }}))");   // 主桌宠的角色最近有会话就不换（谁先来谁当）
             string target;
             try { target = Store.Json.Deserialize<string>(answer); } catch { target = null; }
-            if (target != id || id == current || generation != followEventGeneration || !ready || Paused || Native.ForegroundExe() != exe) return;
-            SwitchTo(id, why, exe);
+            // 同时复核前台进程名与当前映射角色，避免同一浏览器窗口内切走标签页后仍被旧答复切换
+            if (target != id || id == current || generation != followEventGeneration || !ready || Paused
+                || Native.ForegroundExe() != exe || ForegroundCharacter(exe) != id) return;
+            SwitchTo(id, why, via);
         }
     }
 }

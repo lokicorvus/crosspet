@@ -123,7 +123,7 @@ namespace CrossPet
             ("claude-hooks", "Claude Code（标准钩子）", "所有版本可用，不显示额度"),
             ("claude-mod", "Claude Code 增强版 mod", "能显示额度；终端里要 2.1.287 以上，桌面 App 2.1.286 以上"),
             ("codex", "Codex", "接入后要在 Codex 里用 /hooks 信任一次"),
-            ("deepseek", "DeepSeek Harness", "工作状态 + 余额"),
+            ("deepseek", "DeepSeek Harness", "工作状态 + 余额（桌面版 / Web 版）"),
             ("antigravity", "Antigravity", "桌面版和命令行都有效"),
             ("gemini", "Gemini CLI", null),
             ("workbuddy", "WorkBuddy", "按当前模型换角色，没有对应角色的模型由当前角色来演"),
