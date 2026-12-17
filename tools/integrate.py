@@ -10,6 +10,8 @@
 - 只添加 CrossPet 自己的条目，不动你原有的配置；卸载只删 CrossPet 的条目
 - 识别 CrossPet 条目的标记：命令里含 crosspet-hook.py，或插件 id 为 crosspet
 """
+from __future__ import annotations
+
 import json
 import re
 import os

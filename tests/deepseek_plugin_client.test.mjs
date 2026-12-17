@@ -104,3 +104,14 @@ test('两个会话各用一个模型、DeepSeek 那个还在干活：换到 GPT 
   await new Promise((r) => setTimeout(r, 100))
   assert.equal(h.read('deepseek@deepseek-state.json').event, 'PreToolUse')
 })
+
+test('交计划等你批准（exit_plan_mode）：等你回答；点完回去思考（#78）', async () => {
+  const h = harness()
+  const session = { id: 'ds-plan', header: {}, requestContext: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }) }
+  await h.fire('session/event', session, { type: 'tool/call', data: { name: 'exit_plan_mode', arguments: {} } })
+  await h.fire('tools/pre-execute', { name: 'exit_plan_mode', arguments: {} })
+  await h.until('deepseek-state.json', (v) => v?.pose === 'asking')
+  await h.until('deepseek-sessions.json', (v) => v?.['ds-plan']?.pose === 'asking')
+  await h.fire('tools/post-execute', { name: 'exit_plan_mode' }, { isError: false })
+  await h.until('deepseek-state.json', (v) => v?.pose === 'thinking')
+})

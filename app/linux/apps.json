@@ -42,6 +42,9 @@
   "minimax": "minimax",
   "minimax-code": "minimax",
   "minimax code": "minimax",
+  "minimax-code-cn": "minimax",
+  "minimax code cn": "minimax",
   "com.minimax.agent": "minimax",
+  "com.minimax.agent.cn": "minimax",
   "doubao": "doubao"
 }

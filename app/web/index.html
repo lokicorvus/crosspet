@@ -110,6 +110,7 @@ html.tucked-art #body { animation: none !important; transform: none !important; 
 html.no-name #caption { display: none; }
 /* 额外那只：同一个角色站了两只时，名字下面一行小字标客户端（「桌面」「终端」，setRole 的 info.label） */
 #caption[data-label]:not([data-label=""])::after { content: attr(data-label); display: block; text-align: center; font-size: .78em; line-height: 1.2; opacity: .65; }
+#foot.oneline #caption::after { display: inline !important; margin-left: calc(4px * var(--k)); }   /* 底栏放不下：小字挪到名字同一行（见 footOver） */
 #quota { max-width: calc(236px * var(--k)); text-align: center; line-height: 1.35; margin-top: calc(2px * var(--k)); padding: calc(1px * var(--k)) calc(8px * var(--k));
   border-radius: calc(7px * var(--k)); background: rgba(255,255,255,.8); color: #6b4a3a; font-size: calc(10px * var(--k)); }
 #quota:empty { display: none; }
@@ -440,7 +441,7 @@ function miniGift(from) {
   miniHelper?.gift(from)
 }
 // 名牌上的名字：设置里可以关掉（额度照常显示）
-function setShowName(on) { document.documentElement.classList.toggle('no-name', !on) }
+function setShowName(on) { document.documentElement.classList.toggle('no-name', !on); renderQuota() }   // 名牌占底栏的高度：额度放不放得下要重新看
 // 文字大小（设置里和人物大小分开调）：外壳交来人物大小、文字大小、锁没锁；这里定好文字区域放大多少（--k），
 // 把画布尺寸交回外壳去设窗口（窗口 = 画布 × 人物大小）。规则在 text-size.js；锁着时 k = 1，和以前一样
 function setSizes(size, textSize, linked) {
@@ -448,6 +449,7 @@ function setSizes(size, textSize, linked) {
   document.documentElement.style.setProperty('--k', String(L.k))
   canvasW = L.w; canvasH = L.h
   refit()
+  refitQuota()
   return JSON.stringify({ w: L.w, h: L.h, foot: L.foot })
 }
 // ---- 网页自己铺满窗口 ----
@@ -472,7 +474,7 @@ function refit() {
   box.style.transform = `translate(${fitX}px, ${fitY}px) scale(${f})`
   document.documentElement.style.setProperty('--fit-h', canvasH + 'px')
 }
-addEventListener('resize', refit)
+addEventListener('resize', () => { refit(); refitQuota() })
 // 网页坐标（getBoundingClientRect 量的）→ 画布坐标
 function toCanvas(r) { return { left: (r.left - fitX) / fit, top: (r.top - fitY) / fit, width: r.width / fit, height: r.height / fit } }
 // Windows 系统直接合成的窗口（DirectHost.cs）：网页不再隔着一层接鼠标的透明层，鼠标直接落到网页上。
@@ -720,6 +722,21 @@ const peakNow = () => Date.now() + devPeakShift   // 开发者控制台「峰谷
 let quotaStyle = 'text'
 function setQuotaStyle(s) { quotaStyle = s === 'bars' ? 'bars' : 'text'; renderQuota() }
 function setPeakStyle(s) { peakStyle = ['bar', 'text', 'off'].includes(s) ? s : 'bar'; renderQuota() }
+// 底栏（#foot）有高度预算，超了人物会被顶上去：放不放得下都问这里。
+// 留 1.5 的余量：offsetHeight 是取整过的，macOS 的 WebKit 在某些大小（0.75、0.8、0.96……）把正好 62 的底栏报成 63，
+// 不留余量的话额度条会无故退回文字、峰谷条不见。
+// 名字下面有客户端小字（「桌面」「终端」）时，先把它挪到名字同一行，还放不下才算放不下（renderQuota 每次重画先放回去）
+function footOver() {
+  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
+  const foot = $('foot'), over = () => foot.offsetHeight > 62 * Math.max(1, k) + 1.5
+  if (!over()) return false
+  if (!$('caption').dataset.label || foot.classList.contains('oneline')) return true
+  foot.classList.add('oneline')
+  return over()
+}
+// 大小变了，放不放得下也可能变：重画额度。外壳先调 setSizes、再改窗口和网页缩放，拖滑块时还会连着变，所以等停下来再画一次
+let quotaFitTimer = null
+function refitQuota() { clearTimeout(quotaFitTimer); quotaFitTimer = setTimeout(renderQuota, 120) }
 function appendPeakBar(el) {
   const rule = peakStyle !== 'off' && window.PeakHours?.RULES[charId]
   if (!rule) return
@@ -729,8 +746,7 @@ function appendPeakBar(el) {
     line.className = `peaktext ${st.kind}-on`; line.textContent = st.text; line.title = rule.label
     if (el.classList.contains('agg')) line.style.gridColumn = '1 / -1'
     el.appendChild(line)
-    const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
-    if ($('foot').offsetHeight > 62 * Math.max(1, k) + 0.5) line.remove()   // 底栏高度预算，同下面时间条
+    if (footOver()) line.remove()   // 底栏高度预算，同下面时间条
     return
   }
   const box = document.createElement('div')
@@ -751,10 +767,8 @@ function appendPeakBar(el) {
   if (el.classList.contains('agg')) box.style.gridColumn = '1 / -1'   // 合并显示时横跨整张表，放在最下面
   el.appendChild(box)
   // 底栏（#foot）有高度预算，超了人物会被顶上去：放不下先去掉刻度，还放不下（合并显示四家、多行额度）就不画
-  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
-  const over = () => $('foot').offsetHeight > 62 * Math.max(1, k) + 0.5
-  if (over()) ticks.remove()
-  if (over()) box.remove()
+  if (footOver()) ticks.remove()
+  if (footOver()) box.remove()
 }
 // 每分钟（对齐到整分）挪一次时间条上的竖线；按时段换衣服也在这里看
 let peakTimer = null
@@ -835,6 +849,8 @@ function setQuotaAggregate(on) { quotaAggregate = !!on; renderQuota() }
 function renderQuota() {
   const el = $('quota')
   el.style.gridTemplateColumns = ''
+  el.title = ''
+  $('foot').classList.remove('oneline')
   if (egg) { el.replaceChildren(); el.className = ''; return }
   // 写了 reactTo（代演）的角色，即使没开「合并显示各家额度」，小窗也列出她响应的那几家
   // （不然她自己没有额度，小窗一直是空的）
@@ -854,9 +870,11 @@ function renderQuota() {
     el.className = 'bars'   // 不加 low：快用完的那一行自己变红，整块不变红底
     appendResetNotice(el)
     appendPeakBar(el)
-    // 底栏高度预算（同 appendPeakBar）：额度条加上重置提醒、峰谷条还是放不下，就这一次按文字画，人物不被顶上去
-    const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
-    if ($('foot').offsetHeight <= 62 * Math.max(1, k) + 0.5) return
+    // 底栏高度预算：放不下先去掉「15:20 的数据」那行小字（鼠标停上去能看到），保住额度条；
+    // 加上重置提醒、峰谷条还是放不下，就这一次按文字画，人物不被顶上去
+    if (footOver() && bars.note) { [...el.children].find(c => c.className === 'qnote')?.remove(); el.title = bars.note }
+    if (!footOver()) return
+    el.title = ''
   }
   // 多个额度窗口 / 额度池用「｜」隔开，每个占一行，不在半中间折行
   el.replaceChildren(...(q?.text || '').split(/\s*｜\s*/).filter(Boolean).map(t => {
@@ -1143,12 +1161,16 @@ function endUpdate() {
 }
 
 // 有新版本：演几秒「收到礼物」（没画 update 立绘时用 happy），气泡一直留着，等下次说别的话再换掉
-// manual：没有一键更新（Windows 的 Setup 版），右键菜单里那一项是「有新版本 …，点这里下载」
+// manual：没有一键更新（Windows 的 Setup 版或 Linux 版），传字符串时直接用作提示文案
 function notifyUpdate(tag, manual = false) {
   if (role !== 'main') return
   if (egg) return
   show('update', true)
-  say(manual ? `有新版本 ${tag} 啦～右键菜单里点「点这里下载」，装到原来的文件夹就好` : `有新版本 ${tag} 啦～右键菜单里点「更新」就好`)
+  say(typeof manual === 'string' && manual
+    ? manual
+    : manual
+      ? `有新版本 ${tag} 啦～右键菜单里点「点这里下载」，装到原来的文件夹就好`
+      : `有新版本 ${tag} 啦～右键菜单里点「更新」就好`)
   clearTimeout(revertTimer)
   revertTimer = characterTimeout(() => setPose(restPose()), 6500)
 }
@@ -1741,6 +1763,7 @@ function setRole(r, info) {
   role = r === 'companion' ? 'companion' : 'main'
   roleInfo = info || null
   $('caption').dataset.label = role === 'companion' && roleInfo?.label ? String(roleInfo.label) : ''
+  refitQuota()   // 小字占底栏的高度：额度放不放得下要重新看
 }
 // 由外壳调（额外那只的页面，主桌宠页面发了 companionLeave）：说一句道别，冒一团烟不见，然后 toShell({ gone: true }) 让外壳关窗口
 const LEAVE_BYE_MS = 1500
