@@ -1,0 +1,168 @@
+import Cocoa
+import WebKit
+
+/// 下载、校验、装皮肤包（以后卡册的弹包也用它）。要不要下、失败怎么说都在网页层（app/web/skin-packs.js），这里照消息做事、报状态。
+/// 一次只下一个，排队也在网页层。测试 tests/pack_download_probe.sh
+final class PackDownloader: NSObject, URLSessionDownloadDelegate {
+    static let folders = ["skin": "characters", "cards": "cards"]   // 装到数据目录的哪里，由外壳定，不听网页的
+    /// 地址开头。环境变量只给测试用，只认本机
+    static func base(repo: String) -> String {
+        if let s = ProcessInfo.processInfo.environment["CROSSPET_PACK_BASE"], URL(string: s)?.host == "127.0.0.1" { return s }
+        return "https://github.com/\(repo)/releases/download"
+    }
+
+    private struct Part { let url: URL; let size: Int64; let sha256: String; let file: URL }
+    private struct Job { let kind, id, version, folder: String; let parts: [Part]; var index = 0; var done: Int64 = 0; var total: Int64 { parts.reduce(0) { $0 + $1.size } } }
+
+    private let root: URL, repo: String
+    private let report: ([String: Any]) -> Void   // 在 queue 上调
+    private let queue = OperationQueue()
+    private var session: URLSession!
+    private var job: Job?, task: URLSessionDownloadTask?, shownPct = -1, moved: Error?
+
+    init(root: URL, repo: String, report: @escaping ([String: Any]) -> Void) {
+        self.root = root; self.repo = repo; self.report = report
+        super.init()
+        queue.maxConcurrentOperationCount = 1
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 30        // 多久没收到数据算断了（每收到一段重新计时）
+        c.timeoutIntervalForResource = 86400    // 不限总时长：慢网下几百 MB 的弹包要下很久
+        session = URLSession(configuration: c, delegate: self, delegateQueue: queue)
+    }
+
+    private func say(_ j: Job, _ state: String, pct: Int? = nil, error: String? = nil) {
+        var m: [String: Any] = ["kind": j.kind, "id": j.id, "version": j.version, "state": state]
+        if let pct { m["pct"] = pct }
+        if let error { m["error"] = error }
+        report(m)
+    }
+
+    func get(_ m: [String: Any]) { queue.addOperation { self.begin(m) } }
+    func cancel(kind: String, id: String) { queue.addOperation { if let j = self.job, j.kind == kind, j.id == id { self.finish("cancelled") } } }
+    /// 页面重新载入，队列没了：正在下的停掉，不再报状态
+    func drop() { queue.addOperation { self.task?.cancel(); self.task = nil; self.job = nil; self.clean() } }
+
+    private func begin(_ m: [String: Any]) {
+        guard let kind = m["kind"] as? String, let id = m["id"] as? String else { return }
+        if job != nil { finish("cancelled") }
+        let version = m["version"] as? String ?? "", tag = m["tag"] as? String ?? ""
+        let raw = m["parts"] as? [[String: Any]] ?? []
+        let dir = root.appendingPathComponent("downloads")
+        let parts = raw.compactMap { p -> Part? in
+            guard let file = p["file"] as? String, PackStore.validName(file), let size = (p["size"] as? NSNumber)?.int64Value, size > 0,
+                  let sha = p["sha256"] as? String, let url = URL(string: "\(Self.base(repo: repo))/\(tag)/\(file)") else { return nil }
+            return Part(url: url, size: size, sha256: sha.lowercased(), file: dir.appendingPathComponent(file + ".part"))
+        }
+        let j = Job(kind: kind, id: id, version: version, folder: Self.folders[kind] ?? "", parts: parts)
+        guard !j.folder.isEmpty, [id, version, tag].allSatisfy(PackStore.validName), !parts.isEmpty, parts.count == raw.count else { say(j, "failed", error: "install"); return }
+        // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍
+        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        if let free = (try? root.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey]))?.volumeAvailableCapacityForImportantUsage,
+           Double(free) < Double(j.total) * 2.5 { say(j, "failed", error: "space"); return }
+        job = j; shownPct = -1
+        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { finish("failed", error: "install"); return }
+        fetch()
+    }
+
+    private func fetch() {
+        guard let j = job else { return }
+        progress(j, 0)
+        moved = nil
+        task = session.downloadTask(with: j.parts[j.index].url)
+        task?.resume()
+    }
+    private func progress(_ j: Job, _ bytes: Int64) {
+        let pct = min(100, Int(Double(j.done + bytes) / Double(j.total) * 100))
+        if pct != shownPct { shownPct = pct; say(j, "downloading", pct: pct) }
+    }
+    private func clean() { for u in (try? FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("downloads"), includingPropertiesForKeys: nil)) ?? [] where u.pathExtension == "part" { try? FileManager.default.removeItem(at: u) } }
+    private func finish(_ state: String, error: String? = nil) {
+        guard let j = job else { return }
+        job = nil; task?.cancel(); task = nil
+        clean()
+        say(j, state, error: error)
+    }
+
+    func urlSession(_ s: URLSession, downloadTask t: URLSessionDownloadTask, didWriteData: Int64, totalBytesWritten n: Int64, totalBytesExpectedToWrite: Int64) {
+        guard t === task, let j = job, (t.response as? HTTPURLResponse)?.statusCode == 200 else { return }
+        progress(j, n)
+    }
+    func urlSession(_ s: URLSession, downloadTask t: URLSessionDownloadTask, didFinishDownloadingTo tmp: URL) {
+        guard t === task, let j = job, (t.response as? HTTPURLResponse)?.statusCode == 200 else { return }
+        let to = j.parts[j.index].file   // 临时文件出了这个函数就没了：马上挪走
+        do { try? FileManager.default.removeItem(at: to); try FileManager.default.moveItem(at: tmp, to: to) } catch { moved = error }
+    }
+    func urlSession(_ s: URLSession, task t: URLSessionTask, didCompleteWithError error: Error?) {
+        guard t === task, var j = job else { return }   // 取消了的、上一个的：不管
+        guard error == nil, (t.response as? HTTPURLResponse)?.statusCode == 200 else { finish("failed", error: "network"); return }
+        guard moved == nil else { finish("failed", error: "install"); return }
+        let p = j.parts[j.index]
+        let size = (try? FileManager.default.attributesOfItem(atPath: p.file.path))?[.size] as? NSNumber
+        guard size?.int64Value == p.size, PackStore.sha256(file: p.file) == p.sha256 else { finish("failed", error: "checksum"); return }
+        j.done += p.size; j.index += 1; job = j
+        if j.index < j.parts.count { fetch(); return }
+        say(j, "installing")
+        do { try PackStore.install(zips: j.parts.map(\.file), id: j.id, version: j.version, folder: j.folder, root: root); finish("done") }
+        catch { NSLog("CrossPet 装皮肤包失败 \(j.id)：\(error)"); finish("failed", error: "install") }
+    }
+}
+
+extension App {
+    // MARK: 皮肤按需下载（页面和外壳的消息见 docs/superpowers/plans/2026-12-17-皮肤按需下载.md）
+
+    /// 随程序走的皮肤目录：有哪些皮肤、哪个版本、下载哪个文件
+    static func skinCatalog(_ web: URL) -> [String: Any]? {
+        (try? Data(contentsOf: web.appendingPathComponent("skins/catalog.json"))).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] }
+    }
+
+    /// 桌宠页面载入完：告诉它有哪些皮肤、装着哪个版本。老用户的皮肤第一次要算版本（几十 MB），放后台；
+    /// 没算完之前不发——发早了会把装着的当成没装
+    func startSkinPacks() {
+        packs.drop()   // 页面重新载入过：上一个页面的队列没了
+        skinRows = [:]
+        guard let catalog = Self.skinCatalog(root.appendingPathComponent("web")) else { return }
+        let ids = (catalog["skins"] as? [[String: Any]] ?? []).compactMap { $0["id"] as? String }, dir = charactersDir
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            var installed: [String: String] = [:]
+            for id in ids {
+                let d = dir.appendingPathComponent(id)
+                if FileManager.default.fileExists(atPath: d.appendingPathComponent("character.json").path), let v = PackStore.installedVersion(d) { installed[id] = v }
+            }
+            DispatchQueue.main.async { self?.pushSkinPacks(["catalog": catalog, "installed": installed]) }
+        }
+    }
+    func pushSkinPacks(_ p: [String: Any]) {
+        skinPacks = p
+        js("setSkinPacks(\(Self.json(p)))")
+        pushSettings()
+    }
+    static func json(_ o: Any) -> String { (try? JSONSerialization.data(withJSONObject: o)).flatMap { String(data: $0, encoding: .utf8) } ?? "null" }
+
+    /// 下载状态（主线程）：装好的先载入立绘、更新清单，再告诉页面——页面收到 done 马上会要求换上，那时这套得已经能选
+    func packChanged(_ m: [String: Any]) {
+        let id = m["id"] as? String ?? "", state = m["state"] as? String ?? ""
+        if state != "downloading" { appLog("皮肤包 \(id)：\(state) \(m["error"] as? String ?? "")") }
+        if state == "done", m["kind"] as? String == "skin" {
+            loadCharacters()
+            let worn = defaults.dictionary(forKey: "skins") as? [String: String] ?? [:]
+            for (c, skin) in worn where skin == id { js("refreshLook(\(quote(c)))"); companionsJS("refreshLook(\(quote(c)))") }
+            if var p = skinPacks {
+                var installed = p["installed"] as? [String: String] ?? [:]
+                installed[id] = m["version"] as? String
+                p["installed"] = installed
+                pushSkinPacks(p)
+            }
+        }
+        js("packState(\(Self.json(m)))")
+    }
+
+    /// 桌宠页面发来的：packGet / packCancel / skinRows（给设置页看的进度）
+    func handlePackMessage(_ d: [String: Any]) {
+        if let m = d["packGet"] as? [String: Any] { packs.get(m) }
+        if let m = d["packCancel"] as? [String: Any], let kind = m["kind"] as? String, let id = m["id"] as? String { packs.cancel(kind: kind, id: id) }
+        if let rows = d["skinRows"] as? [String: Any] { skinRows = rows; pushSettings() }
+    }
+
+    /// 用户自己换了衣服或角色：正在下的那套下完只装好，不抢着换上
+    func pickedByHand() { js("skinCommand({ manual: true })") }
+}

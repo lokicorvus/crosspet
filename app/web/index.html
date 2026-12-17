@@ -256,6 +256,7 @@ addEventListener('error', e => {
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script>
 <script src="notebook-backfill.js"></script>
+<script src="skin-packs.js"></script>
 <script src="cards-rules.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
@@ -1302,6 +1303,17 @@ function hideNews() { clearTimeout(newsTimer); $('newsCard').classList.add('hidd
 function toShell(msg) {
   try { if (window.chrome?.webview) window.chrome.webview.postMessage(msg); else window.webkit?.messageHandlers?.pet?.postMessage(msg) } catch {}
 }
+
+// 皮肤按需下载：队列放在桌宠页面（设置窗口关了下载也继续），判断在 skin-packs.js，外壳只管下和装。
+// 外壳调：setSkinPacks（有哪些皮肤、装着哪个版本）、skinCommand（设置页点的；manual = 用户自己换了衣服或角色）、packState（下载进度）
+const skinQueue = SkinPacks.createQueue({
+  send: toShell,
+  wear: (id, skin) => toShell({ wear: { id, skin } }),
+  report: rows => toShell({ skinRows: rows }),
+})
+function setSkinPacks(p) { skinQueue.setPacks(p) }
+function skinCommand(c) { if (c.get) skinQueue.get(c.get); else if (c.cancel) skinQueue.cancel(c.cancel); else if (c.manual) skinQueue.manual() }
+function packState(m) { skinQueue.onState(m) }
 
 // Claude 的配置被别的工具改掉了（比如 CC Switch 3.x 切换服务商会整个重写 settings.json），外壳已经接回去了：说一声
 function configHealed() {

@@ -66,6 +66,7 @@ extension App {
         let parts = v.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         guard let id = parts.first, characterIds.contains(id) else { return }
         let skin = parts.count > 1 ? parts[1] : ""
+        pickedByHand()
         if skinChoices[id]?.isEmpty == false {
             guard skin.isEmpty || skinChoices[id]?.contains(where: { $0.id == skin }) == true else { return }
             wear(id, skin)

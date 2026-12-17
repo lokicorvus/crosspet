@@ -114,7 +114,8 @@ extension App {
         if let d = body as? [String: Any], d["openApp"] as? Bool == true, let id = currentId {
             openDesktopApp(character: id, client: d["client"] as? String) { [weak self] in self?.js($0) }
         }
-        // 按时段换衣服（网页层判断好了时段）：只换这个角色已有的衣服，不切换当前角色
+        if let d = body as? [String: Any] { handlePackMessage(d) }   // 皮肤下载：packGet / packCancel / skinRows
+        // 按时段换衣服、皮肤下完换上（网页层判断好了）：只换这个角色已有的衣服，不切换当前角色
         if let d = body as? [String: Any], let w = d["wear"] as? [String: Any], let id = w["id"] as? String, let skin = w["skin"] as? String,
            characterIds.contains(id), skin.isEmpty || skinChoices[id]?.contains(where: { $0.id == skin }) == true {
             wear(id, skin)
@@ -170,6 +171,7 @@ extension App {
                 var c: [String: Any] = ["id": id, "name": displayNames[id] ?? id, "defaultName": defaultNames[id] ?? id, "custom": names[id] ?? "",
                                         "images": cardImages(id)]   // 角色页卡片图（原版）
                 if let accent = accents[id] { c["accent"] = accent }
+                c["outfit"] = baseOutfit[id] ?? "原版"
                 if let skins = skinChoices[id], !skins.isEmpty {   // 有别的衣服：原版排第一
                     c["skins"] = [["id": "", "name": baseOutfit[id] ?? "原版", "images": cardImages(id)] as [String: Any]]
                         + skins.map { ["id": $0.id, "name": $0.name, "images": cardImages($0.id)] as [String: Any] }
@@ -177,6 +179,7 @@ extension App {
                 }
                 return c
             },
+            "skinPacks": skinPacks ?? NSNull(), "skinRows": skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
             "updating": updating,
             "plugins": (try? JSONSerialization.jsonObject(with: Data(pluginStatus.utf8))) ?? [],
         ]

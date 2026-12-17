@@ -16,9 +16,11 @@
     const c = chars.find(x => x.id === currentId)
     if (!c) return []
     const card = (id, name, images, on) => ({ id, name, image: imageOf(images), preview: previewOf(images), art: !!images?.portrait, on })
+    // 还没下载的皮肤（skin-packs.js 并进来的）：多带大小和下载状态
+    const more = k => k.missing ? { missing: true, size: k.size, row: k.row } : {}
     if (!c.skins?.length) return [card('', '原版', c.images, true)]
     const worn = c.skin || ''
-    return c.skins.map(k => card(k.id, k.name, k.images, k.id === worn))
+    return c.skins.map(k => ({ ...card(k.id, k.name, k.images, k.id === worn), ...more(k) }))
   }
 
   // 角色卡优先用专门画的探头头像 avatar（从卡片左下角探出脑袋，铺满整张卡），没有再用展示图 / 待机图（整身缩进卡里）

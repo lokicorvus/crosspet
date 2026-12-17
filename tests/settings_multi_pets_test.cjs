@@ -409,10 +409,13 @@ const cases = [
   }],
 ]
 
-let failed = 0
-for (const [name, run] of cases) {
-  try { run(makePage()); console.log('ok  ', name) }
-  catch (e) { failed++; console.log('FAIL', name, '—', e.message) }
+if (require.main !== module) module.exports = { makePage, click, hidden }   // skin_packs_page_test.cjs 也用这套假页面
+else {
+  let failed = 0
+  for (const [name, run] of cases) {
+    try { run(makePage()); console.log('ok  ', name) }
+    catch (e) { failed++; console.log('FAIL', name, '—', e.message) }
+  }
+  console.log(`${cases.length - failed}/${cases.length} 通过`)
+  process.exit(failed ? 1 : 0)
 }
-console.log(`${cases.length - failed}/${cases.length} 通过`)
-process.exit(failed ? 1 : 0)

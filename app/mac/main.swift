@@ -145,6 +145,21 @@ if let i = CommandLine.arguments.firstIndex(of: "--pack-probe") {
     exit(0)
 }
 
+// 测试用：下载地址开头（tests/pack_download_probe.sh）
+if CommandLine.arguments.contains("--pack-base-probe") { print(PackDownloader.base(repo: "a/b")); exit(0) }
+// 测试用：真的下一次皮肤包，每次状态变化打印一行（tests/pack_download_probe.sh）。参数：数据目录、packGet 的 JSON
+if let i = CommandLine.arguments.firstIndex(of: "--pack-download-probe") {
+    guard i + 2 < CommandLine.arguments.count,
+          let m = (try? JSONSerialization.jsonObject(with: Data(CommandLine.arguments[i + 2].utf8))) as? [String: Any] else { print("参数不对"); exit(1) }
+    let sem = DispatchSemaphore(value: 0)
+    let d = PackDownloader(root: URL(fileURLWithPath: CommandLine.arguments[i + 1]), repo: "a/b") { s in
+        let state = s["state"] as? String ?? ""
+        print([state, s["error"] as? String].compactMap { $0 }.joined(separator: " "))
+        if !["downloading", "installing"].contains(state) { sem.signal() }
+    }
+    d.get(m); sem.wait(); exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = App()
 app.delegate = delegate

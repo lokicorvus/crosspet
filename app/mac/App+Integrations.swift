@@ -256,7 +256,7 @@ extension App {
             case "login":
                 if (value as? Bool ?? false) != (SMAppService.mainApp.status == .enabled) { toggleLogin() }
             case "character":
-                if let id = value as? String, characterIds.contains(id) { switchTo(id, why: "manual", via: "settings") }
+                if let id = value as? String, characterIds.contains(id) { pickedByHand(); switchTo(id, why: "manual", via: "settings") }
             default: break
             }
             pushSettings()
@@ -264,9 +264,14 @@ extension App {
             if let target = msg["target"] as? String, let action = msg["action"] as? String { integrate(action, target) }
         case "skin":   // 换衣服：记下来，重新载入立绘；正在显示的就是她的话马上换上
             guard let id = msg["id"] as? String, characterIds.contains(id), let skin = msg["skin"] as? String else { return }
+            pickedByHand()
             wear(id, skin)
             switchTo(id, why: "skin", via: skin)
             pushSettings()
+        case "skinGet":      // 点了还没下载的皮肤：交给桌宠页面排队
+            if let skin = msg["skin"] as? String { js("skinCommand({ get: \(quote(skin)) })") }
+        case "skinCancel":
+            if let skin = msg["skin"] as? String { js("skinCommand({ cancel: \(quote(skin)) })") }
         case "rename":
             guard let id = msg["id"] as? String, characterIds.contains(id) else { return }
             var names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]

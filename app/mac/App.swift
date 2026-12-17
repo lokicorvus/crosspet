@@ -22,6 +22,9 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
 
     var characterIds: [String] = []           // 可切换的角色（不含彩蛋）
     var skinChoices: [String: [(id: String, name: String)]] = [:]   // 角色 → 可换的衣服（皮肤）
+    var skinPacks: [String: Any]?            // 皮肤目录和装着的版本（App+Packs）；没有目录、还没算完是 nil
+    var skinRows: [String: Any] = [:]        // 桌宠页面最后一次发来的下载进度，设置页显示
+    lazy var packs = PackDownloader(root: root, repo: repoSlug) { [weak self] m in DispatchQueue.main.async { self?.packChanged(m) } }
     var baseOutfit: [String: String] = [:]   // 原版衣服叫什么（character.json 的 outfit，比如「女仆装」）
     var displayNames: [String: String] = [:]  // id → 显示名（含用户改的名）
     var appToCharacter: [String: String] = [:]
@@ -169,6 +172,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // MARK: 启动
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        PackStore.recover(root: root)   // 上次换皮肤换到一半停了：先把旧的挪回来
         syncBundledResources()
         markLaunched()
         try? FileManager.default.createDirectory(at: eventsDir, withIntermediateDirectories: true)   // 钩子 / 插件的事件记录写在这里（见 App+Log）

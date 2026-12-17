@@ -45,6 +45,11 @@
 .outfits button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .outfits img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .outfits img.art { object-fit: cover; }
+/* 还没下载的皮肤：角上标大小；下载中、失败时盖一层，字放中间 */
+.outfits .dl { position: absolute; right: 3px; bottom: 3px; padding: 1px 5px; border-radius: 8px; font-size: 10px; line-height: 1.5; color: #fff; background: rgb(0 0 0 / .55); }
+.outfits .dl::before { content: '↓ '; }
+.outfits .busy .dl, .outfits .failed .dl { inset: 0; display: grid; place-items: center; padding: 4px; border-radius: 0; font-size: 11px; text-align: center; }
+.outfits .busy .dl::before, .outfits .failed .dl::before { content: none; }
 .peaksel { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 /* 反馈页 */
 .fb { padding: 4px 16px 16px; }
@@ -381,6 +386,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="qq-group.js"></script>
 <script src="peak-hours.js"></script>
 <script src="character-cards.js"></script>
+<script src="skin-packs.js"></script>
 <script src="feedback-plan.js"></script>
 <script src="feedback-form.js"></script>
 <script>
@@ -449,21 +455,34 @@ function showArt(a) {
 function renderWardrobe(s, c) {
   if (document.activeElement !== $('name')) { $('name').value = c.custom || ''; $('name').placeholder = c.defaultName || c.name || '' }
   renderStage()
-  const cards = CharacterCards.outfitCards(s.characters, c.id)
+  const cards = CharacterCards.outfitCards(SkinPacks.merge(s.characters, s.skinPacks, s.skinRows), c.id)   // 只有这里并进没下载的，别处（峰谷换装、大立绘）照旧只看装好的
   $('outfits').classList.toggle('hidden', cards.length < 2)   // 只有一套没得选
   $('outfitCard').classList.toggle('hidden', !PeakHours.RULES[c.id] || !c.skins)
-  const sig = JSON.stringify([c.id, cards.map(o => [o.id, o.name, o.image])])
+  const sig = JSON.stringify([c.id, cards.map(o => [o.id, o.name, o.image, !!o.missing])])
   if (sig !== outfitSig) {
     outfitSig = sig
     $('outfits').replaceChildren(...cards.map(o => {
       const b = document.createElement('button'); b.type = 'button'; b.title = o.name; b.dataset.id = o.id
       if (o.image) { const i = document.createElement('img'); i.src = o.image; i.alt = ''; i.className = o.art ? 'art' : ''; b.append(i) }
       b.setAttribute('aria-label', o.name)
-      b.onclick = () => { stopPeek(); post({ cmd: 'skin', id: c.id, skin: o.id }) }
+      if (o.missing) { const d = document.createElement('span'); d.className = 'dl'; b.classList.add('missing'); b.append(d) }
+      b.onclick = () => {
+        if (o.missing) { post({ cmd: b.classList.contains('busy') ? 'skinCancel' : 'skinGet', skin: o.id }); return }
+        stopPeek(); post({ cmd: 'skin', id: c.id, skin: o.id })
+      }
       b.onmouseenter = () => peekAt(b.classList.contains('on') ? null : { image: o.preview, art: o.art, outfit: o.name })
       b.onmouseleave = unpeekSoon
       return b
     }))
+  }
+  for (const b of $('outfits').children) {
+    const o = cards.find(o => o.missing && o.id === b.dataset.id)
+    if (!o) continue
+    const st = o.row?.state
+    b.classList.toggle('busy', !!st && st !== 'failed'); b.classList.toggle('failed', st === 'failed')
+    const text = !st ? (Math.round(o.size / 1e5) / 10).toFixed(1) + ' MB' : st === 'queued' ? '排队中' : st === 'installing' ? '正在装' : st === 'downloading' ? (o.row.pct ?? 0) + '%'
+      : o.row.error === 'space' ? '硬盘空间不够' : '没下成，点这里重试'
+    const d = b.querySelector('.dl'); if (d.textContent !== text) d.textContent = text
   }
   for (const b of $('outfits').children) { const on = cards.some(o => o.on && o.id === b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)) }
   renderPeakOutfits(s)

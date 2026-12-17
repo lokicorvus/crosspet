@@ -204,7 +204,8 @@ extension App {
             try? fm.removeItem(at: dsh); try? fm.copyItem(at: dshSrc, to: dsh)
         }
         let bundled = res.appendingPathComponent("characters")
-        for dir in (try? fm.contentsOfDirectory(atPath: bundled.path)) ?? [] {
+        let catalog = Self.skinCatalog(res.appendingPathComponent("web"))
+        for dir in (try? fm.contentsOfDirectory(atPath: bundled.path)) ?? [] where PackStore.shouldSync(bundled.appendingPathComponent(dir), catalog: catalog) {
             replace(dir, in: charactersDir, from: bundled)
         }
     }
@@ -240,6 +241,7 @@ extension App {
         js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
         applySizes(anchor: .corner)   // 解锁过文字大小的：按画布重设窗口，左下角不动（锁着的尺寸不变）
         updatePageHidden()
+        startSkinPacks()
         stamps = [:]
         pollStates()
         refreshCodexQuota(.now)

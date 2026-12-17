@@ -252,7 +252,7 @@ final class Companion: NSObject, WKNavigationDelegate {
     /// 让她先回去：交给主桌宠页面判（她这个客户端开始新的一轮活之前不再出现），页面再发 companionLeave 让她走
     @objc func sendHome() { app.js("sendHome(\(app.quote(id)))") }
     @objc func openSettings() { app.openSettings() }
-    @objc func wearOutfit(_ sender: NSMenuItem) { if let skin = sender.representedObject as? String { app.wear(character, skin) } }
+    @objc func wearOutfit(_ sender: NSMenuItem) { if let skin = sender.representedObject as? String { app.pickedByHand(); app.wear(character, skin) } }
 
     // MARK: 大小、藏起来、层级（跟着主桌宠）
 
