@@ -1,3 +1,4 @@
+import ast
 import contextlib
 import os
 import importlib.util
@@ -733,6 +734,81 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
         with mock.patch.object(integrate.shutil, 'which', return_value=None), \
                 mock.patch.dict(integrate.os.environ, {'LOCALAPPDATA': str(self.home)}, clear=False):
             self.assertEqual(integrate.agy_cli_path(is_win=True), str(exe))
+
+
+class Python39CompatibilityTests(unittest.TestCase):
+    BUNDLED_SCRIPTS = (
+        'tools/integrate.py',
+        'integrations/crosspet-hook.py',
+        'integrations/cursor/crosspet-cursor-bridge.py',
+        'integrations/hermes/crosspet/__init__.py',
+    )
+
+    @staticmethod
+    def _has_bitor(node):
+        return any(isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.BitOr) for sub in ast.walk(node))
+
+    def test_bundled_python_scripts_are_py39_safe(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        for rel in self.BUNDLED_SCRIPTS:
+            src = (repo_root / rel).read_text(encoding='utf-8')
+            tree = ast.parse(src, filename=rel)
+            has_future = any(
+                isinstance(n, ast.ImportFrom)
+                and n.module == '__future__'
+                and any(alias.name == 'annotations' for alias in n.names)
+                for n in tree.body
+            )
+            for node in ast.walk(tree):
+                if not has_future:
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        args = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
+                        annots = [a.annotation for a in args if a.annotation]
+                        if node.args.vararg and node.args.vararg.annotation:
+                            annots.append(node.args.vararg.annotation)
+                        if node.args.kwarg and node.args.kwarg.annotation:
+                            annots.append(node.args.kwarg.annotation)
+                        if node.returns:
+                            annots.append(node.returns)
+                        for ann in annots:
+                            self.assertFalse(
+                                self._has_bitor(ann),
+                                f'{rel}:{node.lineno} uses PEP 604 union annotation without from __future__ import annotations',
+                            )
+                    elif isinstance(node, ast.AnnAssign) and node.annotation:
+                        self.assertFalse(
+                            self._has_bitor(node.annotation),
+                            f'{rel}:{node.lineno} uses PEP 604 union annotation without from __future__ import annotations',
+                        )
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ('isinstance', 'issubclass'):
+                    if len(node.args) >= 2:
+                        self.assertFalse(
+                            self._has_bitor(node.args[1]),
+                            f'{rel}:{node.lineno} uses runtime A | B in {node.func.id}()',
+                        )
+
+    def test_macos_system_python_runs_integrate_installed(self):
+        sys_py = Path('/usr/bin/python3')
+        if sys.platform != 'darwin' or not sys_py.exists():
+            self.skipTest('macOS /usr/bin/python3 not available')
+        repo_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [str(sys_py), '-B', str(repo_root / 'tools/integrate.py'), 'installed'],
+                env={
+                    'HOME': tmp,
+                    'CROSSPET_DATA_DIR': tmp,
+                    'PATH': '/usr/bin:/bin',
+                    'PYTHONDONTWRITEBYTECODE': '1',
+                },
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        self.assertEqual(proc.returncode, 0, f'stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}')
+        lines = [line for line in proc.stdout.splitlines() if line.strip()]
+        self.assertTrue(lines, 'expected JSON list on stdout')
+        self.assertIsInstance(json.loads(lines[-1]), list)
 
 
 if __name__ == '__main__':
