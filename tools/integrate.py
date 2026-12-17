@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """把 CrossPet 接入各个 AI（或撤销）。install.sh / uninstall.sh 调用它，也可以单独用：
 
-    python3 tools/integrate.py install   claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui | minimax
-    python3 tools/integrate.py uninstall claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui | minimax
+    python3 tools/integrate.py install   claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui | minimax | pi
+    python3 tools/integrate.py uninstall claude-hooks | claude-mod | codex | deepseek | gemini | antigravity | workbuddy | zcode | hermes | qwen | qoder | kimi | cursor | grok | opencode | trae | ccgui | minimax | pi
     python3 tools/integrate.py status
 
 原则：
@@ -1190,6 +1190,44 @@ def opencode(install: bool) -> None:
         print(f"  已删除 {OPENCODE_PLUGIN}")
 
 
+# ---- Pi Coding Agent ----
+# Pi 自动加载全局 extensions/ 目录下的 .ts 扩展，不用改 settings.json。
+PI_HOME = Path(os.environ.get("PI_CODING_AGENT_DIR") or HOME / ".pi" / "agent").expanduser()
+PI_EXTENSION = PI_HOME / "extensions" / "crosspet.ts"
+PI_MARK = "// CrossPet × Pi："
+
+
+def has_pi() -> bool:
+    if PI_EXTENSION.is_symlink() or not PI_EXTENSION.is_file():
+        return False
+    try:
+        return PI_EXTENSION.read_text(encoding="utf-8-sig").startswith(PI_MARK)
+    except (OSError, UnicodeError):
+        return False
+
+
+def pi(install: bool) -> None:
+    if install:
+        if not found(PI_HOME, "Pi Coding Agent"):
+            return
+        if (PI_EXTENSION.exists() or PI_EXTENSION.is_symlink()) and not has_pi():
+            print(f"  已有同名文件，保留原文件，跳过接入：{PI_EXTENSION}")
+            return
+        source = REPO / "integrations/pi/crosspet.ts"
+        if PI_EXTENSION.exists() and PI_EXTENSION.read_bytes() == source.read_bytes():
+            print("  Pi Coding Agent 扩展已是最新版")
+            return
+        PI_EXTENSION.parent.mkdir(parents=True, exist_ok=True)
+        backup(PI_EXTENSION)
+        shutil.copy2(source, PI_EXTENSION)
+        print(f"  已装扩展到 {PI_EXTENSION}")
+        print("  → 重开 Pi（或运行 /reload）生效；按当前模型换角色")
+    elif has_pi():
+        backup(PI_EXTENSION)
+        PI_EXTENSION.unlink()
+        print(f"  已删除 {PI_EXTENSION}")
+
+
 # ---- Cursor ----
 # Cursor 的 hooks.json 是扁平的：每个事件直接是命令数组，不是 Codex / Claude 那种 {hooks:[...]} 分组。
 CURSOR_MARK = "crosspet-cursor-bridge.py"
@@ -1445,7 +1483,8 @@ TARGETS = {"claude-hooks": claude_hooks,
            "opencode": opencode, 
            "trae": trae, 
            "ccgui": ccgui,
-           "minimax": minimax}
+           "minimax": minimax,
+           "pi": pi}
 
 
 def has_hooks(p: Path) -> bool:
@@ -1478,6 +1517,7 @@ def installed() -> list:
     if has_trae(): result.append("trae")
     if has_ccgui(): result.append("ccgui")
     if has_minimax() and found(MINIMAX_HOME, "", ("hooks.json",), quiet=True): result.append("minimax")
+    if has_pi(): result.append("pi")
     return result
 
 
@@ -1527,7 +1567,8 @@ SEEN_KEY = {"claude-hooks": "claude",
             "opencode": "opencode", 
             "trae": "trae", 
             "ccgui": "ccgui",
-            "minimax": "minimax"}
+            "minimax": "minimax",
+            "pi": "pi"}
 
 
 def short(p) -> str:
@@ -1763,6 +1804,7 @@ def diagnose() -> str:
     L.append(f"[CC GUI] {file_state(CCGUI_HOME / 'plugins.json', has_ccgui)}；最近消息 {seen('ccgui')}")
     L.append(f"[Grok Build] {file_state(GROK_HOOKS, has_grok)}；最近消息 {seen('grok')}")
     L.append(f"[OpenCode] {file_state(OPENCODE_PLUGIN, has_opencode)}；环境变量 {env_line('OPENCODE_CONFIG_DIR')}；最近消息 {seen('opencode')}")
+    L.append(f"[Pi Coding Agent] {file_state(PI_EXTENSION, has_pi)}；环境变量 {env_line('PI_CODING_AGENT_DIR')}；最近消息 {seen('pi')}")
     agy_dirs = [short(d) for d in antigravity_homes() if d.is_dir()]
     cli_bin = agy_cli_path()
     L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, has_antigravity)}；目录 {'、'.join(agy_dirs) or '无'}；agy 命令行 {short(Path(cli_bin)) if cli_bin else '没找到'}；最近消息 {seen('antigravity')}")
@@ -1826,6 +1868,7 @@ def status() -> None:
     print("MiniMax Code        :", "已接入" if has_minimax() else "未接入")
     print("Grok Build          :", "已接入" if has_grok() else "未接入")
     print("OpenCode            :", "已接入" if has_opencode() else "未接入")
+    print("Pi Coding Agent     :", "已接入" if has_pi() else "未接入")
 
 
 if __name__ == "__main__":

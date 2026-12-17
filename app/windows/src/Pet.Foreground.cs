@@ -73,7 +73,7 @@ namespace CrossPet
         bool HostRoutesChanged()
         {
             var changed = false;
-            foreach (var host in new[] { "deepseek", "workbuddy", "zcode", "claude", "gpt", "qwen", "qoder", "kimi", "cursor", "opencode", "trae", "ccgui", "minimax" })
+            foreach (var host in new[] { "deepseek", "workbuddy", "zcode", "claude", "gpt", "qwen", "qoder", "kimi", "cursor", "opencode", "trae", "ccgui", "minimax", "pi" })
             {
                 try
                 {

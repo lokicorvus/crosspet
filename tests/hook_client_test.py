@@ -149,6 +149,49 @@ class HookClientTests(HookClientBase):
         self.assertNotIn('oc1', self.read('claude-sessions.json'))
         self.assertEqual(self.ledger('opencode')[-1]['client'], 'opencode')
 
+    def test_pi_multi_model_client(self):
+        for c in ('claude', 'gpt'):
+            self.add_character(c)
+        self.fire('pi', {'hook_event_name': 'SessionStart', 'session_id': 'pi1',
+                         'model': 'anthropic/claude-sonnet-5'})
+        self.fire('pi', {'hook_event_name': 'PreToolUse', 'session_id': 'pi1', 'tool_name': 'find'})
+        own = self.read('claude@pi-state.json')
+        self.assertEqual((own['pose'], own['client'], own['host']), ('reading', 'pi', 'pi'))
+        self.assertEqual(self.read('claude-sessions.json')['pi1']['client'], 'pi')
+        self.assertEqual(self.read('pi-sessions.json')['pi1'], 'anthropic/claude-sonnet-5')
+        self.assertTrue((self.state / 'seen-pi').exists())
+        self.fire('pi', {'hook_event_name': 'ModelChanged', 'session_id': 'pi1', 'model': 'openai/gpt-5.4'})
+        self.assertEqual(self.read('pi-host.json')['character'], 'gpt')
+        self.assertEqual(self.read('pi-host.json')['model'], 'openai/gpt-5.4')
+        self.fire('pi', {'hook_event_name': 'PreToolUse', 'session_id': 'pi1', 'tool_name': 'bash'})
+        self.assertEqual(self.read('gpt@pi-state.json')['pose'], 'running')
+        self.assertNotIn('pi1', self.read('claude-sessions.json'))
+        self.assertEqual(self.ledger('pi')[-1]['client'], 'pi')
+
+    def test_pi_model_precedence_and_session_fallback(self):
+        for c in ('claude', 'gpt'):
+            self.add_character(c)
+        for sid, provider, model, expected in (
+            ('one', 'relay', 'gpt-5.4', 'gpt'),
+            ('two', 'openai-compat', 'claude-sonnet-5', 'claude'),
+            ('three', 'anthropic-proxy', 'vendor/o3-mini', 'gpt'),
+            ('four', 'relay', 'unrecognized', None),
+            ('five', 'openai', 'alias', 'gpt'),
+        ):
+            with self.subTest(model=model):
+                self.fire('pi', {'hook_event_name': 'ModelChanged', 'session_id': sid,
+                                 'model': f'{provider}/{model}'})
+                route = self.read('pi-host.json')
+                self.assertEqual(route['character'], expected)
+                self.assertEqual(route['provider'], provider)
+        # 其他会话切换过模型后，没带模型的事件仍要找回原会话的服务商和角色。
+        self.fire('pi', {'hook_event_name': 'PermissionRequest', 'session_id': 'one'})
+        self.assertEqual(self.read('pi-host.json')['provider'], 'relay')
+        self.assertEqual(self.read('gpt-state.json')['provider'], 'relay')
+        self.fire('pi', {'hook_event_name': 'ModelChanged', 'session_id': 'one', 'model': 'gpt-5.4'})
+        self.assertEqual(self.read('pi-host.json')['character'], 'gpt')
+        self.assertFalse(self.read('pi-host.json').get('provider'))
+
     def test_codex_client(self):
         self.fire('gpt', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'turn_id': 'T1', 'cwd': '/tmp',
                           'model': 'gpt-test', 'tool_name': 'exec_command', 'transcript_path': str(self.transcript)})

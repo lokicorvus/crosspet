@@ -138,6 +138,7 @@ want qoder "接入 Qoder（阿里，写入 ~/.qoder-cn 或 ~/.qoder 的 settings
 want kimi "接入 Kimi Code（月之暗面，写入 ~/.kimi-code/config.toml）？" && python3 "$INTEGRATE" install kimi || true
 want grok "接入 Grok Build（xAI，写入 ~/.grok/hooks/crosspet.json）？" && python3 "$INTEGRATE" install grok || true
 want opencode "接入 OpenCode（安装插件到 ~/.config/opencode/plugins）？" && python3 "$INTEGRATE" install opencode || true
+want pi "接入 Pi Coding Agent（安装扩展到 ~/.pi/agent/extensions）？" && python3 "$INTEGRATE" install pi || true
 want trae "接入 TRAE（字节，写入 ~/.trae-cn/hooks.json）？" && python3 "$INTEGRATE" install trae || true
 want cursor "接入 Cursor（写入 ~/.cursor/hooks.json）？" && python3 "$INTEGRATE" install cursor || true
 want ccgui "接入 CC GUI（一次接入所有 CLI）？" && python3 "$INTEGRATE" install ccgui || true

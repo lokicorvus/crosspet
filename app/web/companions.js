@@ -16,7 +16,7 @@
   // 这些姿态不算干活；「等你回答」（asking）算
   const WORKING_EXCLUDED = new Set(['idle', 'sleeping', 'happy', 'proud', 'tired'])
   // 跑在终端里的客户端
-  const CLI_CLIENTS = new Set(['claude-cli', 'codex', 'deepseek', 'gemini', 'qwen', 'kimi', 'grok', 'hermes', 'qoder'])
+  const CLI_CLIENTS = new Set(['claude-cli', 'codex', 'deepseek', 'gemini', 'qwen', 'kimi', 'grok', 'hermes', 'qoder', 'pi'])
   // 桌面版和命令行共用一个标识、分不出来的：终端在前台时按命令行算（agy），其余（程序关了就走、角标）按桌面版算
   const TERMINAL_TOO = new Set(['antigravity'])
   // 没有 client 的旧条目（key 是 角色@角色）：这些角色默认接入的是命令行客户端
