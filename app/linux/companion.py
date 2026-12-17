@@ -510,9 +510,11 @@ class Companion:
         self.undock()
 
     def _on_drag_end(self, shook: bool) -> None:
-        self.save_origin()
         if not shook:
             self.check_dock()
+        if self.dock is None:
+            self.surface.clamp_horizontal_to_monitor()
+        self.save_origin()
 
     def _on_menu(self, ev: Gdk.EventButton, _shift: bool) -> None:
         menu = Gtk.Menu()
