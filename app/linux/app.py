@@ -26,6 +26,7 @@ from gi.repository import Gdk, GLib, Gtk, WebKit2
 
 from . import lang
 from .companion import Companion
+from .desktop_apps import ClickCounter, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
 from .paths import (
     ConfigStore,
@@ -190,6 +191,7 @@ class CrossPetApp:
         self.pause_real_events = False
         self._page_crashes: list[float] = []
         self._present_clients: set[str] | None = None
+        self._click_counter = ClickCounter()
 
         self.stamps: dict[str, float] = {}
         self._pending_switch_source: int | None = None
@@ -215,6 +217,7 @@ class CrossPetApp:
         self.agy_in_flight = False
         self.agy_pending_force = False
         self._agy_hub_sig: tuple[int, int | None] | None = None
+        self._agy_turn_end_timers: list[int] = []
         self.last_agy_note = "还没查过"
 
         # Visibility / Layer / Fullscreen
@@ -444,6 +447,59 @@ class CrossPetApp:
     @property
     def follow_events(self) -> bool:
         return self.config.get_bool("followEvents", True)
+
+    @property
+    def app_click_mode(self) -> str:
+        v = self.config.get_str("appClick")
+        return v if v in ("off", "double", "single") else "double"
+
+    def pet_clicked(
+        self,
+        count: int,
+        x: float,
+        y: float,
+        run_js: Callable[[str], None],
+        counter: ClickCounter | None = None,
+    ) -> None:
+        at = f"{x:.1f}, {y:.1f}"
+        mode = self.app_click_mode
+        if mode == "single":
+            run_js(f"appClick({at})")
+        elif mode == "double" and count >= 2:
+            if counter is not None:
+                counter.reset()
+            run_js(f"appClick({at})")
+        else:
+            run_js(f"handleClick('pat', {at})")
+
+    def open_desktop_app(self, character: str, client: str | None, run_js: Callable[[str], None]) -> None:
+        apps_map = dict(getattr(self, "app_to_character", {}) or {})
+
+        def worker() -> None:
+            res = open_linux_desktop_app(
+                character=character,
+                client=client,
+                wm_name=self.wm.name,
+                apps_map=apps_map,
+                client_of_fn=self.client_of,
+                host_app_fn=self.host_app,
+                is_qoder_fn=self.is_qoder,
+            )
+
+            def finish() -> bool:
+                if res.ok:
+                    app_log(f"点她打开应用：{character}@{client or '-'} → {res.target} ({res.method})")
+                elif not res.found:
+                    app_log(f"点她打开应用：{character}@{client or '-'} 没找到对应的桌面应用")
+                    run_js("say('没找到对应的桌面应用')")
+                else:
+                    app_log(f"点她打开应用：{res.target} 没能打开：{res.error}")
+                    run_js("say('桌面应用没能打开')")
+                return False
+
+            GLib.idle_add(finish)
+
+        threading.Thread(target=worker, name="crosspet-open-app", daemon=True).start()
 
     @property
     def eggs_enabled(self) -> bool:
@@ -855,7 +911,15 @@ class CrossPetApp:
             return "ccgui"
         if self.is_qoder(s):
             return "qoder"
-        if s in ("minimax", "minimax-code", "minimax code", "com.minimax.agent"):
+        if s in (
+            "minimax",
+            "minimax-code",
+            "minimax code",
+            "minimax-code-cn",
+            "minimax code cn",
+            "com.minimax.agent",
+            "com.minimax.agent.cn",
+        ):
             return "minimax"
         return None
 
@@ -1142,8 +1206,7 @@ class CrossPetApp:
                 elif kind == "state" and cid == "gemini" and self._is_antigravity_state(parsed):
                     if '"event": "Stop"' in text or '"event":"Stop"' in text:
                         self.agy_busy_at = None
-                        GLib.timeout_add(800, lambda: (self.refresh_antigravity_quota("turnEnd"), False)[1])
-                        GLib.timeout_add(3000, lambda: (self.refresh_antigravity_quota("turnEnd"), False)[1])
+                        self._schedule_agy_turn_end()
                     else:
                         self.agy_busy_at = stamp
                         self.refresh_antigravity_quota("event")
@@ -1621,10 +1684,44 @@ class CrossPetApp:
         picked = companion_pick(self.surface.rect, others, saved_rect, self.companion_target, w, h, vf)
         return picked.x, picked.y
 
+    def _cancel_agy_turn_end_timers(self) -> None:
+        timers = getattr(self, "_agy_turn_end_timers", None)
+        if not timers:
+            return
+        for sid in list(timers):
+            try:
+                GLib.source_remove(sid)
+            except Exception:
+                pass
+        timers.clear()
+
+    def _schedule_agy_turn_end(self) -> None:
+        timers = getattr(self, "_agy_turn_end_timers", None)
+        if timers is None:
+            timers = []
+            self._agy_turn_end_timers = timers
+        self._cancel_agy_turn_end_timers()
+        for delay in (800, 3000):
+            box: list[int] = []
+
+            def fire(_box: list[int] = box) -> bool:
+                if _box and _box[0] in timers:
+                    timers.remove(_box[0])
+                self.refresh_antigravity_quota("turnEnd")
+                return False
+
+            sid = GLib.timeout_add(delay, fire)
+            if isinstance(sid, int) and sid > 0:
+                box.append(sid)
+                timers.append(sid)
+
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
             return
         self.handle_companion_message(body)
+        if body.get("openApp") is True and self.current_id:
+            client = body.get("client") if isinstance(body.get("client"), str) and body.get("client") else None
+            self.open_desktop_app(self.current_id, client, self.js)
         tab = body.get("openSettings")
         if isinstance(tab, str):
             self.open_settings_at(tab)
@@ -2597,16 +2694,23 @@ class CrossPetApp:
     # ---- Context Menu & Actions ----
 
     def _on_pet_click(self, cx: float, cy: float) -> None:
-        self.js(f"handleClick('pat', {cx:.1f}, {cy:.1f})")
+        counter = getattr(self, "_click_counter", None)
+        if counter is None:
+            counter = ClickCounter()
+            self._click_counter = counter
+        count = counter.record(cx, cy)
+        self.pet_clicked(count, cx, cy, self.js, counter)
 
     def _on_pet_drag_start(self) -> None:
         self.close_notebook()
         self.undock()
 
     def _on_pet_drag_end(self, shook: bool) -> None:
-        self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
         if not shook:
             self.check_dock()
+        if self.dock is None:
+            self.surface.clamp_horizontal_to_monitor()
+        self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
 
     def _on_pet_menu(self, ev: Gdk.EventButton, shift: bool) -> None:
         menu = self.build_menu(show_dev=shift)
@@ -2617,7 +2721,7 @@ class CrossPetApp:
         menu = Gtk.Menu()
         if self.latest_release is not None:
             tag, _url = self.latest_release
-            it = Gtk.MenuItem(label=f"⬆️ 有新版本 {tag}（打开发布页）")
+            it = Gtk.MenuItem(label=f"⬆️ 有新版本 {tag}，点这里下载")
             it.connect("activate", lambda _i: self.open_release())
             menu.append(it)
             menu.append(Gtk.SeparatorMenuItem())
@@ -2983,6 +3087,7 @@ class CrossPetApp:
             "aura": self.aura_mode,
             "followApps": self.follow_apps,
             "followEvents": self.follow_events,
+            "appClick": self.app_click_mode,
             "gptQuota": self.config.get_bool("gptQuota", False),
             "agyQuota": self.config.get_bool("agyQuota", False),
             "agyQuotaMode": self.agy_quota_mode,
@@ -3020,6 +3125,8 @@ class CrossPetApp:
             state["hotkeyNote"] = hotkey_note
         if self.latest_release is not None:
             state["update"] = self.latest_release[0]
+            state["updateManual"] = True
+            state["updateNote"] = "在发布页下载新版，或从源码目录运行 ./update.sh 更新，设置、角色和 AI 接入都保留。"
         if self.integrated is not None and self.integrate_script is not None:
             seen = self.last_seen
             now = time.time()
@@ -3093,6 +3200,8 @@ class CrossPetApp:
                 self.config.set("followApps", bool(val))
             elif key == "followEvents":
                 self.config.set("followEvents", bool(val))
+            elif key == "appClick" and isinstance(val, str) and val in ("off", "double", "single"):
+                self.config.set("appClick", val)
             elif key == "hideFullscreen":
                 self.config.set("hideFullscreen", bool(val))
                 self.check_fullscreen()
@@ -3130,6 +3239,8 @@ class CrossPetApp:
                 self.companions_js(f"setLanguage({_js_quote(lang.current())})")
                 if self.settings_win is not None:
                     self.settings_win.set_title(lang.t("CrossPet 设置"))
+                if self.dev_win is not None:
+                    self.dev_win.set_title(lang.t("CrossPet 开发者控制台"))
                 self.tray.refresh_menu()
             elif key == "powerSave":
                 on = bool(val)
@@ -3555,7 +3666,8 @@ class CrossPetApp:
             fresh = (self.latest_release is None) or (self.latest_release[0] != tag)
             self.latest_release = (tag, page)
             if fresh or manual:
-                self.js(f"notifyUpdate({_js_quote(tag)})")
+                msg = f"有新版本 {tag} 啦～右键菜单里点「点这里下载」，或在源码目录运行 ./update.sh 更新"
+                self.js(f"notifyUpdate({_js_quote(tag)}, {_js_quote(msg)})")
             self.push_settings()
             self.tray.refresh_menu()
         elif manual:

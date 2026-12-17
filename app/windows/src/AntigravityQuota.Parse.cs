@@ -245,7 +245,10 @@ namespace CrossPet
         public static bool CliTickDue(double since, double? busyAgo) =>
             since >= (busyAgo.HasValue && busyAgo.Value < 600 ? 115 : 295);
 
-        public static bool CliDue(string why, double since, double? busyAgo) =>
-            why == "now" || (why == "turnEnd" ? since >= 20 : why == "tick" && CliTickDue(since, busyAgo));
+        /// <summary>fails：连着几次没问到。agy 没登录、一跑就崩时，它会自己再拉起子进程、闪一下黑框（#95），
+        /// 所以越问不到隔得越久：10 分钟、30 分钟、1 小时、3 小时；问到一次就恢复。手动刷新（now）不受限</summary>
+        public static bool CliDue(string why, double since, double? busyAgo, int fails = 0) =>
+            why == "now" || since >= CliBackoff(fails) && (why == "turnEnd" ? since >= 20 : why == "tick" && CliTickDue(since, busyAgo));
+        static double CliBackoff(int fails) => fails <= 0 ? 0 : fails == 1 ? 600 : fails == 2 ? 1800 : fails == 3 ? 3600 : 10800;
     }
 }

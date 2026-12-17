@@ -348,10 +348,17 @@ namespace CrossPet
             {
                 using (var p = Process.Start(psi))
                 {
+                    // 两路输出都放后台读：在这里直接 ReadToEnd 会一直等到进程结束，下面的超时就没用了（#76）。
+                    // 上限 90 秒：integrate.py 里装插件那一步自己最多等 60 秒，别抢在它前面
+                    var std = p.StandardOutput.ReadToEndAsync();
                     var err = p.StandardError.ReadToEndAsync();
-                    output = p.StandardOutput.ReadToEnd() + err.Result;
-                    if (!p.WaitForExit(30000)) { p.Kill(); output += "\n（超时）"; }
-                    code = p.ExitCode;
+                    var done = p.WaitForExit(90000);
+                    if (!done) AntigravityQuota.KillTree(p);
+                    // 它开的子进程可能还占着输出：最多再等 2 秒，有多少算多少
+                    System.Threading.Tasks.Task.WaitAll(new System.Threading.Tasks.Task[] { std, err }, 2000);
+                    output = (std.IsCompleted ? std.Result : "") + (err.IsCompleted ? err.Result : "");
+                    if (!done) output += "\n（超时）";
+                    code = done ? p.ExitCode : -1;
                 }
             }
             catch (Exception e) { output = e.Message; code = -1; }

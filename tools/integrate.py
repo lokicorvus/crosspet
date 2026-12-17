@@ -10,6 +10,8 @@
 - 只添加 CrossPet 自己的条目，不动你原有的配置；卸载只删 CrossPet 的条目
 - 识别 CrossPet 条目的标记：命令里含 crosspet-hook.py，或插件 id 为 crosspet
 """
+from __future__ import annotations
+
 import json
 import re
 import os
@@ -443,6 +445,17 @@ def _indent(line: str) -> int:
     return len(line) - len(line.lstrip())
 
 
+def dsh_item_end(lines: list, i: int) -> int:
+    """第 i 行开头的那一项到哪结束（返回最后一行的下一行）：比它缩进深的都是它的，包括 config 里的列表；
+    中间的空行不算结束（手改时常空一行，#55），项尾后面的空行不算它的"""
+    end = j = i + 1
+    while j < len(lines) and (not lines[j].strip() or _indent(lines[j]) > _indent(lines[i])):
+        j += 1
+        if lines[j - 1].strip():
+            end = j
+    return end
+
+
 def dsh_strip(text: str) -> str:
     """去掉 CrossPet 自己写进 cordis.patch.yml 的那几行，别的一行不动。
     Harness 加服务商等配置时会写到文件末尾，也就是我们这段的两行注释中间（甚至挂在我们的 - insert: 下面），
@@ -456,12 +469,7 @@ def dsh_strip(text: str) -> str:
             if s.startswith(DSH_BLOCK_START) and i > 0 and not lines[i - 1].strip():
                 drop.add(i - 1)   # 接入时在这段前面空的那一行
         elif re.fullmatch(r"-\s+id:\s*['\"]?crosspet['\"]?", s):
-            body = [i]
-            j = i + 1
-            # 我们这一项下面缩进更深的都算（包括 config 里的列表 - magpie）；同级的下一项「    - id: …」才停
-            while j < len(lines) and lines[j].strip() and _indent(lines[j]) > _indent(line):
-                body.append(j)
-                j += 1
+            body = range(i, dsh_item_end(lines, i))
             if not any(DSH_PLUGIN_NAME in lines[k] for k in body):
                 continue
             drop.update(body)
@@ -486,15 +494,12 @@ def dsh_item_extra(text: str) -> list:
     for i, line in enumerate(lines):
         if not re.fullmatch(r"-\s+id:\s*['\"]?crosspet['\"]?", line.strip()):
             continue
-        body, j = [], i + 1
-        while j < len(lines) and lines[j].strip() and _indent(lines[j]) > _indent(line):
-            body.append(lines[j])
-            j += 1
+        body = lines[i + 1:dsh_item_end(lines, i)]
         if not any(DSH_PLUGIN_NAME in l for l in body):
             continue
         shift = 4 - _indent(line)   # DSH_BLOCK 里「- id: crosspet」缩进 4
         extra = [l for l in body if not re.fullmatch(r"name:\s*['\"]?" + re.escape(DSH_PLUGIN_NAME) + r"['\"]?", l.strip())]
-        return [" " * max(0, _indent(l) + shift) + l.lstrip() for l in extra]
+        return [" " * max(0, _indent(l) + shift) + l.lstrip() if l.strip() else "" for l in extra]
     return []
 
 

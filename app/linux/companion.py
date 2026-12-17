@@ -12,6 +12,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
 from . import lang
+from .desktop_apps import ClickCounter
 from .placement import (
     Rect,
     dock_busy,
@@ -64,6 +65,7 @@ class Companion:
         self.dock_leave_at: float | None = None
         self.dock_cut: dict[str, float] = {}
         self._crashes = 0
+        self._click_counter = ClickCounter()
 
         w, h = app.surface.rect.w, app.surface.rect.h
         ox, oy = app.companion_origin(self.key, w, h)
@@ -172,6 +174,8 @@ class Companion:
             self.app.js(f"noteAngry({_js_quote(self.character)})")
         if d.get("slept") is True:
             self.app.js(f"friendEvent({_js_quote(self.character)}, 'sleep')")
+        if d.get("openApp") is True:
+            self.app.open_desktop_app(self.character, self.client, self.js)
         if d.get("gone") is True:
             self.close()
 
@@ -503,16 +507,23 @@ class Companion:
     # ---- Pointer & Menu ----
 
     def _on_click(self, cx: float, cy: float) -> None:
-        self.js(f"handleClick('pat', {cx:.1f}, {cy:.1f})")
+        counter = getattr(self, "_click_counter", None)
+        if counter is None:
+            counter = ClickCounter()
+            self._click_counter = counter
+        count = counter.record(cx, cy)
+        self.app.pet_clicked(count, cx, cy, self.js, counter)
 
     def _on_drag_start(self) -> None:
         self.app.close_notebook()
         self.undock()
 
     def _on_drag_end(self, shook: bool) -> None:
-        self.save_origin()
         if not shook:
             self.check_dock()
+        if self.dock is None:
+            self.surface.clamp_horizontal_to_monitor()
+        self.save_origin()
 
     def _on_menu(self, ev: Gdk.EventButton, _shift: bool) -> None:
         menu = Gtk.Menu()

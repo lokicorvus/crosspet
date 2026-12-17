@@ -95,6 +95,7 @@ namespace CrossPet
         int agyTurnEnds;   // Antigravity 回完了几轮（Poll 里等 1.5 秒再查额度，只认最后一次）
         enum AgyWhy { Now, TurnEnd, Tick }
         bool askingGemini, agyLiveFromCli;
+        int agyCliFails;   // agy 命令行连着几次没问到：越多隔得越久（见 CliDue）
         DateTime agyCliAt = DateTime.MinValue;
         DateTime? agyBusyAt;
         Dictionary<string, object> agyLast; DateTime agyLastAt;   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
@@ -105,13 +106,14 @@ namespace CrossPet
             var sinceCli = (DateTime.UtcNow - agyCliAt).TotalSeconds;
             double? busyAgo = agyBusyAt.HasValue ? (DateTime.UtcNow - agyBusyAt.Value).TotalSeconds : (double?)null;
             var whyStr = why == AgyWhy.Now ? "now" : why == AgyWhy.TurnEnd ? "turnEnd" : "tick";
-            var allowCli = AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo);
+            var allowCli = AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo, agyCliFails);
             var keepCliNote = !allowCli && agyLiveFromCli && agyLast != null;
             askingGemini = true;
             try
             {
                 var (q, usedCli) = await Task.Run(() => AntigravityQuota.Read(allowCli, keepCliNote));   // 进程查询 / 查找命令比较慢，放到后台
-                if (usedCli) agyCliAt = DateTime.UtcNow;
+                if (usedCli) { agyCliAt = DateTime.UtcNow; agyCliFails = q == null ? agyCliFails + 1 : 0; }
+                else if (q != null) agyCliFails = 0;
                 if (!Store.Flag("agyQuota")) return;   // 查的途中关掉了额度显示
                 if (q != null)
                 {
