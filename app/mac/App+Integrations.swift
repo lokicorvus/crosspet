@@ -267,6 +267,9 @@ extension App {
             wear(id, skin)
             switchTo(id, why: "skin", via: skin)
             pushSettings()
+        case "listApps": sendInstalledApps()   // 「打开哪个应用」的列表（App+AppClick.swift）
+        case "appTarget":
+            if let id = msg["character"] as? String { setAppTarget(id, msg["app"] as? [String: Any]); pushSettings() }
         case "rename":
             guard let id = msg["id"] as? String, characterIds.contains(id) else { return }
             var names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]

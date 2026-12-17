@@ -74,6 +74,11 @@ static class Program
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
             && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
+        Check("自选应用：普通程序记下可执行文件", DesktopApps.Listable("Zed", @"C:\Apps\Zed.exe", "", "Zed.App", out var exe) && exe == "zed.exe");
+        Check("自选应用：带参数的快捷方式列出来，但不认窗口", DesktopApps.Listable("Gmail", @"C:\chrome_proxy.exe", "--app-id=x", "Chrome.x", out exe) && exe == "");
+        Check("自选应用：商店应用列出来", DesktopApps.Listable("Claude", null, null, "Claude_x!App", out exe) && exe == "claude.exe");
+        Check("自选应用：网址、文档、卸载程序、没有 id 的不列", !DesktopApps.Listable("官网", "https://a.b", "", "x", out _) && !DesktopApps.Listable("说明", @"C:\readme.txt", "", "x", out _)
+            && !DesktopApps.Listable("Uninstall Zed", @"C:\unins.exe", "", "x", out _) && !DesktopApps.Listable("卸载微信", @"C:\u.exe", "", "x", out _) && !DesktopApps.Listable("Zed", @"C:\z.exe", "", null, out _));
         var root = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "characters");
         string file, mime;
 

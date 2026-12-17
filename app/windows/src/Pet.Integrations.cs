@@ -152,7 +152,7 @@ namespace CrossPet
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
-                ["appClick"] = Store.AppClick, ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
+                ["appClick"] = Store.AppClick, ["appTargets"] = AppTargets, ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
                 ["characters"] = Characters().Select(c =>
                 {
@@ -268,6 +268,11 @@ namespace CrossPet
                 case "skin":   // 换衣服：记下来，重新载入立绘，并换成这个角色
                     if (msg.TryGetValue("id", out var kid) && kid is string skinId && Characters().Any(x => x.id == skinId) && msg.TryGetValue("skin", out var kv) && kv is string skinName)
                     { Wear(skinId, skinName); SwitchTo(skinId, "skin", skinName); }
+                    break;
+                case "listApps": SendInstalledApps(); return;   // 「打开哪个应用」的列表（Pet.Mouse.cs）
+                case "appTarget":
+                    if (msg.TryGetValue("character", out var atc) && atc is string atId)
+                        SetAppTarget(atId, msg.TryGetValue("app", out var ata) ? ata as Dictionary<string, object> : null);
                     break;
                 case "rename":
                     if (msg.TryGetValue("id", out var rid) && rid is string cid && Characters().Any(x => x.id == cid))

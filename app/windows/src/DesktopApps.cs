@@ -30,6 +30,24 @@ namespace CrossPet
             return matches.OrderByDescending(exe => exe == "chatgpt.exe").Concat(hosts).Distinct().ToList();
         }
 
+        /// <summary>设置「打开哪个应用」里列不列这一项：程序和商店应用才列，网址、说明文档、卸载程序不列。
+        /// exe：用来找已经开着的窗口；带参数的快捷方式（浏览器里的网页应用、Update.exe 启动器）认不准是哪个窗口，留空，每次交给系统打开</summary>
+        internal static bool Listable(string label, string target, string arguments, string appId, out string exe)
+        {
+            exe = "";
+            if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(label)) return false;
+            if (label.IndexOf("uninstall", StringComparison.OrdinalIgnoreCase) >= 0 || label.Contains("卸载") || label.Contains("解除安裝")) return false;
+            if (string.IsNullOrEmpty(target))
+            {
+                if (!appId.Contains("!")) return false;
+                exe = label.ToLowerInvariant() + ".exe";   // 打包应用没有 exe 路径，按显示名猜（和 MatchRank 一样）；猜错了就是找不到窗口，照样能打开
+                return true;
+            }
+            if (!target.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) || target.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return false;
+            if (string.IsNullOrEmpty(arguments)) exe = target.Substring(target.LastIndexOfAny(new[] { '\\', '/' }) + 1).ToLowerInvariant();
+            return true;
+        }
+
         internal static int MatchRank(List<string> candidates, string label, string target, string arguments, string appId)
         {
             if (string.IsNullOrWhiteSpace(appId)) return int.MaxValue;

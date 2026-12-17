@@ -284,6 +284,26 @@ class DesktopAppsTests(unittest.TestCase):
             self.assertFalse(res.found)
 
 
+    def test_open_chosen_app(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            head = "[Desktop Entry]\nType=Application\n"
+            (d / "zed.desktop").write_text(head + "Name=Zed\nExec=/opt/zed %F\n", encoding="utf-8")
+            (d / "mail.desktop").write_text(head + "Name=Mail\nStartupWMClass=crx_mail\nExec=chrome --app-id=1\n", encoding="utf-8")
+            (d / "hidden.desktop").write_text(head + "Name=Hidden\nExec=x\nNoDisplay=true\n", encoding="utf-8")
+            self.assertEqual([e.desktop_id for e in desktop_apps.installed_apps([d])], ["mail", "zed"])
+            with (
+                mock.patch("app.linux.desktop_apps.focus_running_window", return_value=(False, "")) as focus,
+                mock.patch("app.linux.desktop_apps.launch_desktop_entry", return_value=(True, "")) as launch,
+            ):
+                self.assertTrue(desktop_apps.open_chosen_app("mail", "x11", [d]).ok)
+                self.assertEqual(focus.call_args.args[1], ["crx_mail"])  # 不拿 chrome 去找，免得切错窗口
+                self.assertEqual(launch.call_args.args[0].desktop_id, "mail")
+                launch.reset_mock()
+                self.assertFalse(desktop_apps.open_chosen_app("gone", "x11", [d]).found)
+                launch.assert_not_called()
+
+
 class AppAndCompanionV143Tests(unittest.TestCase):
     def _make_stub_app(self, tmp: Path) -> linux_app.CrossPetApp:
         inst = object.__new__(linux_app.CrossPetApp)
@@ -329,6 +349,34 @@ class AppAndCompanionV143Tests(unittest.TestCase):
         inst.break_every = lambda _k, d: d
         inst.is_login_autostart = lambda: False
         return inst
+
+    def test_app_target_per_character(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            inst.offered_apps = [{"id": "zed", "name": "Zed"}]
+            inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": {"id": "zed", "name": "假名字"}})
+            self.assertEqual(inst.app_targets, {"gpt": {"id": "zed", "name": "Zed"}})
+            inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": {"id": "没列过"}})
+            inst.handle_settings({"cmd": "appTarget", "character": "nobody", "app": {"id": "zed"}})
+            self.assertEqual(inst.app_targets, {"gpt": {"id": "zed", "name": "Zed"}})
+            ok = desktop_apps.OpenAppResult(ok=True, found=True, method="focus", target="zed")
+
+            class NowThread:
+                def __init__(self, target=None, **_kw):
+                    self.start = target
+
+            with (
+                mock.patch.object(linux_app.threading, "Thread", NowThread),
+                mock.patch.object(linux_app, "open_chosen_app", return_value=ok) as chosen,
+                mock.patch.object(linux_app, "open_linux_desktop_app", return_value=ok) as auto,
+            ):
+                inst.open_desktop_app("gpt", "claude-cli", inst.js)
+                chosen.assert_called_once_with("zed", "x11")
+                auto.assert_not_called()
+                inst.open_desktop_app("claude", None, inst.js)
+                auto.assert_called_once()
+            inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": None})
+            self.assertEqual(inst.app_targets, {})
 
     def test_solo_pet_stays_and_manual_switch_refixes(self):
         with tempfile.TemporaryDirectory() as tmp:

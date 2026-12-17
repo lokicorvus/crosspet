@@ -503,6 +503,42 @@ def find_desktop_entry(
     return best[1] if best is not None else None
 
 
+def installed_apps(search_dirs: list[Path] | None = None) -> list[DesktopEntry]:
+    """设置「打开哪个应用」的列表：看得见的桌面项，同名文件优先级高的目录赢，按名字排"""
+    seen: set[str] = set()
+    out: list[DesktopEntry] = []
+    for d in search_dirs if search_dirs is not None else default_desktop_dirs():
+        try:
+            paths = sorted(d.glob("*.desktop"))
+        except OSError:
+            continue
+        for p in paths:
+            if p.stem in seen:
+                continue
+            seen.add(p.stem)
+            entry = parse_desktop_file(p)
+            if entry is None or entry.no_display or not entry.name:
+                continue
+            if entry.try_exec and shutil.which(entry.try_exec) is None and not Path(entry.try_exec).exists():
+                continue
+            out.append(entry)
+    return sorted(out, key=lambda e: e.name.casefold())
+
+
+def open_chosen_app(desktop_id: str, wm_name: str, search_dirs: list[Path] | None = None) -> OpenAppResult:
+    """打开用户给她选的程序：已经开着就切过去，没开就打开；删了就是没找到，不改开别的"""
+    entry = next((e for e in installed_apps(search_dirs) if e.desktop_id == desktop_id), None)
+    if entry is None:
+        return OpenAppResult(ok=False, found=False, method="", target=desktop_id)
+    # 有 StartupWMClass 就只认它：浏览器里的网页应用，Exec 都是同一个浏览器，按它找会切错窗口
+    idents = [entry.wm_class] if entry.wm_class else [entry.desktop_id, entry.exec_bin]
+    focused, target = focus_running_window(wm_name, [_norm(i) for i in idents if i])
+    if focused:
+        return OpenAppResult(ok=True, found=True, method="focus", target=target)
+    ok, err = launch_desktop_entry(entry)
+    return OpenAppResult(ok=ok, found=True, method="desktop", target=entry.desktop_id, error=err)
+
+
 def launch_desktop_entry(entry: DesktopEntry) -> tuple[bool, str]:
     """Launch a parsed `.desktop` entry via Gio, gtk-launch, or detached Exec."""
     gio_err = ""

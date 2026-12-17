@@ -26,7 +26,7 @@ from gi.repository import Gdk, GLib, Gtk, WebKit2
 
 from . import lang
 from .companion import Companion
-from .desktop_apps import ClickCounter, open_desktop_app as open_linux_desktop_app
+from .desktop_apps import ClickCounter, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
 from .paths import (
     ConfigStore,
@@ -284,6 +284,7 @@ class CrossPetApp:
         # Secondary windows & Notebook
         self.settings_win: Gtk.Window | None = None
         self.settings_web: WebKit2.WebView | None = None
+        self.offered_apps: list[dict[str, str]] = []  # 最近一次交给设置页的程序列表
         self.pending_settings_tab: str | None = None
         self.dev_win: Gtk.Window | None = None
         self.dev_web: WebKit2.WebView | None = None
@@ -472,11 +473,47 @@ class CrossPetApp:
         else:
             run_js(f"handleClick('pat', {at})")
 
-    def open_desktop_app(self, character: str, client: str | None, run_js: Callable[[str], None]) -> None:
-        apps_map = dict(getattr(self, "app_to_character", {}) or {})
+    @property
+    def app_targets(self) -> dict[str, dict[str, str]]:
+        """打开哪个应用：{ 角色 id: { id: 桌面项文件名, name } }，没选过的不在里面"""
+        return {k: v for k, v in self.config.get_dict("appTargets").items() if isinstance(v, dict) and v.get("id")}
+
+    def send_installed_apps(self) -> None:
+        """设置页要程序列表：后台扫，扫完交回去"""
 
         def worker() -> None:
-            res = open_linux_desktop_app(
+            apps = [{"id": e.desktop_id, "name": e.name} for e in installed_apps()]
+
+            def finish() -> bool:
+                self.offered_apps = apps
+                if self.settings_web is not None:
+                    eval_js(self.settings_web, f"setApps({json.dumps(apps, ensure_ascii=False)})")
+                return False
+
+            GLib.idle_add(finish)
+
+        threading.Thread(target=worker, name="crosspet-list-apps", daemon=True).start()
+
+    def set_app_target(self, character: str, app: Any) -> None:
+        """设置页选了（app 为空 = 改回自动）。只认刚才列出去的程序"""
+        if character not in self.character_ids:
+            return
+        targets = self.app_targets
+        if app is None:
+            targets.pop(character, None)
+        else:
+            hit = next((a for a in self.offered_apps if isinstance(app, dict) and a["id"] == app.get("id")), None)
+            if hit is None:
+                return
+            targets[character] = hit
+        self.config.set("appTargets", targets)
+
+    def open_desktop_app(self, character: str, client: str | None, run_js: Callable[[str], None]) -> None:
+        apps_map = dict(getattr(self, "app_to_character", {}) or {})
+        chosen = self.app_targets.get(character)  # 给她选过应用（设置「打开哪个应用」）：一律开那个
+
+        def worker() -> None:
+            res = open_chosen_app(chosen["id"], self.wm.name) if chosen else open_linux_desktop_app(
                 character=character,
                 client=client,
                 wm_name=self.wm.name,
@@ -3131,6 +3168,7 @@ class CrossPetApp:
             "aiAutostart": self.ai_autostart,
             "multiPets": self.multi_pets_on,
             "petsRest": self.pets_rest,
+            "appTargets": self.app_targets,
             "mainPet": self.main_pet,
             "soloPet": self.solo_pet,
             "friendship": self.friendship_rows,
@@ -3322,6 +3360,12 @@ class CrossPetApp:
             if isinstance(cid, str) and cid in self.character_ids and isinstance(skin, str):
                 self.wear(cid, skin)
                 self.switch_to(cid, why="skin", via=skin)
+                self.push_settings()
+        elif cmd == "listApps":
+            self.send_installed_apps()
+        elif cmd == "appTarget":
+            if isinstance(msg.get("character"), str):
+                self.set_app_target(msg["character"], msg.get("app"))
                 self.push_settings()
         elif cmd == "rename":
             cid = msg.get("id")

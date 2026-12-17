@@ -42,10 +42,58 @@ extension App {
         }
     }
 
+    // MARK: 打开哪个应用（设置页，每个角色各记各的）
+
+    /// { 角色 id: { id: bundle id, name } }，没选过的不在里面
+    var appTargets: [String: [String: String]] { defaults.dictionary(forKey: "appTargets") as? [String: [String: String]] ?? [:] }
+
+    /// 这台 Mac 上装的程序，按名字排；「应用程序」文件夹里再往下看一层（实用工具、厂商文件夹）
+    static func installedApps(in roots: [String] = ["/Applications", "/System/Applications", NSHomeDirectory() + "/Applications"]) -> [[String: String]] {
+        let fm = FileManager.default
+        var out: [[String: String]] = [], seen: Set<String> = [Bundle.main.bundleIdentifier ?? ""]
+        func scan(_ dir: String, _ deeper: Bool) {
+            for name in (try? fm.contentsOfDirectory(atPath: dir)) ?? [] where !name.hasPrefix(".") {
+                let path = dir + "/" + name
+                if !name.hasSuffix(".app") { if deeper { scan(path, false) }; continue }
+                guard let id = NSDictionary(contentsOfFile: path + "/Contents/Info.plist")?["CFBundleIdentifier"] as? String, seen.insert(id).inserted,
+                      NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil else { continue }   // 这台机器上用不了的系统程序（如启动转换助理）查不到，不列
+                let shown = fm.displayName(atPath: path)
+                out.append(["id": id, "name": shown.hasSuffix(".app") ? String(shown.dropLast(4)) : shown])
+            }
+        }
+        for r in roots { scan(r, true) }
+        return out.sorted { $0["name"]!.localizedStandardCompare($1["name"]!) == .orderedAscending }
+    }
+
+    /// 设置页要程序列表：后台扫，扫完交回去
+    func sendInstalledApps() {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let apps = App.installedApps()
+            guard let data = try? JSONSerialization.data(withJSONObject: apps), let text = String(data: data, encoding: .utf8) else { return }
+            DispatchQueue.main.async {
+                self?.offeredApps = apps
+                self?.settingsWeb?.evaluateJavaScript("setApps(\(text))", completionHandler: nil)
+            }
+        }
+    }
+
+    /// 设置页选了（app 为空 = 改回自动）。只认刚才列出去的程序
+    func setAppTarget(_ character: String, _ app: [String: Any]?) {
+        guard characterIds.contains(character) else { return }
+        var all = appTargets
+        if let app {
+            guard let hit = offeredApps.first(where: { $0["id"] == app["id"] as? String }) else { return }
+            all[character] = hit
+        } else { all.removeValue(forKey: character) }
+        defaults.set(all, forKey: "appTargets")
+    }
+
     /// 网页确认点在她身上了：切过去（最小化、隐藏的也拉出来），没开就打开
     func openDesktopApp(character: String, client: String?, say: @escaping (String) -> Void) {
         let ws = NSWorkspace.shared
-        guard let bundle = desktopApps(character: character, client: client).first(where: { ws.urlForApplication(withBundleIdentifier: $0) != nil }),
+        // 给她选过应用（设置「打开哪个应用」）：一律开那个，删了也不改开别的
+        let candidates = appTargets[character]?["id"].map { [$0] } ?? desktopApps(character: character, client: client)
+        guard let bundle = candidates.first(where: { ws.urlForApplication(withBundleIdentifier: $0) != nil }),
               let url = ws.urlForApplication(withBundleIdentifier: bundle) else {
             appLog("点她打开应用：\(character)@\(client ?? "-") 没找到对应的桌面应用")
             say("say('没找到对应的桌面应用')")
