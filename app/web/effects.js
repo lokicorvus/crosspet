@@ -378,9 +378,6 @@ const bubbles = [[30, 340, 9], [44, 400, 6], [26, 250, 7], [548, 350, 10], [540,
 const steam = [0, 1, 2].map(i =>
   `<path d="M${470 + i * 18} 140 q-8 -12 0 -24 t0 -24" stroke="#d9d4cc" stroke-width="4" fill="none" stroke-linecap="round" opacity="0">` +
   `${fadeLoop('2.2s', `${i * 0.5}s`)}<animateTransform attributeName="transform" type="translate" values="0 0;0 -26" dur="2.2s" begin="${i * 0.5}s" ${loop} additive="sum"/></path>`).join('')
-// 热饮氤氲：右上三缕暖气 + 柔和金星与轻音符（Gemini 贺岁冬装捧杯喝热茶/热可可）
-const warmCocoa = steam + star(90, 190, 0.7, '0.4s', '#ffd58a', '3.2s') +
-  star(520, 220, 0.6, '1.2s', '#ffd58a', '3.2s') + note(55, 250, '♪', '0.6s', '#e07a9a')
 // 庆祝：两侧彩纸 + 闪光（GPT reset、DeepSeek 吃大餐）
 const fxCelebrate = confetti + star(500, 170, 1, '0.5s', '#ffd54a') + star(80, 200, 0.9, '0.9s', '#ffd54a') + star(548, 392, 0.8, '0.3s')
 // 大成功但立绘里已经画了皇冠：只留几颗金色闪光，不再叠特效皇冠和奖杯
@@ -427,7 +424,7 @@ const angerPuff = burst(270, 132, -8, -96, 16, '0s', '1.5s') + burst(312, 128, 1
 // 被甩晕：头顶三颗小星星绕圈
 const dizzyStars = [0, 1, 2].map(i => `<g>${star(0, 0, 0.55, `${i * 0.1}s`, '#ffd54a', '2s')}` +
   `<animateMotion path="M290 92 m-70 0 a70 20 0 1 0 140 0 a70 20 0 1 0 -140 0" dur="1.6s" begin="-${(i * 1.6 / 3).toFixed(2)}s" ${loop}/></g>`).join('')
-const named = { bubbles, steam, cocoa: warmCocoa, celebrate: fxCelebrate, victory: fxVictory, priceDown: priceTag(false), priceUp: priceTag(true) }
+const named = { bubbles, steam, celebrate: fxCelebrate, victory: fxVictory, priceDown: priceTag(false), priceUp: priceTag(true) }
 
 // ---- 按时段 / 节日打招呼的环境特效 ----
 // 和角色有关的东西（茶杯、装扮、道具）都画在立绘里；这里只做氛围，放在两侧（x<95 或 x>485）和头顶上方（y<105），不压人物
