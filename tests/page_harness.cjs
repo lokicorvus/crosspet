@@ -47,7 +47,7 @@ function makePage(startMs = START) {
   class El {
     constructor(tag, id) {
       this.tagName = String(tag).toUpperCase(); this.id = id || ''; this.classList = new ClassList()
-      this.style = { setProperty() {}, getPropertyValue() { return '' } }
+      this.style = { setProperty() {}, removeProperty() {}, getPropertyValue() { return '' } }
       this.children = []; this.parentNode = null; this._text = ''; this._html = ''; this._src = ''; this.attrs = {}
       this.complete = true; this.onload = null; this.dataset = {}
     }
@@ -102,7 +102,7 @@ function makePage(startMs = START) {
     getComputedStyle: () => ({ objectPosition: '50% 100%', display: 'block', visibility: 'visible', getPropertyValue: () => '' }),
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     fetch: () => new Promise(() => {}), AbortController: class { constructor() { this.signal = {} } abort() {} },
-    addEventListener() {},
+    addEventListener() {}, innerWidth: 260, innerHeight: 362,
   }
   // 页面发给外壳的消息（toShell 走 macOS 的 pet 通道）都记下来
   const shellMsgs = []

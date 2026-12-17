@@ -66,6 +66,48 @@ const cases = [
     const labels = e.run(`$('quota').children.map(r => r.children[0]?.textContent)`)
     assert(JSON.stringify(labels) === JSON.stringify(['5小时', '本周']), `bars: ${JSON.stringify(labels)}`)
   }],
+  // ---- 底栏高度预算（62）：假 DOM 没有排版，底栏多高由测试说了算 ----
+  // WebKit 在某些大小（0.75、0.96……）把正好 62 的底栏报成 63：不能因此退回文字
+  ['bars_survive_height_rounding', async () => {
+    const e = await fresh(); e.run(`$('foot').offsetHeight = 63; setQuotaStyle('bars')`); feed(e)
+    assert(e.run(`$('quota').className`) === 'bars', `63 should still be bars: ${JSON.stringify(lines(e))}`)
+  }],
+  ['bars_fall_back_when_really_too_tall', async () => {
+    const e = await fresh(); e.run(`$('foot').offsetHeight = 70; setQuotaStyle('bars')`); feed(e)
+    assert(lines(e)[0]?.startsWith('5小时 剩余'), `70 should be text: ${JSON.stringify(lines(e))}`)
+  }],
+  // 小尺寸 + 名牌 + 「HH:mm 的数据」：先去掉那一行小字（放进悬停提示），保住额度条；放得下就照常显示
+  ['stale_note_dropped_before_bars', async () => {
+    const e = await fresh()
+    e.run(`var tall = 70; Object.defineProperty($('foot'), 'offsetHeight', { get: () => $('quota').children.some(c => c.className === 'qnote') ? tall : 58 }); setQuotaStyle('bars')`)
+    const stale = () => e.run(`setQuota('gemini', Object.assign(${JSON.stringify(sample(0))}, { source: 'stale', at: Date.now() / 1000 - 600 }))`)
+    stale()
+    assert(e.run(`$('quota').className`) === 'bars', `should keep bars: ${JSON.stringify(lines(e))}`)
+    assert(!e.run(`$('quota').children.some(c => c.className === 'qnote')`), 'note should be dropped')
+    assert(/的数据$/.test(e.run(`$('quota').title`)), 'note should be in the title')
+    e.run(`tall = 60`); stale()
+    assert(e.run(`$('quota').children.some(c => c.className === 'qnote')`), 'note should come back')
+    assert(!e.run(`$('quota').title`), 'title should be cleared')
+  }],
+  // Gemini 应用和 Antigravity 都开着时，名字下面多一行「桌面」小字：放不下先把它挪到名字同一行，保住额度条
+  ['client_label_goes_inline_before_bars', async () => {
+    const e = await fresh()
+    e.run(`var room = false; Object.defineProperty($('foot'), 'offsetHeight', { get: () => !room && $('caption').dataset.label && !$('foot').classList.contains('oneline') ? 68 : 58 }); setQuotaStyle('bars')`)
+    e.run(`setRole('companion', { label: '桌面' })`); feed(e)
+    assert(e.run(`$('quota').className`) === 'bars', `should keep bars: ${JSON.stringify(lines(e))}`)
+    assert(e.run(`$('foot').classList.contains('oneline')`), 'label should be inline')
+    e.run(`room = true`); feed(e)
+    assert(!e.run(`$('foot').classList.contains('oneline')`), 'label should go back to its own line')
+  }],
+  // 调大小、开关名牌都会改变放不放得下：要自己重画，不等下一次额度刷新
+  ['redraws_after_resize_and_name_toggle', async () => {
+    const e = await fresh(); e.run(`$('foot').offsetHeight = 70; setQuotaStyle('bars')`); feed(e)
+    assert(e.run(`$('quota').className`) !== 'bars', 'starts as text')
+    e.run(`$('foot').offsetHeight = 60; setSizes(1, 1, true)`); await e.advance(500)
+    assert(e.run(`$('quota').className`) === 'bars', 'resize should redraw')
+    e.run(`$('foot').offsetHeight = 70; setShowName(true)`)
+    assert(e.run(`$('quota').className`) !== 'bars', 'showing the name should redraw')
+  }],
 ]
 
 ;(async () => {
