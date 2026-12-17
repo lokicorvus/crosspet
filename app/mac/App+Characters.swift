@@ -6,6 +6,19 @@ import WebKit
 extension App {
     // MARK: 角色
 
+    func sendPlugins() {
+        let fm = FileManager.default
+        let ids = ((try? fm.contentsOfDirectory(atPath: pluginsDir.path)) ?? []).sorted()
+        let list = ids.filter { !$0.hasPrefix(".") }.compactMap { id -> [String: String]? in
+            let file = pluginsDir.appendingPathComponent(id).appendingPathComponent("plugin.js")
+            guard let info = try? file.resourceValues(forKeys: [.isRegularFileKey, .contentModificationDateKey, .fileSizeKey]),
+                  info.isRegularFile == true, let date = info.contentModificationDate, let size = info.fileSize else { return nil }
+            return ["id": id, "src": "\(file.absoluteString)?v=\(date.timeIntervalSince1970)-\(size)"]
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: list), let json = String(data: data, encoding: .utf8) else { return }
+        js("setPlugins(\(json))")
+    }
+
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
     func cardImages(_ id: String) -> [String: String] {

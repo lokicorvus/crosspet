@@ -256,6 +256,7 @@ addEventListener('error', e => {
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script>
 <script src="notebook-backfill.js"></script>
+<script src="plugins.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
 //   init(manifest)          角色清单（characters/*/character.json + 立绘）
@@ -324,6 +325,18 @@ let characterGeneration = 0, characterTimer = null, characterTarget = null
 // 这个页面是主桌宠（'main'，默认）还是额外那只（'companion'，外壳 setRole 交来）；roleInfo = { id, key, character, client, label }。
 // 放在最前面：下面不少函数开头要看它（额外那只不做只该做一次的事），有的在脚本加载时就会被调
 let role = 'main', roleInfo = null
+const userPlugins = CrossPetPlugins.create({
+  say: line => say(line),
+  show(p, ms) {
+    show(p, true)
+    if (pose === p && !TRANSIENT[p]) revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, ms)
+  },
+  character: () => { const c = char(); return c ? { id: charId, name: c.name } : null },
+})
+window.CrossPet = userPlugins.api
+let pluginTimer = null
+function setPlugins(list) { if (role === 'main') userPlugins.sync(list) }
+addEventListener('pagehide', () => { clearInterval(pluginTimer); userPlugins.sync([]) })
 function characterTimeout(fn, ms, owner = charId, generation = characterGeneration) {
   return setTimeout(() => { if (owner === charId && generation === characterGeneration) fn() }, ms)
 }
@@ -915,6 +928,11 @@ function show(p, urgent) {
 // ---- 由 Swift 调用 ----
 function init(m) {
   manifest = m
+  if (role === 'main' && pluginTimer === null) {
+    const scan = () => toShell({ scanPlugins: true })
+    scan()
+    pluginTimer = setInterval(scan, 3000)
+  }
   // 预加载失败也报（页面里的监听收不到）。额外那只只演她自己：只预加载她的立绘。以前每个窗口都把所有角色的几百张全读一遍，
   // 集合时一下开七八个窗口就是几千次读文件，人物要用的那几张排在后面，卡好几秒（#59）
   const own = role === 'companion' && roleInfo?.character
@@ -1065,6 +1083,7 @@ function setCharacter(id, quiet) {
     if (pend && Date.now() - pend.at < 10 * 60 * 1000) characterTimeout(() => celebrate(id, pend.ev), 1200)
     // 新立绘加载好再淡入，避免先看到空白（名字、气泡一起出来）
     whenImagesReady(() => { if (charId === id && generation === characterGeneration) revealStage() })
+    userPlugins.emit('character', id)
   }, 330)
 }
 
@@ -1583,7 +1602,7 @@ function diagnoseDisplay() {
     img: { file: file(active), complete: active.complete, w: active.naturalWidth, h: active.naturalHeight },
     spare: { file: file(spare), complete: spare.complete },
     swapping: $('stage').classList.contains('swap'), tucked, egg: egg ? egg.host || true : false, pageHidden,
-    imageErrors: imageErrors.slice(), verdicts: petVerdicts.slice(),
+    imageErrors: imageErrors.slice(), verdicts: petVerdicts.slice(), plugins: userPlugins.diagnose(),
   }
 }
 // 反馈「几只桌宠不对」附的多桌宠状态（FeedbackPlan.formatPets 排版）：设置、主桌宠占着谁、开着的程序、会话、网页算出来的那几只；
@@ -1602,15 +1621,18 @@ function diagnosePets(windows) {
     windows: Array.isArray(windows) ? windows : null,
   }
 }
+// 插件在她自己演完之后才收到：插件说的话不会马上被这次动作的台词盖掉
 function applyCharState(id, s) {
-  noteNotebookEvent(id === 'current' ? charId : id, s)
-  s = Companions.endedByQuit(s, clientQuitAt)
+  const who = id === 'current' ? charId : id
+  noteNotebookEvent(who, s)
+  const state = Companions.endedByQuit(s, clientQuitAt)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）
-  if (id === 'current') { playCharState(charId, s); return }
+  if (id === 'current') playCharState(who, state)
   // 多桌宠打开、这个角色有按客户端的状态：主桌宠改由 applyClientState 只演她占着的那个客户端（按角色的这份谁最后写就是谁的）
-  if (playsByClient(id)) { noteVerdict(id, s, 'by-client'); return }
-  playCharState(id, s)
+  else if (playsByClient(id)) noteVerdict(id, state, 'by-client')
+  else playCharState(id, state)
+  userPlugins.emit('state', who, s)
 }
 function playCharState(id, s) {
   const own = id                      // 事件原本属于哪家 AI：先按它记下状态，切回那家的角色时看到的才是最新的
@@ -2448,6 +2470,7 @@ function setAgyQuotaMode(m) { agyQuotaMode = m === 'cg' ? 'cg' : 'week'; showQuo
 function setQuota(id, q) {
   if (id === 'gemini') { agyRaw = q; q = AgyQuota.view(q, agyQuotaMode, Date.now() / 1000) }
   showQuota(id, q)
+  userPlugins.emit('quota', id, q)
 }
 function showQuota(id, q) {
   const wasLow = quota[id]?.low
@@ -2475,6 +2498,10 @@ function handleClick(kind, x, y) {
       return
     }
   }
+  petClick(kind)
+  userPlugins.emit('click', kind)
+}
+function petClick(kind) {
   if (egg) { catchEgg(); return }
   lastActive = Date.now()
   // 摸头记给友谊：主桌宠自己记；额外那只告诉外壳，外壳转给主桌宠页面 notePat(角色)

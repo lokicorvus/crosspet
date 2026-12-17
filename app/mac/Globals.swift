@@ -6,6 +6,7 @@
 //       characters/     角色：<id>/character.json + 各姿态立绘（idle.webp、thinking-2.webp、idle-blink.webp …）
 //                       自己加的角色放这里不会被覆盖
 //       crosspet-hook.py  钩子脚本（Claude Code / Codex / Gemini CLI 用）
+//       plugins/        用户插件：<id>/plugin.js，主桌宠页面加载（docs/插件.md），不会被覆盖
 //   /tmp/crosspet/      各 AI 接入写的状态：<id>-state.json、<id>-quota.json
 //
 // 交互：单击 = 摸摸头；拖动 = 移动；右键 = 菜单（戳一下 / 彩蛋 / 换角色 / 改名 / 设置 / 退出）

@@ -19,6 +19,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent("CrossPet", isDirectory: true)
     var charactersDir: URL { root.appendingPathComponent("characters") }
+    var pluginsDir: URL { root.appendingPathComponent("plugins") }
 
     var characterIds: [String] = []           // 可切换的角色（不含彩蛋）
     var skinChoices: [String: [(id: String, name: String)]] = [:]   // 角色 → 可换的衣服（皮肤）
@@ -167,6 +168,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         syncBundledResources()
         markLaunched()
         try? FileManager.default.createDirectory(at: eventsDir, withIntermediateDirectories: true)   // 钩子 / 插件的事件记录写在这里（见 App+Log）
+        try? FileManager.default.createDirectory(at: pluginsDir, withIntermediateDirectories: true)   // 用户插件（docs/插件.md）：建好空文件夹方便放，不往里同步东西
         appLog("启动 \(currentVersion)，macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
 
         let size = NSSize(width: Self.baseSize.width * petScale, height: Self.baseSize.height * petScale)

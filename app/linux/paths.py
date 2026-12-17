@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import threading
 import time
 from pathlib import Path
@@ -198,6 +199,23 @@ def app_log(text: str, path: Path | None = None) -> None:
                 f.write(line)
         except OSError:
             pass
+
+
+def plugin_list(plugins: Path) -> list[dict[str, str]]:
+    result = []
+    if not plugins.is_dir():
+        return result
+    for folder in sorted(plugins.iterdir()):
+        if folder.name.startswith("."):
+            continue
+        file = folder / "plugin.js"
+        try:
+            info = file.stat()
+        except OSError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            result.append({"id": folder.name, "src": f"{file.as_uri()}?v={info.st_mtime_ns}-{info.st_size}"})
+    return result
 
 
 def _copy_replace(src: Path, dst: Path) -> None:
