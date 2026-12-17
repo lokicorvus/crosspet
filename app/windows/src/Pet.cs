@@ -206,6 +206,7 @@ namespace CrossPet
                     try
                     {
                         if (!(Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m)) return;
+                        if (m.TryGetValue("scanPlugins", out var scan) && scan is true) { Js($"setPlugins({Store.Json.Serialize(Store.PluginList())})"); return; }
                         if (HandlePointer(m)) return;
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页

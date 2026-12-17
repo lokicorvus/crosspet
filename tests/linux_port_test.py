@@ -42,7 +42,16 @@ class PathsAndStoreTests(unittest.TestCase):
             (root / "stray.js").write_text("", encoding="utf-8")
             got = paths.plugin_list(root)
             self.assertEqual([p["id"] for p in got], ["a", "b"])
-            self.assertEqual(got[0]["src"], (root / "a" / "plugin.js").as_uri())
+            script = root / "a" / "plugin.js"
+            self.assertTrue(got[0]["src"].startswith(script.as_uri() + "?v="))
+            self.assertEqual(paths.plugin_list(root), got)
+            stamp = script.stat().st_mtime_ns + 2_000_000_000
+            os.utime(script, ns=(stamp, stamp))
+            changed = paths.plugin_list(root)
+            self.assertNotEqual(changed[0]["src"], got[0]["src"])
+            self.assertEqual(changed[1], got[1])
+            script.unlink()
+            self.assertEqual(paths.plugin_list(root), [got[1]])
 
     def test_config_store_and_ledger(self):
         with tempfile.TemporaryDirectory() as tmp:

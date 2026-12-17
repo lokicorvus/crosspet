@@ -1,48 +1,100 @@
-// 用户插件：数据目录 plugins/<id>/plugin.js（和 characters/ 一样，启动同步不覆盖），只在主桌宠页面加载。
-// 外壳只列文件（清单里的 plugins: [{ id, src }]），加载、分发、记错都在这里。接口和例子见 docs/插件.md
-// 插件是用户自己放的代码：回调出错只记下来，不能让桌宠或别的插件跟着坏
+// 外壳只给文件清单；一个目录对应一个实例。接口和生命周期见 docs/插件.md。
 (function (root) {
-  const MAX_ERRORS = 20
+  const VERSION = 1, MAX_ERRORS = 20
   const EVENTS = ['state', 'quota', 'character', 'click']
 
-  // host：{ say(line), show(pose, ms), character(), current() 正在执行的插件脚本的 id, insert(p, fail) 插入 <script> }
-  function create(host) {
-    const loaded = [], listeners = [], errors = []
-    let running = null   // 正在跑哪个插件的回调：回调里再 on() 时算到它头上
-    const fail = (plugin, stage, e) => {
-      errors.push({ plugin: plugin || null, stage, message: String((e && e.message) || e), t: Math.round(Date.now() / 1000) })
+  function create(host, doc = document) {
+    const plugins = new Map(), pending = new Map(), errors = []
+    function fail(p, stage) {
+      // 反馈会附上这些记录。插件抛出的原文可能带路径和事件内容。
+      errors.push({ plugin: p.id, stage, t: Math.round(Date.now() / 1000) })
       if (errors.length > MAX_ERRORS) errors.shift()
     }
-    const api = Object.freeze({
-      version: 1,
-      on(event, fn) {
-        if (!EVENTS.includes(event) || typeof fn !== 'function') throw Error(`CrossPet.on: unknown event ${event}`)
-        const l = { plugin: running || host.current() || null, event, fn }
-        listeners.push(l)
-        return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1) }
-      },
-      say: line => host.say(line == null ? '' : String(line)),
-      show: (pose, ms) => host.show(String(pose), Number(ms) > 0 ? Number(ms) : 5000),
-      character: () => host.character(),
-    })
-    function load(list) {
-      for (const p of Array.isArray(list) ? list : []) {
-        if (!p || typeof p.id !== 'string' || typeof p.src !== 'string' || loaded.includes(p.id)) continue
-        loaded.push(p.id)
-        host.insert(p, (stage, e) => fail(p.id, stage, e))
+    function invoke(p, stage, fn, ...args) {
+      try {
+        const result = fn(...structuredClone(args))
+        if (result?.then) Promise.resolve(result).catch(() => fail(p, stage))
+      } catch { fail(p, stage) }
+    }
+    function context(p) {
+      return Object.freeze({
+        id: p.id,
+        on(event, fn) {
+          if (!EVENTS.includes(event) || typeof fn !== 'function') throw Error(`ctx.on: invalid listener for ${event}`)
+          const l = { event, fn }
+          if (p.active) p.listeners.add(l)
+          return () => p.listeners.delete(l)
+        },
+        say(line) { if (p.active) host.say(line == null ? '' : String(line)) },
+        show(pose, ms) { if (p.active) host.show(String(pose), Number(ms) > 0 ? Number(ms) : 5000) },
+        character: () => p.active ? host.character() : null,
+      })
+    }
+    function stop(p) {
+      p.active = false
+      p.listeners.clear()
+      if (p.dispose) invoke(p, 'dispose', p.dispose)
+    }
+    // 移走 <script> 不能保证浏览器停止执行。只认本次插入的节点，防止同名旧脚本迟到。
+    function register(def) {
+      const p = pending.get(doc.currentScript)
+      if (p) p.def = 'def' in p ? null : def
+    }
+    function load(id, src) {
+      const script = doc.createElement('script')
+      const p = { id, src, script, active: false, listeners: new Set() }
+      plugins.set(id, p)
+      pending.set(script, p)
+      script.onload = async () => {
+        if (!pending.delete(script)) return
+        const def = p.def
+        delete p.def
+        try {
+          if (!def || typeof def.activate !== 'function') return fail(p, 'register')
+          if (def.apiVersion !== VERSION) return fail(p, 'version')
+          p.active = true
+          const result = def.activate(context(p))
+          const dispose = result?.then ? await result : result
+          if (dispose != null && typeof dispose !== 'function') throw Error('Expected a cleanup function')
+          if (p.active) p.dispose = dispose
+          else if (dispose) invoke(p, 'dispose', dispose)
+        } catch { stop(p); fail(p, 'activate') }
       }
+      script.onerror = () => { if (pending.delete(script)) fail(p, 'load') }
+      script.src = src
+      doc.body.appendChild(script)
+    }
+    doc.defaultView?.addEventListener('error', e => {
+      for (const p of plugins.values()) {
+        if (p.script.src !== e.filename) continue
+        pending.delete(p.script)
+        fail(p, 'run')
+      }
+    })
+    function sync(list) {
+      const files = new Map(list.map(({ id, src }) => [id, src]))
+      for (const [id, p] of plugins) {
+        if (files.get(id) === p.src) continue
+        plugins.delete(id)
+        pending.delete(p.script)
+        p.script.remove()
+        stop(p)
+      }
+      for (const [id, src] of files) if (!plugins.has(id)) load(id, src)
     }
     function emit(event, ...args) {
-      for (const l of listeners.slice()) {
-        if (l.event !== event) continue
-        running = l.plugin
-        try { l.fn(...args) } catch (e) { fail(l.plugin, event, e) } finally { running = null }
+      for (const p of plugins.values()) {
+        for (const l of [...p.listeners]) {
+          if (l.event === event && p.listeners.has(l)) invoke(p, event, l.fn, ...args)
+        }
       }
     }
-    const diagnose = () => ({ loaded: loaded.slice(), errors: errors.slice() })
-    return { api, load, emit, fail, diagnose }
+    function diagnose() {
+      return { loaded: [...plugins.values()].filter(p => p.active).map(p => p.id), errors: errors.slice() }
+    }
+    return { api: Object.freeze({ version: VERSION, register }), sync, emit, diagnose }
   }
 
-  root.CrossPetPlugins = { create, MAX_ERRORS, EVENTS }
-  if (typeof module !== 'undefined') module.exports = { create, MAX_ERRORS, EVENTS }
+  root.CrossPetPlugins = { create }
+  if (typeof module !== 'undefined') module.exports = { create, MAX_ERRORS }
 })(typeof window !== 'undefined' ? window : globalThis)

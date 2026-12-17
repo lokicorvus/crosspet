@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import threading
 import time
 from pathlib import Path
@@ -201,14 +202,20 @@ def app_log(text: str, path: Path | None = None) -> None:
 
 
 def plugin_list(plugins: Path) -> list[dict[str, str]]:
-    """用户插件：plugins/<id>/plugin.js，按 id 排序，跳过 . 开头的。和 macOS pluginList、Windows Store.PluginList 一致。"""
+    result = []
     if not plugins.is_dir():
-        return []
-    return [
-        {"id": d.name, "src": (d / "plugin.js").as_uri()}
-        for d in sorted(plugins.iterdir(), key=lambda p: p.name)
-        if not d.name.startswith(".") and (d / "plugin.js").is_file()
-    ]
+        return result
+    for folder in sorted(plugins.iterdir()):
+        if folder.name.startswith("."):
+            continue
+        file = folder / "plugin.js"
+        try:
+            info = file.stat()
+        except OSError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            result.append({"id": folder.name, "src": f"{file.as_uri()}?v={info.st_mtime_ns}-{info.st_size}"})
+    return result
 
 
 def _copy_replace(src: Path, dst: Path) -> None:

@@ -207,19 +207,23 @@ namespace CrossPet
                 info["poses"] = poses; info["blink"] = blink; info["blinkBase"] = blinkBase;
                 chars[id] = info;
             }
-            return new Dictionary<string, object> { ["characters"] = chars, ["plugins"] = PluginList() };
+            return new Dictionary<string, object> { ["characters"] = chars };
         }
 
-        /// <summary>用户插件：plugins\&lt;id&gt;\plugin.js，按 id 排序，跳过 . 开头的和 SpritePath 读不出的名字。网页从 crosspet.data 读（SpriteResources）。
-        /// 和 macOS pluginList、Linux plugin_list 一致</summary>
-        public static List<Dictionary<string, object>> PluginList()
+        public static List<object> PluginList()
         {
-            if (!Directory.Exists(Plugins)) return new List<Dictionary<string, object>>();
-            return Directory.GetDirectories(Plugins).Select(d => Path.GetFileName(d)).OrderBy(id => id, StringComparer.Ordinal)
-                .Where(id => !id.StartsWith(".") && File.Exists(Path.Combine(Plugins, id, "plugin.js"))
-                             && SpritePath.TryResolvePlugin(Plugins, SpritePath.PluginUrlPath(id), out _, out _))
-                .Select(id => new Dictionary<string, object> { ["id"] = id, ["src"] = $"https://{DataHost}{SpritePath.PluginUrlPath(id)}" })
-                .ToList();
+            var list = new List<object>();
+            if (!Directory.Exists(Plugins)) return list;
+            foreach (var dir in Directory.GetDirectories(Plugins).OrderBy(d => d, StringComparer.Ordinal))
+            {
+                var id = Path.GetFileName(dir);
+                if (id.StartsWith(".") || !SpritePath.TryResolvePlugin(Plugins, SpritePath.PluginUrlPath(id), out var path, out _)) continue;
+                var file = new FileInfo(path);
+                if (!file.Exists) continue;
+                var src = $"https://{DataHost}{SpritePath.PluginUrlPath(id)}?v={file.LastWriteTimeUtc.Ticks}-{file.Length}";
+                list.Add(new { id, src });
+            }
+            return list;
         }
     }
 }

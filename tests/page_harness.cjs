@@ -95,7 +95,7 @@ function makePage(startMs = START) {
     static now() { return clk.now() }
   }
   const ctx = {
-    Date: FakeDate, console,
+    Date: FakeDate, console, structuredClone,
     setTimeout: clk.setTimeout, clearTimeout: clk.clear, setInterval: clk.setInterval, clearInterval: clk.clear,
     requestAnimationFrame: cb => clk.setTimeout(() => cb(clk.now()), 16), performance: { now: () => clk.now() },
     document, Image: class { set src(v) {} }, MutationObserver: class { observe() {} },

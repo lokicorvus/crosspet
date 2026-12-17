@@ -785,7 +785,7 @@ class CrossPetApp:
                 if isinstance(app_name, str) and app_name:
                     self.app_to_character.setdefault(app_name.lower(), cid)
 
-        self.manifest_json = json.dumps({"characters": chars, "plugins": plugin_list(self.plugins_dir)}, ensure_ascii=False)
+        self.manifest_json = json.dumps({"characters": chars}, ensure_ascii=False)
         self.js(f"init({self.manifest_json})")
         self.companions_js(f"init({self.manifest_json})")
         self.dev_js(f"boot({self.manifest_json})")
@@ -1629,6 +1629,9 @@ class CrossPetApp:
 
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
+            return
+        if body.get("scanPlugins") is True:
+            self.js(f"setPlugins({json.dumps(plugin_list(self.plugins_dir), ensure_ascii=False)})")
             return
         self.handle_companion_message(body)
         tab = body.get("openSettings")

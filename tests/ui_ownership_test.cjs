@@ -29,7 +29,7 @@ function clock() {
 function makeEnv(html) {
   const t = clock()
   class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [t.now()])) } static now() { return t.now() } }
-  const context = vm.createContext({ Companions: require('../app/web/companions.js'), Date: FakeDate, setTimeout: t.set, clearTimeout: t.clear,
+  const context = vm.createContext({ Companions: require('../app/web/companions.js'), userPlugins: require('../app/web/plugins.js').create({}, {}), Date: FakeDate, setTimeout: t.set, clearTimeout: t.clear,
     setInterval: t.set, clearInterval: t.clear, console })
   const setup = `
     let charId = 'gpt', pose = 'idle', poseSince = Date.now(), currentUrl = '', swappedAt = 0

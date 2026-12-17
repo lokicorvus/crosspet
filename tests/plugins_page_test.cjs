@@ -1,88 +1,111 @@
-// 用户插件在主桌宠页面里：init 带插件清单时插进 <script>（只一次）、事件分发、说话做动作、额外那只不加载。
-// 跑 app/web/index.html 里整段真实脚本（tests/page_harness.cjs）；假 DOM 不执行插进来的脚本，这里照浏览器的样子替它执行
-//   node tests/plugins_page_test.cjs
-'use strict'
-const { makePage, WEB } = require('./page_harness.cjs')
-const path = require('path')
+// 用主桌宠的实际页面和假时钟，手动补上假 DOM 不执行的外部脚本。
+const { makePage } = require('./page_harness.cjs')
+const test = require('node:test')
+const assert = require('node:assert/strict')
 
-const POSES = ['idle', 'thinking', 'happy', 'pat', 'surprised', 'eat']
-const frames = list => Object.fromEntries(list.map(p => [p, [`claude/${p}.webp`]]))
-const manifest = { characters: { claude: { name: 'Claude', greeting: 'hi', lines: { happy: ['own line'] }, poses: frames(POSES) } },
-  plugins: [{ id: 'demo', src: 'file:///plugins/demo/plugin.js' }] }
-const PLUGIN = `
-  var __got = []
-  CrossPet.on('state', (id, s) => { __got.push(['state', id, s.pose]); if (s.pose === 'happy') CrossPet.say('plugin says hi') })
-  CrossPet.on('click', k => __got.push(['click', k]))
-  CrossPet.on('quota', id => { throw Error('quota boom') })
-`
-function assert(c, msg) { if (!c) throw Error(msg) }
-const scripts = e => e.run(`document.body.children.filter(c => c.tagName === 'SCRIPT').map(c => ({ src: c.src, plugin: c.dataset.plugin }))`)
-// 照浏览器执行插件脚本：执行期间 document.currentScript 指着它
-function runPlugin(e) {
-  e.run(`document.currentScript = document.body.children.find(c => c.dataset.plugin === 'demo')`)
-  e.run(PLUGIN)
-  e.run(`document.currentScript = null`)
-}
+const poses = Object.fromEntries(['idle', 'happy', 'pat', 'surprised', 'eat'].map(p => [p, [`claude/${p}.webp`]]))
+const manifest = { characters: { claude: { name: 'Claude', lines: { happy: ['own line'] }, poses } } }
+const init = `init(${JSON.stringify(manifest)})`
+const scan = rev => `setPlugins([{id:'demo',src:'file:///plugins/demo/plugin.js?v=${rev}'}])`
+const scripts = 'document.body.children.filter(el => el.tagName === "SCRIPT")'
+const scans = e => e.msgs().filter(msg => msg.scanPlugins).length
 
-async function fresh(role = 'main') {
+async function fresh(companion = false) {
   const e = makePage()
-  if (role === 'companion') e.run(`setRole('companion', { id: 'claude@cli', key: 'claude@cli', character: 'claude', client: 'claude-cli', label: '终端' })`)
-  e.run(`init(${JSON.stringify(manifest)})`)
+  if (companion) e.run("setRole('companion', {id:'claude@cli', character:'claude'})")
+  e.run(init)
   await e.advance(1000)
-  if (e.state().charId !== 'claude') { e.run(`setCharacter('claude', true)`); await e.advance(1000) }
   return e
 }
 
-const cases = [
-  ['inserted_once', async e => {
-    e.run(`init(${JSON.stringify(manifest)})`)
-    const s = scripts(e)
-    assert(s.length === 1 && s[0].plugin === 'demo' && s[0].src === manifest.plugins[0].src, JSON.stringify(s))
-  }],
-  ['events_and_say', async e => {
-    runPlugin(e)
-    e.run(`hook('claude', 'happy', 'Stop')`)
-    assert(e.state().pose === 'happy' && e.state().bubble === 'plugin says hi', JSON.stringify(e.state()))   // 她演完自己的才轮到插件，话没被盖掉
-    e.run(`handleClick('pat')`)
-    const got = e.run('__got')
-    assert(JSON.stringify(got) === JSON.stringify([['state', 'claude', 'happy'], ['click', 'pat']]), JSON.stringify(got))
-  }],
-  ['error_isolated_and_diagnosed', async e => {
-    runPlugin(e)
-    e.run(`setQuota('claude', { five: 10 })`)
-    e.run('var imageErrors = []')   // 在 index.html 前一段脚本里定义，页面测试只跑最后一段
-    const d = e.run('diagnoseDisplay().plugins')
-    assert(d.loaded[0] === 'demo' && d.errors.length === 1 && d.errors[0].plugin === 'demo' && d.errors[0].stage === 'quota', JSON.stringify(d))
-  }],
-  ['show_reverts', async e => {
-    e.run(`CrossPet.show('eat', 3000)`)
-    assert(e.state().pose === 'eat', e.state().pose)
-    await e.advance(3500)
-    assert(e.state().pose === 'idle', e.state().pose)
-  }],
-  ['character_event', async e => {
-    runPlugin(e)
-    e.run(`CrossPet.on('character', id => __got.push(['character', id]))`)
-    const m = JSON.parse(JSON.stringify(manifest)); m.characters.gpt = { name: 'GPT', lines: {}, poses: { idle: ['gpt/idle.webp'] } }
-    e.run(`init(${JSON.stringify(m)}); setCharacter('gpt', true)`)
-    await e.advance(1000)
-    assert(e.run('__got').some(x => x[0] === 'character' && x[1] === 'gpt'), JSON.stringify(e.run('__got')))
-    assert(e.run(`CrossPet.character().id`) === 'gpt', 'character()')
-  }],
-  ['companion_does_not_load', async e => {
-    assert(scripts(e).length === 0, JSON.stringify(scripts(e)))
-  }, 'companion'],
-]
+function install(e, body) {
+  e.run(`document.currentScript = ${scripts}[0]
+    CrossPet.register({ apiVersion: 1, activate(ctx) { ${body} } })
+    document.currentScript = null
+    ${scripts}[0].onload()`)
+}
 
-;(async () => {
-  const failures = []
-  for (const [name, fn, role] of cases) {
-    try {
-      const e = await fresh(role)
-      await fn(e)
-      if (e.errors.length) throw Error(`page errors: ${JSON.stringify(e.errors)}`)
-    } catch (err) { failures.push({ name, error: err.message }) }
-  }
-  console.log(JSON.stringify({ file: path.join(WEB, 'index.html'), passed: cases.length - failures.length, failed: failures.length, failures }, null, 2))
-  if (failures.length) process.exitCode = 1
-})()
+test('主桌宠立即扫描，以后每三秒一次，换衣服不增加扫描和实例', async () => {
+  const e = await fresh()
+  assert.equal(scans(e), 1)
+  e.run(scan(1))
+  install(e, 'window.starts = (window.starts || 0) + 1')
+  e.run(init)
+  await e.advance(5100)
+  assert.equal(scans(e), 3)
+  e.run(scan(1))
+  assert.equal(e.run(scripts).length, 1)
+  assert.equal(e.run('starts'), 1)
+  assert.equal(e.run('CrossPet.version'), 1)
+  assert.deepEqual(e.errors, [])
+})
+
+test('桌宠处理完状态和点击再通知插件，换好角色能读到新名字', async () => {
+  const e = await fresh()
+  e.run(scan(1))
+  install(e, `
+    ctx.on('state', (id, s) => ctx.say(id + ':' + s.event))
+    ctx.on('click', kind => ctx.say(kind))
+    ctx.on('character', id => ctx.say(id + ':' + ctx.character().name))
+  `)
+  e.run("hook('claude', 'happy', 'Stop')")
+  assert.equal(e.state().pose, 'happy')
+  assert.equal(e.state().bubble, 'claude:Stop')
+  e.run("handleClick('pat')")
+  assert.equal(e.state().bubble, 'pat')
+  const characters = { ...manifest.characters, gpt: { name: 'GPT', lines: {}, poses: { idle: ['gpt/idle.webp'] } } }
+  e.run(`init(${JSON.stringify({ characters })}); setCharacter('gpt', true)`)
+  await e.advance(500)
+  assert.equal(e.state().bubble, 'gpt:GPT')
+  assert.deepEqual(e.errors, [])
+})
+
+test('同一页面编辑、停用和重装，旧的定时器和订阅不再触发', async () => {
+  const e = await fresh()
+  e.run('var log = []')
+  e.run(scan(1))
+  install(e, `
+    const t = setInterval(() => log.push('tick'), 100)
+    ctx.on('click', () => log.push('old'))
+    return () => { clearInterval(t); log.push('stop') }
+  `)
+  await e.advance(150)
+  e.run(scan(2))
+  install(e, "ctx.on('click', () => log.push('new'))")
+  e.run("handleClick('pat'); setPlugins([]); handleClick('pat')")
+  await e.advance(500)
+  assert.equal(e.run(scripts).length, 0)
+  e.run(scan(2))
+  install(e, "ctx.on('click', () => log.push('back'))")
+  e.run("handleClick('poke')")
+  assert.deepEqual(Array.from(e.run('log')), ['tick', 'stop', 'new', 'back'])
+  assert.deepEqual(e.errors, [])
+})
+
+test('额度回调出错可诊断，其他回调照常工作，临时动作会收回', async () => {
+  const e = await fresh()
+  e.run(scan(1))
+  install(e, `
+    ctx.on('quota', () => { throw Error('quota boom') })
+    ctx.on('quota', () => ctx.show('eat', 3000))
+  `)
+  e.run("var imageErrors = []; setQuota('claude', {five:10})")
+  const d = e.run('diagnoseDisplay().plugins')
+  assert.deepEqual(Array.from(d.loaded), ['demo'])
+  assert.equal(d.errors.length, 1)
+  assert.equal(d.errors[0].plugin, 'demo')
+  assert.equal(d.errors[0].stage, 'quota')
+  assert.equal(e.state().pose, 'eat')
+  await e.advance(3500)
+  assert.equal(e.state().pose, 'idle')
+  assert.deepEqual(e.errors, [])
+})
+
+test('额外桌宠不请求清单，也不加载插件', async () => {
+  const e = await fresh(true)
+  await e.advance(3100)
+  e.run(scan(1))
+  assert.equal(scans(e), 0)
+  assert.equal(e.run(scripts).length, 0)
+  assert.deepEqual(e.errors, [])
+})
