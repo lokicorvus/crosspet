@@ -259,6 +259,29 @@ async function onceOnlyRound(e) {
 const friendStore = e => { const s = e.run(`localStorage.getItem('crosspet-friendship')`); return s ? JSON.parse(s) : {} }
 const friendRows = e => e.msgs().filter(m => 'friendship' in m).map(m => m.friendship).slice(-1)[0]
 const multiCases = [
+  // 最后一条事件是 1～3 分钟前的：登场时还演思考，但以前没上卡住兜底，之后没有新事件就一直思考下去（1.4.3 反馈：Codex 额度用完后 GPT 思考了 20 多分钟）
+  ['extra_pet_arriving_late_still_goes_back_to_idle', async e0 => {
+    for (const ago of [5, 59, 61, 120, 179, 181, 400]) {
+      const e = await rolePage('none')
+      e.run(`charId = null; pose = null; setRole('companion', { id: 'gpt@codex', key: 'gpt@codex', character: 'gpt', client: 'codex', label: '' });
+        init(manifest); applyCharState('gpt', { pose: 'thinking', event: 'PostToolUse', ts: Date.now() / 1000 - ${ago} })`)
+      await e.advance(1000)
+      const early = e.state().pose
+      assert(ago < 170 ? early === 'thinking' : true, `${ago}s ago, on arrival: ${early}`)
+      await e.advance(185000)
+      assert(!['thinking', 'running'].includes(e.state().pose), `${ago}s ago: still ${e.state().pose} after 3 more minutes`)
+    }
+  }],
+  ['changing_outfit_mid_work_keeps_the_stuck_fallback', async e => {
+    e.run(`hook('gpt','thinking','PostToolUse')`)
+    await e.advance(90000)
+    assert(e.state().pose === 'thinking', 'precondition: ' + e.state().pose)
+    e.run(`refreshLook('gpt')`)
+    await e.advance(1000)
+    assert(e.state().pose === 'thinking', 'after outfit change: ' + e.state().pose)
+    await e.advance(92000)
+    assert(e.state().pose === 'idle', 'stuck after outfit change: ' + e.state().pose)
+  }],
   ['custom_main_pet_reacting_to_all_can_gather_call_and_dismiss', async e => {
     const custom = { name: 'Mine', greeting: 'Mine hello', reactTo: '*', lines: {}, poses: frames('mine', POSES) }
     e.run(`manifest.characters.mine=${JSON.stringify(custom)}; setCharacter('mine',true)`)

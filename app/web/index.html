@@ -1053,7 +1053,9 @@ function setCharacter(id, quiet) {
     const s = charState[id]
     const busy = s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle'
     setPose(busy ? s.pose : restPose(), true)
-    if (busy) watchStuck()   // 接着演她自己的活：卡住兜底按她自己的时间重新算
+    // 接着演她自己的活：卡住兜底按她自己的时间重新算。不能只看 busy（1 分钟内）：restPose 会接着演 3 分钟内的活，
+    // 那时没上兜底的话，之后再没有事件（Codex 额度用完、被打断），她就一直思考下去
+    if (aiActivity() === 'work') watchStuck(Date.now() / 1000 - s.ts)
     if (busy && s.pose === 'listening') thinkTimer = characterTimeout(() => show('thinking'), LISTEN_TO_THINKING)
     // 这个时段 / 节日还没打过招呼：演专属的登场动作；打过了就用平常那句（30 分钟冷却）
     // 集合来的那只（窗口 id <角色>@gather）：大家演同一个得意动作、说「（名字）到！」，不用各自的招呼（也不看冷却）
@@ -1334,14 +1336,15 @@ function setName(id, name) {
 // 放宽到 10 分钟，见 companions.js 的 stuckAfter
 const NOT_WORKING = new Set(['idle', 'sleeping', 'asking', 'tired', 'hungry', 'happy', 'proud', 'oops', 'surprised'])
 let stuckTimer = null
-function watchStuck() {
+// ago：最后那条事件是几秒前的（换上来时她的活已经干了一会儿），从那时算起
+function watchStuck(ago = 0) {
   clearTimeout(stuckTimer)
   stuckTimer = characterTimeout(() => {
     if (egg || multi || updatingNow || !pose || NOT_WORKING.has(pose) || pose.startsWith('greet_') || pose.startsWith('fest_')) return
     clearTimeout(thinkTimer)
     show('idle', true)
     say('')
-  }, Companions.stuckAfter(charState[charId]))
+  }, Math.max(0, Companions.stuckAfter(charState[charId]) - Math.max(0, ago) * 1000) + (ago > 0 ? 50 : 0))   // 多等一点：到点时 aiActivity 必须已经判成停了
 }
 
 // ---- 特效省电 ----
