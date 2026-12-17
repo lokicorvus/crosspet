@@ -15,7 +15,7 @@ static class Program
         var apps = new Dictionary<string, object> {
             ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
             ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
-            ["antigravity ide.exe"] = "gemini"
+            ["antigravity ide.exe"] = "gemini", ["zcode.exe"] = "zcode", ["qoder.exe"] = "qoder", ["tongyi.exe"] = "qwen"
         };
         List<string> Apps(string pet, string client) => DesktopApps.Candidates(pet, client, apps);
         Check("Claude 模型在 Cursor 里时打开 Cursor", Apps("claude", "cursor").SequenceEqual(new[] { "cursor.exe" }));
@@ -29,6 +29,9 @@ static class Program
         Check("独立 Claude 桌面端", Apps("claude", "claude-desktop").SequenceEqual(new[] { "claude.exe" }));
         Check("CLI 或未知客户端不跳到同模型的桌面程序", Apps("claude", "claude-cli").Count == 0 && Apps("claude", "unknown").Count == 0);
         Check("无客户端时认用户对照表", Apps("browser", null).SequenceEqual(new[] { "my-browser.exe" }) && Apps("absent", null).Count == 0);
+        Check("GLM 没有自己的桌面程序，开 ZCode", Apps("glm", null).SequenceEqual(new[] { "zcode.exe" }));
+        Check("GLM 在别的客户端干活时不误开 ZCode", Apps("glm", "claude-cli").Count == 0 && Apps("glm", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        Check("自己的桌面程序排在默认宿主前面", Apps("qwen", null).SequenceEqual(new[] { "tongyi.exe", "qoder.exe" }));
         Check("程序别名和新版 ChatGPT 优先级", Apps("claude", "antigravity").Single() == "antigravity ide.exe"
             && Apps("gpt", "codex").SequenceEqual(new[] { "chatgpt.exe", "codex.exe" }));
         var browser = Apps("browser", null);

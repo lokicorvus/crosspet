@@ -204,6 +204,7 @@
   // - 集合来的每个角色一只，不按上面的规则走，解散（不在 gathered 里）才走；
   //   她的角色有客户端开始干活、而且那个客户端没有自己的那只时，收编它（key / client 换成那个客户端）。
   //   集合来的每个角色只有一只，外壳按角色认她的窗口（收编时 key 变了，窗口和位置不变）
+  //   主桌宠是写了 reactTo 的自定义角色时，被她代演的角色照样能集合来，只是不收编客户端（活由主桌宠演，免得两只一起演）
   // - 解散时收编着的客户端还在干活：她不走，转成干活冒出来的那只（via 'work'）留着，不说 bye 再冒一次
   // - workPets 为 false（开关关着、只是集合）：不冒干活的那几只，已站着的干活那只走；集合来的照样收编、解散就走
   // - swapped：主桌宠这一刻刚从 from 换成 to。to 的那只因此要走、from 的那只因此要来（open 下两个程序都开着）：
@@ -272,15 +273,15 @@
     const kept = []
     for (const pet of p.pets || []) {
       if (pet.via === 'gather') {
-        if (!gatherSet.has(pet.character) || covered.has(pet.character)) {
+        if (!gatherSet.has(pet.character)) {
           // 解散时她收编的客户端还在干活（open 下：程序还开着）就不走，转成干活那只；不然走了第 4 步又冒出来
           const c = pet.client && byKey.get(pet.key)
           if (workPets && c && (c.working || open) && !blocked(c)) kept.push({ ...pet, via: 'work' })
           else leaving.push(pet.key)
           continue
         }
-        // 收编的客户端被主桌宠占了、或会话全部结束：退回没收编的样子，她还留着，之后能再收编这个角色别的客户端
-        if (pet.client && (pet.key === claimKey || !byKey.has(pet.key))) kept.push({ ...pet, key: gatherKey(pet.character), client: null })
+        // 收编的客户端被主桌宠占了、改由主桌宠代演、或会话全部结束：退回没收编的样子，她还留着，之后能再收编这个角色别的客户端
+        if (pet.client && (pet.key === claimKey || covered.has(pet.character) || !byKey.has(pet.key))) kept.push({ ...pet, key: gatherKey(pet.character), client: null })
         else kept.push({ ...pet })
         continue
       }
@@ -314,7 +315,7 @@
     //    不然收编在干活的客户端，都没有就空着来
     const answered = []
     for (const character of gatherSet) {
-      if (covered.has(character) || kept.some(x => x.via === 'gather' && x.character === character)) continue
+      if (kept.some(x => x.via === 'gather' && x.character === character)) continue
       const own = kept.find(x => x.via === 'work' && x.character === character)
       if (own) { own.via = 'gather'; answered.push(own.key); continue }
       const c = adoptable(character)

@@ -484,6 +484,7 @@ class CrossPetApp:
                 client_of_fn=self.client_of,
                 host_app_fn=self.host_app,
                 is_qoder_fn=self.is_qoder,
+                host_defaults=self.HOST_DEFAULTS,
             )
 
             def finish() -> bool:

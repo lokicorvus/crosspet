@@ -281,8 +281,12 @@ def candidate_idents(
     apps_map: dict[str, str],
     client_of_fn: Callable[[str], str | None],
     host_app_fn: Callable[[str], str | None],
+    host_defaults: dict[str, str] | None = None,
 ) -> list[str]:
-    """Resolve ordered candidate desktop identifiers for a character or client."""
+    """Resolve ordered candidate desktop identifiers for a character or client.
+
+    没有客户端归属时，角色自己的应用排前面，再接默认由她演的宿主（GLM 自己没有桌面应用，开 ZCode）。
+    """
     if not character or client == "claude-cli":
         return []
     pool: list[str] = []
@@ -295,15 +299,19 @@ def candidate_idents(
         pool.append(ident)
 
     matched: list[str] = []
+    hosted: set[str] = set()
     for ident in pool:
         if client:
             if client_of_fn(ident) == client:
                 matched.append(ident)
         elif apps_map.get(ident) == character or host_app_fn(ident) == character:
             matched.append(ident)
+        elif (host_defaults or {}).get(host_app_fn(ident) or "") == character:
+            hosted.add(ident)
+            matched.append(ident)
 
     priority = {name: idx for idx, name in enumerate(_PRIORITY_IDENTS)}
-    return sorted(matched, key=lambda x: (priority.get(x, len(_PRIORITY_IDENTS)), x))
+    return sorted(matched, key=lambda x: (x in hosted, priority.get(x, len(_PRIORITY_IDENTS)), x))
 
 
 def ident_matches(
@@ -541,9 +549,10 @@ def open_desktop_app(
     host_app_fn: Callable[[str], str | None],
     is_qoder_fn: Callable[[str], bool] | None = None,
     search_dirs: list[Path] | None = None,
+    host_defaults: dict[str, str] | None = None,
 ) -> OpenAppResult:
     """Focus the running AI desktop app window or launch its `.desktop`/GUI binary."""
-    candidates = candidate_idents(character, client, apps_map, client_of_fn, host_app_fn)
+    candidates = candidate_idents(character, client, apps_map, client_of_fn, host_app_fn, host_defaults)
     if not candidates:
         return OpenAppResult(ok=False, found=False, method="", target="")
 

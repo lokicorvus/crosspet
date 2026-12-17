@@ -98,3 +98,25 @@ extension App {
     }
 
 }
+
+extension App {
+    /// 没有 Dock 图标的程序不显示菜单栏，但 ⌘C / ⌘V / ⌘Z 这些快捷键是靠主菜单派给输入框的：没有主菜单，反馈框里就不能复制粘贴。
+    /// 这份菜单用户看不到，所以不用翻译
+    static func editingMainMenu() -> NSMenu {
+        let edit = NSMenu(title: "编辑")
+        let items: [(String, String, String, NSEvent.ModifierFlags)] = [
+            ("撤销", "undo:", "z", .command), ("重做", "redo:", "z", [.command, .shift]),
+            ("剪切", "cut:", "x", .command), ("拷贝", "copy:", "c", .command), ("粘贴", "paste:", "v", .command),
+            ("全选", "selectAll:", "a", .command),
+        ]
+        for (title, action, key, flags) in items {
+            edit.addItem(withTitle: title, action: Selector((action)), keyEquivalent: key).keyEquivalentModifierMask = flags
+        }
+        let main = NSMenu()
+        main.addItem(NSMenuItem())   // 第一项系统当成程序菜单
+        let item = NSMenuItem(title: edit.title, action: nil, keyEquivalent: "")
+        item.submenu = edit
+        main.addItem(item)
+        return main
+    }
+}

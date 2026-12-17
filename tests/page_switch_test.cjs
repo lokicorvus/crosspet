@@ -259,6 +259,21 @@ async function onceOnlyRound(e) {
 const friendStore = e => { const s = e.run(`localStorage.getItem('crosspet-friendship')`); return s ? JSON.parse(s) : {} }
 const friendRows = e => e.msgs().filter(m => 'friendship' in m).map(m => m.friendship).slice(-1)[0]
 const multiCases = [
+  ['custom_main_pet_reacting_to_all_can_gather_call_and_dismiss', async e => {
+    const custom = { name: 'Mine', greeting: 'Mine hello', reactTo: '*', lines: {}, poses: frames('mine', POSES) }
+    e.run(`manifest.characters.mine=${JSON.stringify(custom)}; setCharacter('mine',true)`)
+    await e.advance(1000)
+    const out = () => e.run(`(companionsState?.pets||[]).map(p=>p.character).sort().join()`)
+    e.run(`callCompanion('grok')`)
+    await e.advance(20000)
+    assert(out()==='grok', 'callCompanion: '+out())
+    e.run(`gather()`)
+    await e.advance(30000)
+    assert(out()==='claude,gpt,grok', 'gather: '+out())
+    e.run(`dismiss()`)
+    await e.advance(30000)
+    assert(out()==='', 'dismiss: '+out())
+  }],
   ['companion_does_no_once_only', async e => {
     const m = manifest()
     m.characters.gpt.lines.greet_morning = ['早上好']

@@ -137,6 +137,16 @@ class DesktopAppsTests(unittest.TestCase):
             [],
         )
 
+        # GLM 自己没有桌面应用：没有客户端归属时开 ZCode；通义自己的应用排在 Qoder 前面
+        def idle(who):
+            return desktop_apps.candidate_idents(
+                who, None, inst.app_to_character, inst.client_of, inst.host_app, inst.HOST_DEFAULTS
+            )
+
+        self.assertIn("zcode", idle("glm"))
+        self.assertNotIn("cursor", idle("glm"))
+        self.assertLess(idle("qwen").index("qwen"), idle("qwen").index("qoder"))
+
         # Antigravity excludes CLI-only 'agy'
         agy_cands = desktop_apps.candidate_idents("gemini", None, inst.app_to_character, inst.client_of, inst.host_app)
         self.assertIn("antigravity", agy_cands)

@@ -138,6 +138,7 @@ let app = NSApplication.shared
 let delegate = App()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
+app.mainMenu = App.editingMainMenu()
 app.run()
 
 /// 只信任本机 127.0.0.1 的自签名证书（Antigravity 后台服务用的是自签名 HTTPS）

@@ -23,18 +23,20 @@ extension App {
     static let knownDesktopBundles = [claudeDesktopBundle, "com.openai.codex", "com.openai.chat", "com.google.antigravity",
                                       "dev.zcode.app", "com.todesktop.230313mzl4w4u92", "cn.trae.app", "com.zhukunpenglinyutong.ccgui", "com.minimax.agent", "com.minimax.agent.cn"]
 
-    /// 有客户端归属时按客户端找（代表 Cursor 的 Claude 开 Cursor）；没有归属才用角色自己绑的应用。
+    /// 有客户端归属时按客户端找（代表 Cursor 的 Claude 开 Cursor）；没有归属才用角色自己绑的应用，再加上默认由她演的宿主（hostDefaults，自己的排前面）。
     /// 在跑的排前面；Codex 和旧版 ChatGPT 共用客户端，优先新版
     func desktopApps(character: String, client: String?) -> [String] {
         let running = NSWorkspace.shared.runningApplications.filter { !$0.isTerminated && $0.activationPolicy == .regular }.compactMap(\.bundleIdentifier)
         let all = Set(running + Array(appToCharacter.keys) + Self.knownDesktopBundles)
+        func own(_ b: String) -> Bool { appToCharacter[b] == character || hostApp(b) == character }
         let mine = all.filter { b in
             if let client, !client.isEmpty { return clientOf(b) == client }
-            return appToCharacter[b] == character || hostApp(b) == character
+            return own(b) || hostApp(b).flatMap { Self.hostDefaults[$0] } == character   // GLM 自己没有桌面应用，开 ZCode
         }
         return mine.sorted { a, b in
             let ra = running.contains(a), rb = running.contains(b)
             if ra != rb { return ra }
+            if own(a) != own(b) { return own(a) }
             if (a == "com.openai.codex") != (b == "com.openai.codex") { return a == "com.openai.codex" }
             return a < b
         }
