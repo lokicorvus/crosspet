@@ -1127,6 +1127,7 @@ class V142SyncTests(unittest.TestCase):
         inst.docked_at = now - 60.0
         inst.current_id = "deepseek"
         inst.react_to = {"deepseek": "glm"}
+        inst.character_ids = ["deepseek", "glm", "gpt"]
         inst.companions = {}
         inst.page_gathering = False
         inst.config = mock.Mock()

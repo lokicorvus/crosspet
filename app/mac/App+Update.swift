@@ -246,7 +246,7 @@ extension App {
         refreshAntigravityQuota()
         refreshPlugins(tellPet: true)   // 插件旧了：等她闲下来提醒一句
         if companionsForwarding { startForwarding() }
-        if followApps, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+        if followApps, soloPet.isEmpty, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
            let id = appToCharacter[front] ?? hostApp(front), characterIds.contains(hostCharacter(id)) {
             followForeground(hostCharacter(id), why: "startup", via: front)
         }

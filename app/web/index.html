@@ -334,7 +334,10 @@ const clientQuitAt = {}   // 关掉了的桌面 AI 程序（客户端）→ 关�
 const char = () => manifest.characters[charId]
 // 当前角色是不是也在响应 id 这个 AI 的事件（character.json 的 reactTo；代码里叫“代演 standIn”，见 stand-in.js）：
 // 是的话它的状态 / 多会话 / 庆祝也由她来演
-const standsIn = id => StandIn.covers(manifest?.characters?.[charId]?.reactTo, charId, id)
+// 设置里「谁来演」固定了她（soloPet）：所有 AI 都算她的，和写了 "*" 一样；多桌宠开着时不生效
+const soloOn = () => role === 'main' && !multiPets.on && !!multiPets.soloPet && multiPets.soloPet === charId
+const standInSpec = () => soloOn() ? '*' : manifest?.characters?.[charId]?.reactTo
+const standsIn = id => StandIn.covers(standInSpec(), charId, id)
 const linesOf = p => (char()?.lines && char().lines[p]) || LOCAL_LINES[p]
 function framesFor(p) {
   const c = char(); if (!c) return []
@@ -494,7 +497,7 @@ function setPointerBridge(on) { pointerBridge = !!on }
     swallow(e)
     if (e.button !== 0 || !down) return
     down = null
-    const client = role === 'main' ? Companions.clickClient(mainCharacter(), claim, sessions, Date.now()) : null
+    const client = role === 'main' ? clickedClient() : null
     toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
   }, true)
   for (const t of ['click', 'dblclick', 'auxclick']) addEventListener(t, swallow, true)
@@ -1686,7 +1689,7 @@ function playCharState(id, s) {
 // 开关关着时这些一律不发、applyClientState 不演，行为和以前一样；只有你主动「集合」时例外（只叫集合来的，不冒干活的，
 // 解散完发一次空列表就停）。这一套只在主桌宠页面（role 'main'）做。
 // role / roleInfo 在脚本最前面声明
-let multiPets = { on: false, rest: 'auto', mainPet: '' }
+let multiPets = { on: false, rest: 'auto', mainPet: '', soloPet: '' }
 let foreground = null            // 前台 { kind: 'ai' | 'terminal' | 'ours' | 'other', character?, client? }
 let runningKeys = null           // 有窗口的 AI 程序在跑的「角色@客户端」（Set）；null = 外壳还没交，decide 当作不知道
 let claim = null                 // 主桌宠占着她角色的哪个客户端 { key, since }（Companions.mainClaim）
@@ -1783,7 +1786,7 @@ function leaveNow() {
 function setMultiPets(o) {
   const was = multiPets.on
   const rest = o?.rest === 'stay' || o?.rest === 'open' ? o.rest : 'auto'
-  multiPets = { on: !!o?.on, rest, mainPet: typeof o?.mainPet === 'string' ? o.mainPet : '' }
+  multiPets = { on: !!o?.on, rest, mainPet: typeof o?.mainPet === 'string' ? o.mainPet : '', soloPet: typeof o?.soloPet === 'string' ? o.soloPet : '' }
   if (role !== 'main') return
   if (multiPets.on && !was && gathered.length) updateCompanions()   // 正集合着：页面没重载、状态都在，不用等
   else if (multiPets.on && !was) {
@@ -1966,7 +1969,7 @@ function updateCompanions() {
   }
   claim = Companions.mainClaim({ mainCharacter: main, foreground, clients, last: claim, nowMs })
   if (nowMs < companionsReadyAt) return
-  const reactTo = chars[main]?.reactTo
+  const reactTo = soloOn() ? '*' : chars[main]?.reactTo
   const covered = new Set(Object.keys(chars).filter(id => StandIn.covers(reactTo, main, id)))
   const prevPets = companionsState?.pets || []
   const characterOf = {}
@@ -2491,6 +2494,8 @@ function handleClick(kind, x, y) {
   show(kind === 'poke' ? pokePose : 'pat', true)
 }
 
+// 双击主桌宠开哪个客户端：固定了她演所有 AI 时，开最近有动静的那个
+const clickedClient = () => soloOn() ? Companions.soloClient(sessions, Date.now()) : Companions.clickClient(mainCharacter(), claim, sessions, Date.now())
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
 function appClick(x, y) {
@@ -2499,7 +2504,7 @@ function appClick(x, y) {
     const r = toCanvas(card.getBoundingClientRect())
     if (x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height) return handleClick('pat', x, y)
   }
-  toShell({ openApp: true, client: role === 'main' ? Companions.clickClient(mainCharacter(), claim, sessions, Date.now()) : null })
+  toShell({ openApp: true, client: role === 'main' ? clickedClient() : null })
 }
 
 // ---- 甩她 / 红温 ----

@@ -16,6 +16,11 @@ extension App {
         let v = defaults.string(forKey: "mainPet") ?? ""
         return characterIds.contains(v) ? v : ""
     }
+    /// 固定一个角色演所有 AI（设置「谁来演」）：""= 跟着 AI 换人；几个 AI 各显示一只时不生效，角色不在了当没固定
+    var soloPet: String {
+        let v = defaults.string(forKey: "soloPet") ?? ""
+        return !multiPetsOn && characterIds.contains(v) ? v : ""
+    }
     /// 要不要转发：开关开着，或者正集合着（集合不受开关限制）
     var companionsForwarding: Bool { multiPetsOn || pageGathering }
 
@@ -319,7 +324,7 @@ extension App {
 
     /// 三个设置一起推给主桌宠页面（启动、页面重载、设置改变时）
     func pushMultiPets() {
-        let o: [String: Any] = ["on": multiPetsOn, "rest": petsRest, "mainPet": mainPet]
+        let o: [String: Any] = ["on": multiPetsOn, "rest": petsRest, "mainPet": mainPet, "soloPet": soloPet]
         guard let data = try? JSONSerialization.data(withJSONObject: o), let json = String(data: data, encoding: .utf8) else { return }
         js("setMultiPets(\(json))")
     }
@@ -342,16 +347,21 @@ extension App {
             defaults.set(s, forKey: "mainPet")
             pushMultiPets()
             applyMainPet()
+        case "soloPet":
+            guard let s = value as? String, s.isEmpty || characterIds.contains(s) else { return true }
+            defaults.set(s, forKey: "soloPet")
+            pushMultiPets()
+            applyMainPet()
         default: return false
         }
         return true
     }
 
-    /// 固定主桌宠由外壳自己生效（页面只记着）：开关开着、固定了某个角色，就把主桌宠换成她
+    /// 固定由外壳自己生效（页面只记着）：几个 AI 各显示一只时看「主桌宠固定为」，平时看「谁来演」
     func applyMainPet() {
-        let id = mainPet
-        guard multiPetsOn, !id.isEmpty, id != currentId else { return }
-        switchTo(id, why: "manual", via: "mainPet")
+        let id = multiPetsOn ? mainPet : soloPet
+        guard !id.isEmpty, id != currentId else { return }
+        switchTo(id, why: "manual", via: multiPetsOn ? "mainPet" : "soloPet")
     }
 
     /// 共用的设置变了，额外那几只跟着（handleSettings 里调）

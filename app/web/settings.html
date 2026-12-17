@@ -93,7 +93,7 @@ body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe
 .card h2 { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0; padding: 11px 16px 3px; }
 .card h2 em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 5px; }
 .item { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 46px; }
-.item + .item::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+.item + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
 /* 标签页：一次只看一组设置；往下滚时停在顶上 */
 .tabs { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; gap: 2px; margin: 0 -16px 14px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .tabs button { border: none; border-radius: 16px; background: none; color: var(--muted); padding: 5px 13px; white-space: nowrap; }
@@ -287,10 +287,15 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 
 <div class="card" data-tab="character">
   <h2>自动换人</h2>
+  <div class="item" id="soloPetRow"><div class="label">谁来演<small>固定以后不再换人，哪个 AI 干活都由她来演</small></div>
+    <div class="ctl choices"><label><input type="radio" name="soloPet" value="rule">跟着 AI 换人</label>
+      <label><input type="radio" name="soloPet" value="fixed">固定为</label><select id="soloPetSelect" aria-label="固定的角色"></select></div></div>
+  <div id="followRows">
   <div class="item"><div class="label">跟随前台 AI 应用<small>切到哪个 AI 的 App，就换成哪个角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followApps"><span></span></label></div></div>
   <div class="item" data-only="followEvents"><div class="label">跟随 AI 工作事件<small>在终端里用 AI 时，按最近在干活的 AI 换角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followEvents"><span></span></label></div></div>
+  </div>
 </div>
 
 <div class="card" data-tab="character">
@@ -674,6 +679,16 @@ function renderMultiPets(s) {
   // 下拉是空的（外壳没给角色）：「固定为」点了也只能发 ""，干脆灰掉
   document.querySelector('input[name=mainPet][value=fixed]').disabled = sel.disabled = !sel.options.length
   for (const r of document.querySelectorAll('input[name=mainPet]')) r.checked = (r.value === 'fixed') === !!main
+  // 谁来演：固定一个角色演所有 AI。几个 AI 各显示一只时用不上（那边有「主桌宠固定为」），收起来
+  const solo = s.soloPet || '', soloSel = $('soloPetSelect')
+  $('soloPetRow').classList.toggle('hidden', on)
+  $('followRows').classList.toggle('hidden', !on && !!solo)
+  if (document.activeElement !== soloSel) {
+    const pick = solo || s.character   // 还没固定时，默认选着现在这只
+    soloSel.replaceChildren(...(s.characters || []).map(c => new Option(c.name || c.id, c.id, false, c.id === pick)))
+  }
+  document.querySelector('input[name=soloPet][value=fixed]').disabled = soloSel.disabled = !soloSel.options.length
+  for (const r of document.querySelectorAll('input[name=soloPet]')) r.checked = (r.value === 'fixed') === !!solo
   const rest = s.petsRest === 'stay' || s.petsRest === 'open' ? s.petsRest : 'auto'
   for (const r of document.querySelectorAll('input[name=petsRest]')) r.checked = r.value === rest
   // 友谊：外壳交来 Friendship.rows 的结果 [{ a, b, label, hearts, partial }]，hearts 0–10 颗整心，partial 正在攒的那颗攒到几分之几（0 / .25 / .5 / .75）
@@ -888,6 +903,9 @@ $('hideHotkey').onchange = () => post({ cmd: 'set', key: 'hideHotkey', value: $(
 // 主桌宠：点「固定为」用下拉里选着的角色；换下拉就直接固定为那个角色
 for (const r of document.querySelectorAll('input[name=mainPet]')) r.onchange = () => post({ cmd: 'set', key: 'mainPet', value: r.value === 'fixed' ? $('mainPetSelect').value : '' })
 $('mainPetSelect').onchange = () => post({ cmd: 'set', key: 'mainPet', value: $('mainPetSelect').value })
+// 谁来演：同上
+for (const r of document.querySelectorAll('input[name=soloPet]')) r.onchange = () => post({ cmd: 'set', key: 'soloPet', value: r.value === 'fixed' ? $('soloPetSelect').value : '' })
+$('soloPetSelect').onchange = () => post({ cmd: 'set', key: 'soloPet', value: $('soloPetSelect').value })
 for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = () => post({ cmd: 'set', key: 'petsRest', value: r.value })
 
 // 标签页：记住上次看的是哪一页（每个人自己的小习惯，存不下也没关系）

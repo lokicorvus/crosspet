@@ -374,6 +374,22 @@ const cases = [
     const kids = list.children
     assert(kids[kids.length - 2] === qq && kids[kids.length - 1].classList.contains('news-more'), 'QQ 群该在「更早的更新记录」上面')
   }],
+  ['谁来演：固定一个角色时收起两个「跟随」；几个 AI 各显示一只时整行收起', p => {
+    const rule = p.q('input[name=soloPet][value=rule]'), fixed = p.q('input[name=soloPet][value=fixed]'), sel = p.$('soloPetSelect')
+    p.push({ character: 'gpt' })
+    assert(rule.checked && !fixed.checked && !hidden(p.$('soloPetRow')) && !hidden(p.q('input[data-key=followApps]')), '默认该是「跟着 AI 换人」')
+    assert(sel.value === 'gpt', '下拉该默认选着现在这只：' + sel.value)
+    click(fixed)
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'soloPet', value: 'gpt' }), '固定：' + JSON.stringify(p.posted.at(-1)))
+    p.push({ character: 'gpt', soloPet: 'gpt' })
+    assert(fixed.checked && !rule.checked && hidden(p.q('input[data-key=followApps]')) && hidden(p.q('input[data-key=followEvents]')), '固定后两个「跟随」该收起')
+    sel.value = 'deepseek'; sel.onchange()
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'soloPet', value: 'deepseek' }), '换下拉：' + JSON.stringify(p.posted.at(-1)))
+    click(rule)
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'soloPet', value: '' }), '改回跟着 AI：' + JSON.stringify(p.posted.at(-1)))
+    p.push({ multiPets: true })
+    assert(hidden(p.$('soloPetRow')) && !hidden(p.q('input[data-key=followApps]')), '几个 AI 各显示一只时该收起「谁来演」')
+  }],
   ['现有开关照旧', p => {
     p.push({ followApps: true })
     const f = p.q('input[data-key=followApps]')

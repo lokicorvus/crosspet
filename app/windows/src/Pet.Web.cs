@@ -58,7 +58,11 @@ namespace CrossPet
             if (id != current && NotebookOwner == "main") CloseNotebook();   // 她换成别人了：她的小本子收起
             current = id;
             if (dock != null && !dockOut) After(800, ApplyDock);   // 换了角色，切口位置跟着变
+            // 固定了一个角色时自己换人：改成固定新选的这只
+            var solo = SoloPet != "" && SoloPet != id && (why == "manual" || why == "skin");
+            if (solo) Store.Settings["soloPet"] = id;
             Store.Settings["character"] = id; Store.SaveSettings();
+            if (solo) PushMultiPets();
             Js($"setCharacter({Q(id)})");
             PushSettings();
         }

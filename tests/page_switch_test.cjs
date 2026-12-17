@@ -282,6 +282,42 @@ const multiCases = [
     await e.advance(92000)
     assert(e.state().pose === 'idle', 'stuck after outfit change: ' + e.state().pose)
   }],
+  ['solo_pet_plays_every_ai_and_stops_when_unfixed_or_multi', async e => {
+    const solo = (id, on = false) => e.run(`setMultiPets({ on: ${on}, rest: 'auto', mainPet: '', soloPet: '${id}' })`)
+    const client = () => e.run(`clickedClient()`)
+    const sess = (id, client, pose, event) => e.run(`setSessions('${id}', { s_${id}: { pose: '${pose}', event: '${event}', ts: Date.now() / 1000, client: '${client}' } })`)
+    e.run(`setCharacter('gpt',true)`); await e.advance(1000)
+    e.run(`hook('claude','thinking','PostToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'idle', 'control: not fixed, Claude works: ' + e.state().pose)
+    solo('gpt')
+    for (const id of ['claude', 'grok']) {
+      e.run(`hook('${id}','thinking','PostToolUse')`); await e.advance(2000)
+      assert(e.state().pose === 'thinking', `fixed GPT should play ${id}: ` + e.state().pose)
+      e.run(`hook('${id}','happy','Stop')`); await e.advance(30000)
+      assert(e.state().pose === 'idle', `fixed GPT after ${id} stops: ` + e.state().pose)
+    }
+    sess('gpt', 'codex', 'happy', 'Stop'); await e.advance(2000); sess('claude', 'claude-desktop', 'happy', 'Stop')
+    assert(client() === 'claude-desktop', 'double click opens the latest AI: ' + client())
+    await e.advance(30000)
+    solo('claude')   // 固定的不是现在这只（外壳还没换过来）：不代演
+    e.run(`hook('grok','thinking','PostToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'idle', 'fixed on someone else: ' + e.state().pose)
+    solo('')
+    e.run(`hook('grok','running','PreToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'idle', 'unfixed: ' + e.state().pose)
+    assert(client() === 'codex', 'unfixed double click: ' + client())
+    solo('gpt', true)
+    assert(e.run(`standsIn('claude')`) === false, 'multi pets on: the setting must be ignored')
+  }],
+  ['solo_pet_can_still_gather_friends', async e => {
+    e.run(`setCharacter('gpt',true); setMultiPets({ on: false, rest: 'auto', mainPet: '', soloPet: 'gpt' })`)
+    await e.advance(1000)
+    e.run(`gather()`); await e.advance(30000)
+    const out = e.run(`(companionsState?.pets||[]).map(p=>p.character+':'+(p.client||'')).sort().join()`)
+    assert(out === 'claude:,grok:', 'gather: ' + out)
+    e.run(`hook('claude','thinking','PostToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'thinking', 'fixed GPT plays Claude while gathered: ' + e.state().pose)
+  }],
   ['custom_main_pet_reacting_to_all_can_gather_call_and_dismiss', async e => {
     const custom = { name: 'Mine', greeting: 'Mine hello', reactTo: '*', lines: {}, poses: frames('mine', POSES) }
     e.run(`manifest.characters.mine=${JSON.stringify(custom)}; setCharacter('mine',true)`)

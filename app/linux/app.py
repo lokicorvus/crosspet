@@ -602,6 +602,12 @@ class CrossPetApp:
         return v if v in self.character_ids else ""
 
     @property
+    def solo_pet(self) -> str:
+        """固定一个角色演所有 AI（设置「谁来演」）：空 = 跟着 AI 换人；几个 AI 各显示一只时不生效，角色不在了当没固定"""
+        v = self.config.get_str("soloPet", "") or ""
+        return v if not self.multi_pets_on and v in self.character_ids else ""
+
+    @property
     def companions_forwarding(self) -> bool:
         return self.multi_pets_on or self.page_gathering
 
@@ -868,6 +874,9 @@ class CrossPetApp:
         if cid != self.current_id and self.notebook_owner == "main":
             self.close_notebook()
         self.current_id = cid
+        if self.solo_pet and self.solo_pet != cid and why in ("manual", "skin"):  # 固定了一个角色时自己换人：改成固定新选的这只
+            self.config.set("soloPet", cid)
+            self.push_multi_pets()
         self.config.set("character", cid)
         if self.dock is not None and not self.dock_out:
             GLib.timeout_add(800, lambda: (self.apply_dock(), False)[1])
@@ -1050,7 +1059,7 @@ class CrossPetApp:
 
         win = self.wm.active_window()
         mapped, ident = self._map_window_to_target(win)
-        if self.follow_apps and mapped:
+        if self.follow_apps and not self.solo_pet and mapped:
             target = self.host_character(mapped)
             if target in self.character_ids:
                 self.follow_foreground(target, why="startup", via=ident)
@@ -1099,7 +1108,7 @@ class CrossPetApp:
         mapped, ident = self._map_window_to_target(win)
         if mapped == "gemini" or (win is not None and any(i in self.AGY_CLASSES for i in win.identifiers)):
             self.refresh_antigravity_quota("front")
-        if not self.follow_apps:
+        if not self.follow_apps or self.solo_pet:
             return
         if not mapped:
             return
@@ -1231,7 +1240,7 @@ class CrossPetApp:
             if stamp == self.stamps.get(skey):
                 continue
             self.stamps[skey] = stamp
-            if not self.follow_apps or self.pause_real_events:
+            if not self.follow_apps or self.solo_pet or self.pause_real_events:
                 continue
             win = self.wm.active_window()
             mapped, ident = self._map_window_to_target(win)
@@ -1249,7 +1258,7 @@ class CrossPetApp:
     def follow_event(self, cid: str) -> None:
         self.follow_event_gen += 1
         gen = self.follow_event_gen
-        if not self.ready or self.pause_real_events or not self.follow_events or cid == self.current_id:
+        if not self.ready or self.pause_real_events or not self.follow_events or self.solo_pet or cid == self.current_id:
             return
         win = self.wm.active_window()
         host, ident = self._map_window_to_target(win)
@@ -1278,6 +1287,7 @@ class CrossPetApp:
                 or self.current_id != cur_at
                 or self.follow_apps != apps
                 or self.follow_events != events
+                or self.solo_pet
             ):
                 self._note_pet(cid, None, "skipped", "answer-stale")
                 return
@@ -1482,7 +1492,7 @@ class CrossPetApp:
         self.apply_dock()
 
     def _dock_busy(self) -> bool:
-        react = self.react_to.get(self.current_id) if self.current_id else None
+        react = "*" if self.solo_pet else self.react_to.get(self.current_id) if self.current_id else None
         mine = [
             pose
             for k, pose in self.last_pose.items()
@@ -1875,7 +1885,7 @@ class CrossPetApp:
             self.js("dismiss()")
 
     def push_multi_pets(self) -> None:
-        obj = {"on": self.multi_pets_on, "rest": self.pets_rest, "mainPet": self.main_pet}
+        obj = {"on": self.multi_pets_on, "rest": self.pets_rest, "mainPet": self.main_pet, "soloPet": self.solo_pet}
         self.js(f"setMultiPets({json.dumps(obj, ensure_ascii=False)})")
 
     def set_companion_setting(self, key: str, value: Any) -> bool:
@@ -1898,12 +1908,18 @@ class CrossPetApp:
                 self.push_multi_pets()
                 self.apply_main_pet()
             return True
+        if key == "soloPet":
+            if isinstance(value, str) and (not value or value in self.character_ids):
+                self.config.set("soloPet", value)
+                self.push_multi_pets()
+                self.apply_main_pet()
+            return True
         return False
 
     def apply_main_pet(self) -> None:
-        mid = self.main_pet
-        if self.multi_pets_on and mid and mid != self.current_id:
-            self.switch_to(mid, why="manual", via="mainPet")
+        mid = self.main_pet if self.multi_pets_on else self.solo_pet
+        if mid and mid != self.current_id:
+            self.switch_to(mid, why="manual", via="mainPet" if self.multi_pets_on else "soloPet")
 
     def companions_setting_changed(self, key: str) -> None:
         if not self.companions:
@@ -3116,6 +3132,7 @@ class CrossPetApp:
             "multiPets": self.multi_pets_on,
             "petsRest": self.pets_rest,
             "mainPet": self.main_pet,
+            "soloPet": self.solo_pet,
             "friendship": self.friendship_rows,
             "character": self.current_id or (self.character_ids[0] if self.character_ids else ""),
             "characters": chars_list,
@@ -3501,7 +3518,7 @@ class CrossPetApp:
             elif sid == "settings":
                 skins = self.config.get_dict("skins")
                 out[sid] = (
-                    f"跟随前台 {'开' if self.follow_apps else '关'}，跟随事件 {'开' if self.follow_events else '关'}，"
+                    f"跟随前台 {'开' if self.follow_apps else '关'}，跟随事件 {'开' if self.follow_events else '关'}，固定一个角色 {self.solo_pet or '无'}，"
                     f"AI 干活自动出现 {'开' if self.ai_autostart else '关'}，衣服 {skins or '无'}，"
                     f"省电 {'开' if self.power_save else '关'}，彩蛋 {'开' if self.eggs_enabled else '关'}"
                 )

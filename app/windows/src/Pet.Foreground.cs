@@ -23,6 +23,9 @@ namespace CrossPet
     {
         long followEventGeneration;
 
+        /// <summary>固定一个角色演所有 AI（设置「谁来演」）：""= 跟着 AI 换人；几个 AI 各显示一只时不生效，角色不在了当没固定</summary>
+        string SoloPet => !MultiPetsOn && Store.Settings.TryGetValue("soloPet", out var v) && v is string s && Characters().Any(c => c.id == s) ? s : "";
+
         /// <summary>why：记进换角色记录的原因（front 切了前台 / host 前台程序换了模型 / startup 刚启动），和 macOS 一致</summary>
         void FollowForeground(string why = "front")
         {
@@ -33,7 +36,7 @@ namespace CrossPet
             frontIsShell = Native.ForegroundIsShell();
             ApplyLayer();
             PushForeground();   // 多桌宠：前台是不是 AI 软件 / 终端（开关关着、没在集合时不发）
-            if (!ready || Paused || !Store.Flag("followApps") || exe == "") return;
+            if (!ready || Paused || !Store.Flag("followApps") || SoloPet != "" || exe == "") return;
             if (string.IsNullOrWhiteSpace(match)) return;   // 对照表里没有，或者值留空：这个程序不跟随
             match = HostCharacter(match);
             // 多桌宠开着时先问 FollowPolicy.foregroundTarget（固定了主桌宠、主桌宠的角色最近有会话：不换）；关着时照旧直接换
@@ -44,7 +47,7 @@ namespace CrossPet
         {
             // 即使新事件属于当前角色，也必须退休还在等网页答复的旧选择。
             var generation = ++followEventGeneration;
-            if (!ready || Paused || !Store.Flag("followEvents") || id == current) return;
+            if (!ready || Paused || !Store.Flag("followEvents") || SoloPet != "" || id == current) return;
             var exe = Native.ForegroundExe();
             var front = ForegroundCharacter(exe);
             var currentAt = current;
@@ -56,7 +59,7 @@ namespace CrossPet
                                                    currentPose = mine?.pose, currentAge = mine.HasValue ? (DateTime.UtcNow - mine.Value.at).TotalSeconds : (double?)null });
             var verdict = await Eval($"FollowPolicy.eventSkip({input}) || 'ok'");
             // 网页答复前可能切了窗口、手动换人或关了跟随；旧请求不能覆盖新选择。
-            if (generation != followEventGeneration || !ready || Paused || current != currentAt || Native.ForegroundExe() != exe
+            if (generation != followEventGeneration || SoloPet != "" || !ready || Paused || current != currentAt || Native.ForegroundExe() != exe
                 || Store.Flag("followApps") != apps || Store.Flag("followEvents") != events || ForegroundCharacter(exe) != front) { NotePet(id, null, "skipped", "answer-stale"); return; }
             if (verdict != Q("ok")) { NotePet(id, null, "skipped", verdict.Trim('"')); return; }
             if (id != current) SwitchTo(id, "event");

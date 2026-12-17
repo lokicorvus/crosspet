@@ -330,6 +330,42 @@ class AppAndCompanionV143Tests(unittest.TestCase):
         inst.is_login_autostart = lambda: False
         return inst
 
+    def test_solo_pet_stays_and_manual_switch_refixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            del inst.set_companion_setting  # 用真的
+            inst.notebook_owner = None
+            inst.dock = None
+            inst.react_to = {}
+            inst.last_pose = {}
+            inst.docked_at = 0
+            self.assertEqual(inst.solo_pet, "")
+            self.assertTrue(inst.set_companion_setting("soloPet", "gpt"))
+            self.assertEqual((inst.solo_pet, inst.current_id), ("gpt", "gpt"))
+            self.assertEqual(inst.settings_state()["soloPet"], "gpt")
+            self.assertTrue(any('"soloPet": "gpt"' in c for c in inst.js_calls))
+            # 固定着：别的 AI 干活不换（还没问网页就返回了）
+            inst.pause_real_events = False
+            inst.follow_event_gen = 0
+            inst.js_calls.clear()
+            inst.follow_event("claude")
+            self.assertEqual(inst.js_calls, [])
+            # 自己换人：改成固定新选的；不认得的角色不收
+            inst.switch_to("claude", why="manual", via="menu")
+            self.assertEqual(inst.solo_pet, "claude")
+            inst.set_companion_setting("soloPet", "nobody")
+            self.assertEqual(inst.solo_pet, "claude")
+            # 几个 AI 各显示一只：不生效、不改；关掉后换回她
+            inst.start_forwarding = lambda: None
+            inst.set_companion_setting("multiPets", True)
+            self.assertEqual(inst.solo_pet, "")
+            inst.switch_to("gpt", why="manual", via="menu")
+            inst.set_companion_setting("multiPets", False)
+            self.assertEqual((inst.solo_pet, inst.current_id), ("claude", "claude"))
+            # 那个角色没了：当没固定
+            inst.character_ids = ["gpt"]
+            self.assertEqual(inst.solo_pet, "")
+
     def test_app_click_modes_settings_and_companion_wiring(self):
         with tempfile.TemporaryDirectory() as tmp:
             inst = self._make_stub_app(Path(tmp))

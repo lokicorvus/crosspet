@@ -92,6 +92,12 @@ test('双击主桌宠优先用已占用的客户端，单桌宠使用近期会�
   assert.equal(C.clickClient('claude', { key: 'claude@claude-desktop' }, sessions, NOW), 'claude-desktop')
   assert.equal(C.clickClient('claude', { key: 'gpt@codex' }, sessions, NOW), 'cursor')
   assert.equal(C.clickClient('gpt', null, sessions, NOW), null)
+  // 固定一个角色演所有 AI：不分角色，开最近有动静的；太久以前的不算
+  const s = sec => ({ pose: 'happy', event: 'Stop', ts: NOW / 1000 - sec })
+  assert.equal(C.soloClient({ claude: { a: { ...s(90), client: 'claude-desktop' } }, gpt: { b: { ...s(5), client: 'codex' } } }, NOW), 'codex')
+  assert.equal(C.soloClient({ current: { a: { ...s(5), client: 'workbuddy' } } }, NOW), 'workbuddy')
+  assert.equal(C.soloClient({ gpt: { b: { ...s(86400 * 3), client: 'codex' } } }, NOW), null)
+  assert.equal(C.soloClient({}, NOW), null)
 })
 
 const desktopCli = (desktop, cli) => C.clientsOf({ claude: {

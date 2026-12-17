@@ -103,6 +103,12 @@
     return key ? key.slice(prefix.length) : null
   }
 
+  // 固定一个角色演所有 AI 时：最近有动静的那个客户端（不分角色）；CLAIM_FRESH 内都没有就是 null
+  function soloClient(sessions, nowMs) {
+    const best = latest(clientsOf(sessions, nowMs).filter(c => c.working || nowMs - c.lastTs * 1000 < CLAIM_FRESH))
+    return best && best.client !== 'current' ? best.client : null
+  }
+
   // 主桌宠占着她当前角色的哪个客户端。
   // 占着的客户端还在干活、或停下不到 CLAIM_STICK，就粘住不换（免得同一角色两个客户端都在干活时来回对调）；
   // 换了角色、或占着的客户端已经没有会话了，立刻重新选。只在 CLAIM_FRESH 内有过动静的会话里选，都没有就是 null（没占着）。
@@ -353,7 +359,7 @@
   const api = {
     STUCK_AFTER, LEAVE_AFTER, CLI_RECENT, CLAIM_STICK, CLAIM_FRESH,
     WORKING_EXCLUDED, CLI_CLIENTS,
-    isCli, stuckAfter, clientsOf, mainClaim, clickClient, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
+    isCli, stuckAfter, clientsOf, mainClaim, clickClient, soloClient, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
     endedByQuit, endSessionsByQuit,
   }
   root.Companions = api

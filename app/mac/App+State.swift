@@ -83,7 +83,7 @@ extension App {
             guard let stamp = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
                   stamp != stamps["\(host)-host"] else { continue }
             stamps["\(host)-host"] = stamp
-            guard followApps, !pauseRealEvents, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+            guard followApps, soloPet.isEmpty, !pauseRealEvents, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
                   (appToCharacter[front] ?? hostApp(front)) == host else { continue }
             let id = hostCharacter(host)
             if id != currentId, characterIds.contains(id) {
@@ -96,7 +96,7 @@ extension App {
     func followEvent(_ id: String) {
         followEventGeneration &+= 1
         let generation = followEventGeneration
-        guard ready, !pauseRealEvents, followEvents, id != currentId else { return }
+        guard ready, !pauseRealEvents, followEvents, soloPet.isEmpty, id != currentId else { return }
         let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         let host = front.flatMap { appToCharacter[$0] ?? hostApp($0) }
         let foregroundId = host.map { hostCharacter($0) }
@@ -114,7 +114,7 @@ extension App {
             guard self.followEventGeneration == generation, self.ready, !self.web.isLoading,
                   !self.pauseRealEvents, self.currentId == currentAt,
                   NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front,
-                  self.followApps == apps, self.followEvents == events else { self.notePet(id, nil, "skipped", "answer-stale"); return }
+                  self.followApps == apps, self.followEvents == events, self.soloPet.isEmpty else { self.notePet(id, nil, "skipped", "answer-stale"); return }
             let currentHost = front.flatMap { self.appToCharacter[$0] ?? self.hostApp($0) }
             guard currentHost == host, currentHost.map({ self.hostCharacter($0) }) == foregroundId,
                   self.characterIds.contains(id) else { self.notePet(id, nil, "skipped", "answer-stale"); return }
