@@ -74,9 +74,10 @@ namespace CrossPet
             var size = new CompanionPlace.Size(w, h);
             var total = Math.Max(companionTarget, others.Count + 1);
             var planned = CompanionPlace.Slots(main, total, size, wa);
+            var tight = CompanionPlace.IsTight(planned, main);
             var slots = planned.Concat(CompanionPlace.Slots(main, 2 * others.Count + 1, size, wa)).ToArray();
             // 比的是去掉气泡空白的那部分：排不下时格子本来就压着上一排的气泡空白
-            bool Clear(CompanionPlace.Rect s, IEnumerable<CompanionPlace.Rect> taken) => !taken.Any(o => CompanionPlace.Core(s).Intersects(CompanionPlace.Core(o), 1));   // 左右也去掉两边的透明边：格子排不下时左右压着这截
+            bool Clear(CompanionPlace.Rect s, IEnumerable<CompanionPlace.Rect> taken) => !taken.Any(o => CompanionPlace.Core(s, tight).Intersects(CompanionPlace.Core(o, tight), 1));   // 左右也去掉两边的透明边：格子排不下时左右压着这截
             if (Store.Settings.TryGetValue("origin-" + key, out var pos) && pos is Dictionary<string, object> p && p.ContainsKey("x") && p.ContainsKey("y"))
             {
                 var r = new CompanionPlace.Rect(Convert.ToDouble(p["x"]), Convert.ToDouble(p["y"]), w, h);
@@ -85,7 +86,7 @@ namespace CrossPet
                 if (scr != null)
                 {
                     r = CompanionPlace.Clamp(r, Box(scr.WorkingArea));
-                    var left = CompanionPlace.FreeSlots(planned, others.Concat(new[] { r })).Count;
+                    var left = CompanionPlace.FreeSlots(planned, others.Concat(new[] { r }), tight).Count;
                     if (Clear(r, new[] { main }.Concat(others)) && left >= total - others.Count - 1) return ((int)r.X, (int)r.Y);
                 }
             }

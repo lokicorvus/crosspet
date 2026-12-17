@@ -832,17 +832,19 @@ tool_input = json.dumps(event.get("tool_input") or call.get("args", ""), ensure_
 # Antigravity 的工具名（文档里的名字和内部步骤名都可能出现）
 ANTIGRAVITY_TOOLS = {
     "reading": ("view_file", "view_file_outline", "view_code_item", "view_content_chunk", "list_dir", "list_directory",
-                "find_by_name", "find", "grep_search", "code_search", "find_all_references", "read_notebook", "read_resource"),
-    "writing": ("write_to_file", "replace_file_content", "multi_replace_file_content", "code_action", "file_change",
+                "read_file", "find_by_name", "find", "grep_search", "code_search", "find_all_references", "read_notebook", "read_resource"),
+    "writing": ("write_to_file", "write_file", "edit_file", "replace_file_content", "multi_replace_file_content", "code_action", "file_change",
                 "propose_code", "edit_notebook", "write_blob", "delete_directory", "move"),
     "running": ("run_command", "command_status", "send_command_input", "read_terminal", "shell_exec", "execute_notebook"),
     "searching": ("search_web", "read_url_content", "open_browser_url", "read_browser_page", "browser_subagent"),
     "drawing": ("generate_image",),
-    "delegating": ("invoke_subagent", "send_message"),   # send_message：给子代理捎话
+    "delegating": ("run_workflow", "invoke_subagent", "send_message"),   # send_message：给子代理捎话
 }
 # 这些是 Antigravity 内部的记账 / 提问步骤，不算干活
 ANTIGRAVITY_IGNORE = ("task_boundary", "notify_user", "planner_response", "ask_question", "ask_permission",
-                      "manage_task", "checkpoint", "ephemeral_message", "system_message", "finish", "wait")
+                      "manage_task", "checkpoint", "ephemeral_message", "system_message", "finish", "wait",
+                      # 2.0 起：写进度、进出计划模式，不是在干活（#86）
+                      "update_focus", "update_steps", "enter_plan_mode", "exit_plan_mode")
 
 
 # AI 停下来问你问题、让你选选项的工具：Claude Code 的 AskUserQuestion、Codex 的 request_user_input、
@@ -852,6 +854,48 @@ ASKING_TOOLS = ("askuserquestion", "request_user_input", "ask_user_question", "a
 # TRAE 另有等你回答、等你看方案文档、等你在浏览器里操作）；idle_prompt 是一轮做完后闲着，不算
 ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermission", "agent_needs_input",
                         "ask_user_question", "document_review", "browser_interaction")
+
+
+# Antigravity 没有「压缩上下文」的钩子，压缩时（20～100 秒）也不发别的事件。但压缩就发生在 PreInvocation 之后、
+# 下一次调用模型之前，对话记录里又记着上一次调用用了多少 token：快到上限了，这一次就是去压缩。
+# 上限是本机记录里量的（2026-12）：gemini-4 系列 51.2 万，别的 Gemini 25.6 万；回测 10 次压缩全认出来，
+# 2095 次普通调用误认 4 次（误认了也只演到下一个动作）。Claude 等别家模型没有数据，不猜。
+# 只取数字、类型、模型名和正文长度，不留、不写对话内容
+AGY_COMPACT_AT = 0.993
+AGY_TAIL = 1024 * 1024
+
+
+def antigravity_compacting() -> bool:
+    said = str(event.get("lastUserInput") or "").strip().lower()
+    if said.split(None, 1)[:1] == ["/compact"] and event.get("invocationNum") == 0:
+        return True   # 你自己打的 /compact
+    try:
+        with open(str(event.get("transcriptPath") or ""), "rb") as f:
+            size = f.seek(0, os.SEEK_END)
+            f.seek(max(0, size - AGY_TAIL))
+            rows = f.read().splitlines()
+    except (OSError, ValueError):
+        return False
+    added = 0   # 上一次调用之后新进来的内容（工具结果、你说的话），约 4 个字符算 1 个 token
+    for raw in reversed(rows):
+        try:
+            row = json.loads(raw)
+        except ValueError:
+            continue   # 从中间截开的第一行、正在写的最后一行
+        if not isinstance(row, dict):
+            continue
+        if row.get("type") == "CHECKPOINT":
+            return False   # 刚压缩完
+        if row.get("type") != "PLANNER_RESPONSE" or not isinstance(row.get("input_tokens"), int):
+            added += len(str(row.get("content") or ""))
+            continue
+        model = str(row.get("model") or "").lower()
+        if model and "gemini" not in model:
+            return False
+        limit = 512000 if "gemini-4" in model else 256000
+        used = sum(int(row.get(k) or 0) for k in ("input_tokens", "cache_read_tokens", "output_tokens"))
+        return used + added / 4 >= limit * AGY_COMPACT_AT
+    return False
 
 
 def pose_for_tool(t: str) -> str:
@@ -1004,6 +1048,9 @@ elif name in ("SubagentStop",):
     pose = "thinking"
 elif name in ("BeforeModel", "PreInvocation"):
     pose = "thinking"
+    if arg_event and name == "PreInvocation" and antigravity_compacting():
+        pose = "compact"
+        name = "PreCompact"
 elif name in ("SessionEnd",):
     pose = "sleeping"
 

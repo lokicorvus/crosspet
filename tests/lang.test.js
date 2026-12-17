@@ -37,7 +37,7 @@ test('英文：整句、句式、拆开查，查不到的照旧', () => {
   for (const [a, b] of [['设置…', 'Settings…'], ['更新到 v1.5.0？', 'Update to v1.5.0?'], ['3 分钟前', '3 min ago'], ['GPT · 群星', 'GPT · Stargazer'],
     ['按当前模型换角色；新开的会话生效；上次收到消息：刚刚', 'Character follows the current model; Applies to new sessions; last message just now'],
     ['工作状态 + 余额；完全退出再打开 Harness 生效；上次收到消息：3 分钟前', 'Activity and balance. Fully quit and reopen Harness to apply; last message 3 min ago'],
-    ['更新到 v2？\n\n会自动下载（约 20 MB）、安装并重新打开，设置、角色和 AI 接入都保留。', 'Update to v2?\n\nIt downloads (about 20 MB), installs and reopens by itself. Your settings, characters and AI connections are kept.'],
+    ['更新到 v2？\n\n会自动下载、安装并重新打开，设置、角色和 AI 接入都保留。', 'Update to v2?\n\nIt downloads, installs and reopens by itself. Your settings, characters and AI connections are kept.'],
     ['5小时 剩余 50% · 10:00 重置 · 本周 剩余 80%', '5h 50% left · resets 10:00 · Week 80% left'], ['本周 剩余 8% · 12/3 重置 · 09:05 的数据', 'Week 8% left · resets 12/3 · as of 09:05'],
     ['今天想吃白米饭', '今天想吃白米饭']]) assert.equal(english(a), b)
 })

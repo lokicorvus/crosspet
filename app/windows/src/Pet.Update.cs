@@ -102,7 +102,7 @@ namespace CrossPet
         {
             if (updateSetup != null) { await SelfUpdateSetup(); return; }
             if (updating || !(latestRelease is var (tag, page)) || updateZip == null) return;
-            if (MessageBox.Show($"更新到 {tag}？\n\n会自动下载（约 20 MB）、安装并重新打开，设置、角色和 AI 接入都保留。",
+            if (MessageBox.Show($"更新到 {tag}？\n\n会自动下载、安装并重新打开，设置、角色和 AI 接入都保留。",
                     "CrossPet 更新", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
             updating = true;
             try
@@ -130,6 +130,7 @@ namespace CrossPet
                         }
                     }
                 }
+                await VerifyDownload(zip, tag, "CrossPet-Windows.zip");
                 Js($"setUpdateProgress(100, {Q("下载好了，正在安装…")})");
                 await Task.Run(() => System.IO.Compression.ZipFile.ExtractToDirectory(zip, dir));
                 var root = Path.Combine(dir, "CrossPet");
@@ -150,6 +151,26 @@ namespace CrossPet
                 if (MessageBox.Show("自动更新没成功：" + e.Message + "\n\n要打开下载页手动更新吗？", "CrossPet 更新",
                         MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) Open(page);
             }
+        }
+
+        /// <summary>装之前和 GitHub 发布页登记的 SHA-256 比一下，对不上就不装（#75）。
+        /// 登记的值拿不到（接口限流、连不上）时只记一笔、照常装：和以前一样，不因为查不到就更新不了</summary>
+        async Task VerifyDownload(string file, string tag, string asset)
+        {
+            string expected = null;
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repo}/releases/tags/{Uri.EscapeDataString(tag)}");
+                req.Headers.UserAgent.ParseAdd("CrossPet/" + Store.Version);
+                var res = await http.SendAsync(req);
+                res.EnsureSuccessStatusCode();
+                expected = UpdateHash.Expected(Store.Json.DeserializeObject(await res.Content.ReadAsStringAsync()) as Dictionary<string, object>, asset);
+            }
+            catch (Exception e) { Store.Log("更新：拿不到安装包的校验值: " + e.Message); }
+            if (expected == null) { Store.Log("更新：没有校验值可比，跳过校验"); return; }
+            var ok = await Task.Run(() => { using (var f = File.OpenRead(file)) return UpdateHash.Matches(f, expected); });
+            if (!ok) throw new Exception("下载的安装包和发布页的对不上（可能没下完整）");
+            Store.Log("更新：安装包校验通过");
         }
 
         /// <summary>
@@ -189,6 +210,7 @@ namespace CrossPet
                 // 下了一半、或者拿到的是网页（不是程序）就不装
                 using (var f = File.OpenRead(exe))
                     if (f.Length < 1024 * 1024 || f.ReadByte() != 'M' || f.ReadByte() != 'Z') throw new Exception("下载的安装包不完整");
+                await VerifyDownload(exe, tag, "CrossPet-Windows-Setup.exe");
                 Js($"setUpdateProgress(100, {Q("下载好了，正在安装…")})");
                 Store.Log($"更新（Setup）：{Store.Version} → {tag}");
                 var log = Path.Combine(dir, "setup.log");

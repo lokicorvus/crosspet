@@ -497,7 +497,6 @@ globalThis.EN =
 "已经是最新版本（{0}）。": "You're up to date ({0}).",
 "更新到 {0}？": "Update to {0}?",
 "会自动下载、安装并重新打开，设置、角色和 AI 接入都保留。": "It downloads, installs and reopens by itself. Your settings, characters and AI connections are kept.",
-"会自动下载（约 20 MB）、安装并重新打开，设置、角色和 AI 接入都保留。": "It downloads (about 20 MB), installs and reopens by itself. Your settings, characters and AI connections are kept.",
 "CrossPet 更新": "CrossPet Update",
 "正在下载新版本…": "Downloading the new version…",
 "正在下载新版本 {0#}%…": "Downloading the new version {0}%…",
