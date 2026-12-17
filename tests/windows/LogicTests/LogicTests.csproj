@@ -28,5 +28,7 @@
     <Compile Include="../../../app/windows/src/NotebookScan.cs" />
     <Compile Include="../../../app/windows/src/NotebookPlace.cs" />
     <Compile Include="../../../app/windows/src/CompanionCallRule.cs" />
+    <Compile Include="../../../app/windows/src/PackStore.cs" />
+    <Compile Include="../../../app/windows/src/VersionRule.cs" />
   </ItemGroup>
 </Project>

@@ -13,7 +13,7 @@ extension App {
     }
 
     /// 语义化版本比较：先比 主.次.补丁；一样时正式版比测试版新（1.2.4 < 1.2.5-beta.1 < 1.2.5-beta.2 < 1.2.5）
-    func isNewer(_ tag: String, than current: String) -> Bool {
+    static func isNewer(_ tag: String, than current: String) -> Bool {
         func parse(_ v: String) -> (core: [Int], pre: [String]) {
             let s = v.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
             let parts = s.split(separator: "-", maxSplits: 1).map(String.init)
@@ -50,7 +50,7 @@ extension App {
                 let re = try? NSRegularExpression(pattern: "/releases/tag/([^\"<]+)")
                 let tags = Set((re?.matches(in: text, range: NSRange(text.startIndex..., in: text)) ?? []).compactMap { m in
                     Range(m.range(at: 1), in: text).map { String(text[$0]) } })
-                let newer = tags.filter { self.isNewer($0, than: self.currentVersion) }.sorted { self.isNewer($0, than: $1) }
+                let newer = tags.filter { Self.isNewer($0, than: self.currentVersion) }.sorted { Self.isNewer($0, than: $1) }
                 self.firstWithAsset(newer) { tag in
                     if let tag { self.gotLatest(tag, page: URL(string: "https://github.com/\(self.repoSlug)/releases/tag/\(tag)"), manual: manual) }
                     else { self.checkStable(manual: manual) }
@@ -93,7 +93,7 @@ extension App {
     func gotLatest(_ tag: String, page: URL?, manual: Bool) {
             DispatchQueue.main.async { self.lastUpdateCheck = "\(Self.clock()) " + (tag.isEmpty ? "没拿到版本号" : "最新 \(tag)") }
             DispatchQueue.main.async {
-                if !tag.isEmpty, let page = page, self.isNewer(tag, than: self.currentVersion) {
+                if !tag.isEmpty, let page = page, Self.isNewer(tag, than: self.currentVersion) {
                     let isFresh = self.latestRelease?.tag != tag
                     self.latestRelease = (tag, page)
                     if isFresh || manual { self.js("notifyUpdate(\(self.quote(tag)))") }

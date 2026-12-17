@@ -65,6 +65,7 @@ namespace CrossPet
         // ---------------- 启动 ----------------
         public void Start()
         {
+            try { PackStore.Recover(Store.Data); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }   // 上次换皮肤换到一半停了：先把旧的挪回来
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 
@@ -183,10 +184,11 @@ namespace CrossPet
                     {
                         Store.Settings["lastVersion"] = Store.Version; Store.SaveSettings();
                         // 带上上次的版本：这版（跳过的几版合在一起）有新功能就弹「新功能」卡片（见 whats-new.js）
-                        if (last != null && Newer(Store.Version, last)) Js($"justUpdated({Q("v" + Store.Version)}, {Q(last)})");
+                        if (last != null && VersionRule.Newer(Store.Version, last)) Js($"justUpdated({Q("v" + Store.Version)}, {Q(last)})");
                     }
                     ready = true;
                     // 多桌宠：开关关着时页面不会再发列表，额外的窗口直接关掉；开着时等页面热身完发完整列表再对齐（崩溃恢复、渲染出错重启后也一样）
+                    StartSkinPacks();
                     CompanionsMainReloaded();
                     PushMultiPets();
                     ApplyMainPet();   // 固定了主桌宠：换成她（页面不换，外壳自己换）
@@ -210,7 +212,8 @@ namespace CrossPet
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页
                         if (m.TryGetValue("openSettings", out var tab) && tab is string t) { OpenSettings(t); return; }
-                        // 按时段换衣服（网页层判断好了时段）：只换这个角色已有的衣服，不切换当前角色（和 macOS 的 handlePet 一致）
+                        HandlePackMessage(m);        // 皮肤下载：packGet / packCancel / skinRows
+                        // 按时段换衣服、皮肤下完换上（网页层判断好了）：只换这个角色已有的衣服，不切换当前角色（和 macOS 的 handlePet 一致）
                         if (m.TryGetValue("wear", out var wv) && wv is Dictionary<string, object> w && w.TryGetValue("id", out var wi) && wi is string wid
                             && w.TryGetValue("skin", out var ws) && ws is string wskin && Characters().Any(c => c.id == wid)
                             && (wskin == "" || (Store.SkinChoices.TryGetValue(wid, out var wl) && wl.Any(x => x.id == wskin))))

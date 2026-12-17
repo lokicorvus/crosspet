@@ -79,6 +79,13 @@ namespace CrossPet
         public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "single" || s == "off") ? s : "double";
         public static Dictionary<string, object> Names => (Dictionary<string, object>)Settings["names"];
 
+        /// <summary>随程序走的皮肤目录：有哪些皮肤、哪个版本、下载哪个文件。没有是 null</summary>
+        public static Dictionary<string, object> SkinCatalog() => ReadJson(Path.Combine(Install, "web", "skins", "catalog.json"));
+        public static Dictionary<string, string> CatalogVersions(Dictionary<string, object> catalog) =>
+            (catalog.TryGetValue("skins", out var v) && v is object[] list ? list : new object[0]).OfType<Dictionary<string, object>>()
+                .Where(s => s.TryGetValue("id", out var i) && i is string && s.TryGetValue("version", out var n) && n is string)
+                .ToDictionary(s => (string)s["id"], s => (string)s["version"]);
+
         /// <summary>
         /// 和 macOS 版一样：内置角色每次启动整份覆盖（这样更新后能拿到新立绘），用户自己加的角色文件夹不动；
         /// 钩子脚本复制到数据目录；前台程序 → 角色的对照表第一次才放，之后用户改了就留着。
@@ -89,8 +96,10 @@ namespace CrossPet
             Directory.CreateDirectory(State);
             Directory.CreateDirectory(Path.Combine(Data, "events"));   // 钩子 / 插件的事件记录（反馈用）；Claude Code 的 mod 只能写文件、不能建文件夹
             var src = Path.Combine(Install, "characters");
+            var catalog = SkinCatalog(); var versions = catalog == null ? null : CatalogVersions(catalog);
             foreach (var dir in Directory.GetDirectories(src))
             {
+                if (!PackStore.ShouldSync(dir, versions)) continue;   // 安装目录里残留的旧皮肤
                 var dst = Path.Combine(Characters, Path.GetFileName(dir));
                 try { if (Directory.Exists(dst)) Directory.Delete(dst, true); CopyDir(dir, dst); }
                 catch (Exception e) { Log("同步角色失败 " + dir + ": " + e.Message); }

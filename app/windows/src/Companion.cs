@@ -380,7 +380,7 @@ namespace CrossPet
                 {
                     var k = sid;
                     var i = new Forms.ToolStripMenuItem(sname) { Checked = worn == k };
-                    i.Click += (_, __) => { try { pet.Wear(ch, k); } catch (Exception e) { Store.Log("菜单出错: " + e); } };
+                    i.Click += (_, __) => { try { pet.PickedByHand(); pet.Wear(ch, k); } catch (Exception e) { Store.Log("菜单出错: " + e); } };
                     outfit.DropDownItems.Add(i);
                 }
                 menu.Items.Add(outfit);

@@ -106,7 +106,7 @@ extension App {
         if last != currentVersion {
             defaults.set(currentVersion, forKey: "lastVersion")
             // 带上上次的版本：这版（跳过的几版合在一起）有新功能就弹「新功能」卡片（见 whats-new.js）
-            if last != nil, isNewer(currentVersion, than: last!) { js("justUpdated(\(quote("v" + currentVersion)), \(quote(last!)))") }
+            if last != nil, Self.isNewer(currentVersion, than: last!) { js("justUpdated(\(quote("v" + currentVersion)), \(quote(last!)))") }
         }
     }
 

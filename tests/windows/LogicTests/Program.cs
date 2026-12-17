@@ -514,6 +514,8 @@ static class Program
             Check("hub：没写端口 = port 为 null（回头查监听端口）", h3 != null && h3.Value.port == null);
         }
 
+        PackTests.Run(Check);
+
         Console.WriteLine(fails == 0 ? "全部通过" : $"{fails} 项失败");
         return fails == 0 ? 0 : 1;
     }

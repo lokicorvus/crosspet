@@ -54,4 +54,6 @@ check recover-missing ok "$(run recover "$R")"; check recover-missing-back old "
 mkdir -p "$R/downloads/old/characters/gpt-x"; echo older > "$R/downloads/old/characters/gpt-x/a"
 check recover-done ok "$(run recover "$R")"; check recover-done-kept old "$(cat "$R/characters/gpt-x/a" 2>/dev/null)"
 check recover-clean no "$([ -e "$R/downloads" ] && echo yes || echo no)"
+# 皮肤包的发布页 tag 叫 packs，检查更新时不能当成新版本
+check newer "no no yes" "$("$BIN" --pack-probe newer packs 1.4.3) $("$BIN" --pack-probe newer packs 1.5.0-beta.1) $("$BIN" --pack-probe newer v1.5.0 1.4.3)"
 exit $fail

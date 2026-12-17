@@ -50,7 +50,7 @@ namespace CrossPet
                     if (i >= 0) { tag = Uri.UnescapeDataString(final.Substring(i + 5)); fromPage = true; }
                 }
                 }
-                if (tag != null && Newer(tag, Store.Version))
+                if (tag != null && VersionRule.Newer(tag, Store.Version))
                 {
                     var url = body != null && body.TryGetValue("html_url", out var u) && u is string s && s.StartsWith("https://github.com/") ? s : $"https://github.com/{Repo}/releases/tag/{tag}";
                     var first = latestRelease?.tag != tag;
@@ -237,8 +237,8 @@ namespace CrossPet
             {
                 var text = await http.GetStringAsync($"https://github.com/{Repo}/releases.atom");
                 var tags = System.Text.RegularExpressions.Regex.Matches(text, "/releases/tag/([^\"<]+)").Cast<System.Text.RegularExpressions.Match>()
-                    .Select(m => Uri.UnescapeDataString(m.Groups[1].Value)).Distinct().Where(t => Newer(t, Store.Version)).ToList();
-                tags.Sort((x, y) => Newer(x, y) ? -1 : Newer(y, x) ? 1 : 0);
+                    .Select(m => Uri.UnescapeDataString(m.Groups[1].Value)).Distinct().Where(t => VersionRule.Newer(t, Store.Version)).ToList();
+                tags.Sort((x, y) => VersionRule.Newer(x, y) ? -1 : VersionRule.Newer(y, x) ? 1 : 0);
                 foreach (var t in tags)
                 {
                     var asset = Store.SetupManaged ? "CrossPet-Windows-Setup.exe" : "CrossPet-Windows.zip";
@@ -249,36 +249,6 @@ namespace CrossPet
             }
             catch (Exception e) { Store.Log("检查测试版更新失败: " + e.Message); }
             return null;
-        }
-
-        public static bool Newer(string tag, string cur)
-        {
-            (int[] core, string[] pre) P(string v)
-            {
-                var parts = v.Trim().TrimStart('v', 'V').Split(new[] { '-' }, 2);
-                return (parts[0].Split('.').Select(x => int.TryParse(x, out var n) ? n : 0).ToArray(),
-                        parts.Length > 1 ? parts[1].Split('.') : new string[0]);
-            }
-            var a = P(tag); var b = P(cur);
-            for (int i = 0; i < Math.Max(3, Math.Max(a.core.Length, b.core.Length)); i++)
-            {
-                var x = i < a.core.Length ? a.core[i] : 0; var y = i < b.core.Length ? b.core[i] : 0;
-                if (x != y) return x > y;
-            }
-            if (a.pre.Length == 0 || b.pre.Length == 0) return a.pre.Length == 0 && b.pre.Length > 0;   // 正式版 > 同号测试版
-            for (int i = 0; i < Math.Max(a.pre.Length, b.pre.Length); i++)
-            {
-                if (i >= a.pre.Length) return false;
-                if (i >= b.pre.Length) return true;
-                string x = a.pre[i], y = b.pre[i];
-                if (x == y) continue;
-                bool xn = int.TryParse(x, out var nx), yn = int.TryParse(y, out var ny);
-                if (xn && yn) return nx > ny;
-                if (xn) return false;   // 数字段比文字段小（semver 规则）
-                if (yn) return true;
-                return string.CompareOrdinal(x, y) > 0;
-            }
-            return false;
         }
     }
 }

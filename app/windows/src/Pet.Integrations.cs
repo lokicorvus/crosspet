@@ -154,6 +154,7 @@ namespace CrossPet
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
                 ["appClick"] = Store.AppClick, ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
+                ["skinPacks"] = skinPacks, ["skinRows"] = skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
                 ["characters"] = Characters().Select(c =>
                 {
                     var info = Store.ReadJson(Path.Combine(Store.Characters, c.id, "character.json"));
@@ -162,6 +163,7 @@ namespace CrossPet
                         ["id"] = c.id, ["name"] = c.name,
                         ["defaultName"] = info?["name"] as string ?? c.id,
                         ["accent"] = info?["accent"] as string,
+                        ["outfit"] = Store.BaseOutfit.TryGetValue(c.id, out var own) && own != null ? own : "原版",
                         ["images"] = CardImages.Of(Store.Characters, c.id, Store.DataHost),   // 角色页卡片图（原版）
                         ["custom"] = Store.Names.TryGetValue(c.id, out var n) ? n as string ?? "" : "",
                     };
@@ -261,13 +263,19 @@ namespace CrossPet
                             break;
                         case "edgeDock": Store.Settings["edgeDock"] = on; Store.SaveSettings(); if (!on) Undock(); break;
                         case "login": if (on != LoginEnabled) ToggleLogin(); break;
-                        case "character": if (value is string id) SwitchTo(id, "manual", "settings"); break;
+                        case "character": if (value is string id) { PickedByHand(); SwitchTo(id, "manual", "settings"); } break;
                     }
                     CompanionsSettingChanged(key);   // 共用的设置额外那几只跟着
                     break;
                 case "skin":   // 换衣服：记下来，重新载入立绘，并换成这个角色
                     if (msg.TryGetValue("id", out var kid) && kid is string skinId && Characters().Any(x => x.id == skinId) && msg.TryGetValue("skin", out var kv) && kv is string skinName)
-                    { Wear(skinId, skinName); SwitchTo(skinId, "skin", skinName); }
+                    { PickedByHand(); Wear(skinId, skinName); SwitchTo(skinId, "skin", skinName); }
+                    break;
+                case "skinGet":      // 点了还没下载的皮肤：交给桌宠页面排队
+                    if (msg.TryGetValue("skin", out var sg) && sg is string getSkin) Js($"skinCommand({{ get: {Q(getSkin)} }})");
+                    break;
+                case "skinCancel":
+                    if (msg.TryGetValue("skin", out var sc) && sc is string cancelSkin) Js($"skinCommand({{ cancel: {Q(cancelSkin)} }})");
                     break;
                 case "rename":
                     if (msg.TryGetValue("id", out var rid) && rid is string cid && Characters().Any(x => x.id == cid))

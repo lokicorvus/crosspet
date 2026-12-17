@@ -139,6 +139,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--pack-probe") {
         print(PackStore.shouldSync(url(1), catalog: (try? JSONSerialization.jsonObject(with: Data(a[2].utf8))) as? [String: Any]) ? "yes" : "no")
     case "install" where a.count >= 5:
         do { try PackStore.install(zips: a.dropFirst(4).map { URL(fileURLWithPath: $0) }, id: a[2], version: a[3], folder: "characters", root: url(1)); print("ok") } catch { print("failed") }
+    case "newer" where a.count == 3: print(App.isNewer(a[1], than: a[2]) ? "yes" : "no")
     case "recover" where a.count == 2: PackStore.recover(root: url(1)); print("ok")
     default: print("参数不对"); exit(1)
     }
