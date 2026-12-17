@@ -336,11 +336,11 @@ static class Program
         Check("卡片图：portrait、portrait-card、avatar 不算姿态", !CardImages.IsSprite("portrait") && !CardImages.IsSprite("portrait-card") && !CardImages.IsSprite("avatar") && CardImages.IsSprite("idle") && CardImages.IsSprite("happy-2"));
         var cardRoot = Path.Combine(Path.GetTempPath(), "crosspet-cards-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(cardRoot, "deepseek"));
-        foreach (var f in new[] { "idle.webp", "idle-blink.webp", "portrait.webp", "avatar.png", "happy.webp" }) File.WriteAllText(Path.Combine(cardRoot, "deepseek", f), "");
+        foreach (var f in new[] { "idle.webp", "idle-blink.webp", "portrait.webp", "avatar.png", "happy.webp", "mini.webp" }) File.WriteAllText(Path.Combine(cardRoot, "deepseek", f), "");
         Directory.CreateDirectory(Path.Combine(cardRoot, "mine"));
         File.WriteAllText(Path.Combine(cardRoot, "mine", "default.png"), "");
         var ci = CardImages.Of(cardRoot, "deepseek", "crosspet.data");
-        Check("卡片图：有展示图、头像和待机图", ci.Count == 3 && (string)ci["avatar"] == "https://crosspet.data/characters/deepseek/avatar.png" && (string)ci["portrait"] == "https://crosspet.data/characters/deepseek/portrait.webp" && (string)ci["idle"] == "https://crosspet.data/characters/deepseek/idle.webp");
+        Check("卡片图：有展示图、头像、待机图和小帮手", ci.Count == 4 && (string)ci["mini"] == "https://crosspet.data/characters/deepseek/mini.webp" && (string)ci["avatar"] == "https://crosspet.data/characters/deepseek/avatar.png" && (string)ci["portrait"] == "https://crosspet.data/characters/deepseek/portrait.webp" && (string)ci["idle"] == "https://crosspet.data/characters/deepseek/idle.webp");
         Check("卡片图：只有 default 的自定义角色什么都不给", CardImages.Of(cardRoot, "mine", "crosspet.data").Count == 0);
         Check("卡片图：文件夹不存在也不出错", CardImages.Of(cardRoot, "nobody", "crosspet.data").Count == 0);
         Directory.Delete(cardRoot, true);

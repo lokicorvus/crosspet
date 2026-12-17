@@ -11,7 +11,7 @@ extension App {
     func cardImages(_ id: String) -> [String: String] {
         let dir = charactersDir.appendingPathComponent(id)
         var d: [String: String] = [:]
-        for stem in ["portrait", "portrait-card", "avatar", "idle"] {   // portrait-card：卡片用的小图
+        for stem in ["portrait", "portrait-card", "avatar", "idle", "mini"] {   // portrait-card：卡片用的小图；mini：小帮手（外观页的格子）
             if let f = ["webp", "png"].map({ dir.appendingPathComponent("\(stem).\($0)") }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
                 d[stem] = f.absoluteString
             }

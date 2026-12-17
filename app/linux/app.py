@@ -574,6 +574,21 @@ class CrossPetApp:
         return v if v in ("text", "off") else "bar"
 
     @staticmethod
+    def clean_mini_slots(v: Any) -> dict[str, list[str]]:
+        """小帮手的格子（设置「外观」页）：{ 角色 id: 六个小帮手 id，空着是 "" }；下标的意思见 mini-helper.js 的 SPOTS"""
+        if not isinstance(v, dict):
+            return {}
+        return {
+            cid: list(ids)
+            for cid, ids in v.items()
+            if isinstance(cid, str) and isinstance(ids, list) and len(ids) == 6 and all(isinstance(x, str) for x in ids)
+        }
+
+    @property
+    def mini_slots(self) -> dict[str, list[str]]:
+        return self.clean_mini_slots(self.config.get("miniSlots"))
+
+    @staticmethod
     def clean_peak_skins(v: Any) -> dict[str, dict[str, str]]:
         if not isinstance(v, dict):
             return {}
@@ -759,7 +774,7 @@ class CrossPetApp:
     def card_images(self, char_id: str) -> dict[str, str]:
         d = self.characters_dir / char_id
         out: dict[str, str] = {}
-        for stem in ("portrait", "portrait-card", "avatar", "idle"):
+        for stem in ("portrait", "portrait-card", "avatar", "idle", "mini"):
             for ext in ("webp", "png"):
                 f = d / f"{stem}.{ext}"
                 if f.exists():
@@ -1070,6 +1085,7 @@ class CrossPetApp:
             f"setShowName({str(self.show_name).lower()}); "
             f"setShowMinis({str(self.show_minis).lower()}); "
             f"setMinisFrom({_js_quote(self.minis_from)}); "
+            f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)}); "
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setEggsEnabled({str(self.eggs_enabled).lower()}); "
             f"setPowerSave({str(self.power_save).lower()}); "
@@ -1967,7 +1983,7 @@ class CrossPetApp:
         elif key in ("textSize", "textLinked"):
             for c in self.companions.values():
                 c.apply_sizes(anchor="feet")
-        elif key in ("showName", "showMinis", "minisFrom", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle"):
+        elif key in ("showName", "showMinis", "minisFrom", "miniSlots", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle"):
             self.companions_js(self.companion_look_js)
         elif key == "edgeDock" and not self.edge_dock_enabled:
             for c in self.companions.values():
@@ -1981,6 +1997,7 @@ class CrossPetApp:
             f"setShowName({str(self.show_name).lower()}); "
             f"setShowMinis({str(self.show_minis).lower()}); "
             f"setMinisFrom({_js_quote(self.minis_from)}); "
+            f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)}); "
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setPowerSave({str(self.power_save).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
@@ -3136,6 +3153,7 @@ class CrossPetApp:
             "showName": self.show_name,
             "showMinis": self.show_minis,
             "minisFrom": self.minis_from,
+            "miniSlots": self.mini_slots,
             "eggs": self.eggs_enabled,
             "hideFullscreen": self.hide_in_fullscreen,
             "aura": self.aura_mode,
@@ -3322,6 +3340,9 @@ class CrossPetApp:
                 on = bool(val)
                 self.config.set("codexResets", on)
                 self.js(f"setCodexResets({str(on).lower()})")
+            elif key == "miniSlots":
+                self.config.set("miniSlots", self.clean_mini_slots(val))
+                self.js(f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)})")
             elif key == "peakSkins":
                 self.config.set("peakSkins", self.clean_peak_skins(val))
                 self.js(f"setPeakSkins({self.peak_skins_json})")

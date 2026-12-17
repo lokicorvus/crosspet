@@ -378,6 +378,14 @@ class AppAndCompanionV143Tests(unittest.TestCase):
             inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": None})
             self.assertEqual(inst.app_targets, {})
 
+    def test_mini_slots_saved_and_pushed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            good = ["gpt", "", "claude", "", "", ""]
+            inst.handle_settings({"cmd": "set", "key": "miniSlots", "value": {"claude": good, "gpt": ["短了"], "x": "坏的"}})
+            self.assertEqual(inst.mini_slots, {"claude": good})
+            self.assertEqual(inst.js_calls, [f"setMiniSlots({json.dumps({'claude': good})})"])
+
     def test_solo_pet_stays_and_manual_switch_refixes(self):
         with tempfile.TemporaryDirectory() as tmp:
             inst = self._make_stub_app(Path(tmp))

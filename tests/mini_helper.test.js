@@ -112,3 +112,28 @@ test('spots_stay_inside_canvas_and_apart', () => {
       assert.ok(Math.abs(s[i].x - s[j].x) >= 16 || Math.abs(s[i].y - s[j].y) >= 10, `n=${n} ${i}/${j}`)
   }
 })
+
+// ---- 自己摆的格子（设置「外观」页）----
+test('crew：自己摆过格子就按摆的来，站位跟着格子；没送过的、没有的那格空着', () => {
+  const m = { characters: Object.fromEntries(['claude', 'gemini', 'kimi', 'qwen'].map(id => [id, { poses: { mini: [`file:///${id}/mini.webp`] } }])) }
+  const rec = { points: 200, shown: 2 }
+  const opts = { manifest: m, levelOf: p => p >= 100 ? 2 : 0, store: { 'claude+gemini': rec, 'claude+kimi': rec, 'claude+qwen': { points: 200, shown: 1 } } }
+  const at = (slots, more) => M.crew('claude', { ...opts, slots, ...more }).map(e => [e.id, e.spot.x])
+  assert.deepEqual(at(['', 'kimi', '', '', 'claude', '']), [['kimi', -88], ['claude', 104]])
+  assert.deepEqual(at(['', 'kimi', '', '', '', ''], { friends: false }), [['kimi', -88]])   // 「只有她自己的」只管自动排
+  assert.deepEqual(at(['qwen', 'nobody', 'kimi', 'kimi', '', '']), [['kimi', 42]])   // 还没送的、删了的空着；重复的只留一个
+  assert.deepEqual(at(['', '', '', '', '', '']), [])
+  // 刚送来的先站第一个空格；满了顶掉最后一格；已经在格子里的不多站一个
+  assert.deepEqual(at(['claude', '', '', '', '', ''], { guest: 'gemini' }), [['claude', 88], ['gemini', -88]])
+  assert.deepEqual(at(['gemini', '', '', '', '', ''], { guest: 'gemini' }), [['gemini', 88]])
+})
+test('autoSlots：自动排的放进格子，位置和桌面上的左右、前后一致', () => {
+  for (let n = 0; n <= 6; n++) {
+    const ids = [...'abcdef'].slice(0, n), slots = M.autoSlots(ids), spots = M.spotsFor(n), six = M.spotsFor(6)
+    assert.equal(slots.length, 6)
+    ids.forEach((id, i) => {
+      const s = six[slots.indexOf(id)]
+      assert.deepEqual([Math.sign(s.x), s.y], [Math.sign(spots[i].x), spots[i].y], `n=${n} ${id}`)
+    })
+  }
+})

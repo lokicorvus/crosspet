@@ -31,6 +31,18 @@ extension App {
         guard let data = try? JSONSerialization.data(withJSONObject: peakSkins), let s = String(data: data, encoding: .utf8) else { return "{}" }
         return s
     }
+    /// 小帮手的格子（设置「外观」页）：{ 角色 id: 六个小帮手 id，空着是 "" }。自己摆过的角色才有；下标的意思见 mini-helper.js 的 SPOTS
+    var miniSlots: [String: [String]] { Self.cleanMiniSlots(defaults.dictionary(forKey: "miniSlots")) }
+    static func cleanMiniSlots(_ v: Any?) -> [String: [String]] {
+        (v as? [String: Any] ?? [:]).compactMapValues { x in
+            guard let ids = x as? [String], ids.count == 6 else { return nil }
+            return ids
+        }
+    }
+    var miniSlotsJSON: String {
+        guard let data = try? JSONSerialization.data(withJSONObject: miniSlots), let s = String(data: data, encoding: .utf8) else { return "{}" }
+        return s
+    }
     var codexResets: Bool { defaults.bool(forKey: "codexResets") }   // Codex 重置提醒（默认关，数据来自 codex-resets.com）
     /// 省电模式（默认关）：特效每秒 15 帧、闲着 10 秒就停（平时 30 帧、30 秒）
     var powerSave: Bool { defaults.bool(forKey: "powerSave") }

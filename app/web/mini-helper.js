@@ -43,6 +43,12 @@
     const k = Math.max(0, Math.min(n, SPOTS.length))
     return (k <= FEW.length ? FEW : SPOTS).slice(0, k).map(([x, y]) => ({ x, y }))
   }
+  // 六个格子（设置「外观」页的装备栏，下标就是 SPOTS 的）。自动排的放进格子：3 个以内都在右边三格，再多就按顺序
+  const autoSlots = ids => {
+    const out = SPOTS.map(() => '')
+    ids.slice(0, SPOTS.length).forEach((id, i) => { out[ids.length <= FEW.length ? i * 2 : i] = id })
+    return out
+  }
 
   // 帧序列 → background-position 的关键帧（配 steps(1) 用）
   const pos = name => `${(FRAMES.indexOf(name) / (FRAMES.length - 1) * 100).toFixed(4)}% 0`
@@ -226,15 +232,16 @@ html.tucked .mini { visibility: hidden; }`
     return {
       setCrew(list) {
         const next = (list || []).filter(c => c && c.id && c.sheet).slice(0, MAX_CREW)
-        const same = next.length === order.length && next.every((c, i) => order[i].id === c.id)
+        const spots = spotsFor(next.length)
+        const spotOf = (c, i) => c.spot || spots[i]
+        const same = next.length === order.length && next.every((c, i) => order[i].id === c.id && order[i].spot.x === spotOf(c, i).x && order[i].spot.y === spotOf(c, i).y)
         const keep = new Set(next.map(c => c.id))
         for (const [id, m] of members) if (!keep.has(id)) { stop(m); m.el.remove(); members.delete(id) }
         order = next.map(c => members.get(c.id) || members.set(c.id, make(c)).get(c.id))
-        const spots = spotsFor(order.length)
         next.forEach((c, i) => {   // 换衣服只换图，不重建、不打断动画
           const m = order[i]
           if (m.sheet !== c.sheet) { m.sheet = c.sheet; m.spr.style.backgroundImage = `url("${c.sheet.replace(/"/g, '%22')}")` }
-          m.spot = spots[i]
+          m.spot = spotOf(c, i)
         })
         if (!same) render()
       },
@@ -276,8 +283,20 @@ html.tucked .mini { visibility: hidden; }`
 
   // 该显示哪几个：她自己（有图的话）排第一，后面是好感度到 2 级的好友，按分数从高到低；
   // 好友多了按「今天 + 她的 id」每天轮换，同一天不变。friends: false（设置「只有她自己的」）就只要她自己
+  // slots：自己摆过位置（六个 id，空着是 ''），按摆的来，不轮换、不看 friends；已经没有的那格空着。
+  // guest：刚送来、还没放进格子的那个，送礼那一幕先站到第一个空格（没有空格就顶掉最后一格）
   const MAX_CREW = 6
-  function crew(receiver, { store = {}, manifest = {}, today = '', levelOf = () => 0, friends: withFriends = true } = {}) {
+  function crew(receiver, opts = {}) {
+    if (!Array.isArray(opts.slots)) return autoCrew(receiver, opts)
+    const all = pool(receiver, opts), find = id => id && all.find(e => e.id === id)
+    const at = SPOTS.map((_, i) => find(opts.slots[i]) || null)
+    const guest = find(opts.guest)
+    if (guest && !at.includes(guest)) at[at.includes(null) ? at.indexOf(null) : at.length - 1] = guest
+    return at.flatMap((e, i) => e && at.indexOf(e) === i ? [{ ...e, spot: { x: SPOTS[i][0], y: SPOTS[i][1] } }] : [])
+  }
+  // 能选的全部：她自己 + 已经送过的好友，不限个数
+  const pool = (receiver, opts = {}) => autoCrew(receiver, { ...opts, friends: true, max: Infinity })
+  function autoCrew(receiver, { store = {}, manifest = {}, today = '', levelOf = () => 0, friends: withFriends = true, max = MAX_CREW } = {}) {
     const chars = (manifest && manifest.characters) || {}
     const entry = id => ({ id, sheet: sheetOf(id, chars[id]), move: moveOf(id, chars[id]) })
     const self = chars[receiver] && !chars[receiver].egg ? entry(receiver) : null
@@ -296,7 +315,7 @@ html.tucked .mini { visibility: hidden; }`
       if (e.sheet) friends.push({ e, points })
     }
     friends.sort((a, b) => b.points - a.points)
-    const room = MAX_CREW - mine.length
+    const room = max - mine.length
     let pick = friends
     if (friends.length > room) {
       const rnd = seeded(`${today}|${receiver}`)
@@ -307,7 +326,7 @@ html.tucked .mini { visibility: hidden; }`
     return mine.concat(pick.map(f => f.e))
   }
 
-  const api = { FRAMES, moodOf, moveOf, crew, MAX_CREW, spotsFor }
+  const api = { FRAMES, moodOf, moveOf, crew, pool, autoSlots, MAX_CREW, spotsFor }
   root.MiniHelper = Object.assign({ attach }, api)
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)
