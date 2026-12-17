@@ -23,7 +23,9 @@ namespace CrossPet
         [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-        [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetProcessTimes(IntPtr process, out long creation, out long exit, out long kernel, out long user);
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder name, ref int size);
 
@@ -195,11 +197,63 @@ namespace CrossPet
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd, int command);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr hwnd);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int max);
+
+        /// <summary>仅在识别已接入的 Web AI 浏览器窗口时读取标题，绝不落盘或外发。</summary>
+        public static string ForegroundTitle() => WindowTitle(GetForegroundWindow());
+
+        static string WindowTitle(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero) return "";
+            var len = GetWindowTextLength(hwnd);
+            if (len <= 0) return "";
+            var sb = new StringBuilder(Math.Min(len + 1, 512));
+            return GetWindowText(hwnd, sb, sb.Capacity) > 0 ? sb.ToString() : "";
+        }
+
+        static readonly DateTime NativeUnixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        const double ProcessStartToleranceSeconds = 15.0;
+
+        /// <summary>判断 PID 对应进程是否仍存活；提供 expectedStartedAt（Unix 秒）时同时校验创建时间，防止 Windows PID 复用误判。</summary>
+        public static bool IsProcessAlive(int pid, double expectedStartedAt = 0)
+        {
+            if (pid <= 0) return false;
+            var h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+            if (h == IntPtr.Zero) return Marshal.GetLastWin32Error() == 5;   // ERROR_ACCESS_DENIED：进程存在但无权查询
+            try
+            {
+                if (!GetExitCodeProcess(h, out var code) || code != 259) return false;   // STILL_ACTIVE
+                if (expectedStartedAt > 0 && GetProcessTimes(h, out var createdFt, out _, out _, out _))
+                {
+                    var createdSec = (DateTime.FromFileTimeUtc(createdFt) - NativeUnixEpoch).TotalSeconds;
+                    if (Math.Abs(createdSec - expectedStartedAt) > ProcessStartToleranceSeconds) return false;
+                }
+                return true;
+            }
+            finally { CloseHandle(h); }
+        }
 
         internal static bool FocusDesktopWindow(IntPtr target)
         {
             if (IsIconic(target)) ShowWindowAsync(target, 9); // SW_RESTORE
             return SetForegroundWindow(target);
+        }
+
+        internal static IntPtr FindBrowserWindowByTitle(System.Collections.Generic.IEnumerable<string> browsers, string titleFragment)
+        {
+            if (string.IsNullOrWhiteSpace(titleFragment)) return IntPtr.Zero;
+            var set = new System.Collections.Generic.HashSet<string>(browsers, StringComparer.OrdinalIgnoreCase);
+            IntPtr found = IntPtr.Zero;
+            EnumWindows((hwnd, _) =>
+            {
+                if (!IsWindowVisible(hwnd) || (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0) return true;
+                if (DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return true;
+                if (!set.Contains(WindowExe(hwnd))) return true;
+                if (!WebApps.MatchesWindowTitle(WindowTitle(hwnd), titleFragment)) return true;
+                found = hwnd;
+                return false;
+            }, IntPtr.Zero);
+            return found;
         }
 
         internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables, string exactPath = null)

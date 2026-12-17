@@ -19,6 +19,15 @@ namespace CrossPet
             if (sameSession && RunningClient.DesktopAgent(exe, hasWindow, seenWindow)) Desktops.Add(pid);
         }
 
+        // 本机 Web AI（例如 dsh web）：后端进程存活时计入在跑、退出与待命检测。
+        public void AddWeb(string client, int pid)
+        {
+            if (string.IsNullOrWhiteSpace(client) || pid <= 0) return;
+            Present.Add(client);
+            Running.Add(client);
+            Desktops.Add(pid);
+        }
+
         // 同一个客户端可能用不同家的模型，每个客户端要和所有角色配一遍。
         public List<string> Keys(List<string> ids) =>
             Running.SelectMany(cl => ids.Select(id => id + "@" + cl)).OrderBy(k => k, StringComparer.Ordinal).ToList();

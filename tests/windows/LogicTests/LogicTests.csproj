@@ -36,5 +36,6 @@
     <Compile Include="../../../app/windows/src/ResourceSync.cs" />
     <Compile Include="../../../app/windows/src/PackStore.cs" />
     <Compile Include="../../../app/windows/src/VersionRule.cs" />
+    <Compile Include="../../../app/windows/src/WebApps.cs" />
   </ItemGroup>
 </Project>
