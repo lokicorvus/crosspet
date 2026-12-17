@@ -587,5 +587,133 @@
     "X:闹别扭拉帽檐时别戳我呀！|G:……不气了？": "X:Don't poke when I hide my hat!|G:...Not mad anymore?",
     "X:通宵剪片，谢谢你陪我熬夜|G:……早点睡。我守着。": "X:Thanks for staying up to edit.|G:...Sleep early. I'll watch.",
     "X:大制作收尾，一起喊杀青？|G:……杀青。|X:哇！听到你喊这句值了！": "X:Big shoot's done! Call wrap?|G:...That's a wrap.|X:Whoa! Worth everything!"
+  },
+  "穿「圣诞奇迹」：出场（每句 45）": {
+    "换好了。它也跟来了。": "Changed. It tagged along."
+  },
+  "穿「圣诞奇迹」：被夸、关系升级（每句 45）": {
+    "嗯。红袍还算合身。": "Mm. The red robe fits well.",
+    "多谢。蝴蝶结是它缠上的。": "Thanks. It tied the bow.",
+    "请多关照。它倒是很喜欢你。": "Good to meet you. It likes you.",
+    "嗯，信任你。它也是。": "Mm. I trust you. So does it.",
+    "有你在，这里很安稳。": "Feels steady with you here."
+  },
+  "穿「圣诞奇迹」：闲着（每句 45）": {
+    "……嗯。我在。": "...Mm. I'm here.",
+    "盖子又被它顶开了。": "It nudged the lid open again."
+  },
+  "穿「圣诞奇迹」：用户在打字、她在听（每句 45）": {
+    "说吧，听着呢。": "Go on. Listening.",
+    "嗯，它也在肩上听着。": "Mm. It's listening from my shoulder."
+  },
+  "穿「圣诞奇迹」：在想（每句 45）": {
+    "它在学我思考。……别理它。": "It's copying me. ...Ignore it."
+  },
+  "穿「圣诞奇迹」：在读资料（每句 45）": {
+    "翻完这页。": "Finishing this page.",
+    "别挡着字，退后点。": "Back up. You're blocking the text."
+  },
+  "穿「圣诞奇迹」：在写东西（每句 45）": {
+    "正在写了。": "Writing.",
+    "……它踩到回车键了。": "...It stepped on Enter."
+  },
+  "穿「圣诞奇迹」：在跑命令、动手干活（每句 45）": {
+    "交给我处理。": "On it.",
+    "抓紧胳膊，开工了。": "Hold on tight. Starting now."
+  },
+  "穿「圣诞奇迹」：在网上搜（每句 45）": {
+    "查一下线索。": "Checking leads.",
+    "小龙，放大镜拿稳点。": "Hold the lens steady, little dragon."
+  },
+  "穿「圣诞奇迹」：派小帮手去干活（每句 45）": {
+    "去吧，按指示办。": "Go. Follow the plan.",
+    "卷轴抱好，别跑丢了。": "Hold the scroll. Don't get lost."
+  },
+  "穿「圣诞奇迹」：一件事干完了（每句 45）": {
+    "完成了。还算顺利。": "Done. Went smoothly.",
+    "做得不错。举高一点。": "Not bad. Up you go."
+  },
+  "穿「圣诞奇迹」：一件大活干完了（每句 45）": {
+    "意料之中的结果。": "As expected.",
+    "奖杯归我，桂冠归它。": "Trophy's mine. Crown's for it."
+  },
+  "穿「圣诞奇迹」：出错了（每句 45）": {
+    "……失误了。": "...My mistake.",
+    "别乱动，丝带越缠越紧了。": "Hold still. The ribbon's tightening."
+  },
+  "穿「圣诞奇迹」：吓一跳（每句 45）": {
+    "别突然从盒子里蹦出来。": "Don't pop out of the box like that."
+  },
+  "穿「圣诞奇迹」：被用户摸头（每句 45）": {
+    "……手拿开。别碰角。": "...Hands off. Not the horns.",
+    "连你也跟着往头顶爬吗。": "Climbing on my head too now?"
+  },
+  "穿「圣诞奇迹」：睡着了（每句 45）": {
+    "……别吵。": "...Quiet.",
+    "尾巴很重……算了，睡吧。": "Heavy tail... Fine. Sleep."
+  },
+  "穿「圣诞奇迹」：额度快用完了（每句 45）": {
+    "额度所剩无几了。": "Quota's nearly gone.",
+    "它也挂不动了。歇会儿。": "It's worn out too. Short break."
+  },
+  "穿「圣诞奇迹」：闲着哼歌（每句 45）": {
+    "♪……嗯……": "Hm... mm...",
+    "调子都跟着跑偏了。": "You're throwing off the tune."
+  },
+  "穿「圣诞奇迹」：伸懒腰（每句 45）": {
+    "松一下筋骨。": "Stretching out.",
+    "学得倒挺像。": "Not a bad copy."
+  },
+  "穿「圣诞奇迹」：打哈欠（每句 45）": {
+    "……嗯。有点困。": "...Mm. Sleepy.",
+    "打哈欠也会传染。": "Yawning's contagious."
+  },
+  "穿「圣诞奇迹」：压缩上下文（每句 45）": {
+    "整理完了，压紧点。": "Sorted. Press it down.",
+    "小龙，坐稳了，别松劲。": "Stay put on the lid, little dragon."
+  },
+  "穿「圣诞奇迹」：等用户做选择（每句 45）": {
+    "由你定夺。": "Your call.",
+    "它也在等你的答复。": "It's waiting on you too."
+  },
+  "穿「圣诞奇迹」：道别（每句 45）": {
+    "先告辞了。": "Heading off.",
+    "布袋里那只，在跟你道别。": "The one in the sack says bye."
+  },
+  "穿「圣诞奇迹」：同时干两件事（每句 45）": {
+    "两头并行，稍等。": "Handling both. One sec.",
+    "卷轴先放尾巴那边，别乱。": "Keep that scroll by my tail."
+  },
+  "穿「圣诞奇迹」：同时干太多事、手忙脚乱（每句 45）": {
+    "太多了……慢点。": "Too many... Slow down.",
+    "上面那只，别再晃了！": "Stop wobbling up there."
+  },
+  "穿「圣诞奇迹」：被用户晃，有点不高兴（每句 45）": {
+    "……停手。": "...Stop.",
+    "连它都觉得你很烦。": "Even it's annoyed with you."
+  },
+  "穿「圣诞奇迹」：被晃得生气了（每句 45）": {
+    "我警告过你了。": "I warned you.",
+    "哼。……别蹭我脸颊。": "Hmph. ...Don't nuzzle my cheek."
+  },
+  "穿「圣诞奇迹」：被晃得很生气（每句 45）": {
+    "你胆子不小。": "Bold of you.",
+    "……都把小龙吓回盒子里了！": "...You scared it back in the box!"
+  },
+  "穿「圣诞奇迹」：闹别扭（每句 45）": {
+    "……不想说话。": "...Not talking.",
+    "别戳我的脸，小龙。": "Stop poking my cheek, little dragon."
+  },
+  "穿「圣诞奇迹」：被晃晕了（每句 45）": {
+    "停下……有点晕……": "Stop... getting dizzy...",
+    "小龙都颠倒了……": "Even it's upside down..."
+  },
+  "穿「圣诞奇迹」：用户在哄她（每句 45）": {
+    "……一块饼干可不够。": "...One cookie isn't enough.",
+    "算它懂事。……你也是。": "It knows better. ...You too."
+  },
+  "穿「圣诞奇迹」：原谅用户了（每句 45）": {
+    "……下不为例。": "...Not again.",
+    "看在小龙份上，原谅你了。": "For its sake, you're forgiven."
   }
 }
