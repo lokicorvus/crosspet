@@ -212,7 +212,7 @@ namespace CrossPet
 
         static void ForgetCli() { cachedCli = null; }
 
-        static void KillTree(System.Diagnostics.Process p)
+        internal static void KillTree(System.Diagnostics.Process p)
         {
             try
             {

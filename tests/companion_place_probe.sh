@@ -83,6 +83,14 @@ SIDE=0.19
 check_layout issue59-left 370 190 624 869 8 624 869 0 0 2560 1600
 check_layout issue59-low 300 20 624 869 8 624 869 0 0 2560 1600
 check_layout issue59-corner 0 0 624 869 8 624 869 0 0 2560 1600
+# #85：同一块屏幕 10 只：上下再压着头顶空白（109/362，见 App.headShare）
+SIDE=0.24
+SHARE=$(awk 'BEGIN { print 109 / 362 }')
+check_layout issue85-left 146 37 624 869 9 624 869 0 0 2560 1600
+check_layout issue85-middle 900 300 624 869 9 624 869 0 0 2560 1600
+MODE=--companion-seq-probe
+check_layout issue85-seq 146 37 624 869 9 624 869 0 0 2560 1600
+MODE=--companion-place-probe
 SIDE=0
 SHARE=0
 check_layout laptop-three-fit 1164 513 310 431 3 310 431 0 85 1512 859

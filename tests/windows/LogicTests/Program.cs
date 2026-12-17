@@ -312,10 +312,10 @@ static class Program
         // 那边测试 tests/companion_place_probe.sh）。都要整个在可见区里、两两不重叠、不压着主桌宠
         // bodies：只比去掉顶上气泡空白的那部分（屏幕放不下整窗口时允许压着气泡空白）
         // cores：再去掉左右两边的透明边（排不下时左右相邻压着这截，见 CompanionPlace.SideShare）
-        string Layout(CompanionPlace.Rect main, int n, CompanionPlace.Size size, CompanionPlace.Rect vis, bool bodies = false, bool cores = false)
+        string Layout(CompanionPlace.Rect main, int n, CompanionPlace.Size size, CompanionPlace.Rect vis, bool bodies = false, bool cores = false, bool tight = false)
         {
             var s = CompanionPlace.Slots(main, n, size, vis);
-            CompanionPlace.Rect B(CompanionPlace.Rect r) => cores ? CompanionPlace.Core(r) : bodies ? CompanionPlace.Body(r) : r;
+            CompanionPlace.Rect B(CompanionPlace.Rect r) => cores ? CompanionPlace.Core(r, tight) : bodies ? CompanionPlace.Body(r) : r;
             if (s.Length != n) return $"只有 {s.Length} 只（要 {n} 只）";
             bool Over(CompanionPlace.Rect a, CompanionPlace.Rect b) => a.X < b.X + b.W - 0.01 && b.X < a.X + a.W - 0.01 && a.Y < b.Y + b.H - 0.01 && b.Y < a.Y + a.H - 0.01;
             for (int i = 0; i < n; i++)
@@ -374,6 +374,29 @@ static class Program
             if (one != "ok") l59.Add($"({mx},{my}) {one}");
         }
         Check("多桌宠位置：2560×1600 大号 9 只，主桌宠停在哪都不叠（" + (l59.Count == 0 ? "ok" : l59.Count + " 处，比如 " + l59[0]) + "）", l59.Count == 0);
+        // #85（@xxwl12122）：同一块屏幕 10 只，以前 96% 的位置第 10 只会叠上去；现在上下再压头顶空白
+        int l85 = 0, l85all = 0;
+        for (var mx = 0; mx <= 2560 - 624; mx += 20) for (var my = 0; my <= 1600 - 869; my += 20)
+        {
+            l85all++;
+            if (Layout(R(mx, my, 624, 869), 9, big, R(0, 0, 2560, 1600), cores: true, tight: true) != "ok") l85++;
+        }
+        var l85at = Layout(R(146, 694, 624, 869), 9, big, R(0, 0, 2560, 1600), cores: true, tight: true);
+        Check($"多桌宠位置：2560×1600 大号 10 只几乎都不叠（{l85} / {l85all} 处叠，报的那处 {l85at}）", l85at == "ok" && l85 * 33 < l85all);
+        // #75：更新包的校验值
+        var shaAbc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        Dictionary<string, object> Rel(string digest) => new Dictionary<string, object> { ["assets"] = new object[] {
+            new Dictionary<string, object> { ["name"] = "other.zip", ["digest"] = "sha256:" + new string('0', 64) },
+            new Dictionary<string, object> { ["name"] = "a.zip", ["digest"] = digest } } };
+        Check("更新校验：取对应安装包的 sha256，没有或格式不对就是 null", UpdateHash.Expected(Rel("sha256:" + shaAbc.ToUpperInvariant()), "a.zip") == shaAbc
+            && UpdateHash.Expected(Rel(null), "a.zip") == null && UpdateHash.Expected(Rel("sha256:abc"), "a.zip") == null
+            && UpdateHash.Expected(Rel("md5:" + shaAbc), "a.zip") == null && UpdateHash.Expected(Rel(shaAbc), "b.zip") == null && UpdateHash.Expected(null, "a.zip") == null);
+        bool Hash(string text) => UpdateHash.Matches(new System.IO.MemoryStream(System.Text.Encoding.ASCII.GetBytes(text)), shaAbc);
+        Check("更新校验：内容对得上才算过", Hash("abc") && !Hash("abd") && !Hash(""));
+        // #95：agy 连着问不到就隔久一点，手动刷新不受限，恢复后照旧
+        Check("Gemini 额度：agy 连着失败时隔得越来越久", !AntigravityQuota.CliDue("tick", 360, null, 1) && AntigravityQuota.CliDue("tick", 600, null, 1)
+            && !AntigravityQuota.CliDue("turnEnd", 900, 30, 2) && !AntigravityQuota.CliDue("tick", 10000, 30, 9) && AntigravityQuota.CliDue("tick", 10800, null, 9)
+            && AntigravityQuota.CliDue("now", 0, null, 9) && AntigravityQuota.CliDue("tick", 300, null, 0));
         // 默认大小在 1280×720 上放不下 12 只：躲不开重叠，但每只都夹在可见区里
         var crowded = CompanionPlace.Slots(R(1280 - 260 - 40, 680 - 362 - 100, 260, 362), 12, pet1, vis720);
         Check("多桌宠位置：放不下时 12 只照样都在可见区里", crowded.Length == 12

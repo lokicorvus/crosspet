@@ -38,8 +38,19 @@ extension App {
     /// 人多、屏幕放不下时再紧两档（#59：2560×1600、150%、9 只时每排要放 5 只）。画布里人物左右各空 15%–19%，最紧那档两只的空白边差不多刚好挨上；
     /// 带道具的（Grok 的斧头）会压到旁边那只一点，比整只叠上去好
     static let sideShares: [CGFloat] = [0, sideShare, 0.12, 0.16, 0.19]
-    /// 比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）
-    static func core(_ r: NSRect) -> NSRect { body(r).insetBy(dx: r.width * sideShares.last!, dy: 0) }
+    /// 再往下，头顶到气泡之间还有一截空白（立绘框在舞台里从 21% 高处开始：59 + 51，只有冒出来的小特效会用到）。
+    /// 上面几档都放不下时，上下两排再压着这截（#85：10 只、2560×1600、150%）
+    static let headShare: CGFloat = 109.0 / 362.0
+    /// 最后两档：两边比空白还多挤一点，人物边上会互相挨着一点，比整只叠上去好
+    static let lastSideShares: [CGFloat] = [0.22, 0.24]
+    /// 比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）。
+    /// tight：格子排到了压头顶空白那几档（见 isTight），比的时候也按那几档算
+    static func core(_ r: NSRect, tight: Bool = false) -> NSRect {
+        tight ? body(r, tuck: r.height * headShare).insetBy(dx: r.width * lastSideShares.last!, dy: 0)
+              : body(r).insetBy(dx: r.width * sideShares.last!, dy: 0)
+    }
+    /// 这批格子是不是排到了压头顶空白那几档：按平时的比法互相叠着
+    static func isTight(_ slots: [NSRect], main: NSRect) -> Bool { freeSlots(slots, taken: [main]).count < slots.count }
 
     /// 纯计算（tests/companion_place_probe.sh 测），屏幕点、y 向上：count 只额外桌宠各放哪。
     /// 先排主桌宠左边（由近到远），左边放不下放右边，再放不下往上一排（上面的排里主桌宠正上方先放），还不够往下一排；
@@ -57,6 +68,8 @@ extension App {
         // tuck：上下排可以压着的那截（0 = 整窗口不重叠）。往上一排压着第一排和主桌宠的气泡空白，主桌宠正上方那格才不压着她
         // side：左右相邻压着的那截（0 = 不压）
         var side: CGFloat = 0
+        // 上下排压着的那截占窗口多高（tuck > 0 时主桌宠也让出同样比例）
+        var share = bubbleShare
         // edge：0 和主桌宠对齐；1 贴屏幕左边、2 贴屏幕右边一格一格排（压着主桌宠的格子由 keep 去掉）
         var edge = 0
         func row(_ y: CGFloat, center: Bool) -> [NSRect] {
@@ -78,12 +91,12 @@ extension App {
             return out
         }
         func keep(_ cands: [NSRect], tuck: CGFloat) -> [NSRect] {
-            let mainBody = body(main, tuck: tuck > 0 ? main.height * bubbleShare : 0).insetBy(dx: side / 2, dy: 0)
+            let mainBody = body(main, tuck: tuck > 0 ? main.height * share : 0).insetBy(dx: side / 2, dy: 0)
             return cands.filter { fits($0) && !body($0, tuck: tuck).insetBy(dx: 0.5 + side / 2, dy: 0.5).intersects(mainBody) }
         }
         // 第一排和主桌宠底边对齐，往上、往下各排几排
         func layout(tuck: CGFloat) -> [NSRect] {
-            let mainTuck = tuck > 0 ? main.height * bubbleShare : 0, pitch = h - tuck
+            let mainTuck = tuck > 0 ? main.height * share : 0, pitch = h - tuck
             var cands = row(y0, center: false)
             var y = max(y0 + pitch, main.minY + main.height - mainTuck)
             while y + h <= vf.maxY + 0.01 { cands += row(y, center: true); y += pitch }
@@ -102,10 +115,12 @@ extension App {
             }
             return keep(cands, tuck: tuck)
         }
-        let tight = h * bubbleShare
         var cands = layout(tuck: 0)
-        for (s, e) in sideShares.flatMap({ s in [0, 1, 2].map { (s, $0) } }) {
-            side = w * 2 * s; edge = e
+        // 先只压气泡空白、左右一档一档挤；再压头顶空白重来一遍；最后左右再多挤一点
+        let tiers = sideShares.map { ($0, bubbleShare) } + (sideShares + lastSideShares).map { ($0, headShare) }
+        for ((s, t), e) in tiers.flatMap({ tier in [0, 1, 2].map { (tier, $0) } }) {
+            side = w * 2 * s; edge = e; share = t
+            let tight = h * t
             for next in [{ layout(tuck: 0) }, { layout(tuck: tight) }, { grid(tuck: 0, fromTop: false) }, { grid(tuck: tight, fromTop: false) },
                          { grid(tuck: 0, fromTop: true) }, { grid(tuck: tight, fromTop: true) }] where cands.count < count {
                 let more = next()
@@ -156,15 +171,16 @@ extension App {
         let slots = planned + companionSlots(main: main, count: 2 * others.count + 1, size: size, visible: vf)
         // 比的是去掉气泡空白的那部分：排不下时格子本来就压着上一排的气泡空白
         // 左右再去掉两边的透明边：格子排不下时左右也压着这截
-        let clear = { (s: NSRect, taken: [NSRect]) in !taken.contains { core($0).intersects(core(s).insetBy(dx: 1, dy: 1)) } }
-        if let r = saved, clear(r, [main] + others), freeSlots(planned, taken: others + [r]).count >= total - others.count - 1 { return r }
+        let tight = isTight(planned, main: main)
+        let clear = { (s: NSRect, taken: [NSRect]) in !taken.contains { core($0, tight: tight).intersects(core(s, tight: tight).insetBy(dx: 1, dy: 1)) } }
+        if let r = saved, clear(r, [main] + others), freeSlots(planned, taken: others + [r], tight: tight).count >= total - others.count - 1 { return r }
         return slots.first { clear($0, others) } ?? slots.last ?? main
     }
 
     /// 还空着的格子（互相之间也不重叠，后面一只一只放进去不会叠）
-    static func freeSlots(_ slots: [NSRect], taken: [NSRect]) -> [NSRect] {
+    static func freeSlots(_ slots: [NSRect], taken: [NSRect], tight: Bool = false) -> [NSRect] {
         var used = taken, out: [NSRect] = []
-        for s in slots where !used.contains(where: { core($0).intersects(core(s).insetBy(dx: 1, dy: 1)) }) { out.append(s); used.append(s) }
+        for s in slots where !used.contains(where: { core($0, tight: tight).intersects(core(s, tight: tight).insetBy(dx: 1, dy: 1)) }) { out.append(s); used.append(s) }
         return out
     }
 
