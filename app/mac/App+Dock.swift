@@ -31,6 +31,18 @@ extension App {
         guard let data = try? JSONSerialization.data(withJSONObject: peakSkins), let s = String(data: data, encoding: .utf8) else { return "{}" }
         return s
     }
+    /// 小帮手的格子（设置「外观」页）：{ 角色 id: 六个小帮手 id，空着是 "" }。自己摆过的角色才有；下标的意思见 mini-helper.js 的 SPOTS
+    var miniSlots: [String: [String]] { Self.cleanMiniSlots(defaults.dictionary(forKey: "miniSlots")) }
+    static func cleanMiniSlots(_ v: Any?) -> [String: [String]] {
+        (v as? [String: Any] ?? [:]).compactMapValues { x in
+            guard let ids = x as? [String], ids.count == 6 else { return nil }
+            return ids
+        }
+    }
+    var miniSlotsJSON: String {
+        guard let data = try? JSONSerialization.data(withJSONObject: miniSlots), let s = String(data: data, encoding: .utf8) else { return "{}" }
+        return s
+    }
     var codexResets: Bool { defaults.bool(forKey: "codexResets") }   // Codex 重置提醒（默认关，数据来自 codex-resets.com）
     /// 省电模式（默认关）：特效每秒 15 帧、闲着 10 秒就停（平时 30 帧、30 秒）
     var powerSave: Bool { defaults.bool(forKey: "powerSave") }
@@ -119,7 +131,7 @@ extension App {
     }
     /// AI 在干活 / 等你回答 / 刚干完（10 秒内）：跑出来
     var dockBusy: Bool {
-        let mine = lastPose.filter { Self.dockCounts($0.key, current: currentId, multi: companionsForwarding, reactTo: currentId.flatMap { reactTo[$0] }) }
+        let mine = lastPose.filter { Self.dockCounts($0.key, current: currentId, multi: companionsForwarding, reactTo: soloPet.isEmpty ? currentId.flatMap { reactTo[$0] } : "*") }
         return Self.dockBusy(Array(mine.values), since: dockedAt, now: Date())
     }
     /// 哪些状态算「她的活」（算的才让她跑出来）。只有一只时谁干活都算；多桌宠时别的 AI 有自己那只，她只看自己的、

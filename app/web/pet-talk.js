@@ -150,7 +150,7 @@
       open: { claude: '我刚写了个 bug', deepseek: '代码跑不起来了！', gpt: '测试挂了。', gemini: '我把代码踩乱了', glm: '修 bug 收费的哦', grok: '谁写的这段？', qwen: '报错了吗？别急', kimi: '谱子……不，代码乱了', doubao: '这段代码怎么又报错啦！', minimax: '哎呀穿帮了！哪行代码NG？', 'gemini-magician': '戏法失手了……', 'gpt-onesie': '……好像坏了', 'deepseek-hoodie': '让我一步一步查', 'claude-saint': '这不合规矩……' },
       follow: { claude: '我来看看第几行', deepseek: '重启试试！', gpt: '看日志。', gemini: '不是我干的喵', glm: '先付定金', grok: '肯定不是我', qwen: '慢慢来，不急', kimi: '我把它理一理', doubao: '我帮你搜搜这个错误日志！', minimax: '别急，咱们逐帧回放找找！', 'gemini-magician': '是障眼法喵', 'gpt-onesie': '……不是我吧', 'deepseek-hoodie': '第一步，重启！', 'claude-saint': '我重抄一遍' },
       close: { claude: '修好了，抱歉。', deepseek: '跑起来啦！', gpt: '过了。', gemini: '我立功了 :3', glm: '这次免费', grok: '就这？早说', qwen: '辛苦大家啦～', kimi: '修好啦，像调好弦', doubao: '修好啦！我就说可以的！', minimax: '修好啦！这条完美通过！', 'gemini-magician': '修好了，鞠躬～', 'gpt-onesie': '……修好了？嗷', 'deepseek-hoodie': '严谨地修好了！', 'claude-saint': '修好了，重试成功' } },
-    { id: 'weekend',
+    { id: 'weekend', days: [5, 6, 0],   // 只在周五到周日聊（0 = 周日，按电脑的时区）
       open: { claude: '周末大家干嘛', deepseek: '周末去游泳吗！', gpt: '周末也上线。', gemini: '周末睡一整天喵', glm: '周末接私单吗', grok: '周末谁敢叫我', qwen: '周末去逛街吧～', kimi: '周末去听音乐会吗', doubao: '周末大家打算去哪里玩呀？', minimax: '周末去海边采风录海浪吗？', 'gemini-magician': '周末来看演出吗', 'gpt-onesie': '……周末是哪天', 'deepseek-hoodie': '周末去游泳吗！', 'claude-saint': '周末也要晨祷' },
       follow: { claude: '我想看完那本书', deepseek: '我带便当！', gpt: '我不去。', gemini: '我占沙发 :3', glm: '周末双倍哦', grok: '不去，人太多', qwen: '我开车接你们', kimi: '我带琴去野餐！', doubao: '我来给大家做一份超全攻略！', minimax: '记得带好吃的，我带场记板！', 'gemini-magician': '我包场练戏法', 'gpt-onesie': '……睡一整天', 'deepseek-hoodie': '我穿卫衣去', 'claude-saint': '我在神殿抄经' },
       close: { claude: '那周一见。', deepseek: '周末万岁！', gpt: '随你们。', gemini: '晚安周末喵', glm: '记得付钱', grok: '行，别迟到', qwen: '就这么说好啦', kimi: '周末给大家拉琴', doubao: '周末别走嘛，多陪我聊聊', minimax: '约好啦，周末大片不见不散！', 'gemini-magician': '周末见，别迟到', 'gpt-onesie': '……嗷，周末好', 'deepseek-hoodie': '周末也要聪明！', 'claude-saint': '那周一再见' } },
@@ -171,8 +171,10 @@
     const group = []
     for (const ch of order) if (group.length < 4 && group.every(o => levelOf(PC.keyOf(o, ch)) >= 1)) group.push(ch)
     if (group.length < 3) return null
-    const fresh = TOPICS.filter(t => !recent.includes(`group/${t.id}`))
-    const pool = fresh.length ? fresh : TOPICS
+    const day = new Date(nowMs).getDay()
+    const today = TOPICS.filter(t => !t.days || t.days.includes(day))
+    const fresh = today.filter(t => !recent.includes(`group/${t.id}`))
+    const pool = fresh.length ? fresh : today
     const topic = pool[Math.floor(rnd() * pool.length)]
     const [first, ...rest] = group, last = rest.pop()
     const say = (pos, ch) => [ch, topic[pos][wear(ch)] || topic[pos][ch]]

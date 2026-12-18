@@ -91,6 +91,24 @@ test('group_distinct_speakers：三只各说一句，四只时多一句接话；
   assert.notEqual(next.id, three.id)
 })
 
+test('group_weekend_only：「周末」只在周五到周日聊，平时（哪怕别的都刚说过）也不聊', () => {
+  const ids = day => {
+    const nowMs = new Date(2026, 11, day, 12).getTime(), got = new Set()
+    for (let i = 0; i < 200; i++) {
+      let first = true
+      const rnd = () => first ? (first = false, 0) : (i + 0.5) / 200
+      got.add(T.groupPick({ ...base, nowMs, present: ['claude', 'gpt', 'grok'], rnd }).id)
+    }
+    return got
+  }
+  for (const d of [14, 15, 16, 17]) assert.ok(!ids(d).has('group/weekend'), `12-${d}`)   // 周一到周四
+  for (const d of [18, 19, 20]) assert.ok(ids(d).size > 1)
+  const others = T.TOPICS.filter(t => t.id !== 'weekend').map(t => `group/${t.id}`)
+  const pick = day => T.groupPick({ ...base, nowMs: new Date(2026, 11, day, 12).getTime(), present: ['claude', 'gpt', 'grok'], recent: others })
+  for (const d of [18, 19, 20]) assert.equal(pick(d).id, 'group/weekend')
+  for (const d of [14, 15, 16, 17]) assert.notEqual(pick(d).id, 'group/weekend')
+})
+
 // ---- 对彼此的事有反应 ----
 const KINDS = ['done', 'redhot', 'jealous', 'sleep', 'poke', 'oops']
 const rbase = { present: ['claude', 'gpt'], busy: [], levelOf: () => 1, nowMs: 100 * 60_000, last: {}, rnd: () => 0 }

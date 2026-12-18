@@ -47,6 +47,8 @@ KNOWN_DESKTOP_IDENTS: tuple[str, ...] = (
     "kimi",
     "kimichat",
     "com.moonshot.kimichat",
+    "kimi-code",
+    "com.kimi.code.desktop",
     "qwen",
     "qwen-chat",
     "qoder",
@@ -84,6 +86,7 @@ DESKTOP_BINARIES = frozenset(
         "ccgui",
         "ccgui-next",
         "kimichat",
+        "kimi-code",
         "qwen-chat",
         "qoder",
         "qoder-cn",
@@ -281,8 +284,12 @@ def candidate_idents(
     apps_map: dict[str, str],
     client_of_fn: Callable[[str], str | None],
     host_app_fn: Callable[[str], str | None],
+    host_defaults: dict[str, str] | None = None,
 ) -> list[str]:
-    """Resolve ordered candidate desktop identifiers for a character or client."""
+    """Resolve ordered candidate desktop identifiers for a character or client.
+
+    没有客户端归属时，角色自己的应用排前面，再接默认由她演的宿主（GLM 自己没有桌面应用，开 ZCode）。
+    """
     if not character or client == "claude-cli":
         return []
     pool: list[str] = []
@@ -295,15 +302,19 @@ def candidate_idents(
         pool.append(ident)
 
     matched: list[str] = []
+    hosted: set[str] = set()
     for ident in pool:
         if client:
             if client_of_fn(ident) == client:
                 matched.append(ident)
         elif apps_map.get(ident) == character or host_app_fn(ident) == character:
             matched.append(ident)
+        elif (host_defaults or {}).get(host_app_fn(ident) or "") == character:
+            hosted.add(ident)
+            matched.append(ident)
 
     priority = {name: idx for idx, name in enumerate(_PRIORITY_IDENTS)}
-    return sorted(matched, key=lambda x: (priority.get(x, len(_PRIORITY_IDENTS)), x))
+    return sorted(matched, key=lambda x: (x in hosted, priority.get(x, len(_PRIORITY_IDENTS)), x))
 
 
 def ident_matches(
@@ -492,6 +503,42 @@ def find_desktop_entry(
     return best[1] if best is not None else None
 
 
+def installed_apps(search_dirs: list[Path] | None = None) -> list[DesktopEntry]:
+    """设置「打开哪个应用」的列表：看得见的桌面项，同名文件优先级高的目录赢，按名字排"""
+    seen: set[str] = set()
+    out: list[DesktopEntry] = []
+    for d in search_dirs if search_dirs is not None else default_desktop_dirs():
+        try:
+            paths = sorted(d.glob("*.desktop"))
+        except OSError:
+            continue
+        for p in paths:
+            if p.stem in seen:
+                continue
+            seen.add(p.stem)
+            entry = parse_desktop_file(p)
+            if entry is None or entry.no_display or not entry.name:
+                continue
+            if entry.try_exec and shutil.which(entry.try_exec) is None and not Path(entry.try_exec).exists():
+                continue
+            out.append(entry)
+    return sorted(out, key=lambda e: e.name.casefold())
+
+
+def open_chosen_app(desktop_id: str, wm_name: str, search_dirs: list[Path] | None = None) -> OpenAppResult:
+    """打开用户给她选的程序：已经开着就切过去，没开就打开；删了就是没找到，不改开别的"""
+    entry = next((e for e in installed_apps(search_dirs) if e.desktop_id == desktop_id), None)
+    if entry is None:
+        return OpenAppResult(ok=False, found=False, method="", target=desktop_id)
+    # 有 StartupWMClass 就只认它：浏览器里的网页应用，Exec 都是同一个浏览器，按它找会切错窗口
+    idents = [entry.wm_class] if entry.wm_class else [entry.desktop_id, entry.exec_bin]
+    focused, target = focus_running_window(wm_name, [_norm(i) for i in idents if i])
+    if focused:
+        return OpenAppResult(ok=True, found=True, method="focus", target=target)
+    ok, err = launch_desktop_entry(entry)
+    return OpenAppResult(ok=ok, found=True, method="desktop", target=entry.desktop_id, error=err)
+
+
 def launch_desktop_entry(entry: DesktopEntry) -> tuple[bool, str]:
     """Launch a parsed `.desktop` entry via Gio, gtk-launch, or detached Exec."""
     gio_err = ""
@@ -541,9 +588,10 @@ def open_desktop_app(
     host_app_fn: Callable[[str], str | None],
     is_qoder_fn: Callable[[str], bool] | None = None,
     search_dirs: list[Path] | None = None,
+    host_defaults: dict[str, str] | None = None,
 ) -> OpenAppResult:
     """Focus the running AI desktop app window or launch its `.desktop`/GUI binary."""
-    candidates = candidate_idents(character, client, apps_map, client_of_fn, host_app_fn)
+    candidates = candidate_idents(character, client, apps_map, client_of_fn, host_app_fn, host_defaults)
     if not candidates:
         return OpenAppResult(ok=False, found=False, method="", target="")
 

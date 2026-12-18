@@ -282,7 +282,7 @@ namespace CrossPet
 
         /// <summary>三个设置一起推给主桌宠页面（页面加载完、设置改变时）</summary>
         void PushMultiPets() =>
-            Js($"setMultiPets({Store.Json.Serialize(new Dictionary<string, object> { ["on"] = MultiPetsOn, ["rest"] = PetsRest, ["mainPet"] = MainPet })})");
+            Js($"setMultiPets({Store.Json.Serialize(new Dictionary<string, object> { ["on"] = MultiPetsOn, ["rest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet })})");
 
         /// <summary>设置页 { cmd: 'set', key: multiPets / petsRest / mainPet }（HandleSettings 里调）；返回 false = 不是这三个键</summary>
         bool SetCompanionSetting(string key, object value)
@@ -302,16 +302,19 @@ namespace CrossPet
                 case "mainPet":
                     if (value is string s && (s == "" || Characters().Any(c => c.id == s))) { Store.Settings["mainPet"] = s; Store.SaveSettings(); PushMultiPets(); ApplyMainPet(); }
                     return true;
+                case "soloPet":
+                    if (value is string o && (o == "" || Characters().Any(c => c.id == o))) { Store.Settings["soloPet"] = o; Store.SaveSettings(); PushMultiPets(); ApplyMainPet(); }
+                    return true;
                 default: return false;
             }
         }
 
-        /// <summary>固定主桌宠由外壳自己生效（页面只记着）：开关开着、固定了某个角色，就把主桌宠换成她</summary>
+        /// <summary>固定由外壳自己生效（页面只记着）：几个 AI 各显示一只时看「主桌宠固定为」，平时看「谁来演」</summary>
         void ApplyMainPet()
         {
-            var id = MainPet;
-            if (!MultiPetsOn || id == "" || id == current) return;
-            SwitchTo(id, "manual", "mainPet");
+            var id = MultiPetsOn ? MainPet : SoloPet;
+            if (id == "" || id == current) return;
+            SwitchTo(id, "manual", MultiPetsOn ? "mainPet" : "soloPet");
         }
 
         /// <summary>共用的设置变了，额外那几只跟着（HandleSettings 里调）</summary>
@@ -322,14 +325,14 @@ namespace CrossPet
             {
                 case "size": foreach (var c in companions.Values) c.ApplySizes(Anchor.Bottom); break;
                 case "textSize": case "textLinked": foreach (var c in companions.Values) c.ApplySizes(Anchor.Feet); break;
-                case "showName": case "showMinis": case "minisFrom": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
+                case "showName": case "showMinis": case "minisFrom": case "miniSlots": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
                 case "edgeDock": if (!EdgeDockEnabled) foreach (var c in companions.Values) c.Undock(); break;
             }
         }
 
         /// <summary>额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着</summary>
         internal string CompanionLookJs =>
-            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
+            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
 
         void CompanionsJs(string code) { foreach (var c in AllCompanions) c.Js(code); }
 

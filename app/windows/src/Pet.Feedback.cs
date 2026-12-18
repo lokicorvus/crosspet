@@ -150,7 +150,7 @@ namespace CrossPet
                         case "switches": o[id] = Ledger.Tail(SwitchesFile, 200); break;
                         case "settings":
                             var skins = Store.Settings.TryGetValue("skins", out var sv) ? Store.Json.Serialize(sv) : "{}";
-                            o[id] = $"跟随前台 {(Store.Flag("followApps") ? "开" : "关")}，跟随事件 {(Store.Flag("followEvents") ? "开" : "关")}，AI 干活自动出现 {(AIAutostart ? "开" : "关")}，衣服 {skins}，"
+                            o[id] = $"跟随前台 {(Store.Flag("followApps") ? "开" : "关")}，跟随事件 {(Store.Flag("followEvents") ? "开" : "关")}，固定一个角色 {(SoloPet == "" ? "无" : SoloPet)}，AI 干活自动出现 {(AIAutostart ? "开" : "关")}，衣服 {skins}，"
                                 + $"峰谷换装 {(PeakSkins.Count == 0 ? "无" : Store.Json.Serialize(PeakSkins))}，省电 {(PowerSave ? "开" : "关")}，彩蛋 {(EggsEnabled ? "开" : "关")}，额度合并 {(QuotaAggregate ? "开" : "关")}，额度样式 {QuotaStyle}，重置提醒 {(CodexResets ? "开" : "关")}";
                             break;
                         case "characters": o[id] = CharacterFolders(); break;

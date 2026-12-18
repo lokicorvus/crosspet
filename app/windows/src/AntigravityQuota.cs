@@ -240,6 +240,7 @@ namespace CrossPet
                 RedirectStandardOutput = true, RedirectStandardError = true,
                 StandardOutputEncoding = Encoding.UTF8,
             };
+            QuietCli(psi);   // 不让 agy 顺带检查更新（#95）
             System.Diagnostics.Process p;
             try { p = System.Diagnostics.Process.Start(psi); }
             catch (Exception e) { return (null, "起不来 agy：" + e.Message, (int)sw.ElapsedMilliseconds); }
@@ -283,7 +284,7 @@ namespace CrossPet
         {
             var (distro, agy) = FindWslCli();
             if (distro == null) return (null, null, 0);
-            return await RunCli("wsl.exe", $"-d {distro} -e bash -lic \"exec '{agy}' usage --json\"", timeoutMs);
+            return await RunCli("wsl.exe", WslCliArgs(distro, agy), timeoutMs);
         }
 
         static (string distro, string agy) FindWslCli()

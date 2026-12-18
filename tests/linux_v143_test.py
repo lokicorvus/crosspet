@@ -137,6 +137,16 @@ class DesktopAppsTests(unittest.TestCase):
             [],
         )
 
+        # GLM 自己没有桌面应用：没有客户端归属时开 ZCode；通义自己的应用排在 Qoder 前面
+        def idle(who):
+            return desktop_apps.candidate_idents(
+                who, None, inst.app_to_character, inst.client_of, inst.host_app, inst.HOST_DEFAULTS
+            )
+
+        self.assertIn("zcode", idle("glm"))
+        self.assertNotIn("cursor", idle("glm"))
+        self.assertLess(idle("qwen").index("qwen"), idle("qwen").index("qoder"))
+
         # Antigravity excludes CLI-only 'agy'
         agy_cands = desktop_apps.candidate_idents("gemini", None, inst.app_to_character, inst.client_of, inst.host_app)
         self.assertIn("antigravity", agy_cands)
@@ -274,6 +284,26 @@ class DesktopAppsTests(unittest.TestCase):
             self.assertFalse(res.found)
 
 
+    def test_open_chosen_app(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            head = "[Desktop Entry]\nType=Application\n"
+            (d / "zed.desktop").write_text(head + "Name=Zed\nExec=/opt/zed %F\n", encoding="utf-8")
+            (d / "mail.desktop").write_text(head + "Name=Mail\nStartupWMClass=crx_mail\nExec=chrome --app-id=1\n", encoding="utf-8")
+            (d / "hidden.desktop").write_text(head + "Name=Hidden\nExec=x\nNoDisplay=true\n", encoding="utf-8")
+            self.assertEqual([e.desktop_id for e in desktop_apps.installed_apps([d])], ["mail", "zed"])
+            with (
+                mock.patch("app.linux.desktop_apps.focus_running_window", return_value=(False, "")) as focus,
+                mock.patch("app.linux.desktop_apps.launch_desktop_entry", return_value=(True, "")) as launch,
+            ):
+                self.assertTrue(desktop_apps.open_chosen_app("mail", "x11", [d]).ok)
+                self.assertEqual(focus.call_args.args[1], ["crx_mail"])  # 不拿 chrome 去找，免得切错窗口
+                self.assertEqual(launch.call_args.args[0].desktop_id, "mail")
+                launch.reset_mock()
+                self.assertFalse(desktop_apps.open_chosen_app("gone", "x11", [d]).found)
+                launch.assert_not_called()
+
+
 class AppAndCompanionV143Tests(unittest.TestCase):
     def _make_stub_app(self, tmp: Path) -> linux_app.CrossPetApp:
         inst = object.__new__(linux_app.CrossPetApp)
@@ -319,6 +349,78 @@ class AppAndCompanionV143Tests(unittest.TestCase):
         inst.break_every = lambda _k, d: d
         inst.is_login_autostart = lambda: False
         return inst
+
+    def test_app_target_per_character(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            inst.offered_apps = [{"id": "zed", "name": "Zed"}]
+            inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": {"id": "zed", "name": "假名字"}})
+            self.assertEqual(inst.app_targets, {"gpt": {"id": "zed", "name": "Zed"}})
+            inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": {"id": "没列过"}})
+            inst.handle_settings({"cmd": "appTarget", "character": "nobody", "app": {"id": "zed"}})
+            self.assertEqual(inst.app_targets, {"gpt": {"id": "zed", "name": "Zed"}})
+            ok = desktop_apps.OpenAppResult(ok=True, found=True, method="focus", target="zed")
+
+            class NowThread:
+                def __init__(self, target=None, **_kw):
+                    self.start = target
+
+            with (
+                mock.patch.object(linux_app.threading, "Thread", NowThread),
+                mock.patch.object(linux_app, "open_chosen_app", return_value=ok) as chosen,
+                mock.patch.object(linux_app, "open_linux_desktop_app", return_value=ok) as auto,
+            ):
+                inst.open_desktop_app("gpt", "claude-cli", inst.js)
+                chosen.assert_called_once_with("zed", "x11")
+                auto.assert_not_called()
+                inst.open_desktop_app("claude", None, inst.js)
+                auto.assert_called_once()
+            inst.handle_settings({"cmd": "appTarget", "character": "gpt", "app": None})
+            self.assertEqual(inst.app_targets, {})
+
+    def test_mini_slots_saved_and_pushed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            good = ["gpt", "", "claude", "", "", ""]
+            inst.handle_settings({"cmd": "set", "key": "miniSlots", "value": {"claude": good, "gpt": ["短了"], "x": "坏的"}})
+            self.assertEqual(inst.mini_slots, {"claude": good})
+            self.assertEqual(inst.js_calls, [f"setMiniSlots({json.dumps({'claude': good})})"])
+
+    def test_solo_pet_stays_and_manual_switch_refixes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            del inst.set_companion_setting  # 用真的
+            inst.notebook_owner = None
+            inst.dock = None
+            inst.react_to = {}
+            inst.last_pose = {}
+            inst.docked_at = 0
+            self.assertEqual(inst.solo_pet, "")
+            self.assertTrue(inst.set_companion_setting("soloPet", "gpt"))
+            self.assertEqual((inst.solo_pet, inst.current_id), ("gpt", "gpt"))
+            self.assertEqual(inst.settings_state()["soloPet"], "gpt")
+            self.assertTrue(any('"soloPet": "gpt"' in c for c in inst.js_calls))
+            # 固定着：别的 AI 干活不换（还没问网页就返回了）
+            inst.pause_real_events = False
+            inst.follow_event_gen = 0
+            inst.js_calls.clear()
+            inst.follow_event("claude")
+            self.assertEqual(inst.js_calls, [])
+            # 自己换人：改成固定新选的；不认得的角色不收
+            inst.switch_to("claude", why="manual", via="menu")
+            self.assertEqual(inst.solo_pet, "claude")
+            inst.set_companion_setting("soloPet", "nobody")
+            self.assertEqual(inst.solo_pet, "claude")
+            # 几个 AI 各显示一只：不生效、不改；关掉后换回她
+            inst.start_forwarding = lambda: None
+            inst.set_companion_setting("multiPets", True)
+            self.assertEqual(inst.solo_pet, "")
+            inst.switch_to("gpt", why="manual", via="menu")
+            inst.set_companion_setting("multiPets", False)
+            self.assertEqual((inst.solo_pet, inst.current_id), ("claude", "claude"))
+            # 那个角色没了：当没固定
+            inst.character_ids = ["gpt"]
+            self.assertEqual(inst.solo_pet, "")
 
     def test_app_click_modes_settings_and_companion_wiring(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -481,6 +583,24 @@ class AppAndCompanionV143Tests(unittest.TestCase):
                     self.assertTrue(any("Version v9.9.9 is available, click to download" in lb for lb in labels), labels)
                 finally:
                     lang.setup(REPO / "app" / "web", "auto")
+
+    def test_follow_system_language(self):
+        for line in (REPO / "tests/fixtures/system-language.txt").read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                tag, want = line.split()
+                self.assertEqual(lang.for_system(tag), want, tag)
+        lang.setup(REPO / "app" / "web", "auto")
+        for env, want in (
+            ({"LANG": "en_US.UTF-8"}, "en"),
+            ({"LANG": "zh_CN.UTF-8"}, "zh-Hans"),
+            ({"LANG": "zh_TW.UTF-8"}, "zh-Hant"),
+            ({"LANG": "de_DE@euro"}, "en"),
+            ({"LANG": "en_US.UTF-8", "LANGUAGE": "zh_CN:en"}, "zh-Hans"),
+            ({"LANG": "C.UTF-8"}, "zh-Hans"),
+            ({"LANG": "POSIX"}, "zh-Hans"),
+        ):
+            with mock.patch.dict(os.environ, env, clear=True):
+                self.assertEqual(lang.current(), want, env)
 
     def test_antigravity_turn_end_debounce_cancels_prior_timers(self):
         with tempfile.TemporaryDirectory() as tmp:

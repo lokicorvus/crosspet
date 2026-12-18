@@ -139,6 +139,22 @@ static class Program
                 await Complete(f.Pet, 0); Equal("gpt", f.Pet.Selected);
             }
         });
+        await Check("fixed character ignores foreground and events; manual switch re-fixes", async () => {
+            using (var f = new Fixture()) {
+                Store.Settings["soloPet"] = "gpt";
+                f.Host("grok"); Native.Exe = "cursor.exe"; f.Pet.Activate(); Equal("gpt", f.Pet.Selected);
+                f.State("claude"); f.Pet.Tick(); Count(0, f.Pet.Requests.Count); Equal("gpt", f.Pet.Selected);
+                f.Pet.Choose("claude"); Equal("claude", f.Pet.Selected); Equal("claude", (string)Store.Settings["soloPet"]); Count(1, f.Pet.MultiPushes);
+                f.Pet.MultiPetsOn = true; f.Pet.Choose("gpt"); Equal("claude", (string)Store.Settings["soloPet"]);   // 几个 AI 各显示一只时不生效，也不改它
+                await Task.CompletedTask;
+            }
+        });
+        await Check("fixing a character cancels a pending event switch", async () => {
+            using (var f = new Fixture()) {
+                f.State("claude"); f.Pet.Tick(); Store.Settings["soloPet"] = "gpt";
+                await Complete(f.Pet, 0); Equal("gpt", f.Pet.Selected);
+            }
+        });
         Console.WriteLine("RESULT passed=" + passed + " failed=" + failed);
         return failed == 0 ? 0 : 1;
     }

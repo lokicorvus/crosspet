@@ -58,15 +58,24 @@ namespace CrossPet
             if (id != current && NotebookOwner == "main") CloseNotebook();   // 她换成别人了：她的小本子收起
             current = id;
             if (dock != null && !dockOut) After(800, ApplyDock);   // 换了角色，切口位置跟着变
+            // 固定了一个角色时自己换人：改成固定新选的这只
+            var solo = SoloPet != "" && SoloPet != id && (why == "manual" || why == "skin");
+            if (solo) Store.Settings["soloPet"] = id;
             Store.Settings["character"] = id; Store.SaveSettings();
+            if (solo) PushMultiPets();
             Js($"setCharacter({Q(id)})");
             PushSettings();
         }
+
+        /// <summary>商店版 AI 写的状态会被 Windows 转走，先抄回来。自己指定了状态目录（CROSSPET_STATE_DIR）就不管</summary>
+        readonly PackagedState packagedState = Environment.GetEnvironmentVariable("CROSSPET_STATE_DIR") == null
+            ? new PackagedState(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Store.State, Store.Log) : null;
 
         /// <summary>读 AI 写来的状态 / 额度文件（state 目录），有变化就交给网页。和 macOS 版 pollStates 一样</summary>
         void Poll()
         {
             if (!ready) return;
+            packagedState?.Tick(DateTime.UtcNow);
             // 前台换成 / 离开桌面：Win+D「显示桌面」不一定发前台切换事件，这里兜一下（见 ZOrderRule.Top）
             var shell = Native.ForegroundIsShell();
             if (shell != frontIsShell) { frontIsShell = shell; ApplyLayer(); }

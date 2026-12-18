@@ -60,6 +60,9 @@
     return LEVEL_HEARTS.filter(n => h >= n).length
   }
 
+  // 互送过小帮手没有：到了好朋友，而且送礼或升级那段对话演过（和 mini-helper.js 的 crew 同一条规矩）
+  const gifted = rec => level(rec.points) >= 2 && (rec.giftShown === true || (Number(rec.shown) || 0) >= 2)
+
   function rows(store, names) {
     return Object.keys(store)
       .filter(key => store[key] && store[key].points > 0)
@@ -67,7 +70,7 @@
       .map(key => {
         const [a, b] = key.split('+')
         const name = id => (names && names[id]) || id
-        return { a, b, label: `${name(a)} ♥ ${name(b)}`, hearts: hearts(store[key].points), partial: partial(store[key].points) }
+        return { a, b, label: `${name(a)} ♥ ${name(b)}`, hearts: hearts(store[key].points), partial: partial(store[key].points), gifted: gifted(store[key]) }
       })
   }
 

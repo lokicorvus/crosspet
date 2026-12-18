@@ -245,6 +245,8 @@ extension App {
             case "codexResets":
                 let on = value as? Bool ?? false
                 defaults.set(on, forKey: "codexResets"); js("setCodexResets(\(on))")
+            case "miniSlots":
+                defaults.set(Self.cleanMiniSlots(value), forKey: "miniSlots"); js("setMiniSlots(\(miniSlotsJSON))")
             case "peakSkins":
                 defaults.set(Self.cleanPeakSkins(value), forKey: "peakSkins"); js("setPeakSkins(\(peakSkinsJSON))")
             case "quotaStyle":
@@ -290,6 +292,9 @@ extension App {
             if let skin = msg["skin"] as? String { js("skinCommand({ get: \(quote(skin)) })") }
         case "skinCancel":
             if let skin = msg["skin"] as? String { js("skinCommand({ cancel: \(quote(skin)) })") }
+        case "listApps": sendInstalledApps()   // 「打开哪个应用」的列表（App+AppClick.swift）
+        case "appTarget":
+            if let id = msg["character"] as? String { setAppTarget(id, msg["app"] as? [String: Any]); pushSettings() }
         case "rename":
             guard let id = msg["id"] as? String, characterIds.contains(id) else { return }
             var names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]

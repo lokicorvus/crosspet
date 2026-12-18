@@ -141,7 +141,7 @@ function makePage() {
   const inline = HTML.match(/<script>([\s\S]*?)<\/script>/)[1]
   vm.runInContext(inline, ctx, { filename: 'settings.html' })
   return {
-    posted, store, document,
+    posted, store, document, ctx,
     $: id => document.getElementById(id),
     q: s => document.querySelector(s), qa: s => document.querySelectorAll(s),
     push(extra) { ctx.__s = { ...BASE, ...extra }; vm.runInContext('setState(__s)', ctx) },
@@ -375,6 +375,41 @@ const cases = [
     assert(list.querySelectorAll('button.qq-copy').length === 1, 'QQ 群按钮不止一个')
     const kids = list.children
     assert(kids[kids.length - 2] === qq && kids[kids.length - 1].classList.contains('news-more'), 'QQ 群该在「更早的更新记录」上面')
+  }],
+  ['谁来演：固定一个角色时收起两个「跟随」；几个 AI 各显示一只时整行收起', p => {
+    const rule = p.q('input[name=soloPet][value=rule]'), fixed = p.q('input[name=soloPet][value=fixed]'), sel = p.$('soloPetSelect')
+    p.push({ character: 'gpt' })
+    assert(rule.checked && !fixed.checked && !hidden(p.$('soloPetRow')) && !hidden(p.q('input[data-key=followApps]')), '默认该是「跟着 AI 换人」')
+    assert(sel.value === 'gpt', '下拉该默认选着现在这只：' + sel.value)
+    click(fixed)
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'soloPet', value: 'gpt' }), '固定：' + JSON.stringify(p.posted.at(-1)))
+    p.push({ character: 'gpt', soloPet: 'gpt' })
+    assert(fixed.checked && !rule.checked && hidden(p.q('input[data-key=followApps]')) && hidden(p.q('input[data-key=followEvents]')), '固定后两个「跟随」该收起')
+    sel.value = 'deepseek'; sel.onchange()
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'soloPet', value: 'deepseek' }), '换下拉：' + JSON.stringify(p.posted.at(-1)))
+    click(rule)
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'soloPet', value: '' }), '改回跟着 AI：' + JSON.stringify(p.posted.at(-1)))
+    p.push({ multiPets: true })
+    assert(hidden(p.$('soloPetRow')) && !hidden(p.q('input[data-key=followApps]')), '几个 AI 各显示一只时该收起「谁来演」')
+  }],
+  ['打开哪个应用：每个角色各记各的；列表没到、程序删了也显示选的是谁；关掉点她打开时收起', p => {
+    const row = p.$('appTargetRow'), who = p.$('appTargetPet'), sel = p.$('appTarget')
+    const last = () => JSON.stringify(p.posted.at(-1))
+    p.push({ character: 'gpt' }); assert(hidden(row), '旧外壳没有 appTargets，该收起')
+    p.push({ character: 'gpt', appClick: 'double', appTargets: { gpt: { id: 'old', name: '删掉的程序' } } })
+    assert(!hidden(row) && who.value === 'gpt' && sel.value === 'old', '列表没到也该显示选过的：' + who.value + ' ' + sel.value)
+    p.ctx.setApps([{ id: 'a.qoder', name: 'Qoder' }, { id: 'b.zed', name: 'Zed' }, { id: '', name: '坏的' }])
+    assert(sel.options.map(o => o.textContent).join() === '自动,删掉的程序,Qoder,Zed', '选项：' + sel.options.map(o => o.textContent))
+    who.value = 'deepseek'; who.onchange()
+    assert(sel.value === '' && sel.options.length === 3, '换角色后该是自动：' + sel.value)
+    sel.value = 'a.qoder'; sel.onchange()
+    assert(last() === JSON.stringify({ cmd: 'appTarget', character: 'deepseek', app: { id: 'a.qoder', name: 'Qoder' } }), '选应用：' + last())
+    p.push({ character: 'gpt', appClick: 'double', appTargets: { deepseek: { id: 'a.qoder', name: 'Qoder' } } })
+    assert(who.value === 'deepseek' && sel.value === 'a.qoder', '推状态后该留在刚才选的角色上')
+    sel.value = ''; sel.onchange()
+    assert(last() === JSON.stringify({ cmd: 'appTarget', character: 'deepseek', app: null }), '改回自动：' + last())
+    p.push({ character: 'gpt', appClick: 'off', appTargets: {} }); assert(hidden(row), '关着时该收起')
+    p.ctx.showTab('character'); assert(last() === JSON.stringify({ cmd: 'listApps' }), '打开角色页该要列表：' + last())
   }],
   ['现有开关照旧', p => {
     p.push({ followApps: true })

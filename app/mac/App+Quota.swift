@@ -131,6 +131,8 @@ extension App {
     static func queryAgyCli(binary: String, timeout: TimeInterval = 20, done: @escaping ([String: Any]?, String?, Int) -> Void) {
         let started = Date()
         let p = Process(); p.executableURL = URL(fileURLWithPath: binary); p.arguments = ["usage", "--json"]
+        // #95：不让 agy 顺带检查更新（约 15 分钟一次，会再起一个 agy；Windows 上闪黑框）。只对查额度这一次，用户自己用 agy 照常更新。和 Windows 的 QuietCli 一致
+        var env = ProcessInfo.processInfo.environment; env["AGY_CLI_DISABLE_AUTO_UPDATE"] = "true"; p.environment = env
         let outPipe = Pipe(), errPipe = Pipe()
         p.standardInput = FileHandle.nullDevice; p.standardOutput = outPipe; p.standardError = errPipe
         let lock = NSLock(); var finished = false; var buffer = Data(); var errBuffer = Data()

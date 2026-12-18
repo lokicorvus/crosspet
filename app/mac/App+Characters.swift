@@ -11,7 +11,7 @@ extension App {
     func cardImages(_ id: String) -> [String: String] {
         let dir = charactersDir.appendingPathComponent(id)
         var d: [String: String] = [:]
-        for stem in ["portrait", "portrait-card", "avatar", "idle"] {   // portrait-card：卡片用的小图
+        for stem in ["portrait", "portrait-card", "avatar", "idle", "mini"] {   // portrait-card：卡片用的小图；mini：小帮手（外观页的格子）
             if let f = ["webp", "png"].map({ dir.appendingPathComponent("\(stem).\($0)") }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
                 d[stem] = f.absoluteString
             }
@@ -117,6 +117,10 @@ extension App {
         if id != currentId { appLog("换角色 \(currentId ?? "-") → \(id)（\(why)\(via.isEmpty ? "" : " " + via)）") }
         if id != currentId, notebookOwner == "main" { closeNotebook() }   // 换了角色：她的小本子收起
         currentId = id
+        if !soloPet.isEmpty, soloPet != id, why == "manual" || why == "skin" {   // 固定了一个角色时自己换人：改成固定新选的这只
+            defaults.set(id, forKey: "soloPet")
+            pushMultiPets()
+        }
         defaults.set(id, forKey: "character")   // 重启后恢复（didFinish 里）；Windows 的 SwitchTo 也是这么记的
         if dock != nil, !dockOut { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.applyDock() } }   // 换了角色，切口位置跟着变
         js("setCharacter(\(quote(id)))")
@@ -183,7 +187,7 @@ extension App {
         guard ready, let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
         pendingSwitch?.cancel()
         pushForeground()   // 多桌宠：前台是不是 AI 软件 / 终端（开关关着、没在集合时不发）
-        guard followApps, let bundle = app.bundleIdentifier, let mapped = appToCharacter[bundle] ?? hostApp(bundle) else { return }
+        guard followApps, soloPet.isEmpty, let bundle = app.bundleIdentifier, let mapped = appToCharacter[bundle] ?? hostApp(bundle) else { return }
         let id = hostCharacter(mapped)
         guard id != currentId, characterIds.contains(id) else { return }
         let work = DispatchWorkItem { [weak self] in

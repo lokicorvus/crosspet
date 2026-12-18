@@ -220,6 +220,13 @@ namespace CrossPet
             return true;
         }
 
+        // #95：agy 每次运行都会看要不要检查更新（约 15 分钟一次），检查时自己再起一个 agy，那个进程没藏窗口，Windows 上闪黑框。
+        // 只对 CrossPet 查额度起的这一次关掉（agy 自带的开关），用户自己用 agy 时照常更新。和 macOS 的 queryAgyCli 一致
+        internal const string NoAutoUpdate = "AGY_CLI_DISABLE_AUTO_UPDATE";
+        internal static void QuietCli(System.Diagnostics.ProcessStartInfo psi) => psi.EnvironmentVariables[NoAutoUpdate] = "true";
+        // WSL 里的 agy：环境变量传不进去，写在命令里
+        internal static string WslCliArgs(string distro, string agy) => $"-d {distro} -e bash -lic \"{NoAutoUpdate}=true exec '{agy}' usage --json\"";
+
         static int probePid;
         static int probeActive;
 

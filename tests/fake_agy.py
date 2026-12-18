@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """假的 agy 命令：模拟 `--version` 和 `usage --json`，给 CrossPet 的测试用。
-FAKE_AGY_MODE：ok / noisy / auth / stderr / hang / garbage
+FAKE_AGY_MODE：ok / noisy / auth / stderr / hang / garbage / updatecheck
+（updatecheck：没设 AGY_CLI_DISABLE_AUTO_UPDATE=true 就报错——真的 agy 这时会在后台起一个检查更新的进程，Windows 上闪黑框，#95）
 """
 import json
 import os
@@ -16,6 +17,9 @@ if sys.argv[1:3] != ["usage", "--json"]:
     sys.exit(2)
 
 fixture = Path(__file__).resolve().parent / "fixtures" / "antigravity" / "cli-usage.json"
+if mode == "updatecheck" and os.environ.get("AGY_CLI_DISABLE_AUTO_UPDATE") != "true":
+    print("auto-update check spawned (AGY_CLI_DISABLE_AUTO_UPDATE not set)", file=sys.stderr, flush=True)
+    sys.exit(1)
 if mode == "hang":
     time.sleep(3600)
 elif mode == "auth":

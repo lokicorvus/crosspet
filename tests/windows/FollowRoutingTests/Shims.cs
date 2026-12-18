@@ -60,7 +60,9 @@ namespace CrossPet
     sealed partial class Pet
     {
         bool ready = true, frontIsAI, frontIsShell, dockOut = false, DsQuotaEnabled = false;
-        bool MultiPetsOn => false;
+        public bool MultiPetsOn = false;
+        public int MultiPushes;
+        void PushMultiPets() => MultiPushes++;
         public bool Paused = false;
         string current = "gpt";
         string NotebookOwner => "";

@@ -3,7 +3,7 @@ import Cocoa
 /// 显示语言。代码里只写简体，繁体在显示时按 web/zh-hant.js 转（规则和 app/web/lang.js 一致：从左往右，先找最长的词，再逐字）。
 /// 网页里的字由 lang.js 管，这里只管菜单、弹窗、窗口标题
 enum Lang {
-    /// 设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en（台词还没翻完，跟随系统时不会选英文）
+    /// 设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en
     static var choice: String {
         let v = defaults.string(forKey: "language") ?? "auto"
         return ["zh-Hans", "zh-Hant", "en"].contains(v) ? v : "auto"
@@ -11,8 +11,14 @@ enum Lang {
     /// 实际用的
     static var current: String {
         if choice != "auto" { return choice }
-        let sys = (Locale.preferredLanguages.first ?? "").lowercased()
-        return ["zh-hant", "zh-tw", "zh-hk", "zh-mo"].contains { sys.hasPrefix($0) } ? "zh-Hant" : "zh-Hans"
+        return forSystem(Locale.preferredLanguages.first ?? "")
+    }
+    /// 跟随系统：中文用对应的简体 / 繁体（粤语没写简体的算繁体），别的语言都用英文，读不到就用简体。三个外壳同一套规则
+    static func forSystem(_ tag: String) -> String {
+        let s = tag.lowercased().replacingOccurrences(of: "_", with: "-")
+        if s.isEmpty || s.hasPrefix("yue-hans") { return "zh-Hans" }
+        if ["zh-hant", "zh-tw", "zh-hk", "zh-mo", "yue"].contains(where: { s.hasPrefix($0) }) { return "zh-Hant" }
+        return s == "zh" || s.hasPrefix("zh-") ? "zh-Hans" : "en"
     }
 
     private static let table: (chars: [Character: Character], words: [String: String], longest: Int) = {

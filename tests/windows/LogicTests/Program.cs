@@ -10,26 +10,76 @@ static class Program
     static int fails;
     static void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + name); if (!ok) fails++; }
 
+    // 商店版 AI 写的状态被系统转进它的私有目录：抄回真目录
+    static void PackagedStateTests()
+    {
+        var local = Path.Combine(Path.GetTempPath(), "crosspet-packaged-" + Guid.NewGuid().ToString("N"));
+        var real = Path.Combine(local, "CrossPet", "state");
+        var priv = Path.Combine(local, "Packages", "Claude_abc", "LocalCache", "Local", "CrossPet", "state");
+        try
+        {
+            Directory.CreateDirectory(real); Directory.CreateDirectory(Path.Combine(local, "Packages", "Other_x"));
+            var log = new List<string>();
+            var s = new PackagedState(local, real, log.Add);
+            s.Scan();
+            Check("商店版状态：没有私有目录时不动", s.Sync() == 0 && log.Count == 0);
+            Directory.CreateDirectory(priv);
+            var t0 = DateTime.UtcNow.AddMinutes(-5);
+            void Put(string dir, string name, string text, int sec) { var f = Path.Combine(dir, name); File.WriteAllText(f, text); File.SetLastWriteTimeUtc(f, t0.AddSeconds(sec)); }
+            string Real(string name) { var f = Path.Combine(real, name); return File.Exists(f) ? File.ReadAllText(f) : null; }
+            Put(priv, "claude-state.json", "a", 10); Put(priv, "seen-claude-mod", "1", 10); Put(priv, "pet.pid", "9", 10);
+            Put(priv, "gpt-state.json", "old", 10); Put(real, "gpt-state.json", "new", 20);
+            s.Scan(); s.Scan();
+            Check("商店版状态：新文件抄回来，时间不变", s.Sync() == 2 && Real("claude-state.json") == "a" && Real("seen-claude-mod") == "1"
+                && Math.Abs((File.GetLastWriteTimeUtc(Path.Combine(real, "claude-state.json")) - t0.AddSeconds(10)).TotalSeconds) < 1);
+            Check("商店版状态：真目录更新的不覆盖，pet.pid 不抄", Real("gpt-state.json") == "new" && Real("pet.pid") == null);
+            Check("商店版状态：没变就不重抄，日志只记一次", s.Sync() == 0 && log.Count == 1);
+            Put(priv, "claude-state.json", "b", 30);
+            Check("商店版状态：变了就再抄", s.Sync() == 1 && Real("claude-state.json") == "b");
+        }
+        finally { try { Directory.Delete(local, true); } catch { } }
+    }
+
     static int Main()
     {
         ResourceSyncTests.Run(Check);
         var apps = new Dictionary<string, object> {
             ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
             ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
-            ["antigravity ide.exe"] = "gemini"
+            ["antigravity ide.exe"] = "gemini", ["zcode.exe"] = "zcode", ["qoder.exe"] = "qoder", ["tongyi.exe"] = "qwen"
         };
         List<string> Apps(string pet, string client) => DesktopApps.Candidates(pet, client, apps);
         Check("Claude 模型在 Cursor 里时打开 Cursor", Apps("claude", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        foreach (var sample in File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "../../../../../fixtures/system-language.txt")))
+        {
+            if (sample.Length == 0 || sample[0] == '#') continue;
+            var p = sample.Split(' ');
+            Check("跟随系统：" + p[0] + " → " + p[1], LangRule.ForSystem(p[0]) == p[1]);
+        }
+        Check("跟随系统：读不到语言用简体", LangRule.ForSystem("") == "zh-Hans" && LangRule.ForSystem(null) == "zh-Hans");
         Check("独立 Claude 桌面端", Apps("claude", "claude-desktop").SequenceEqual(new[] { "claude.exe" }));
         Check("CLI 或未知客户端不跳到同模型的桌面程序", Apps("claude", "claude-cli").Count == 0 && Apps("claude", "unknown").Count == 0);
         Check("无客户端时认用户对照表", Apps("browser", null).SequenceEqual(new[] { "my-browser.exe" }) && Apps("absent", null).Count == 0);
+        Check("GLM 没有自己的桌面程序，开 ZCode", Apps("glm", null).SequenceEqual(new[] { "zcode.exe" }));
+        Check("GLM 在别的客户端干活时不误开 ZCode", Apps("glm", "claude-cli").Count == 0 && Apps("glm", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        Check("自己的桌面程序排在默认宿主前面", Apps("qwen", null).SequenceEqual(new[] { "tongyi.exe", "qoder.exe" }));
         Check("程序别名和新版 ChatGPT 优先级", Apps("claude", "antigravity").Single() == "antigravity ide.exe"
             && Apps("gpt", "codex").SequenceEqual(new[] { "chatgpt.exe", "codex.exe" }));
         var browser = Apps("browser", null);
+        var bundled = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "../../../../../../app/windows/apps.json"))).RootElement
+            .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
+        Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
+            && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        PackagedStateTests();
         Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
             && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
+        Check("自选应用：普通程序记下可执行文件", DesktopApps.Listable("Zed", @"C:\Apps\Zed.exe", "", "Zed.App", out var exe) && exe == "zed.exe");
+        Check("自选应用：带参数的快捷方式列出来，但不认窗口", DesktopApps.Listable("Gmail", @"C:\chrome_proxy.exe", "--app-id=x", "Chrome.x", out exe) && exe == "");
+        Check("自选应用：商店应用列出来", DesktopApps.Listable("Claude", null, null, "Claude_x!App", out exe) && exe == "claude.exe");
+        Check("自选应用：网址、文档、卸载程序、没有 id 的不列", !DesktopApps.Listable("官网", "https://a.b", "", "x", out _) && !DesktopApps.Listable("说明", @"C:\readme.txt", "", "x", out _)
+            && !DesktopApps.Listable("Uninstall Zed", @"C:\unins.exe", "", "x", out _) && !DesktopApps.Listable("卸载微信", @"C:\u.exe", "", "x", out _) && !DesktopApps.Listable("Zed", @"C:\z.exe", "", null, out _));
         var root = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "characters");
         string file, mime;
 
@@ -130,6 +180,14 @@ static class Program
             && AntigravityQuota.CliDue("turnEnd", 25, null) && !AntigravityQuota.CliDue("turnEnd", 10, null)
             && AntigravityQuota.CliDue("tick", 120, 30) && !AntigravityQuota.CliDue("tick", 60, 30)
             && !AntigravityQuota.CliDue("tick", 200, null) && AntigravityQuota.CliDue("tick", 300, null));
+        {   // #95：查额度时 agy 会顺带起一个检查更新的进程，Windows 上闪黑框；只对 CrossPet 起的那次关掉
+            var psi = new System.Diagnostics.ProcessStartInfo("agy.exe", "usage --json");
+            AntigravityQuota.QuietCli(psi);
+            var wsl = AntigravityQuota.WslCliArgs("Ubuntu", "/home/u/.local/bin/agy");
+            Check("Gemini CLI：查额度时关掉 agy 的自动更新检查（本机、WSL 都关，#95）",
+                psi.EnvironmentVariables["AGY_CLI_DISABLE_AUTO_UPDATE"] == "true"
+                && wsl == "-d Ubuntu -e bash -lic \"AGY_CLI_DISABLE_AUTO_UPDATE=true exec '/home/u/.local/bin/agy' usage --json\"");
+        }
         object DeserializeJson(string s) => Js(JsonDocument.Parse(s).RootElement);
         var obj1 = AntigravityQuota.ExtractJsonObject("{warning}\n{\"status\":\"SUCCESS\"}\n", DeserializeJson);
         var obj2 = AntigravityQuota.ExtractJsonObject("I1207 init...\n{\n  \"status\": \"SUCCESS\",\n  \"x\": 1\n}\n", DeserializeJson);
@@ -300,11 +358,11 @@ static class Program
         Check("卡片图：portrait、portrait-card、avatar 不算姿态", !CardImages.IsSprite("portrait") && !CardImages.IsSprite("portrait-card") && !CardImages.IsSprite("avatar") && CardImages.IsSprite("idle") && CardImages.IsSprite("happy-2"));
         var cardRoot = Path.Combine(Path.GetTempPath(), "crosspet-cards-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(cardRoot, "deepseek"));
-        foreach (var f in new[] { "idle.webp", "idle-blink.webp", "portrait.webp", "avatar.png", "happy.webp" }) File.WriteAllText(Path.Combine(cardRoot, "deepseek", f), "");
+        foreach (var f in new[] { "idle.webp", "idle-blink.webp", "portrait.webp", "avatar.png", "happy.webp", "mini.webp" }) File.WriteAllText(Path.Combine(cardRoot, "deepseek", f), "");
         Directory.CreateDirectory(Path.Combine(cardRoot, "mine"));
         File.WriteAllText(Path.Combine(cardRoot, "mine", "default.png"), "");
         var ci = CardImages.Of(cardRoot, "deepseek", "crosspet.data");
-        Check("卡片图：有展示图、头像和待机图", ci.Count == 3 && (string)ci["avatar"] == "https://crosspet.data/characters/deepseek/avatar.png" && (string)ci["portrait"] == "https://crosspet.data/characters/deepseek/portrait.webp" && (string)ci["idle"] == "https://crosspet.data/characters/deepseek/idle.webp");
+        Check("卡片图：有展示图、头像、待机图和小帮手", ci.Count == 4 && (string)ci["mini"] == "https://crosspet.data/characters/deepseek/mini.webp" && (string)ci["avatar"] == "https://crosspet.data/characters/deepseek/avatar.png" && (string)ci["portrait"] == "https://crosspet.data/characters/deepseek/portrait.webp" && (string)ci["idle"] == "https://crosspet.data/characters/deepseek/idle.webp");
         Check("卡片图：只有 default 的自定义角色什么都不给", CardImages.Of(cardRoot, "mine", "crosspet.data").Count == 0);
         Check("卡片图：文件夹不存在也不出错", CardImages.Of(cardRoot, "nobody", "crosspet.data").Count == 0);
         Directory.Delete(cardRoot, true);

@@ -100,6 +100,12 @@ if let i = CommandLine.arguments.firstIndex(of: "--window-place-probe") {
     print([r.minX, r.minY, r.width, r.height].map { String(format: "%g", Double($0)) }.joined(separator: " ")); exit(0)
 }
 
+// 测试用：「跟随系统」时，系统是这些语言分别显示什么（Lang.forSystem），一行一个
+if let i = CommandLine.arguments.firstIndex(of: "--lang-probe") {
+    for tag in CommandLine.arguments.dropFirst(i + 1) { print(Lang.forSystem(tag)) }
+    exit(0)
+}
+
 // 测试用：额外那几只第一次出现放在哪，每行打印一只的 x y 宽 高就退出（tests/companion_place_probe.sh）。
 // 参数：主桌宠 x y 宽 高、几只、每只宽 高、可见区 x y 宽 高
 if let i = CommandLine.arguments.firstIndex(of: "--companion-place-probe") {
@@ -165,6 +171,7 @@ let app = NSApplication.shared
 let delegate = App()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
+app.mainMenu = App.editingMainMenu()
 app.run()
 
 /// 只信任本机 127.0.0.1 的自签名证书（Antigravity 后台服务用的是自签名 HTTPS）

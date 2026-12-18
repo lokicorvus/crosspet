@@ -17,7 +17,7 @@ namespace CrossPet
             var d = new Dictionary<string, object>();
             var dir = Path.Combine(charactersRoot, id);
             if (!Directory.Exists(dir)) return d;
-            foreach (var stem in new[] { "portrait", "portrait-card", "avatar", "idle" })
+            foreach (var stem in new[] { "portrait", "portrait-card", "avatar", "idle", "mini" })
             {
                 var file = new[] { ".webp", ".png" }.Select(ext => stem + ext).FirstOrDefault(f => File.Exists(Path.Combine(dir, f)));
                 if (file != null) d[stem] = $"https://{host}/characters/{Uri.EscapeDataString(id)}/{Uri.EscapeDataString(file)}";

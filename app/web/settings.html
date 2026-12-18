@@ -15,6 +15,29 @@
 .look .hero-pet.aura img { filter: drop-shadow(0 0 17px color-mix(in srgb, var(--c) 45%, #fff)); }
 .look .hero-bubble, .look .hero-plate { opacity: 1; transform: translateX(-50%); transition-delay: .12s, .12s, 0s, 0s; }
 .hero-plate.hidden { display: block !important; opacity: 0 !important; }
+/* 小帮手的六个格子：围在她两边，上 = 身后、中 = 身边、下 = 脚前，和桌面上的站位对应（中线和 .hero-pet 对齐） */
+.look .hero-pet { right: 44px; }
+.mini-slots { position: absolute; right: 0; top: 0; width: 320px; height: 100%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s; }
+.look .mini-slots { opacity: 1; visibility: visible; transition: opacity .3s .2s; }
+.mini-slots button { position: absolute; width: 56px; height: 56px; padding: 0; border-radius: 13px; pointer-events: auto; display: grid; place-items: center; overflow: hidden;
+  background: color-mix(in srgb, var(--panel) 72%, transparent); border: 1.5px solid color-mix(in srgb, var(--c) 45%, var(--line)); transition: transform .2s var(--ease), border-color .15s; }
+.mini-slots button:hover, .mini-slots button.open { transform: scale(1.06); border-color: var(--c); }
+.mini-slots button.empty { border-style: dashed; border-color: color-mix(in srgb, var(--ink) 28%, transparent); background: color-mix(in srgb, var(--panel) 35%, transparent); color: color-mix(in srgb, var(--ink) 45%, transparent); font-size: 20px; }
+.mini-slots .s0, .mini-slots .s1 { top: 118px; } .mini-slots .s2, .mini-slots .s3 { top: 190px; } .mini-slots .s4, .mini-slots .s5 { top: 46px; }
+.mini-slots .s0 { right: 6px; } .mini-slots .s2, .mini-slots .s4 { right: 20px; } .mini-slots .s1 { left: 6px; } .mini-slots .s3, .mini-slots .s5 { left: 20px; }
+@media (max-width: 560px) { .look .hero-pet { right: 12px; } .mini-slots { width: 256px; } .mini-slots button { width: 50px; height: 50px; } }
+/* 小帮手的图是一条 20 格的横条，第一格是站着 */
+.mini-face { display: block; width: 46px; height: 50px; background-size: 2000% 100%; background-position: 0 0; background-repeat: no-repeat; }
+.mini-pick { position: absolute; z-index: 20; width: 252px; max-height: 300px; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.mini-pick button { display: grid; justify-items: center; align-content: end; min-width: 0; height: 74px; padding: 4px 2px; background: none; border: 1.5px solid transparent; border-radius: 10px; font-size: 11px; }
+.mini-pick button:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.mini-pick button.on { border-color: var(--c); } .mini-pick button.used .mini-face { opacity: .5; }
+.mini-pick small { grid-column: 1 / -1; margin: 6px 4px 2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.45; opacity: .75; }
+.mini-pick .locked { height: 88px; opacity: 1; cursor: default; color: color-mix(in srgb, var(--ink) 60%, transparent); } .mini-pick .locked:hover { background: none; }
+.mini-pick .locked .mini-face { filter: brightness(0); opacity: .42; }
+@media (prefers-color-scheme: dark) { .mini-pick .locked .mini-face { filter: brightness(0) invert(1); opacity: .2; } }
+.mini-pick button > span:not(.mini-face) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-pick .none { align-content: center; }
 /* 拖滑块时要跟手，不缓动 */
 .hero-pet.drag, .hero-pet.drag * { transition: none !important; }
 /* 角色页：背景的大圆展开成正在穿的那套立绘，铺满右边。展示图是 2:3 的全景，整张露出来不裁；左边淡进底色 */
@@ -77,7 +100,7 @@
 .fb-done b { font-size: 16px; }
 .fb-done p { margin: 3px 0 14px; color: var(--muted); }
 .item { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 46px; }
-.item + .item::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+.item + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
 /* 行收起时先留着，脚本播完再藏 */
 .item.hidden.leaving { display: flex !important; }
 .more.hidden.leaving { display: block !important; }
@@ -141,6 +164,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 .hidden { display: none !important; }
 /* 多桌宠（角色页）：开关下面的两个选项缩进一点；单选按钮 */
 .item.indent { padding-left: 28px; }
+#appTargetPet { max-width: 120px; } #appTarget { max-width: 230px; }   /* 程序名有很长的 */
 .choices { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .choices.stack { flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px; }
 .choices label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
@@ -189,7 +213,9 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="outfits" id="outfits" role="group" aria-label="她的衣服"></div></div>
   <div class="hero-art" id="heroArt" aria-hidden="true"></div>
   <div class="hero-pet" id="heroPet" aria-hidden="true"><div class="hero-bubble">气泡的字这么大</div><img id="heroImg" class="hidden" alt=""><div class="hero-plate" id="heroPlate"></div></div>
+  <div class="mini-slots hidden" id="miniSlots" role="group" aria-label="小帮手站在哪"></div>
 </header>
+<div class="mini-pick hidden" id="miniPick" role="menu" aria-label="选小帮手"></div>
 
 <div class="card hidden" id="updateCard">
   <div class="item"><div class="label"><b id="updateText"></b><small id="updateNote">自动下载、安装并重新打开，设置、角色和 AI 接入都保留。</small></div>
@@ -218,6 +244,16 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><div class="seg" id="aura"><button data-v="auto">自动</button><button data-v="on">始终显示</button><button data-v="off">关闭</button></div></div></div>
 </div>
 
+<div class="card" data-tab="look">
+  <h2>小帮手</h2>
+  <div class="item"><div class="label">显示小帮手<small>她脚边陪着自己的小帮手；和别的 AI 成为好朋友后会互送，收到的也一起陪着（最多 6 个）</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="showMinis"><span></span></label></div></div>
+  <div class="item indent" id="minisFromRow"><div class="label">显示谁的<small>点上面的格子，能自己挑谁陪着她、站在哪</small></div>
+    <div class="ctl"><div class="seg" id="minisFrom" data-key="minisFrom"><button data-v="own">只有她自己的</button><button data-v="all">也显示朋友送的</button></div></div></div>
+  <div class="item indent hidden" id="miniResetRow"><div class="label">她的小帮手是自己摆的<small>按上面的格子来，点格子换人</small></div>
+    <div class="ctl"><button id="miniReset">恢复自动</button></div></div>
+</div>
+
 <div class="card" data-tab="character" id="rosterCard">
   <h2>换角色</h2>
   <div class="roster" id="roster"></div>
@@ -230,10 +266,15 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 
 <div class="card" data-tab="character">
   <h2>自动换人</h2>
+  <div class="item" id="soloPetRow"><div class="label">谁来演<small>固定以后不再换人，哪个 AI 干活都由她来演</small></div>
+    <div class="ctl choices"><label><input type="radio" name="soloPet" value="rule">跟着 AI 换人</label>
+      <label><input type="radio" name="soloPet" value="fixed">固定为</label><select id="soloPetSelect" aria-label="固定的角色"></select></div></div>
+  <div id="followRows">
   <div class="item"><div class="label">跟随前台 AI 应用<small>切到哪个 AI 的 App，就换成哪个角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followApps"><span></span></label></div></div>
   <div class="item" data-only="followEvents"><div class="label">跟随 AI 工作事件<small>在终端里用 AI 时，按最近在干活的 AI 换角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followEvents"><span></span></label></div></div>
+  </div>
 </div>
 
 <div class="card" data-tab="character">
@@ -242,10 +283,12 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="eggs"><span></span></label></div></div>
   <div class="item hidden" data-only="appClick"><div class="label">点她打开对应应用<small>切到她代表的 AI，没开就帮你打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">选「单击」后，摸头用右键菜单</small></div>
     <div class="ctl"><div class="seg" id="appClick" data-key="appClick"><button data-v="double">双击</button><button data-v="single">单击</button><button data-v="off">关</button></div></div></div>
+  <div class="item indent hidden" id="appTargetRow"><div class="label">打开哪个应用<small>每个角色各记各的，「自动」就是她代表的 AI</small></div>
+    <div class="ctl choices"><select id="appTargetPet" aria-label="给哪个角色选"></select><select id="appTarget" aria-label="双击打开的应用"></select></div></div>
 </div>
 
 <div class="card" data-tab="character">
-  <h2>多桌宠和小帮手</h2>
+  <h2>多桌宠</h2>
   <div class="item"><div class="label">几个 AI 各显示一只<small>同时开着几个 AI 时，每个各来一只</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="multiPets"><span></span></label></div></div>
   <div class="item indent" id="mainPetRow"><div class="label">主桌宠</div>
@@ -255,10 +298,6 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
       <div class="choices stack"><label><input type="radio" name="petsRest" value="auto">干活时出来，闲下来就走</label>
         <label><input type="radio" name="petsRest" value="stay">干活时出来，程序关了才走</label>
         <label><input type="radio" name="petsRest" value="open">程序开着就在，关了才走</label></div></div></div>
-  <div class="item"><div class="label">显示小帮手<small>她脚边陪着自己的小帮手；和别的 AI 成为好朋友后会互送，收到的也一起陪着（最多 6 个）</small></div>
-    <div class="ctl"><label class="switch"><input type="checkbox" data-key="showMinis"><span></span></label></div></div>
-  <div class="item indent" id="minisFromRow"><div class="label">显示谁的</div>
-    <div class="ctl"><div class="seg" id="minisFrom" data-key="minisFrom"><button data-v="own">只有她自己的</button><button data-v="all">也显示朋友送的</button></div></div></div>
 </div>
 
 <div class="card hidden" data-tab="character" id="friendship">
@@ -391,6 +430,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="peak-hours.js"></script>
 <script src="character-cards.js"></script>
 <script src="skin-packs.js"></script>
+<script src="friendship.js"></script>
+<script src="mini-helper.js"></script>
 <script src="feedback-plan.js"></script>
 <script src="feedback-form.js"></script>
 <script>
@@ -589,6 +630,7 @@ function setState(s) {
   showLink(linked)
   renderHero(s); preview(s.size, text)
   for (const b of $('appClick').children) b.classList.toggle('on', b.dataset.v === (s.appClick || 'double'))
+  renderAppTarget()
   for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
   for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
@@ -597,7 +639,7 @@ function setState(s) {
   for (const [id, def] of [['sitEvery', 45], ['waterEvery', 60]]) if (document.activeElement !== $(id)) $(id).value = String(s[id] || def)
   for (const b of $('quotaStyle').children) b.classList.toggle('on', b.dataset.v === (s.quotaStyle || 'text'))
   for (const b of $('minisFrom').children) b.classList.toggle('on', b.dataset.v === (s.minisFrom === 'own' ? 'own' : 'all'))
-  $('minisFromRow').classList.toggle('hidden', s.showMinis === false)
+  renderMiniSlots()
   for (const b of $('agyQuotaMode').children) b.classList.toggle('on', b.dataset.v === (s.agyQuotaMode === 'cg' ? 'cg' : 'week'))
   $('agyQuotaModeRow').classList.toggle('hidden', s.agyQuota === false)
   if (s.loginNote) $('loginLabel').innerHTML = `登录时自动启动<small>${s.loginNote}</small>`
@@ -618,6 +660,120 @@ function setState(s) {
   }
   renderIntegrations(s.integrations)
   renderMultiPets(s)
+}
+
+// ---- 小帮手的格子（外观页）：六格对应桌面上的六个站位，下标是 mini-helper.js 的 SPOTS 顺序。没自己摆过的，显示自动排出来的样子 ----
+const SLOT_NAMES = ['右边', '左边', '右前', '左前', '右后', '左后']
+let miniOpen = -1, miniSig = ''   // 正在选第几格
+function miniData(s = state) {
+  const id = s?.character, faces = s?.characters || []
+  // 凑成桌宠那边的清单和好感度记录，用同一个 crew 算，两边不会对不上；友谊行本来就按分数从高到低
+  const manifest = { characters: Object.fromEntries(faces.map(c => {
+    const worn = c.skins?.find(k => k.id === (c.skin || '')), sheet = worn?.images?.mini || c.images?.mini
+    return [c.id, { name: c.name || c.id, poses: sheet ? { mini: [sheet] } : {} }]
+  })) }
+  const rows = (s?.friendship || []).filter(r => r.gifted)
+  const store = Object.fromEntries(rows.map((r, i) => [Friendship.pairKey(r.a, r.b), { points: rows.length - i, giftShown: true }]))
+  const opts = { store, manifest, today: Friendship.localDay(Date.now()), levelOf: () => 2, friends: s?.minisFrom !== 'own' }
+  const pool = MiniHelper.pool(id, opts).map(e => ({ ...e, name: manifest.characters[e.id].name }))
+  const own = s?.miniSlots?.[id]
+  const slots = (own || MiniHelper.autoSlots(MiniHelper.crew(id, opts).map(e => e.id))).map(x => pool.some(e => e.id === x) ? x : '')
+  // 还没送过的：有小帮手的角色都列出来，心多的在前
+  const hearts = x => (s?.friendship || []).find(r => Friendship.pairKey(r.a, r.b) === Friendship.pairKey(x, id))?.hearts || 0
+  const locked = faces.filter(c => c.id !== id && manifest.characters[c.id].poses.mini && !pool.some(e => e.id === c.id))
+    .map(c => ({ id: c.id, name: c.name || c.id, sheet: manifest.characters[c.id].poses.mini[0], hearts: hearts(c.id) })).sort((a, b) => b.hearts - a.hearts)
+  return { id, pool, locked, slots, saved: own || slots, custom: !!own }
+}
+function miniFace(e) {
+  const i = document.createElement('span'); i.className = 'mini-face'
+  i.setAttribute('style', `background-image: url("${e.sheet.replace(/"/g, '%22')}")`)
+  return i
+}
+function renderMiniSlots() {
+  const s = state, on = !!s?.miniSlots && s.showMinis !== false, d = on ? miniData(s) : null
+  const show = !!(d?.pool.length || d?.locked.length)
+  $('miniSlots').classList.toggle('hidden', !show)
+  $('minisFromRow').classList.toggle('hidden', s?.showMinis === false || !!d?.custom)
+  $('miniResetRow').classList.toggle('hidden', !d?.custom)
+  const sig = show ? JSON.stringify([d.id, d.slots, d.pool, d.locked, s.multiPets]) : ''
+  if (sig === miniSig) return
+  miniSig = sig; closeMiniPick()
+  $('miniSlots').replaceChildren(...(show ? d.slots : []).map((x, i) => {
+    const e = d.pool.find(p => p.id === x), b = document.createElement('button')
+    b.type = 'button'; b.className = 's' + i + (e ? '' : ' empty'); b.title = e ? e.name : '空着'
+    b.setAttribute('aria-label', SLOT_NAMES[i]); b.append(e ? miniFace(e) : '+')
+    b.onclick = ev => { ev?.stopPropagation?.(); miniOpen === i ? closeMiniPick() : openMiniPick(i, b) }
+    return b
+  }))
+}
+function closeMiniPick() {
+  miniOpen = -1; $('miniPick').classList.add('hidden')
+  for (const b of $('miniSlots').children) b.classList.remove('open')
+}
+function openMiniPick(i, at) {
+  closeMiniPick()
+  const d = miniData(), box = $('miniPick')
+  miniOpen = i; at.classList.add('open')
+  const item = (e, on, used) => {
+    const b = document.createElement('button'), n = document.createElement('span')
+    b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = [on && 'on', used && 'used', !e && 'none'].filter(Boolean).join(' ')
+    n.textContent = e ? e.name : '空着'
+    b.append(...(e ? [miniFace(e)] : []), n)
+    b.onclick = () => pickMini(i, e ? e.id : '')
+    return b
+  }
+  box.replaceChildren(item(null, !d.slots[i]), ...d.pool.map(e => item(e, d.slots[i] === e.id, d.slots.includes(e.id) && d.slots[i] !== e.id)))
+  if (d.locked.length) {   // 没解锁的：剪影 + 攒到几颗心，点不了
+    const need = Friendship.LEVEL_HEARTS[1], tip = document.createElement('small')
+    tip.textContent = state.multiPets ? `还没送来的：攒到 ${need} 颗心成为好朋友，她就会送` : `还没送来的：先在「角色」页打开「几个 AI 各显示一只」，一起待着攒到 ${need} 颗心，她就会送`
+    box.append(tip, ...d.locked.map(e => {
+      const b = item(e), n = document.createElement('span')
+      b.disabled = true; b.onclick = null; b.className = 'locked'; b.title = e.name
+      n.textContent = e.hearts >= need ? '快送来了' : `♥ ${e.hearts}/${need}`; b.append(n)
+      return b
+    }))
+  }
+  box.classList.remove('hidden')
+  const r = at.getBoundingClientRect?.()
+  if (r) {   // 贴在格子下面，出了右边就往左收
+    const w = Math.min(252, innerWidth - 16)
+    box.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8)) + 'px'
+    box.style.top = r.bottom + scrollY + 6 + 'px'
+  }
+}
+// 选的已经在别的格子里：两格对调
+function pickMini(i, id) {
+  const d = miniData(), next = d.saved.slice(), from = id ? next.indexOf(id) : -1
+  closeMiniPick()
+  if (d.slots[i] === id) return
+  if (from >= 0) next[from] = d.slots[i]
+  next[i] = id
+  saveMiniSlots({ ...state.miniSlots, [d.id]: next })
+}
+function saveMiniSlots(all) {
+  if (state) state.miniSlots = all
+  post({ cmd: 'set', key: 'miniSlots', value: all })
+  renderMiniSlots()
+}
+
+// ---- 打开哪个应用（角色页）：左边选角色，右边选应用；列表由外壳扫（listApps → setApps），每次打开「角色」页要一次 ----
+let installedApps = [], appPetPicked = null   // 左边自己选过哪个角色；没选过就跟着现在这只
+function renderAppTarget() {
+  const s = state, pets = s?.characters || []
+  $('appTargetRow').classList.toggle('hidden', !s?.appTargets || s.appClick === 'off' || !pets.length)
+  if (!s?.appTargets) return
+  const pet = pets.some(c => c.id === appPetPicked) ? appPetPicked : s.character
+  const who = $('appTargetPet'), sel = $('appTarget')
+  if (document.activeElement !== who) who.replaceChildren(...pets.map(c => new Option(c.name || c.id, c.id, false, c.id === pet)))
+  if (document.activeElement === sel) return
+  const now = s.appTargets[pet]
+  const apps = installedApps.slice()
+  if (now && !apps.some(a => a.id === now.id)) apps.unshift(now)   // 列表还没到，或者那个程序删了：照样显示选的是谁
+  sel.replaceChildren(new Option('自动', '', false, !now), ...apps.map(a => new Option(a.name, a.id, false, a.id === now?.id)))
+}
+function setApps(list) {
+  installedApps = Array.isArray(list) ? list.filter(a => a?.id && a.name) : []
+  renderAppTarget()
 }
 
 // ---- 多桌宠（角色页）：开关关着时两个选项收起；「她们的友谊」开关打开过、又有记录才显示，关着时灰掉 ----
@@ -641,6 +797,16 @@ function renderMultiPets(s) {
   // 下拉是空的（外壳没给角色）：「固定为」点了也只能发 ""，干脆灰掉
   document.querySelector('input[name=mainPet][value=fixed]').disabled = sel.disabled = !sel.options.length
   for (const r of document.querySelectorAll('input[name=mainPet]')) r.checked = (r.value === 'fixed') === !!main
+  // 谁来演：固定一个角色演所有 AI。几个 AI 各显示一只时用不上（那边有「主桌宠固定为」），收起来
+  const solo = s.soloPet || '', soloSel = $('soloPetSelect')
+  $('soloPetRow').classList.toggle('hidden', on)
+  $('followRows').classList.toggle('hidden', !on && !!solo)
+  if (document.activeElement !== soloSel) {
+    const pick = solo || s.character   // 还没固定时，默认选着现在这只
+    soloSel.replaceChildren(...(s.characters || []).map(c => new Option(c.name || c.id, c.id, false, c.id === pick)))
+  }
+  document.querySelector('input[name=soloPet][value=fixed]').disabled = soloSel.disabled = !soloSel.options.length
+  for (const r of document.querySelectorAll('input[name=soloPet]')) r.checked = (r.value === 'fixed') === !!solo
   const rest = s.petsRest === 'stay' || s.petsRest === 'open' ? s.petsRest : 'auto'
   for (const r of document.querySelectorAll('input[name=petsRest]')) r.checked = r.value === rest
   // 友谊：外壳交来 Friendship.rows 的结果 [{ a, b, label, hearts, partial }]，hearts 0–10 颗整心，partial 正在攒的那颗攒到几分之几（0 / .25 / .5 / .75）
@@ -811,6 +977,11 @@ function renderIntegrations(list) {
 // 宿主做完一件事后的提示（接入结果、检查更新结果等）
 function notice(text) { toast(text) }
 
+$('miniReset').onclick = () => { const all = { ...state?.miniSlots }; delete all[state?.character]; saveMiniSlots(all) }
+document.addEventListener?.('click', e => { if (miniOpen >= 0 && !e.target.closest?.('#miniPick')) closeMiniPick() })
+document.addEventListener?.('keydown', e => { if (e.key === 'Escape') closeMiniPick() })
+$('appTargetPet').onchange = () => { appPetPicked = $('appTargetPet').value; $('appTargetPet').blur?.(); renderAppTarget() }
+$('appTarget').onchange = () => post({ cmd: 'appTarget', character: $('appTargetPet').value, app: installedApps.find(a => a.id === $('appTarget').value) || null })
 for (const b of $('appClick').children) b.onclick = () => post({ cmd: 'set', key: 'appClick', value: b.dataset.v })
 $('hermesFallback').onchange = () => post({ cmd: 'set', key: 'hermesFallback', value: $('hermesFallback').value })
 for (const el of document.querySelectorAll('input[data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
@@ -856,6 +1027,9 @@ $('hideHotkey').onchange = () => post({ cmd: 'set', key: 'hideHotkey', value: $(
 // 主桌宠：点「固定为」用下拉里选着的角色；换下拉就直接固定为那个角色
 for (const r of document.querySelectorAll('input[name=mainPet]')) r.onchange = () => post({ cmd: 'set', key: 'mainPet', value: r.value === 'fixed' ? $('mainPetSelect').value : '' })
 $('mainPetSelect').onchange = () => post({ cmd: 'set', key: 'mainPet', value: $('mainPetSelect').value })
+// 谁来演：同上
+for (const r of document.querySelectorAll('input[name=soloPet]')) r.onchange = () => post({ cmd: 'set', key: 'soloPet', value: r.value === 'fixed' ? $('soloPetSelect').value : '' })
+$('soloPetSelect').onchange = () => post({ cmd: 'set', key: 'soloPet', value: $('soloPetSelect').value })
 for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = () => post({ cmd: 'set', key: 'petsRest', value: r.value })
 
 // 标签页：记住上次看的是哪一页（每个人自己的小习惯，存不下也没关系）
@@ -865,8 +1039,9 @@ function showTab(tab) {
   document.body.classList.toggle('look', tab === 'look')
   document.body.classList.toggle('wardrobe', tab === 'character')
   $('heroGo').classList.toggle('hidden', tab === 'character')
-  showRename(false); stopPeek(); if (state) renderStage()
+  showRename(false); stopPeek(); closeMiniPick(); if (state) renderStage()
   if (tab === 'feedback') feedback.open()
+  if (tab === 'character') post({ cmd: 'listApps' })   // 「打开哪个应用」的列表：每次打开都重扫，刚装的也在
   // 滚下去之后换页，从新页的开头看起（外观、角色页要露出上面的大图）
   if (window.scrollY > 124) window.scrollTo(0, tab === 'look' || tab === 'character' ? 0 : 124)
   try { localStorage.setItem('crosspet-settings-tab', tab) } catch {}

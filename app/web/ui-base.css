@@ -21,7 +21,7 @@ body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe
 .hero h1 { font-size: 26px; line-height: 1.15; margin: 0; }
 .sub { font-size: 12.5px; margin: 3px 0 10px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
 /* 平时只露头：呆毛、帽子最高的角色（睡衣小鲸）也要露出下巴，所以缩到 .84 */
-.hero-pet { position: absolute; right: 24px; bottom: -65px; width: 232px; height: 210px; display: flex; justify-content: center; transition: bottom .45s var(--ease); }
+.hero-pet { position: absolute; right: 24px; bottom: -65px; width: 232px; height: 210px; display: flex; justify-content: center; transition: bottom .45s var(--ease), right .45s var(--ease); }
 .hero-pet img { height: 210px; width: auto; max-width: none; transform: scale(.84); transform-origin: 50% 100%; transition: transform .45s var(--ease); }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
 .card h2 { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0; padding: 11px 16px 3px; }
