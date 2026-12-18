@@ -87,6 +87,15 @@
 .face.miss > img { filter: grayscale(1) brightness(.55); opacity: .5; }
 .face.miss .no { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 13px; text-shadow: 0 1px 3px rgba(0, 0, 0, .5); font-variant-numeric: tabular-nums; }
 .empty { padding: 30px 16px; text-align: center; color: var(--muted); }
+/* 下载卡图：一弹一行，样子同「领包」那栏 */
+#dlCard .body { display: flex; flex-direction: column; gap: 8px; }
+#dlCard .dl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+#dlCard .dl .grow { flex: 1; min-width: 0; }
+#dlCard .dl .note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+#dlCard .dl .bad { color: var(--bad); }
+#dlCard .bar { flex: 1; min-width: 80px; height: 6px; border-radius: 3px; background: var(--off); overflow: hidden; }
+#dlCard .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s var(--ease); }
+#dlCard .pct { min-width: 3.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* 暗幕：看大图、开包 */
 .veil { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(12, 10, 14, .82); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .veil.show { opacity: 1; pointer-events: auto; }
@@ -171,6 +180,10 @@
 </header>
 <nav class="tabs" id="tabs"><button data-go="shop" class="on">商店</button><button data-go="album">图鉴</button></nav>
 
+<section class="card on hidden" data-tab="shop" id="dlCard">
+  <h2>卡图</h2>
+  <div class="body" id="dlRows"></div>
+</section>
 <section class="card on hidden" data-tab="shop" id="testCard">
   <h2>测试模式</h2>
   <div class="body row">
@@ -208,6 +221,7 @@
 <script src="en.js"></script>
 <script src="lang.js"></script>
 <script src="cards-rules.js"></script>
+<script src="cards-download.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
 <script src="cards-fx.js"></script>
@@ -215,9 +229,10 @@
 <script src="vendor/three/RoomEnvironment.js"></script>
 <script src="cards-pack3d.js"></script>
 <script>
-// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang, test })、restoreCards(saved)
+// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang, test, installed, app })、restoreCards(saved)、setCardsIndex(索引 | null)、packState(下载状态)
 //   test：测试模式（按住 Shift 右键桌宠，点「卡册（测试模式）」）：包和星屑不限，另存一份测试存档，不发 cardsStore、不碰真存档
-// 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）
+//   installed：装着的弹各是哪个版本；app：程序版本。和索引一起交给 CardsDownload.rows 算每一弹该不该下
+// 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）、{ cardsIndex: true }（打开时取一次索引）、{ packGet }、{ packCancel }
 const $ = id => document.getElementById(id)
 const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(msg) : window.webkit?.messageHandlers?.cards?.postMessage(msg)
 const KEY = 'crosspet-cards'
@@ -267,6 +282,8 @@ function setCards(p) {
   sets = (p.sets || []).filter(s => s && s.id && s.data && typeof s.data === 'object')
   spriteBase = p.spriteBase || ''
   names = p.names || {}
+  installed = p.installed && typeof p.installed === 'object' ? p.installed : {}
+  appVersion = p.app || ''
   if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) document.documentElement.style.setProperty('--c', p.accent)
   if (p.lang && window.setLanguage) setLanguage(p.lang)
   if (p.hero) { $('heroImg').src = p.hero; $('heroImg').classList.remove('hidden') }
@@ -280,7 +297,9 @@ function setCards(p) {
     $('testCard').classList.remove('hidden')
     document.title += ' · ' + (window.Lang ? Lang.t('测试模式') : '测试模式')
   }
-  pick(sets.length ? sets[sets.length - 1].id : null)   // 默认最新一弹
+  // 下完又收到 setCards：选中的弹还在就不变（筛选也留着）；之前一弹都没有，就选新装的
+  if (current && sets.some(s => s.id === current.m.id)) pick(current.m.id, true)
+  else pick(sets.length ? sets[sets.length - 1].id : null)   // 默认最新一弹
 }
 $('testReset').onclick = () => {
   if (!TEST || busy) return
@@ -289,11 +308,11 @@ $('testReset').onclick = () => {
   try { localStorage.setItem(TEST_KEY, JSON.stringify(state)) } catch {}
   render()
 }
-function pick(id) {
+function pick(id, keepFilter = false) {
   const s = sets.find(x => x.id === id)
   current = s ? { m: CardsView.model(s, spriteBase, names), list: CardsRules.cardList(s.data) } : null
   if (s) $('setSel').value = id
-  filter = {}
+  if (!keepFilter) filter = {}
   buildChips()
   render()
 }
@@ -337,9 +356,10 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
 
 function render() {
   const has = !!current
-  $('empty').classList.toggle('hidden', has)
-  for (const c of document.querySelectorAll('.card[data-tab]')) c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
+  for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
   $('tabs').classList.toggle('hidden', !has)
+  if (!has) showTab('shop')   // 一弹都没有：只剩下载那一栏
+  renderDl()
   if (!has) { $('sub').textContent = ''; return }
   const { m } = current
   const all = CardsView.album(m, state, {})
@@ -408,6 +428,88 @@ function buildChips() {
   for (const p of CardsRules.packKinds(current.list).filter(k => k !== 'all')) chip(pets, names[p] || p, 'pet', p, `${spriteBase}characters/${p}/avatar.webp`)
   chip(tiers, '全部档位', 'tier', '')
   for (const t of TIER_NAMES) if (current.m.cards.some(c => c.tier === t)) chip(tiers, t, 'tier', t)
+}
+
+// ---- 下载卡图（商店最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
+// 一弹一行，只有要做点什么时才显示：没下 / 有新卡 / 程序太旧 / 下载中 / 失败。一弹都没装时它代替「还没有卡包」
+// 外壳在窗口重新打开时会补发每一弹最后一条状态：队列没在下的弹，只认还在下的（窗口关着时接着下的那种），过期的 done / failed / cancelled 不管
+let index, installed = {}, appVersion = ''   // index：undefined 还没回来，null 取不到
+let dl = {}        // 队列报上来的：{ [弹]: { state, pct, error } }
+let outside = {}   // 不是这个页面的队列在下的（窗口打开前就开始了）：{ [弹]: { state, pct, error } }
+let need = {}      // 空间不够时外壳给的还差多少字节（现在两端都不给；给了就显示）
+const DL = DEV && (location.search.match(/[?&]dl=(\w+)/) || [])[1]
+const dlQueue = CardsDownload.createQueue({ send: m => sendPack(m), report: r => { dl = r; renderDl() } })
+function setCardsIndex(j) {
+  index = j && typeof j === 'object' ? j : null
+  renderDl()
+}
+function packState(m) {
+  if (m?.kind !== 'cards' || !m.id) return
+  const id = m.id
+  if (m.state === 'failed' && m.error === 'space' && m.need > 0) need[id] = m.need
+  if (['downloading', 'installing'].includes(dl[id]?.state)) return dlQueue.onState(m)   // 队列正在下的这一弹
+  if (m.state === 'downloading' || m.state === 'installing') outside[id] = { state: m.state, pct: m.pct ?? null }
+  else if (m.state === 'failed' && outside[id]) outside[id] = { state: 'failed', error: m.error || 'network' }   // 看着它在下、它失败了才显示
+  else delete outside[id]
+  renderDl()
+}
+function getSet(r) {
+  delete outside[r.id]
+  delete need[r.id]
+  dlQueue.add({ ...r, tag: index?.tag })   // 卷从索引写的那个发布下
+}
+function cancelSet(id) {
+  if (outside[id]) return sendPack({ packCancel: { kind: 'cards', id } })
+  dlQueue.cancel(id)
+}
+const mb = n => Math.max(1, Math.round((n || 0) / 1e6))
+const ERRORS = { network: '没下完，网断了', checksum: '下坏了', install: '没装上' }
+function dlLine(text, btn, onclick, { note, name, bad, primary } = {}) {
+  const el = document.createElement('div')
+  el.className = 'dl'
+  const t = document.createElement('span')
+  t.className = 'grow'
+  if (name) { const b = document.createElement('b'); b.textContent = name; t.append(b, ' ') }
+  const msg = document.createElement('span')
+  msg.textContent = text
+  if (bad) msg.className = 'bad'
+  t.append(msg)
+  if (note) { const n = document.createElement('span'); n.className = 'note'; n.textContent = note; t.append(n) }
+  el.append(t)
+  if (btn) { const b = document.createElement('button'); b.textContent = btn; b.onclick = onclick; if (primary) b.className = 'primary'; el.append(b) }
+  return el
+}
+function setLine(r, first) {
+  const st = outside[r.id] || dl[r.id]
+  if (r.state === 'ready' && (!st || st.state === 'failed')) return null   // 已经装好了：不留着失败提示
+  if (st?.state === 'downloading') {
+    const el = dlLine('', '取消', () => cancelSet(r.id), { name: r.name })
+    const pct = Math.max(0, Math.min(100, Math.round(st.pct || 0)))
+    el.querySelector('.grow').className = ''
+    el.querySelector('button').before(Object.assign(document.createElement('span'), { className: 'bar', innerHTML: `<i style="width:${pct}%"></i>` }),
+      Object.assign(document.createElement('span'), { className: 'pct', textContent: pct + '%' }))
+    return el
+  }
+  if (st?.state === 'queued') return dlLine('排队中', '取消', () => cancelSet(r.id), { name: r.name })
+  if (st?.state === 'installing') return dlLine('正在装…', '', null, { name: r.name })
+  if (st?.state === 'failed') {
+    const text = st.error === 'space' ? (need[r.id] ? `硬盘空间不够，还差约 ${mb(need[r.id])} MB` : '硬盘空间不够') : ERRORS[st.error] || ERRORS.network
+    return dlLine(text, '重试', () => getSet(r), { name: r.name, bad: true })
+  }
+  if (r.state === 'get') return dlLine(`下载${r.name}卡图（约 ${mb(r.size)} MB）`, '下载', () => getSet(r), { primary: true, note: first ? '下完不用联网也能开包' : '' })
+  if (r.state === 'update') return dlLine(`${r.name}有新卡（约 ${mb(r.size)} MB）`, '下载', () => getSet(r), { primary: true })
+  if (r.state === 'tooOld') return dlLine(`更新 CrossPet 后才能下${r.name}`)
+  return null
+}
+function renderDl() {
+  const none = !sets.length, lines = []
+  if (!gotCards) {}
+  else if (none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
+  else if (none && index === null) lines.push(dlLine('连不上，稍后再试', '重试', () => { index = undefined; askIndex(); renderDl() }))
+  else for (const r of CardsDownload.rows(index, installed, appVersion)) { const el = setLine(r, none); if (el) lines.push(el) }
+  $('dlRows').replaceChildren(...lines)
+  $('dlCard').classList.toggle('hidden', !lines.length)
+  $('empty').classList.toggle('hidden', !gotCards || !none || lines.length > 0)
 }
 
 // ---- 领包、开包 ----
@@ -841,13 +943,44 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && cu
 let gotCards = false
 render()
 post({ cardsReady: true })
-// 开发用：浏览器里直接打开 cards.html?dev（仓库根目录起本地服务），读 build/卡册/CP-01
+function askIndex() { if (!DL) post({ cardsIndex: true }) }
+askIndex()   // 窗口开着不再取；连不上时点「重试」再取
+// 开发用：浏览器里直接打开 cards.html?dev（仓库根目录起本地服务），读 build/卡册/CP-01；&lang=en 看英文
+//   &dl=get|update|fail|space|old|offline|wait：假索引看下载那一栏的各种情况，下载也是假的（不发消息）。fail、space 一打开就开始下
+const DEV_NAMES = { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }
+let devSet = null, devTimer = null
+function devCards(have) {
+  setCards({ sets: have && devSet ? [devSet] : [], installed: have && devSet ? { [devSet.id]: have } : {}, app: '1.5.0', spriteBase: '../../', names: DEV_NAMES, hero: '../../characters/claude/idle.webp',
+    lang: (location.search.match(/[?&]lang=([\w-]+)/) || [])[1], test: /[?&]test\b/.test(location.search) })
+}
+function sendPack(m) {
+  if (!DL) return post(m)
+  const id = m.packGet?.id || m.packCancel?.id, say = (state, o = {}) => packState({ kind: 'cards', id, version: 'v2', state, ...o })
+  clearInterval(devTimer)
+  if (m.packCancel) return setTimeout(() => say('cancelled'), 100)
+  if (DL === 'fail' || DL === 'space') return setTimeout(() => say('failed', { error: DL === 'space' ? 'space' : 'network' }), 300)
+  let pct = 0
+  devTimer = setInterval(() => {
+    if ((pct += 5) <= 100) return say('downloading', { pct })
+    clearInterval(devTimer)
+    say('installing')
+    setTimeout(() => { devCards('v2'); say('done') }, 1200)
+  }, 250)
+}
 if (DEV) setTimeout(async () => {
   if (gotCards) return
   try {
     const data = await (await fetch('../../build/卡册/CP-01/cards.json')).json()
-    setCards({ sets: [{ id: data['弹'], base: '../../build/卡册/CP-01/', data }], spriteBase: '../../', names: { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }, hero: '../../characters/claude/idle.webp', test: /[?&]test\b/.test(location.search) })
+    devSet = { id: data['弹'], base: '../../build/卡册/CP-01/', data }
   } catch (e) { console.warn('dev 读弹包失败', e) }
+  const id = devSet?.id || 'CP-01', have = { update: 'v1' }[DL] || (DL ? null : 'v2')
+  devCards(have)
+  if (DL === 'wait') return
+  const idx = { v: 1, tag: 'packs', sets: [{ id, version: 'v2', minApp: DL === 'old' ? '9.0.0' : '1.4.0', size: 412_345_678, cards: 60, parts: [{ file: `${id}-v2-1.zip`, size: 412_345_678, sha256: 'x' }] }] }
+  setTimeout(() => {
+    setCardsIndex(DL === 'offline' ? null : idx)
+    if (DL === 'fail' || DL === 'space') getSet(CardsDownload.rows(idx, {}, '1.5.0')[0])
+  }, 600)
 }, 1000)
 </script>
 </body></html>

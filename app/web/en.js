@@ -615,5 +615,20 @@ globalThis.EN =
 "测试模式": "Test mode",
 "包和星屑不限。抽到的卡单独存一份，不进你的卡册": "Unlimited packs and dust. Cards you pull here are saved separately and don't go into your album.",
 "清空测试存档": "Clear test save",
-"卡册（测试模式）": "Cards (test mode)"
+"卡册（测试模式）": "Cards (test mode)",
+"卡图": "Card art",
+"正在看有哪些卡…": "Checking which card sets are available…",
+"连不上，稍后再试": "Can't connect. Try again later",
+"重试": "Retry",
+"下载": "Download",
+"下载{0}卡图（约 {1#} MB）": "Download {0} card art (about {1} MB)",
+"下完不用联网也能开包": "Once it's downloaded, you can open packs offline",
+"{0}有新卡（约 {1#} MB）": "{0} has new cards (about {1} MB)",
+"第 {0#} 弹": "Set {0}",
+"正在装…": "Installing…",
+"没下完，网断了": "The connection dropped before it finished",
+"下坏了": "The download was corrupted",
+"硬盘空间不够，还差约 {0#} MB": "Not enough disk space. About {0} MB more is needed",
+"没装上": "Couldn't install it",
+"更新 CrossPet 后才能下{0}": "Update CrossPet to download {0}"
 }
