@@ -1155,7 +1155,7 @@ def hermes(install: bool) -> None:
         print(f"  已删除 {HERMES_PLUGIN}")
     if install:
         if ok:
-            print(f"  已在 {HERMES_CONFIG} 里启用插件 crosspet → 新开的 Hermes 会话生效；按当前模型换角色，没有对应角色的模型由当前角色来演")
+            print(f"  已在 {HERMES_CONFIG} 里启用插件 crosspet → 新开的 Hermes 会话生效，按当前模型换角色。认不出的模型默认由当前角色来演")
         else:
             print("  ！没能自动启用插件，请运行一次：hermes plugins enable crosspet")
 

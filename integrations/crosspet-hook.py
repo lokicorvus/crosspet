@@ -713,7 +713,9 @@ def remember_session_model(host: str, fallback: str = "") -> str:
     sid = str(event.get("session_id") or event.get("sessionId") or "")
     # 宿主名本身就是角色名时（claude / gpt / qwen），<名字>-sessions.json 已经被多会话状态占用了（见 update_sessions），
     # 模型得另记一个文件：不然记模型会把会话状态当模型名读回来（character_for_model 收到 dict 直接崩）
-    path = state_dir / (f"{host}-models.json" if host in NAMED_HOSTS else f"{host}-sessions.json")
+    # 自定义角色也可能与宿主同名，不能让它的会话列表覆盖同名的模型表。
+    own_name = host in NAMED_HOSTS or (characters_dir / host / "character.json").is_file()
+    path = state_dir / (f"{host}-models.json" if own_name else f"{host}-sessions.json")
     model = str(event.get("model") or "")
     if model and sid:
         try:
@@ -767,6 +769,23 @@ def character_for_url(url: str):
     return None
 
 
+def hermes_fallback():
+    """仅当 Hermes 模型无法识别时才读。角色删除、改为皮肤或配置损坏时照旧交给当前角色。"""
+    try:
+        pref = json.loads((app_data / "hermes-fallback.json").read_text(encoding="utf-8-sig"))
+        cid = pref.get("character") if isinstance(pref, dict) else None
+        if not isinstance(cid, str) or not cid or cid in (".", "..", "current") or any(c in cid for c in "/\\:@\0"):
+            return None
+        folder = characters_dir / cid
+        info = json.loads((folder / "character.json").read_text(encoding="utf-8-sig"))
+        if isinstance(info, dict) and "skinOf" not in info and not info.get("egg") and any(
+                (folder / f"{pose}.{ext}").is_file() for pose in ("idle", "default") for ext in ("webp", "png")):
+            return cid
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def installed(c) -> bool:
     return bool(c) and (characters_dir / c / "character.json").exists() and \
         any((characters_dir / c / f"idle.{ext}").exists() for ext in ("webp", "png"))
@@ -805,7 +824,9 @@ if character in MULTI_MODEL_HOSTS:
     model = remember_session_model(host)
     mapped = qoder_character(model) if host == "qoder" else character_for_model(model)
     # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
-    if mapped and not installed(mapped):
+    if host == "hermes" and not mapped:
+        mapped = hermes_fallback()
+    elif mapped and not installed(mapped):
         mapped = None
     # Qoder 认不出的模型（促销期把匿名模型 HungerG 放首位等）由千问来演，状态记在千问名下。
     # 只限 Qoder：ZCode、Qwen Code、Kimi Code 等认不出的模型照旧由当前角色来演（设置页的说明就是这么写的）

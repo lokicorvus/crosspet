@@ -128,7 +128,7 @@ namespace CrossPet
             ("gemini", "Gemini CLI", null),
             ("workbuddy", "WorkBuddy", "按当前模型换角色，没有对应角色的模型由当前角色来演"),
             ("zcode", "ZCode（智谱）", "按会话的模型换角色，GLM 角色没装时由当前角色来演"),
-            ("hermes", "Hermes Agent", "按当前模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效"),
+            ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
             ("cursor", "Cursor", "按当前模型换角色，认不出的模型由当前角色来演；新开的对话生效"),
             ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
             ("qwen", "Qwen Code（阿里）", "按当前模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效"),
@@ -140,6 +140,15 @@ namespace CrossPet
             ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」，并把「Hooks 命令运行方式」改成不用沙箱（沙箱不让写 %LOCALAPPDATA%\\CrossPet）"),
         };
 
+        // 只把这个角色 id 放进桌宠与钩子共用的文件，和 macOS 一致。
+        static string HermesFile => Path.Combine(Store.Data, "hermes-fallback.json");
+        string HermesFallback()
+        {
+            var pref = Store.ReadJson(HermesFile);
+            return pref != null && pref.TryGetValue("character", out var v) && v is string id
+                && Characters().Any(c => c.id == id) ? id : "";
+        }
+
         public Dictionary<string, object> SettingsState()
         {
             var state = new Dictionary<string, object>
@@ -148,6 +157,7 @@ namespace CrossPet
                 ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName, ["showMinis"] = ShowMinis, ["minisFrom"] = MinisFrom, ["eggs"] = EggsEnabled, ["hideFullscreen"] = HideFullscreen, ["aura"] = AuraMode,
                 ["followApps"] = Store.Flag("followApps"), ["followEvents"] = Store.Flag("followEvents"),
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
+                ["hermesFallback"] = HermesFallback(),
                 ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
@@ -254,6 +264,13 @@ namespace CrossPet
                         case "agyQuota":
                             Store.Settings[key] = on; Store.SaveSettings();
                             if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
+                            break;
+                        case "hermesFallback":
+                            if (value is string fallback && (fallback == "" || Characters().Any(c => c.id == fallback)))
+                            {
+                                try { Store.WriteJson(HermesFile, new { character = fallback }); }
+                                catch (Exception e) { Store.Log("保存 Hermes 角色失败：" + e.Message); }
+                            }
                             break;
                         case "aiAutostart": SetAIAutostart(on); break;
                         case "dsQuota":

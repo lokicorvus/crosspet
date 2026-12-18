@@ -297,6 +297,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <div class="card" data-tab="ai" id="integrateCard">
   <div class="item"><div class="label">AI 开始工作时自动出现<small>桌宠没开着就自己打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">从菜单退出后，要等重新打开 AI 或重启电脑才会再自己出现</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="aiAutostart"><span></span></label></div></div>
+  <div class="item" data-only="hermesFallback"><div class="label">Hermes 认不出模型时<small>能识别的模型仍用对应角色</small></div>
+    <div class="ctl"><select id="hermesFallback" aria-label="Hermes 认不出模型时"></select></div></div>
 </div>
 
 <div class="pane" data-tab="ai" id="integrations"></div>
@@ -607,6 +609,11 @@ function setState(s) {
   const gn = $('gptNote')
   gn.textContent = s.gptQuotaNote || '让电脑上的 Codex 自己查用量（不对话、不耗额度，不碰登录凭据）'
   gn.classList.toggle('warn', !!s.gptQuotaNote)
+  const fallback = $('hermesFallback')
+  if (s.hermesFallback !== undefined && document.activeElement !== fallback) {
+    fallback.replaceChildren(new Option('当前角色', ''), ...(s.characters || []).map(c =>
+      new Option(c.name || c.id, c.id, false, c.id === s.hermesFallback)))
+  }
   renderIntegrations(s.integrations)
   renderMultiPets(s)
 }
@@ -803,6 +810,7 @@ function renderIntegrations(list) {
 function notice(text) { toast(text) }
 
 for (const b of $('appClick').children) b.onclick = () => post({ cmd: 'set', key: 'appClick', value: b.dataset.v })
+$('hermesFallback').onchange = () => post({ cmd: 'set', key: 'hermesFallback', value: $('hermesFallback').value })
 for (const el of document.querySelectorAll('input[data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
 for (const b of $('aura').children) b.onclick = () => post({ cmd: 'set', key: 'aura', value: b.dataset.v })
 for (const b of $('peakStyle').children) b.onclick = () => post({ cmd: 'set', key: 'peakStyle', value: b.dataset.v })
