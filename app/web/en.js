@@ -1,6 +1,14 @@
 globalThis.EN =
 {
 "CrossPet 设置": "CrossPet Settings",
+"声音": "Sounds",
+"抽卡音效": "Card sounds",
+"撕包、翻牌和稀有卡揭晓时播放": "Play sounds when tearing a pack, flipping cards and revealing rare cards.",
+"任务完成提示音": "Task completion sound",
+"AI 顺利完成一轮时轻响一声": "Play a soft chime when an AI finishes a turn successfully.",
+"试听": "Preview",
+"试听抽卡音效": "Preview card sounds",
+"试听任务完成提示音": "Preview task completion sound",
 "CrossPet 开发者控制台": "CrossPet Developer Console",
 "换衣服、改名": "Outfits & name",
 "改名": "Rename",

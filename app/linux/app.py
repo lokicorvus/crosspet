@@ -1789,8 +1789,34 @@ class CrossPetApp:
                 box.append(sid)
                 timers.append(sid)
 
+    def play_task_sound(self) -> None:
+        # 使用系统已有的播放器，保持 GTK 线程空闲，不启动常驻音频进程。
+        path = self.root / "web" / "sounds" / "done.wav"
+        def worker() -> None:
+            if not path.is_file():
+                return
+            for player in ("pw-play", "paplay", "aplay"):
+                exe = shutil.which(player)
+                if not exe:
+                    continue
+                try:
+                    result = subprocess.run([exe, str(path)], timeout=4, stdin=subprocess.DEVNULL,
+                                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if result.returncode == 0:
+                        return
+                except subprocess.TimeoutExpired:
+                    return
+                except OSError:
+                    continue
+        threading.Thread(target=worker, name="crosspet-task-sound", daemon=True).start()
+
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
+            return
+        if body.get("taskDone") is True:
+            if (self.ready and not self.pause_real_events and not self.screens_asleep
+                    and not self.concealed and self.config.get_bool("taskSound", False)):
+                self.play_task_sound()
             return
         self.handle_companion_message(body)
         if body.get("openApp") is True and self.current_id:
@@ -3188,6 +3214,7 @@ class CrossPetApp:
             "lang": lang.current(),
             "powerSave": self.power_save,
             "noSleep": self.no_sleep,
+            "taskSound": self.config.get_bool("taskSound", False),
             "sitRemind": self.config.get_bool("sitRemind", False),
             "sitEvery": self.break_every("sitEvery", 45),
             "waterRemind": self.config.get_bool("waterRemind", False),
@@ -3269,6 +3296,8 @@ class CrossPetApp:
                 on = bool(val)
                 self.config.set("showName", on)
                 self.js(f"setShowName({str(on).lower()})")
+            elif key == "taskSound":
+                self.config.set("taskSound", bool(val))
             elif key == "showMinis":
                 on = bool(val)
                 self.config.set("showMinis", on)
@@ -3421,6 +3450,8 @@ class CrossPetApp:
             name = msg.get("name")
             if name == "update":
                 self.open_release()
+            elif name == "previewTaskSound":
+                self.play_task_sound()
             elif name == "checkUpdate":
                 self.check_for_update(manual=True)
             elif name == "openCharacters":

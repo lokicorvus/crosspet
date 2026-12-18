@@ -1792,9 +1792,28 @@ function diagnosePets(windows) {
     windows: Array.isArray(windows) ? windows : null,
   }
 }
+// 只主窗口处理原始状态。换角色、从待机恢复、额外桌宠重演以及摸头触发的 happy 都不算。
+const soundPageStart = Date.now(), soundedTurns = new Set()
+let lastDoneSound = -Infinity
+function noteTaskDone(id, s) {
+  if (role !== 'main' || !s || (s.event !== 'Stop' && s.event !== 'AfterAgent') ||
+      (s.pose !== 'happy' && s.pose !== 'proud') || !Number.isFinite(s.ts)) return
+  const now = Date.now(), ms = s.ts * 1000
+  if (ms < soundPageStart || now - ms > 5000 || ms > now + 500) return
+  // 同轮按宿主、会话和轮次去重。没有轮次号时，状态文件重放仍有完全相同的时间戳。
+  const key = JSON.stringify([s.host || id, s.session || '', s.turn || s.ts])
+  if (soundedTurns.has(key)) return
+  soundedTurns.add(key)
+  if (soundedTurns.size > 64) soundedTurns.delete(soundedTurns.values().next().value)
+  // macOS 窗口被别的应用盖住时页面也会休眠，仍要提醒。手动隐藏、锁屏等由外壳判断。
+  if (now - lastDoneSound < 1000) return
+  lastDoneSound = now
+  toShell({ taskDone: true })
+}
 function applyCharState(id, s) {
   noteNotebookEvent(id === 'current' ? charId : id, s)
   s = Companions.endedByQuit(s, clientQuitAt)
+  noteTaskDone(id, s)
   trackAgentState(id, s)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）

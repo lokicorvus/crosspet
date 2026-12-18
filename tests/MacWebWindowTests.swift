@@ -49,6 +49,14 @@ struct MacWebWindowTests {
         precondition(!eligible("com.apple.mail", "Mail") && !eligible("com.anthropic.claude-code-url-handler", "Claude Code URL Handler")
             && !eligible("com.qoder.helper", "Qoder Helper"))
         print("PASS AI apps only")
+        let clips = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("app/web/sounds")
+        for name in ["pack", "rise", "tear", "deal", "flip", "sparkle", "ssr", "ur", "lr", "done"] {
+            precondition(PetSounds.Cue(rawValue: name) != nil)
+            let sound = NSSound(contentsOf: clips.appendingPathComponent(name + ".wav"), byReference: false)
+            precondition(sound != nil && sound!.duration > 0 && sound!.duration < 1.6)
+        }
+        precondition(PetSounds.Cue(rawValue: "../file") == nil)
+        print("PASS local sound decoding without playback")
         let app = App(root: root)
         app.panel = NSPanel(contentRect: NSRect(x: 50, y: 60, width: 100, height: 120),
                             styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)

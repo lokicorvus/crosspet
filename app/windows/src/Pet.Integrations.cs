@@ -160,6 +160,7 @@ namespace CrossPet
                 ["followAgentVisibility"] = FollowAgentVisibility,
                 ["hermesFallback"] = HermesFallback(),
                 ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["cardSounds"] = CardSounds, ["taskSound"] = Store.Flag("taskSound"),
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
@@ -223,6 +224,11 @@ namespace CrossPet
                         case "textLinked": Store.Settings["textLinked"] = !(value is bool lb) || lb; Store.SaveSettings(); ApplySizes(); break;
                         case "appClick":
                             if (value is string ac && (ac == "off" || ac == "double" || ac == "single")) { Store.Settings["appClick"] = ac; Store.SaveSettings(); }
+                            break;
+                        case "cardSounds": case "taskSound":
+                            Store.Settings[key] = on;
+                            Store.SaveSettings();
+                            if (!on) StopSound(key == "cardSounds");
                             break;
                         case "showMinis": Store.Settings["showMinis"] = on; Store.SaveSettings(); Js($"setShowMinis({(on ? "true" : "false")})"); break;
                         case "agyQuotaMode":
@@ -329,6 +335,8 @@ namespace CrossPet
                     switch (msg.TryGetValue("name", out var an) ? an as string : null)
                     {
                         case "update": if (CanSelfUpdate) _ = SelfUpdate(); else if (latestRelease is var (_, releasePage)) Open(releasePage); break;
+                        case "previewCardSound": PlayCue("ssr"); break;
+                        case "previewTaskSound": PlayCue("done"); break;
                         case "checkUpdate": _ = CheckForUpdate(true); break;
                         case "openCharacters": Open(Store.Characters); break;
                         case "openCodexResets": Open("https://codex-resets.com"); break;

@@ -215,6 +215,11 @@ namespace CrossPet
                             if (ready && FollowAgentVisibility) SetAgentStandby(standby);
                             return;
                         }
+                        if (m.TryGetValue("taskDone", out var done) && done is bool success && success)
+                        {
+                            if (ready && !Paused && !sessionLocked && !concealed && Store.Flag("taskSound")) PlayCue("done");
+                            return;
+                        }
                         if (HandlePointer(m)) return;
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页

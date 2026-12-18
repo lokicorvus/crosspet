@@ -373,6 +373,14 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 </div>
 
 <div class="card" data-tab="general">
+  <h2>声音</h2>
+  <div class="item" data-only="cardSounds"><div class="label">抽卡音效<small>撕包、翻牌和稀有卡揭晓时播放</small></div>
+    <div class="ctl"><button data-action="previewCardSound" aria-label="试听抽卡音效">试听</button><label class="switch"><input type="checkbox" aria-label="抽卡音效" data-key="cardSounds"><span></span></label></div></div>
+  <div class="item"><div class="label">任务完成提示音<small>AI 顺利完成一轮时轻响一声</small></div>
+    <div class="ctl"><button data-action="previewTaskSound" aria-label="试听任务完成提示音">试听</button><label class="switch"><input type="checkbox" aria-label="任务完成提示音" data-key="taskSound"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="general">
   <h2>提醒你</h2>
   <div class="item"><div class="label">久坐提醒<small>坐久了她提醒你起来走走；夜里 11 点到早上 7 点不提醒</small></div>
     <div class="ctl"><select id="sitEvery" aria-label="久坐提醒间隔"><option value="30">每 30 分钟</option><option value="45">每 45 分钟</option><option value="60">每 60 分钟</option><option value="90">每 90 分钟</option><option value="120">每 120 分钟</option></select><label class="switch"><input type="checkbox" data-key="sitRemind"><span></span></label></div></div>

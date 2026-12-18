@@ -23,6 +23,21 @@ from app.linux import desktop_apps, lang, paths, placement, tray  # noqa: E402
 from app.linux.placement import Rect  # noqa: E402
 
 
+class TaskSoundTests(unittest.TestCase):
+    def test_completion_requires_enabled_visible_pet(self):
+        app = types.SimpleNamespace(ready=True, pause_real_events=False, concealed=False, screens_asleep=False,
+                                    config=mock.Mock(), play_task_sound=mock.Mock())
+        for enabled, hidden, paused, asleep in [(False, False, False, False), (True, True, False, False),
+                                                (True, False, True, False), (True, False, False, True)]:
+            app.config.get_bool.return_value = enabled
+            app.concealed, app.pause_real_events, app.screens_asleep = hidden, paused, asleep
+            linux_app.CrossPetApp.handle_pet(app, {"taskDone": True})
+            app.play_task_sound.assert_not_called()
+        app.screens_asleep = False
+        linux_app.CrossPetApp.handle_pet(app, {"taskDone": True})
+        app.play_task_sound.assert_called_once_with()
+
+
 class SettingsPreviewTests(unittest.TestCase):
     def test_preview_uses_only_visible_settings(self):
         app = types.SimpleNamespace(layer_mode="normal", settings_win=None)

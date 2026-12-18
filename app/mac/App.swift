@@ -160,6 +160,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var eggAllowed = true                     // 有别的桌宠在场时页面发 false：右键「召唤彩蛋」变灰
     var friendshipRows: [Any] = []            // 主桌宠页面最后一次发来的友谊行，设置页显示
     // 卡册（App+Cards.swift）
+    let sounds = PetSounds()
     var cardsWindow: NSWindow?
     var cardsWeb: WKWebView?
     var cardsTest = false                     // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）
