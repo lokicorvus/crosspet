@@ -9,10 +9,10 @@
 //         sets: { [弹]: { owned: { [卡号]: 张数 } } } }
 ;(function (root) {
   const Rules = root.CardsRules || (typeof require === 'function' ? require('./cards-rules.js') : null)
-  // 领包：隔 3 小时能领一次、一次 3 包，一天最多 4 次（12 包）；没领的不往后攒（2026-12-11 loki 定一天最多 12 包）
+  // 领包：隔 1 小时能领一次、一次 3 包，一天最多 8 次（24 包）；没领的不往后攒（2026-12-19 loki 定）
   const CLAIM_PACKS = 3
-  const CLAIMS_PER_DAY = 4
-  const CLAIM_GAP = 3 * 3_600_000
+  const CLAIMS_PER_DAY = 8
+  const CLAIM_GAP = 3_600_000
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
   // 弹名、卡号来自存档和弹包，可能叫 toString、constructor：只认对象自己的键，不然会读到原型上的函数
   const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined)
@@ -30,8 +30,8 @@
     return p ? Math.max(0, p.got - p.used) : 0
   }
 
-  // 下一次能领的时间（不大于 nowMs 就是现在能领）：离上次满 3 小时；今天领满 4 次就等到明天零点。
-  // 系统时间往回调（now 比上次领的还早）也得等到上次领的时间 + 3 小时，多领不到
+  // 下一次能领的时间（不大于 nowMs 就是现在能领）：离上次满 CLAIM_GAP；今天领满 CLAIMS_PER_DAY 次就等到明天零点。
+  // 系统时间往回调（now 比上次领的还早）也得等到上次领的时间 + CLAIM_GAP，多领不到
   function nextClaimAt(s, nowMs) {
     const c = s.claims
     let t = c.last ? c.last + CLAIM_GAP : 0

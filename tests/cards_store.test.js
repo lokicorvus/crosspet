@@ -7,25 +7,25 @@ const at = (m, d, h = 12) => new Date(2026, m - 1, d, h).getTime()
 const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 
 const H = 3_600_000
-test('claim：一次给 3 包，之后 3 小时内不能再领', () => {
+test('claim：一次给 3 包，之后 1 小时内不能再领', () => {
   const a = S.claim(S.empty(), at(12, 20, 9))
   assert.equal(S.packsLeft(a), 3)
-  assert.equal(S.claim(a, at(12, 20, 11)), null)
-  assert.equal(S.nextClaimAt(a, at(12, 20, 11)), at(12, 20, 12))
-  assert.equal(S.packsLeft(S.claim(a, at(12, 20, 12))), 6)
+  assert.equal(S.claim(a, at(12, 20, 10) - 1), null)
+  assert.equal(S.nextClaimAt(a, at(12, 20, 9) + H / 2), at(12, 20, 10))
+  assert.equal(S.packsLeft(S.claim(a, at(12, 20, 10))), 6)
 })
-test('claim：一天最多 4 次（12 包），第二天零点以后才能再领', () => {
+test('claim：一天最多 8 次（24 包），第二天零点以后才能再领', () => {
   let s = S.empty()
-  for (const h of [8, 11, 14, 17]) s = S.claim(s, at(12, 20, h))
-  assert.equal(S.packsLeft(s), 12)
+  for (let h = 8; h < 16; h++) s = S.claim(s, at(12, 20, h))
+  assert.equal(S.packsLeft(s), 24)
   assert.equal(S.claim(s, at(12, 20, 21)), null)
   assert.equal(S.nextClaimAt(s, at(12, 20, 21)), at(12, 21, 0))
-  assert.equal(S.packsLeft(S.claim(s, at(12, 21, 0))), 15)
+  assert.equal(S.packsLeft(S.claim(s, at(12, 21, 0))), 27)
 })
-test('claim：晚上领过，过了零点还要等满 3 小时', () => {
-  const s = S.claim(S.empty(), at(12, 20, 23))
-  assert.equal(S.claim(s, at(12, 21, 1)), null)
-  assert.equal(S.nextClaimAt(s, at(12, 21, 1)), at(12, 21, 2))
+test('claim：晚上领过，过了零点还要等满 1 小时', () => {
+  const s = S.claim(S.empty(), at(12, 20, 23) + H / 2)
+  assert.equal(S.claim(s, at(12, 21, 0)), null)
+  assert.equal(S.nextClaimAt(s, at(12, 21, 0)), at(12, 21, 0) + H / 2)
 })
 test('claim：系统时间往回调，不能领', () => {
   const s = S.claim(S.empty(), at(12, 20, 12))

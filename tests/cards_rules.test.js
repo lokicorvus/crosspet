@@ -39,6 +39,13 @@ test('rollTier：大量抽样接近 RATES', () => {
   for (let i = 0; i < n; i++) { const t = R.rollTier(rng); got[t] = (got[t] || 0) + 1 }
   for (const t of ['N', 'R', 'SR']) assert.ok(Math.abs(got[t] / n * 100 - R.RATES[t]) < 0.5, t)
 })
+test('rollTier：保底只把更低的档补成保底那一档，SSR 以上的概率不变', () => {
+  const rng = seeded(11), n = 200000, got = {}
+  for (let i = 0; i < n; i++) { const t = R.rollTier(rng, 'R'); got[t] = (got[t] || 0) + 1 }
+  assert.equal(got.N, undefined)
+  const want = { R: R.RATES.N + R.RATES.R, SR: R.RATES.SR, SSR: R.RATES.SSR, UR: R.RATES.UR, LR: R.RATES.LR }
+  for (const t in want) assert.ok(Math.abs((got[t] || 0) / n * 100 - want[t]) < 0.5, `${t} ${got[t] / n * 100}`)
+})
 test('packSize：综合包 3 张，角色包 5 张；价格综合包 100、角色包 300 星屑', () => {
   assert.equal(R.packSize('all'), 3)
   assert.equal(R.packSize('claude'), 5)

@@ -53,14 +53,15 @@ test('myPacks：只列手上有的，综合包在前，这一弹没有的角色�
 test('shop：综合包始终标 100；星屑够才能买', () => {
   const m = V.model(set, '../', names), list = R.cardList(data)
   const s = { ...S.claim(S.empty(), at(12, 20, 9)), dust: { got: 150, used: 0 } }
-  const a = V.shop(s, m, list, at(12, 20, 10))
+  const a = V.shop(s, m, list, at(12, 20, 9, 15))
   assert.deepEqual(a.packs[0], { kind: 'all', name: '综合包', size: 3, price: 100, canBuy: true })
   assert.deepEqual(a.packs.find(p => p.kind === 'claude'), { kind: 'claude', name: 'Claude 专包', size: 5, price: 300, canBuy: false })
   assert.equal(a.dust, 150)
-  assert.deepEqual(a.claim, { ready: false, at: at(12, 20, 12), wait: '2 小时' })
+  assert.deepEqual(a.claim, { ready: false, at: at(12, 20, 10), wait: '45 分' })
 })
 test('waitText', () => {
   assert.equal(V.waitText(2 * 3_600_000 + 15 * 60_000), '2 小时 15 分')
+  assert.equal(V.waitText(2 * 3_600_000), '2 小时')
   assert.equal(V.waitText(45 * 60_000), '45 分')
   assert.equal(V.waitText(20_000), '不到 1 分')
 })
@@ -77,7 +78,8 @@ test('revealKind', () => {
 })
 test('badge：能领包时为真', () => {
   assert.equal(V.badge(S.empty(), at(12, 20)), true)
-  assert.equal(V.badge(S.claim(S.empty(), at(12, 20)), at(12, 20, 13)), false)
+  assert.equal(V.badge(S.claim(S.empty(), at(12, 20)), at(12, 20, 12, 59)), false)
+  assert.equal(V.badge(S.claim(S.empty(), at(12, 20)), at(12, 20, 13)), true)
 })
 
 // 防误点：领完、买完、收下以后，鼠标底下可能换成了别的按钮

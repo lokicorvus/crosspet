@@ -11,7 +11,7 @@
   // 星屑只能买包，不能直接换卡；也没有新卡保底，每包纯靠运气（2026-12-11 loki 定）。集齐的节奏靠一天能领几次包。
   // 一包重复卡给的星屑要远少于包价，不然买包、开包、再买停不下来
   const PACK_SIZE = { all: 3, pet: 5 }   // 综合包 3 张，角色包 5 张
-  const LAST_SLOT_MIN = 'R'   // 每包最后一张保底这一档以上（两种包一样）
+  const LAST_SLOT_MIN = 'R'   // 每包最后一张保底这一档以上（两种包一样）：抽到 N 换成 R，不抬高更高的档
   const PETS = ['claude', 'deepseek', 'doubao', 'gemini', 'glm', 'gpt', 'grok', 'kimi', 'minimax', 'qwen']
 
   // 'deepseek-knit' → 'deepseek'：皮肤算本人；彩蛋（egg-…）和不认识的不算任何人
@@ -46,13 +46,12 @@
     return kind === 'all' ? list : list.filter(c => c.pets.includes(kind))
   }
 
+  // minTier 是保底：照常抽，抽到更低的就补成 minTier 这一档，SSR 以上的概率不跟着变（2026-12-19 loki 定）
   function rollTier(rng, minTier) {
-    const from = minTier ? Math.max(0, TIERS.indexOf(minTier)) : 0
-    const tiers = TIERS.slice(from)
-    const total = tiers.reduce((n, t) => n + RATES[t], 0)
-    let x = rng() * total
-    for (const t of tiers) { x -= RATES[t]; if (x < 0) return t }
-    return tiers[tiers.length - 1]   // 浮点误差落到最后
+    const total = TIERS.reduce((n, t) => n + RATES[t], 0)
+    let x = rng() * total, i = TIERS.findIndex(t => (x -= RATES[t]) < 0)
+    if (i < 0) i = TIERS.length - 1   // 浮点误差落到最后
+    return TIERS[Math.max(i, minTier ? TIERS.indexOf(minTier) : 0)]
   }
 
   function packSize(kind) { return kind === 'all' ? PACK_SIZE.all : PACK_SIZE.pet }
