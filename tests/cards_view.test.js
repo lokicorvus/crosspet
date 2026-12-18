@@ -17,6 +17,13 @@ test('model：主线卡用弹包里的图，N 卡用立绘，编号带总数', (
   assert.equal(n.label, 'N001')
   assert.equal(m.cards.find(c => c.tier === 'LR').wide, true)
 })
+test('N 卡：有「图」从弹包读，没有从程序的立绘读', () => {
+  const m = V.model({ id: 'CP-T', base: 'B/', data: { 卡: [], N卡: [
+    { 编号: 'N001', 卡号: 'n1', 角色: ['gpt-x'], 立绘: 'characters/gpt-x/idle.webp', 图: 'img/abc.webp' },
+    { 编号: 'N002', 卡号: 'n2', 角色: ['gpt'], 立绘: 'characters/gpt/idle.webp' }] } }, 'S/', {})
+  assert.equal(m.cards.find(c => c.num === 'N001').sprite, 'B/img/abc.webp')
+  assert.equal(m.cards.find(c => c.num === 'N002').sprite, 'S/characters/gpt/idle.webp')
+})
 test('cardName：一人、两人、全员、没人', () => {
   assert.equal(V.cardName(['claude'], names), 'Claude')
   assert.equal(V.cardName(['claude', 'deepseek'], names), 'Claude & DeepSeek')

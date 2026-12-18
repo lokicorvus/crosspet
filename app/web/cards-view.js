@@ -31,7 +31,7 @@
       const pets = Rules.cardList({ N卡: [c] })[0]?.pets || []
       return {
         key: c['卡号'], tier: 'N', num: c['编号'], label: c['编号'], name: cardName(pets, names), pets,
-        img: null, thumb: null, wide: false, sprite: spriteBase + c['立绘'],
+        img: null, thumb: null, wide: false, sprite: c['图'] ? base + c['图'] : spriteBase + c['立绘'],
       }
     })
     const packArt = { all: null }
