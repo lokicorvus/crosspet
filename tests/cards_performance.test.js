@@ -1,0 +1,144 @@
+// 运行卡册页的真实脚本。用最小的 DOM 和可控的可见性回调，不启动浏览器或访问用户存档。
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const vm = require('node:vm')
+const fs = require('node:fs')
+const Rules = require('../app/web/cards-rules.js')
+const Store = require('../app/web/cards-store.js')
+const list = Rules.cardList(require('./fixtures/cards/mini.json'))
+const html = fs.readFileSync(require.resolve('../app/web/cards.html'), 'utf8')
+const source = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'))
+const tick = () => new Promise(resolve => setImmediate(resolve))
+
+function element() {
+  const classes = new Set()
+  return {
+    children: [], style: { setProperty(k, v) { this[k] = v } },
+    classList: { add: k => classes.add(k), remove: k => classes.delete(k), contains: k => classes.has(k),
+      toggle(k, on) { if (on) classes.add(k); else classes.delete(k) } },
+    replaceChildren() { this.firstChild = null; this.children = [] },
+    addEventListener() {}, getAnimations: () => [],
+  }
+}
+
+function page() {
+  const els = {}, observers = [], saves = [], writes = []
+  const ctx = vm.createContext({
+    location: { search: '' }, performance: { now: () => 100 }, addEventListener() {}, setInterval() {},
+    document: { querySelectorAll: () => [], getElementById: id => els[id] ??= element(), addEventListener() {} },
+    localStorage: { getItem: () => null, setItem: (_, value) => writes.push(JSON.parse(value)) },
+    chrome: { webview: { postMessage: m => { if (m.cardsStore) saves.push(m.cardsStore) } } },
+    CardsRules: Rules, CardsStore: Store, CardsDownload: require('../app/web/cards-download.js'),
+    CardsFx: { attach() {} }, list,
+    IntersectionObserver: class {
+      constructor(fn) { this.fn = fn; observers.push(this) }
+      observe(target) { this.target = target }
+      disconnect() { this.stopped = true }
+      show(on) { this.fn([{target: this.target, isIntersecting: on}]) }
+    },
+  })
+  ctx.window = ctx
+  const run = s => vm.runInContext(s, ctx)
+  run(source)
+  return { run, ctx, els, observers, saves, writes }
+}
+
+test('连开综合包和专包逐包保底、判重，演出前只写一次本地和外壳存档', () => {
+  const p = page()
+  const initial = Store.empty()
+  initial.packs.got = 12
+  initial.petPacks.claude = {got: 3, used: 1}
+  initial.petPacks.unknown = {got: 1, used: 0}
+  p.ctx.initial = initial
+  const rng = () => { let n = 12; return () => (n = n * 16807 % 2147483647) / 2147483647 }
+  const random = rng()
+  p.ctx.random = rng()
+  let expected = initial
+  const cards = []
+  for (const kind of Store.openList(initial, list)) {
+    const result = Store.open(expected, 'CP-T', list, kind, random)
+    expected = result.state
+    cards.push(...result.drawn)
+  }
+  p.ctx.verify = drawn => {
+    assert.deepEqual([...drawn], cards)
+    assert.deepEqual(p.writes, [expected])
+    assert.deepEqual(p.saves, [expected])
+  }
+  p.run("state=initial; current={list, m:{id:'CP-T'}}; Math.random=random; showSpread=verify; revealAll=()=>{}; openAll(); openAll()")
+  assert.equal(p.writes.length, 1)
+  assert.equal(p.saves.length, 1)
+  assert.equal(p.run('CardsStore.packsLeft(state,"unknown")'), 1)
+})
+
+test('淡出后清理，快速重开不删新卡，无过渡也能回收', async () => {
+  const {ctx, els} = page()
+  const veil = els.view, content = element()
+  let finish
+  veil.getAnimations = () => [{transitionProperty:'opacity', finished:new Promise(r => {finish=r})}]
+  const close = () => ctx.dismiss(veil, content, () => content.replaceChildren())
+  veil.classList.add('show')
+  content.firstChild = 'old'
+  close()
+  assert.equal(content.firstChild, 'old')
+  veil.classList.add('show')
+  content.firstChild = 'new'
+  finish(); await tick()
+  assert.equal(content.firstChild, 'new')
+  veil.getAnimations = () => []
+  close(); await tick()
+  assert.equal(content.firstChild, null)
+})
+
+test('提前准备图片，只在靠近视口时启动动效，离远卸载，切弹后丢弃旧回调', () => {
+  const {ctx, observers} = page()
+  const box = element(), slot = element()
+  box.children.push(slot); slot.parentNode = box
+  let created = 0
+  const stop = ctx.watchCards(box, el => { el.firstChild = ++created })
+  const [near, images] = observers
+  assert.equal(created, 0)
+  images.show(true)
+  assert.ok(slot.classList.contains('offscreen'))
+  near.show(true)
+  assert.ok(slot.classList.contains('motion'))
+  assert.equal(created, 1)
+  near.show(false)
+  assert.ok(slot.classList.contains('offscreen'))
+  images.show(false)
+  assert.equal(slot.firstChild, null)
+  near.show(true)
+  assert.equal(created, 2)
+  stop()
+  assert.ok(observers.every(o => o.stopped))
+  slot.parentNode = null
+  images.show(false)
+  assert.equal(slot.firstChild, 2)
+})
+
+test('正式背景随页面加载，专属背景切换后拒绝迟到的旧图', () => {
+  assert.match(html, /<link rel="preload" as="image" href="img\/cards-bg\.webp">/)
+  assert.match(html, /#desk\s*\{[^}]*url\("img\/cards-bg\.webp"\)/)
+  assert.doesNotMatch(html, /#desk \.(lamp|wood|window)\b/)
+  const p = page()
+  const pending = []
+  p.ctx.Image = class {
+    constructor() { pending.push(this) }
+    getAttribute(key) { return this[key] }
+  }
+  p.els.desk = { replaceChildren(img) { this.firstElementChild = img } }
+  p.ctx.setBackground('one.webp')
+  p.ctx.setBackground('two.webp')
+  pending[1].onload()
+  pending[0].onload()
+  assert.equal(p.els.desk.firstElementChild.src, 'two.webp')
+  p.ctx.setBackground('two.webp')
+  assert.equal(pending.length, 2)
+  p.ctx.setBackground('broken.webp')
+  pending[2].onerror()
+  assert.equal(p.els.desk.firstElementChild, undefined)
+  p.ctx.setBackground('late.webp')
+  p.ctx.setBackground(null)
+  pending[3].onload()
+  assert.equal(p.els.desk.firstElementChild, undefined)
+})

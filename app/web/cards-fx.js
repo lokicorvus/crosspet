@@ -12,12 +12,12 @@
 
   function attach(canvas) {
     cv = canvas
-    cx = cv.getContext('2d')
-    fit()
+    // 只看商店或图鉴时，不分配铺满整个 Retina 窗口的粒子画布。
+    cv.width = cv.height = 0
     addEventListener('resize', fit)
   }
   function fit() {
-    if (!cv) return
+    if (!cx) return
     const d = devicePixelRatio || 1
     cv.width = innerWidth * d
     cv.height = innerHeight * d
@@ -61,7 +61,12 @@
     cx.fill()
   }
   function run() {
-    if (raf || !cx) return
+    if (raf || !cv) return
+    if (!cx) {
+      cx = cv.getContext('2d')
+      if (!cx) { parts = []; return }
+      fit()
+    }
     last = performance.now()
     const step = now => {
       const k = Math.min(4, (now - last) / (1000 / 60))   // 帧间隔，60 帧为 1；切走再回来最多算 4 帧

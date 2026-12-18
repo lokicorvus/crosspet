@@ -61,10 +61,10 @@ namespace CrossPet
         }
 
         /// <summary>装着的弹包各是哪个版本：读 cards\&lt;弹&gt;\.crosspet-pack.json，没有记号的（以前手放进去的）算一次、写上</summary>
-        static Dictionary<string, object> CardsInstalled()
+        static Dictionary<string, object> CardsInstalled(List<object> sets)
         {
             var installed = new Dictionary<string, object>();
-            foreach (var set in CardSets().OfType<Dictionary<string, object>>())
+            foreach (var set in sets.OfType<Dictionary<string, object>>())
                 if (PackStore.InstalledVersion(Path.Combine(Store.Data, "cards", (string)set["id"])) is string v) installed[(string)set["id"]] = v;
             return installed;
         }
@@ -87,9 +87,10 @@ namespace CrossPet
         /// <summary>交给 setCards 的：装好的弹、各自的版本、程序版本（页面拿它挑能下的弹）、看图的地址和当前角色</summary>
         Dictionary<string, object> CardsPayload()
         {
+            var sets = CardSets();
             var payload = new Dictionary<string, object>
             {
-                ["sets"] = CardSets(), ["installed"] = CardsInstalled(), ["app"] = Store.Version,
+                ["sets"] = sets, ["installed"] = CardsInstalled(sets), ["app"] = Store.Version,
                 ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
                 ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
             };
@@ -97,10 +98,6 @@ namespace CrossPet
             {
                 var info = Store.ReadJson(Path.Combine(Store.Characters, current, "character.json"));
                 if (info != null && info.TryGetValue("accent", out var a) && a is string accent) payload["accent"] = accent;
-                var skin = Store.Skins != null && Store.Skins.TryGetValue(current, out var s) ? s as string ?? "" : "";
-                var images = CardImages.Of(Store.Characters, skin == "" ? current : skin, Store.DataHost);
-                if (!images.ContainsKey("idle")) images = CardImages.Of(Store.Characters, current, Store.DataHost);
-                if (images.TryGetValue("idle", out var idle)) payload["hero"] = idle;
             }
             return payload;
         }

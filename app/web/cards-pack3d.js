@@ -181,6 +181,8 @@ function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
       return new Promise(res => { capDone = res; capT = performance.now() })
     },
     dispose() {
+      img.onload = null
+      swiped = null
       area.removeEventListener('pointerdown', down)
       area.removeEventListener('pointermove', move)
       area.removeEventListener('pointerup', up)

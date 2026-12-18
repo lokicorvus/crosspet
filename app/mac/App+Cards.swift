@@ -35,10 +35,10 @@ extension App {
     }
 
     /// 装着的弹包各是哪个版本：读 cards/<弹>/.crosspet-pack.json，没有记号的（以前手放进去的）算一次、写上
-    func cardsInstalled() -> [String: String] {
+    func cardsInstalled(_ sets: [[String: Any]]) -> [String: String] {
         let dir = root.appendingPathComponent("cards")
         var installed: [String: String] = [:]
-        for set in cardSets() {
+        for set in sets {
             guard let id = set["id"] as? String, let v = PackStore.installedVersion(dir.appendingPathComponent(id)) else { continue }
             installed[id] = v
         }
@@ -47,12 +47,11 @@ extension App {
 
     /// 交给 setCards 的：装好的弹、各自的版本、程序版本（页面拿它挑能下的弹）、看图的地址和当前角色
     func cardsPayload() -> [String: Any] {
-        var payload: [String: Any] = ["sets": cardSets(), "installed": cardsInstalled(), "app": currentVersion,
+        let sets = cardSets()
+        var payload: [String: Any] = ["sets": sets, "installed": cardsInstalled(sets), "app": currentVersion,
                                       "spriteBase": "../", "names": displayNames, "lang": Lang.current, "test": cardsTest]
         if let id = currentId {
             if let accent = accents[id] { payload["accent"] = accent }
-            let skin = (defaults.dictionary(forKey: "skins") as? [String: String])?[id] ?? ""
-            if let idle = cardImages(skin.isEmpty ? id : skin)["idle"] ?? cardImages(id)["idle"] { payload["hero"] = idle }
         }
         return payload
     }
