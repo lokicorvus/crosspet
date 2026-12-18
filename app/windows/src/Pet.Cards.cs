@@ -37,6 +37,7 @@ namespace CrossPet
 
         public void Show() { window.Show(); window.Activate(); }
         public void Close() => window.Close();
+        public void Js(string code) => Run(code);
         void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
     }
 
@@ -66,7 +67,17 @@ namespace CrossPet
                 .ToList();
         }
 
+        /// <summary>装着的弹包各是哪个版本：读 cards\&lt;弹&gt;\.crosspet-pack.json，没有记号的（以前手放进去的）算一次、写上</summary>
+        static Dictionary<string, object> CardsInstalled()
+        {
+            var installed = new Dictionary<string, object>();
+            foreach (var set in CardSets().OfType<Dictionary<string, object>>())
+                if (PackStore.InstalledVersion(Path.Combine(Store.Data, "cards", (string)set["id"])) is string v) installed[(string)set["id"]] = v;
+            return installed;
+        }
+
         bool cardsTest;   // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）
+        readonly Dictionary<string, Dictionary<string, object>> cardsPackStates = new Dictionary<string, Dictionary<string, object>>();   // 每个弹最后一条下载状态：窗口关着也记着，重新打开时补给页面
 
         void OpenCards(bool test)
         {
@@ -80,28 +91,69 @@ namespace CrossPet
             cards.Show();
         }
 
-        /// <summary>cards.html 发来的：cardsReady → 先给备份、再给弹包；cardsStore → 写备份</summary>
+        /// <summary>交给 setCards 的：装好的弹、各自的版本、程序版本（页面拿它挑能下的弹）、看图的地址和当前角色</summary>
+        Dictionary<string, object> CardsPayload()
+        {
+            var payload = new Dictionary<string, object>
+            {
+                ["sets"] = CardSets(), ["installed"] = CardsInstalled(), ["app"] = Store.Version,
+                ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
+                ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
+            };
+            if (current != null)
+            {
+                var info = Store.ReadJson(Path.Combine(Store.Characters, current, "character.json"));
+                if (info != null && info.TryGetValue("accent", out var a) && a is string accent) payload["accent"] = accent;
+                var skin = Store.Skins != null && Store.Skins.TryGetValue(current, out var s) ? s as string ?? "" : "";
+                var images = CardImages.Of(Store.Characters, skin == "" ? current : skin, Store.DataHost);
+                if (!images.ContainsKey("idle")) images = CardImages.Of(Store.Characters, current, Store.DataHost);
+                if (images.TryGetValue("idle", out var idle)) payload["hero"] = idle;
+            }
+            return payload;
+        }
+
+        /// <summary>cards.html 发来的：cardsReady → 先给备份、再给弹包，再补上窗口关着时的下载状态；cardsStore → 写备份；
+        /// cardsIndex → 取弹包索引；packGet / packCancel → 只收卡册的（kind 是 cards）</summary>
         internal void HandleCards(Dictionary<string, object> m, Action<string> run)
         {
             if (m.TryGetValue("cardsReady", out var r) && r is bool ready && ready)
             {
-                var payload = new Dictionary<string, object>
-                {
-                    ["sets"] = CardSets(), ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
-                    ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
-                };
-                if (current != null)
-                {
-                    var info = Store.ReadJson(Path.Combine(Store.Characters, current, "character.json"));
-                    if (info != null && info.TryGetValue("accent", out var a) && a is string accent) payload["accent"] = accent;
-                    var skin = Store.Skins != null && Store.Skins.TryGetValue(current, out var s) ? s as string ?? "" : "";
-                    var images = CardImages.Of(Store.Characters, skin == "" ? current : skin, Store.DataHost);
-                    if (!images.ContainsKey("idle")) images = CardImages.Of(Store.Characters, current, Store.DataHost);
-                    if (images.TryGetValue("idle", out var idle)) payload["hero"] = idle;
-                }
-                run($"restoreCards({SavedCardsJson()}); setCards({Store.Json.Serialize(payload)})");
+                var states = cardsPackStates.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => $"; packState({Store.Json.Serialize(cardsPackStates[k])})");
+                run($"restoreCards({SavedCardsJson()}); setCards({Store.Json.Serialize(CardsPayload())})" + string.Concat(states));
             }
             if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);   // 测试模式不写真存档
+            if (m.TryGetValue("cardsIndex", out var ci) && ci is bool index && index) FetchCardsIndex();
+            HandlePackRequest(m, "cards");
+        }
+
+        /// <summary>取弹包索引交给页面：setCardsIndex(&lt;JSON 对象&gt;)，取不到、不是 JSON 对象就是 null。15 秒超时</summary>
+        async void FetchCardsIndex()
+        {
+            var name = VersionRule.CardsIndexName(Store.Version);
+            var json = "null";
+            try
+            {
+                using (var cancel = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15)))
+                using (var res = await packHttp.GetAsync($"{PackBase(Repo)}/packs/{name}", cancel.Token))
+                {
+                    if (res.IsSuccessStatusCode && Store.Json.DeserializeObject(await res.Content.ReadAsStringAsync()) is Dictionary<string, object> d) json = Store.Json.Serialize(d);
+                }
+            }
+            catch { }
+            if (json == "null") Store.Log($"弹包索引 {name} 取不到");
+            cards?.Js($"setCardsIndex({json})");
+        }
+
+        /// <summary>弹包的下载状态（界面线程）：记下每个弹最后一条；窗口开着就转给页面。
+        /// 装好了先把新的弹交给页面（setCards），再报 done——页面收到 done 时这个弹已经在了</summary>
+        void CardsPackChanged(Dictionary<string, object> m)
+        {
+            var id = (string)m["id"]; var state = (string)m["state"];
+            if (state != "downloading") Store.Log($"弹包 {id}：{state} {(m.TryGetValue("error", out var e) ? e : "")}");
+            cardsPackStates[id] = m;
+            if (cards == null) return;   // 窗口关着：下载照样继续，打开时再补
+            if (state == "done") cards.Js($"setCards({Store.Json.Serialize(CardsPayload())})");
+            cards.Js($"packState({Store.Json.Serialize(m)})");
         }
 
         /// <summary>菜单是每次右键现建的：先用上一次的结果，同时问一次桌宠页面，下次右键就是新的</summary>

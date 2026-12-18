@@ -6,6 +6,9 @@ namespace CrossPet
     /// <summary>版本号比较（macOS 的 isNewer 规则一样）。单独一个文件，测试能在 macOS 上跑</summary>
     static class VersionRule
     {
+        /// <summary>卡册的弹包索引叫什么：测试版（版本带 - 后缀）看 cards-index-test.json，正式版看 cards-index.json。macOS 的 cardsIndexName 同样规则</summary>
+        public static string CardsIndexName(string version) => (version ?? "").Contains("-") ? "cards-index-test.json" : "cards-index.json";
+
         public static bool Newer(string tag, string cur)
         {
             (int[] core, string[] pre) P(string v)

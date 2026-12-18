@@ -2,7 +2,7 @@ import Cocoa
 import WebKit
 
 /// 卡册：右键「卡册」打开 web/cards.html（领包、开包、图鉴）。判断全在网页（cards-rules / cards-store / cards-view.js），
-/// 这里只开窗口、把装好的弹包（数据目录 cards/<弹>/cards.json）交给页面、存备份 cards.json。
+/// 这里只开窗口、把装好的弹包（数据目录 cards/<弹>/cards.json）交给页面、存备份 cards.json，照页面的消息取弹包索引、下弹包、转进度。
 /// 消息约定见 cards.html；设计 docs/superpowers/specs/2026-12-10-抽卡-design.md
 extension App {
     // MARK: 备份（数据目录里的 cards.json，规则同 notebook.json）
@@ -34,11 +34,63 @@ extension App {
         }
     }
 
-    // MARK: 弹包下载（App.cardPacks 报上来的状态，主线程）
+    /// 装着的弹包各是哪个版本：读 cards/<弹>/.crosspet-pack.json，没有记号的（以前手放进去的）算一次、写上
+    func cardsInstalled() -> [String: String] {
+        let dir = root.appendingPathComponent("cards")
+        var installed: [String: String] = [:]
+        for set in cardSets() {
+            guard let id = set["id"] as? String, let v = PackStore.installedVersion(dir.appendingPathComponent(id)) else { continue }
+            installed[id] = v
+        }
+        return installed
+    }
 
+    /// 交给 setCards 的：装好的弹、各自的版本、程序版本（页面拿它挑能下的弹）、看图的地址和当前角色
+    func cardsPayload() -> [String: Any] {
+        var payload: [String: Any] = ["sets": cardSets(), "installed": cardsInstalled(), "app": currentVersion,
+                                      "spriteBase": "../", "names": displayNames, "lang": Lang.current, "test": cardsTest]
+        if let id = currentId {
+            if let accent = accents[id] { payload["accent"] = accent }
+            let skin = (defaults.dictionary(forKey: "skins") as? [String: String])?[id] ?? ""
+            if let idle = cardImages(skin.isEmpty ? id : skin)["idle"] ?? cardImages(id)["idle"] { payload["hero"] = idle }
+        }
+        return payload
+    }
+
+    // MARK: 弹包下载
+
+    /// 弹包索引叫什么：测试版（版本带 - 后缀）看 cards-index-test.json，正式版看 cards-index.json。Windows 的 VersionRule.CardsIndexName 同样规则
+    static func cardsIndexName(_ version: String) -> String { version.contains("-") ? "cards-index-test.json" : "cards-index.json" }
+
+    /// 取弹包索引交给页面：setCardsIndex(<JSON 对象>)，取不到、不是 JSON 对象就是 null。不带 cookie，15 秒超时
+    func fetchCardsIndex() {
+        let name = Self.cardsIndexName(currentVersion)
+        guard let url = URL(string: "\(PackDownloader.base(repo: repoSlug))/packs/\(name)") else { cardsWeb?.evaluateJavaScript("setCardsIndex(null)", completionHandler: nil); return }
+        let c = URLSessionConfiguration.ephemeral
+        c.timeoutIntervalForRequest = 15
+        c.timeoutIntervalForResource = 15
+        let session = URLSession(configuration: c)
+        session.dataTask(with: url) { [weak self] data, response, _ in
+            var json = "null"
+            if (response as? HTTPURLResponse)?.statusCode == 200, let data,
+               let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] { json = Self.json(obj) }
+            DispatchQueue.main.async {
+                if json == "null" { self?.appLog("弹包索引 \(name) 取不到") }
+                self?.cardsWeb?.evaluateJavaScript("setCardsIndex(\(json))", completionHandler: nil)
+            }
+        }.resume()
+        session.finishTasksAndInvalidate()
+    }
+
+    /// App.cardPacks 报上来的状态（主线程）：记下每个弹最后一条；窗口开着就转给页面。
+    /// 装好了先把新的弹交给页面（setCards），再报 done——页面收到 done 时这个弹已经在了
     func cardsPackChanged(_ m: [String: Any]) {
-        let state = m["state"] as? String ?? ""
-        if state != "downloading" { appLog("弹包 \(m["id"] as? String ?? "")：\(state) \(m["error"] as? String ?? "")") }
+        let id = m["id"] as? String ?? "", state = m["state"] as? String ?? ""
+        if state != "downloading" { appLog("弹包 \(id)：\(state) \(m["error"] as? String ?? "")") }
+        cardsPackStates[id] = m
+        guard let v = cardsWeb else { return }   // 窗口关着：下载照样继续，打开时再补
+        if state == "done" { v.evaluateJavaScript("setCards(\(Self.json(cardsPayload())))", completionHandler: nil) }
+        v.evaluateJavaScript("packState(\(Self.json(m)))", completionHandler: nil)
     }
 
     // MARK: 窗口
@@ -81,20 +133,18 @@ extension App {
         w.makeKeyAndOrderFront(nil)
     }
 
-    /// cards.html 发来的：cardsReady → 先给备份、再给弹包；cardsStore → 写备份
+    /// cards.html 发来的：cardsReady → 先给备份、再给弹包，再补上窗口关着时的下载状态；cardsStore → 写备份；
+    /// cardsIndex → 取弹包索引；packGet / packCancel → 只收卡册的（kind 是 cards），交给 cardPacks
     func handleCards(_ body: Any) {
         guard let d = body as? [String: Any], let v = cardsWeb else { return }
         if d["cardsReady"] as? Bool == true {
-            var payload: [String: Any] = ["sets": cardSets(), "spriteBase": "../", "names": displayNames, "lang": Lang.current, "test": cardsTest]
-            if let id = currentId {
-                if let accent = accents[id] { payload["accent"] = accent }
-                let skin = (defaults.dictionary(forKey: "skins") as? [String: String])?[id] ?? ""
-                if let idle = cardImages(skin.isEmpty ? id : skin)["idle"] ?? cardImages(id)["idle"] { payload["hero"] = idle }
-            }
-            let json = (try? JSONSerialization.data(withJSONObject: payload)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
-            v.evaluateJavaScript("restoreCards(\(savedCardsJSON())); setCards(\(json))", completionHandler: nil)
+            let states = cardsPackStates.keys.sorted().compactMap { cardsPackStates[$0] }.map { "packState(\(Self.json($0)))" }
+            v.evaluateJavaScript((["restoreCards(\(savedCardsJSON()))", "setCards(\(Self.json(cardsPayload())))"] + states).joined(separator: "; "), completionHandler: nil)
         }
         if !cardsTest, let store = d["cardsStore"] as? [String: Any] { saveCardsFile(store) }   // 测试模式不写真存档（网页本来也不发，这里再拦一道）
+        if d["cardsIndex"] as? Bool == true { fetchCardsIndex() }
+        if let m = d["packGet"] as? [String: Any], m["kind"] as? String == "cards" { cardPacks.get(m) }
+        if let m = d["packCancel"] as? [String: Any], m["kind"] as? String == "cards", let id = m["id"] as? String { cardPacks.cancel(kind: "cards", id: id) }
     }
 
     // MARK: 菜单上的点（现在能领包）

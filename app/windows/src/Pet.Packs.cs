@@ -21,6 +21,14 @@ namespace CrossPet
         readonly Dictionary<string, Task> packTasks = new Dictionary<string, Task>();
         int packPage;                                    // 页面载入过几次：上一个页面要的结果不报给新页面
 
+        /// <summary>下载地址开头。环境变量只给测试用，只认本机（和 macOS 的 PackDownloader.base 一样）</summary>
+        static string PackBase(string repo)
+        {
+            var s = Environment.GetEnvironmentVariable("CROSSPET_PACK_BASE");
+            if (!string.IsNullOrEmpty(s) && Uri.TryCreate(s, UriKind.Absolute, out var u) && u.Host == "127.0.0.1") return s;
+            return $"https://github.com/{repo}/releases/download";
+        }
+
         /// <summary>桌宠页面载入完：告诉它有哪些皮肤、装着哪个版本。老用户的皮肤第一次要算版本（几十 MB），放后台；
         /// 没算完之前不发——发早了会把装着的当成没装</summary>
         void StartSkinPacks()
@@ -53,13 +61,19 @@ namespace CrossPet
             PushSettings();
         }
 
-        /// <summary>桌宠页面发来的：packGet / packCancel / skinRows（给设置页看的进度）</summary>
+        /// <summary>桌宠页面发来的：packGet / packCancel（只收皮肤，卡册的弹包走卡册窗口）/ skinRows（给设置页看的进度）</summary>
         void HandlePackMessage(Dictionary<string, object> m)
         {
-            if (m.TryGetValue("packGet", out var g) && g is Dictionary<string, object> get) GetPack(get);
-            if (m.TryGetValue("packCancel", out var c) && c is Dictionary<string, object> cd && cd.TryGetValue("kind", out var ck) && ck is string kind
-                && packJobs.TryGetValue(kind, out var job) && cd.TryGetValue("id", out var ci) && ci as string == job.id) job.cancel.Cancel();
+            HandlePackRequest(m, "skin");
             if (m.TryGetValue("skinRows", out var r) && r is Dictionary<string, object> rows) { skinRows = rows; PushSettings(); }
+        }
+
+        /// <summary>页面发来的 packGet / packCancel：只认 kind 是 only 的（桌宠页面只管皮肤，卡册窗口只管弹包）</summary>
+        void HandlePackRequest(Dictionary<string, object> m, string only)
+        {
+            if (m.TryGetValue("packGet", out var g) && g is Dictionary<string, object> get && get.TryGetValue("kind", out var gk) && gk as string == only) GetPack(get);
+            if (m.TryGetValue("packCancel", out var c) && c is Dictionary<string, object> cd && cd.TryGetValue("kind", out var ck) && ck as string == only
+                && packJobs.TryGetValue(only, out var job) && cd.TryGetValue("id", out var ci) && ci as string == job.id) job.cancel.Cancel();
         }
 
         async void GetPack(Dictionary<string, object> m)
@@ -89,7 +103,7 @@ namespace CrossPet
             var run = Task.Run(async () =>
             {
                 try { await before.ConfigureAwait(false); } catch { }
-                return await PackStore.DownloadAsync(packHttp, $"https://github.com/{Repo}/releases/download", req, Store.Data,
+                return await PackStore.DownloadAsync(packHttp, PackBase(Repo), req, Store.Data,
                     (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item2.Token).ConfigureAwait(false);
             });
             packTasks[kind] = run;
@@ -104,9 +118,10 @@ namespace CrossPet
             }));
         }
 
-        /// <summary>下载状态：装好的先载入立绘、更新清单，再告诉页面——页面收到 done 马上会要求换上，那时这套得已经能选</summary>
+        /// <summary>下载状态：卡册的弹包交给卡册窗口（Pet.Cards.cs）；皮肤装好的先载入立绘、更新清单，再告诉桌宠页面——页面收到 done 马上会要求换上，那时这套得已经能选</summary>
         void PackChanged(Dictionary<string, object> m)
         {
+            if ((string)m["kind"] == "cards") { CardsPackChanged(m); return; }
             var id = (string)m["id"]; var state = (string)m["state"];
             if (state != "downloading") Store.Log($"皮肤包 {id}：{state} {(m.TryGetValue("error", out var e) ? e : "")}");
             if (state == "done" && (string)m["kind"] == "skin")

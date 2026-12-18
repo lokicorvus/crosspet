@@ -193,10 +193,10 @@ extension App {
         js("packState(\(Self.json(m)))")
     }
 
-    /// 桌宠页面发来的：packGet / packCancel / skinRows（给设置页看的进度）
+    /// 桌宠页面发来的：packGet / packCancel（只收皮肤，卡册的弹包走卡册窗口）/ skinRows（给设置页看的进度）
     func handlePackMessage(_ d: [String: Any]) {
-        if let m = d["packGet"] as? [String: Any] { packs.get(m) }
-        if let m = d["packCancel"] as? [String: Any], let kind = m["kind"] as? String, let id = m["id"] as? String { packs.cancel(kind: kind, id: id) }
+        if let m = d["packGet"] as? [String: Any], m["kind"] as? String == "skin" { packs.get(m) }
+        if let m = d["packCancel"] as? [String: Any], m["kind"] as? String == "skin", let id = m["id"] as? String { packs.cancel(kind: "skin", id: id) }
         if let rows = d["skinRows"] as? [String: Any] { skinRows = rows; pushSettings() }
     }
 

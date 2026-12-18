@@ -78,6 +78,8 @@ static class PackTests
             && Directory.GetFileSystemEntries(Path.Combine(r, "downloads")).Select(Path.GetFileName).SequenceEqual(new[] { "keep" }));
 
         check("版本比较：皮肤包的发布页 packs 不算新版本", !VersionRule.Newer("packs", "1.4.3") && !VersionRule.Newer("packs", "1.5.0-beta.1") && VersionRule.Newer("v1.5.0", "1.4.3"));
+        check("弹包索引：正式版用 cards-index.json", VersionRule.CardsIndexName("1.5.0") == "cards-index.json");
+        check("弹包索引：测试版（带 - 后缀）用 cards-index-test.json", VersionRule.CardsIndexName("1.5.0-beta.2") == "cards-index-test.json");
     }
 
     static async Task Download(Action<string, bool> check)
