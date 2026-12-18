@@ -98,7 +98,7 @@ test('英文：小本子里通用的批注、留言、提示和桌宠自己拼�
   assert.deepEqual(all.map(fill).filter(s => HAN.test(english(s))), [])
 })
 
-test('设置页和卡册都引共用样式 ui-base.css，颜色变量只在那里定义', () => {
+test('设置页和卡册都引共用样式 ui-base.css，设置页的颜色变量只在那里定义', () => {
   for (const f of ['settings.html', 'cards.html']) assert.match(web(f), /href="ui-base\.css"/, f)
   assert.match(web('ui-base.css'), /--accent:/)
   assert.doesNotMatch(web('settings.html'), /--accent:\s*color-mix/)

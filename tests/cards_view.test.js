@@ -24,6 +24,10 @@ test('N 卡：有「图」从弹包读，没有从程序的立绘读', () => {
   assert.equal(m.cards.find(c => c.num === 'N001').sprite, 'B/img/abc.webp')
   assert.equal(m.cards.find(c => c.num === 'N002').sprite, 'S/characters/gpt/idle.webp')
 })
+test('model：有「背景」带上弹包地址，没有是 null', () => {
+  assert.equal(V.model({ id: 'CP-T', base: 'B/', data: { 卡: [], 背景: 'img/bg.webp' } }, 'S/', {}).bg, 'B/img/bg.webp')
+  assert.equal(V.model({ id: 'CP-T', base: 'B/', data: { 卡: [] } }, 'S/', {}).bg, null)
+})
 test('cardName：一人、两人、全员、没人', () => {
   assert.equal(V.cardName(['claude'], names), 'Claude')
   assert.equal(V.cardName(['claude', 'deepseek'], names), 'Claude & DeepSeek')

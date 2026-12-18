@@ -2,18 +2,49 @@
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CrossPet 卡册</title>
+<meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="ui-base.css">
 <style>
-/* 卡册：样子照设置页（共用 ui-base.css：颜色跟当前角色、跟系统深浅色）。开包、看大图在暗幕里，演完回到原界面。
+html { background: #15131a; }   /* 最先画的就是深色，打开时不闪白；两端外壳的窗口底色也是这个 */
+/* 卡册：夜里的书桌。一直是深色的样子，不跟系统深浅色；只有强调色跟当前角色。
+   卡片、按钮这些零件和设置页共用 ui-base.css，颜色在下面另写一套（深色那套的值，面板改成半透明）。开包、看大图在暗幕里，演完回到原界面。
    设计 docs/superpowers/specs/2026-12-10-抽卡-design.md、2026-12-18-卡包页-design.md；判断在 cards-rules / cards-store / cards-view.js */
-.hero select { margin-top: 2px; }
+:root { color-scheme: dark; --bg: #15131a; --panel: rgba(16, 14, 20, .78); --ink: #f0e9e3; --muted: #c9bdb2;   /* 面板后面全白时 --ink、--muted 也有 4.5:1，改面板透明度要重算 */
+  --accent: color-mix(in srgb, var(--c) 62%, #fff); --on-accent: #1d1714;
+  --line: color-mix(in srgb, var(--c) 10%, #393432); --stage: color-mix(in srgb, var(--c) 32%, #1d1a19); --glow: color-mix(in srgb, var(--c) 58%, #1d1a19); --off: #4b4541;
+  --ok: #5cc184; --warn: #e3b341; --bad: #f08a7c; --field: color-mix(in srgb, var(--c) 4%, #1f1c1b); --hover: color-mix(in srgb, var(--c) 14%, #2c2826); --heart: #ee3d4c; --heart-line: #1c0f0f; --heart-empty: #4a403a; --heart-empty-hi: #574c45; --frame: #8a5c38; --frame-hi: #b98b5e; --face-bg: #3a302a; }
+body { background: none; }   /* 不然会盖住 #desk */
 .hidden { display: none !important; }
-.tabs { justify-content: flex-start; gap: 6px; }   /* 只有两个标签：靠左，不像设置页那样撑满 */
+/* 背景：固定不动，内容在上面滚。先用 CSS 画书桌（左上台灯的暖光、右上夜窗、下半木桌面），读得出图才盖上去（setBackground） */
+#desk { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse 62% 78% at 12% 14%, rgba(255, 186, 104, .42), rgba(214, 126, 62, .17) 48%, transparent 78%), linear-gradient(#2a2430, #1d1922 58%); }
+#desk > * { position: absolute; }
+#desk .window { right: 5%; top: 5%; width: 31%; height: 43%; border: 9px solid #3a2a26; border-radius: 5px; box-shadow: 0 0 60px 10px rgba(82, 112, 190, .2), inset 0 0 22px rgba(0, 0, 0, .55);
+  background: linear-gradient(90deg, transparent calc(50% - 3px), #3a2a26 0 calc(50% + 3px), transparent 0), linear-gradient(transparent calc(46% - 3px), #3a2a26 0 calc(46% + 3px), transparent 0),
+    radial-gradient(circle at 76% 22%, #f6edcf 0 11px, rgba(246, 237, 207, .24) 12px, transparent 58px),
+    radial-gradient(circle at 16% 18%, #fff 0 1px, transparent 2px), radial-gradient(circle at 33% 33%, #cfdcff 0 1.4px, transparent 2.4px), radial-gradient(circle at 24% 60%, #dfe7ff 0 1px, transparent 2px), radial-gradient(circle at 62% 58%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 88% 64%, #cfdcff 0 1px, transparent 2px), radial-gradient(circle at 42% 12%, #fff 0 1px, transparent 2px),
+    radial-gradient(ellipse 60% 26% at 22% 104%, #121a33 98%, transparent), radial-gradient(ellipse 62% 34% at 80% 106%, #0f162c 98%, transparent), linear-gradient(#131c3f, #2b3d72 72%, #45548a); }
+#desk .wood { left: 0; right: 0; top: 54%; bottom: 0; border-top: 3px solid #93603a; box-shadow: 0 -14px 34px rgba(0, 0, 0, .38);
+  background: radial-gradient(ellipse 60% 92% at 17% 10%, rgba(255, 190, 108, .5), rgba(230, 140, 68, .18) 52%, transparent 80%), radial-gradient(ellipse 26% 46% at 79% 0, rgba(112, 140, 210, .18), transparent),
+    repeating-linear-gradient(transparent 0 70px, rgba(18, 8, 4, .55) 70px 72px, rgba(255, 214, 160, .06) 72px 73px), repeating-linear-gradient(.6deg, rgba(30, 14, 6, .2) 0 2px, transparent 2px 9px, rgba(255, 200, 140, .035) 9px 11px, transparent 11px 17px), linear-gradient(#5e3b26, #38231a 60%, #24171a); }
+#desk .lamp { left: 5%; bottom: 43%; width: 170px; height: 250px;   /* 灯罩、灯杆、底座 */
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, #35241d 96%, transparent) 50% 100% / 92px 20px no-repeat, linear-gradient(90deg, #2b1d18, #7a5236 45%, #2b1d18) 50% 100% / 8px 170px no-repeat; }
+#desk .lamp::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 88px; clip-path: polygon(27% 0, 73% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(120, 58, 22, .5), transparent 30% 70%, rgba(120, 58, 22, .5)), linear-gradient(#d98f4c, #ffd797); }
+#desk .lamp::after { content: ''; position: absolute; left: 50%; top: -60px; width: 460px; height: 320px; margin-left: -230px; background: radial-gradient(closest-side, rgba(255, 214, 140, .4), rgba(255, 190, 110, .14) 55%, transparent); }
+#desk img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* 顶上一行：卡册、收集进度、选弹、标签、星屑。往下滚时粘住，星屑一直看得到 */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0 -16px 14px; padding: 8px 16px; white-space: nowrap;
+  background: rgba(16, 14, 20, .84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+.top .sub { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-variant-numeric: tabular-nums; }
+.top select { flex-shrink: 0; }
+.top .tabs { position: static; flex-shrink: 0; gap: 4px; margin: 0; padding: 0; border: none; background: none; }
+.top #dust { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+.card h2 { color: color-mix(in srgb, var(--accent) 50%, var(--ink)); }   /* 半透明面板上，深色角色的强调色直接当字不够清楚 */
 .card .body { padding: 6px 16px 14px; }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row .grow { flex: 1; min-width: 0; }
 .muted { color: var(--muted); }
-.tabs #dust { align-self: center; margin-left: auto; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }   /* 标签栏吸顶，星屑一直看得到 */
 /* 我的卡包：一种包一叠，最多画 3 张包面 */
 .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 16px; }
 #openAll { margin-top: 8px; }
@@ -106,7 +137,7 @@
 #dlCard .dl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #dlCard .dl .grow { flex: 1; min-width: 0; }
 #dlCard .dl .note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-#dlCard .dl .bad { color: var(--bad); }
+#dlCard .dl .bad { color: color-mix(in srgb, var(--bad) 70%, #fff); }
 #dlCard .bar { flex: 1; min-width: 80px; height: 6px; border-radius: 3px; background: var(--off); overflow: hidden; }
 #dlCard .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s var(--ease); }
 #dlCard .pct { min-width: 3.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -184,15 +215,15 @@
 .lift .front { transform: rotateY(180deg); }
 .lift .front .face { width: 100%; height: 100%; }
 .veil button.primary { min-width: 120px; }
-@media (max-width: 560px) { .hero-pet { display: none; } }
 </style></head>
 <body>
-<header class="hero">
-  <div class="hero-text"><h1>卡册</h1><div class="sub" id="sub"></div>
-    <select id="setSel" class="hidden" aria-label="哪一弹"></select></div>
-  <div class="hero-pet" aria-hidden="true"><img id="heroImg" class="hidden" alt=""></div>
+<div id="desk" aria-hidden="true"><div class="window"></div><div class="wood"></div><div class="lamp"></div></div>
+<header class="top">
+  <h1>卡册</h1><span class="sub" id="sub"></span>
+  <select id="setSel" class="hidden" aria-label="哪一弹"></select>
+  <nav class="tabs" id="tabs"><button data-go="packs" class="on">卡包</button><button data-go="album">图鉴</button></nav>
+  <span id="dust"></span>
 </header>
-<nav class="tabs" id="tabs"><button data-go="packs" class="on">卡包</button><button data-go="album">图鉴</button><span id="dust"></span></nav>
 
 <section class="card on hidden" data-tab="packs" id="dlCard">
   <h2>卡图</h2>
@@ -242,8 +273,9 @@
 <script src="vendor/three/RoomEnvironment.js"></script>
 <script src="cards-pack3d.js"></script>
 <script>
-// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang, test, installed, app })、restoreCards(saved)、setCardsIndex(索引 | null)、packState(下载状态)
+// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, lang, test, installed, app })、restoreCards(saved)、setCardsIndex(索引 | null)、packState(下载状态)
 //   test：测试模式（按住 Shift 右键桌宠，点「卡册（测试模式）」）：包和星屑不限，另存一份测试存档，不发 cardsStore、不碰真存档
+//   外壳还会带 hero（当前角色的立绘），以前顶上的横幅用，现在不用
 //   installed：装着的弹各是哪个版本；app：程序版本。和索引一起交给 CardsDownload.rows 算每一弹该不该下
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）、{ cardsIndex: true }（打开时取一次索引）、{ packGet }、{ packCancel }
 const $ = id => document.getElementById(id)
@@ -297,7 +329,6 @@ function setCards(p) {
   appVersion = p.app || ''
   if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) document.documentElement.style.setProperty('--c', p.accent)
   if (p.lang && window.setLanguage) setLanguage(p.lang)
-  if (p.hero) { $('heroImg').src = p.hero; $('heroImg').classList.remove('hidden') }
   const sel = $('setSel')
   sel.innerHTML = ''
   for (const s of sets) sel.append(new Option(s.id, s.id))
@@ -324,8 +355,25 @@ function pick(id, keepFilter = false) {
   current = s ? { m: CardsView.model(s, spriteBase, names), list: CardsRules.cardList(s.data) } : null
   if (s) $('setSel').value = id
   if (!keepFilter) filter = {}
+  setBackground([current?.m.bg, 'img/cards-bg.webp'])
   buildChips()
   render()
+}
+// 书桌背景：依次试这一弹自己的、程序自带的，读得出来才换上；都不行就只留 CSS 画的。
+// 换弹时上一次还没读完的作废（序号对不上），旧图留到新的读出来，中间不露底
+let bgRun = 0
+function setBackground(urls) {
+  const run = ++bgRun, left = urls.filter(Boolean)
+  const next = () => {
+    const old = $('desk').querySelector('img')
+    if (!left.length) return old?.remove()
+    const img = new Image()
+    img.alt = ''
+    img.onload = () => { if (run !== bgRun) return; old?.remove(); $('desk').append(img) }
+    img.onerror = () => { if (run === bgRun) next() }
+    img.src = left.shift()
+  }
+  next()
 }
 $('setSel').onchange = e => pick(e.target.value)
 
@@ -368,7 +416,7 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
 function render() {
   const has = !!current
   for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
-  $('tabs').classList.toggle('hidden', !has)
+  for (const id of ['tabs', 'dust']) $(id).classList.toggle('hidden', !has)
   if (!has) showTab('packs')   // 一弹都没有：只剩下载那一栏
   renderDl()
   if (!has) { $('sub').textContent = ''; return }
@@ -1035,7 +1083,7 @@ askIndex()   // 窗口开着不再取；连不上时点「重试」再取
 const DEV_NAMES = { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }
 let devSet = null, devTimer = null
 function devCards(have) {
-  setCards({ sets: have && devSet ? [devSet] : [], installed: have && devSet ? { [devSet.id]: have } : {}, app: '1.5.0', spriteBase: '../../', names: DEV_NAMES, hero: '../../characters/claude/idle.webp',
+  setCards({ sets: have && devSet ? [devSet] : [], installed: have && devSet ? { [devSet.id]: have } : {}, app: '1.5.0', spriteBase: '../../', names: DEV_NAMES,
     lang: (location.search.match(/[?&]lang=([\w-]+)/) || [])[1], test: /[?&]test\b/.test(location.search) })
 }
 function sendPack(m) {

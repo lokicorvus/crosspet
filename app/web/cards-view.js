@@ -36,7 +36,7 @@
     })
     const packArt = { all: null }
     for (const [pet, p] of Object.entries(data['卡包'] || {})) packArt[pet] = base + p
-    return { id: set.id, total, names, cards: [...main, ...n].filter(known), packArt, nBack: data['N卡背景'] ? base + data['N卡背景'] : null }
+    return { id: set.id, total, names, cards: [...main, ...n].filter(known), packArt, nBack: data['N卡背景'] ? base + data['N卡背景'] : null, bg: data['背景'] ? base + data['背景'] : null }
   }
 
   // 图鉴：主线按编号、N 卡排最后；按 pet、档位筛；带上有几张
