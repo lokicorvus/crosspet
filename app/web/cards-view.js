@@ -95,7 +95,20 @@
   // 菜单上「卡册」要不要标点：现在能领包
   function badge(state, nowMs) { return Store.nextClaimAt(state, nowMs) <= nowMs }
 
-  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge }
+  // 防误点：领完、买完，多出一叠，页面会挪；手快多点的一下可能落在别的按钮上，没看清就开了包、花了星屑。
+  // guard：null 是不挡，否则 { what: 刚点的是什么, at: 上次点的时间(ms) }。
+  // 点完以后：那个按钮的上沿从 before 挪到了 after，才开始挡；没动（不到 1 像素）就维持原样
+  const SLIP_MS = 600
+  function slipStart(guard, what, before, after, nowMs) {
+    return Math.abs(after - before) < 1 ? guard : { what, at: nowMs }
+  }
+  // 又点了一下 what：挡着的时候只放行和刚才同一种的；每点一下都重新计时，停手 SLIP_MS 才不挡
+  function slipClick(guard, what, nowMs) {
+    if (!guard || nowMs - guard.at >= SLIP_MS) return { blocked: false, guard: null }
+    return { blocked: what !== guard.what, guard: { ...guard, at: nowMs } }
+  }
+
+  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge, slipStart, slipClick }
   root.CardsView = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

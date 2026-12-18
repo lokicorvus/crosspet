@@ -436,7 +436,7 @@ function renderShop() {
       b.querySelector('b').textContent = p.name
       b.querySelector('small').textContent = `${p.size} 张`
       b.querySelector('.buy').textContent = `买 · ${p.price} 星屑`
-      b.onclick = () => buyPack(p.kind)
+      b.onclick = () => buyPack(p.kind, b)
       box.append(b)
     }
   }
@@ -569,28 +569,34 @@ function renderDl() {
 }
 
 // ---- 领包、开包 ----
-// 领完、买完，上面多出一叠，商店会往下挪、页面会滚上去：手快多点的一下可能落在刚冒出来的包或者别的包上。
-// 这一小会儿里只认「接着买同一种」，免得没看清就开了包、花了星屑
-let justGot = { what: '', at: -Infinity }
-const slipped = what => performance.now() - justGot.at < 600 && justGot.what !== what
-$('claim').onclick = () => {
+// 防误点（规则在 cards-view.js 的 slipStart / slipClick）：刚点的按钮挪走了才挡，只放行「接着买同一种」
+let guard = null
+const topOf = el => el.getBoundingClientRect().top
+function slipped(what) {
+  const r = CardsView.slipClick(guard, what, performance.now())
+  guard = r.guard
+  return r.blocked
+}
+$('claim').onclick = e => {
   const next = CardsStore.claim(state, Date.now())
   if (!next) return
+  const btn = e.currentTarget, before = topOf(btn)
   save(next)
   render()
-  justGot = { what: 'claim', at: performance.now() }
+  guard = CardsView.slipStart(guard, 'claim', before, topOf(btn), performance.now())
 }
 // 买一包存进「我的卡包」，不开；那一叠跳一下，让人看见包去了哪
-function buyPack(kind) {
+function buyPack(kind, btn) {
   if (!current || slipped(kind)) return
   const next = CardsStore.buy(state, current.list, kind)
   if (!next) return
+  const before = topOf(btn)
   save(next)
   render()
-  justGot = { what: kind, at: performance.now() }
   const pile = [...$('mine').children].find(el => el.dataset.kind === kind)
   if (!pile) return
   pile.scrollIntoView({ block: 'nearest' })   // 一步到位：平滑滚动要一秒多，滚到时那一下「跳」已经演完了
+  guard = CardsView.slipStart(guard, kind, before, topOf(btn), performance.now())
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pile.querySelector('.stack').animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.06)', offset: .4 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' })
 }
 // 先写存档再演：演出中关窗口、刷新也不会丢卡、不会多扣包
@@ -705,7 +711,7 @@ function openAll() {
   showSpread(drawn, true)
   revealAll(true)
 }
-$('openAll').onclick = openAll
+$('openAll').onclick = () => { if (!slipped('open')) openAll() }
 
 let busy = false
 function showSpread(drawn, many = false) {
@@ -760,6 +766,7 @@ $('keep').onclick = () => {
   if (pack3d) { pack3d.dispose(); pack3d = null }
   $('stage').classList.remove('show')
   render()
+  guard = { what: 'keep', at: performance.now() }   // 暗幕收起来，底下的按钮就在鼠标下面：双击的第二下别又开一包
 }
 
 // ---- 翻卡演出（照 docs/superpowers/specs/2026-12-10-抽卡-试做/reveal.html）----

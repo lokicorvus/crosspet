@@ -75,3 +75,31 @@ test('badge：能领包时为真', () => {
   assert.equal(V.badge(S.empty(), at(12, 20)), true)
   assert.equal(V.badge(S.claim(S.empty(), at(12, 20)), at(12, 20, 13)), false)
 })
+
+// 防误点：领完、买完、收下以后，鼠标底下可能换成了别的按钮
+test('防误点：按钮没动（差不到 1 像素也算没动）就不挡，马上点别的也行', () => {
+  assert.equal(V.slipStart(null, 'claude', 300, 300, 1000), null)
+  assert.equal(V.slipStart(null, 'claude', 300, 300.6, 1000), null)
+  assert.deepEqual(V.slipClick(null, 'open', 1001), { blocked: false, guard: null })
+})
+test('防误点：按钮动了，连着点别的一直挡，停手 600 毫秒才放行', () => {
+  let g = V.slipStart(null, 'claude', 300, 500, 1000)
+  for (let t = 1200; t <= 4000; t += 200) {
+    const r = V.slipClick(g, 'open', t)
+    assert.equal(r.blocked, true, t)
+    g = r.guard
+  }
+  assert.equal(V.slipClick(g, 'open', 4599).blocked, true)
+  assert.deepEqual(V.slipClick(g, 'open', 4600), { blocked: false, guard: null })
+})
+test('防误点：接着买同一种不挡，但也算点了一下，从这一下重新计时', () => {
+  const g = V.slipStart(null, 'claude', 500, 300, 1000)
+  const r = V.slipClick(g, 'claude', 1500)
+  assert.equal(r.blocked, false)
+  assert.equal(V.slipClick(r.guard, 'gpt', 2000).blocked, true)
+  assert.equal(V.slipClick(r.guard, 'gpt', 2100).blocked, false)
+})
+test('防误点：正挡着的时候又买了一包、这回没动，原来的照旧挡', () => {
+  const g = V.slipStart(null, 'claude', 500, 300, 1000)
+  assert.equal(V.slipStart(g, 'claude', 300, 300, 1100), g)
+})
