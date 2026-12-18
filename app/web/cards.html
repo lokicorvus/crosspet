@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="ui-base.css">
 <style>
 /* 卡册：样子照设置页（共用 ui-base.css：颜色跟当前角色、跟系统深浅色）。开包、看大图在暗幕里，演完回到原界面。
-   设计 docs/superpowers/specs/2026-12-10-抽卡-design.md；判断在 cards-rules / cards-store / cards-view.js */
+   设计 docs/superpowers/specs/2026-12-10-抽卡-design.md、2026-12-18-卡包页-design.md；判断在 cards-rules / cards-store / cards-view.js */
 .hero select { margin-top: 2px; }
 .hidden { display: none !important; }
 .tabs { justify-content: flex-start; gap: 6px; }   /* 只有两个标签：靠左，不像设置页那样撑满 */
@@ -13,15 +13,29 @@
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row .grow { flex: 1; min-width: 0; }
 .muted { color: var(--muted); }
-.stat { display: inline-flex; gap: 14px; color: var(--muted); }
-.stat span { font-variant-numeric: tabular-nums; }
-/* 商店：一格一个包 */
-.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; padding: 8px 16px 16px; }
-.pack { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
-.pack img { width: 72px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
+.tabs #dust { align-self: center; margin-left: auto; white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }   /* 标签栏吸顶，星屑一直看得到 */
+/* 我的卡包：一种包一叠，最多画 3 张包面 */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 16px; }
+#openAll { margin-top: 8px; }
+.piles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; padding: 8px 16px 16px; }
+.piles .empty { grid-column: 1 / -1; padding: 20px 0; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 12px; text-align: center; scroll-margin: 64px 0 16px; }
+.pile .stack { position: relative; width: 88px; aspect-ratio: 2 / 3; transition: transform .25s var(--ease); }
+.pile .stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; box-shadow: 0 3px 9px rgba(0, 0, 0, .25); }
+.pile .stack img:nth-last-of-type(2) { transform: translate(5px, -2px) rotate(4deg); }
+.pile .stack img:nth-last-of-type(3) { transform: translate(-5px, -2px) rotate(-4deg); }
+.pile:hover:not(:disabled) .stack { transform: translateY(-3px); }
+.pile .n { position: absolute; right: -10px; bottom: -5px; padding: 1px 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pile b { font-size: 13px; }
+.pile small { color: var(--muted); font-size: 11.5px; }
+/* 商店：一格一个包，比「我的卡包」小一号 */
+.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.pack { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
+.pack img { width: 60px; margin-bottom: 3px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
 .pack:hover:not(:disabled) img { transform: translateY(-3px) rotate(-2deg); }
 .pack b { font-size: 12.5px; }
 .pack small { color: var(--muted); font-size: 11.5px; }
+.pack .buy { font-size: 12px; }
 /* 图鉴 */
 .filters { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -178,30 +192,29 @@
     <select id="setSel" class="hidden" aria-label="哪一弹"></select></div>
   <div class="hero-pet" aria-hidden="true"><img id="heroImg" class="hidden" alt=""></div>
 </header>
-<nav class="tabs" id="tabs"><button data-go="shop" class="on">商店</button><button data-go="album">图鉴</button></nav>
+<nav class="tabs" id="tabs"><button data-go="packs" class="on">卡包</button><button data-go="album">图鉴</button><span id="dust"></span></nav>
 
-<section class="card on hidden" data-tab="shop" id="dlCard">
+<section class="card on hidden" data-tab="packs" id="dlCard">
   <h2>卡图</h2>
   <div class="body" id="dlRows"></div>
 </section>
-<section class="card on hidden" data-tab="shop" id="testCard">
+<section class="card on hidden" data-tab="packs" id="testCard">
   <h2>测试模式</h2>
   <div class="body row">
     <span class="grow muted">包和星屑不限。抽到的卡单独存一份，不进你的卡册</span>
     <button id="testReset">清空测试存档</button>
   </div>
 </section>
-<section class="card on" data-tab="shop" id="claimCard">
-  <h2>领包</h2>
+<section class="card on" data-tab="packs" id="mineCard">
+  <div class="head"><h2 id="mineTitle">我的卡包</h2><button class="hidden" id="openAll"></button></div>
+  <div class="piles" id="mine"></div>
+</section>
+<section class="card on" data-tab="packs" id="shopCard">
+  <h2>商店</h2>
   <div class="body row">
     <button class="primary" id="claim">领 3 包</button>
     <span class="grow muted" id="claimNote"></span>
-    <button class="hidden" id="openAll"></button>
-    <span class="stat"><span id="packsLeft"></span><span id="dust"></span></span>
   </div>
-</section>
-<section class="card on" data-tab="shop">
-  <h2>卡包<em>综合包每 3 小时领一次；星屑能买综合包和角色专包</em></h2>
   <div class="packs" id="packs"></div>
 </section>
 <section class="card" data-tab="album">
@@ -251,9 +264,7 @@ function readStore(key = KEY) {
 }
 // 测试模式：每次存档前把包和星屑补满
 function topUp(s) {
-  const all = { ...s.sets }
-  for (const x of sets) { const o = all[x.id] || { owned: {}, dustGot: 0, dustUsed: 0 }; all[x.id] = { ...o, dustGot: o.dustUsed + 99999 } }
-  return { ...s, packs: { ...s.packs, got: s.packs.used + 99 }, sets: all }
+  return { ...s, packs: { ...s.packs, got: s.packs.used + 99 }, dust: { ...s.dust, got: s.dust.used + 99999 } }
 }
 let state = readStore()
 function save(next) {
@@ -358,7 +369,7 @@ function render() {
   const has = !!current
   for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
   $('tabs').classList.toggle('hidden', !has)
-  if (!has) showTab('shop')   // 一弹都没有：只剩下载那一栏
+  if (!has) showTab('packs')   // 一弹都没有：只剩下载那一栏
   renderDl()
   if (!has) { $('sub').textContent = ''; return }
   const { m } = current
@@ -367,6 +378,7 @@ function render() {
   // 「已收集」只数编号在总数以内的（LR 编在总数之后，不算进分母）；N 卡单独数
   const got = a => a.filter(c => c.have > 0).length
   $('sub').textContent = `${m.id} · 已收集 ${got(main.filter(c => c.tier !== 'LR'))} / ${m.total} · N 卡 ${got(ns)} / ${ns.length}`
+  renderMine()
   renderShop()
   // 图鉴
   const grid = $('grid')
@@ -381,28 +393,54 @@ function render() {
   }
 }
 
+// 我的卡包：一种包一叠，点一下开一包
+function renderMine() {
+  const { m, list } = current
+  const mine = CardsView.myPacks(state, m, list)
+  $('mineTitle').textContent = `我的卡包 · ${mine.total} 包`
+  $('openAll').classList.toggle('hidden', mine.openable < 2)
+  $('openAll').textContent = `全部开完（${mine.openable} 包）`
+  const box = $('mine')
+  box.innerHTML = mine.packs.length ? '' : '<div class="empty">还没有卡包，在下面领或者买</div>'
+  for (const p of mine.packs) {
+    const b = document.createElement('button')
+    b.className = 'pile'
+    b.dataset.kind = p.kind
+    b.disabled = !p.canOpen
+    b.innerHTML = `<span class="stack">${'<img alt="">'.repeat(Math.min(p.n, 3))}<span class="n" data-no-lang>×${p.n}</span></span><b></b>`
+    for (const img of b.querySelectorAll('img')) img.src = m.packArt[p.kind] || BACK
+    b.querySelector('b').textContent = p.name
+    if (!p.canOpen) b.insertAdjacentHTML('beforeend', '<small>这一弹没有她的卡</small>')
+    b.onclick = () => { if (!slipped('open')) openPack(p.kind) }
+    box.append(b)
+  }
+}
+
+// 商店：按钮只在换了弹时重建，平时只改能不能点（每 30 秒也会来一次，重建的话点到一半按钮就没了）
+let shopFor = null
 function renderShop() {
   const { m, list } = current
   const s = CardsView.shop(state, m, list, Date.now())
-  $('packsLeft').textContent = `手上 ${s.packsLeft} 包`
   $('dust').textContent = `星屑 ${s.dust}`
   $('claim').disabled = !s.claim.ready
   $('claimNote').textContent = s.claim.ready ? '可以领了' : `还要 ${s.claim.wait}`
-  $('openAll').classList.toggle('hidden', s.packsLeft < 2)
-  $('openAll').textContent = `全部开完（${s.packsLeft} 包）`
   const box = $('packs')
-  box.innerHTML = ''
-  for (const p of s.packs) {
-    const b = document.createElement('button')
-    b.className = 'pack'
-    b.disabled = !p.canOpen
-    b.innerHTML = `<img alt=""><b></b><small></small>`
-    b.querySelector('img').src = m.packArt[p.kind] || BACK
-    b.querySelector('b').textContent = p.name
-    b.querySelector('small').textContent = `${p.size} 张 · ` + (p.price === 'free' ? '免费' : `${p.price} 星屑`)
-    b.onclick = () => openPack(p.kind)
-    box.append(b)
+  if (shopFor !== current) {
+    shopFor = current
+    box.innerHTML = ''
+    for (const p of s.packs) {
+      const b = document.createElement('button')
+      b.className = 'pack'
+      b.innerHTML = `<img alt=""><b></b><small></small><span class="buy"></span>`
+      b.querySelector('img').src = m.packArt[p.kind] || BACK
+      b.querySelector('b').textContent = p.name
+      b.querySelector('small').textContent = `${p.size} 张`
+      b.querySelector('.buy').textContent = `买 · ${p.price} 星屑`
+      b.onclick = () => buyPack(p.kind)
+      box.append(b)
+    }
   }
+  s.packs.forEach((p, i) => { box.children[i].disabled = !p.canBuy })
 }
 
 function buildChips() {
@@ -430,7 +468,7 @@ function buildChips() {
   for (const t of TIER_NAMES) if (current.m.cards.some(c => c.tier === t)) chip(tiers, t, 'tier', t)
 }
 
-// ---- 下载卡图（商店最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
+// ---- 下载卡图（卡包页最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
 // 一弹一行，只有要做点什么时才显示：没下 / 有新卡 / 程序太旧 / 下载中 / 失败。一弹都没装时它代替「还没有卡包」
 // 外壳在窗口重新打开时会补发每一弹最后一条状态：队列没在下的弹，只认还在下的（窗口关着时接着下的那种），过期的 done / failed / cancelled 不管
 let index, installed = {}, appVersion = ''   // index：undefined 还没回来，null 取不到
@@ -531,9 +569,29 @@ function renderDl() {
 }
 
 // ---- 领包、开包 ----
+// 领完、买完，上面多出一叠，商店会往下挪、页面会滚上去：手快多点的一下可能落在刚冒出来的包或者别的包上。
+// 这一小会儿里只认「接着买同一种」，免得没看清就开了包、花了星屑
+let justGot = { what: '', at: -Infinity }
+const slipped = what => performance.now() - justGot.at < 600 && justGot.what !== what
 $('claim').onclick = () => {
   const next = CardsStore.claim(state, Date.now())
-  if (next) { save(next); render() }
+  if (!next) return
+  save(next)
+  render()
+  justGot = { what: 'claim', at: performance.now() }
+}
+// 买一包存进「我的卡包」，不开；那一叠跳一下，让人看见包去了哪
+function buyPack(kind) {
+  if (!current || slipped(kind)) return
+  const next = CardsStore.buy(state, current.list, kind)
+  if (!next) return
+  save(next)
+  render()
+  justGot = { what: kind, at: performance.now() }
+  const pile = [...$('mine').children].find(el => el.dataset.kind === kind)
+  if (!pile) return
+  pile.scrollIntoView({ block: 'nearest' })   // 一步到位：平滑滚动要一秒多，滚到时那一下「跳」已经演完了
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pile.querySelector('.stack').animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.06)', offset: .4 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' })
 }
 // 先写存档再演：演出中关窗口、刷新也不会丢卡、不会多扣包
 function openPack(kind) {
@@ -631,12 +689,14 @@ function drawOne(kind) {
   for (let i = 0; FORCE && r && i < 50000 && !r.drawn.some(d => d.tier === FORCE); i++) r = once()
   return r
 }
-// 手上的免费包一口气开完：不撕包；SSR 以上一张张演，其余最后一起翻开
+// 手上能开的包一口气开完（综合包和专包）：不撕包；SSR 以上一张张演，其余最后一起翻开。
+// 开哪些先定好：测试模式每次存档都把包补满，「开到没有为止」停不下来
 function openAll() {
   if (!current || $('stage').classList.contains('show')) return
   const drawn = []
-  while (CardsStore.packsLeft(state) > 0) {
-    const r = drawOne('all')
+  const todo = CardsStore.openList(state, current.list)
+  for (const kind of todo) {
+    const r = drawOne(kind)
     if (!r) break
     save(r.state)
     drawn.push(...r.drawn)

@@ -74,6 +74,14 @@ test('buy：扣星屑、包加一，不开', () => {
   assert.equal(S.dustOf(b), 0)
   assert.equal(S.packsLeft(b), 1)
 })
+test('buy：差 1 星屑买不了，刚好够能买', () => {
+  for (const kind of ['all', 'claude']) {
+    assert.equal(S.buy(rich(S.priceOf(kind) - 1), list, kind), null)
+    const s = S.buy(rich(S.priceOf(kind)), list, kind)
+    assert.equal(S.dustOf(s), 0)
+    assert.equal(S.packsLeft(s, kind), 1)
+  }
+})
 test('buy：卡池里没有的角色不卖', () => assert.equal(S.buy(rich(999), list, 'nobody'), null))
 test('open：只扣包，不扣星屑；没包就开不了', () => {
   const a = S.buy(rich(1000), list, 'claude')
@@ -128,6 +136,11 @@ test('老存档：各弹星屑加起来，包和卡不变；再读一遍不变',
   const spent = S.buy({ ...m, dust: { got: 200, used: 45 } }, list, 'all')
   assert.equal(S.dustOf(S.merge(old, spent)), 55)       // 和旧的那份合并，花掉的 100 不回来
   assert.deepEqual(S.merge(spent, old), S.merge(old, spent))
+})
+test('存档里既有通用星屑、又有各弹剩下的旧星屑：只认通用的', () => {
+  const m = S.merge({ ...S.empty(), dust: { got: 70, used: 20 }, sets: { A: { owned: { a: 1 }, dustGot: 500, dustUsed: 5 } } }, null)
+  assert.deepEqual(m.dust, { got: 70, used: 20 })
+  assert.deepEqual(m.sets, { A: { owned: { a: 1 } } })
 })
 test('merge：只买了专包、一张卡都没有的存档也留着；坏数字当 0', () => {
   const m = S.merge({ ...S.empty(), petPacks: { claude: { got: 2, used: 1 }, gpt: { got: -1, used: 'x' }, kimi: 3 } }, S.empty())

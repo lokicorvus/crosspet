@@ -2,7 +2,7 @@
 // 纯函数，都不改传进来的对象。只由卡册页面调用并存进 localStorage（crosspet-cards），外壳另存一份 cards.json。
 // 会花掉的东西（包、专包、星屑）存「累计得到」「累计用掉」两个数，余额现算：两份存档合并时各取多的，花掉的不会退回来。
 // 星屑各弹通用，存在最上面一份；老存档里每一弹各有一份 dustGot / dustUsed，读进来时加在一起（clean 里换，换完不再有这两个字段）。
-// 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md
+// 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md、docs/superpowers/specs/2026-12-18-卡包页-design.md
 //
 // 存档：{ v: 1, packs: { got, used }（综合包）, petPacks: { [角色]: { got, used } }（专包，买过才有）, dust: { got, used },
 //         claims: { day: 'YYYY-MM-DD' | null, n: 这天领了几次, last: 上次领的时间(ms) },
