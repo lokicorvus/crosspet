@@ -34,6 +34,13 @@ extension App {
         }
     }
 
+    // MARK: 弹包下载（App.cardPacks 报上来的状态，主线程）
+
+    func cardsPackChanged(_ m: [String: Any]) {
+        let state = m["state"] as? String ?? ""
+        if state != "downloading" { appLog("弹包 \(m["id"] as? String ?? "")：\(state) \(m["error"] as? String ?? "")") }
+    }
+
     // MARK: 窗口
 
     @objc func openCards() { showCards(test: false) }

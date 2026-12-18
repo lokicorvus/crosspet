@@ -1,5 +1,6 @@
 #!/bin/bash
-# 皮肤包下载（macOS 外壳 PackDownloader）：本地起服务器，试正常、两卷、校验不对、404、连不上、空间不够、名字不对。
+# 皮肤包下载（macOS 外壳 PackDownloader）：本地起服务器，试正常、两卷、校验不对、404、连不上、空间不够、名字不对、
+# 断了接着下（校验过的卷留在 downloads/keep）、皮肤和卡册各清各的。
 # 先 app/build.sh 编译，再 tests/pack_download_probe.sh
 set -u
 cd "$(dirname "$0")/.."
@@ -40,5 +41,28 @@ old; check space "failed space" "$(get "$(part one.zip ff 900000000000000000)")"
 : > "$T/log"; old; check badname "failed install" "$(get '{"file":"../one.zip","size":9,"sha256":"ff"}')"; kept badname
 check badkind "failed install" "$(KIND=web get "$(part one.zip)")"
 check badname-norequest "" "$(cat "$T/log")"
+# 接着下：第二卷坏了 → 第一卷校验过，留在 keep；修好再下，第一卷不再请求，装好后 keep 清掉
+K="$R/downloads/keep/skin/gpt-x"; TWO=$(part two-1.zip),$(part two-2.zip); cp "$T/web/packs/two-2.zip" "$T/good.zip"; printf bad > "$T/web/packs/two-2.zip"
+old; check resume-broken "downloading failed checksum" "$(get "$TWO")"
+check resume-kept "two-1.zip" "$(ls "$K" 2>/dev/null | xargs)"; check resume-kept-old "old" "$(cat "$R/characters/gpt-x/a" 2>/dev/null)"
+cp "$T/good.zip" "$T/web/packs/two-2.zip"; : > "$T/log"
+check resume "downloading installing done" "$(get "$TWO")"
+check resume-no-refetch "0 1" "$(grep -c 'two-1.zip' "$T/log") $(grep -c 'two-2.zip' "$T/log")"
+check resume-installed "A" "$(cat "$R/characters/gpt-x/idle.webp" 2>/dev/null)"
+check resume-keep-gone no "$([ -e "$K" ] && echo yes || echo no)"; check resume-clean "" "$(find "$R/downloads" -type f 2>/dev/null)"
+# keep 里的卷不对（大小、内容）：删掉重下
+old; mkdir -p "$K"; printf bad > "$K/one.zip"; : > "$T/log"
+check keep-bad "downloading installing done" "$(get "$(part one.zip)")"; check keep-bad-refetch 1 "$(grep -c 'one.zip' "$T/log")"
+# 皮肤和卡册分开：卡册在下（另一个探针进程，连上了一直等），皮肤下完只清自己的 .part，不碰卡册的
+python3 -c 'import socket,sys,time; s=socket.socket(); s.bind(("127.0.0.1",0)); s.listen(5); print(s.getsockname()[1], flush=True); time.sleep(30)' > "$T/hang" & HANG=$!
+for _ in $(seq 50); do [ -s "$T/hang" ] && break; sleep 0.1; done
+old; mkdir -p "$R/downloads/cards" "$R/downloads/skin"; printf x > "$R/downloads/cards/CP-T-1.zip.part"; printf x > "$R/downloads/skin/stale.zip.part"
+(BASE=http://127.0.0.1:$(cat "$T/hang") KIND=cards get "$(part one.zip)" >/dev/null) & CARDS=$!
+sleep 0.5
+check kinds-skin "downloading installing done" "$(get "$(part one.zip)")"
+check kinds-cards-running yes "$(kill -0 $CARDS 2>/dev/null && echo yes)"
+check kinds-cards-part-kept yes "$([ -f "$R/downloads/cards/CP-T-1.zip.part" ] && echo yes)"
+check kinds-own-part-cleaned no "$([ -e "$R/downloads/skin/stale.zip.part" ] && echo yes || echo no)"
+{ kill $HANG; pkill -P $CARDS; kill $CARDS; wait $CARDS $HANG; } 2>/dev/null
 check otherhost-ignored yes "$(CROSSPET_PACK_BASE=http://example.com perl -e 'alarm 5; exec @ARGV' "$BIN" --pack-base-probe 2>/dev/null | grep -q '^https://github.com/' && echo yes)"
 exit $fail

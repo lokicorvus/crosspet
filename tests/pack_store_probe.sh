@@ -54,6 +54,10 @@ check recover-missing ok "$(run recover "$R")"; check recover-missing-back old "
 mkdir -p "$R/downloads/old/characters/gpt-x"; echo older > "$R/downloads/old/characters/gpt-x/a"
 check recover-done ok "$(run recover "$R")"; check recover-done-kept old "$(cat "$R/characters/gpt-x/a" 2>/dev/null)"
 check recover-clean no "$([ -e "$R/downloads" ] && echo yes || echo no)"
+# 校验过的卷（downloads/keep）留着下次接着下，别的临时文件清掉
+rm -rf "$R"; mkdir -p "$R/downloads/keep/cards/CP-T" "$R/downloads/skin"; echo z > "$R/downloads/keep/cards/CP-T/a.zip"; echo p > "$R/downloads/x.part"; echo p > "$R/downloads/skin/y.zip.part"
+check recover-keeps ok "$(run recover "$R")"; check recover-keeps-kept z "$(cat "$R/downloads/keep/cards/CP-T/a.zip" 2>/dev/null)"
+check recover-keeps-clean "keep" "$(ls -A "$R/downloads" 2>/dev/null | xargs)"
 # 皮肤包的发布页 tag 叫 packs，检查更新时不能当成新版本
 check newer "no no yes" "$("$BIN" --pack-probe newer packs 1.4.3) $("$BIN" --pack-probe newer packs 1.5.0-beta.1) $("$BIN" --pack-probe newer v1.5.0 1.4.3)"
 exit $fail

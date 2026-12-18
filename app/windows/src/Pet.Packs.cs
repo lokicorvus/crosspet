@@ -16,8 +16,9 @@ namespace CrossPet
         static readonly HttpClient packHttp = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         Dictionary<string, object> skinPacks;            // 皮肤目录和装着的版本；没有目录、还没算完是 null
         Dictionary<string, object> skinRows = new Dictionary<string, object>();   // 桌宠页面最后一次发来的下载进度，设置页显示
-        (string kind, string id, CancellationTokenSource cancel)? packJob;         // 正在下的（只在界面线程上碰）
-        Task packTask = Task.CompletedTask;              // 上一个收完尾才开始下一个
+        // 正在下的、上一个收完尾才开始下一个：皮肤、卡册各一份，新的卡册请求不取消皮肤的，反过来也一样（只在界面线程上碰）
+        readonly Dictionary<string, (string id, CancellationTokenSource cancel)> packJobs = new Dictionary<string, (string, CancellationTokenSource)>();
+        readonly Dictionary<string, Task> packTasks = new Dictionary<string, Task>();
         int packPage;                                    // 页面载入过几次：上一个页面要的结果不报给新页面
 
         /// <summary>桌宠页面载入完：告诉它有哪些皮肤、装着哪个版本。老用户的皮肤第一次要算版本（几十 MB），放后台；
@@ -25,7 +26,7 @@ namespace CrossPet
         void StartSkinPacks()
         {
             var page = ++packPage;
-            packJob?.cancel.Cancel(); packJob = null;    // 页面重新载入过：上一个页面的队列没了
+            if (packJobs.TryGetValue("skin", out var skin)) { skin.cancel.Cancel(); packJobs.Remove("skin"); }   // 页面重新载入过：上一个页面的皮肤队列没了
             skinRows = new Dictionary<string, object>();
             var catalog = Store.SkinCatalog();
             if (catalog == null) return;
@@ -56,8 +57,8 @@ namespace CrossPet
         void HandlePackMessage(Dictionary<string, object> m)
         {
             if (m.TryGetValue("packGet", out var g) && g is Dictionary<string, object> get) GetPack(get);
-            if (m.TryGetValue("packCancel", out var c) && c is Dictionary<string, object> cd && packJob is var (kind, id, cancel)
-                && cd.TryGetValue("kind", out var ck) && ck as string == kind && cd.TryGetValue("id", out var ci) && ci as string == id) cancel.Cancel();
+            if (m.TryGetValue("packCancel", out var c) && c is Dictionary<string, object> cd && cd.TryGetValue("kind", out var ck) && ck is string kind
+                && packJobs.TryGetValue(kind, out var job) && cd.TryGetValue("id", out var ci) && ci as string == job.id) job.cancel.Cancel();
             if (m.TryGetValue("skinRows", out var r) && r is Dictionary<string, object> rows) { skinRows = rows; PushSettings(); }
         }
 
@@ -71,29 +72,30 @@ namespace CrossPet
                     .Select(p => new PackPart { File = S(p, "file"), Sha256 = S(p, "sha256"), Size = p.TryGetValue("size", out var z) && (z is int || z is long || z is decimal) ? Convert.ToInt64(z) : 0 }).ToArray(),
             };
             if (req.Kind == null || req.Id == null) return;
-            packJob?.cancel.Cancel();
-            var job = (req.Kind, req.Id, new CancellationTokenSource());
-            packJob = job;
+            var kind = req.Kind;
+            if (packJobs.TryGetValue(kind, out var last)) last.cancel.Cancel();   // 同一种类一次只下一个
+            var job = (req.Id, new CancellationTokenSource());
+            packJobs[kind] = job;
             var page = packPage;
             void Say(string state, int? pct, string error)
             {
-                if (page != packPage) return;
+                if (kind == "skin" && page != packPage) return;   // 桌宠页面重新载入过：皮肤的结果不报给新页面
                 var s = new Dictionary<string, object> { ["kind"] = req.Kind, ["id"] = req.Id, ["version"] = req.Version, ["state"] = state };
                 if (pct != null) s["pct"] = pct;
                 if (error != null) s["error"] = error;
                 PackChanged(s);
             }
-            var before = packTask;
+            var before = packTasks.TryGetValue(kind, out var t) ? t : Task.CompletedTask;
             var run = Task.Run(async () =>
             {
                 try { await before.ConfigureAwait(false); } catch { }
                 return await PackStore.DownloadAsync(packHttp, $"https://github.com/{Repo}/releases/download", req, Store.Data,
-                    (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item3.Token).ConfigureAwait(false);
+                    (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item2.Token).ConfigureAwait(false);
             });
-            packTask = run;
+            packTasks[kind] = run;
             string end;
             try { end = await run; } catch (Exception e) { Store.Log($"皮肤包 {req.Id} 出错: {e.Message}"); end = "install"; }
-            if (packJob?.cancel == job.Item3) packJob = null;
+            if (packJobs.TryGetValue(kind, out var now) && now.cancel == job.Item2) packJobs.Remove(kind);
             // 排在刚才那些进度后面报，顺序才对
             _ = ui.BeginInvoke(new Action(() =>
             {

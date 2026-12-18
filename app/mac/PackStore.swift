@@ -102,7 +102,8 @@ enum PackStore {
         try? fm.removeItem(at: old)
     }
 
-    /// 启动时：上次换到一半停了（旧的挪走了、新的还没上去）就把旧的挪回来，再清掉下载的临时文件
+    /// 启动时：上次换到一半停了（旧的挪走了、新的还没上去）就把旧的挪回来，再清掉下载的临时文件。
+    /// downloads/keep 是校验过的卷，留着下次接着下（PackDownloader）
     static func recover(root: URL) {
         let fm = FileManager.default
         let downloads = root.appendingPathComponent("downloads"), old = downloads.appendingPathComponent("old")
@@ -114,6 +115,7 @@ enum PackStore {
                 do { try fm.moveItem(at: old.appendingPathComponent(folder).appendingPathComponent(id), to: target) } catch { return }   // 挪不回来就别清，下次再试
             }
         }
-        try? fm.removeItem(at: downloads)
+        for name in (try? fm.contentsOfDirectory(atPath: downloads.path)) ?? [] where name != "keep" { try? fm.removeItem(at: downloads.appendingPathComponent(name)) }
+        if (try? fm.contentsOfDirectory(atPath: downloads.path))?.isEmpty == true { try? fm.removeItem(at: downloads) }
     }
 }

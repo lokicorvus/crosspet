@@ -1,8 +1,10 @@
 import Cocoa
 import WebKit
 
-/// 下载、校验、装皮肤包（以后卡册的弹包也用它）。要不要下、失败怎么说都在网页层（app/web/skin-packs.js），这里照消息做事、报状态。
-/// 一次只下一个，排队也在网页层。测试 tests/pack_download_probe.sh
+/// 下载、校验、装皮肤包和卡册的弹包。要不要下、失败怎么说都在网页层（app/web/skin-packs.js），这里照消息做事、报状态。
+/// 一个下载器一次只下一个，排队也在网页层；皮肤、卡册各用一个（App 的 packs、cardPacks），互不取消。
+/// 下着的卷在 downloads/<kind>/<文件>.part，校验过的挪到 downloads/keep/<kind>/<id>/<文件>：断了、取消了都留着，下次大小和 sha256 对得上就不再下，
+/// 几百 MB 的弹包从断的那卷接着下；装好才删。测试 tests/pack_download_probe.sh
 final class PackDownloader: NSObject, URLSessionDownloadDelegate {
     static let folders = ["skin": "characters", "cards": "cards"]   // 装到数据目录的哪里，由外壳定，不听网页的
     /// 地址开头。环境变量只给测试用，只认本机
@@ -11,14 +13,18 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         return "https://github.com/\(repo)/releases/download"
     }
 
-    private struct Part { let url: URL; let size: Int64; let sha256: String; let file: URL }
-    private struct Job { let kind, id, version, folder: String; let parts: [Part]; var index = 0; var done: Int64 = 0; var total: Int64 { parts.reduce(0) { $0 + $1.size } } }
+    private struct Part { let url: URL; let size: Int64; let sha256: String; let file, kept: URL }   // file：下着的 .part；kept：校验过的放这
+    private struct Job {
+        let kind, id, version, folder: String; let parts: [Part]; let keep: URL; var have: Set<Int> = []   // have：keep 里已经有、对得上的卷
+        var index = 0; var done: Int64 = 0; var total: Int64 { parts.reduce(0) { $0 + $1.size } }
+    }
 
     private let root: URL, repo: String
     private let report: ([String: Any]) -> Void   // 在 queue 上调
     private let queue = OperationQueue()
     private var session: URLSession!
     private var job: Job?, task: URLSessionDownloadTask?, shownPct = -1, moved: Error?
+    private var kind: String?   // 最近一次下的种类：只清它的 .part
 
     init(root: URL, repo: String, report: @escaping ([String: Any]) -> Void) {
         self.root = root; self.repo = repo; self.report = report
@@ -54,25 +60,48 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         if job != nil { finish("cancelled") }
         let version = m["version"] as? String ?? "", tag = m["tag"] as? String ?? ""
         let raw = m["parts"] as? [[String: Any]] ?? []
-        let dir = root.appendingPathComponent("downloads")
+        let folder = Self.folders[kind] ?? "", ok = !folder.isEmpty && PackStore.validName(id)   // kind、id 要拼进路径：先核对
+        let dir = root.appendingPathComponent("downloads/\(ok ? kind : "")"), keep = root.appendingPathComponent("downloads/keep/\(ok ? kind : "")/\(ok ? id : "")")
         let parts = raw.compactMap { p -> Part? in
             guard let file = p["file"] as? String, PackStore.validName(file), let size = (p["size"] as? NSNumber)?.int64Value, size > 0,
                   let sha = p["sha256"] as? String, let url = URL(string: "\(Self.base(repo: repo))/\(tag)/\(file)") else { return nil }
-            return Part(url: url, size: size, sha256: sha.lowercased(), file: dir.appendingPathComponent(file + ".part"))
+            return Part(url: url, size: size, sha256: sha.lowercased(), file: dir.appendingPathComponent(file + ".part"), kept: keep.appendingPathComponent(file))
         }
-        let j = Job(kind: kind, id: id, version: version, folder: Self.folders[kind] ?? "", parts: parts)
-        guard !j.folder.isEmpty, [id, version, tag].allSatisfy(PackStore.validName), !parts.isEmpty, parts.count == raw.count else { say(j, "failed", error: "install"); return }
-        // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍
-        try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-        if let free = Self.freeSpace(root), Double(free) < Double(j.total) * 2.5 { say(j, "failed", error: "space"); return }
-        job = j; shownPct = -1
-        do { try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true) } catch { finish("failed", error: "install"); return }
-        fetch()
+        var j = Job(kind: kind, id: id, version: version, folder: folder, parts: parts, keep: keep)
+        guard ok, [version, tag].allSatisfy(PackStore.validName), !parts.isEmpty, parts.count == raw.count else { say(j, "failed", error: "install"); return }
+        // 上次留下的卷：大小、sha256 都对才算，不对的删掉重下；这次不要的（换了版本）也删
+        let fm = FileManager.default
+        for name in (try? fm.contentsOfDirectory(atPath: keep.path)) ?? [] where !parts.contains(where: { $0.kept.lastPathComponent == name }) { try? fm.removeItem(at: keep.appendingPathComponent(name)) }
+        for (i, p) in parts.enumerated() where fm.fileExists(atPath: p.kept.path) {
+            let size = (try? fm.attributesOfItem(atPath: p.kept.path))?[.size] as? NSNumber
+            if size?.int64Value == p.size, PackStore.sha256(file: p.kept) == p.sha256 { j.have.insert(i) } else { try? fm.removeItem(at: p.kept) }
+        }
+        // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍。keep 里已有的不用再下
+        try? fm.createDirectory(at: root, withIntermediateDirectories: true)
+        let need = j.total - j.have.reduce(0) { $0 + parts[$1].size }
+        if let free = Self.freeSpace(root), Double(free) < Double(need) * 2.5 { say(j, "failed", error: "space"); return }
+        job = j; self.kind = kind; shownPct = -1
+        do { try fm.createDirectory(at: dir, withIntermediateDirectories: true); try fm.createDirectory(at: keep, withIntermediateDirectories: true) } catch { finish("failed", error: "install"); return }
+        next()
+    }
+
+    /// 下一卷：keep 里有的跳过，都有了就装
+    private func next() {
+        guard var j = job else { return }
+        while j.index < j.parts.count, j.have.contains(j.index) { j.done += j.parts[j.index].size; j.index += 1 }
+        job = j
+        progress(j, 0)
+        if j.index < j.parts.count { fetch(); return }
+        say(j, "installing")
+        do {
+            try PackStore.install(zips: j.parts.map(\.kept), id: j.id, version: j.version, folder: j.folder, root: root)
+            try? FileManager.default.removeItem(at: j.keep)
+            finish("done")
+        } catch { NSLog("CrossPet 装包失败 \(j.kind) \(j.id)：\(error)"); finish("failed", error: "install") }
     }
 
     private func fetch() {
         guard let j = job else { return }
-        progress(j, 0)
         moved = nil
         task = session.downloadTask(with: j.parts[j.index].url)
         task?.resume()
@@ -81,7 +110,11 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         let pct = min(100, Int(Double(j.done + bytes) / Double(j.total) * 100))
         if pct != shownPct { shownPct = pct; say(j, "downloading", pct: pct) }
     }
-    private func clean() { for u in (try? FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("downloads"), includingPropertiesForKeys: nil)) ?? [] where u.pathExtension == "part" { try? FileManager.default.removeItem(at: u) } }
+    /// 只清自己这个种类的 .part：另一个下载器可能正下着别的种类。keep 不清
+    private func clean() {
+        guard let kind else { return }
+        for u in (try? FileManager.default.contentsOfDirectory(at: root.appendingPathComponent("downloads/\(kind)"), includingPropertiesForKeys: nil)) ?? [] where u.pathExtension == "part" { try? FileManager.default.removeItem(at: u) }
+    }
     private func finish(_ state: String, error: String? = nil) {
         guard let j = job else { return }
         job = nil; task?.cancel(); task = nil
@@ -105,11 +138,9 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         let p = j.parts[j.index]
         let size = (try? FileManager.default.attributesOfItem(atPath: p.file.path))?[.size] as? NSNumber
         guard size?.int64Value == p.size, PackStore.sha256(file: p.file) == p.sha256 else { finish("failed", error: "checksum"); return }
-        j.done += p.size; j.index += 1; job = j
-        if j.index < j.parts.count { fetch(); return }
-        say(j, "installing")
-        do { try PackStore.install(zips: j.parts.map(\.file), id: j.id, version: j.version, folder: j.folder, root: root); finish("done") }
-        catch { NSLog("CrossPet 装皮肤包失败 \(j.id)：\(error)"); finish("failed", error: "install") }
+        do { try? FileManager.default.removeItem(at: p.kept); try FileManager.default.moveItem(at: p.file, to: p.kept) } catch { finish("failed", error: "install"); return }
+        j.have.insert(j.index); job = j
+        next()
     }
 }
 

@@ -111,7 +111,8 @@ namespace CrossPet
             finally { TryDelete(staged); }
         }
 
-        /// <summary>启动时：上次换到一半停了（旧的挪走了、新的还没上去）就把旧的挪回来，再清掉下载的临时文件</summary>
+        /// <summary>启动时：上次换到一半停了（旧的挪走了、新的还没上去）就把旧的挪回来，再清掉下载的临时文件。
+        /// downloads\keep 是校验过的卷，留着下次接着下（DownloadAsync）</summary>
         public static void Recover(string root)
         {
             var downloads = Path.Combine(root, "downloads"); var olds = Path.Combine(downloads, "old");
@@ -125,29 +126,50 @@ namespace CrossPet
                         Directory.CreateDirectory(Path.GetDirectoryName(target));
                         try { Move(old, target); } catch { return; }   // 挪不回来就别清，下次再试
                     }
-            TryDelete(downloads);
+            foreach (var d in Directory.GetDirectories(downloads)) if (Path.GetFileName(d) != "keep") TryDelete(d);
+            foreach (var f in Directory.GetFiles(downloads)) try { File.Delete(f); } catch { }
+            if (Directory.GetFileSystemEntries(downloads).Length == 0) TryDelete(downloads);
         }
 
         /// <summary>下载、校验、装好。返回 done / cancelled，或者失败原因：network / checksum / space / install。report：状态、百分比。
-        /// idleMs：多久没收到数据算断了；不限总时长（慢网下几百 MB 的弹包要下很久）</summary>
+        /// idleMs：多久没收到数据算断了；不限总时长（慢网下几百 MB 的弹包要下很久）。
+        /// 下着的卷在 downloads\&lt;kind&gt;\&lt;文件&gt;.part（皮肤、卡册可以同时下，各在各的文件夹），校验过的挪到 downloads\keep\&lt;kind&gt;\&lt;id&gt;\&lt;文件&gt;：
+        /// 断了、取消了都留着，下次大小和 sha256 对得上就不再下，几百 MB 的弹包从断的那卷接着下；装好才删</summary>
         public static async Task<string> DownloadAsync(HttpClient http, string baseUrl, PackRequest r, string root, Action<string, int> report, CancellationToken cancel, int idleMs = 30000)
         {
             if (r.Kind == null || !Folders.TryGetValue(r.Kind, out var folder) || !ValidName(r.Id) || !ValidName(r.Version) || !ValidName(r.Tag)
                 || r.Parts == null || r.Parts.Length == 0 || r.Parts.Any(p => !ValidName(p.File) || p.Size <= 0 || p.Sha256 == null)) return "install";
             var total = r.Parts.Sum(p => (double)p.Size);
-            // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍。网络盘之类查不到空间的就不查
-            try { if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))).AvailableFreeSpace < total * 2.5) return "space"; } catch { }
-            var dir = Path.Combine(root, "downloads");
+            var dir = Path.Combine(root, "downloads", r.Kind); var keep = Path.Combine(root, "downloads", "keep", r.Kind, r.Id);
             var files = r.Parts.Select(p => Path.Combine(dir, p.File + ".part")).ToArray();
+            var kept = r.Parts.Select(p => Path.Combine(keep, p.File)).ToArray();
+            var have = new bool[r.Parts.Length];
             try
             {
-                Directory.CreateDirectory(dir);
+                // 上次留下的卷：大小、sha256 都对才算，不对的删掉重下；这次不要的（换了版本）也删
+                if (Directory.Exists(keep))
+                    foreach (var f in Directory.GetFiles(keep)) if (!kept.Contains(f)) File.Delete(f);
+                for (var i = 0; i < kept.Length; i++)
+                    if (File.Exists(kept[i]))
+                    {
+                        if (new FileInfo(kept[i]).Length == r.Parts[i].Size && Sha(kept[i]) == r.Parts[i].Sha256.ToLowerInvariant()) have[i] = true;
+                        else File.Delete(kept[i]);
+                    }
+            }
+            catch { return "install"; }
+            // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍。keep 里已有的不用再下。网络盘之类查不到空间的就不查
+            var need = total - r.Parts.Where((p, i) => have[i]).Sum(p => (double)p.Size);
+            try { if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))).AvailableFreeSpace < need * 2.5) return "space"; } catch { }
+            try
+            {
+                Directory.CreateDirectory(dir); Directory.CreateDirectory(keep);
                 double before = 0; var shown = -1;
                 void Progress(double bytes) { var pct = (int)Math.Min(100, bytes / total * 100); if (pct != shown) { shown = pct; report("downloading", pct); } }
                 for (var i = 0; i < r.Parts.Length; i++)
                 {
                     var p = r.Parts[i];
                     Progress(before);
+                    if (have[i]) { before += p.Size; continue; }
                     try
                     {
                         using (var wait = CancellationTokenSource.CreateLinkedTokenSource(cancel))
@@ -188,11 +210,14 @@ namespace CrossPet
                     catch (Exception e) when (e is HttpRequestException || e is OperationCanceledException || e is WebException || (e is IOException && !File.Exists(files[i])) || e.InnerException is WebException || e.InnerException is System.Net.Sockets.SocketException)
                     { return cancel.IsCancellationRequested ? "cancelled" : "network"; }
                     if (new FileInfo(files[i]).Length != p.Size || Sha(files[i]) != p.Sha256.ToLowerInvariant()) return "checksum";
+                    if (File.Exists(kept[i])) File.Delete(kept[i]);
+                    File.Move(files[i], kept[i]);
                     before += p.Size;
                 }
                 if (cancel.IsCancellationRequested) return "cancelled";
                 report("installing", 100);
-                Install(files, r.Id, r.Version, folder, root);
+                Install(kept, r.Id, r.Version, folder, root);
+                TryDelete(keep);
                 return "done";
             }
             catch { return "install"; }

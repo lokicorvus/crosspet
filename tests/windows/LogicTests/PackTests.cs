@@ -72,6 +72,10 @@ static class PackTests
         Write(Path.Combine(r, "downloads", "old", "characters", "gpt-x", "a"), "older");
         PackStore.Recover(r);
         check("恢复：已经换好的留新的，临时文件清空", File.ReadAllText(Path.Combine(r, "characters", "gpt-x", "a")) == "old" && !Directory.Exists(Path.Combine(r, "downloads")));
+        Write(Path.Combine(r, "downloads", "keep", "cards", "CP-T", "a.zip"), "z"); Write(Path.Combine(r, "downloads", "x.part"), "p"); Write(Path.Combine(r, "downloads", "skin", "y.zip.part"), "p");
+        PackStore.Recover(r);
+        check("恢复：校验过的卷（keep）留着，别的临时文件清掉", File.Exists(Path.Combine(r, "downloads", "keep", "cards", "CP-T", "a.zip"))
+            && Directory.GetFileSystemEntries(Path.Combine(r, "downloads")).Select(Path.GetFileName).SequenceEqual(new[] { "keep" }));
 
         check("版本比较：皮肤包的发布页 packs 不算新版本", !VersionRule.Newer("packs", "1.4.3") && !VersionRule.Newer("packs", "1.5.0-beta.1") && VersionRule.Newer("v1.5.0", "1.4.3"));
     }
@@ -79,7 +83,7 @@ static class PackTests
     static async Task Download(Action<string, bool> check)
     {
         var l = new TcpListener(IPAddress.Loopback, 0); l.Start(); var port = ((IPEndPoint)l.LocalEndpoint).Port; l.Stop();
-        var requests = 0; var hold = new TaskCompletionSource<bool>();
+        var requests = 0; var hold = new TaskCompletionSource<bool>(); var asked = new System.Collections.Concurrent.ConcurrentQueue<string>();
         var srv = new HttpListener(); srv.Prefixes.Add($"http://127.0.0.1:{port}/"); srv.Start();
         _ = Task.Run(async () =>
         {
@@ -89,7 +93,7 @@ static class PackTests
                 _ = Task.Run(async () =>
                 {
                     Interlocked.Increment(ref requests);
-                    var name = c.Request.Url.AbsolutePath; var stall = name.EndsWith("stall.zip");
+                    var name = c.Request.Url.AbsolutePath; var stall = name.EndsWith("stall.zip") || name.Contains("/stall/"); asked.Enqueue(name);
                     var file = P("web", "packs", stall ? "one.zip" : Path.GetFileName(name));
                     try
                     {
@@ -110,9 +114,9 @@ static class PackTests
             return new PackPart { File = f, Size = size > 0 ? size : data.Length, Sha256 = sha ?? BitConverter.ToString(SHA256.Create().ComputeHash(data)).Replace("-", "").ToLowerInvariant() };
         }
         var root = P("dl");
-        async Task<string> Get(PackPart[] parts, string kind = "skin", string host = null, CancellationToken cancel = default, int idle = 5000)
+        async Task<string> Get(PackPart[] parts, string kind = "skin", string host = null, CancellationToken cancel = default, int idle = 5000, bool fresh = true)
         {
-            Old(root); var said = new List<string>();
+            if (fresh) Old(root); var said = new List<string>();
             var end = await PackStore.DownloadAsync(http, host ?? $"http://127.0.0.1:{port}", new PackRequest { Kind = kind, Id = "gpt-x", Version = "63ff95b4", Tag = "packs", Parts = parts }, root,
                 (state, pct) => { if (said.LastOrDefault() != state) said.Add(state); }, cancel, idle);
             return string.Join(" ", said.Append(end));
@@ -128,6 +132,31 @@ static class PackTests
             check("下载：取消", await Get(new[] { Part("stall.zip", "ff", 500) }, cancel: cts.Token) == "downloading cancelled" && Kept(root) && Clean(root));
         var before = requests;
         check("下载：名字、种类不对，不发请求", await Get(new[] { Part("../one.zip") }) == "install" && await Get(new[] { Part("one.zip") }, kind: "web") == "install" && requests == before && Kept(root));
+
+        // 接着下：第二卷坏了 → 第一卷校验过，留在 keep；修好再下，第一卷不再请求，装好后 keep 清掉
+        var keep = Path.Combine(root, "downloads", "keep", "skin", "gpt-x"); var two2 = P("web", "packs", "two-2.zip");
+        var two = new[] { Part("two-1.zip"), Part("two-2.zip") }; var good = File.ReadAllBytes(two2); File.WriteAllText(two2, "bad");
+        check("下载：第二卷坏了，第一卷留着", await Get(two) == "downloading checksum" && Kept(root)
+            && Directory.Exists(keep) && Directory.GetFiles(keep).Select(Path.GetFileName).SequenceEqual(new[] { "two-1.zip" }));
+        File.WriteAllBytes(two2, good); while (asked.TryDequeue(out _)) { }
+        check("下载：接着下，第一卷不再请求、装好后 keep 清掉", await Get(two, fresh: false) == "downloading installing done"
+            && asked.Count(a => a.EndsWith("two-1.zip")) == 0 && asked.Count(a => a.EndsWith("two-2.zip")) == 1
+            && File.ReadAllText(Path.Combine(root, "characters", "gpt-x", "idle.webp")) == "A" && !Directory.Exists(keep) && Clean(root));
+        Old(root); Write(Path.Combine(keep, "one.zip"), "bad"); while (asked.TryDequeue(out _)) { }
+        check("下载：keep 里的卷不对，删掉重下", await Get(new[] { Part("one.zip") }, fresh: false) == "downloading installing done" && asked.Count(a => a.EndsWith("one.zip")) == 1 && Clean(root));
+
+        // 皮肤和卡册分开：卡册下到一半，同名的皮肤卷照样下完，不碰卡册的 .part
+        Old(root);
+        using (var cts = new CancellationTokenSource())
+        {
+            var cards = PackStore.DownloadAsync(http, $"http://127.0.0.1:{port}", new PackRequest { Kind = "cards", Id = "CP-T", Version = "63ff95b4", Tag = "stall", Parts = new[] { Part("one.zip") } }, root, (_, __) => { }, cts.Token, 5000);
+            var cardsPart = Path.Combine(root, "downloads", "cards", "one.zip.part");
+            for (var i = 0; i < 50 && !File.Exists(cardsPart); i++) await Task.Delay(50);
+            var skin = await PackStore.DownloadAsync(http, $"http://127.0.0.1:{port}", new PackRequest { Kind = "skin", Id = "gpt-x", Version = "63ff95b4", Tag = "packs", Parts = new[] { Part("one.zip") } }, root, (_, __) => { }, default, 5000);
+            check("下载：卡册下着时皮肤照样下完，卡册的 .part 还在", skin == "done" && !cards.IsCompleted && File.Exists(cardsPart));
+            cts.Cancel();
+            check("下载：卡册取消，清掉自己的 .part", await cards == "cancelled" && !File.Exists(cardsPart));
+        }
         hold.TrySetResult(true); srv.Stop();
     }
 }
