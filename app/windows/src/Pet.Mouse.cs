@@ -25,9 +25,9 @@ namespace CrossPet
         string lastHitRects;
         async Task UpdateHitRects()
         {
-            if (Host == null || !ready || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
+            if (Host == null || !ready || Host.ForcePassThrough || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
             var json = await Eval("hitRects()");
-            if (json == lastHitRects || json == "null") return;
+            if (!ready || Host.ForcePassThrough || json == lastHitRects || json == "null") return;
             lastHitRects = json;
             if (!(Store.Json.DeserializeObject(Store.Json.Deserialize<string>(json)) is object[] list)) return;
             var zoom = (double)Host.Width / pageW;   // 网页像素 → 窗口里的物理像素（画布可能因为文字大小比 260 宽）

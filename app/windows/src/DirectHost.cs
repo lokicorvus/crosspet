@@ -22,7 +22,7 @@ namespace CrossPet
     {
         public WebView2 Web { get; private set; } = NewWeb();
         static WebView2 NewWeb() => new WebView2 { DefaultBackgroundColor = Color.Transparent, Dock = Forms.DockStyle.Fill };
-        readonly DispatcherTimer passTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        readonly List<DispatcherTimer> pointerTimers = new List<DispatcherTimer>();
         List<Rectangle> hitRects = new List<Rectangle>();   // 能点的那几块，窗口内的物理像素
         byte alpha;
 
@@ -41,7 +41,19 @@ namespace CrossPet
         public Func<int, IntPtr, bool> MessageHook { get; set; }
 
         /// <summary>一直让鼠标穿过（藏着、备着）：不管鼠标在哪都不接</summary>
-        public bool ForcePassThrough { get; set; }
+        bool forcePassThrough;
+        public bool ForcePassThrough
+        {
+            get => forcePassThrough;
+            set
+            {
+                if (forcePassThrough == value) return;
+                forcePassThrough = value;
+                foreach (var t in pointerTimers) t.IsEnabled = !value;
+                // 等下一次定时器再改穿透已经太迟，隐藏后它们根本不会再跑。
+                UpdatePassThrough();
+            }
+        }
         /// <summary>鼠标现在在能点的那几块上（贴边时判断探不探出来）</summary>
         public bool MouseOverHit { get; private set; }
 
@@ -55,8 +67,25 @@ namespace CrossPet
             AutoScaleMode = Forms.AutoScaleMode.None;   // 大小由外壳按画布 × 人物大小 × 系统缩放算好，不让 WinForms 再缩
             Bounds = new Rectangle(-10000, -10000, 260, 362);   // 先放屏幕外，拿到窗口句柄后按像素摆到该在的位置
             Controls.Add(Web);
-            passTimer.Tick += (_, __) => UpdatePassThrough();
-            passTimer.Start();
+        }
+
+        // 主窗口、额外窗口共用。平时保持原频率，透明待命、锁屏、集合预备期间整组停下。
+        public void WatchPointer(Action measure, Action hover)
+        {
+            void Watch(int ms, Action action)
+            {
+                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+                timer.Tick += (_, __) =>
+                {
+                    if (ForcePassThrough || IsDisposed) return;
+                    try { action(); } catch (Exception e) { Store.Log("鼠标检测失败: " + e.Message); }
+                };
+                pointerTimers.Add(timer);
+                timer.IsEnabled = !ForcePassThrough;
+            }
+            Watch(30, UpdatePassThrough);
+            Watch(80, hover);
+            Watch(250, measure);
         }
 
         protected override bool ShowWithoutActivation => true;
@@ -232,7 +261,7 @@ namespace CrossPet
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) passTimer.Stop();
+            if (disposing) foreach (var timer in pointerTimers) timer.Stop();
             base.Dispose(disposing);
         }
 

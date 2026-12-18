@@ -388,18 +388,19 @@ extension App {
     /// 每次轮询（pollStates）：stateDir 里文件名带 @ 的 -state.json，有变化就交给主桌宠页面（applyClientState）和 key 对得上的那只
     func pollClientStates() {
         guard companionsForwarding else { return }
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: stateDir.path)) ?? []
+        let dir = stateDir.path
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? []
         for name in names where name.hasSuffix("-state.json") && name.contains("@") {
             let key = String(name.dropLast("-state.json".count))
             guard let at = key.firstIndex(of: "@") else { continue }
             let character = String(key[..<at]), client = String(key[key.index(after: at)...])
             guard characterIds.contains(character), !client.isEmpty else { continue }
-            let url = stateDir.appendingPathComponent(name)
-            guard let stamp = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
+            let path = dir + "/" + name
+            guard let stamp = stateModified(at: path),
                   stamp != stamps[key + "-state"] else { continue }
             stamps[key + "-state"] = stamp
             if Date().timeIntervalSince(stamp) > 600 { continue }   // 和按角色的一样：只认 10 分钟内的
-            guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8),
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: path, isDirectory: false)), let text = String(data: data, encoding: .utf8),
                   (try? JSONSerialization.jsonObject(with: data)) is [String: Any] else { continue }
             clientStateSeen.insert(character)
             clientStates[key] = (text, stamp)

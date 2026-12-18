@@ -101,7 +101,7 @@ test('特效按可见内容启停，藏着换卡片不会快进旧动画，画�
       }
     }
     var testBrush = fakeSvg(true), testTerminal = fakeSvg(false), effects = [testBrush, testTerminal]
-    document.querySelectorAll = () => effects
+    document.querySelectorAll = selector => selector.includes('svg') ? effects : []
     cancelAnimationFrame = clearTimeout
     setPageHidden(false)
     refreshEffects()
@@ -137,7 +137,7 @@ test('窗口在屏幕外等集合时不刷新，出场恢复；贴边暂停，�
   `)
   await e.advance(1200)
   e.run(`
-    document.querySelectorAll = () => [{
+    document.querySelectorAll = selector => !selector.includes('svg') ? [] : [{
       querySelector: () => ({}), pauseAnimations(){}, animationsPaused(){return true},
       setCurrentTime(){}, getCurrentTime(){return 0}
     }]
@@ -168,4 +168,42 @@ test('两张会话卡片收起后仍在等回答，恢复同姿态的选择框�
   assert.equal(e.state().fxHidden,false)
   assert.ok(e.run("$('fx').innerHTML.includes(CrossFx.surroundings('asking'))"))
   assert.deepEqual(e.errors, [])
+})
+
+test('终端每三秒只安排一轮淡入，隐藏时停表，卡片移除后不再唤醒', async () => {
+  const p = makePage()
+  p.run(`
+    var calls=[], stopped=0
+    var terminalGroup = {
+      isConnected:true,
+      querySelectorAll: () => [0,1,2].map(i => ({
+        animate(_, opts) {
+          calls.push([opts.duration, opts.delay])
+          return { pause(){}, cancel(){stopped++} }
+        }
+      }))
+    }
+    document.querySelectorAll = q => q.includes('.terminal') && terminalGroup.isConnected ? [terminalGroup] : []
+    refreshEffects()
+  `)
+  assert.equal(p.run('calls.length'), 0)
+  p.run('setPageHidden(false)')
+  const times = () => JSON.parse(p.run('JSON.stringify(calls.slice(-3))'))
+  assert.deepEqual(times(), [[150,0],[150,750],[150,1500]])
+  await p.advance(800)
+  p.run('setPageHidden(true)')
+  await p.advance(6000)
+  assert.equal(p.run('calls.length'), 3)
+  p.run('setPageHidden(false)')
+  assert.deepEqual(times(), [[150,-800],[150,-50],[150,700]])
+  await p.advance(2199)
+  assert.equal(p.run('calls.length'), 6)
+  await p.advance(1)
+  assert.deepEqual(times(), [[150,0],[150,750],[150,1500]])
+  p.run('terminalGroup.isConnected=false;refreshEffects()')
+  await p.advance(6000)
+  assert.equal(p.run('calls.length'), 9)
+  assert.equal(p.run('stopped'), 9)
+  assert.equal(p.run('terminals.size'), 0)
+  assert.deepEqual(p.errors, [])
 })

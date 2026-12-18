@@ -83,8 +83,7 @@ namespace CrossPet
             };
             // 拖动 / 单击 / 右键：网页收到鼠标后交给外壳（pointer 消息，见 HandlePointer），外壳照旧处理（和 macOS 版的 DragView 一样）
             // 鼠标只在桌宠本体、气泡、名牌、额度上才接（hitRects），窗口其余地方穿过去，点击直接落到后面的窗口
-            Every(TimeSpan.FromMilliseconds(250), () => { _ = UpdateHitRects(); });
-            Every(TimeSpan.FromMilliseconds(80), UpdateDockHover);
+            Host.WatchPointer(() => _ = UpdateHitRects(), UpdateDockHover);
             // 换了系统缩放（改了缩放、拖到缩放不同的另一块屏幕）：窗口按新缩放重设物理像素大小，脚底不动
             Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {

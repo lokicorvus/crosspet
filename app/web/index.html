@@ -63,14 +63,6 @@ html.aura-off #aura, html.aura-off .aura-rings { display: none; }
 #fx { position: absolute; inset: 0; transition: opacity .3s; pointer-events: none; }
 /* 闲着久了：身边的特效淡出（见「特效省电」） */
 #fx.rest { opacity: 0; transition: opacity 1.2s; }
-/* 小终端每 3 秒重复一次，三行分别在 0、750、1500ms 开始淡入，用时 150ms。
-   只变透明度，交给 CSS，避免文字静止时仍每帧重算整张 SVG。主特效和多会话卡片共用。 */
-.terminal-line-0 { animation: terminal-first 3s linear infinite; }
-.terminal-line-1 { animation: terminal-second 3s linear infinite; }
-.terminal-line-2 { animation: terminal-third 3s linear infinite; }
-@keyframes terminal-first { 0% { opacity: 0 } 5%, 100% { opacity: 1 } }
-@keyframes terminal-second { 0%, 25% { opacity: 0 } 30%, 100% { opacity: 1 } }
-@keyframes terminal-third { 0%, 50% { opacity: 0 } 55%, 100% { opacity: 1 } }
 html.tucked #fx *, html.tucked #cards *, body.parked #stage *, #fx.rest * { animation-play-state: paused; }
 /* 看不见（被挡住、锁屏）：所有动画暂停 */
 html.frozen *, html.frozen *::before, html.frozen *::after { animation-play-state: paused !important; }
@@ -429,7 +421,10 @@ let showMinis = true
 let minisFrom = 'all'   // 设置：all 自己的加朋友送的（默认）/ own 只有她自己的
 function syncMini() {
   if (!window.MiniHelper || !charId) return
-  miniHelper = miniHelper || MiniHelper.attach($('figure'))
+  if (!miniHelper) {
+    miniHelper = MiniHelper.attach($('figure'))
+    miniHelper.setPaused(effectsHidden())
+  }
   if (!showMinis || egg || tucked || char()?.egg) { miniHelper.setOn(false); return }
   miniHelper.setCrew(MiniHelper.crew(charId, { store: friendStoreRead(), manifest, today: Friendship.localDay(Date.now()), levelOf: Friendship.level, friends: minisFrom !== 'own' }))
   miniHelper.setOn(true)
@@ -1396,8 +1391,47 @@ function watchStuck() {
 const RESTING = new Set(['idle', 'tired', 'sleeping'])
 let powerSave = false, fxResting = false, pageHidden = false, fxClock = null, fxFps = 0, restTimer = null
 // 只在特效内容变化时找需要手动推进的 SVG。空场景、纯 CSS 动画都不用帧循环。
+// WebKit 即使在三行字完全静止时也会持续刷新无限循环的 SVG 文字动画。
+// 每 3 秒只安排一轮 3 次淡入，间隔 750ms，每次 150ms。卡片换内容时一并撤销。
+function terminalClock(group) {
+  const lines = [...group.querySelectorAll('text')]
+  let fades = [], timer = null, start = 0, elapsed = 0
+  function cancel() {
+    clearTimeout(timer); timer = null
+    for (const fade of fades) fade.cancel()
+    fades = []
+  }
+  function cycle() {
+    cancel()
+    const phase = (performance.now() - start) % 3000
+    fades = lines.map((line, i) => line.animate([{ opacity: 0 }, { opacity: 1 }],
+      { duration: 150, delay: 750 * i - phase, fill: 'backwards' }))
+    timer = setTimeout(cycle, Math.ceil(3000 - phase))
+  }
+  function setPaused(paused) {
+    if (paused === (timer === null)) return
+    if (paused) {
+      elapsed = performance.now() - start
+      clearTimeout(timer); timer = null
+      for (const fade of fades) if (fade.playState !== 'finished') fade.pause()
+    } else {
+      start = performance.now() - elapsed
+      cycle()
+    }
+  }
+  return { setPaused, cancel }
+}
+const terminals = new Map()
+const effectsHidden = () => pageHidden || !!tucked || document.body.classList.contains('parked')
 let timedEffects = []
 function refreshEffects() {
+  for (const [group, clock] of terminals) if (!group.isConnected) {
+    clock.cancel()
+    terminals.delete(group)
+  }
+  for (const group of document.querySelectorAll('#fx .terminal, #cards .terminal')) {
+    if (!terminals.has(group)) terminals.set(group, terminalClock(group))
+  }
   timedEffects = [...document.querySelectorAll('#fx svg, #cards svg')]
     .filter(s => s.querySelector('animate, animateTransform, animateMotion'))
   fxTick()   // 新插入的 SVG 即使藏着也要立即暂停它自己的时钟
@@ -1420,7 +1454,10 @@ function fxTick() {
   }
 }
 function applyFxRate() {
-  const suspended = pageHidden || tucked || document.body.classList.contains('parked') || !timedEffects.length
+  const hidden = effectsHidden()
+  miniHelper?.setPaused(hidden)
+  for (const clock of terminals.values()) clock.setPaused(hidden || fxResting)
+  const suspended = hidden || !timedEffects.length
   const fps = suspended ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
   document.documentElement.classList.toggle('frozen', pageHidden)

@@ -1,8 +1,8 @@
 // 迷你小帮手：陪在桌宠脚边的一组小人（她自己的 + 好朋友送的，最多 6 个，见 crew）。
 // 素材是一张横条 characters/<角色>/mini.webp（tools/mini_sheet.py 拼的），FRAMES 是格子顺序；
 // 外壳把它当「姿态 mini」扫进清单，网页从 char().poses.mini 拿地址。
-// 动作全交给代码：主桌宠换姿态时 moodOf(姿态) 决定小帮手在干嘛；绕圈跑、换帧、上下浮动都是 CSS 动画，
-// 她干活一干几个小时时也不用 JS 每帧算位置。
+// 动作全交给代码：主桌宠换姿态时 moodOf(姿态) 决定小帮手在干嘛；CSS 负责连续移动，
+// 换精灵图和前后遮挡共用一个定时器，不必每帧重画。
 // moodOf、crew、spotsFor 是纯函数，网页和测试（tests/mini_helper.test.js）共用；attach 只在网页里用。
 ;(function (root) {
   const FRAMES = ['idle', 'happy', 'sleep', 'run-a', 'run-b', 'run-c', 'wave', 'read', 'worried',
@@ -44,14 +44,22 @@
     return (k <= FEW.length ? FEW : SPOTS).slice(0, k).map(([x, y]) => ({ x, y }))
   }
 
-  // 帧序列 → background-position 的关键帧（配 steps(1) 用）
+  // 横条上每格的背景位置
   const pos = name => `${(FRAMES.indexOf(name) / (FRAMES.length - 1) * 100).toFixed(4)}% 0`
-  function cycle(id, names) {
-    const step = 100 / names.length
-    return `@keyframes ${id} {` + names.map((n, i) => `${(i * step).toFixed(2)}% { background-position: ${pos(n)} }`).join(' ') +
-      ` 100% { background-position: ${pos(names[0])} } }`
+  const HOP = Math.round(LAP * 1000 / 6)   // 扑跳：一圈 6 跳，与 mini-leap 共用毫秒数
+  const STEP_MS = { run: 110, carry: 110, fly: 90, swim: 150 }
+  // 用本圈经过的时间直接算当前格。定时器晚到也不补播旧帧，避免越跑越慢。
+  function spriteStep(kind, elapsed) {
+    if (kind === 'pounce') {
+      const t = elapsed % HOP
+      if (t < HOP * .12) return ['move-a', HOP * .12 - t]
+      if (t < HOP * .70) return ['move-b', HOP * .70 - t]
+      return ['move-c', HOP - t]
+    }
+    const step = STEP_MS[kind]
+    const prefix = kind === 'run' || kind === 'carry' ? kind : 'move'
+    return [prefix + '-' + 'abcb'[Math.floor(elapsed / step) % 4], step - elapsed % step]
   }
-  const HOP = LAP / 6   // 扑跳：一圈 6 跳
   // 绕圈的前后起伏，lift = 离地多高（飞 25、游 10）
   const at = (y, s) => `transform: translateY(calc(${y}px + var(--dy, 0px))) scale(calc(${s} * var(--ds, 1)))`
   const lapY = (id, lift) => `@keyframes ${id} { 0% { ${at(-lift, 1)}; animation-timing-function: ease-out }
@@ -71,7 +79,6 @@ ${FRAMES.map(f).join('\n')}
    错开、从自己的位置起跑都靠行内的 animation-delay / animation-iteration-count */
 /* 身后两侧那两只（三只时是右后方那只）：站在跑道外，跑一条宽一点、靠后一点的圈，起点终点就是她站的地方 */
 .mini.tail { --rx: ${FEW[2][0]}px; --dy: ${FEW[2][1]}px; --ds: ${1 + FEW[2][1] / 100}; }
-.mini.lap { animation: mini-z ${LAP}s infinite; }
 .mini.lap .mx { animation: mini-x ${LAP}s infinite; }
 .mini.lap .my { animation: mini-y ${LAP}s infinite; }
 .mini.lap .mf { animation: mini-f ${LAP}s infinite; }
@@ -80,8 +87,7 @@ ${FRAMES.map(f).join('\n')}
 .mini.lap.m-swim .my { animation-name: mini-y-swim; }
 .mini.lap.m-fly .mh { animation: mini-hover 1.3s ease-in-out infinite; }
 .mini.lap.m-swim .mh { animation: mini-paddle 2.2s ease-in-out infinite; }
-.mini.lap.m-pounce .mh { animation: mini-leap ${HOP.toFixed(3)}s infinite; }
-@keyframes mini-z { 0%, 49.9% { z-index: 1 } 50%, 100% { z-index: -1 } }
+.mini.lap.m-pounce .mh { animation: mini-leap ${HOP}ms infinite; }
 @keyframes mini-x { 0%, 100% { transform: translateX(var(--rx, ${RX}px)); animation-timing-function: ease-in-out } 50% { transform: translateX(calc(-1 * var(--rx, ${RX}px))); animation-timing-function: ease-in-out } }
 ${lapY('mini-y', 0)}
 ${lapY('mini-y-fly', 25)}
@@ -90,15 +96,6 @@ ${lapY('mini-y-swim', 10)}
 @keyframes mini-hover { 50% { transform: translateY(-6px) } }
 @keyframes mini-paddle { 50% { transform: translateY(-8px) } }
 @keyframes mini-leap { 0% { transform: none; animation-timing-function: ease-out } 35% { transform: translateY(-14px); animation-timing-function: ease-in } 70%, 100% { transform: none } }
-${cycle('mini-run', ['run-a', 'run-b', 'run-c', 'run-b'])}
-${cycle('mini-carry', ['carry-a', 'carry-b', 'carry-c', 'carry-b'])}
-${cycle('mini-move', ['move-a', 'move-b', 'move-c', 'move-b'])}
-@keyframes mini-pf { 0% { background-position: ${pos('move-a')} } 12% { background-position: ${pos('move-b')} } 70%, 100% { background-position: ${pos('move-c')} } }
-.mini .spr.run { animation: mini-run .44s steps(1) infinite; }
-.mini .spr.carry { animation: mini-carry .44s steps(1) infinite; }
-.mini .spr.fly { animation: mini-move .36s steps(1) infinite; }
-.mini .spr.swim { animation: mini-move .6s steps(1) infinite; }
-.mini .spr.pounce { animation: mini-pf ${HOP.toFixed(3)}s steps(1) infinite; }
 .mini .spr.bob { animation: mini-bob 2.4s ease-in-out infinite; }
 .mini .spr.hop { animation: mini-hop 1.1s ease-out infinite; }
 .mini .spr.breathe { animation: mini-breathe 3s ease-in-out infinite; }
@@ -143,14 +140,48 @@ html.tucked .mini { visibility: hidden; }`
       stage.appendChild(m.el)
       return m
     }
-    // 先清空再换：同一个 class 也会从头播（扑跳的帧要和 .mh 的跳一起重来）
+    // 先清空再换，让同一个 class 也会从头播（例如连续挥手）。
     const frame = (m, name, anim) => { m.spr.className = 'spr'; void m.spr.offsetWidth; m.spr.className = 'spr' + (name ? ' f-' + name : '') + (anim ? ' ' + anim : '') }
-    const runAnim = (m, busy) => m.move === 'run' ? (busy ? 'carry' : 'run') : m.move   // 飞 / 游 / 扑的干活时也用自己的移动帧
+    const runAnim = (m, busy) => ['fly', 'swim', 'pounce'].includes(m.move) ? m.move : busy ? 'carry' : 'run'   // 飞 / 游 / 扑的干活时也用自己的移动帧
+    // 只在下一次有人换格或跨过半圈时唤醒。每个人的步子从自己出发时起算，
+    // 绕圈位置另加 CSS 的负延迟，送礼后重新入队仍在原来的位置。
+    const moving = new Map()
+    let stepTimer = null, pausedAt = null, pausedMs = 0
+    const now = () => (pausedAt ?? performance.now()) - pausedMs
+    function paintSteps() {
+      clearTimeout(stepTimer); stepTimer = null
+      if (pausedAt !== null || !moving.size) return
+      const time = now(), half = LAP * 1000 / 2
+      let next = Infinity
+      for (const [m, run] of moving) {
+        const elapsed = time - run.start
+        const phase = (elapsed + run.offset) % (half * 2)
+        const z = phase < half ? '1' : '-1'
+        if (m.el.style.zIndex !== z) m.el.style.zIndex = z
+        const [name, wait] = spriteStep(run.kind, elapsed)
+        if (run.name !== name) {
+          m.spr.className = 'spr f-' + name
+          run.name = name
+        }
+        next = Math.min(next, wait, half - phase % half)
+      }
+      stepTimer = setTimeout(paintSteps, Math.max(1, Math.ceil(next)))
+    }
+    function setPaused(paused) {
+      if (paused === (pausedAt !== null)) return
+      if (paused) pausedAt = performance.now()
+      else { pausedMs += performance.now() - pausedAt; pausedAt = null }
+      paintSteps()
+    }
     function lap(m, yes, delay, count) {
       const parts = [m.el, m.mx, m.my, m.mf]
       if (yes) { m.el.classList.remove('lap'); void m.el.offsetWidth }   // 重新起跑
       m.el.classList.toggle('lap', yes)
       for (const p of parts) { p.style.animationDelay = yes ? delay + 's' : ''; p.style.animationIterationCount = yes ? count : '' }
+      if (yes) {
+        moving.set(m, { start: now(), offset: -delay * 1000, kind: runAnim(m, count === 'infinite') })
+        paintSteps()
+      }
     }
     function place(m) {   // 站到自己的位置：靠前的大一点、盖住靠后的；身后的沉到她后面
       const { x, y } = m.spot
@@ -160,6 +191,10 @@ html.tucked .mini { visibility: hidden; }`
     }
     function stop(m) {
       clearTimeout(m.timer); m.timer = null; m.el.onanimationend = null
+      if (moving.delete(m)) {
+        place(m)
+        if (!moving.size) { clearTimeout(stepTimer); stepTimer = null }
+      }
       laps.delete(m)
       m.el.classList.remove('f-gift', 'tail')
     }
@@ -178,8 +213,8 @@ html.tucked .mini { visibility: hidden; }`
             const tail = !onTrack(o), p = tail ? (o.spot.x > 0 ? 0 : .5) : phaseOf(o.spot)
             const go = () => {
               o.el.classList.toggle('tail', tail)
-              lap(o, true, (-p * LAP).toFixed(3), (1 + p).toFixed(3)); frame(o, null, runAnim(o, false))
-              o.el.onanimationend = e => { if (e.target === o.el) idle(o) }
+              lap(o, true, (-p * LAP).toFixed(3), (1 + p).toFixed(3))
+              o.el.onanimationend = e => { if (e.target === o.mx) idle(o) }
               o.timer = setTimeout(() => idle(o), LAP * 1000 + 500)   // 兜底：animationend 丢了也会回来；先到的那个调 idle，idle 里 stop 掉另一个
             }
             if (tail) { frame(o, 'idle', 'bob'); o.timer = setTimeout(go, o.spot.x > 0 ? TAIL_R : TAIL_L) } else go()
@@ -195,7 +230,7 @@ html.tucked .mini { visibility: hidden; }`
     // 干活：大家一起绕圈，在圈上均匀错开（两只差半圈）。不留人站着：待机站位就在跑道上（左右两只正好在两端），
     // 站着的会挡住跑过来的那只。都按同一个起点算，中途重跑的（送完礼）也落在自己该在的位置
     function busy(m) {
-      lap(m, true, (-((Date.now() - lapEpoch) / 1000 % LAP) - LAP * m.i / order.length).toFixed(3), 'infinite'); frame(m, null, runAnim(m, true))
+      lap(m, true, (-((now() - lapEpoch) / 1000 % LAP) - LAP * m.i / order.length).toFixed(3), 'infinite')
     }
     function act(m) {   // 按现在的 mood 做事（不含错开的等待）
       stop(m); place(m)
@@ -212,7 +247,7 @@ html.tucked .mini { visibility: hidden; }`
     }
     function render() {
       const show = visible()
-      if (show && mood === 'busy') lapEpoch = Date.now()
+      if (show && mood === 'busy') lapEpoch = now()
       order.forEach((m, i) => {
         stop(m); m.i = i
         m.el.classList.toggle('off', !show)
@@ -224,6 +259,7 @@ html.tucked .mini { visibility: hidden; }`
       })
     }
     return {
+      setPaused,
       setCrew(list) {
         const next = (list || []).filter(c => c && c.id && c.sheet).slice(0, MAX_CREW)
         const same = next.length === order.length && next.every((c, i) => order[i].id === c.id)

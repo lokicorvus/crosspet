@@ -35,7 +35,6 @@ namespace CrossPet
         public bool Warm { get; private set; }   // 备好了：页面加载完、第一下画面也画过了（那一下会卡住界面）
         int crashes;   // 网页进程崩了几次
         public (string pose, DateTime at)? LastPose;   // 她最近一次状态（贴边时判断跑不跑出来）
-        readonly List<DispatcherTimer> timers = new List<DispatcherTimer>();
 
         // 尺寸：画布（网页 CSS 尺寸）× 人物大小，和主桌宠一样由网页 setSizes 算
         double pageW, pageH, pageFoot, shownFootPx;
@@ -81,22 +80,13 @@ namespace CrossPet
                 SaveOrigin();   // 走了以后这个客户端又干活：回到这里出现
                 SyncWithMain();
             };
-            Every(250, () => _ = UpdateHitRects());
-            Every(80, UpdateDockHover);
+            Host.WatchPointer(() => _ = UpdateHitRects(), UpdateDockHover);
             Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { lastHitRects = null; dockCut.Clear(); ApplySizes(Pet.Anchor.Feet); }));
             Host.Load += async (_, __) => await InitWeb(env);
             Host.Show();
         }
 
         static string Str(IDictionary<string, object> d, string k) => d.TryGetValue(k, out var v) ? v as string : null;
-
-        void Every(int ms, Action a)
-        {
-            var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
-            t.Tick += (_, __) => { if (closed) return; try { a(); } catch (Exception e) { Store.Log("额外桌宠定时任务出错: " + e.Message); } };
-            t.Start();
-            timers.Add(t);
-        }
 
         // ---------------- 网页 ----------------
 
@@ -274,8 +264,6 @@ namespace CrossPet
             if (closed) return;
             closed = true;
             ready = false;
-            foreach (var t in timers) t.Stop();
-            timers.Clear();
             slideTimer?.Stop();
             openMenu?.Close();
             if (pet.NotebookOwner == Id) pet.CloseNotebook();   // 她的小本子跟着收起
@@ -313,9 +301,9 @@ namespace CrossPet
         string lastHitRects;
         async Task UpdateHitRects()
         {
-            if (!ready || closed || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
+            if (!ready || closed || Host.ForcePassThrough || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
             var json = await Eval("hitRects()");
-            if (closed || json == lastHitRects || json == "null") return;
+            if (closed || !ready || Host.ForcePassThrough || json == lastHitRects || json == "null") return;
             lastHitRects = json;
             if (!(Store.Json.DeserializeObject(Store.Json.Deserialize<string>(json)) is object[] list)) return;
             var zoom = (double)Host.Width / pageW;   // 画布坐标 → 窗口里的物理像素
@@ -449,7 +437,14 @@ namespace CrossPet
         static bool MenuCovers(Forms.ToolStripDropDown d, System.Drawing.Point p) =>
             d.Visible && (d.Bounds.Contains(p) || d.Items.OfType<Forms.ToolStripDropDownItem>().Any(i => i.HasDropDownItems && MenuCovers(i.DropDown, p)));
 
-        public void UpdatePageHidden() => Js($"setPageHidden({(pet.Concealed || pet.SessionLocked ? "true" : "false")})");
+        public void UpdatePageHidden()
+        {
+            if (closed) return;
+            bool hidden = parked || pet.Concealed || pet.SessionLocked;
+            Host.ForcePassThrough = hidden;
+            Js($"setPageHidden({(hidden ? "true" : "false")})");
+            if (!hidden && !concealedShown) _ = UpdateHitRects();   // 正在恢复时由 SyncWithMain 露出窗口后量
+        }
 
         /// <summary>重新放到最顶层（主桌宠 Raise 时一起）</summary>
         public void Raise() { if (!closed && !concealedShown && Host.Topmost && hwnd != IntPtr.Zero) Native.BringToTop(hwnd); }
@@ -480,7 +475,7 @@ namespace CrossPet
             if (hidden != concealedShown)
             {
                 concealedShown = hidden;
-                Host.ForcePassThrough = hidden;
+                Host.ForcePassThrough = hidden || pet.SessionLocked;
                 if (hidden) { openMenu?.Close(); Host.SetVisible(false); Native.DropFromTop(hwnd); }
                 else { Host.SetVisible(true); Raise(); }
                 UpdatePageHidden();

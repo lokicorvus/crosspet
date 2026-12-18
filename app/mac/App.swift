@@ -7,6 +7,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var panel: NSPanel!
     var web: WKWebView!
     var timer: Timer?
+    var pointerTimer: Timer?
     var quotaTimer: Timer?
     var followEventGeneration: UInt64 = 0
     var ready = false {
@@ -259,10 +260,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.screensAsleep = asleep; self?.updatePageHidden() }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in self?.pollStates() }
-        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
-            self?.updateClickThrough()
-            self?.companions.values.forEach { $0.updateClickThrough() }
-        }
+        updatePointerPolling()
         // 多桌宠：每 5 秒告诉主桌宠页面哪些有窗口的 AI 程序在跑（开关打开或正集合时才做）
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pushRunning() }
         quotaTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.refreshCodexQuota(.tick); self?.refreshAntigravityQuota(.tick) }

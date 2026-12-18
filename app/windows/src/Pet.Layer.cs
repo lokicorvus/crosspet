@@ -58,7 +58,7 @@ namespace CrossPet
         {
             if (Host == null || concealed == c) return;
             concealed = c;
-            Host.ForcePassThrough = c;   // 藏着时鼠标穿过整个窗口
+            Host.ForcePassThrough = c || sessionLocked;   // 藏着时鼠标穿过整个窗口
             if (c) { openMenu?.Close(); Host.SetVisible(false); if (hwnd != IntPtr.Zero) Native.DropFromTop(hwnd); }
             else { Host.SetVisible(true); Raise(); }
             UpdatePageHidden();
@@ -73,7 +73,10 @@ namespace CrossPet
         }
         void UpdatePageHidden()
         {
-            Js($"setPageHidden({(concealed || sessionLocked ? "true" : "false")})");
+            bool hidden = concealed || sessionLocked;
+            Host.ForcePassThrough = hidden;
+            Js($"setPageHidden({(hidden ? "true" : "false")})");
+            if (!hidden) _ = UpdateHitRects();   // 藏着时画面可能已经换过，露面立刻量
             foreach (var c in AllCompanions) c.UpdatePageHidden();
         }
 
