@@ -2,26 +2,77 @@
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CrossPet 卡册</title>
+<meta name="color-scheme" content="dark">
 <link rel="stylesheet" href="ui-base.css">
 <style>
-/* 卡册：样子照设置页（共用 ui-base.css：颜色跟当前角色、跟系统深浅色）。开包、看大图在暗幕里，演完回到原界面。
-   设计 docs/superpowers/specs/2026-12-10-抽卡-design.md；判断在 cards-rules / cards-store / cards-view.js */
-.hero select { margin-top: 2px; }
+html { background: #15131a; }   /* 最先画的就是深色，打开时不闪白；两端外壳的窗口底色也是这个 */
+/* 卡册：夜里的书桌。一直是深色的样子，不跟系统深浅色；只有强调色跟当前角色。
+   卡片、按钮这些零件和设置页共用 ui-base.css，颜色在下面另写一套（深色那套的值，面板改成半透明）。开包、看大图在暗幕里，演完回到原界面。
+   设计 docs/superpowers/specs/2026-12-10-抽卡-design.md、2026-12-18-卡包页-design.md；判断在 cards-rules / cards-store / cards-view.js */
+:root { color-scheme: dark; --bg: #15131a; --panel: rgba(16, 14, 20, .78); --ink: #f0e9e3; --muted: #c9bdb2;   /* 面板后面全白时 --ink、--muted 也有 4.5:1，改面板透明度要重算 */
+  --accent: color-mix(in srgb, var(--c) 62%, #fff); --on-accent: #1d1714;
+  --line: color-mix(in srgb, var(--c) 10%, #393432); --stage: color-mix(in srgb, var(--c) 32%, #1d1a19); --glow: color-mix(in srgb, var(--c) 58%, #1d1a19); --off: #4b4541;
+  --ok: #5cc184; --warn: #e3b341; --bad: #f08a7c; --field: color-mix(in srgb, var(--c) 4%, #1f1c1b); --hover: color-mix(in srgb, var(--c) 14%, #2c2826); --heart: #ee3d4c; --heart-line: #1c0f0f; --heart-empty: #4a403a; --heart-empty-hi: #574c45; --frame: #8a5c38; --frame-hi: #b98b5e; --face-bg: #3a302a; }
+body { background: none; }   /* 不然会盖住 #desk */
 .hidden { display: none !important; }
-.tabs { justify-content: flex-start; gap: 6px; }   /* 只有两个标签：靠左，不像设置页那样撑满 */
+/* 背景：固定不动，内容在上面滚。先用 CSS 画书桌（左上台灯的暖光、右上夜窗、下半木桌面），读得出图才盖上去（setBackground） */
+#desk { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: radial-gradient(ellipse 62% 78% at 12% 14%, rgba(255, 186, 104, .42), rgba(214, 126, 62, .17) 48%, transparent 78%), linear-gradient(#2a2430, #1d1922 58%); }
+#desk > * { position: absolute; }
+#desk .window { right: 5%; top: 5%; width: 31%; height: 43%; border: 9px solid #3a2a26; border-radius: 5px; box-shadow: 0 0 60px 10px rgba(82, 112, 190, .2), inset 0 0 22px rgba(0, 0, 0, .55);
+  background: linear-gradient(90deg, transparent calc(50% - 3px), #3a2a26 0 calc(50% + 3px), transparent 0), linear-gradient(transparent calc(46% - 3px), #3a2a26 0 calc(46% + 3px), transparent 0),
+    radial-gradient(circle at 76% 22%, #f6edcf 0 11px, rgba(246, 237, 207, .24) 12px, transparent 58px),
+    radial-gradient(circle at 16% 18%, #fff 0 1px, transparent 2px), radial-gradient(circle at 33% 33%, #cfdcff 0 1.4px, transparent 2.4px), radial-gradient(circle at 24% 60%, #dfe7ff 0 1px, transparent 2px), radial-gradient(circle at 62% 58%, #fff 0 1.2px, transparent 2.2px), radial-gradient(circle at 88% 64%, #cfdcff 0 1px, transparent 2px), radial-gradient(circle at 42% 12%, #fff 0 1px, transparent 2px),
+    radial-gradient(ellipse 60% 26% at 22% 104%, #121a33 98%, transparent), radial-gradient(ellipse 62% 34% at 80% 106%, #0f162c 98%, transparent), linear-gradient(#131c3f, #2b3d72 72%, #45548a); }
+#desk .wood { left: 0; right: 0; top: 54%; bottom: 0; border-top: 3px solid #93603a; box-shadow: 0 -14px 34px rgba(0, 0, 0, .38);
+  background: radial-gradient(ellipse 60% 92% at 17% 10%, rgba(255, 190, 108, .5), rgba(230, 140, 68, .18) 52%, transparent 80%), radial-gradient(ellipse 26% 46% at 79% 0, rgba(112, 140, 210, .18), transparent),
+    repeating-linear-gradient(transparent 0 70px, rgba(18, 8, 4, .55) 70px 72px, rgba(255, 214, 160, .06) 72px 73px), repeating-linear-gradient(.6deg, rgba(30, 14, 6, .2) 0 2px, transparent 2px 9px, rgba(255, 200, 140, .035) 9px 11px, transparent 11px 17px), linear-gradient(#5e3b26, #38231a 60%, #24171a); }
+#desk .lamp { left: 5%; bottom: 43%; width: 170px; height: 250px;   /* 灯罩、灯杆、底座 */
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, #35241d 96%, transparent) 50% 100% / 92px 20px no-repeat, linear-gradient(90deg, #2b1d18, #7a5236 45%, #2b1d18) 50% 100% / 8px 170px no-repeat; }
+#desk .lamp::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 88px; clip-path: polygon(27% 0, 73% 0, 100% 100%, 0 100%); background: linear-gradient(90deg, rgba(120, 58, 22, .5), transparent 30% 70%, rgba(120, 58, 22, .5)), linear-gradient(#d98f4c, #ffd797); }
+#desk .lamp::after { content: ''; position: absolute; left: 50%; top: -60px; width: 460px; height: 320px; margin-left: -230px; background: radial-gradient(closest-side, rgba(255, 214, 140, .4), rgba(255, 190, 110, .14) 55%, transparent); }
+#desk img { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+/* 顶上一行：卡册、收集进度、选弹、标签、星屑。往下滚时粘住，星屑一直看得到 */
+.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; min-height: 48px; margin: 0 -16px 14px; padding: 8px 16px; white-space: nowrap;
+  background: rgba(16, 14, 20, .84); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+.top .sub { margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--muted); font-variant-numeric: tabular-nums; }
+.top select { flex-shrink: 0; }
+.top .tabs { position: static; flex-shrink: 0; gap: 4px; margin: 0; padding: 0; border: none; background: none; }
+.top #dust { margin-left: auto; color: var(--ink); font-variant-numeric: tabular-nums; }
+.card h2 { color: color-mix(in srgb, var(--accent) 50%, var(--ink)); }   /* 半透明面板上，深色角色的强调色直接当字不够清楚 */
 .card .body { padding: 6px 16px 14px; }
 .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row .grow { flex: 1; min-width: 0; }
 .muted { color: var(--muted); }
-.stat { display: inline-flex; gap: 14px; color: var(--muted); }
-.stat span { font-variant-numeric: tabular-nums; }
-/* 商店：一格一个包 */
-.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; padding: 8px 16px 16px; }
-.pack { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
-.pack img { width: 72px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
+/* 我的卡包：一种包一叠，最多画 3 张包面 */
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-right: 16px; }
+#openAll { margin-top: 8px; }
+.piles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; padding: 8px 16px 16px; }
+.piles .empty { grid-column: 1 / -1; padding: 20px 0; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 12px; text-align: center; }
+.pile .stack { position: relative; width: 88px; aspect-ratio: 2 / 3; transition: transform .25s var(--ease); }
+.pile .stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; box-shadow: 0 3px 9px rgba(0, 0, 0, .25); }
+.pile .stack img:nth-last-of-type(2) { transform: translate(5px, -2px) rotate(4deg); }
+.pile .stack img:nth-last-of-type(3) { transform: translate(-5px, -2px) rotate(-4deg); }
+.pile:hover:not(:disabled) .stack { transform: translateY(-3px); }
+.pile .n { position: absolute; right: -10px; bottom: -5px; padding: 1px 8px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12.5px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pile b { font-size: 13px; }
+.pile small { color: var(--muted); font-size: 11.5px; }
+/* 商店：一格一个包，比「我的卡包」小一号 */
+.packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.pack { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
+.pack img { width: 60px; margin-bottom: 3px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
 .pack:hover:not(:disabled) img { transform: translateY(-3px) rotate(-2deg); }
 .pack b { font-size: 12.5px; }
 .pack small { color: var(--muted); font-size: 11.5px; }
+.pack .buy { font-size: 12px; }
+/* 买不起、没有她的卡：不整个按钮变淡（共用的 button:disabled 是 .5，价钱和说明会掉到 4.5:1 以下），
+   只把包面压暗（用滤镜不用透明度：叠着的几张不会透出下面那张；×N 角标不动），字改灰色，悬停也不亮边 */
+.pile:disabled, .pack:disabled { opacity: 1; }
+.pile:disabled:hover, .pack:disabled:hover { border-color: var(--line); }
+.pile:disabled .stack img, .pack:disabled img { filter: grayscale(.6) brightness(.5); }
+.pile:disabled b, .pack:disabled b, .pack:disabled .buy { color: var(--muted); }
 /* 图鉴 */
 .filters { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -92,7 +143,7 @@
 #dlCard .dl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 #dlCard .dl .grow { flex: 1; min-width: 0; }
 #dlCard .dl .note { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
-#dlCard .dl .bad { color: var(--bad); }
+#dlCard .dl .bad { color: color-mix(in srgb, var(--bad) 70%, #fff); }
 #dlCard .bar { flex: 1; min-width: 80px; height: 6px; border-radius: 3px; background: var(--off); overflow: hidden; }
 #dlCard .bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; transition: width .3s var(--ease); }
 #dlCard .pct { min-width: 3.2em; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
@@ -113,7 +164,8 @@
 #spread .flip { width: clamp(120px, 17vw, 200px); perspective: 900px; cursor: pointer; }
 #spread .flip.wide { width: clamp(220px, 34vw, 400px); }
 #spread.many { gap: 12px; max-height: 78vh; overflow-y: auto; }   /* 只有很多张时才滚动：滚动框会把从卡包里升起来的卡截掉 */
-#spread.many .flip { width: clamp(84px, 10vw, 120px); }
+/* 攒几百上千包一次开：只画看得见的卡（不然 1080 包每帧 150 毫秒）。它会裁掉盒子外面的东西，所以盒子往外放 32px 给光晕，再用负边距收回来 */
+#spread.many .flip { box-sizing: content-box; padding: 32px; margin: -32px; content-visibility: auto; contain-intrinsic-size: auto 120px auto 180px; width: clamp(84px, 10vw, 120px); }
 #spread.many .flip.wide { width: clamp(150px, 20vw, 240px); }
 .flip .both { position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
 .flip.wide .both { aspect-ratio: 3 / 2; }
@@ -145,6 +197,7 @@
 /* 演出层：盖在开包暗幕上面 */
 #fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #fx.on { pointer-events: auto; cursor: pointer; }
+#skipFx { position: fixed; right: 16px; top: 16px; z-index: 41; }   /* 在演出层上面，演到哪都点得到 */
 #fxDim { position: absolute; inset: 0; background: #05060c; opacity: 0; }
 #fxRays { position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; opacity: 0; border-radius: 50%; -webkit-mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); }
 #fxRays.gold { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .5) 0 3deg, transparent 3deg 12deg); }
@@ -170,38 +223,37 @@
 .lift .front { transform: rotateY(180deg); }
 .lift .front .face { width: 100%; height: 100%; }
 .veil button.primary { min-width: 120px; }
-@media (max-width: 560px) { .hero-pet { display: none; } }
 </style></head>
 <body>
-<header class="hero">
-  <div class="hero-text"><h1>卡册</h1><div class="sub" id="sub"></div>
-    <select id="setSel" class="hidden" aria-label="哪一弹"></select></div>
-  <div class="hero-pet" aria-hidden="true"><img id="heroImg" class="hidden" alt=""></div>
+<div id="desk" aria-hidden="true"><div class="window"></div><div class="wood"></div><div class="lamp"></div></div>
+<header class="top">
+  <h1>卡册</h1><span class="sub" id="sub"></span>
+  <select id="setSel" class="hidden" aria-label="哪一弹"></select>
+  <nav class="tabs" id="tabs"><button data-go="packs" class="on">卡包</button><button data-go="album">图鉴</button></nav>
+  <span id="dust"></span>
 </header>
-<nav class="tabs" id="tabs"><button data-go="shop" class="on">商店</button><button data-go="album">图鉴</button></nav>
 
-<section class="card on hidden" data-tab="shop" id="dlCard">
+<section class="card on hidden" data-tab="packs" id="dlCard">
   <h2>卡图</h2>
   <div class="body" id="dlRows"></div>
 </section>
-<section class="card on hidden" data-tab="shop" id="testCard">
+<section class="card on hidden" data-tab="packs" id="testCard">
   <h2>测试模式</h2>
   <div class="body row">
     <span class="grow muted">包和星屑不限。抽到的卡单独存一份，不进你的卡册</span>
     <button id="testReset">清空测试存档</button>
   </div>
 </section>
-<section class="card on" data-tab="shop" id="claimCard">
-  <h2>领包</h2>
+<section class="card on" data-tab="packs" id="mineCard">
+  <div class="head"><h2 id="mineTitle">我的卡包</h2><button class="hidden" id="openAll"></button></div>
+  <div class="piles" id="mine"></div>
+</section>
+<section class="card on" data-tab="packs" id="shopCard">
+  <div class="head"><h2>商店</h2><span class="muted">重复的卡会变成星屑</span></div>
   <div class="body row">
     <button class="primary" id="claim">领 3 包</button>
     <span class="grow muted" id="claimNote"></span>
-    <button class="hidden" id="openAll"></button>
-    <span class="stat"><span id="packsLeft"></span><span id="dust"></span></span>
   </div>
-</section>
-<section class="card on" data-tab="shop">
-  <h2>卡包<em>综合包每 3 小时领一次；星屑能买综合包和角色专包</em></h2>
   <div class="packs" id="packs"></div>
 </section>
 <section class="card" data-tab="album">
@@ -216,6 +268,7 @@
   <div id="arena" class="hidden"><div id="leak"></div><div class="pk" id="pk"><div class="ground"></div><div class="float"><div class="tilt" id="pkTilt"></div></div></div><div id="swipe"></div><div id="tip">沿虚线划开（左右都行），或者点一下</div></div></div>
 <div id="fx" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
   <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
+<button id="skipFx" class="hidden">跳过演出</button>
 
 <script src="zh-hant.js"></script>
 <script src="en.js"></script>
@@ -229,8 +282,9 @@
 <script src="vendor/three/RoomEnvironment.js"></script>
 <script src="cards-pack3d.js"></script>
 <script>
-// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, hero, lang, test, installed, app })、restoreCards(saved)、setCardsIndex(索引 | null)、packState(下载状态)
+// 外壳 → 网页：setCards({ sets, spriteBase, names, accent, lang, test, installed, app })、restoreCards(saved)、setCardsIndex(索引 | null)、packState(下载状态)
 //   test：测试模式（按住 Shift 右键桌宠，点「卡册（测试模式）」）：包和星屑不限，另存一份测试存档，不发 cardsStore、不碰真存档
+//   外壳还会带 hero（当前角色的立绘），以前顶上的横幅用，现在不用
 //   installed：装着的弹各是哪个版本；app：程序版本。和索引一起交给 CardsDownload.rows 算每一弹该不该下
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）、{ cardsIndex: true }（打开时取一次索引）、{ packGet }、{ packCancel }
 const $ = id => document.getElementById(id)
@@ -251,9 +305,7 @@ function readStore(key = KEY) {
 }
 // 测试模式：每次存档前把包和星屑补满
 function topUp(s) {
-  const all = { ...s.sets }
-  for (const x of sets) { const o = all[x.id] || { owned: {}, dustGot: 0, dustUsed: 0 }; all[x.id] = { ...o, dustGot: o.dustUsed + 99999 } }
-  return { ...s, packs: { ...s.packs, got: s.packs.used + 99 }, sets: all }
+  return { ...s, packs: { ...s.packs, got: s.packs.used + 99 }, dust: { ...s.dust, got: s.dust.used + 99999 } }
 }
 let state = readStore()
 function save(next) {
@@ -286,7 +338,6 @@ function setCards(p) {
   appVersion = p.app || ''
   if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) document.documentElement.style.setProperty('--c', p.accent)
   if (p.lang && window.setLanguage) setLanguage(p.lang)
-  if (p.hero) { $('heroImg').src = p.hero; $('heroImg').classList.remove('hidden') }
   const sel = $('setSel')
   sel.innerHTML = ''
   for (const s of sets) sel.append(new Option(s.id, s.id))
@@ -313,8 +364,25 @@ function pick(id, keepFilter = false) {
   current = s ? { m: CardsView.model(s, spriteBase, names), list: CardsRules.cardList(s.data) } : null
   if (s) $('setSel').value = id
   if (!keepFilter) filter = {}
+  setBackground([current?.m.bg, 'img/cards-bg.webp'])
   buildChips()
   render()
+}
+// 书桌背景：依次试这一弹自己的、程序自带的，读得出来才换上；都不行就只留 CSS 画的。
+// 换弹时上一次还没读完的作废（序号对不上），旧图留到新的读出来，中间不露底
+let bgRun = 0
+function setBackground(urls) {
+  const run = ++bgRun, left = urls.filter(Boolean)
+  const next = () => {
+    const old = $('desk').querySelector('img')
+    if (!left.length) return old?.remove()
+    const img = new Image()
+    img.alt = ''
+    img.onload = () => { if (run !== bgRun) return; old?.remove(); $('desk').append(img) }
+    img.onerror = () => { if (run === bgRun) next() }
+    img.src = left.shift()
+  }
+  next()
 }
 $('setSel').onchange = e => pick(e.target.value)
 
@@ -357,8 +425,8 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
 function render() {
   const has = !!current
   for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
-  $('tabs').classList.toggle('hidden', !has)
-  if (!has) showTab('shop')   // 一弹都没有：只剩下载那一栏
+  for (const id of ['tabs', 'dust']) $(id).classList.toggle('hidden', !has)
+  if (!has) showTab('packs')   // 一弹都没有：只剩下载那一栏
   renderDl()
   if (!has) { $('sub').textContent = ''; return }
   const { m } = current
@@ -367,6 +435,7 @@ function render() {
   // 「已收集」只数编号在总数以内的（LR 编在总数之后，不算进分母）；N 卡单独数
   const got = a => a.filter(c => c.have > 0).length
   $('sub').textContent = `${m.id} · 已收集 ${got(main.filter(c => c.tier !== 'LR'))} / ${m.total} · N 卡 ${got(ns)} / ${ns.length}`
+  renderMine()
   renderShop()
   // 图鉴
   const grid = $('grid')
@@ -381,28 +450,54 @@ function render() {
   }
 }
 
+// 我的卡包：一种包一叠，点一下开一包
+function renderMine() {
+  const { m, list } = current
+  const mine = CardsView.myPacks(state, m, list)
+  $('mineTitle').textContent = `我的卡包 · ${mine.total} 包`
+  $('openAll').classList.toggle('hidden', mine.openable < 2)
+  $('openAll').textContent = `全部开完（${mine.openable} 包）`
+  const box = $('mine')
+  box.innerHTML = mine.packs.length ? '' : '<div class="empty">还没有卡包，在下面领或者买</div>'
+  for (const p of mine.packs) {
+    const b = document.createElement('button')
+    b.className = 'pile'
+    b.dataset.kind = p.kind
+    b.disabled = !p.canOpen
+    b.innerHTML = `<span class="stack">${'<img alt="">'.repeat(Math.min(p.n, 3))}<span class="n" data-no-lang>×${p.n}</span></span><b></b>`
+    for (const img of b.querySelectorAll('img')) img.src = m.packArt[p.kind] || BACK
+    b.querySelector('b').textContent = p.name
+    if (!p.canOpen) b.insertAdjacentHTML('beforeend', '<small>这一弹没有她的卡</small>')
+    b.onclick = () => { if (!slipped('open')) openPack(p.kind) }
+    box.append(b)
+  }
+}
+
+// 商店：按钮只在换了弹时重建，平时只改能不能点（每 30 秒也会来一次，重建的话点到一半按钮就没了）
+let shopFor = null
 function renderShop() {
   const { m, list } = current
   const s = CardsView.shop(state, m, list, Date.now())
-  $('packsLeft').textContent = `手上 ${s.packsLeft} 包`
   $('dust').textContent = `星屑 ${s.dust}`
   $('claim').disabled = !s.claim.ready
   $('claimNote').textContent = s.claim.ready ? '可以领了' : `还要 ${s.claim.wait}`
-  $('openAll').classList.toggle('hidden', s.packsLeft < 2)
-  $('openAll').textContent = `全部开完（${s.packsLeft} 包）`
   const box = $('packs')
-  box.innerHTML = ''
-  for (const p of s.packs) {
-    const b = document.createElement('button')
-    b.className = 'pack'
-    b.disabled = !p.canOpen
-    b.innerHTML = `<img alt=""><b></b><small></small>`
-    b.querySelector('img').src = m.packArt[p.kind] || BACK
-    b.querySelector('b').textContent = p.name
-    b.querySelector('small').textContent = `${p.size} 张 · ` + (p.price === 'free' ? '免费' : `${p.price} 星屑`)
-    b.onclick = () => openPack(p.kind)
-    box.append(b)
+  if (shopFor !== current) {
+    shopFor = current
+    box.innerHTML = ''
+    for (const p of s.packs) {
+      const b = document.createElement('button')
+      b.className = 'pack'
+      b.innerHTML = `<img alt=""><b></b><small></small><span class="buy"></span>`
+      b.querySelector('img').src = m.packArt[p.kind] || BACK
+      b.querySelector('b').textContent = p.name
+      b.querySelector('small').textContent = `${p.size} 张`
+      b.querySelector('.buy').textContent = `买 · ${p.price} 星屑`
+      b.onclick = () => buyPack(p.kind, b)
+      box.append(b)
+    }
   }
+  s.packs.forEach((p, i) => { box.children[i].disabled = !p.canBuy })
 }
 
 function buildChips() {
@@ -430,7 +525,7 @@ function buildChips() {
   for (const t of TIER_NAMES) if (current.m.cards.some(c => c.tier === t)) chip(tiers, t, 'tier', t)
 }
 
-// ---- 下载卡图（商店最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
+// ---- 下载卡图（卡包页最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
 // 一弹一行，只有要做点什么时才显示：没下 / 有新卡 / 程序太旧 / 下载中 / 失败。一弹都没装时它代替「还没有卡包」
 // 外壳在窗口重新打开时会补发每一弹最后一条状态：队列没在下的弹，只认还在下的（窗口关着时接着下的那种），过期的 done / failed / cancelled 不管
 let index, installed = {}, appVersion = ''   // index：undefined 还没回来，null 取不到
@@ -531,9 +626,34 @@ function renderDl() {
 }
 
 // ---- 领包、开包 ----
-$('claim').onclick = () => {
+// 防误点（规则在 cards-view.js 的 slipStart / slipClick）：刚点的按钮挪走了才挡，只放行「接着买同一种」
+let guard = null
+const topOf = el => el.getBoundingClientRect().top
+function slipped(what) {
+  const r = CardsView.slipClick(guard, what, performance.now())
+  guard = r.guard
+  return r.blocked
+}
+$('claim').onclick = e => {
   const next = CardsStore.claim(state, Date.now())
-  if (next) { save(next); render() }
+  if (!next) return
+  const btn = e.currentTarget, before = topOf(btn)
+  save(next)
+  render()
+  guard = CardsView.slipStart(guard, 'claim', before, topOf(btn), performance.now())
+}
+// 买一包存进「我的卡包」，不开；那一叠跳一下，让人看见包去了哪
+function buyPack(kind, btn) {
+  if (!current || slipped(kind)) return
+  const next = CardsStore.buy(state, current.list, kind)
+  if (!next) return
+  const before = topOf(btn)
+  save(next)
+  render()
+  const pile = [...$('mine').children].find(el => el.dataset.kind === kind)
+  if (!pile) return
+  guard = CardsView.slipStart(guard, kind, before, topOf(btn), performance.now())
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pile.querySelector('.stack').animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.06)', offset: .4 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' })
 }
 // 先写存档再演：演出中关窗口、刷新也不会丢卡、不会多扣包
 function openPack(kind) {
@@ -631,12 +751,14 @@ function drawOne(kind) {
   for (let i = 0; FORCE && r && i < 50000 && !r.drawn.some(d => d.tier === FORCE); i++) r = once()
   return r
 }
-// 手上的免费包一口气开完：不撕包；SSR 以上一张张演，其余最后一起翻开
+// 手上能开的包一口气开完（综合包和专包）：不撕包；SSR 以上一张张演（能跳过），其余最后一起翻开。
+// 开哪些先定好：测试模式每次存档都把包补满，「开到没有为止」停不下来
 function openAll() {
   if (!current || $('stage').classList.contains('show')) return
   const drawn = []
-  while (CardsStore.packsLeft(state) > 0) {
-    const r = drawOne('all')
+  const todo = CardsStore.openList(state, current.list)
+  for (const kind of todo) {
+    const r = drawOne(kind)
     if (!r) break
     save(r.state)
     drawn.push(...r.drawn)
@@ -645,7 +767,7 @@ function openAll() {
   showSpread(drawn, true)
   revealAll(true)
 }
-$('openAll').onclick = openAll
+$('openAll').onclick = () => { if (!slipped('open')) openAll() }
 
 let busy = false
 function showSpread(drawn, many = false) {
@@ -688,11 +810,13 @@ async function revealAll(bigFirst = false) {
     const closed = [...$('spread').querySelectorAll('.flip:not(.open)')]
     const big = t => ['SSR', 'UR', 'LR'].includes(t)
     const order = bigFirst ? [...closed.filter(f => big(f.card.tier)), ...closed.filter(f => !big(f.card.tier))] : closed
+    $('skipFx').classList.toggle('hidden', !order.some(f => big(f.card.tier)))
     for (const f of order) {
-      if (big(f.card.tier)) await reveal(f, f.card)
+      if (big(f.card.tier) && !fast) await reveal(f, f.card)
+      else if (fast) { if (f.card.tier === 'LR' && f.card.wide) widenSlot(f, f.card); f.classList.add('open') }
       else { f.classList.add('open'); if (!bigFirst) await sleep(140) }
     }
-  } finally { busy = false; keepLabel() }
+  } finally { busy = fast = false; $('skipFx').classList.add('hidden'); keepLabel() }
 }
 $('keep').onclick = () => {
   if (busy) return
@@ -700,13 +824,31 @@ $('keep').onclick = () => {
   if (pack3d) { pack3d.dispose(); pack3d = null }
   $('stage').classList.remove('show')
   render()
+  guard = { what: 'keep', at: performance.now() }   // 暗幕收起来，底下的按钮就在鼠标下面：双击的第二下别又开一包
 }
 
 // ---- 翻卡演出（照 docs/superpowers/specs/2026-12-10-抽卡-试做/reveal.html）----
 // reveal(slot, card)：按 CardsView.revealKind 走 flip / sparkle / ssr / ur / lr。每次开始先清掉上一次的残留
 CardsFx.attach($('fxCanvas'))
-const sleep = ms => new Promise(r => setTimeout(r, ms))
-const anim = (el, kf, o) => el.animate(kf, { fill: 'forwards', easing: 'ease-out', ...o }).finished.catch(() => {})
+// 跳过演出：不中途掐断（会留下半截画面），而是快进——正在等的马上到点，后面的等待和动画一步到位，照常走到收尾
+let fast = false
+const waiting = new Set()   // 正在等的：调一下就马上到点
+const sleep = ms => fast ? Promise.resolve() : new Promise(r => {
+  const done = () => { clearTimeout(t); waiting.delete(done); r() }
+  const t = setTimeout(done, ms)
+  waiting.add(done)
+})
+const anim = (el, kf, o) => {
+  const a = el.animate(kf, { fill: 'forwards', easing: 'ease-out', ...o }), done = () => a.finish()
+  if (fast) done()
+  else waiting.add(done)
+  return a.finished.catch(() => {}).then(() => { waiting.delete(done) })
+}
+$('skipFx').onclick = () => {
+  if (fast) return
+  fast = true
+  for (const done of [...waiting]) done()
+}
 const center = () => ({ x: innerWidth / 2, y: innerHeight / 2 })
 const GLOW = { SSR: 'rgba(255,196,70,.95)' }
 const FX_PARTS = ['fxDim', 'fxRays', 'fxFlash', 'fxSplash', 'fxTitle', 'fxSub', 'fxHint', 'fxFaces']
@@ -720,11 +862,13 @@ function resetFx() {
   sp.className = ''
 }
 function waitClick() {
+  if (fast) return Promise.resolve()
   return new Promise(r => {
     const fx = $('fx')
     fx.classList.add('on')
-    const done = () => { fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key, true); r() }
-    const key = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); done() } }
+    const done = () => { waiting.delete(done); fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key, true); r() }
+    waiting.add(done)
+    const key = e => { if (e.target !== $('skipFx') && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); done() } }
     fx.onclick = done
     addEventListener('keydown', key, true)
   })
@@ -799,12 +943,12 @@ async function revealSSR(slot, card) {
   anim($('fxRays'), [{ opacity: 0, transform: 'rotate(0) scale(.6)' }, { opacity: 1, transform: 'rotate(40deg) scale(1)' }], { duration: 900 })
   $('fxRays').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 24000, iterations: Infinity, composite: 'add' })
   await toCenter(h, r, 1.75)
-  const spin = both.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(900deg)' }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' })
+  const spin = anim(both, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(900deg)' }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' })
   await sleep(950)
   anim($('fxFlash'), [{ opacity: .85 }, { opacity: 0 }], { duration: 450 })
   CardsFx.burst(c.x, c.y, 160, 'gold', 11, 90)
   CardsFx.ring(c.x, c.y, 'gold', 2)
-  await spin.finished.catch(() => {})
+  await spin
   both.animate([{ transform: 'rotateY(900deg) scale(1)' }, { transform: 'rotateY(900deg) scale(1.06)' }, { transform: 'rotateY(900deg) scale(1)' }], { duration: 300 })
   await ending(h, r, slot, card, 'SSR', 'gold')
 }
@@ -903,12 +1047,16 @@ async function revealLR(slot, card) {
   await landSplash(h, c, 'platinum')
   let to = r
   if (card.wide) {
-    slot.classList.add('wide')
-    slot.querySelector('.front').replaceChildren(face(card, { big: true, wide: true }))
-    if (slot.dataset.isNew) slot.querySelector('.front .face').insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
+    widenSlot(slot, card)
     to = slot.querySelector('.both').getBoundingClientRect()
   }
   await ending(h, to, slot, card, 'LR', 'platinum')
+}
+// 摊开的那张 LR 换成横的（演完放回去、跳过演出时）
+function widenSlot(slot, card) {
+  slot.classList.add('wide')
+  slot.querySelector('.front').replaceChildren(face(card, { big: true, wide: true }))
+  if (slot.dataset.isNew) slot.querySelector('.front .face').insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
 }
 // 提起来的卡（这时看不见）换成横的、摆到屏幕正中：插画收进来时落进横卡里
 function widen(h, card) {
@@ -968,7 +1116,7 @@ askIndex()   // 窗口开着不再取；连不上时点「重试」再取
 const DEV_NAMES = { claude: 'Claude', deepseek: 'DeepSeek', doubao: '豆包', gemini: 'Gemini', glm: 'GLM', gpt: 'GPT', grok: 'Grok', kimi: 'Kimi', minimax: 'MiniMax', qwen: '千问' }
 let devSet = null, devTimer = null
 function devCards(have) {
-  setCards({ sets: have && devSet ? [devSet] : [], installed: have && devSet ? { [devSet.id]: have } : {}, app: '1.5.0', spriteBase: '../../', names: DEV_NAMES, hero: '../../characters/claude/idle.webp',
+  setCards({ sets: have && devSet ? [devSet] : [], installed: have && devSet ? { [devSet.id]: have } : {}, app: '1.5.0', spriteBase: '../../', names: DEV_NAMES,
     lang: (location.search.match(/[?&]lang=([\w-]+)/) || [])[1], test: /[?&]test\b/.test(location.search) })
 }
 function sendPack(m) {

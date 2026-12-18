@@ -119,6 +119,12 @@ extension App {
         w.center()
         let v = WKWebView(frame: w.contentView!.bounds, configuration: config)
         v.autoresizingMask = [.width, .height]
+        // 卡册一直是深色：窗口、标题栏、网页还没画出来时的底都是 cards.html 的底色 #15131a，打开不闪白
+        let night = NSColor(srgbRed: 0x15 / 255.0, green: 0x13 / 255.0, blue: 0x1a / 255.0, alpha: 1)
+        w.appearance = NSAppearance(named: .darkAqua)
+        w.backgroundColor = night
+        v.underPageBackgroundColor = night
+        v.setValue(false, forKey: "drawsBackground")
         // 读权限给整个数据目录：页面要看 ../cards/<弹>/ 的卡图和 ../characters/ 的立绘
         v.loadFileURL(root.appendingPathComponent("web/cards.html"), allowingReadAccessTo: root)
         w.contentView!.addSubview(v)

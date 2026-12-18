@@ -47,66 +47,106 @@ test('open：用掉一包，抽 3 张，第一次抽到算新卡，不给星屑'
   assert.equal(r.state.sets['CP-T'].owned[first.key] >= 1, true)
 })
 test('open：重复卡换星屑，按档位给（全有了）', () => {
-  let s = S.claim(S.empty(), at(12, 20))
-  s.sets['CP-T'] = { owned: Object.fromEntries(list.map(c => [c.key, 1])), dustGot: 0, dustUsed: 0 }
+  const s = { ...S.claim(S.empty(), at(12, 20)), sets: { 'CP-T': { owned: Object.fromEntries(list.map(c => [c.key, 1])) } } }
   const r = S.open(s, 'CP-T', list, 'all', seeded(2))
   const want = r.drawn.reduce((n, d) => n + R.DUST_GET[d.tier], 0)
   assert.ok(r.drawn.every(d => !d.isNew))
-  assert.equal(S.dustOf(r.state, 'CP-T'), want)
+  assert.equal(S.dustOf(r.state), want)
 })
 test('open：一包里抽到两张一样的，第二张算重复', () => {
   const one = [{ key: 'R-x', tier: 'R', pets: ['claude'] }]
   const r = S.open(S.claim(S.empty(), at(12, 20)), 'CP-T', one, 'all', seeded(1))
   assert.deepEqual(r.drawn.map(d => d.isNew), [true, false, false])
-  assert.equal(S.dustOf(r.state, 'CP-T'), 2 * R.DUST_GET.R)
+  assert.equal(S.dustOf(r.state), 2 * R.DUST_GET.R)
 })
 test('open：没包了或卡池是空的返回 null', () => {
   assert.equal(S.open(S.empty(), 'CP-T', list, 'all', seeded(1)), null)
   assert.equal(S.open(S.claim(S.empty(), at(12, 20)), 'CP-T', list, 'doubao-x', seeded(1)), null)
 })
-test('open 角色包：花 300 星屑、5 张都带她，不用免费包', () => {
-  let s = S.empty()
-  s.sets['CP-T'] = { owned: {}, dustGot: R.PACK_PRICE.pet, dustUsed: 0 }
-  const r = S.open(s, 'CP-T', list, 'deepseek', seeded(4))
+const rich = n => ({ ...S.empty(), dust: { got: n, used: 0 } })
+test('buy：扣星屑、包加一，不开', () => {
+  const a = S.buy(rich(400), list, 'claude')
+  assert.equal(S.dustOf(a), 100)
+  assert.equal(S.packsLeft(a, 'claude'), 1)
+  assert.deepEqual(a.sets, {})
+  assert.equal(S.buy(a, list, 'claude'), null)          // 只剩 100，不够 300
+  const b = S.buy(a, list, 'all')
+  assert.equal(S.dustOf(b), 0)
+  assert.equal(S.packsLeft(b), 1)
+})
+test('buy：差 1 星屑买不了，刚好够能买', () => {
+  for (const kind of ['all', 'claude']) {
+    assert.equal(S.buy(rich(S.priceOf(kind) - 1), list, kind), null)
+    const s = S.buy(rich(S.priceOf(kind)), list, kind)
+    assert.equal(S.dustOf(s), 0)
+    assert.equal(S.packsLeft(s, kind), 1)
+  }
+})
+test('buy：卡池里没有的角色不卖', () => assert.equal(S.buy(rich(999), list, 'nobody'), null))
+test('open：只扣包，不扣星屑；没包就开不了', () => {
+  const a = S.buy(rich(1000), list, 'claude')
+  const r = S.open(a, 'CP-T', list, 'claude', seeded(2))
   assert.equal(r.drawn.length, 5)
+  assert.equal(S.packsLeft(r.state, 'claude'), 0)
+  assert.equal(r.state.dust.used, 300)
+  assert.equal(S.open(r.state, 'CP-T', list, 'claude', seeded(2)), null)
+  assert.equal(S.open(rich(1000), 'CP-T', list, 'all', seeded(2)), null)   // 有星屑也不会自动买
+})
+test('open 专包：5 张都带她', () => {
+  const r = S.open(S.buy(rich(300), list, 'deepseek'), 'CP-T', list, 'deepseek', seeded(4))
   for (const d of r.drawn) assert.ok(list.find(c => c.key === d.key).pets.includes('deepseek'))
-  assert.equal(r.state.sets['CP-T'].dustUsed, R.PACK_PRICE.pet)
-  assert.equal(r.state.packs.used, 0)
 })
-test('open 角色包：星屑不够返回 null；canOpen 说得一样', () => {
-  let s = S.claim(S.empty(), at(12, 20))
-  s.sets['CP-T'] = { owned: {}, dustGot: R.PACK_PRICE.pet - 1, dustUsed: 0 }
-  assert.equal(S.open(s, 'CP-T', list, 'deepseek', seeded(1)), null)
-  assert.equal(S.canOpen(s, 'CP-T', list, 'deepseek'), false)
-  assert.equal(S.canOpen(s, 'CP-T', list, 'all'), true)
-  assert.equal(S.canOpen(S.empty(), 'CP-T', list, 'all'), false)
+test('星屑各弹通用：第一弹重复卡得的，第二弹能用', () => {
+  const all = { ...S.empty(), packs: { got: 1, used: 0 }, sets: { 'CP-01': { owned: Object.fromEntries(list.map(c => [c.key, 1])) } } }
+  const r = S.open(all, 'CP-01', list, 'all', seeded(3))
+  const gain = r.drawn.reduce((n, d) => n + d.dust, 0)
+  assert.ok(gain > 0)
+  assert.equal(S.dustOf(r.state), gain)
+  assert.equal('dustGot' in r.state.sets['CP-01'], false)
 })
-test('open 综合包：没有免费包就花 100 星屑；免费包优先', () => {
-  let s = S.empty()
-  s.sets['CP-T'] = { owned: {}, dustGot: R.PACK_PRICE.all, dustUsed: 0 }
-  assert.equal(S.canOpen(s, 'CP-T', list, 'all'), true)
-  const r = S.open(s, 'CP-T', list, 'all', seeded(3))
-  assert.equal(r.drawn.length, 3)
-  assert.equal(r.state.sets['CP-T'].dustUsed, R.PACK_PRICE.all)
-  assert.equal(r.state.packs.used, 0)
-  const free = S.claim(s, at(12, 20))
-  const r2 = S.open(free, 'CP-T', list, 'all', seeded(3))
-  assert.equal(r2.state.packs.used, 1)
-  assert.equal(r2.state.sets['CP-T'].dustUsed, 0)
+test('openList：能开的每包一项；这一弹没有的角色不算，也不丢', () => {
+  const s = { ...S.empty(), packs: { got: 3, used: 1 }, petPacks: { claude: { got: 1, used: 0 }, nobody: { got: 2, used: 0 } } }
+  assert.deepEqual(S.openList(s, list), ['all', 'all', 'claude'])
+  assert.equal(S.canOpen(s, list, 'nobody'), false)
+  assert.equal(S.packsLeft(S.merge(s, null), 'nobody'), 2)
 })
 test('progress：只数这一弹 cards.json 里的卡', () => {
-  const s = S.empty()
-  s.sets['CP-T'] = { owned: { 'R-claude-01': 2, '已删的卡': 1 }, dustGot: 0, dustUsed: 0 }
+  const s = { ...S.empty(), sets: { 'CP-T': { owned: { 'R-claude-01': 2, '已删的卡': 1 } } } }
   assert.deepEqual(S.progress(s, 'CP-T', list), { have: 1, total: 9 })
 })
 test('merge：各取多的，花掉的不会退回来', () => {
-  const a = { v: 1, packs: { got: 9, used: 6 }, claims: { day: '2026-12-03', n: 1, last: at(12, 3, 9) }, sets: { 'CP-T': { owned: { a: 1 }, dustGot: 50, dustUsed: 40 } } }
-  const b = { v: 1, packs: { got: 6, used: 2 }, claims: { day: '2026-12-02', n: 4, last: at(12, 2, 20) }, sets: { 'CP-T': { owned: { a: 3, b: 1 }, dustGot: 30, dustUsed: 0 } } }
+  const a = { v: 1, packs: { got: 9, used: 6 }, dust: { got: 50, used: 40 }, claims: { day: '2026-12-03', n: 1, last: at(12, 3, 9) }, sets: { 'CP-T': { owned: { a: 1 } } } }
+  const b = { v: 1, packs: { got: 6, used: 2 }, dust: { got: 30, used: 0 }, petPacks: { claude: { got: 2, used: 1 } }, claims: { day: '2026-12-02', n: 4, last: at(12, 2, 20) }, sets: { 'CP-T': { owned: { a: 3, b: 1 } } } }
   const m = S.merge(a, b)
   assert.deepEqual(m.packs, { got: 9, used: 6 })
+  assert.deepEqual(m.dust, { got: 50, used: 40 })
+  assert.deepEqual(m.petPacks, { claude: { got: 2, used: 1 } })
   assert.deepEqual(m.claims, { day: '2026-12-03', n: 1, last: at(12, 3, 9) })
   assert.deepEqual(S.merge({ ...a, claims: { day: '2026-12-03', n: 3, last: at(12, 3, 15) } }, a).claims, { day: '2026-12-03', n: 3, last: at(12, 3, 15) })
-  assert.deepEqual(m.sets['CP-T'], { owned: { a: 3, b: 1 }, dustGot: 50, dustUsed: 40 })
+  assert.deepEqual(m.sets['CP-T'], { owned: { a: 3, b: 1 } })
+})
+test('老存档：各弹星屑加起来，包和卡不变；再读一遍不变', () => {
+  const old = { v: 1, packs: { got: 9, used: 6 }, claims: { day: null, n: 0, last: 0 }, sets: { A: { owned: { a: 2 }, dustGot: 50, dustUsed: 40 }, B: { owned: {}, dustGot: 30, dustUsed: 5 } } }
+  const m = S.merge(old, null)
+  assert.deepEqual(m.dust, { got: 80, used: 45 })
+  assert.deepEqual(m.packs, { got: 9, used: 6 })
+  assert.deepEqual(m.sets, { A: { owned: { a: 2 } } })
+  assert.deepEqual(S.merge(m, null), m)
+  assert.deepEqual(S.merge(old, m), m)
+  const spent = S.buy({ ...m, dust: { got: 200, used: 45 } }, list, 'all')
+  assert.equal(S.dustOf(S.merge(old, spent)), 55)       // 和旧的那份合并，花掉的 100 不回来
+  assert.deepEqual(S.merge(spent, old), S.merge(old, spent))
+})
+test('存档里既有通用星屑、又有各弹剩下的旧星屑：只认通用的', () => {
+  const m = S.merge({ ...S.empty(), dust: { got: 70, used: 20 }, sets: { A: { owned: { a: 1 }, dustGot: 500, dustUsed: 5 } } }, null)
+  assert.deepEqual(m.dust, { got: 70, used: 20 })
+  assert.deepEqual(m.sets, { A: { owned: { a: 1 } } })
+})
+test('merge：只买了专包、一张卡都没有的存档也留着；坏数字当 0', () => {
+  const m = S.merge({ ...S.empty(), petPacks: { claude: { got: 2, used: 1 }, gpt: { got: -1, used: 'x' }, kimi: 3 } }, S.empty())
+  assert.equal(S.packsLeft(m, 'claude'), 1)
+  assert.equal(S.packsLeft(m, 'gpt'), 0)
+  assert.equal(S.packsLeft(m, 'kimi'), 0)
 })
 test('merge：坏数据当没有，两边都坏返回 null', () => {
   const ok = S.claim(S.empty(), at(12, 20))
@@ -116,11 +156,12 @@ test('merge：坏数据当没有，两边都坏返回 null', () => {
   assert.equal(S.merge(null, 42), null)
 })
 test('merge：弹名、卡号是 toString / constructor 这类名字也不出错，两边顺序结果一样', () => {
-  const bad = JSON.parse('{"v":1,"packs":{"got":3,"used":0},"claims":{"day":"2026-12-20","n":1,"last":0},"sets":{"toString":{"owned":{"constructor":1},"dustGot":5,"dustUsed":0}}}')
+  const bad = JSON.parse('{"v":1,"packs":{"got":3,"used":0},"petPacks":{"toString":{"got":2,"used":0},"__proto__":{"got":9,"used":0}},"claims":{"day":"2026-12-20","n":1,"last":0},"sets":{"toString":{"owned":{"constructor":1},"dustGot":5,"dustUsed":0}}}')
   const a = S.merge(bad, S.empty()), b = S.merge(S.empty(), bad)
   assert.deepEqual(a, b)
-  assert.deepEqual(a.sets.toString, { owned: { constructor: 1 }, dustGot: 5, dustUsed: 0 })
-  assert.equal(S.dustOf(a, 'toString'), 5)
-  assert.equal(S.dustOf(S.empty(), 'constructor'), 0)
+  assert.deepEqual(a.sets.toString, { owned: { constructor: 1 } })
+  assert.equal(S.dustOf(a), 5)
+  assert.equal(S.packsLeft(a, 'toString'), 2)
+  assert.equal(S.packsLeft(S.empty(), 'constructor'), 0)
   assert.deepEqual(S.progress(S.empty(), 'toString', [{ key: 'constructor', tier: 'R', pets: [] }]), { have: 0, total: 1 })
 })
