@@ -226,6 +226,9 @@ def pack(dan, min_app=None):
     nbg = ART / "抽卡" / "N卡背景" / "成品" / "N卡背景__v1.png"   # loki 定的 v1
     data = {"弹": dan, "总数": total, "卡": cards, "N卡": ncards,
             "N卡背景": "img/" + put(nbg) if nbg.exists() else None, "卡包": covers}
+    bg = ART / "抽卡" / f"{dan}-背景" / "成品" / "背景.png"   # 这一弹自己的卡册背景；没有就用程序自带的
+    if bg.exists():
+        data["背景"] = "img/" + put(bg)
     (out / "cards.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
     version = packs.version_of(out)
     (out / packs.STAMP).write_text(json.dumps({"id": dan, "version": version}), encoding="utf-8")

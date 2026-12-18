@@ -150,6 +150,30 @@ class PackParts(unittest.TestCase):
         self.pack()
         self.assertEqual([x["id"] for x in self.index()["sets"]], ["CP-00", "CP-T"])
 
+    def test_no_background_by_default(self):
+        self.pack()
+        self.assertNotIn("背景", json.loads((self.out / "cards.json").read_text()))
+
+    def test_set_background_goes_into_pack(self):
+        self.pack()
+        v1 = self.index()["sets"][0]["version"]
+        bg = self.t / "art" / "抽卡" / "CP-T-背景" / "成品"   # 只有成品，没有卡单.json：不报错、不算卡
+        bg.mkdir(parents=True)
+        src = Image.frombytes("RGB", (96, 64), os.urandom(96 * 64 * 3))
+        src.save(bg / "背景.png")
+        self.pack()
+        data = json.loads((self.out / "cards.json").read_text())
+        self.assertEqual(len(data["卡"]), 6)
+        self.assertRegex(data["背景"], r"^img/[0-9a-f]{12}\.webp$")
+        got = Image.open(self.out / data["背景"]).convert("RGB")
+        self.assertEqual(list(got.getdata()), list(src.getdata()))
+        names = set()
+        for p in self.index()["sets"][0]["parts"]:
+            with zipfile.ZipFile(self.out.parent / "release" / p["file"]) as z:
+                names |= set(z.namelist())
+        self.assertIn("CP-T/" + data["背景"], names)
+        self.assertNotEqual(self.index()["sets"][0]["version"], v1)
+
     def test_skin_n_card_sprite_goes_into_pack(self):
         self.pack()
         n = {c["卡号"]: c for c in json.loads((self.out / "cards.json").read_text())["N卡"]}
