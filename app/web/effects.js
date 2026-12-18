@@ -102,7 +102,7 @@ const floatingGlyphs = ['A', 'あ', '{ }', '∑', '文'].map((g, i) =>
 const terminal = (() => {
   const x = 430, y = 40
   const lines = ['$ npm test', '✓ 12 passed', '$ git add .'].map((l, i) =>
-    `<text x="${x + 10}" y="${y + 30 + i * 18}" font-size="14" fill="${i === 1 ? '#7CFC9A' : '#e8e8e8'}" font-family="monospace" opacity="0">${l}<animate attributeName="opacity" values="0;0;1;1" keyTimes="0;${(i * 0.25).toFixed(2)};${(i * 0.25 + 0.05).toFixed(2)};1" dur="3s" ${loop}/></text>`,
+    `<text x="${x + 10}" y="${y + 30 + i * 18}" font-size="14" fill="${i === 1 ? '#7CFC9A' : '#e8e8e8'}" font-family="monospace" class="terminal-line-${i}">${l}</text>`,
   ).join('')
   return `<g><rect x="${x}" y="${y}" width="130" height="86" rx="8" fill="#262626" stroke="#fff" stroke-width="3"/>` +
     `<circle cx="${x + 12}" cy="${y + 11}" r="4" fill="#ff5f56"/><circle cx="${x + 24}" cy="${y + 11}" r="4" fill="#ffbd2e"/><circle cx="${x + 36}" cy="${y + 11}" r="4" fill="#27c93f"/>${lines}` +

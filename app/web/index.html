@@ -63,6 +63,15 @@ html.aura-off #aura, html.aura-off .aura-rings { display: none; }
 #fx { position: absolute; inset: 0; transition: opacity .3s; pointer-events: none; }
 /* 闲着久了：身边的特效淡出（见「特效省电」） */
 #fx.rest { opacity: 0; transition: opacity 1.2s; }
+/* 小终端每 3 秒重复一次，三行分别在 0、750、1500ms 开始淡入，用时 150ms。
+   只变透明度，交给 CSS，避免文字静止时仍每帧重算整张 SVG。主特效和多会话卡片共用。 */
+.terminal-line-0 { animation: terminal-first 3s linear infinite; }
+.terminal-line-1 { animation: terminal-second 3s linear infinite; }
+.terminal-line-2 { animation: terminal-third 3s linear infinite; }
+@keyframes terminal-first { 0% { opacity: 0 } 5%, 100% { opacity: 1 } }
+@keyframes terminal-second { 0%, 25% { opacity: 0 } 30%, 100% { opacity: 1 } }
+@keyframes terminal-third { 0%, 50% { opacity: 0 } 55%, 100% { opacity: 1 } }
+html.tucked #fx *, html.tucked #cards *, body.parked #stage *, #fx.rest * { animation-play-state: paused; }
 /* 看不见（被挡住、锁屏）：所有动画暂停 */
 html.frozen *, html.frozen *::before, html.frozen *::after { animation-play-state: paused !important; }
 /* 多会话：每个正在干活的对话一张小卡片，放在桌宠两侧 / 四个角 */
@@ -340,8 +349,8 @@ const char = () => manifest.characters[charId]
 // 是的话它的状态 / 多会话 / 庆祝也由她来演
 const standsIn = id => StandIn.covers(manifest?.characters?.[charId]?.reactTo, charId, id)
 const linesOf = p => (char()?.lines && char().lines[p]) || LOCAL_LINES[p]
-function framesFor(p) {
-  const c = char(); if (!c) return []
+function framesFor(p, c = char()) {
+  if (!c) return []
   for (let q = p, i = 0; q && i < 4; q = POSE_FALLBACK[q], i++) if (c.poses[q]) return c.poses[q]   // 没画的顺着替补往下找
   return c.poses.idle || c.poses.default || []
 }
@@ -919,13 +928,6 @@ function show(p, urgent) {
 // ---- 由 Swift 调用 ----
 function init(m) {
   manifest = m
-  // 预加载失败也报（页面里的监听收不到）。额外那只只演她自己：只预加载她的立绘。以前每个窗口都把所有角色的几百张全读一遍，
-  // 集合时一下开七八个窗口就是几千次读文件，人物要用的那几张排在后面，卡好几秒（#59）
-  const own = role === 'companion' && roleInfo?.character
-  for (const [id, c] of Object.entries(m.characters)) {
-    if (own && id !== own) continue
-    for (const list of Object.values(c.poses)) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }
-  }
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
   if (characterTarget && manifest.characters[characterTarget]) return
@@ -971,7 +973,10 @@ function arrivalGreeting(id, c, busy) {
 }
 // 举手答到：有专属图就用（art/姿态/roll_call.md），没有用 proud；show 会按 TRANSIENT 回到常态。正在干活不换图、只说
 function rollCall(c, busy) { if (!busy) show(hasPose('roll_call') ? 'roll_call' : 'proud', true); say(`${c.name}到！`) }
-const busyNow = () => { const s = charState[charId]; return !!(s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle') }
+function busyNow(id = charId) {
+  const s = charState[id]
+  return !!(s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle')
+}
 // 由主桌宠调（companionCall）：集合时她已经站着（干活冒出来的、程序开着就在的），不另开窗口，就地答到。演彩蛋、道别、更新时不答
 function answerRoll() {
   const c = char()
@@ -989,6 +994,7 @@ function arriveNow() {
   stage.style.transition = ''
   holdForArrival()
   document.body.classList.remove('parked')
+  applyFxRate()
   const p = $('poof'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go')
   setTimeout(() => {
     // 先换上答到的图、说好话（气泡藏着），图解码好了人、名字、气泡一起出来（#59）
@@ -1033,6 +1039,10 @@ function setCharacter(id, quiet) {
   }
   dropTimers()
   characterTarget = id
+  // init 先选第一个角色，外壳随即恢复上次的角色。等目标稳定后再利用冒烟的 330ms 预读。
+  setTimeout(() => {
+    if (generation === characterGeneration && characterTarget === id) preloadArrival(id)
+  }, 32)
   if (role === 'main' && companionsRunning()) updateCompanions()   // 换成了站着的那只的角色：马上对调，和她同时噗
   endMulti()
   characterTimeout(refreshMulti, 700, id, generation)   // 换过去的角色如果也有好几个对话在干活，接着演
@@ -1055,7 +1065,7 @@ function setCharacter(id, quiet) {
     setBlinkSrc(c.blink)
     $('caption').textContent = c.name
     const s = charState[id]
-    const busy = s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle'
+    const busy = busyNow(id)
     setPose(busy ? s.pose : restPose(), true)
     if (busy) watchStuck()   // 接着演她自己的活：卡住兜底按她自己的时间重新算
     if (busy && s.pose === 'listening') thinkTimer = characterTimeout(() => show('thinking'), LISTEN_TO_THINKING)
@@ -1192,6 +1202,7 @@ function setTucked(side, peek = false) {
   tucked = side; tuckedPeek = !!side && !!peek
   const cl = document.documentElement.classList
   cl.toggle('tucked', !!side)
+  applyFxRate()
   cl.toggle('tucked-left', side === 'left'); cl.toggle('tucked-right', side === 'right')
   cl.toggle('tucked-art', !!side && !!char()?.poses?.[`edge_${side}`])
   clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
@@ -1227,12 +1238,28 @@ function slideFrom(before, edge) {
   if (img.complete && img.naturalWidth) run()   // 新图已经解码好（预加载过）：马上量
   else img.addEventListener('load', run, { once: true })
 }
+// 只预读马上要显示的图。不能在 init 里遍历整份清单：换装、改名和皮肤下载也会重新交清单。
+function preloadSprites(urls) {
+  for (const url of new Set(urls)) {
+    if (!url) continue
+    const image = new Image()
+    // 离开 DOM 的预读错误不会冒到页面上的监听器。
+    image.onerror = () => window.chrome?.webview?.postMessage({ imageError: url })
+    image.src = url
+  }
+}
+function preloadArrival(id) {
+  const c = manifest.characters[id]
+  const target = busyNow(id) ? charState[id].pose : quota[id]?.low ? 'tired' : 'idle'
+  preloadSprites([framesFor(target, c)[0], c.blink])
+}
 // 贴边、探出来、待机的图先载入好：换图时不会有一两帧空白（闪一下）
 let preloaded = null
 function preloadEdges() {
   if (preloaded === charId) return
   preloaded = charId
-  for (const p of ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired']) for (const u of framesFor(p)) { const i = new Image(); i.src = u }
+  const poses = ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired']
+  preloadSprites(poses.flatMap(p => framesFor(p)).filter(url => url !== currentUrl))
 }
 // 正在显示的立绘实际画出来的范围（object-fit: contain，按 object-position 对齐）
 function shownRect() {   // 画布坐标
@@ -1368,9 +1395,17 @@ function watchStuck() {
 // - 窗口看不见（被挡住、锁屏、屏幕休眠）：外壳调 setPageHidden(true)，全部暂停
 const RESTING = new Set(['idle', 'tired', 'sleeping'])
 let powerSave = false, fxResting = false, pageHidden = false, fxClock = null, fxFps = 0, restTimer = null
+// 只在特效内容变化时找需要手动推进的 SVG。空场景、纯 CSS 动画都不用帧循环。
+let timedEffects = []
+function refreshEffects() {
+  timedEffects = [...document.querySelectorAll('#fx svg, #cards svg')]
+    .filter(s => s.querySelector('animate, animateTransform, animateMotion'))
+  fxTick()   // 新插入的 SVG 即使藏着也要立即暂停它自己的时钟
+  applyFxRate()
+}
 function fxTick() {
   const now = performance.now()
-  for (const s of document.querySelectorAll('#fx svg, #cards svg')) {
+  for (const s of timedEffects) {
     if (s._fxT === undefined) { s.pauseAnimations(); s._fxT = s.getCurrentTime(); s._fxS = now }
     else if (!s.animationsPaused()) {
       // 窗口藏起来再露出来（macOS 切换桌面、被挡住又露出）时，WebKit 会自己把暂停的 SVG 动画重新开起来：
@@ -1378,20 +1413,23 @@ function fxTick() {
       // 重新停住，从上一帧的时间接着走（也不跨过藏起来的那段）
       s.pauseAnimations(); s._fxT = s._fxLast ?? s.getCurrentTime(); s._fxS = now
     }
+    // 隐藏期间的会话更新也会触发观察器，只接管新图，已停下的图不能跟着快进。
+    if (!fxFps && s._fxLast !== undefined) continue
     s._fxLast = s._fxT + (now - s._fxS) / 1000
     s.setCurrentTime(s._fxLast)
   }
 }
 function applyFxRate() {
-  const fps = pageHidden ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
+  const suspended = pageHidden || tucked || document.body.classList.contains('parked') || !timedEffects.length
+  const fps = suspended ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
   document.documentElement.classList.toggle('frozen', pageHidden)
   if (fps === fxFps && (fps === 0 || fxClock)) return
   // 停过表（藏起来、闲着歇了）再开：从停下时的那一帧接着走，不一下子跳过停着的那段
-  if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of document.querySelectorAll('#fx svg, #cards svg')) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }
+  if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of timedEffects) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }
   fxFps = fps
   clearInterval(fxClock); fxClock = null
-  fxTick()   // 新出现的先接管（停住自己的时钟）
+  if (!fps && fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0 }
   if (fps > 0) {
     // 跟着屏幕刷新出帧（隔几帧出一帧），节拍均匀；单用定时器和屏幕刷新对不齐，一帧停得长一帧停得短，移动的文字、画笔看着一抖一抖
     if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop)
@@ -1408,8 +1446,8 @@ function fxLoop(t) {
   if (t - fxLast >= 1000 / fxFps - 4) { fxLast = t; fxTick() }
   fxRaf = requestAnimationFrame(fxLoop)
 }
-// 新画上去的特效马上接管，别先按 60 帧跑一下
-new MutationObserver(() => fxTick()).observe(document.getElementById('stage'), { childList: true, subtree: true })
+const fxObserver = new MutationObserver(refreshEffects)
+for (const id of ['fx', 'cards']) fxObserver.observe($(id), { childList: true, subtree: true })
 function noteRest(p) {
   clearTimeout(restTimer)
   if (fxResting) { fxResting = false; applyFxRate() }
@@ -1537,6 +1575,9 @@ function startMulti() {
   clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer); clearTimeout(stuckTimer)
   multi = { side: 'left', cards: new Map(), order: [], busy: 0, asking: false }
   $('fx').classList.add('hide')
+  // 等 300ms 的淡出播完再清掉底图，避免多会话时在卡片后面一直播放看不见的特效。
+  const owner = multi
+  setTimeout(() => { if (multi === owner) $('fx').replaceChildren() }, 300)
   multi.flipTimer = setInterval(() => { if (multi && !multi.asking) { multi.side = multi.side === 'left' ? 'right' : 'left'; multiPose() } }, SESSION_FLIP)
   chatterLater()
 }
@@ -1579,7 +1620,10 @@ function endMulti() {
   shownAt = 0
   // 回到只剩的那一个对话的样子（没有就是待机）
   const left = Object.values(currentSessions()).filter(e => sessionKind(e, Date.now() / 1000) === 'work' || sessionKind(e, Date.now() / 1000) === 'ask')
+  const previous = pose
   show(left.length ? left[0].pose : 'idle', true)
+  // 多会话和剩下的单个会话可能都在等回答，姿势没变时 setPose 不会重建已淡出的特效。
+  if (pose === previous && $('fx').classList.contains('hide')) setFx(pose, true)
   watchStuck()
 }
 
@@ -2735,6 +2779,7 @@ function playEgg(force) {
   if (!eggId) return false
   if (!force && pose !== 'idle') return false
   const host = charId
+  preloadSprites([framesFor('pop', manifest.characters[eggId])[0]])
   const mine = egg = { host, timers: [], waiting: false }
   hideNews()   // 演彩蛋时「新功能」卡片收起
   clearTimeout(revertTimer); clearTimeout(pending)
