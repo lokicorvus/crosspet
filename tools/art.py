@@ -218,7 +218,36 @@ def write_dress_prompt(batch, item, ch, pose, src):
     p.write_text("\n".join(md))
 
 
+def update_reference_prompt(batch, item):
+    """有逐张指定附件的换装工单，退回时保留同动作底图、特例和原提示词，仅更新反馈。"""
+    p = batch_dir(batch) / "提示词" / f"{item['char']}__{item['pose']}.md"
+    if not p.is_file():
+        raise ValueError(f"原提示词缺失，请恢复 {p.name}，以免丢掉动作底图")
+    head, sep, body = p.read_text().partition("\n## 提示词\n")
+    heading = "## 上次退回的原因（这次一定要改掉）"
+    head = head.split("\n" + heading, 1)[0].rstrip()
+    refs = re.findall(r"^\s*\d+[.、)]\s*`([^`]+)`", head, re.M)
+    if not sep or not body.strip() or refs != [r["path"] for r in item["references"]]:
+        raise ValueError(f"{p.name} 的附件或提示词已变化，请核对再退回")
+    if item.get("notes"):
+        head += "\n\n" + heading + "\n\n" + "\n".join("- " + " ".join(n.splitlines()) for n in item["notes"])
+    p.write_text(head + "\n" + sep + body)
+
+
+def original_pose_ref(item):
+    """从工单原附件里找原版同动作，允许 reading-2 等有版本号的成品。"""
+    for r in item.get("references", []):
+        f = Path(r["path"])
+        if (len(f.parts) == 3 and f.parts[0] == "characters" and f.parts[1] not in ("..", item["char"])
+                and re.fullmatch(re.escape(item["pose"]) + r"(?:-\d+)?\.webp", f.name)
+                and (ROOT / f).is_file()):
+            return ROOT / f
+    return None
+
+
 def write_prompt(batch, st, item):
+    if item.get("references"):
+        return update_reference_prompt(batch, item)
     ch, pose = read_character(item["char"]), read_pose(item["pose"], item["char"])
     src = dress_source(ch, pose)
     if src:
@@ -459,6 +488,9 @@ def write_sheet(batch, st):
             figs.append(fig(f"v{v}", f, btn, "on" if on else ""))
         if not figs:
             figs.append(fig("还没画", None))
+        original = original_pose_ref(i)
+        if original:
+            figs.append(fig(f"原版 · {original.stem}", original))
         figs.append(fig("现在用的", CHARACTERS / cid / f"{pose}.webp", cls="ref"))
         spec = read_pose(pose, cid)
         if spec["base"]:
