@@ -436,7 +436,7 @@ function buildChips() {
 let index, installed = {}, appVersion = ''   // index：undefined 还没回来，null 取不到
 let dl = {}        // 队列报上来的：{ [弹]: { state, pct, error } }
 let outside = {}   // 不是这个页面的队列在下的（窗口打开前就开始了）：{ [弹]: { state, pct, error } }
-let need = {}      // 空间不够时外壳给的还差多少字节（现在两端都不给；给了就显示）
+let need = {}      // 空间不够时外壳给的还差多少字节（两端在空间不够时都会给；给了就显示）
 const DL = DEV && (location.search.match(/[?&]dl=(\w+)/) || [])[1]
 const dlQueue = CardsDownload.createQueue({ send: m => sendPack(m), report: r => { dl = r; renderDl() } })
 function setCardsIndex(j) {
@@ -505,10 +505,9 @@ function setLine(r, first) {
 }
 function renderDl() {
   const none = !sets.length, lines = []
-  if (!gotCards) {}
-  else if (none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
-  else if (none && index === null) lines.push(dlLine('连不上，稍后再试', '重试', () => { index = undefined; askIndex(); renderDl() }))
-  else for (const r of CardsDownload.rows(index, installed, appVersion)) {
+  if (gotCards && none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
+  else if (gotCards && none && index === null) lines.push(dlLine('连不上，稍后再试', '重试', () => { index = undefined; askIndex(); renderDl() }))
+  else if (gotCards) for (const r of CardsDownload.rows(index, installed, appVersion)) {
     const el = setLine(r, none)
     if (!el) continue
     const st = outside[r.id] || dl[r.id] || {}
