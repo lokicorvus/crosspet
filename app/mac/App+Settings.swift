@@ -150,10 +150,7 @@ extension App {
         w.contentView!.addSubview(v)
         settingsWindow = w
         settingsWeb = v
-        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
-            self?.settingsWeb = nil
-            self?.settingsWindow = nil
-        }
+        w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
     }

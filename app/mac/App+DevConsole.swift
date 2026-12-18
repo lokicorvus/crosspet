@@ -30,13 +30,7 @@ extension App {
         w.contentView!.addSubview(v)
         devWindow = w
         devWeb = v
-        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
-            guard let self else { return }
-            self.pauseRealEvents = false
-            self.js("devRelease()")
-            self.devWeb = nil
-            self.devWindow = nil
-        }
+        w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
     }

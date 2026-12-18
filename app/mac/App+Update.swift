@@ -222,6 +222,8 @@ extension App {
             devJS("setAppInfo(\(data)); boot(\(manifestJSON))")
             return
         }
+        // 辅助窗口刚打开就关闭时，迟到的导航完成回调不能重新初始化主桌宠。
+        guard webView === web else { return }
         ready = true
         js("restoreFriendship(\(savedFriendshipJSON()))")   // 在 init（loadCharacters 里）之前：init 发给设置页的友谊行就是并好的
         js("restoreNotebook(\(savedNotebookJSON()))")       // 小本子同上（init 完页面看要不要补算）

@@ -124,11 +124,7 @@ extension App {
         w.contentView!.addSubview(v)
         cardsWindow = w
         cardsWeb = v
-        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
-            self?.cardsWeb = nil
-            self?.cardsWindow = nil
-            self?.refreshCardsBadge()   // 关窗口时可能刚领过包：菜单上的点跟着更新
-        }
+        w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
     }

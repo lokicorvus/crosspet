@@ -17,8 +17,13 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         didSet { followEventGeneration &+= 1 }   // 同 id 的手动选择也要让旧事件答复失效。
     }
 
-    let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("CrossPet", isDirectory: true)
+    let root: URL
+    init(root: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("CrossPet", isDirectory: true)) {
+        self.root = root
+        super.init()
+    }
+
     var charactersDir: URL { root.appendingPathComponent("characters") }
 
     var characterIds: [String] = []           // 可切换的角色（不含彩蛋）
