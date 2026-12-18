@@ -131,7 +131,9 @@ extension App {
         if let w = settingsWindow {
             if let tab { settingsWeb?.evaluateJavaScript("showTab(\(quote(tab)))", completionHandler: nil) }
             NSApp.activate(ignoringOtherApps: true)
+            if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
+            settingsVisibilityChanged()
             return
         }
         pendingSettingsTab = tab
@@ -153,6 +155,7 @@ extension App {
         w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+        settingsVisibilityChanged()
     }
 
     func settingsState() -> [String: Any] {

@@ -185,7 +185,8 @@ html.tucked .mini { visibility: hidden; }`
       m.el.classList.toggle('lap', yes)
       for (const p of parts) { p.style.animationDelay = yes ? delay + 's' : ''; p.style.animationIterationCount = yes ? count : '' }
       if (yes) {
-        moving.set(m, { start: now(), offset: -delay * 1000, kind: runAnim(m, count === 'infinite') })
+        const busy = count === 'infinite'
+        moving.set(m, { start: now(), offset: -delay * 1000, busy, kind: runAnim(m, busy) })
         paintSteps()
       }
     }
@@ -274,12 +275,23 @@ html.tucked .mini { visibility: hidden; }`
         const keep = new Set(next.map(c => c.id))
         for (const [id, m] of members) if (!keep.has(id)) { stop(m); m.el.remove(); members.delete(id) }
         order = next.map(c => members.get(c.id) || members.set(c.id, make(c)).get(c.id))
-        next.forEach((c, i) => {   // 换衣服只换图，不重建、不打断动画
+        let refreshSteps = false
+        next.forEach((c, i) => {   // 换衣服不重建，也不打断其他小帮手的动画
           const m = order[i]
           if (m.sheet !== c.sheet) { m.sheet = c.sheet; m.spr.style.backgroundImage = `url("${c.sheet.replace(/"/g, '%22')}")` }
+          const move = c.move || 'run'
+          if (m.move !== move) {
+            m.el.classList.remove('m-' + m.move)
+            m.el.classList.add('m-' + move)
+            m.move = move
+            // 绕圈途中换装，保留起点和前后遮挡，只换走法与精灵格。
+            const run = moving.get(m)
+            if (run) { run.kind = runAnim(m, run.busy); refreshSteps = true }
+          }
           m.spot = spotOf(c, i)
         })
         if (!same) render()
+        else if (refreshSteps) paintSteps()
       },
       setMood(m) { if (m === mood) return; mood = m; render() },
       setOn(v) { if (!!v === on) return; on = !!v; render() },
@@ -294,10 +306,10 @@ html.tucked .mini { visibility: hidden; }`
   }
 
   // 移动方式按原版：gpt 飞，gemini、glm 扑，其他跑（deepseek 试过游，loki 觉得还是跑步好看）。
-  // 皮肤另说的（MOVE_SKIN）：穿着它、用的又是它自己那套图时按皮肤的。连体衣的翅膀只是衣服上的装饰，跑着走不飞；
+  // 皮肤另说的（MOVE_SKIN）：穿着它、用的又是它自己那套图时按皮肤的。连体衣的翅膀是装饰；反重力这套画的是直立跑步和抱书跑，没有扑跳帧。
   // 皮肤没有自己的图、借原版那套时，帧是原版画的，照原版的走
   const MOVE = { gpt: 'fly', gemini: 'pounce', glm: 'pounce' }
-  const MOVE_SKIN = { 'gpt-onesie': 'run' }
+  const MOVE_SKIN = { 'gpt-onesie': 'run', 'gemini-antigravity': 'run' }
   const moveOf = (id, c) => (c && c.skin && MOVE_SKIN[c.skin] && c.poses && c.poses.mini && c.poses.mini[0] ? MOVE_SKIN[c.skin] : MOVE[id] || 'run')
 
   // 小帮手的图：先看姿态 mini；没有且穿着皮肤，就把皮肤目录的 idle 路径换成原角色的 mini.webp；都没有就是没有

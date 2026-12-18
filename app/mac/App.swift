@@ -86,7 +86,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             syncCompanionWindows()
         }
     }
-    var userHidden: Bool { petVisibility != .visible }
+    // 在设置里可以预览待命中的桌宠，手动隐藏始终优先。预览不修改原来的待命状态。
+    var userHidden: Bool { petVisibility == .manual || (petVisibility == .standby && !previewingSettings) }
     var hotKeyRef: EventHotKeyRef?
     var hotKeyHandlerInstalled = false
     var hotkeyFailed = false

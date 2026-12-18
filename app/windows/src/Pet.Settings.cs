@@ -175,8 +175,14 @@ namespace CrossPet
         /// <summary>tab：停在哪个标签页（null = 上次看的那页）；窗口已经开着就切过去</summary>
         void OpenSettings(string tab = null)
         {
-            if (settings == null) { settings = new SettingsWindow(this, env); settings.Closed += () => settings = null; }
+            if (settings == null)
+            {
+                settings = new SettingsWindow(this, env);
+                settings.PreviewChanged += ApplyLayer;
+                settings.Closed += () => { settings = null; ApplyLayer(); };
+            }
             settings.Show();
+            ApplyLayer();
             if (tab != null) settings.ShowTab(tab);
         }
 

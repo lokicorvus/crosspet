@@ -23,6 +23,18 @@ from app.linux import desktop_apps, lang, paths, placement, tray  # noqa: E402
 from app.linux.placement import Rect  # noqa: E402
 
 
+class SettingsPreviewTests(unittest.TestCase):
+    def test_preview_uses_only_visible_settings(self):
+        app = types.SimpleNamespace(layer_mode="normal", settings_win=None)
+        layer = linux_app.CrossPetApp.effective_layer
+        self.assertEqual(layer(app), "bottom")
+        app.settings_win = types.SimpleNamespace(get_mapped=lambda: True)
+        self.assertEqual(layer(app), "overlay")
+        app.settings_win.get_mapped = lambda: False
+        self.assertEqual(layer(app), "bottom")
+        self.assertEqual(app.layer_mode, "normal")
+
+
 class GatherPlacementV143Tests(unittest.TestCase):
     def test_side_shares_and_core_rect_match_upstream(self):
         self.assertEqual(placement.SIDE_SHARES, (0.0, 0.065, 0.12, 0.16, 0.19))
@@ -283,6 +295,14 @@ class DesktopAppsTests(unittest.TestCase):
             self.assertFalse(res.ok)
             self.assertFalse(res.found)
 
+    def test_ai_targets_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            for app in ["mail", "cursor", "cursor-url-handler", "my-model", "ollama"]:
+                (folder / f"{app}.desktop").write_text(
+                    f"[Desktop Entry]\nType=Application\nName={app}\nExec={app}\n", encoding="utf-8")
+            entries = desktop_apps.ai_targets(desktop_apps.installed_apps([folder]), {"my-model"}, {"ollama"})
+            self.assertEqual([e.desktop_id for e in entries], ["cursor", "my-model", "ollama"])
 
     def test_open_chosen_app(self):
         with tempfile.TemporaryDirectory() as tmp:

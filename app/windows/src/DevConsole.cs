@@ -127,11 +127,15 @@ namespace CrossPet
         readonly WebView2 web;
         public event Action Closed;
 
+        public bool Previewing => window.IsVisible && window.WindowState != WindowState.Minimized;
+        public event Action PreviewChanged;
+
         public SettingsWindow(Pet pet, CoreWebView2Environment env)
         {
             this.pet = pet;
             web = new WebView2();
             window = new Window { Title = Lang.T("CrossPet 设置"), Width = 560, Height = WindowSize.FitHeight(780), MinWidth = 420, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+            window.StateChanged += (_, __) => PreviewChanged?.Invoke();
             WebWindow.Attach(window, web, env, "settings.html", json =>
             {
                 if (Store.Json.DeserializeObject(json) is Dictionary<string, object> msg)
@@ -151,7 +155,12 @@ namespace CrossPet
             try { web.CoreWebView2.ExecuteScriptAsync($"showTab({Store.Json.Serialize(tab)})"); } catch { }
         }
 
-        public void Show() { window.Show(); window.Activate(); }
+        public void Show()
+        {
+            if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
+            window.Show();
+            window.Activate();
+        }
         /// <summary>在页面里执行一段代码（反馈页的 setFacts / onSent）</summary>
         public void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
         public void Push()

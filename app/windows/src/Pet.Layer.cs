@@ -87,6 +87,10 @@ namespace CrossPet
             SyncCompanionWindows();
         }
 
+        // 设置成为前台也能看到预览。用户选的层级、手动隐藏和待命状态都不改。
+        bool PreviewingSettings => settings?.Previewing == true;
+        bool ShouldFloat => ZOrderRule.Top(LayerMode, LayerMode == "ai" && AIActive(), frontIsShell, PreviewingSettings);
+
         void ApplyMainLayer()
         {
             if (Host == null || hwnd == IntPtr.Zero) return;
@@ -98,12 +102,13 @@ namespace CrossPet
                 hiddenForFullscreen = hide;
                 Store.Log(hide ? $"全屏中，先藏起来（前台 {Native.ForegroundExe()}）" : "退出全屏，出来了");
             }
-            SetConcealed(hide || agentStandby);
-            if (agentStandby) return;
-            var top = ZOrderRule.Top(LayerMode, LayerMode == "ai" && AIActive(), frontIsShell);   // 「跟着 AI」时前台是桌面也置顶（见 ZOrderRule.Top）
+            bool waiting = agentStandby && !PreviewingSettings;
+            SetConcealed(hide || waiting);
+            if (waiting) return;
+            var top = ShouldFloat;
             if (Host.Topmost == top || surfacing) return;
             // 原本被别的窗口挡着、要浮上来：先藏起来，换完层级再淡入（没被挡住就直接换，免得闪一下）
-            if (top && !hiddenForFullscreen && Native.Covered(hwnd)) { _ = Surface(); return; }
+            if (top && !PreviewingSettings && !hiddenForFullscreen && Native.Covered(hwnd)) { _ = Surface(); return; }
             Host.Topmost = top;
             if (top) Raise();
         }
@@ -117,6 +122,7 @@ namespace CrossPet
                 // 页面卡住时 sink() 可能一直不返回：最多等 1.5 秒，不然 surfacing 一直是 true，她再也不重算层级
                 await Task.WhenAny(Eval("sink()"), Task.Delay(1500));
                 await Task.Delay(50);
+                if (concealed || !ShouldFloat) return;
                 Host.Topmost = true;
                 Raise();
             }

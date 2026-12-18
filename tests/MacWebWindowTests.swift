@@ -39,7 +39,23 @@ struct MacWebWindowTests {
             try Data("<!doctype html><title>\(page)</title>".utf8).write(to: web.appendingPathComponent(page + ".html"))
         }
         _ = NSApplication.shared.setActivationPolicy(.prohibited)
+        let ids: Set<String> = ["com.example.mapped"]
+        let names: Set<String> = ["ollama"]
+        func eligible(_ id: String, _ name: String) -> Bool {
+            App.isAITarget(id, name: name, mapped: ids, names: names)
+        }
+        precondition(eligible("com.example.mapped", "自选助手") && eligible("com.openai.codex", "ChatGPT")
+            && eligible("com.qodercn.app", "Qoder") && eligible("x", "Ollama"))
+        precondition(!eligible("com.apple.mail", "Mail") && !eligible("com.anthropic.claude-code-url-handler", "Claude Code URL Handler")
+            && !eligible("com.qoder.helper", "Qoder Helper"))
+        print("PASS AI apps only")
         let app = App(root: root)
+        app.panel = NSPanel(contentRect: NSRect(x: 50, y: 60, width: 100, height: 120),
+                            styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        app.panel.isOpaque = false
+        app.panel.backgroundColor = .clear
+        defaults.register(defaults: ["layer": "ai", "hideFullscreen": false])
+        app.petVisibility = .standby
         app.integrated = []
         app.web = WKWebView()
         for page in pages {
@@ -50,6 +66,8 @@ struct MacWebWindowTests {
                     case "settings":
                         app.openSettingsAt(tab: "character")
                         refs = References(app.settingsWindow!, app.settingsWeb!)
+                        precondition(app.previewingSettings && app.panel.level == .floating)
+                        precondition(!app.userHidden && app.panel.alphaValue == 1)
                     case "cards":
                         app.openCardsTest()
                         refs = References(app.cardsWindow!, app.cardsWeb!)
@@ -66,9 +84,25 @@ struct MacWebWindowTests {
                     print("FAIL", page, "window", refs.window != nil, "web", refs.view != nil, "controller", refs.controller != nil)
                     exit(1)
                 }
+                precondition(!app.previewingSettings && app.userHidden && app.panel.alphaValue == 0)
                 precondition(!app.ready && !app.pauseRealEvents && app.pendingSettingsTab == nil)
                 print("PASS", page, early ? "early" : "loaded")
             }
         }
+        app.petVisibility = .manual
+        app.openSettingsAt(tab: nil)
+        precondition(app.userHidden && app.panel.alphaValue == 0)
+        app.settingsWindow?.close()
+        app.petVisibility = .visible
+        defaults.register(defaults: ["layer": "normal"])
+        app.openSettingsAt(tab: nil)
+        precondition(app.panel.level == .floating)
+        app.settingsWindow?.miniaturize(nil)
+        precondition(waitFor { !app.previewingSettings && app.panel.level == .normal })
+        app.openSettingsAt(tab: nil)
+        precondition(waitFor { app.previewingSettings && app.panel.level == .floating })
+        app.settingsWindow?.close()
+        precondition(app.panel.level == .normal && app.layerMode == "normal")
+        print("PASS settings preview, minimize, restore, close, standby and manual hide")
     }
 }

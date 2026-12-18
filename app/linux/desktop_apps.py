@@ -525,6 +525,17 @@ def installed_apps(search_dirs: list[Path] | None = None) -> list[DesktopEntry]:
     return sorted(out, key=lambda e: e.name.casefold())
 
 
+def ai_targets(entries: list[DesktopEntry], mapped: set[str], names: set[str]) -> list[DesktopEntry]:
+    """设置页只列已安装的桌面 AI。保留 installed_apps 用来启动用户以前选定的程序。"""
+    known = (set(KNOWN_DESKTOP_IDENTS) | mapped) - EXCLUDED_LAUNCH_IDENTS
+    return [
+        entry for entry in entries
+        if _norm(entry.desktop_id) not in EXCLUDED_LAUNCH_IDENTS
+        and (entry.name.casefold() in names
+             or any(_norm(ident) in known for ident in (entry.desktop_id, entry.wm_class, entry.exec_bin) if ident))
+    ]
+
+
 def open_chosen_app(desktop_id: str, wm_name: str, search_dirs: list[Path] | None = None) -> OpenAppResult:
     """打开用户给她选的程序：已经开着就切过去，没开就打开；删了就是没找到，不改开别的"""
     entry = next((e for e in installed_apps(search_dirs) if e.desktop_id == desktop_id), None)
