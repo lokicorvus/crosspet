@@ -166,6 +166,14 @@ static class Program
             && AntigravityQuota.CliDue("turnEnd", 25, null) && !AntigravityQuota.CliDue("turnEnd", 10, null)
             && AntigravityQuota.CliDue("tick", 120, 30) && !AntigravityQuota.CliDue("tick", 60, 30)
             && !AntigravityQuota.CliDue("tick", 200, null) && AntigravityQuota.CliDue("tick", 300, null));
+        {   // #95：查额度时 agy 会顺带起一个检查更新的进程，Windows 上闪黑框；只对 CrossPet 起的那次关掉
+            var psi = new System.Diagnostics.ProcessStartInfo("agy.exe", "usage --json");
+            AntigravityQuota.QuietCli(psi);
+            var wsl = AntigravityQuota.WslCliArgs("Ubuntu", "/home/u/.local/bin/agy");
+            Check("Gemini CLI：查额度时关掉 agy 的自动更新检查（本机、WSL 都关，#95）",
+                psi.EnvironmentVariables["AGY_CLI_DISABLE_AUTO_UPDATE"] == "true"
+                && wsl == "-d Ubuntu -e bash -lic \"AGY_CLI_DISABLE_AUTO_UPDATE=true exec '/home/u/.local/bin/agy' usage --json\"");
+        }
         object DeserializeJson(string s) => Js(JsonDocument.Parse(s).RootElement);
         var obj1 = AntigravityQuota.ExtractJsonObject("{warning}\n{\"status\":\"SUCCESS\"}\n", DeserializeJson);
         var obj2 = AntigravityQuota.ExtractJsonObject("I1207 init...\n{\n  \"status\": \"SUCCESS\",\n  \"x\": 1\n}\n", DeserializeJson);
