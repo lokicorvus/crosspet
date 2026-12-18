@@ -63,10 +63,14 @@ class PackParts(unittest.TestCase):
             {"编号": "N-gpt-x", "角色": "gpt-x", "立绘": "characters/gpt-x/idle.webp"}]}))
         self.out = self.t / "build" / "卡册" / "CP-T"
 
-    def pack(self):
+    def pack(self, *extra, version=None, ok=True):
         env = {**os.environ, "CROSSPET_ART_ROOT": str(self.t), "CROSSPET_PACK_PART_MB": "0.05"}
-        r = subprocess.run([sys.executable, str(TOOL), "pack", "CP-T"], env=env, capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        if version:
+            env["CROSSPET_VERSION"] = version   # 测试用：假装仓库 VERSION 是这个值
+        r = subprocess.run([sys.executable, str(TOOL), "pack", "CP-T", *extra], env=env, capture_output=True, text=True)
+        if ok:
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        return r
 
     def index(self):
         return json.loads((self.out.parent / "cards-index.json").read_text())
@@ -80,7 +84,7 @@ class PackParts(unittest.TestCase):
         self.assertGreater(len(s["parts"]), 1)
         self.assertEqual(s["size"], sum(p["size"] for p in s["parts"]))
         self.assertEqual(s["cards"], 6)
-        self.assertEqual(s["minApp"], (TOOL.parent.parent / "VERSION").read_text().strip())
+        self.assertEqual(s["minApp"], (TOOL.parent.parent / "VERSION").read_text().strip())   # 第一次打 = 仓库 VERSION
         self.assertEqual(s["version"], packs.version_of(out))
         stamp = json.loads((out / ".crosspet-pack.json").read_text())
         self.assertEqual(stamp, {"id": "CP-T", "version": s["version"]})
@@ -98,6 +102,28 @@ class PackParts(unittest.TestCase):
         self.assertEqual(sorted(got), sorted(rel for rel, _ in packs.files_of(out)))
         self.assertFalse((out.parent / "索引.json").exists())
         self.assertFalse((out.parent / "CP-T.zip").exists())
+
+    def test_min_app_first_pack_is_full_version(self):
+        self.pack(version="1.5.0-beta.2")
+        self.assertEqual(self.index()["sets"][0]["minApp"], "1.5.0-beta.2")
+
+    def test_min_app_kept_when_repacked_after_version_change(self):
+        self.pack(version="1.5.0")
+        self.pack(version="1.7.0")
+        self.assertEqual(self.index()["sets"][0]["minApp"], "1.5.0")
+
+    def test_min_app_option_changes_it(self):
+        self.pack(version="1.5.0")
+        self.pack("--min-app", "1.6.0", version="1.7.0")
+        self.assertEqual(self.index()["sets"][0]["minApp"], "1.6.0")
+        self.pack(version="1.8.0")
+        self.assertEqual(self.index()["sets"][0]["minApp"], "1.6.0")
+
+    def test_min_app_rejects_non_version(self):
+        r = self.pack("--min-app", "latest", ok=False)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("--min-app", r.stdout + r.stderr)
+        self.assertFalse((self.out.parent / "cards-index.json").exists())
 
     def test_same_input_same_parts(self):
         self.pack()

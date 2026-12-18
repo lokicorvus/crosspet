@@ -4,8 +4,9 @@
   python3 tools/gacha.py prompts <批次>   按 art/抽卡/<批次>/卡单.json 生成 提示词/ 和 任务.md
                                           （要重画的卡在卡单里加 "重画": "原因"，画完重画的那版后删掉这行；
                                           不用最新一版时加 "选用": "v1"）
-  python3 tools/gacha.py pack <弹>        把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>/ + 分卷 release/<弹>-<版本>-<n>.zip（每卷约 50MB，
-                                          CROSSPET_PACK_PART_MB 可改）+ cards-index.json（下载用的目录）
+  python3 tools/gacha.py pack <弹> [--min-app <版本>]  把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>/ + 分卷 release/<弹>-<版本>-<n>.zip（每卷约 50MB，
+                                          CROSSPET_PACK_PART_MB 可改）+ cards-index.json（下载用的目录）。
+                                          索引里这一弹的 minApp 沿用它原来的值，第一次打才取仓库 VERSION；这一弹要更新的程序才能用时，加 --min-app 1.6.0
   python3 tools/gacha.py install <弹> [数据目录]  把打好的弹包装进本机：<数据目录>/cards/<弹>/（下载做好之前试卡册用；
                                           数据目录默认 macOS ~/Library/Application Support/CrossPet、Windows %LOCALAPPDATA%\\CrossPet）
   python3 tools/gacha.py check <批次>     检查 成品/ 里每张卡图：有没有、尺寸是不是 1024x1536（卡单里写了 "横版": true 的是 1536x1024）
@@ -151,9 +152,12 @@ def chosen(d, c):
     return vs[-1] if vs else None
 
 
-def pack(dan):
+def pack(dan, min_app=None):
     """把一弹的成品打成弹包：build/卡册/<弹>/（cards.json + img/ 大图 + thumb/ 小图 + 版本记号），
-    再分卷打到 build/卡册/release/，并更新 build/卡册/cards-index.json。"""
+    再分卷打到 build/卡册/release/，并更新 build/卡册/cards-index.json。
+    索引里这一弹的 minApp：--min-app 给了就用它；否则沿用索引里原来的值；第一次打（索引里没有这一弹）取仓库 VERSION 原样（含 -beta.N）。"""
+    if min_app is not None and not re.fullmatch(r"\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?", min_app):
+        sys.exit(f"--min-app 要写成版本号（如 1.6.0 或 1.6.0-beta.1），收到：{min_app}")
     import hashlib, io, shutil, zipfile
     from PIL import Image
     sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -251,11 +255,14 @@ def pack(dan):
                 zf.writestr(item, f.read_bytes())
         parts.append({"file": z.name, "size": z.stat().st_size, "sha256": hashlib.sha256(z.read_bytes()).hexdigest()})
     num = re.search(r"(\d+)$", dan)
-    entry = {"id": dan, "name": f"第 {int(num.group(1))} 弹" if num else dan, "version": version,
-             "minApp": (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip(), "size": sum(p["size"] for p in parts),
-             "cards": len(cards), "parts": parts}
     idx_f = out.parent / "cards-index.json"
     idx = json.loads(idx_f.read_text(encoding="utf-8")) if idx_f.exists() else {"v": 1, "tag": "packs", "sets": []}
+    old = next((x["minApp"] for x in idx["sets"] if x["id"] == dan and x.get("minApp")), None)
+    # CROSSPET_VERSION 只给测试用，假装仓库 VERSION 是这个值
+    repo_version = os.environ.get("CROSSPET_VERSION") or (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip()
+    entry = {"id": dan, "name": f"第 {int(num.group(1))} 弹" if num else dan, "version": version,
+             "minApp": min_app or old or repo_version, "size": sum(p["size"] for p in parts),
+             "cards": len(cards), "parts": parts}
     idx["sets"] = sorted([x for x in idx["sets"] if x["id"] != dan] + [entry], key=lambda x: x["id"])
     idx_f.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
     by = {r: sum(1 for c in cards if c["稀有度"] == r) for r in RARITY}
@@ -289,6 +296,8 @@ def install(dan, dest=None):
 
 if __name__ == "__main__":
     cmds = {"prompts": prompts, "check": check, "pack": pack, "install": install}
+    if len(sys.argv) == 5 and sys.argv[1] == "pack" and sys.argv[3] == "--min-app":
+        sys.exit(pack(sys.argv[2], min_app=sys.argv[4]))
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in cmds or (len(sys.argv) == 4 and sys.argv[1] != "install"):
         sys.exit(__doc__)
     sys.exit(cmds[sys.argv[1]](*sys.argv[2:]))
