@@ -14,7 +14,7 @@ function mulberry32(s) {
 }
 
 // 一个玩家集齐要几天（到 MAX_DAYS 还没齐按 MAX_DAYS 算）。
-// 每天：8、11、14、17 点各领一次（领满 4 次），每次把包全开掉；星屑够就买综合包（比角色包每张便宜）接着开
+// 每天：8、11、14、17 点各领一次（领满 4 次），每次有包就开；没包了、星屑够就买一个综合包（比角色包每张便宜）接着开
 function playOne(list, rng) {
   let s = Store.empty()
   const start = new Date(2027, 0, 1).getTime()
@@ -22,7 +22,11 @@ function playOne(list, rng) {
     for (const h of [8, 11, 14, 17]) {
       const next = Store.claim(s, start + (day - 1) * 86_400_000 + h * 3_600_000)
       if (next) s = next
-      while (Store.canOpen(s, SET, list, 'all')) s = Store.open(s, SET, list, 'all', rng).state
+      for (;;) {
+        if (Store.canOpen(s, list, 'all')) s = Store.open(s, SET, list, 'all', rng).state
+        else if (Store.canBuy(s, list, 'all')) s = Store.buy(s, list, 'all')
+        else break
+      }
     }
     const p = Store.progress(s, SET, list)
     if (p.have === p.total) return day

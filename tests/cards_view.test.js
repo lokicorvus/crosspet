@@ -32,20 +32,28 @@ test('cardName：一人、两人、全员、没人', () => {
 })
 test('album：按编号排、N 卡在后，按 pet / 档位筛，带张数', () => {
   const m = V.model(set, '../', names)
-  const s = { ...S.empty(), sets: { 'CP-T': { owned: { 'R-claude-01': 2 }, dustGot: 0, dustUsed: 0 } } }
+  const s = { ...S.empty(), sets: { 'CP-T': { owned: { 'R-claude-01': 2 } } } }
   const all = V.album(m, s, {})
   assert.equal(all.at(-1).tier, 'N')
   assert.equal(all.find(c => c.key === 'R-claude-01').have, 2)
   assert.deepEqual(V.album(m, s, { pet: 'deepseek', tier: 'R' }).map(c => c.key), ['R-deepseek-01'])
 })
-test('shop：免费包优先；没包时综合包标 100；角色包 300、5 张', () => {
+test('myPacks：只列手上有的，综合包在前，这一弹没有的角色排最后、不能开', () => {
   const m = V.model(set, '../', names), list = R.cardList(data)
-  const s = S.claim(S.empty(), at(12, 20, 9))
+  const s = { ...S.empty(), packs: { got: 2, used: 0 }, petPacks: { nobody: { got: 1, used: 0 }, claude: { got: 1, used: 0 }, gpt: { got: 1, used: 1 } } }
+  const a = V.myPacks(s, m, list)
+  assert.deepEqual(a.packs.map(p => [p.kind, p.n, p.canOpen]), [['all', 2, true], ['claude', 1, true], ['nobody', 1, false]])
+  assert.equal(a.total, 4)
+  assert.equal(a.openable, 3)
+})
+test('shop：综合包始终标 100；星屑够才能买', () => {
+  const m = V.model(set, '../', names), list = R.cardList(data)
+  const s = { ...S.claim(S.empty(), at(12, 20, 9)), dust: { got: 150, used: 0 } }
   const a = V.shop(s, m, list, at(12, 20, 10))
-  assert.deepEqual(a.packs[0], { kind: 'all', name: '综合包', size: 3, price: 'free', canOpen: true })
-  assert.deepEqual(a.packs.find(p => p.kind === 'claude'), { kind: 'claude', name: 'Claude 专包', size: 5, price: 300, canOpen: false })
+  assert.deepEqual(a.packs[0], { kind: 'all', name: '综合包', size: 3, price: 100, canBuy: true })
+  assert.deepEqual(a.packs.find(p => p.kind === 'claude'), { kind: 'claude', name: 'Claude 专包', size: 5, price: 300, canBuy: false })
+  assert.equal(a.dust, 150)
   assert.deepEqual(a.claim, { ready: false, at: at(12, 20, 12), wait: '2 小时' })
-  assert.equal(V.shop(S.empty(), m, list, at(12, 20, 10)).packs[0].price, 100)
 })
 test('waitText', () => {
   assert.equal(V.waitText(2 * 3_600_000 + 15 * 60_000), '2 小时 15 分')

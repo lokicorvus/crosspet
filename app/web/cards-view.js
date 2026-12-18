@@ -56,16 +56,25 @@
     return [h ? `${h} 小时` : '', m ? `${m} 分` : ''].filter(Boolean).join(' ')
   }
 
-  // 商店：领包一行、手上几包、星屑，和一格一格的卡包（综合包在前；免费包优先，没有了标星屑价）
+  const packName = (kind, names) => (kind === 'all' ? '综合包' : `${cardName([kind], names || {})} 专包`)
+
+  // 我的卡包：只列手上有的，综合包在前，专包照卡池的顺序，这一弹没有的角色排最后（留着不丢，但开不了）
+  function myPacks(state, m, list) {
+    const kinds = Rules.packKinds(list)
+    for (const kind of Object.keys(state.petPacks || {})) if (!kinds.includes(kind)) kinds.push(kind)
+    const packs = []
+    for (const kind of kinds) {
+      const n = Store.packsLeft(state, kind)
+      if (n > 0) packs.push({ kind, name: packName(kind, m.names), n, canOpen: Store.canOpen(state, list, kind) })
+    }
+    return { total: packs.reduce((a, p) => a + p.n, 0), openable: packs.reduce((a, p) => a + (p.canOpen ? p.n : 0), 0), packs }
+  }
+
+  // 商店：领包一行、星屑，和一格一格能买的卡包（综合包在前，价钱都是星屑）
   function shop(state, m, list, nowMs) {
     const at = Store.nextClaimAt(state, nowMs), ready = at <= nowMs
-    const left = Store.packsLeft(state)
-    const packs = [{ kind: 'all', name: '综合包', size: Rules.packSize('all'), price: left >= 1 ? 'free' : Rules.PACK_PRICE.all, canOpen: Store.canOpen(state, m.id, list, 'all') }]
-    for (const kind of Rules.packKinds(list)) {
-      if (kind === 'all') continue
-      packs.push({ kind, name: `${cardName([kind], m.names || {})} 专包`, size: Rules.packSize(kind), price: Rules.PACK_PRICE.pet, canOpen: Store.canOpen(state, m.id, list, kind) })
-    }
-    return { packsLeft: left, dust: Store.dustOf(state, m.id), claim: { ready, at, wait: ready ? '' : waitText(at - nowMs) }, packs }
+    const packs = Rules.packKinds(list).map(kind => ({ kind, name: packName(kind, m.names), size: Rules.packSize(kind), price: Store.priceOf(kind), canBuy: Store.canBuy(state, list, kind) }))
+    return { dust: Store.dustOf(state), claim: { ready, at, wait: ready ? '' : waitText(at - nowMs) }, packs }
   }
 
   const GLOW = ['R', 'SR', 'SSR']
@@ -86,7 +95,7 @@
   // 菜单上「卡册」要不要标点：现在能领包
   function badge(state, nowMs) { return Store.nextClaimAt(state, nowMs) <= nowMs }
 
-  const api = { cardName, model, album, waitText, shop, packGlow, backGlow, revealKind, badge }
+  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge }
   root.CardsView = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)
