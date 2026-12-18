@@ -452,22 +452,10 @@ namespace CrossPet
         {
             var clients = new HashSet<string>();
             if (map == null) return new List<string>();
-            var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
-            foreach (var p in Process.GetProcesses())
+            foreach (var (name, mapped, hasWin) in ScanApps(map))
             {
-                try
-                {
-                    var exe = p.ProcessName + ".exe";
-                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
-                    var name = exe.ToLowerInvariant();
-                    var hasWin = p.MainWindowHandle != IntPtr.Zero;
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWin)) continue;
-                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
-                    if (client != null) clients.Add(client);
-                }
-                catch { }
-                finally { p.Dispose(); }
+                var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
+                if (client != null) clients.Add(client);
             }
             return clients.SelectMany(cl => characterIds.Select(id => id + "@" + cl)).OrderBy(k => k, StringComparer.Ordinal).ToList();
         }
@@ -502,22 +490,47 @@ namespace CrossPet
         {
             var clients = new HashSet<string>();
             if (map == null) return clients;
+            foreach (var (name, mapped, _) in ScanApps(map))
+                if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
+            return clients;
+        }
+
+        /// <summary>WatchClientQuit（3 秒）和 PushRunning（5 秒）共用的进程扫描：1.5 秒内的进程列表直接复用，不再各扫一遍。
+        /// MainWindowHandle 要枚举窗口、比较贵：只对 apps.json 里的 claude.exe、agy.exe 取（只有它们用得上），其余不碰</summary>
+        static readonly object scanLock = new object();
+        static List<(string exe, int pid)> scanCache;
+        static DateTime scanAt;
+        static List<(string name, string mapped, bool hasWin)> ScanApps(Dictionary<string, object> map)
+        {
             var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
-            foreach (var p in Process.GetProcesses())
+            List<(string exe, int pid)> procs;
+            lock (scanLock)
             {
-                try
+                if (scanCache == null || (DateTime.UtcNow - scanAt).TotalMilliseconds > 1500)
                 {
-                    var exe = p.ProcessName + ".exe";
-                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
-                    var name = exe.ToLowerInvariant();
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
-                    if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
+                    var list = new List<(string exe, int pid)>();
+                    foreach (var p in Process.GetProcesses())
+                    {
+                        try { list.Add((p.ProcessName + ".exe", p.Id)); } catch { }
+                        finally { p.Dispose(); }
+                    }
+                    scanCache = list; scanAt = DateTime.UtcNow;
                 }
-                catch { }
-                finally { p.Dispose(); }
+                procs = scanCache;
             }
-            return clients;
+            var rows = new List<(string name, string mapped, bool hasWin)>();
+            foreach (var (exe, pid) in procs)
+            {
+                if (!byExe.TryGetValue(exe, out var mapped)) continue;
+                var name = exe.ToLowerInvariant();
+                var hasWin = false;
+                if (name == "claude.exe" || name == "agy.exe")
+                    try { using (var p = Process.GetProcessById(pid)) hasWin = p.MainWindowHandle != IntPtr.Zero; } catch { continue; }   // 刚退出
+                if (AntigravityQuota.IsProbeProcess(pid, name, hasWin)) continue;
+                rows.Add((name, mapped, hasWin));
+            }
+            return rows;
         }
 
         /// <summary>每 5 秒（Start 里）和开始转发时：变了才发</summary>

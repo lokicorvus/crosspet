@@ -895,15 +895,24 @@ function show(p, urgent) {
 }
 
 // ---- 由 Swift 调用 ----
+// 预加载一个角色的全部立绘（换上她时调；失败也报，页面里的监听收不到）。以前 init 时把所有角色的几百张全读一遍：
+// 集合时一下开七八个窗口就是几千次读文件、人物要用的那几张排在后面，卡好几秒（#59）；主桌宠解码后的图也一直占着内存
+// （Windows 实测全部预加载 ~330 MiB，只预加载当前角色 ~265 MiB）。现在只预加载要演的那个；换到别的角色时，
+// setCharacter 先预加载她、换图后 whenImagesReady 等解码好再露出来，不会闪
+let preloadedChars = new Set()
+function preloadCharacter(id) {
+  const c = manifest.characters?.[id]
+  if (!c || preloadedChars.has(id)) return
+  preloadedChars.add(id)
+  for (const list of Object.values(c.poses || {})) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }
+}
 function init(m) {
   manifest = m
-  // 预加载失败也报（页面里的监听收不到）。额外那只只演她自己：只预加载她的立绘。以前每个窗口都把所有角色的几百张全读一遍，
-  // 集合时一下开七八个窗口就是几千次读文件，人物要用的那几张排在后面，卡好几秒（#59）
+  preloadedChars = new Set()   // 换衣服时外壳重新 init：图换了，重新预加载
   const own = role === 'companion' && roleInfo?.character
-  for (const [id, c] of Object.entries(m.characters)) {
-    if (own && id !== own) continue
-    for (const list of Object.values(c.poses)) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }
-  }
+  if (own) preloadCharacter(own)
+  else if (charId && m.characters[charId]) preloadCharacter(charId)
+  // 第一次 init 还没有当前角色：下面 setCharacter 换上谁就预加载谁
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
   if (characterTarget && manifest.characters[characterTarget]) return
@@ -1000,6 +1009,7 @@ function setCharacter(id, quiet) {
   if (id === charId && !characterTimer) return
   const generation = ++characterGeneration
   clearTimeout(characterTimer)
+  preloadCharacter(id)   // 噗的这一下（几百毫秒）里先读起来
   // 上一个角色还没跑完的定时动作（听完转思考、工具结束回思考、排队等着换的动作、演完回待机）全部作废：
   // 不然会落到换上来的角色身上——她明明闲着，却突然开始思考 / 写东西（PR #26 @KQYaili 报的「串台」）
   const dropTimers = () => { clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer); clearTimeout(stuckTimer) }
@@ -1329,7 +1339,35 @@ function watchStuck() {
 //   15 帧时画笔、终端里的字明显一顿一顿，用户反馈过，所以省电模式也不再往下压
 // - 闲着（待机 / 累 / 睡着）超过 30 秒（省电模式 10 秒）：特效淡出并停下；睡着的 zZz 保留，每秒 5 帧
 // - 窗口看不见（被挡住、锁屏、屏幕休眠）：外壳调 setPageHidden(true)，全部暂停
+// - 闲着歇了时，人物浮动、光晕这些一直循环的 CSS 动画也改成每秒 15 帧（见 setCssRest）
 const RESTING = new Set(['idle', 'tired', 'sleeping'])
+// Windows 实测（WebView2）：闲着时 #body 的浮动、#aura 的呼吸这两个无限循环的 CSS 动画让 GPU 每秒合成 60 帧，
+// 整个桌宠占一个核 ~25%，停掉只剩 ~8%。它们动得很慢（3 秒一个来回、幅度几个像素，60 帧时每帧挪不到 0.1 像素），
+// 歇着时改成自己按 15 帧拨（每帧不到 0.3 像素，看不出差别），实测 ~14%。干活、打招呼时照旧由浏览器 60 帧跑
+const CSS_REST_MS = 1000 / 15
+let cssRestClock = null
+const loopingCss = () => !document.getAnimations ? [] : document.getAnimations().filter(a => a instanceof CSSAnimation && a.effect?.getComputedTiming().iterations === Infinity)
+function cssRestStep() {
+  const now = performance.now()
+  for (const a of loopingCss()) {
+    // 新出现的（换了姿态、小帮手换动作）先接管：停住浏览器的时钟，从它现在的位置起拨
+    if (a._restBase === undefined) { a.pause(); a._restBase = (a.currentTime || 0) - now }
+    a.currentTime = a._restBase + now
+  }
+}
+function setCssRest(on) {
+  if (on) {
+    if (cssRestClock) return
+    for (const a of loopingCss()) delete a._restBase   // 重新从当前位置起拨（藏起来过的不跳过那一段）
+    cssRestStep()
+    cssRestClock = setInterval(cssRestStep, CSS_REST_MS)
+    return
+  }
+  clearInterval(cssRestClock); cssRestClock = null
+  // 交还给浏览器，从拨到的位置接着跑。藏着时先别交（play 会盖过 html.frozen 的暂停），露出来再调到这里时交
+  if (pageHidden) return
+  for (const a of loopingCss()) if (a._restBase !== undefined) { delete a._restBase; a.play() }
+}
 let powerSave = false, fxResting = false, pageHidden = false, fxClock = null, fxFps = 0, restTimer = null
 function fxTick() {
   const now = performance.now()
@@ -1349,6 +1387,7 @@ function applyFxRate() {
   const fps = pageHidden ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
   document.documentElement.classList.toggle('frozen', pageHidden)
+  setCssRest(fxResting && !pageHidden)
   if (fps === fxFps && (fps === 0 || fxClock)) return
   // 停过表（藏起来、闲着歇了）再开：从停下时的那一帧接着走，不一下子跳过停着的那段
   if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of document.querySelectorAll('#fx svg, #cards svg')) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }
@@ -2698,6 +2737,7 @@ function playEgg(force) {
   clearTimeout(revertTimer); clearTimeout(pending)
   poof(() => {
     if (egg !== mine) return   // 烟还没散就被收场了（比如刚冒出来就被拖到边上）
+    preloadCharacter(eggId)
     charId = eggId; pose = null; currentUrl = ''
     const c = char()
     document.documentElement.style.setProperty('--accent', c.accent || '#e0b48a')

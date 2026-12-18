@@ -155,6 +155,10 @@ namespace CrossPet
         public void SetHitRects(IEnumerable<Rectangle> rects) { hitRects = rects.ToList(); UpdatePassThrough(); }
         public void ClearHitRects() { hitRects = new List<Rectangle>(); MouseOverHit = false; }
         public int HitRectCount => hitRects.Count;
+        const int NearMargin = 160;
+        /// <summary>鼠标在窗口附近（外扩 NearMargin 物理像素）。远的时候外壳不用每 250ms 量一次可点区域</summary>
+        public bool MouseNear { get; private set; } = true;
+        public event Action NearChanged;
 
         readonly System.Diagnostics.Stopwatch clickInterval = new System.Diagnostics.Stopwatch();
         Rectangle doubleClickArea;
@@ -190,6 +194,13 @@ namespace CrossPet
             if (!IsHandleCreated || IsDisposed) return;
             Native.GetWindowRect(Handle, out var wr);
             GetCursorPos(out var p);
+            // 鼠标离窗口远（外扩 NearMargin 像素也碰不到）：判断照旧做（离开时要收回「接鼠标」），但量可点区域（hitRects，
+            // 要网页算一遍样式）可以不量；靠近的那一下马上量一次（NearChanged），不用等下一轮
+            var near = p.X >= wr.Left - NearMargin && p.X < wr.Right + NearMargin && p.Y >= wr.Top - NearMargin && p.Y < wr.Bottom + NearMargin;
+            if (near != MouseNear) { MouseNear = near; NearChanged?.Invoke(); }
+            // 远的时候 30ms 一次没必要：放到 120ms（离 NearMargin 这一圈，鼠标再快也要好几轮才进得来）
+            var tick = near || MouseOverHit || yielding ? 30 : 120;
+            if ((int)passTimer.Interval.TotalMilliseconds != tick) passTimer.Interval = TimeSpan.FromMilliseconds(tick);
             var local = new Point(p.X - wr.Left, p.Y - wr.Top);
             // A pat animation may move the sprite between the two clicks.
             var awaitingSecondClick = clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime

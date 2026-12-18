@@ -71,6 +71,46 @@ namespace CrossPet
             var shell = Native.ForegroundIsShell();
             if (shell != frontIsShell) { frontIsShell = shell; ApplyLayer(); }
             KeepTopmost();   // 真实置顶位被清掉了的补回来（1.4.1 用户反馈：总有一只浮不上来）
+            if (StateFilesDue()) PollStateFiles();
+            ApplyLayer();
+            UpdateDock();
+            foreach (var c in companions.Values) c.UpdateDock();
+        }
+
+        // 状态目录：每 0.3 秒挨个看 ~120 个文件（36 个角色 × state / quota / sessions，加各家 -host.json）有没有变，
+        // 绝大多数时候都没变。改成目录监视：有文件写进来才看（下一轮 Poll，最多晚 0.3 秒，和以前一样）；
+        // 监视可能漏事件（缓冲区满、网络盘、杀毒软件），所以没事件时也每 3 秒照旧全看一遍兜底
+        FileSystemWatcher stateWatch;
+        volatile bool stateDirty = true;
+        DateTime stateScanAt;
+        bool StateFilesDue()
+        {
+            if (stateWatch == null)
+            {
+                try
+                {
+                    Directory.CreateDirectory(Store.State);
+                    stateWatch = new FileSystemWatcher(Store.State, "*.json")
+                    {
+                        NotifyFilter = NotifyFilters.LastWrite | NotifyFilters.FileName | NotifyFilters.Size,
+                        InternalBufferSize = 64 * 1024,
+                    };
+                    FileSystemEventHandler dirty = (_, __) => stateDirty = true;
+                    stateWatch.Changed += dirty; stateWatch.Created += dirty; stateWatch.Deleted += dirty;
+                    stateWatch.Renamed += (_, __) => stateDirty = true;   // 钩子先写临时文件再改名
+                    stateWatch.Error += (_, __) => stateDirty = true;
+                    stateWatch.EnableRaisingEvents = true;
+                }
+                catch (Exception e) { Store.Log("监视状态目录失败，改回每次都看: " + e.Message); stateWatch = null; return true; }
+            }
+            if (!stateDirty && (DateTime.UtcNow - stateScanAt).TotalSeconds < 3) return false;
+            stateDirty = false;   // 先清再看：看的过程中又写进来的，下一轮还会再看
+            stateScanAt = DateTime.UtcNow;
+            return true;
+        }
+
+        void PollStateFiles()
+        {
             // 多模型宿主（DeepSeek Harness、WorkBuddy、ZCode，以及接了别家接口的 Claude Code、Codex）里换了模型：
             // 它正在前台的话马上换成那个模型的角色
             if (HostRoutesChanged()) FollowForeground("host");
@@ -132,9 +172,6 @@ namespace CrossPet
                 }
             if (latestActive.id != null) _ = FollowEvent(latestActive.id);
             PollClientStates();   // 多桌宠：按客户端的状态（开关关着、没在集合时直接返回，不读 @ 文件）
-            ApplyLayer();
-            UpdateDock();
-            foreach (var c in companions.Values) c.UpdateDock();
         }
 
         static bool IsAntigravityEvent(Dictionary<string, object> value)

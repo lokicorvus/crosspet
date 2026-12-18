@@ -60,9 +60,23 @@ namespace CrossPet
             if (!concealed && Host.Topmost && hwnd != IntPtr.Zero) Native.BringToTop(hwnd);
             foreach (var c in AllCompanions) c.Raise();   // 多桌宠：额外那几只也回到最上层
         }
+        /// <summary>看不见（藏起来、锁屏）时让 WebView2 尽量少占内存（会把可丢的缓存交还给系统，露出来再按需取回）</summary>
+        internal static void SetMemoryLow(Microsoft.Web.WebView2.WinForms.WebView2 w, bool low)
+        {
+            try
+            {
+                var core = w?.CoreWebView2;
+                if (core == null) return;
+                var level = low ? CoreWebView2MemoryUsageTargetLevel.Low : CoreWebView2MemoryUsageTargetLevel.Normal;
+                if (core.MemoryUsageTargetLevel != level) core.MemoryUsageTargetLevel = level;
+            }
+            catch { }
+        }
         void UpdatePageHidden()
         {
-            Js($"setPageHidden({(concealed || sessionLocked ? "true" : "false")})");
+            var hidden = concealed || sessionLocked;
+            Js($"setPageHidden({(hidden ? "true" : "false")})");
+            SetMemoryLow(web, hidden);
             foreach (var c in AllCompanions) c.UpdatePageHidden();
         }
 

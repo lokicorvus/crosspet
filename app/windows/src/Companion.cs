@@ -81,7 +81,8 @@ namespace CrossPet
                 SaveOrigin();   // 走了以后这个客户端又干活：回到这里出现
                 SyncWithMain();
             };
-            Every(250, () => _ = UpdateHitRects());
+            Every(250, () => { if (Host.MouseNear) _ = UpdateHitRects(); });   // 鼠标离得远时不量；靠近的那一下马上量
+            Host.NearChanged += () => { if (Host.MouseNear && !closed) _ = UpdateHitRects(); };
             Every(80, UpdateDockHover);
             Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { lastHitRects = null; dockCut.Clear(); ApplySizes(Pet.Anchor.Feet); }));
             Host.Load += async (_, __) => await InitWeb(env);
@@ -449,7 +450,12 @@ namespace CrossPet
         static bool MenuCovers(Forms.ToolStripDropDown d, System.Drawing.Point p) =>
             d.Visible && (d.Bounds.Contains(p) || d.Items.OfType<Forms.ToolStripDropDownItem>().Any(i => i.HasDropDownItems && MenuCovers(i.DropDown, p)));
 
-        public void UpdatePageHidden() => Js($"setPageHidden({(pet.Concealed || pet.SessionLocked ? "true" : "false")})");
+        public void UpdatePageHidden()
+        {
+            var hidden = pet.Concealed || pet.SessionLocked;
+            Js($"setPageHidden({(hidden ? "true" : "false")})");
+            Pet.SetMemoryLow(web, hidden);
+        }
 
         /// <summary>重新放到最顶层（主桌宠 Raise 时一起）</summary>
         public void Raise() { if (!closed && !concealedShown && Host.Topmost && hwnd != IntPtr.Zero) Native.BringToTop(hwnd); }
