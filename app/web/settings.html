@@ -297,7 +297,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <div class="card" data-tab="ai" id="integrateCard">
   <div class="item"><div class="label">AI 开始工作时自动出现<small>桌宠没开着就自己打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">从菜单退出后，要等重新打开 AI 或重启电脑才会再自己出现</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="aiAutostart"><span></span></label></div></div>
-  <div class="item" data-only="followAgentVisibility"><div class="label">跟随 AI 显示<small>打开 AI 时出现，全部关闭后收起<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">CrossPet 在菜单栏或托盘待命。能识别的桌面应用开着就显示，命令行按工作会话判断。想开机后也生效，可以在通用里打开登录时自动启动。</small></div>
+  <div class="item" data-only="followAgentVisibility"><div class="label">所有 AI 关闭后自动收起<small>收起所有桌宠，CrossPet 留在菜单栏或托盘<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">最后一个可识别的 AI 应用关闭后，如果命令行还有任务，等任务结束再收起。下次打开 AI 或开始工作时自动恢复。手动隐藏的桌宠不会自动出现。</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followAgentVisibility"><span></span></label></div></div>
   <div class="item" data-only="hermesFallback"><div class="label">Hermes 认不出模型时<small>能识别的模型仍用对应角色</small></div>
     <div class="ctl"><select id="hermesFallback" aria-label="Hermes 认不出模型时"></select></div></div>

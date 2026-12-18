@@ -16,10 +16,11 @@ test('Hermes 未知模型选项跟随可选角色，失效时回到当前角色'
   assert.equal(sel.value, '')
 })
 
-test('跟随 AI 显示单独保存，既不强开登录启动，也不修改原有钩子自启动', () => {
+test('所有 AI 关闭后自动收起单独保存，既不强开登录启动，也不修改原有钩子自启动', () => {
   const p = makePage()
   p.push({ login:false, aiAutostart:true, followAgentVisibility:false })
   const input = p.q('input[data-key=followAgentVisibility]')
+  assert.match(input.closest('.item').textContent, /所有 AI 关闭后自动收起/)
   assert.equal(input.checked, false)
   input.checked=true; input.onchange()
   assert.deepEqual(p.sets('followAgentVisibility'), [true])

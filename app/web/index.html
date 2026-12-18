@@ -1481,7 +1481,7 @@ const SESSION_FLIP = 1500    // 左右两帧多久换一次
 let multi = null             // 正在演：{ side, flipTimer, cards: Map(会话id → {el, pose, shownAt, pending}), order: [会话id] }
 
 let multiWait = null        // 等「派小帮手」演完再进多会话
-// 「跟随 AI 显示」独立于多桌宠和钩子自启动。外壳只报桌面程序是否在跑，
+// 「所有 AI 关闭后自动收起」独立于多桌宠和钩子自启动。外壳只报桌面程序是否在跑，
 // 这里合并命令行会话。只在状态变化时发消息，手动从托盘叫回来后不反复收起。
 const agentVisibility = { enabled: false, desktop: false, sent: null, timer: null, hide: null }
 const untrackedAgents = new Map()  // 没有会话号的接入，按来源保留最后状态
@@ -1529,6 +1529,12 @@ function trackAgentState(id, s) {
 }
 function setSessions(id, map) {
   sessions[id] = Companions.endSessionsByQuit(map || {}, clientQuitAt)
+  // 主状态的 host（如 gpt）和退出通知的 client（如 codex）可能不同。
+  // 正式会话接手后，按客户端清掉先前没有编号的状态，旧会话不能清掉新任务。
+  if (untrackedAgents.size) for (const entry of Object.values(sessions[id])) {
+    const prev = untrackedAgents.get(entry?.client)
+    if (prev && prev.ts <= entry.ts) untrackedAgents.delete(entry.client)
+  }
   if (agentVisibility.enabled) syncAgentVisibility()
   updateCompanions()   // 先算主桌宠占着哪个客户端，refreshMulti 只演那个客户端的会话
   refreshMulti()

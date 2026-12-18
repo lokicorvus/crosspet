@@ -1081,6 +1081,10 @@ client_state = state_dir / f"{character}@{client}-state.json" if re.fullmatch(r"
 
 state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
          "host": source_host, "session": turn_sid, "turn": effective_turn}
+# 没有会话号就不会写会话表。主桌宠也要拿到退出通知使用的客户端名，
+# 才能在关闭桌面应用时只清掉它的任务，保留仍在工作的命令行。
+if not turn_sid:
+    state["client"] = client
 borrowed = False
 if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
     # 快的工具（ls、读文件、grep）从开始到结束常常不到 0.3 秒，桌宠每 0.3 秒才读一次，

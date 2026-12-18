@@ -50,6 +50,15 @@ class HookClientBase(unittest.TestCase):
 
 
 class HookClientTests(HookClientBase):
+    def test_no_session_identifies_client_for_auto_hide(self):
+        event = {'hook_event_name': 'PreToolUse', 'tool_name': 'Bash'}
+        self.fire('claude', event, entrypoint='claude-desktop')
+        self.assertEqual(self.read('claude-state.json')['client'], 'claude-desktop')
+        self.fire('claude', event)
+        self.assertEqual(self.read('claude-state.json')['client'], 'claude-cli')
+        self.fire('gpt', dict(event, transcript_path=str(self.transcript), cwd='/tmp'))
+        self.assertEqual(self.read('gpt-state.json')['client'], 'codex')
+
     def test_claude_desktop_entrypoint(self):
         self.fire('claude', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'tool_name': 'Bash'},
                   entrypoint='claude-desktop')
