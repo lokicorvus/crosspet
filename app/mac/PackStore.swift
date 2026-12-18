@@ -116,6 +116,27 @@ enum PackStore {
             }
         }
         for name in (try? fm.contentsOfDirectory(atPath: downloads.path)) ?? [] where name != "keep" { try? fm.removeItem(at: downloads.appendingPathComponent(name)) }
+        pruneStale(keep: downloads.appendingPathComponent("keep"))
         if (try? fm.contentsOfDirectory(atPath: downloads.path))?.isEmpty == true { try? fm.removeItem(at: downloads) }
+    }
+
+    /// 续传卷多久没人动就清掉：7 天（loki 定的）。一个 id 以后再也不请求，几百 MB 的卷不能永远占着
+    static let staleAfter: TimeInterval = 7 * 24 * 3600
+
+    /// downloads/keep/<kind>/<id>/ 里最新的文件（没文件就看目录本身）超过 staleAfter 没改过，整个 <id> 删掉；<kind>、keep 空了也删
+    private static func pruneStale(keep: URL) {
+        let fm = FileManager.default
+        func mtime(_ u: URL) -> Date { ((try? fm.attributesOfItem(atPath: u.path))?[.modificationDate] as? Date) ?? .distantPast }
+        let cutoff = Date().addingTimeInterval(-staleAfter)
+        for kind in (try? fm.contentsOfDirectory(atPath: keep.path)) ?? [] {
+            let kindDir = keep.appendingPathComponent(kind)
+            for id in (try? fm.contentsOfDirectory(atPath: kindDir.path)) ?? [] {
+                let dir = kindDir.appendingPathComponent(id)
+                let files = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? []).map { mtime(dir.appendingPathComponent($0)) }
+                if (files.max() ?? mtime(dir)) < cutoff { try? fm.removeItem(at: dir) }
+            }
+            if (try? fm.contentsOfDirectory(atPath: kindDir.path))?.isEmpty == true { try? fm.removeItem(at: kindDir) }
+        }
+        if (try? fm.contentsOfDirectory(atPath: keep.path))?.isEmpty == true { try? fm.removeItem(at: keep) }
     }
 }

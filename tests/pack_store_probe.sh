@@ -58,6 +58,17 @@ check recover-clean no "$([ -e "$R/downloads" ] && echo yes || echo no)"
 rm -rf "$R"; mkdir -p "$R/downloads/keep/cards/CP-T" "$R/downloads/skin"; echo z > "$R/downloads/keep/cards/CP-T/a.zip"; echo p > "$R/downloads/x.part"; echo p > "$R/downloads/skin/y.zip.part"
 check recover-keeps ok "$(run recover "$R")"; check recover-keeps-kept z "$(cat "$R/downloads/keep/cards/CP-T/a.zip" 2>/dev/null)"
 check recover-keeps-clean "keep" "$(ls -A "$R/downloads" 2>/dev/null | xargs)"
+# 续传卷 7 天没人动就清掉（loki 定的），不到 7 天的留着；清空了 keep 和 downloads 一起删
+D8=$(date -v-8d +%Y%m%d%H%M); D1=$(date -v-1d +%Y%m%d%H%M)
+rm -rf "$R"; mkdir -p "$R/downloads/keep/cards/OLD" "$R/downloads/keep/cards/NEW"; echo o > "$R/downloads/keep/cards/OLD/a.zip"; echo n > "$R/downloads/keep/cards/NEW/a.zip"
+touch -t "$D8" "$R/downloads/keep/cards/OLD/a.zip" "$R/downloads/keep/cards/OLD"; touch -t "$D1" "$R/downloads/keep/cards/NEW/a.zip"
+check recover-stale ok "$(run recover "$R")"
+check recover-stale-gone no "$([ -e "$R/downloads/keep/cards/OLD" ] && echo yes || echo no)"
+check recover-fresh-kept n "$(cat "$R/downloads/keep/cards/NEW/a.zip" 2>/dev/null)"
+rm -rf "$R/downloads/keep/cards/NEW"; mkdir -p "$R/downloads/keep/skin/S" "$R/downloads/keep/cards/OLD"; echo o > "$R/downloads/keep/skin/S/a.zip"; touch -t "$D8" "$R/downloads/keep/skin/S/a.zip" "$R/downloads/keep/skin/S"
+mkdir -p "$R/downloads/keep/cards/OLD"; echo o > "$R/downloads/keep/cards/OLD/a.zip"; touch -t "$D8" "$R/downloads/keep/cards/OLD/a.zip" "$R/downloads/keep/cards/OLD"
+check recover-stale-all ok "$(run recover "$R")"
+check recover-stale-empty no "$([ -e "$R/downloads" ] && echo yes || echo no)"
 # 皮肤包的发布页 tag 叫 packs，检查更新时不能当成新版本
 check newer "no no yes" "$("$BIN" --pack-probe newer packs 1.4.3) $("$BIN" --pack-probe newer packs 1.5.0-beta.1) $("$BIN" --pack-probe newer v1.5.0 1.4.3)"
 exit $fail

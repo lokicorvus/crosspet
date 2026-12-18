@@ -108,13 +108,13 @@ namespace CrossPet
             });
             packTasks[kind] = run;
             string end;
-            try { end = await run; } catch (Exception e) { Store.Log($"皮肤包 {req.Id} 出错: {e.Message}"); end = "install"; }
+            try { end = await run; } catch (Exception e) { Store.Log($"{(req.Kind == "cards" ? "弹包" : "皮肤包")} {req.Id} 出错: {e.Message}"); end = "install"; }
             if (packJobs.TryGetValue(kind, out var now) && now.cancel == job.Item2) packJobs.Remove(kind);
             // 排在刚才那些进度后面报，顺序才对
             _ = ui.BeginInvoke(new Action(() =>
             {
                 try { if (end == "done" || end == "cancelled") Say(end, null, null); else Say("failed", null, end); }
-                catch (Exception e) { Store.Log("皮肤包装好后出错: " + e); }
+                catch (Exception e) { Store.Log((kind == "cards" ? "弹包" : "皮肤包") + "装好后出错: " + e); }
             }));
         }
 

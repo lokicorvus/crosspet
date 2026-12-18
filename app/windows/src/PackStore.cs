@@ -128,7 +128,32 @@ namespace CrossPet
                     }
             foreach (var d in Directory.GetDirectories(downloads)) if (Path.GetFileName(d) != "keep") TryDelete(d);
             foreach (var f in Directory.GetFiles(downloads)) try { File.Delete(f); } catch { }
+            PruneStale(Path.Combine(downloads, "keep"));
             if (Directory.GetFileSystemEntries(downloads).Length == 0) TryDelete(downloads);
+        }
+
+        /// <summary>续传卷多久没人动就清掉：7 天（loki 定的）。一个 id 以后再也不请求，几百 MB 的卷不能永远占着</summary>
+        public static readonly TimeSpan StaleAfter = TimeSpan.FromDays(7);
+
+        /// <summary>downloads\keep\&lt;kind&gt;\&lt;id&gt; 里最新的文件（没文件就看目录本身）超过 StaleAfter 没改过，整个 id 删掉；kind、keep 空了也删</summary>
+        static void PruneStale(string keep)
+        {
+            if (!Directory.Exists(keep)) return;
+            var cutoff = DateTime.UtcNow - StaleAfter;
+            foreach (var kind in Directory.GetDirectories(keep))
+            {
+                foreach (var id in Directory.GetDirectories(kind))
+                {
+                    try
+                    {
+                        var latest = Directory.GetFiles(id).Select(f => File.GetLastWriteTimeUtc(f)).DefaultIfEmpty(Directory.GetLastWriteTimeUtc(id)).Max();
+                        if (latest < cutoff) TryDelete(id);
+                    }
+                    catch { }
+                }
+                try { if (Directory.GetFileSystemEntries(kind).Length == 0) TryDelete(kind); } catch { }
+            }
+            try { if (Directory.GetFileSystemEntries(keep).Length == 0) TryDelete(keep); } catch { }
         }
 
         /// <summary>下载、校验、装好。返回 done / cancelled，或者失败原因：network / checksum / space / install。report：状态、百分比。

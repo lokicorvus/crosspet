@@ -76,6 +76,15 @@ static class PackTests
         PackStore.Recover(r);
         check("恢复：校验过的卷（keep）留着，别的临时文件清掉", File.Exists(Path.Combine(r, "downloads", "keep", "cards", "CP-T", "a.zip"))
             && Directory.GetFileSystemEntries(Path.Combine(r, "downloads")).Select(Path.GetFileName).SequenceEqual(new[] { "keep" }));
+        // 续传卷 7 天没人动就清掉，不到 7 天的留着；清空了 keep 和 downloads 一起删
+        Directory.Delete(r, true);
+        void Aged(string kind, string id, int days) { var f = Path.Combine(r, "downloads", "keep", kind, id, "a.zip"); Write(f, "z"); File.SetLastWriteTimeUtc(f, DateTime.UtcNow.AddDays(-days)); Directory.SetLastWriteTimeUtc(Path.GetDirectoryName(f), DateTime.UtcNow.AddDays(-days)); }
+        Aged("cards", "OLD", 8); Aged("cards", "NEW", 1);
+        PackStore.Recover(r);
+        check("恢复：8 天前的续传卷整个删掉，1 天前的留着", !Directory.Exists(Path.Combine(r, "downloads", "keep", "cards", "OLD")) && File.Exists(Path.Combine(r, "downloads", "keep", "cards", "NEW", "a.zip")));
+        Directory.Delete(r, true); Aged("cards", "OLD", 8); Aged("skin", "S", 30);
+        PackStore.Recover(r);
+        check("恢复：只剩旧的，keep 和 downloads 都删空", !Directory.Exists(Path.Combine(r, "downloads")));
 
         check("版本比较：皮肤包的发布页 packs 不算新版本", !VersionRule.Newer("packs", "1.4.3") && !VersionRule.Newer("packs", "1.5.0-beta.1") && VersionRule.Newer("v1.5.0", "1.4.3"));
         check("弹包索引：正式版用 cards-index.json", VersionRule.CardsIndexName("1.5.0") == "cards-index.json");
