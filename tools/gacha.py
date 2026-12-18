@@ -4,7 +4,8 @@
   python3 tools/gacha.py prompts <批次>   按 art/抽卡/<批次>/卡单.json 生成 提示词/ 和 任务.md
                                           （要重画的卡在卡单里加 "重画": "原因"，画完重画的那版后删掉这行；
                                           不用最新一版时加 "选用": "v1"）
-  python3 tools/gacha.py pack <弹>        把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>.zip + 索引.json
+  python3 tools/gacha.py pack <弹>        把这一弹（如 CP-01）各批的成品打成弹包：build/卡册/<弹>/ + 分卷 release/<弹>-<版本>-<n>.zip（每卷约 50MB，
+                                          CROSSPET_PACK_PART_MB 可改）+ cards-index.json（下载用的目录）
   python3 tools/gacha.py install <弹> [数据目录]  把打好的弹包装进本机：<数据目录>/cards/<弹>/（下载做好之前试卡册用；
                                           数据目录默认 macOS ~/Library/Application Support/CrossPet、Windows %LOCALAPPDATA%\\CrossPet）
   python3 tools/gacha.py check <批次>     检查 成品/ 里每张卡图：有没有、尺寸是不是 1024x1536（卡单里写了 "横版": true 的是 1536x1024）
@@ -151,9 +152,12 @@ def chosen(d, c):
 
 
 def pack(dan):
-    """把一弹的成品打成弹包：build/卡册/<弹>/（cards.json + img/ 大图 + thumb/ 小图）、<弹>.zip、索引.json。"""
+    """把一弹的成品打成弹包：build/卡册/<弹>/（cards.json + img/ 大图 + thumb/ 小图 + 版本记号），
+    再分卷打到 build/卡册/release/，并更新 build/卡册/cards-index.json。"""
     import hashlib, io, shutil, zipfile
     from PIL import Image
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import packs
     out = ROOT / "build" / "卡册" / dan
     if out.exists():
         shutil.rmtree(out)
@@ -161,9 +165,10 @@ def pack(dan):
     (out / "thumb").mkdir()
 
     def put(src, thumb=None):
-        """存成 WebP，文件名用内容的哈希（无意义编号，翻文件夹看不出是哪张）。"""
+        """大图存成无损 WebP（2026-12-17 loki 定：卡图要无损），小图只给图鉴列表看，照旧压。
+        文件名用内容的哈希（无意义编号，翻文件夹看不出是哪张）。"""
         im = Image.open(src).convert("RGB")
-        b = io.BytesIO(); im.save(b, "WEBP", quality=88, method=6)
+        b = io.BytesIO(); im.save(b, "WEBP", lossless=True, quality=100, method=4)   # method 6 一张要 17 秒，只小 4%
         name = hashlib.sha1(b.getvalue()).hexdigest()[:12] + ".webp"
         (out / "img" / name).write_bytes(b.getvalue())
         if thumb:
@@ -171,13 +176,13 @@ def pack(dan):
             t.save(out / "thumb" / name, "WEBP", quality=80, method=6)
         return name
 
-    cards, packs, missing = [], {}, []
+    cards, covers, missing = [], {}, []
     for f in sorted((ART / "抽卡").glob(f"{dan}-*/卡单.json")):
         d, spec = f.parent, json.loads(f.read_text())
         if spec.get("通用") == "包面-通用.txt":
             for c in spec["卡"]:
                 p = chosen(d, c)
-                if p: packs[c["角色"][0]] = "img/" + put(p)
+                if p: covers[c["角色"][0]] = "img/" + put(p)
                 else: missing.append(c["编号"])
             continue
         if spec.get("通用"):          # 定妆之类不是卡
@@ -205,24 +210,57 @@ def pack(dan):
     nf = ART / "抽卡" / f"{dan}-N卡" / "N卡单.json"
     if nf.exists():
         for i, c in enumerate(json.loads(nf.read_text())["卡"], 1):
-            ncards.append({"编号": f"N{i:03d}", "卡号": c["编号"], "角色": c["角色"], "立绘": c["立绘"]})
+            n = {"编号": f"N{i:03d}", "卡号": c["编号"], "角色": c["角色"], "立绘": c["立绘"]}
+            info = ROOT / "characters" / c["角色"] / "character.json"
+            if info.is_file() and "skinOf" in json.loads(info.read_text(encoding="utf-8")):
+                # 皮肤本体是下载的，没下载的人也要看到这张 N 卡：立绘原样（不转格式）放进弹包
+                raw = (ROOT / c["立绘"]).read_bytes()
+                rel = "img/" + hashlib.sha1(raw).hexdigest()[:12] + Path(c["立绘"]).suffix
+                (out / rel).write_bytes(raw)
+                n["图"] = rel
+            ncards.append(n)
     nbg = ART / "抽卡" / "N卡背景" / "成品" / "N卡背景__v1.png"   # loki 定的 v1
     data = {"弹": dan, "总数": total, "卡": cards, "N卡": ncards,
-            "N卡背景": "img/" + put(nbg) if nbg.exists() else None, "卡包": packs}
+            "N卡背景": "img/" + put(nbg) if nbg.exists() else None, "卡包": covers}
     (out / "cards.json").write_text(json.dumps(data, ensure_ascii=False, indent=1))
-    z = out.parent / f"{dan}.zip"
-    with zipfile.ZipFile(z, "w", zipfile.ZIP_STORED) as zf:   # WebP 已经压过，zip 不再压
-        for p in sorted(out.rglob("*")):
-            if p.is_file():
-                zf.write(p, p.relative_to(out).as_posix())
-    sha = hashlib.sha256(z.read_bytes()).hexdigest()
-    idx_f = out.parent / "索引.json"
-    idx = json.loads(idx_f.read_text()) if idx_f.exists() else {"弹": []}
-    idx["弹"] = [x for x in idx["弹"] if x["id"] != dan] + [{"id": dan, "文件": z.name, "大小": z.stat().st_size, "sha256": sha}]
-    idx_f.write_text(json.dumps(idx, ensure_ascii=False, indent=1))
+    version = packs.version_of(out)
+    (out / packs.STAMP).write_text(json.dumps({"id": dan, "version": version}), encoding="utf-8")
+    # 分卷：按 files_of 的顺序装，一卷超过上限就开下一卷；单个文件比一卷还大就自己一卷
+    limit = float(os.environ.get("CROSSPET_PACK_PART_MB") or 50) * 1024 * 1024
+    groups, cur, used = [], [], 0
+    for rel, f in packs.files_of(out):
+        size = f.stat().st_size
+        if cur and used + size > limit:
+            groups.append(cur); cur, used = [], 0
+        cur.append((rel, f)); used += size
+    if cur:
+        groups.append(cur)
+    release = out.parent / "release"
+    release.mkdir(exist_ok=True)
+    for old in release.iterdir():
+        if re.fullmatch(re.escape(dan) + r"-[0-9a-f]{8}-\d+\.zip", old.name):
+            old.unlink()
+    parts = []
+    for n, group in enumerate(groups, 1):
+        z = release / f"{dan}-{version}-{n}.zip"
+        with zipfile.ZipFile(z, "w", zipfile.ZIP_STORED) as zf:   # WebP 已经压过，zip 不再压；时间、权限写死，同样的输入打出同样的文件
+            for rel, f in group:
+                item = zipfile.ZipInfo(f"{dan}/{rel}", (2020, 1, 1, 0, 0, 0))
+                item.create_system = 3
+                item.external_attr = 0o644 << 16
+                zf.writestr(item, f.read_bytes())
+        parts.append({"file": z.name, "size": z.stat().st_size, "sha256": hashlib.sha256(z.read_bytes()).hexdigest()})
+    num = re.search(r"(\d+)$", dan)
+    entry = {"id": dan, "name": f"第 {int(num.group(1))} 弹" if num else dan, "version": version,
+             "minApp": (Path(__file__).resolve().parent.parent / "VERSION").read_text().strip(), "size": sum(p["size"] for p in parts),
+             "cards": len(cards), "parts": parts}
+    idx_f = out.parent / "cards-index.json"
+    idx = json.loads(idx_f.read_text(encoding="utf-8")) if idx_f.exists() else {"v": 1, "tag": "packs", "sets": []}
+    idx["sets"] = sorted([x for x in idx["sets"] if x["id"] != dan] + [entry], key=lambda x: x["id"])
+    idx_f.write_text(json.dumps(idx, ensure_ascii=False, indent=1), encoding="utf-8")
     by = {r: sum(1 for c in cards if c["稀有度"] == r) for r in RARITY}
-    print(f"{dan}：{len(cards)} 张卡 {by}，N 卡 {len(ncards)}，包面 {len(packs)}，"
-          f"{z.relative_to(ROOT)} {z.stat().st_size / 1e6:.1f}MB sha256 {sha[:12]}…")
+    print(f"{dan}：{len(cards)} 张卡 {by}，N 卡 {len(ncards)}，包面 {len(covers)}，"
+          f"版本 {version}，{len(parts)} 卷共 {entry['size'] / 1e6:.1f}MB → {release.relative_to(ROOT)}")
     for m in missing:
         print(f"  ⚠️ 没有成品，没打进去：{m}")
     return 1 if missing else 0
