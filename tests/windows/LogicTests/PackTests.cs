@@ -125,11 +125,11 @@ static class PackTests
             return new PackPart { File = f, Size = size > 0 ? size : data.Length, Sha256 = sha ?? BitConverter.ToString(SHA256.Create().ComputeHash(data)).Replace("-", "").ToLowerInvariant() };
         }
         var root = P("dl");
-        async Task<string> Get(PackPart[] parts, string kind = "skin", string host = null, CancellationToken cancel = default, int idle = 5000, bool fresh = true)
+        async Task<string> Get(PackPart[] parts, string kind = "skin", string host = null, CancellationToken cancel = default, int idle = 5000, bool fresh = true, Action<long> onShort = null)
         {
             if (fresh) Old(root); var said = new List<string>();
             var end = await PackStore.DownloadAsync(http, host ?? $"http://127.0.0.1:{port}", new PackRequest { Kind = kind, Id = "gpt-x", Version = "63ff95b4", Tag = "packs", Parts = parts }, root,
-                (state, pct) => { if (said.LastOrDefault() != state) said.Add(state); }, cancel, idle);
+                (state, pct) => { if (said.LastOrDefault() != state) said.Add(state); }, cancel, idle, onShort);
             return string.Join(" ", said.Append(end));
         }
         check("下载：正常", await Get(new[] { Part("one.zip") }) == "downloading installing done" && File.ReadAllText(Path.Combine(root, "characters", "gpt-x", "idle.webp")) == "A" && Clean(root));
@@ -137,7 +137,9 @@ static class PackTests
         check("下载：校验不对，旧的不动", await Get(new[] { Part("one.zip", "00ff") }) == "downloading checksum" && Kept(root) && Clean(root));
         check("下载：404", await Get(new[] { Part("none.zip") }) == "downloading network" && Kept(root) && Clean(root));
         check("下载：连不上", await Get(new[] { Part("one.zip") }, host: "http://127.0.0.1:1") == "downloading network" && Kept(root));
-        check("下载：空间不够", await Get(new[] { Part("one.zip", "ff", 900000000000000000) }) == "space" && Kept(root));
+        long need = 0;
+        check("下载：空间不够", await Get(new[] { Part("one.zip", "ff", 900000000000000000) }, onShort: n => need = n) == "space" && Kept(root));
+        check("下载：空间不够，报还差多少（要 2.5 倍，减去现有的）", need > 2_000_000_000_000_000_000L && need <= 2_250_000_000_000_000_000L);
         check("下载：发一半停住，到时间算断了", await Get(new[] { Part("stall.zip", "ff", File.ReadAllBytes(P("web", "packs", "one.zip")).Length) }, idle: 400) == "downloading network" && Kept(root) && Clean(root));
         using (var cts = new CancellationTokenSource(300))
             check("下载：取消", await Get(new[] { Part("stall.zip", "ff", 500) }, cancel: cts.Token) == "downloading cancelled" && Kept(root) && Clean(root));

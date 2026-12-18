@@ -157,10 +157,11 @@ namespace CrossPet
         }
 
         /// <summary>下载、校验、装好。返回 done / cancelled，或者失败原因：network / checksum / space / install。report：状态、百分比。
+        /// space 时先调 short_（还差多少字节）。
         /// idleMs：多久没收到数据算断了；不限总时长（慢网下几百 MB 的弹包要下很久）。
         /// 下着的卷在 downloads\&lt;kind&gt;\&lt;文件&gt;.part（皮肤、卡册可以同时下，各在各的文件夹），校验过的挪到 downloads\keep\&lt;kind&gt;\&lt;id&gt;\&lt;文件&gt;：
         /// 断了、取消了都留着，下次大小和 sha256 对得上就不再下，几百 MB 的弹包从断的那卷接着下；装好才删</summary>
-        public static async Task<string> DownloadAsync(HttpClient http, string baseUrl, PackRequest r, string root, Action<string, int> report, CancellationToken cancel, int idleMs = 30000)
+        public static async Task<string> DownloadAsync(HttpClient http, string baseUrl, PackRequest r, string root, Action<string, int> report, CancellationToken cancel, int idleMs = 30000, Action<long> short_ = null)
         {
             if (r.Kind == null || !Folders.TryGetValue(r.Kind, out var folder) || !ValidName(r.Id) || !ValidName(r.Version) || !ValidName(r.Tag)
                 || r.Parts == null || r.Parts.Length == 0 || r.Parts.Any(p => !ValidName(p.File) || p.Size <= 0 || p.Sha256 == null)) return "install";
@@ -184,7 +185,12 @@ namespace CrossPet
             catch { return "install"; }
             // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍。keep 里已有的不用再下。网络盘之类查不到空间的就不查
             var need = total - r.Parts.Where((p, i) => have[i]).Sum(p => (double)p.Size);
-            try { if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))).AvailableFreeSpace < need * 2.5) return "space"; } catch { }
+            try
+            {
+                var free = new DriveInfo(Path.GetPathRoot(Path.GetFullPath(root))).AvailableFreeSpace;
+                if (free < need * 2.5) { short_?.Invoke((long)Math.Ceiling(need * 2.5 - free)); return "space"; }
+            }
+            catch { }
             try
             {
                 Directory.CreateDirectory(dir); Directory.CreateDirectory(keep);

@@ -37,7 +37,7 @@ old; check offline "downloading failed network" "$(BASE=http://127.0.0.1:1 get "
 hdiutil create -quiet -size 40m -fs APFS -volname cp-probe "$T/v.dmg" && mkdir "$T/vol" && hdiutil attach -quiet -nobrowse -mountpoint "$T/vol" "$T/v.dmg"
 R="$T/vol/root"; old; check othervolume "downloading installing done" "$(get "$(part one.zip)")"
 R="$T/root"; hdiutil detach -quiet "$T/vol"
-old; check space "failed space" "$(get "$(part one.zip ff 900000000000000000)")"; kept space
+old; check space "failed space need" "$(get "$(part one.zip ff 900000000000000000)")"; kept space
 : > "$T/log"; old; check badname "failed install" "$(get '{"file":"../one.zip","size":9,"sha256":"ff"}')"; kept badname
 check badkind "failed install" "$(KIND=web get "$(part one.zip)")"
 check badname-norequest "" "$(cat "$T/log")"

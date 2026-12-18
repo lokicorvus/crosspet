@@ -155,7 +155,7 @@ if let i = CommandLine.arguments.firstIndex(of: "--pack-download-probe") {
     let sem = DispatchSemaphore(value: 0)
     let d = PackDownloader(root: URL(fileURLWithPath: CommandLine.arguments[i + 1]), repo: "a/b") { s in
         let state = s["state"] as? String ?? ""
-        print([state, s["error"] as? String].compactMap { $0 }.joined(separator: " "))
+        print([state, s["error"] as? String, ((s["need"] as? Int64) ?? 0) > 0 ? "need" : nil].compactMap { $0 }.joined(separator: " "))   // need：空间不够时报了还差多少
         if !["downloading", "installing"].contains(state) { sem.signal() }
     }
     d.get(m); sem.wait(); exit(0)

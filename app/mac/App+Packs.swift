@@ -36,10 +36,11 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         session = URLSession(configuration: c, delegate: self, delegateQueue: queue)
     }
 
-    private func say(_ j: Job, _ state: String, pct: Int? = nil, error: String? = nil) {
+    private func say(_ j: Job, _ state: String, pct: Int? = nil, error: String? = nil, need: Int64? = nil) {
         var m: [String: Any] = ["kind": j.kind, "id": j.id, "version": j.version, "state": state]
         if let pct { m["pct"] = pct }
         if let error { m["error"] = error }
+        if let need { m["need"] = need }   // 空间不够：还差多少字节
         report(m)
     }
 
@@ -79,7 +80,7 @@ final class PackDownloader: NSObject, URLSessionDownloadDelegate {
         // 压缩包、解压出来的、换的时候旧的那份同时在：留 2.5 倍。keep 里已有的不用再下
         try? fm.createDirectory(at: root, withIntermediateDirectories: true)
         let need = j.total - j.have.reduce(0) { $0 + parts[$1].size }
-        if let free = Self.freeSpace(root), Double(free) < Double(need) * 2.5 { say(j, "failed", error: "space"); return }
+        if let free = Self.freeSpace(root), Double(free) < Double(need) * 2.5 { say(j, "failed", error: "space", need: Int64((Double(need) * 2.5 - Double(free)).rounded(.up))); return }
         job = j; self.kind = kind; shownPct = -1
         do { try fm.createDirectory(at: dir, withIntermediateDirectories: true); try fm.createDirectory(at: keep, withIntermediateDirectories: true) } catch { finish("failed", error: "install"); return }
         next()

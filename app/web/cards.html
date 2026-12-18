@@ -463,6 +463,7 @@ function cancelSet(id) {
   dlQueue.cancel(id)
 }
 const mb = n => Math.max(1, Math.round((n || 0) / 1e6))
+const mbUp = n => Math.max(1, Math.ceil((n || 0) / 1e6))   // 还差多少：往上取整，免得说少了
 const ERRORS = { network: '没下完，网断了', checksum: '下坏了', install: '没装上' }
 function dlLine(text, btn, onclick, { note, name, bad, primary } = {}) {
   const el = document.createElement('div')
@@ -488,12 +489,13 @@ function setLine(r, first) {
     el.querySelector('.grow').className = ''
     el.querySelector('button').before(Object.assign(document.createElement('span'), { className: 'bar', innerHTML: `<i style="width:${pct}%"></i>` }),
       Object.assign(document.createElement('span'), { className: 'pct', textContent: pct + '%' }))
+    el.dataset.pct = pct
     return el
   }
   if (st?.state === 'queued') return dlLine('排队中', '取消', () => cancelSet(r.id), { name: r.name })
   if (st?.state === 'installing') return dlLine('正在装…', '', null, { name: r.name })
   if (st?.state === 'failed') {
-    const text = st.error === 'space' ? (need[r.id] ? `硬盘空间不够，还差约 ${mb(need[r.id])} MB` : '硬盘空间不够') : ERRORS[st.error] || ERRORS.network
+    const text = st.error === 'space' ? (need[r.id] ? `硬盘空间不够，还差约 ${mbUp(need[r.id])} MB` : '硬盘空间不够') : ERRORS[st.error] || ERRORS.network
     return dlLine(text, '重试', () => getSet(r), { name: r.name, bad: true })
   }
   if (r.state === 'get') return dlLine(`下载${r.name}卡图（约 ${mb(r.size)} MB）`, '下载', () => getSet(r), { primary: true, note: first ? '下完不用联网也能开包' : '' })
@@ -506,8 +508,25 @@ function renderDl() {
   if (!gotCards) {}
   else if (none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
   else if (none && index === null) lines.push(dlLine('连不上，稍后再试', '重试', () => { index = undefined; askIndex(); renderDl() }))
-  else for (const r of CardsDownload.rows(index, installed, appVersion)) { const el = setLine(r, none); if (el) lines.push(el) }
-  $('dlRows').replaceChildren(...lines)
+  else for (const r of CardsDownload.rows(index, installed, appVersion)) {
+    const el = setLine(r, none)
+    if (!el) continue
+    const st = outside[r.id] || dl[r.id] || {}
+    el.dataset.key = JSON.stringify([r.id, r.name, r.state, r.version, r.size, st.state, st.error, need[r.id], none])   // 除了百分比，显示的东西都在这里
+    lines.push(el)
+  }
+  for (const el of lines) el.dataset.key ??= el.textContent
+  // 外壳每 1% 报一次：只有百分比变了就原地改进度条（不换掉「取消」按钮，免得按下、松开落在两个按钮上；进度条的过渡也才动得起来）
+  const box = $('dlRows'), old = [...box.children]
+  if (old.length === lines.length && old.every((el, i) => el.dataset.key === lines[i].dataset.key)) {
+    old.forEach((el, i) => {
+      const pct = lines[i].dataset.pct
+      if (pct === undefined || el.dataset.pct === pct) return
+      el.dataset.pct = pct
+      el.querySelector('.bar i').style.width = pct + '%'
+      el.querySelector('.pct').textContent = pct + '%'
+    })
+  } else box.replaceChildren(...lines)
   $('dlCard').classList.toggle('hidden', !lines.length)
   $('empty').classList.toggle('hidden', !gotCards || !none || lines.length > 0)
 }
@@ -958,7 +977,7 @@ function sendPack(m) {
   const id = m.packGet?.id || m.packCancel?.id, say = (state, o = {}) => packState({ kind: 'cards', id, version: 'v2', state, ...o })
   clearInterval(devTimer)
   if (m.packCancel) return setTimeout(() => say('cancelled'), 100)
-  if (DL === 'fail' || DL === 'space') return setTimeout(() => say('failed', { error: DL === 'space' ? 'space' : 'network' }), 300)
+  if (DL === 'fail' || DL === 'space') return setTimeout(() => say('failed', DL === 'space' ? { error: 'space', need: 618_518_517 } : { error: 'network' }), 300)
   let pct = 0
   devTimer = setInterval(() => {
     if ((pct += 5) <= 100) return say('downloading', { pct })

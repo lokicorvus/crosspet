@@ -91,12 +91,14 @@ namespace CrossPet
             var job = (req.Id, new CancellationTokenSource());
             packJobs[kind] = job;
             var page = packPage;
+            long need = 0;   // 空间不够：还差多少字节
             void Say(string state, int? pct, string error)
             {
                 if (kind == "skin" && page != packPage) return;   // 桌宠页面重新载入过：皮肤的结果不报给新页面
                 var s = new Dictionary<string, object> { ["kind"] = req.Kind, ["id"] = req.Id, ["version"] = req.Version, ["state"] = state };
                 if (pct != null) s["pct"] = pct;
                 if (error != null) s["error"] = error;
+                if (error == "space" && need > 0) s["need"] = need;
                 PackChanged(s);
             }
             var before = packTasks.TryGetValue(kind, out var t) ? t : Task.CompletedTask;
@@ -104,7 +106,7 @@ namespace CrossPet
             {
                 try { await before.ConfigureAwait(false); } catch { }
                 return await PackStore.DownloadAsync(packHttp, PackBase(Repo), req, Store.Data,
-                    (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item2.Token).ConfigureAwait(false);
+                    (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item2.Token, short_: n => need = n).ConfigureAwait(false);
             });
             packTasks[kind] = run;
             string end;
