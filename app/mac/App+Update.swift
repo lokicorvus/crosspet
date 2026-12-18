@@ -206,6 +206,7 @@ extension App {
         let bundled = res.appendingPathComponent("characters")
         let catalog = Self.skinCatalog(res.appendingPathComponent("web"))
         for dir in (try? fm.contentsOfDirectory(atPath: bundled.path)) ?? [] where PackStore.shouldSync(bundled.appendingPathComponent(dir), catalog: catalog) {
+            if BundledCharacterSync.canSkipCopy(from: bundled.appendingPathComponent(dir), to: charactersDir.appendingPathComponent(dir)) { continue }
             replace(dir, in: charactersDir, from: bundled)
         }
     }
