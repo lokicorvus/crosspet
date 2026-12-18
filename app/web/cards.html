@@ -67,6 +67,9 @@ body { background: none; }   /* 不然会盖住 #desk */
 .pack b { font-size: 12.5px; }
 .pack small { color: var(--muted); font-size: 11.5px; }
 .pack .buy { font-size: 12px; }
+/* 买不起、没有她的卡：不整个按钮变淡（共用的 button:disabled 是 .5，价钱和说明会掉到 4.5:1 以下），只把包面压暗，字保持原色 */
+.pile:disabled, .pack:disabled { opacity: 1; }
+.pile:disabled .stack, .pack:disabled img { opacity: .4; filter: grayscale(.5); }
 /* 图鉴 */
 .filters { display: flex; flex-direction: column; gap: 6px; padding: 4px 16px 6px; }
 .chips { display: flex; flex-wrap: wrap; gap: 5px; }
