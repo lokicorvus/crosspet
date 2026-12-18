@@ -1481,8 +1481,55 @@ const SESSION_FLIP = 1500    // 左右两帧多久换一次
 let multi = null             // 正在演：{ side, flipTimer, cards: Map(会话id → {el, pose, shownAt, pending}), order: [会话id] }
 
 let multiWait = null        // 等「派小帮手」演完再进多会话
+// 「跟随 AI 显示」独立于多桌宠和钩子自启动。外壳只报桌面程序是否在跑，
+// 这里合并命令行会话。只在状态变化时发消息，手动从托盘叫回来后不反复收起。
+const agentVisibility = { enabled: false, desktop: false, sent: null, timer: null, hide: null }
+const untrackedAgents = new Map()  // 没有会话号的接入，按来源保留最后状态
+function setAgentPresence(enabled, desktop) {
+  if (role !== 'main') return
+  agentVisibility.enabled = !!enabled
+  agentVisibility.desktop = !!desktop
+  syncAgentVisibility()
+}
+function syncAgentVisibility() {
+  const a = agentVisibility
+  if (role !== 'main') return
+  clearTimeout(a.timer); a.timer = null
+  const send = standby => {
+    if (a.sent === standby) return
+    a.sent = standby
+    toShell({ agentStandby: standby })
+  }
+  if (!a.enabled) {
+    clearTimeout(a.hide); a.hide = null
+    if (a.sent === true) send(false)
+    a.sent = null
+    return
+  }
+  const now = Date.now()
+  const until = a.desktop ? 0 : Companions.workUntil(sessions, untrackedAgents, now)
+  if (a.desktop || until > now) {
+    clearTimeout(a.hide); a.hide = null
+    send(false)
+    if (until > now) a.timer = setTimeout(syncAgentVisibility, Math.ceil(until - now))
+  } else if (a.sent === null) {
+    send(true)
+  } else if (!a.sent && !a.hide) {
+    // 退出后很快重开，或从一个客户端换到另一个，不闪一下。
+    a.hide = setTimeout(() => { a.hide = null; send(true) }, 2000)
+  }
+}
+function trackAgentState(id, s) {
+  if (role !== 'main' || !s) return
+  const source = s.client || s.host || id
+  // 有些接入第一条消息没有会话号，后续有了就只看 setSessions，防止旧状态拖到超时。
+  if (s.session) untrackedAgents.delete(source)
+  else untrackedAgents.set(source, s)
+  if (agentVisibility.enabled) syncAgentVisibility()
+}
 function setSessions(id, map) {
   sessions[id] = Companions.endSessionsByQuit(map || {}, clientQuitAt)
+  if (agentVisibility.enabled) syncAgentVisibility()
   updateCompanions()   // 先算主桌宠占着哪个客户端，refreshMulti 只演那个客户端的会话
   refreshMulti()
 }
@@ -1664,6 +1711,7 @@ function diagnosePets(windows) {
 function applyCharState(id, s) {
   noteNotebookEvent(id === 'current' ? charId : id, s)
   s = Companions.endedByQuit(s, clientQuitAt)
+  trackAgentState(id, s)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）
   if (id === 'current') { playCharState(charId, s); return }
@@ -1864,6 +1912,8 @@ function clientQuit(client) {
   if (!client) return
   clientQuitAt[client] = Date.now() / 1000
   for (const id of Object.keys(sessions)) sessions[id] = Companions.endSessionsByQuit(sessions[id], clientQuitAt)
+  untrackedAgents.delete(client)
+  if (agentVisibility.enabled) syncAgentVisibility()
   let mine = false
   for (const id of Object.keys(charState)) {
     const ended = Companions.endedByQuit(charState[id], clientQuitAt)

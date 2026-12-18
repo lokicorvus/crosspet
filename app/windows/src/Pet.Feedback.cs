@@ -111,7 +111,7 @@ namespace CrossPet
                                 + $"画布 {Math.Round(pageW)}×{Math.Round(pageH)}，人物大小 {(int)(Scale * 100)}%，文字 {(TextLinked ? "跟着" : (int)(TextScale * 100) + "%")}";
                             break;
                         case "front": o[id] = $"前台 {Native.ForegroundExe()}，是桌面或任务栏 {(Native.ForegroundIsShell() ? "是" : "否")}；被别的窗口挡住 {(hwnd != IntPtr.Zero && Native.Covered(hwnd) ? "是" : "否")}"; break;
-                        case "hidden": o[id] = $"因全屏藏着 {(hiddenForFullscreen ? "是" : "否")}，快捷键藏着 {(userHidden ? "是" : "否")}，从菜单退出的标记 {(File.Exists(UserQuitFlag) ? "有" : "无")}，锁屏 {(sessionLocked ? "是" : "否")}"; break;
+                        case "hidden": o[id] = $"因全屏藏着 {(hiddenForFullscreen ? "是" : "否")}，快捷键藏着 {(userHidden ? "是" : "否")}，等待 AI {(agentStandby ? "是" : "否")}，从菜单退出的标记 {(File.Exists(UserQuitFlag) ? "有" : "无")}，锁屏 {(sessionLocked ? "是" : "否")}"; break;
                         case "renderRestart": o[id] = File.Exists(Path.Combine(Store.Data, "render-restart.txt")) ? "记录：" + Read(Path.Combine(Store.Data, "render-restart.txt")).Trim() : "没有记录"; break;
                         case "install":
                             var missing = InstallCheck.Missing(Store.Install);

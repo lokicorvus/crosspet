@@ -80,7 +80,7 @@ extension App {
                 out[id] = "前台 \(front?.localizedName ?? "-")（\(front?.bundleIdentifier ?? "-")）\(front?.bundleIdentifier == "com.apple.finder" ? "，可能是桌面" : "")；"
                     + "没被别的窗口挡住 \(panel.occlusionState.contains(.visible) ? "是" : "否")"
             case "hidden":
-                out[id] = "因全屏收着 \(hiddenForFullscreen ? "是" : "否")，快捷键藏着 \(userHidden ? "是" : "否")，从菜单退出的标记 \(fm.fileExists(atPath: userQuitFlag.path) ? "有" : "无")，全屏时被叫出来 \(fullscreenOverride ? "是" : "否")"
+                out[id] = "因全屏收着 \(hiddenForFullscreen ? "是" : "否")，快捷键藏着 \(petVisibility == .manual ? "是" : "否")，等待 AI \(petVisibility == .standby ? "是" : "否")，从菜单退出的标记 \(fm.fileExists(atPath: userQuitFlag.path) ? "有" : "无")，全屏时被叫出来 \(fullscreenOverride ? "是" : "否")"
             case "crashes":
                 let dir = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/DiagnosticReports")
                 let items = ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []).filter { $0.lastPathComponent.hasPrefix("CrossPet") }

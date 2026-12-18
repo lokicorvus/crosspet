@@ -47,7 +47,7 @@ namespace CrossPet
         async void RefreshCodexQuota(CodexWhy why)
         {
             if (!ready || !Store.Flag("gptQuota") || codexInFlight) return;
-            if (why == CodexWhy.Tick && (userHidden || sessionLocked)) return;
+            if (why == CodexWhy.Tick && (userHidden || agentStandby || sessionLocked)) return;
             var since = (DateTime.UtcNow - codexLiveAt).TotalSeconds;
             var ask = why == CodexWhy.Now || (why == CodexWhy.TurnEnd && since >= 20) || (why == CodexWhy.Tick && CodexTickDue(since, codexBusyAt.HasValue ? (DateTime.UtcNow - codexBusyAt.Value).TotalSeconds : (double?)null));
             if (!ask) return;
@@ -102,7 +102,7 @@ namespace CrossPet
         async Task RefreshGeminiQuota(AgyWhy why = AgyWhy.Now)
         {
             if (askingGemini) return;
-            if (why == AgyWhy.Tick && (userHidden || sessionLocked)) return;
+            if (why == AgyWhy.Tick && (userHidden || agentStandby || sessionLocked)) return;
             var sinceCli = (DateTime.UtcNow - agyCliAt).TotalSeconds;
             double? busyAgo = agyBusyAt.HasValue ? (DateTime.UtcNow - agyBusyAt.Value).TotalSeconds : (double?)null;
             var whyStr = why == AgyWhy.Now ? "now" : why == AgyWhy.TurnEnd ? "turnEnd" : "tick";

@@ -34,7 +34,7 @@ extension App {
     /// 以前只看是不是你藏的：全屏时她已经自动收着，这时按快捷键想叫她，反而记成「你要藏」，退出全屏也不出来（1.4.1 用户反馈）
     @objc func toggleHidden() { setUserHidden(!(userHidden || hiddenForFullscreen)) }
     func setUserHidden(_ hidden: Bool) {
-        userHidden = hidden   // 透明度 / 鼠标 / 动画在 didSet 里处理，不 orderOut（见 applyHiddenState）
+        petVisibility = hidden ? .manual : .visible
         if hidden { closeNotebook() }   // 藏起来：小本子也收起
         if !hidden {
             fullscreenOverride = true; hiddenForFullscreen = false   // 你主动叫她：全屏时也先出来

@@ -70,10 +70,17 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var agyBusyAt: Date?
     var pageCrashes: [Date] = []   // 主桌宠页面的网页进程最近几次退出的时间（见 webViewWebContentProcessDidTerminate）
 
-    // 快捷键隐藏 用的
-    var userHidden = false {
-        didSet { if userHidden != oldValue { applyHiddenState(); syncCompanionWindows() } }   // 快捷键藏起来：和全屏时收着一样，只是透明；额外那几只一起藏
+    // 手动隐藏和等 AI 时收起共用透明、鼠标穿透和暂停动画的路径，但自动显示不能取消手动隐藏。
+    enum PetVisibility { case visible, manual, standby }
+    var petVisibility = PetVisibility.visible {
+        didSet {
+            guard oldValue != petVisibility else { return }
+            if oldValue == .standby && petVisibility == .visible { checkFullscreen() }
+            applyHiddenState()
+            syncCompanionWindows()
+        }
     }
+    var userHidden: Bool { petVisibility != .visible }
     var hotKeyRef: EventHotKeyRef?
     var hotKeyHandlerInstalled = false
     var hotkeyFailed = false
@@ -223,6 +230,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         container.addSubview(drag)
 
         panel.contentView = container
+        // 网页首次收到运行状态后会明确回复是否待命，先收起，避免没有 AI 时闪一下。
+        if followAgentVisibility { petVisibility = .standby }
         panel.orderFrontRegardless()
         setupStatusItem()
         registerHotKey()
@@ -239,6 +248,12 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         // 看不见时停动画：窗口被完全挡住、屏幕休眠、锁屏（锁屏时会话失活）
         NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: panel, queue: .main) { [weak self] _ in self?.updatePageHidden() }
         let ws = NSWorkspace.shared.notificationCenter
+        ws.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            guard let self, self.followAgentVisibility,
+                  let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  let bundle = app.bundleIdentifier, self.clientOf(bundle) != nil else { return }
+            self.pushAgentPresence()
+        }
         for (name, asleep) in [(NSWorkspace.screensDidSleepNotification, true), (NSWorkspace.screensDidWakeNotification, false),
                                (NSWorkspace.sessionDidResignActiveNotification, true), (NSWorkspace.sessionDidBecomeActiveNotification, false)] {
             ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.screensAsleep = asleep; self?.updatePageHidden() }

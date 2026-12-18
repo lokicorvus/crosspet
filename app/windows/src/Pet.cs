@@ -69,7 +69,9 @@ namespace CrossPet
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 
-            Host = new DirectHost(true) { Topmost = LayerMode != "normal" };
+            // 开启联动时先等主页面判断一次，避免还没开 AI 就闪出桌宠。
+            agentStandby = concealed = FollowAgentVisibility;
+            Host = new DirectHost(!concealed) { Topmost = LayerMode != "normal", ForcePassThrough = concealed };
             web = Host.Web;
             Host.MessageHook = HotKeyHook;
             Host.HandleCreated += (_, __) =>
@@ -196,6 +198,8 @@ namespace CrossPet
                     ApplySizes(anchor: Anchor.Corner);   // 解锁过文字大小的：按画布重设窗口，左上角不动（锁着的尺寸不变）
                     stamps.Clear();
                     Poll();
+                    UpdatePageHidden();   // 重新加载后即使透明度没变，页面也要知道现在是否该暂停动画
+                    ResetAgentPresence();
                     RefreshQuota();
                     RefreshCodexQuota(CodexWhy.Now);
                     RefreshPlugins(tellPet: true);   // 插件旧了：等她闲下来提醒一句
@@ -208,6 +212,11 @@ namespace CrossPet
                     try
                     {
                         if (!(Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m)) return;
+                        if (m.TryGetValue("agentStandby", out var flag) && flag is bool standby)
+                        {
+                            if (ready && FollowAgentVisibility) SetAgentStandby(standby);
+                            return;
+                        }
                         if (HandlePointer(m)) return;
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页

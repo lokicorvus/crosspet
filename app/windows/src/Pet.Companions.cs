@@ -37,6 +37,28 @@ namespace CrossPet
         bool runningInFlight;
         HashSet<string> presentClients;   // 上次看到在跑的桌面 AI 客户端（WatchClientQuit）
         bool quitScanInFlight;
+        HashSet<int> desktopAgentPids = new HashSet<int>();   // 上一轮已认出的桌面程序，缩到托盘时也算
+        bool? sentAgentPresence;
+        static bool FollowAgentVisibility => Store.Flag("followAgentVisibility");
+
+        // 和 macOS 一样只交给主页面，是否还有活跃命令行会话、延迟多久收起由网页统一判断。
+        void ResetAgentPresence()
+        {
+            sentAgentPresence = null;
+            if (!FollowAgentVisibility)
+            {
+                SetAgentStandby(false);
+                if (ready) Js("setAgentPresence(false,false)");
+            }
+            else WatchClientQuit();   // 启动或打开开关立即查，不等下一次定时器
+        }
+
+        void PushAgentPresence(bool running)
+        {
+            if (!ready || !FollowAgentVisibility || sentAgentPresence == running) return;
+            sentAgentPresence = running;
+            Js($"setAgentPresence(true,{(running ? "true" : "false")})");
+        }
 
         static bool MultiPetsOn => Store.Flag("multiPets");
         static string PetsRest => Store.Settings.TryGetValue("petsRest", out var v) && (v as string == "stay" || v as string == "open") ? (string)v : "auto";
@@ -483,7 +505,10 @@ namespace CrossPet
             try
             {
                 var map = Store.ReadJson(Store.AppMap);
-                var now = await Task.Run(() => PresentClients(map));
+                // 枚举失败时不能当成所有程序都关了。首次查询失败先显示，下一轮重试。
+                if (map == null) { if (sentAgentPresence == null) PushAgentPresence(true); return; }
+                var (now, desktops) = await Task.Run(() => PresentClients(map, desktopAgentPids));
+                desktopAgentPids = desktops;
                 var quit = RunningClient.Quit(presentClients, now);
                 presentClients = now;
                 if (!ready) return;
@@ -494,15 +519,22 @@ namespace CrossPet
                     Js(code);
                     CompanionsJs(code);
                 }
+                PushAgentPresence(desktops.Count > 0);
             }
-            catch (Exception e) { Store.Log("看程序关没关失败 " + e.Message); }
+            catch (Exception e)
+            {
+                if (sentAgentPresence == null) PushAgentPresence(true);
+                Store.Log("看程序关没关失败 " + e.Message);
+            }
             finally { quitScanInFlight = false; }
         }
 
-        static HashSet<string> PresentClients(Dictionary<string, object> map)
+        static (HashSet<string> clients, HashSet<int> desktops) PresentClients(Dictionary<string, object> map, HashSet<int> previous)
         {
             var clients = new HashSet<string>();
-            if (map == null) return clients;
+            var desktops = new HashSet<int>();
+            int session;
+            using (var self = Process.GetCurrentProcess()) session = self.SessionId;
             var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
             foreach (var p in Process.GetProcesses())
@@ -512,13 +544,15 @@ namespace CrossPet
                     var exe = p.ProcessName + ".exe";
                     if (!byExe.TryGetValue(exe, out var mapped)) continue;
                     var name = exe.ToLowerInvariant();
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
+                    var hasWindow = p.MainWindowHandle != IntPtr.Zero;
+                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWindow)) continue;
                     if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
+                    if (p.SessionId == session && RunningClient.DesktopAgent(name, hasWindow, previous.Contains(p.Id))) desktops.Add(p.Id);
                 }
                 catch { }
                 finally { p.Dispose(); }
             }
-            return clients;
+            return (clients, desktops);
         }
 
         /// <summary>每 5 秒（Start 里）和开始转发时：变了才发</summary>

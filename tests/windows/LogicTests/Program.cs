@@ -408,6 +408,10 @@ static class Program
         Check("多桌宠位置：0 只、空尺寸不出错", CompanionPlace.Slots(mainBR, 0, pet1, vis1080).Length == 0
             && CompanionPlace.Slots(mainBR, 3, new CompanionPlace.Size(0, 0), vis1080).Length == 0);
         // 在跑的程序算哪个客户端：要和钩子写的 client 一致。ChatGPT 桌面版里跑的是 Codex，算 codex（不然 ChatGPT 开着时多一只 gpt@gpt）
+        foreach (var exe in new[] { "codex.exe", "claude.exe", "agy.exe" })
+            Check("跟随 AI：" + exe + " 忽略无窗口的 CLI，记住缩到托盘的桌面应用",
+                !RunningClient.DesktopAgent(exe, false, false) && RunningClient.DesktopAgent(exe, true, false) && RunningClient.DesktopAgent(exe, false, true));
+        Check("跟随 AI：普通桌面程序不要求窗口", RunningClient.DesktopAgent("chatgpt.exe", false, false));
         Check("在跑的程序：ChatGPT 桌面版算 codex", RunningClient.Of("chatgpt.exe", "gpt", false) == "codex");
         Check("在跑的程序：Codex 算 codex", RunningClient.Of("codex.exe", "gpt", true) == "codex");
         Check("在跑的程序：有窗口的 Claude 是桌面，没窗口的不算", RunningClient.Of("claude.exe", "claude", true) == "claude-desktop" && RunningClient.Of("claude.exe", "claude", false) == null);

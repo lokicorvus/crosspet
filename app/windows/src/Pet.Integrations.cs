@@ -157,6 +157,7 @@ namespace CrossPet
                 ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName, ["showMinis"] = ShowMinis, ["minisFrom"] = MinisFrom, ["eggs"] = EggsEnabled, ["hideFullscreen"] = HideFullscreen, ["aura"] = AuraMode,
                 ["followApps"] = Store.Flag("followApps"), ["followEvents"] = Store.Flag("followEvents"),
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
+                ["followAgentVisibility"] = FollowAgentVisibility,
                 ["hermesFallback"] = HermesFallback(),
                 ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
@@ -264,6 +265,10 @@ namespace CrossPet
                         case "agyQuota":
                             Store.Settings[key] = on; Store.SaveSettings();
                             if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
+                            break;
+                        case "followAgentVisibility":
+                            Store.Settings[key] = on; Store.SaveSettings();
+                            ResetAgentPresence();
                             break;
                         case "hermesFallback":
                             if (value is string fallback && (fallback == "" || Characters().Any(c => c.id == fallback)))

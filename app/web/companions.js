@@ -59,6 +59,20 @@
     return ageMs < stuckAfter(s)
   }
 
+  // 没有桌面窗口的接入按实际工作会话算，包括由 current 代演的未知模型。
+  // 只需在最后一条工作记录到期时再检查，不为开关另开轮询。
+  function workUntil(sessions, untracked, now) {
+    let until = 0
+    function check(s) {
+      const ts = Number(s?.ts) * 1000
+      if (!Number.isFinite(ts) || ts <= 0 || !isWorking(s, now - ts)) return
+      until = Math.max(until, Math.min(ts, now) + stuckAfter(s))
+    }
+    for (const map of Object.values(sessions)) Object.values(map || {}).forEach(check)
+    untracked.forEach(check)
+    return until
+  }
+
   // 命令行客户端；没有 client 的旧条目（客户端就是角色名，比如 claude@claude、gpt@gpt）按角色默认接入的那个算
   function isCli(c) {
     return CLI_CLIENTS.has(c.client) || (c.client === c.character && LEGACY_CLI_CHARACTERS.has(c.character))
@@ -351,6 +365,7 @@
 
   const api = {
     STUCK_AFTER, LEAVE_AFTER, CLI_RECENT, CLAIM_STICK, CLAIM_FRESH,
+    workUntil,
     WORKING_EXCLUDED, CLI_CLIENTS,
     isCli, stuckAfter, clientsOf, mainClaim, clickClient, inAISoftware, decide, sendHome, swapMain, clientCharacter, rememberClients,
     endedByQuit, endSessionsByQuit,

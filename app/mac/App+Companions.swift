@@ -492,6 +492,21 @@ extension App {
         Set(NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }.compactMap { $0.bundleIdentifier.flatMap(clientOf) })
     }
 
+    var followAgentVisibility: Bool { defaults.bool(forKey: "followAgentVisibility") }
+
+    // 和 Windows 一样，外壳只报告仍在运行的桌面程序，主页面合并命令行会话并决定是否待命。
+    func pushAgentPresence() {
+        guard ready else { return }
+        let enabled = followAgentVisibility
+        js("setAgentPresence(\(enabled), \(enabled && !runningClients().isEmpty))")
+    }
+
+    func setAgentStandby(_ standby: Bool) {
+        guard petVisibility != .manual else { return }
+        if standby { closeNotebook() }
+        petVisibility = standby ? .standby : .visible
+    }
+
     func clientOf(_ b: String) -> String? {
         if b == Self.claudeDesktopBundle { return "claude-desktop" }
         // 新的「ChatGPT」就是改了名的 Codex 程序（包名还是 com.openai.codex）；旧的聊天版改叫 ChatGPT Classic（com.openai.chat），里面没有 Codex、
@@ -510,6 +525,7 @@ extension App {
         let code = "clientQuit(\(quote(client)))"
         js(code)
         for c in companions.values { c.js(code) }
+        if followAgentVisibility { pushAgentPresence() }
     }
 
     func pushRunning(force: Bool = false) {

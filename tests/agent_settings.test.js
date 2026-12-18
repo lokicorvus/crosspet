@@ -15,3 +15,16 @@ test('Hermes 未知模型选项跟随可选角色，失效时回到当前角色'
   p.push({ hermesFallback: 'missing' })
   assert.equal(sel.value, '')
 })
+
+test('跟随 AI 显示单独保存，既不强开登录启动，也不修改原有钩子自启动', () => {
+  const p = makePage()
+  p.push({ login:false, aiAutostart:true, followAgentVisibility:false })
+  const input = p.q('input[data-key=followAgentVisibility]')
+  assert.equal(input.checked, false)
+  input.checked=true; input.onchange()
+  assert.deepEqual(p.sets('followAgentVisibility'), [true])
+  assert.deepEqual(p.sets('login'), [])
+  assert.deepEqual(p.sets('aiAutostart'), [])
+  p.push({ followAgentVisibility:true })
+  assert.equal(input.checked, true)
+})

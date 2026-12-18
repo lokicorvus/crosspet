@@ -265,6 +265,10 @@ extension App {
                     do { try JSONEncoder().encode(["character": id]).write(to: hermesFile, options: .atomic) }
                     catch { appLog("保存 Hermes 角色失败：\(error)") }
                 }
+            case "followAgentVisibility":
+                defaults.set(value as? Bool ?? false, forKey: key)
+                if !followAgentVisibility { setAgentStandby(false) }
+                pushAgentPresence()
             case "aiAutostart":
                 setAIAutostart(value as? Bool ?? true)
             case "login":

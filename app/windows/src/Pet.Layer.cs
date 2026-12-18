@@ -42,6 +42,17 @@ namespace CrossPet
         // ---- 藏起来 / 露出来 ----
         // 不 Hide() / Show()：以前的 WPF 透明窗口反复藏和放有概率让渲染线程挂掉（1.3.2 用户反馈，0x88980406），
         // 一直用「隐身」：窗口一直开着，不透明度 0、鼠标穿透、取消置顶（不压在全屏游戏 / 视频上面），网页动画暂停
+        // 待命不改快捷键或全屏标记，AI 打开时也不能盖过用户的手动隐藏。
+        bool agentStandby;
+        void SetAgentStandby(bool standby)
+        {
+            if (agentStandby == standby) return;
+            agentStandby = standby;
+            if (standby) CloseNotebook();
+            ApplyLayer();
+            if (!standby && !concealed) { RefreshCodexQuota(CodexWhy.Tick); RefreshQuota(AgyWhy.Tick); }
+        }
+
         bool concealed;
         void SetConcealed(bool c)
         {
@@ -83,8 +94,9 @@ namespace CrossPet
             {
                 hiddenForFullscreen = hide;
                 Store.Log(hide ? $"全屏中，先藏起来（前台 {Native.ForegroundExe()}）" : "退出全屏，出来了");
-                SetConcealed(hide);
             }
+            SetConcealed(hide || agentStandby);
+            if (agentStandby) return;
             var top = ZOrderRule.Top(LayerMode, LayerMode == "ai" && AIActive(), frontIsShell);   // 「跟着 AI」时前台是桌面也置顶（见 ZOrderRule.Top）
             if (Host.Topmost == top || surfacing) return;
             // 原本被别的窗口挡着、要浮上来：先藏起来，换完层级再淡入（没被挡住就直接换，免得闪一下）

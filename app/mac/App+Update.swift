@@ -244,6 +244,7 @@ extension App {
         startSkinPacks()
         stamps = [:]
         pollStates()
+        pushAgentPresence()
         refreshCodexQuota(.now)
         refreshAntigravityQuota()
         refreshPlugins(tellPet: true)   // 插件旧了：等她闲下来提醒一句
