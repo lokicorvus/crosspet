@@ -50,7 +50,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 #openAll { margin-top: 8px; }
 .piles { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px; padding: 8px 16px 16px; }
 .piles .empty { grid-column: 1 / -1; padding: 20px 0; }
-.pile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 12px; text-align: center; scroll-margin: 64px 0 16px; }
+.pile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px 10px; border-radius: 12px; text-align: center; }
 .pile .stack { position: relative; width: 88px; aspect-ratio: 2 / 3; transition: transform .25s var(--ease); }
 .pile .stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 7px; box-shadow: 0 3px 9px rgba(0, 0, 0, .25); }
 .pile .stack img:nth-last-of-type(2) { transform: translate(5px, -2px) rotate(4deg); }
@@ -164,7 +164,8 @@ body { background: none; }   /* 不然会盖住 #desk */
 #spread .flip { width: clamp(120px, 17vw, 200px); perspective: 900px; cursor: pointer; }
 #spread .flip.wide { width: clamp(220px, 34vw, 400px); }
 #spread.many { gap: 12px; max-height: 78vh; overflow-y: auto; }   /* 只有很多张时才滚动：滚动框会把从卡包里升起来的卡截掉 */
-#spread.many .flip { width: clamp(84px, 10vw, 120px); }
+/* 攒几百上千包一次开：只画看得见的卡（不然 1080 包每帧 150 毫秒）。它会裁掉盒子外面的东西，所以盒子往外放 32px 给光晕，再用负边距收回来 */
+#spread.many .flip { box-sizing: content-box; padding: 32px; margin: -32px; content-visibility: auto; contain-intrinsic-size: auto 120px auto 180px; width: clamp(84px, 10vw, 120px); }
 #spread.many .flip.wide { width: clamp(150px, 20vw, 240px); }
 .flip .both { position: relative; aspect-ratio: 2 / 3; transform-style: preserve-3d; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
 .flip.wide .both { aspect-ratio: 3 / 2; }
@@ -196,6 +197,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 /* 演出层：盖在开包暗幕上面 */
 #fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #fx.on { pointer-events: auto; cursor: pointer; }
+#skipFx { position: fixed; right: 16px; top: 16px; z-index: 41; }   /* 在演出层上面，演到哪都点得到 */
 #fxDim { position: absolute; inset: 0; background: #05060c; opacity: 0; }
 #fxRays { position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; opacity: 0; border-radius: 50%; -webkit-mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); }
 #fxRays.gold { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .5) 0 3deg, transparent 3deg 12deg); }
@@ -247,7 +249,7 @@ body { background: none; }   /* 不然会盖住 #desk */
   <div class="piles" id="mine"></div>
 </section>
 <section class="card on" data-tab="packs" id="shopCard">
-  <h2>商店</h2>
+  <div class="head"><h2>商店</h2><span class="muted">重复的卡会变成星屑</span></div>
   <div class="body row">
     <button class="primary" id="claim">领 3 包</button>
     <span class="grow muted" id="claimNote"></span>
@@ -266,6 +268,7 @@ body { background: none; }   /* 不然会盖住 #desk */
   <div id="arena" class="hidden"><div id="leak"></div><div class="pk" id="pk"><div class="ground"></div><div class="float"><div class="tilt" id="pkTilt"></div></div></div><div id="swipe"></div><div id="tip">沿虚线划开（左右都行），或者点一下</div></div></div>
 <div id="fx" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
   <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
+<button id="skipFx" class="hidden">跳过演出</button>
 
 <script src="zh-hant.js"></script>
 <script src="en.js"></script>
@@ -649,7 +652,6 @@ function buyPack(kind, btn) {
   render()
   const pile = [...$('mine').children].find(el => el.dataset.kind === kind)
   if (!pile) return
-  pile.scrollIntoView({ block: 'nearest' })   // 一步到位：平滑滚动要一秒多，滚到时那一下「跳」已经演完了
   guard = CardsView.slipStart(guard, kind, before, topOf(btn), performance.now())
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) pile.querySelector('.stack').animate([{ transform: 'none' }, { transform: 'translateY(-12px) scale(1.06)', offset: .4 }, { transform: 'none' }], { duration: 420, easing: 'ease-out' })
 }
@@ -749,7 +751,7 @@ function drawOne(kind) {
   for (let i = 0; FORCE && r && i < 50000 && !r.drawn.some(d => d.tier === FORCE); i++) r = once()
   return r
 }
-// 手上能开的包一口气开完（综合包和专包）：不撕包；SSR 以上一张张演，其余最后一起翻开。
+// 手上能开的包一口气开完（综合包和专包）：不撕包；SSR 以上一张张演（能跳过），其余最后一起翻开。
 // 开哪些先定好：测试模式每次存档都把包补满，「开到没有为止」停不下来
 function openAll() {
   if (!current || $('stage').classList.contains('show')) return
@@ -808,11 +810,13 @@ async function revealAll(bigFirst = false) {
     const closed = [...$('spread').querySelectorAll('.flip:not(.open)')]
     const big = t => ['SSR', 'UR', 'LR'].includes(t)
     const order = bigFirst ? [...closed.filter(f => big(f.card.tier)), ...closed.filter(f => !big(f.card.tier))] : closed
+    $('skipFx').classList.toggle('hidden', !order.some(f => big(f.card.tier)))
     for (const f of order) {
-      if (big(f.card.tier)) await reveal(f, f.card)
+      if (big(f.card.tier) && !fast) await reveal(f, f.card)
+      else if (fast) { if (f.card.tier === 'LR' && f.card.wide) widenSlot(f, f.card); f.classList.add('open') }
       else { f.classList.add('open'); if (!bigFirst) await sleep(140) }
     }
-  } finally { busy = false; keepLabel() }
+  } finally { busy = fast = false; $('skipFx').classList.add('hidden'); keepLabel() }
 }
 $('keep').onclick = () => {
   if (busy) return
@@ -826,8 +830,25 @@ $('keep').onclick = () => {
 // ---- 翻卡演出（照 docs/superpowers/specs/2026-12-10-抽卡-试做/reveal.html）----
 // reveal(slot, card)：按 CardsView.revealKind 走 flip / sparkle / ssr / ur / lr。每次开始先清掉上一次的残留
 CardsFx.attach($('fxCanvas'))
-const sleep = ms => new Promise(r => setTimeout(r, ms))
-const anim = (el, kf, o) => el.animate(kf, { fill: 'forwards', easing: 'ease-out', ...o }).finished.catch(() => {})
+// 跳过演出：不中途掐断（会留下半截画面），而是快进——正在等的马上到点，后面的等待和动画一步到位，照常走到收尾
+let fast = false
+const waiting = new Set()   // 正在等的：调一下就马上到点
+const sleep = ms => fast ? Promise.resolve() : new Promise(r => {
+  const done = () => { clearTimeout(t); waiting.delete(done); r() }
+  const t = setTimeout(done, ms)
+  waiting.add(done)
+})
+const anim = (el, kf, o) => {
+  const a = el.animate(kf, { fill: 'forwards', easing: 'ease-out', ...o }), done = () => a.finish()
+  if (fast) done()
+  else waiting.add(done)
+  return a.finished.catch(() => {}).then(() => { waiting.delete(done) })
+}
+$('skipFx').onclick = () => {
+  if (fast) return
+  fast = true
+  for (const done of [...waiting]) done()
+}
 const center = () => ({ x: innerWidth / 2, y: innerHeight / 2 })
 const GLOW = { SSR: 'rgba(255,196,70,.95)' }
 const FX_PARTS = ['fxDim', 'fxRays', 'fxFlash', 'fxSplash', 'fxTitle', 'fxSub', 'fxHint', 'fxFaces']
@@ -841,11 +862,13 @@ function resetFx() {
   sp.className = ''
 }
 function waitClick() {
+  if (fast) return Promise.resolve()
   return new Promise(r => {
     const fx = $('fx')
     fx.classList.add('on')
-    const done = () => { fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key, true); r() }
-    const key = e => { if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); done() } }
+    const done = () => { waiting.delete(done); fx.classList.remove('on'); fx.onclick = null; removeEventListener('keydown', key, true); r() }
+    waiting.add(done)
+    const key = e => { if (e.target !== $('skipFx') && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); done() } }
     fx.onclick = done
     addEventListener('keydown', key, true)
   })
@@ -920,12 +943,12 @@ async function revealSSR(slot, card) {
   anim($('fxRays'), [{ opacity: 0, transform: 'rotate(0) scale(.6)' }, { opacity: 1, transform: 'rotate(40deg) scale(1)' }], { duration: 900 })
   $('fxRays').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 24000, iterations: Infinity, composite: 'add' })
   await toCenter(h, r, 1.75)
-  const spin = both.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(900deg)' }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'forwards' })
+  const spin = anim(both, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(900deg)' }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' })
   await sleep(950)
   anim($('fxFlash'), [{ opacity: .85 }, { opacity: 0 }], { duration: 450 })
   CardsFx.burst(c.x, c.y, 160, 'gold', 11, 90)
   CardsFx.ring(c.x, c.y, 'gold', 2)
-  await spin.finished.catch(() => {})
+  await spin
   both.animate([{ transform: 'rotateY(900deg) scale(1)' }, { transform: 'rotateY(900deg) scale(1.06)' }, { transform: 'rotateY(900deg) scale(1)' }], { duration: 300 })
   await ending(h, r, slot, card, 'SSR', 'gold')
 }
@@ -1024,12 +1047,16 @@ async function revealLR(slot, card) {
   await landSplash(h, c, 'platinum')
   let to = r
   if (card.wide) {
-    slot.classList.add('wide')
-    slot.querySelector('.front').replaceChildren(face(card, { big: true, wide: true }))
-    if (slot.dataset.isNew) slot.querySelector('.front .face').insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
+    widenSlot(slot, card)
     to = slot.querySelector('.both').getBoundingClientRect()
   }
   await ending(h, to, slot, card, 'LR', 'platinum')
+}
+// 摊开的那张 LR 换成横的（演完放回去、跳过演出时）
+function widenSlot(slot, card) {
+  slot.classList.add('wide')
+  slot.querySelector('.front').replaceChildren(face(card, { big: true, wide: true }))
+  if (slot.dataset.isNew) slot.querySelector('.front .face').insertAdjacentHTML('beforeend', '<span class="new" data-no-lang>NEW</span>')
 }
 // 提起来的卡（这时看不见）换成横的、摆到屏幕正中：插画收进来时落进横卡里
 function widen(h, card) {

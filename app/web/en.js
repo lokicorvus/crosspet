@@ -595,6 +595,8 @@ globalThis.EN =
 "看大图": "Card view",
 "开包": "Open pack",
 "收下": "Keep",
+"跳过演出": "Skip reveals",
+"重复的卡会变成星屑": "Duplicate cards turn into stardust",
 "可以领了": "Ready to claim",
 "还要 {0}": "{0} to go",
 "{0#} 张": "{0} cards",
