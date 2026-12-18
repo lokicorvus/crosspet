@@ -61,6 +61,11 @@ html.aura-off #aura, html.aura-off .aura-rings { display: none; }
 #body img#blink { transition: none; }
 #body img:not([src]), #body img[src=""] { visibility: hidden; }   /* 还没换上立绘：WebKit 会给没图的 img 画一圈灰框（额外那只刚开窗口时闪一下） */
 #fx { position: absolute; inset: 0; transition: opacity .3s; pointer-events: none; }
+/* WebView2 只合成星星所在图层的透明度。与原 SVG 同尺寸，避免单独合成带缩放的 path 时边缘移位。 */
+@keyframes twinkle { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
+.idle-star { position: absolute; inset: 0; animation: twinkle 3s linear infinite both; }
+/* 用户开启省电时沿用 30 帧。每半个闪烁周期为 1.5 秒，正常模式始终连续插值。 */
+#fx.save .idle-star { animation-timing-function: steps(45, end); }
 /* 闲着久了：身边的特效淡出（见「特效省电」） */
 #fx.rest { opacity: 0; transition: opacity 1.2s; }
 html.tucked #fx *, html.tucked #cards *, body.parked #stage *, #fx.rest * { animation-play-state: paused; }
@@ -382,6 +387,24 @@ setInterval(() => {
   }
 }, 2000)
 
+// Windows 的默认待机只有两颗闪星。把原路径分到同一坐标系的两个 SVG，让浏览器直接合成，
+// 不再每帧调用 setCurrentTime。只接受原有的 3 秒线性闪烁，换成其他特效仍由 refreshEffects 接管。
+function compositeIdleStars(fx) {
+  const svg = fx.firstElementChild
+  if (!svg || svg.children.length !== 2) return
+  const stars = [...svg.querySelectorAll(':scope > path > animate[attributeName="opacity"][values="0;1;0"][dur="3s"]')]
+  if (stars.length !== 2) return
+  for (const a of stars) {
+    const layer = svg.cloneNode(false), path = a.parentNode
+    layer.classList.add('idle-star')
+    layer.style.animationDelay = a.getAttribute('begin')
+    a.remove()
+    path.removeAttribute('opacity')
+    layer.appendChild(path)
+    fx.appendChild(layer)
+  }
+  svg.remove()
+}
 // instant：同一个姿态里只是数字变了（比如更新进度），直接换掉，不淡出淡入；as：这个姿态改用别的特效（见 chat）
 function setFx(p, instant, as) {
   const fx = $('fx'), owner = charId, poseAt = p, generation = characterGeneration
@@ -391,6 +414,7 @@ function setFx(p, instant, as) {
     const named = char()?.fx?.[as || p]
     const inner = !window.CrossFx || as === 'none' ? '' : named && CrossFx.named?.[named] ? CrossFx.named[named] : CrossFx.surroundings(as || p)
     fx.innerHTML = inner ? `<svg viewBox="0 0 ${CrossFx.CW} ${CrossFx.CH}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : ''
+    if (window.chrome?.webview && !named && (as || p) === 'idle') compositeIdleStars(fx)
     fx.classList.remove('hide')
   }
   if (instant) { render(); return }
@@ -1490,7 +1514,11 @@ function noteRest(p) {
   if (fxResting) { fxResting = false; applyFxRate() }
   if (RESTING.has(p)) restTimer = setTimeout(() => { if (RESTING.has(pose)) { fxResting = true; applyFxRate() } }, powerSave ? 10000 : 30000)
 }
-function setPowerSave(on) { powerSave = !!on; fxFps = -1; noteRest(pose); applyFxRate() }
+function setPowerSave(on) {
+  powerSave = !!on
+  if (window.chrome?.webview) $('fx').classList.toggle('save', powerSave)
+  fxFps = -1; noteRest(pose); applyFxRate()
+}
 // 不睡觉（设置里，默认关）：闲着太久、AI 会话结束都不睡；正睡着时打开就醒过来
 let neverSleep = false
 function setNeverSleep(on) {

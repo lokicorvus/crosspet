@@ -207,3 +207,43 @@ test('终端每三秒只安排一轮淡入，隐藏时停表，卡片移除后�
   assert.equal(p.run('terminals.size'), 0)
   assert.deepEqual(p.errors, [])
 })
+
+test('只有 WebView2 的默认待机拆分闪星，保留原路径、坐标系和错开的起点', async () => {
+  const e = makePet()
+  e.run("init(roster); setCharacter('gpt',true)")
+  await e.advance(1000)
+  // 页面夹具不解析 SVG。给两条实际闪烁曲线补上本测试用到的 DOM 接口。
+  e.run(`
+    const fx = $('fx'), svg = document.createElement('svg')
+    svg.setAttribute('viewBox','0 0 580 560')
+    svg.cloneNode = () => {
+      const copy = document.createElement('svg')
+      copy.setAttribute('viewBox',svg.getAttribute('viewBox'))
+      return copy
+    }
+    const paths = ['0s','1.5s'].map(begin => {
+      const path = document.createElement('path'), anim = document.createElement('animate')
+      path.setAttribute('opacity','0')
+      anim.setAttribute('begin',begin)
+      path.appendChild(anim); svg.appendChild(path)
+      return path
+    })
+    svg.querySelectorAll = () => paths.map(p => p.children[0])
+    fx.firstElementChild = svg
+    fx.appendChild(svg)
+    setFx('idle',true)
+  `)
+  assert.ok(e.run('fx.children.length === 1 && fx.children[0] === svg'))
+  e.run("window.chrome={webview:{postMessage(){}}}; char().fx={idle:'victory'}; setFx('idle',true)")
+  assert.ok(e.run("fx.children[0]===svg && fx.innerHTML.includes(CrossFx.named.victory)"))
+  e.run("char().fx={}; setFx('idle',true)")
+  assert.equal(e.run('fx.children.length'), 2)
+  assert.ok(e.run(`fx.children.every((s,i) => s.classList.contains('idle-star')
+    && s.style.animationDelay === ['0s','1.5s'][i] && s.getAttribute('viewBox') === '0 0 580 560'
+    && s.children[0] === paths[i] && !paths[i].children.length && paths[i].getAttribute('opacity') === null)`))
+  e.run('setPowerSave(true)')
+  assert.ok(e.run("fx.classList.contains('save')"))
+  e.run('setPowerSave(false)')
+  assert.equal(e.run("fx.classList.contains('save')"), false)
+  assert.deepEqual(e.errors, [])
+})
