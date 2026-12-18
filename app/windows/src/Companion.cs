@@ -31,6 +31,7 @@ namespace CrossPet
         readonly Dispatcher ui = Dispatcher.CurrentDispatcher;
         IntPtr hwnd;
         bool ready, leaving, closed;
+        internal CoreWebView2 OpenPage => ready && !closed && !leaving && !parked ? web?.CoreWebView2 : null;
         bool parked;     // 屏幕外先备着（Pet.PrepareCompanions）：页面藏着，Adopt 时才挪到位置、噗一下出来
         public bool Warm { get; private set; }   // 备好了：页面加载完、第一下画面也画过了（那一下会卡住界面）
         int crashes;   // 网页进程崩了几次
@@ -97,7 +98,6 @@ namespace CrossPet
                 await web.EnsureCoreWebView2Async(env);
                 if (closed) return;
                 var core = web.CoreWebView2;
-                Pet.Map(core);
                 core.NavigationStarting += (_, a) => { if (!a.Cancel) ready = false; };
                 core.Settings.AreDefaultContextMenusEnabled = false;
                 core.Settings.AreDevToolsEnabled = false;
@@ -114,7 +114,7 @@ namespace CrossPet
                     // 一定先 setRole 再 init / setCharacter（同一段脚本里按顺序跑）：不然页面按主桌宠演登场招呼，会写共用的 crosspet-greeted
                     // setCharacter 不 quiet：「噗」一下出现，说一句登场招呼
                     // 备着的：init 按 roleInfo.parked 悄悄换上、整页藏着（不发 setCharacter，不然会噗一下说话）
-                    Js($"setPointerBridge(true); setRole('companion', {RoleInfoJson}); init({pet.ManifestJson}); {pet.CompanionLookJs}" + (parked ? "" : $"; setCharacter({Pet.Q(Character)})"));
+                    Js($"window.opener = null; setPointerBridge(true); setRole('companion', {RoleInfoJson}); init({pet.ManifestJson}); {pet.CompanionLookJs}" + (parked ? "" : $"; setCharacter({Pet.Q(Character)})"));
                     ApplySizes(Pet.Anchor.Corner);
                     if (parked) { Pet.After(WarmMs, () => Warm = true); return; }
                     UpdatePageHidden();
@@ -127,7 +127,7 @@ namespace CrossPet
                     try { if (Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m) HandleMessage(m); }
                     catch { }
                 };
-                core.Navigate(Store.PageUrl("index.html"));
+                await pet.OpenCompanionPage(core, () => closed, pet.CompanionOpener());
             }
             catch (Exception e) { Store.Log("额外桌宠网页初始化失败: " + e.Message); Close(); }
         }
@@ -138,6 +138,7 @@ namespace CrossPet
         {
             if (closed || kind == CoreWebView2ProcessFailedKind.GpuProcessExited) return;
             ready = false;
+            if (kind == CoreWebView2ProcessFailedKind.RenderProcessExited) pet.UseSeparatePages();
             if (kind == CoreWebView2ProcessFailedKind.BrowserProcessExited || ++crashes > 3) { Close(); return; }
             try { web.CoreWebView2?.Reload(); } catch { Close(); }
         }
@@ -294,7 +295,7 @@ namespace CrossPet
             if (hwnd == IntPtr.Zero || closed || (!force && Key.EndsWith("@gather"))) return;
             Native.GetWindowRect(hwnd, out var r);
             Store.Settings[OriginKey] = new Dictionary<string, object> { ["x"] = r.Left, ["y"] = r.Top };
-            Store.SaveSettings();
+            Store.ScheduleSettingsSave();
         }
 
         // ---------------- 能点到的区域（和主桌宠的 UpdateHitRects 一样） ----------------

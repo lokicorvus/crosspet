@@ -214,11 +214,11 @@ namespace CrossPet
                     {
                         case "size":
                             var v = Math.Min(1.6, Math.Max(0.6, Math.Round(Convert.ToDouble(value) * 100) / 100));
-                            Store.Settings["size"] = v; Store.SaveSettings(); ApplySizes(v);
+                            Store.Settings["size"] = v; Store.ScheduleSettingsSave(); ApplySizes(v);
                             break;
                         case "textSize":   // 单独调文字：同时记为解锁
                             Store.Settings["textSize"] = Math.Min(1.6, Math.Max(0.6, Math.Round(Convert.ToDouble(value) * 100) / 100));
-                            Store.Settings["textLinked"] = false; Store.SaveSettings(); ApplySizes();
+                            Store.Settings["textLinked"] = false; Store.ScheduleSettingsSave(); ApplySizes();
                             break;
                         case "textLinked": Store.Settings["textLinked"] = !(value is bool lb) || lb; Store.SaveSettings(); ApplySizes(); break;
                         case "appClick":

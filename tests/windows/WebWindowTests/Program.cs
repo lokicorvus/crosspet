@@ -28,7 +28,12 @@ namespace CrossPet
                     await Verify(root);
                     app.Shutdown(0);
                 }
-                catch (Exception ex) { Console.Error.WriteLine(ex); app.Shutdown(1); }
+                catch (Exception ex)
+                {
+                    Console.Error.WriteLine(Store.ReadText(Path.Combine(root, "windows.log")));
+                    Console.Error.WriteLine(ex);
+                    app.Shutdown(1);
+                }
             };
             int result = app.Run();
             // 退出后浏览器进程需要片刻才能放开用户数据目录。
@@ -43,8 +48,34 @@ namespace CrossPet
 
         static async Task Verify(string root)
         {
+            ResourceSyncTests.Run((name, passed) =>
+            {
+                if (!passed) throw new Exception(name);
+                Console.WriteLine("PASS " + name);
+            });
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(root, "webview2"));
             var pet = new Pet(env);
+            // 正式程序始终有主桌宠。测试也保持主页面存活，避免最后一个窗口关掉时
+            // 竞争已在退出的浏览器进程，并在每次关窗后验证主桌宠仍能执行脚本。
+            await pet.VerifyCompanions(() => VerifyWindows(pet, env));
+            var settings = Path.Combine(root, "settings.json");
+            for (int i = 0; i < 50; i++)
+            {
+                Store.Settings["size"] = i;
+                Store.ScheduleSettingsSave();
+            }
+            if (File.Exists(settings)) throw new Exception("滑块移动中同步写盘");
+            await Task.Delay(600);
+            if (Convert.ToInt32(Store.ReadJson(settings)["size"]) != 49) throw new Exception("缩放未保存");
+            Store.Settings["size"] = 50;
+            Store.ScheduleSettingsSave();
+            Store.FlushSettings();
+            if (Convert.ToInt32(Store.ReadJson(settings)["size"]) != 50) throw new Exception("退出时未保存");
+            Console.WriteLine("PASS coalesced settings and shutdown");
+        }
+
+        static async Task VerifyWindows(Pet pet, CoreWebView2Environment env)
+        {
             foreach (var page in new[] { "settings", "cards", "devconsole" })
             {
                 foreach (bool immediate in new[] { false, true, false })
@@ -71,6 +102,8 @@ namespace CrossPet
                         if (web.CoreWebView2 != null) throw new Exception("关闭后仍持有页面 " + page);
                     }
                     catch (ObjectDisposedException) { }
+                    if (await pet.Eval("document.title") != Pet.Q("companion-ready"))
+                        throw new Exception("关闭辅助窗口影响了主桌宠 " + page);
                     Console.WriteLine("PASS {0} {1}", page, immediate ? "early" : "loaded");
                 }
             }

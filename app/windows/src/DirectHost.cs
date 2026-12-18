@@ -22,7 +22,13 @@ namespace CrossPet
     {
         public WebView2 Web { get; private set; } = NewWeb();
         static WebView2 NewWeb() => new WebView2 { DefaultBackgroundColor = Color.Transparent, Dock = Forms.DockStyle.Fill };
-        readonly List<DispatcherTimer> pointerTimers = new List<DispatcherTimer>();
+        Action measure, hover;
+        bool cursorNear;
+        // 全部 DirectHost 在同一 UI 线程。只在增减窗口或改变显隐时换快照，遍历期间关窗也安全。
+        static DirectHost[] watched = Array.Empty<DirectHost>();
+        static readonly DispatcherTimer pointerTimer = Clock(30, PollPointer);
+        static readonly DispatcherTimer hoverTimer = Clock(80, w => w.hover());
+        static readonly DispatcherTimer measureTimer = Clock(250, w => { if (w.cursorNear || w.HitRectCount == 0) w.measure(); });
         List<Rectangle> hitRects = new List<Rectangle>();   // 能点的那几块，窗口内的物理像素
         byte alpha;
 
@@ -49,7 +55,7 @@ namespace CrossPet
             {
                 if (forcePassThrough == value) return;
                 forcePassThrough = value;
-                foreach (var t in pointerTimers) t.IsEnabled = !value;
+                UpdateWatch();
                 // 等下一次定时器再改穿透已经太迟，隐藏后它们根本不会再跑。
                 UpdatePassThrough();
             }
@@ -69,23 +75,54 @@ namespace CrossPet
             Controls.Add(Web);
         }
 
-        // 主窗口、额外窗口共用。平时保持原频率，透明待命、锁屏、集合预备期间整组停下。
+        // 频率和原来一样。鼠标位置、按键状态每轮只取一次，离窗口远时不跨进程量网页。
         public void WatchPointer(Action measure, Action hover)
         {
-            void Watch(int ms, Action action)
+            this.measure = measure;
+            this.hover = hover;
+            UpdateWatch();
+        }
+
+        void UpdateWatch()
+        {
+            bool on = measure != null && !ForcePassThrough && !IsDisposed;
+            if (on == watched.Contains(this)) return;
+            watched = on ? watched.Concat(new[] { this }).ToArray() : watched.Where(w => w != this).ToArray();
+            pointerTimer.IsEnabled = hoverTimer.IsEnabled = measureTimer.IsEnabled = watched.Length > 0;
+            cursorNear = false;
+        }
+
+        static DispatcherTimer Clock(int ms, Action<DirectHost> tick)
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            timer.Tick += (_, __) =>
             {
-                var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
-                timer.Tick += (_, __) =>
+                foreach (var w in watched)
                 {
-                    if (ForcePassThrough || IsDisposed) return;
-                    try { action(); } catch (Exception e) { Store.Log("鼠标检测失败: " + e.Message); }
-                };
-                pointerTimers.Add(timer);
-                timer.IsEnabled = !ForcePassThrough;
+                    if (w.ForcePassThrough || w.IsDisposed) continue;
+                    try { tick(w); } catch (Exception e) { Store.Log("鼠标检测失败: " + e.Message); }
+                }
+            };
+            return timer;
+        }
+
+        static DispatcherTimer Clock(int ms, Action tick)
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            timer.Tick += (_, __) => tick();
+            return timer;
+        }
+
+        static void PollPointer()
+        {
+            if (!GetCursorPos(out var point)) return;
+            bool left = (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0;
+            bool ctrl = YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0);
+            foreach (var w in watched)
+            {
+                try { w.UpdatePassThrough(point, left, ctrl); }
+                catch (Exception e) { Store.Log("穿透检测失败: " + e.Message); }
             }
-            Watch(30, UpdatePassThrough);
-            Watch(80, hover);
-            Watch(250, measure);
         }
 
         protected override bool ShowWithoutActivation => true;
@@ -217,16 +254,28 @@ namespace CrossPet
         void UpdatePassThrough()
         {
             if (!IsHandleCreated || IsDisposed) return;
-            Native.GetWindowRect(Handle, out var wr);
             GetCursorPos(out var p);
+            UpdatePassThrough(p, (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0,
+                YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0));
+        }
+
+        void UpdatePassThrough(Point p, bool left, bool ctrl)
+        {
+            if (!IsHandleCreated || IsDisposed || !Native.GetWindowRect(Handle, out var wr)) return;
             var local = new Point(p.X - wr.Left, p.Y - wr.Top);
+            // 接近时先量一次，给鼠标高速移入和贴边探头留出空间。
+            bool near = !ForcePassThrough && p.X >= wr.Left - 96 && p.X <= wr.Right + 96
+                && p.Y >= wr.Top - 96 && p.Y <= wr.Bottom + 96;
+            bool entering = near && !cursorNear;
+            cursorNear = near;
+            if (entering && !left) measure?.Invoke();
             // A pat animation may move the sprite between the two clicks.
             var awaitingSecondClick = clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime
                 && doubleClickArea.Contains(p);
             var over = !ForcePassThrough && (awaitingSecondClick || hitRects.Any(r => r.Contains(local)));
             MouseOverHit = over;
-            if (!ForcePassThrough && (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
-            SetYield(YieldRule.Next(yielding, over, YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0)));
+            if (!ForcePassThrough && left) return;
+            SetYield(YieldRule.Next(yielding, over, ctrl));
             if (yielding) over = false;   // 让开着：鼠标穿过她
             var ex = Native.GetWindowLong(Handle, Native.GWL_EXSTYLE);
             var want = over ? ex & ~WS_EX_TRANSPARENT : ex | WS_EX_TRANSPARENT;
@@ -261,7 +310,7 @@ namespace CrossPet
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) foreach (var timer in pointerTimers) timer.Stop();
+            if (disposing) { measure = hover = null; UpdateWatch(); }
             base.Dispose(disposing);
         }
 

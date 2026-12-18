@@ -12,6 +12,7 @@ static class Program
 
     static int Main()
     {
+        ResourceSyncTests.Run(Check);
         var apps = new Dictionary<string, object> {
             ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
             ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
@@ -408,9 +409,9 @@ static class Program
         Check("多桌宠位置：0 只、空尺寸不出错", CompanionPlace.Slots(mainBR, 0, pet1, vis1080).Length == 0
             && CompanionPlace.Slots(mainBR, 3, new CompanionPlace.Size(0, 0), vis1080).Length == 0);
         // 在跑的程序算哪个客户端：要和钩子写的 client 一致。ChatGPT 桌面版里跑的是 Codex，算 codex（不然 ChatGPT 开着时多一只 gpt@gpt）
-        foreach (var exe in new[] { "codex.exe", "claude.exe", "agy.exe" })
-            Check("跟随 AI：" + exe + " 忽略无窗口的 CLI，记住缩到托盘的桌面应用",
-                !RunningClient.DesktopAgent(exe, false, false) && RunningClient.DesktopAgent(exe, true, false) && RunningClient.DesktopAgent(exe, false, true));
+        foreach (var agentExe in new[] { "codex.exe", "claude.exe", "agy.exe" })
+            Check("跟随 AI：" + agentExe + " 忽略无窗口的 CLI，记住缩到托盘的桌面应用",
+                !RunningClient.DesktopAgent(agentExe, false, false) && RunningClient.DesktopAgent(agentExe, true, false) && RunningClient.DesktopAgent(agentExe, false, true));
         Check("跟随 AI：普通桌面程序不要求窗口", RunningClient.DesktopAgent("chatgpt.exe", false, false));
         Check("在跑的程序：ChatGPT 桌面版算 codex", RunningClient.Of("chatgpt.exe", "gpt", false) == "codex");
         Check("在跑的程序：Codex 算 codex", RunningClient.Of("codex.exe", "gpt", true) == "codex");
@@ -518,6 +519,7 @@ static class Program
             Check("hub：没写端口 = port 为 null（回头查监听端口）", h3 != null && h3.Value.port == null);
         }
 
+        PetPollingTests.Run(Check);
         PackTests.Run(Check);
 
         Console.WriteLine(fails == 0 ? "全部通过" : $"{fails} 项失败");

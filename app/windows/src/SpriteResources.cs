@@ -19,7 +19,7 @@ namespace CrossPet
             core.WebResourceRequested += async (_, e) =>
             {
                 if (!Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != Store.DataHost || !uri.IsDefaultPort) return;
-                // 启动时网页会预加载全部立绘（几百张）：文件放到后台读，界面线程不卡；读完回到界面线程再答复（WebView2 的对象只能在界面线程用）
+                // 网页按需请求立绘。后台读文件，回到界面线程再答复（WebView2 的对象只能在界面线程用）。
                 var deferral = e.GetDeferral();
                 try
                 {

@@ -73,7 +73,8 @@ namespace CrossPet
             KeepTopmost();   // 真实置顶位被清掉了的补回来（1.4.1 用户反馈：总有一只浮不上来）
             // 多模型宿主（DeepSeek Harness、WorkBuddy、ZCode，以及接了别家接口的 Claude Code、Codex）里换了模型：
             // 它正在前台的话马上换成那个模型的角色
-            if (HostRoutesChanged()) FollowForeground("host");
+            var files = new StateFiles(Store.State);
+            if (HostRoutesChanged(files)) FollowForeground("host");
             var latestActive = (id: (string)null, ts: 0.0);
             // current：多模型宿主（WorkBuddy）里没有对应角色的模型，由当前角色来演；它只有状态，没有额度
             foreach (var id in Characters().Select(c => c.id).Concat(new[] { "current" }))
@@ -81,14 +82,13 @@ namespace CrossPet
                 {
                     if (id == "current" && kind == "quota") continue;
                     if (id == "deepseek" && kind == "quota" && !DsQuotaEnabled) continue;
-                    var file = Path.Combine(Store.State, $"{id}-{kind}.json");
-                    FileInfo fi;
-                    try { fi = new FileInfo(file); if (!fi.Exists || fi.Length > 1_000_000) continue; } catch { continue; }
-                    var stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
                     var key = id + "-" + kind;
+                    FileInfo fi;
+                    try { fi = files.Find(key + ".json"); if (fi == null || fi.Length > 1_000_000) continue; } catch { continue; }
+                    var stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
                     if (stamps.TryGetValue(key, out var old) && old == stamp) continue;
                     if (kind == "state" && (DateTime.UtcNow - fi.LastWriteTimeUtc).TotalMinutes > 10) { stamps[key] = stamp; NotePet(id, null, "skipped", "stale"); continue; }  // 只认 10 分钟内的
-                    var value = Store.ReadJson(file);
+                    var value = Store.ReadJson(fi.FullName);
                     if (value == null) continue;   // 可能正被另一边写一半，下次再读
                     stamps[key] = stamp;
                     var json = Store.Json.Serialize(value);
@@ -131,7 +131,7 @@ namespace CrossPet
                     else QuotaJS(id, $"setQuota({Q(id)}, {json})");   // 额外那只是这个角色、显示额度：也拿一份
                 }
             if (latestActive.id != null) _ = FollowEvent(latestActive.id);
-            PollClientStates();   // 多桌宠：按客户端的状态（开关关着、没在集合时直接返回，不读 @ 文件）
+            PollClientStates(files);   // 多桌宠：按客户端的状态（开关关着、没在集合时直接返回，不读 @ 文件）
             ApplyLayer();
             UpdateDock();
             foreach (var c in companions.Values) c.UpdateDock();

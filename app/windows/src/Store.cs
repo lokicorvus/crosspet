@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Web.Script.Serialization;
+using System.Windows.Threading;
 
 namespace CrossPet
 {
@@ -73,7 +74,28 @@ namespace CrossPet
             if (!Settings.ContainsKey("followEvents")) Settings["followEvents"] = true;
             if (!(Settings.TryGetValue("names", out var n) && n is Dictionary<string, object>)) Settings["names"] = new Dictionary<string, object>();
         }
-        public static void SaveSettings() { try { WriteJson(SettingsFile, Settings); } catch (Exception e) { Log("保存设置失败: " + e.Message); } }
+        // 滑块和窗口位置要马上生效，但 0.2 秒缩放动画会逐帧改位置。主、副窗口共用一只 UI 计时器，
+        // 等最后一次变动落盘；中途改了其他设置，立即保存的那次已经包含最新位置。
+        static DispatcherTimer pendingSave;
+        public static void ScheduleSettingsSave()
+        {
+            if (pendingSave == null)
+            {
+                pendingSave = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
+                pendingSave.Tick += (_, __) => FlushSettings();
+            }
+            pendingSave.Stop();
+            pendingSave.Start();
+        }
+        public static void FlushSettings()
+        {
+            if (pendingSave?.IsEnabled == true) SaveSettings();
+        }
+        public static void SaveSettings()
+        {
+            pendingSave?.Stop();
+            try { WriteJson(SettingsFile, Settings); } catch (Exception e) { Log("保存设置失败: " + e.Message); }
+        }
         public static bool Flag(string key) => Settings.TryGetValue(key, out var v) && v is bool b && b;
         /// <summary>点她打开对应应用：double 双击（默认，单击摸头）/ single 单击 / off 关</summary>
         public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "single" || s == "off") ? s : "double";
@@ -87,7 +109,7 @@ namespace CrossPet
                 .ToDictionary(s => (string)s["id"], s => (string)s["version"]);
 
         /// <summary>
-        /// 和 macOS 版一样：内置角色每次启动整份覆盖（这样更新后能拿到新立绘），用户自己加的角色文件夹不动；
+        /// 内置角色仅同步变化的资源，用户自己加的角色文件夹不动；
         /// 钩子脚本复制到数据目录；前台程序 → 角色的对照表第一次才放，之后用户改了就留着。
         /// </summary>
         public static void SyncResources()
@@ -99,25 +121,24 @@ namespace CrossPet
             var catalog = SkinCatalog(); var versions = catalog == null ? null : CatalogVersions(catalog);
             foreach (var dir in Directory.GetDirectories(src))
             {
-                if (!PackStore.ShouldSync(dir, versions)) continue;   // 安装目录里残留的旧皮肤
                 var dst = Path.Combine(Characters, Path.GetFileName(dir));
-                try { if (Directory.Exists(dst)) Directory.Delete(dst, true); CopyDir(dir, dst); }
+                try { ResourceSync.Character(dir, dst, versions); }
                 catch (Exception e) { Log("同步角色失败 " + dir + ": " + e.Message); }
             }
             // 下面这些复制失败（文件被别的程序占着）只记一笔：旧的那份还能用，不能因为一个说明文件把桌宠拦在启动前
             // （更新失败回退后重开旧版本，characters\LICENSE.md 还被占着，整个启动就失败了）
             foreach (var md in Directory.GetFiles(src, "*.md"))
-                try { File.Copy(md, Path.Combine(Characters, Path.GetFileName(md)), true); } catch (Exception e) { Log("同步说明文件失败 " + md + ": " + e.Message); }
+                try { ResourceSync.Text(md, Path.Combine(Characters, Path.GetFileName(md))); } catch (Exception e) { Log("同步说明文件失败 " + md + ": " + e.Message); }
             // 1.3.4 测试版 1 把网页同步到了 数据目录\web（后来不这么做了）：删掉这份用不上的拷贝
             try { var web = Path.Combine(Data, "web"); if (Directory.Exists(web)) Directory.Delete(web, true); } catch { }
             var hook = Path.Combine(Install, "integrations", "crosspet-hook.py");
             if (File.Exists(hook))
-                try { File.Copy(hook, Path.Combine(Data, "crosspet-hook.py"), true); } catch (Exception e) { Log("同步钩子脚本失败: " + e.Message); }
+                try { ResourceSync.Text(hook, Path.Combine(Data, "crosspet-hook.py")); } catch (Exception e) { Log("同步钩子脚本失败: " + e.Message); }
             // 只更新已经接入过的 Cursor 桥，不给没装 Cursor 的用户新建这份文件
             var bridge = Path.Combine(Install, "integrations", "cursor", "crosspet-cursor-bridge.py");
             var bridgeCopy = Path.Combine(Data, "crosspet-cursor-bridge.py");
             if (File.Exists(bridge) && File.Exists(bridgeCopy))
-                try { File.Copy(bridge, bridgeCopy, true); } catch (Exception e) { Log("更新 Cursor 桥接脚本失败: " + e.Message); }
+                try { ResourceSync.Text(bridge, bridgeCopy); } catch (Exception e) { Log("更新 Cursor 桥接脚本失败: " + e.Message); }
             if (!File.Exists(AppMap)) File.Copy(Path.Combine(Install, "apps.json"), AppMap);
             else
             {
@@ -131,14 +152,6 @@ namespace CrossPet
                     if (added.Count > 0) try { WriteJson(AppMap, mine); } catch (Exception e) { Log("更新程序对照表失败: " + e.Message); }
                 }
             }
-        }
-
-        static void CopyDir(string from, string to)
-        {
-            Directory.CreateDirectory(to);
-            foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
-            foreach (var d in Directory.GetDirectories(from))
-                if (!string.Equals(Path.GetFileName(d), "raw", StringComparison.OrdinalIgnoreCase)) CopyDir(d, Path.Combine(to, Path.GetFileName(d)));
         }
 
         /// <summary>扫描 characters/&lt;id&gt;/：character.json + 立绘；和 macOS 版 loadCharacters 一样的规则</summary>

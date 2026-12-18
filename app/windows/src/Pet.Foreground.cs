@@ -70,7 +70,7 @@ namespace CrossPet
         }
 
         // 首次写路由也算变化：Cursor 前台时桥的第一条角色记录不能等切窗口才生效。
-        bool HostRoutesChanged()
+        bool HostRoutesChanged(StateFiles files)
         {
             var changed = false;
             foreach (var host in new[] { "deepseek", "workbuddy", "zcode", "claude", "gpt", "qwen", "qoder", "kimi", "cursor", "opencode", "trae", "ccgui", "minimax" })
@@ -78,8 +78,8 @@ namespace CrossPet
                 try
                 {
                     var key = host + "-host";
-                    var fi = new FileInfo(Path.Combine(Store.State, host + "-host.json"));
-                    if (!fi.Exists) { if (stamps.Remove(key)) changed = true; continue; }
+                    var fi = files.Find(key + ".json");
+                    if (fi == null) { if (stamps.Remove(key)) changed = true; continue; }
                     var stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
                     if (stamps.TryGetValue(key, out var old) && old == stamp) continue;
                     stamps[key] = stamp;

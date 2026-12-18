@@ -10,6 +10,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../app/windows/src/*.cs" />
+    <Compile Include="../LogicTests/ResourceSyncTests.cs" />
     <Reference Include="Microsoft.CSharp" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Net.Http" />

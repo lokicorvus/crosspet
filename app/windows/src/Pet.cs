@@ -117,8 +117,7 @@ namespace CrossPet
             Every(TimeSpan.FromMilliseconds(300), Poll);
             Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(AgyWhy.Tick); RefreshCodexQuota(CodexWhy.Tick); });
             Every(TimeSpan.FromSeconds(3), WatchClaudeConfig);
-            Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 桌面 AI 程序整个关掉了：还在干活的状态当作结束（#60）
-            Every(TimeSpan.FromSeconds(5), () => PushRunning());   // 多桌宠：在跑的 AI 程序（开关关着、没在集合时直接返回）
+            Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 退出、待命和多桌宠共用一次进程扫描
             // 锁屏时动画全停（看不见还在画，白白耗电）
             SystemEvents.SessionSwitch += (_, e) =>
             {
@@ -273,12 +272,16 @@ namespace CrossPet
 
         /// <summary>两个虚拟域名：程序自带的网页（安装目录\web，文件夹映射）、角色立绘（数据目录\characters，程序自己读文件，
         /// 不能用文件夹映射，原因见 SpriteResources）。只在网页的域名里导航，外部网页一律不开</summary>
-        public static void Map(CoreWebView2 core)
+        public static void Map(CoreWebView2 core, Action<CoreWebView2NewWindowRequestedEventArgs> bind = null)
         {
             core.SetVirtualHostNameToFolderMapping(Store.AppHost, Path.Combine(Store.Install, "web"), CoreWebView2HostResourceAccessKind.Allow);
             SpriteResources.Attach(core);
             core.NavigationStarting += (_, a) => { if (!a.Uri.StartsWith($"https://{Store.AppHost}/")) a.Cancel = true; };
-            core.NewWindowRequested += (_, a) => a.Handled = true;
+            core.NewWindowRequested += (_, a) =>
+            {
+                a.Handled = true;   // 拦住所有普通弹窗，只允许已登记的本地桌宠请求
+                bind?.Invoke(a);
+            };
         }
 
         List<(string id, string name)> characters = new List<(string id, string name)>();   // 可切换的角色（不含彩蛋）
