@@ -20,19 +20,11 @@ namespace CrossPet
         {
             web = new WebView2();
             window = new Window { Title = Lang.T("CrossPet 卡册") + (test ? " · " + Lang.T("测试模式") : ""), Width = 960, Height = WindowSize.FitHeight(700), MinWidth = 720, MinHeight = 520, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
-            window.Closed += (_, __) => Closed?.Invoke();
-            window.Loaded += async (_, __) =>
+            WebWindow.Attach(window, web, env, "cards.html", json =>
             {
-                await web.EnsureCoreWebView2Async(env);
-                Pet.Map(web.CoreWebView2);   // 卡图、立绘都走 https://crosspet.data/（SpriteResources → CardPath / SpritePath）
-                web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-                web.CoreWebView2.WebMessageReceived += (_, e) =>
-                {
-                    if (Store.Json.DeserializeObject(e.WebMessageAsJson) is Dictionary<string, object> msg)
-                        try { pet.HandleCards(msg, Run); } catch (Exception ex) { Store.Log("卡册出错: " + ex); }
-                };
-                web.CoreWebView2.Navigate(Store.PageUrl("cards.html"));
-            };
+                if (Store.Json.DeserializeObject(json) is Dictionary<string, object> msg)
+                    try { pet.HandleCards(msg, Run); } catch (Exception ex) { Store.Log("卡册出错: " + ex); }
+            }, () => Closed?.Invoke());
         }
 
         public void Show() { window.Show(); window.Activate(); }

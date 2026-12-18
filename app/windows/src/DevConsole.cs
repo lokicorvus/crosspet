@@ -15,6 +15,48 @@ namespace CrossPet
         public static double FitHeight(double h) => Math.Min(h, SystemParameters.WorkArea.Height - 40);
     }
 
+    // WPF 关闭窗口后 WebView2 仍可能持有渲染进程。三个独立页面共用这套打开、关闭逻辑，
+    // 只释放自己的控件，主桌宠与其他窗口共用的环境继续用。
+    static class WebWindow
+    {
+        public static void Attach(Window window, WebView2 web, CoreWebView2Environment env,
+            string page, Action<string> receive, Action closed, Action loaded = null)
+        {
+            bool stopped = false;
+            window.Closed += (_, __) =>
+            {
+                stopped = true;
+                // 关闭有可能是页面回调引起的，等回调返回后再在界面线程释放。
+                window.Dispatcher.BeginInvoke(new Action(() =>
+                {
+                    try { web.Dispose(); }
+                    catch (Exception e) { Store.Log($"释放 {page} 失败: " + e.Message); }
+                }));
+                closed();
+            };
+            window.Loaded += async (_, __) =>
+            {
+                try
+                {
+                    await web.EnsureCoreWebView2Async(env);
+                    if (stopped) return;
+                    var core = web.CoreWebView2;
+                    Pet.Map(core);
+                    core.Settings.AreDefaultContextMenusEnabled = false;
+                    core.WebMessageReceived += (_, e) => { if (!stopped) receive(e.WebMessageAsJson); };
+                    if (loaded != null) core.NavigationCompleted += (_, ___) => { if (!stopped) loaded(); };
+                    core.Navigate(Store.PageUrl(page));
+                }
+                catch (Exception e)
+                {
+                    if (stopped) return;   // 初始化没结束就被关掉了
+                    Store.Log($"打开 {page} 失败: " + e.Message);
+                    window.Close();
+                }
+            };
+        }
+    }
+
     /// <summary>
     /// 开发者控制台（Shift + 右键打开）：加载和 macOS 共用的 app/web/devconsole.html，
     /// 页面通过 chrome.webview.postMessage 发命令，这里转给桌宠页面执行，和 macOS 版 handleDev 一样。
@@ -31,21 +73,12 @@ namespace CrossPet
             this.pet = pet;
             web = new WebView2();
             window = new Window { Title = "CrossPet 开发者控制台", Width = 1060, Height = 760, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
-            window.Closed += (_, __) => Closed?.Invoke();
-            window.Loaded += async (_, __) =>
+            WebWindow.Attach(window, web, env, "devconsole.html", Handle, () => Closed?.Invoke(), () =>
             {
-                await web.EnsureCoreWebView2Async(env);
-                Pet.Map(web.CoreWebView2);
-                web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-                web.CoreWebView2.WebMessageReceived += (_, e) => Handle(e.WebMessageAsJson);
-                web.CoreWebView2.NavigationCompleted += (_, ___) =>
-                {
-                    var info = Store.Json.Serialize(new Dictionary<string, object> { ["version"] = Store.Version + " Windows", ["feedbackPath"] = Store.Feedback });
-                    Js($"setAppInfo({info})");
-                    Boot();
-                };
-                web.CoreWebView2.Navigate(Store.PageUrl("devconsole.html"));
-            };
+                var info = Store.Json.Serialize(new Dictionary<string, object> { ["version"] = Store.Version + " Windows", ["feedbackPath"] = Store.Feedback });
+                Js($"setAppInfo({info})");
+                Boot();
+            });
         }
 
         public void Show() { window.Show(); window.Activate(); }
@@ -99,24 +132,15 @@ namespace CrossPet
             this.pet = pet;
             web = new WebView2();
             window = new Window { Title = Lang.T("CrossPet 设置"), Width = 560, Height = WindowSize.FitHeight(780), MinWidth = 420, Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
-            window.Closed += (_, __) => Closed?.Invoke();
-            window.Loaded += async (_, __) =>
+            WebWindow.Attach(window, web, env, "settings.html", json =>
             {
-                await web.EnsureCoreWebView2Async(env);
-                Pet.Map(web.CoreWebView2);
-                web.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
-                web.CoreWebView2.WebMessageReceived += (_, e) =>
-                {
-                    if (Store.Json.DeserializeObject(e.WebMessageAsJson) is Dictionary<string, object> msg)
-                        try { pet.HandleSettings(msg); } catch (Exception ex) { Store.Log("设置出错: " + ex); }
-                };
-                web.CoreWebView2.NavigationCompleted += (_, __) =>
-                {
-                    loaded = true;
-                    if (pendingTab != null) { var t = pendingTab; pendingTab = null; ShowTab(t); }
-                };
-                web.CoreWebView2.Navigate(Store.PageUrl("settings.html"));
-            };
+                if (Store.Json.DeserializeObject(json) is Dictionary<string, object> msg)
+                    try { pet.HandleSettings(msg); } catch (Exception ex) { Store.Log("设置出错: " + ex); }
+            }, () => Closed?.Invoke(), () =>
+            {
+                loaded = true;
+                if (pendingTab != null) { var t = pendingTab; pendingTab = null; ShowTab(t); }
+            });
         }
 
         bool loaded; string pendingTab;
