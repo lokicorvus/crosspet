@@ -8,6 +8,63 @@ import type { EngineInterface, Register } from 'claude-code'
 // - 等你回答：AskUserQuestion 提问、弹出授权框（Notification）
 // 状态目录和桌宠、其他接入一致：CROSSPET_STATE_DIR > Windows 的 %LOCALAPPDATA%\CrossPet\state > macOS 的 /tmp/crosspet。
 
+import { createHash } from 'node:crypto'   // CPE 会话哈希需 sha1（mod 现有 shortHash 是 FNV，不能复用）
+
+// 统一事件流（CPE）：mod 引擎事件名 → 统一名；串行链排队（同 ledgerChain 思路），写失败静默
+// 已知限制（如实标注）：引擎 $.fs 只有 read/write/exists/stat（按 register.ts 现有用法核实），无追加、无文件锁 API。
+// 跨进程极端并发可能丢行（两个宿主同时整读整写会互相覆盖），与钩子 .events-stream.lock 0.15s 锁语义存在已知偏差。
+// 缓解：滚动重写仅在超过 480 行时才触发（绝大多数追加不整写，覆盖窗口已缩到最小），彻底解决留待引擎提供追加/锁 API。
+const CPE_MAP: Record<string, string> = {
+  'session.start': 'session.start',
+  'prompt.submit': 'session.prompt',
+  'tool.call': 'tool.pre',
+  'turn.complete': 'session.turnEnd',
+  'classic.Notification': 'session.waitUser',
+  'session.compact': 'session.compactStart',
+  'turn.step': 'session.modelChanged',
+}
+const CPE_DATA_WHITELIST = new Set(['tools', 'big', 'via', 'source', 'model', 'reason'])  // data 白名单，杜绝内容落盘
+let cpeChain: Promise<void> = Promise.resolve()   // 同一进程内 CPE 写入排队（并行工具调用会同时触发）
+let cpeSeq = 0                                    // 进程内自增序号
+function shortSid(s: string): string {            // 会话 id → sha1 前 6 位（对外只给哈希短码）
+  return s ? createHash('sha1').update(s).digest('hex').slice(0, 6) : ''
+}
+type Cpe = { raw: string; name?: string; ok?: boolean; data?: Record<string, unknown>; tool?: string; pose?: string; model?: string; character?: string }
+function emitCpe($: EngineInterface, cpe: Cpe): void {   // 入队即返回，不拖慢状态更新；失败静默
+  cpeChain = cpeChain.then(() => writeCpe($, cpe)).catch(() => {})
+}
+/** 落盘一条 CPE。输入：引擎接口 $、事件描述 cpe（raw 必填，name/ok/data 等可选）。
+ * 输出：Promise，无返回值；任何失败静默吞掉，绝不影响 Claude。
+ * 写法：引擎 $.fs 无追加/锁 API（按现有用法核实），只能整读→追加一行→整写回；
+ * 滚动重写仅在超过 480 行时触发，跨进程极端并发仍可能丢行（已知偏差，见上方注释）。 */
+async function writeCpe($: EngineInterface, cpe: Cpe): Promise<void> {
+  try {
+    const name = cpe.name ?? CPE_MAP[cpe.raw]     // 统一名：优先覆写（status/reason 依赖），否则查表；未知不进流
+    if (!name) return
+    let sid = ''; try { sid = await $.session.id() } catch {}
+    const who = cpe.character ?? actors.get(sid) ?? ID
+    const client = await clientOf($)
+    const now = Date.now() / 1000
+    cpeSeq += 1
+    const data: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(cpe.data ?? {})) if (CPE_DATA_WHITELIST.has(k)) data[k] = v   // 白名单过滤
+    const env: Record<string, unknown> = {
+      v: 1, id: `${Date.now()}-${process.pid}-${cpeSeq}`, ts: now, name, raw: cpe.raw,
+      host: 'claude-mod', client, character: who, model: cpe.model ?? '',
+      session: shortSid(sid), turn: '', tool: (cpe.tool ?? '').toLowerCase(), pose: cpe.pose ?? '', data,
+    }
+    if (cpe.ok !== undefined) env.ok = cpe.ok
+    const file = `${await stateDir($)}/events.jsonl`
+    let rows: string[] = []
+    try { rows = (await $.fs.read(file)).split('\n').filter(Boolean) } catch {}   // 读不到当空文件（首条事件）
+    rows.push(JSON.stringify(env))                   // 追加为主：在内存里接上新一行
+    if (rows.length > 480) rows = rows.slice(-400)   // 滚动重写仅超长（>480 行）时触发，截回最近 400 行；平时不裁剪
+    await $.fs.write(file, rows.join('\n') + '\n')   // 引擎无追加 API，只能整写回；无锁，跨进程并发可能丢行（已知偏差）
+  } catch {}   // 事件流写不了不能影响 Claude
+}
+
+
+
 let dir: string | undefined
 async function stateDir($: EngineInterface): Promise<string> {
   if (dir) return dir
@@ -52,6 +109,7 @@ function characterForModel(model: string): string | undefined {
 }
 // 会话 id → 正在演的角色（还没看到模型时是 Claude）
 const actors = new Map<string, string>()
+const lastModels = new Map<string, string>()   // 会话 id → 上次模型名（modelChanged 去重用；与 actors 并列新增）
 async function dataDir($: EngineInterface): Promise<string> {
   const override = await $.env.get('CROSSPET_DATA_DIR')
   if (override) return override
@@ -73,19 +131,29 @@ async function charactersDir($: EngineInterface): Promise<string> {
   const sep = local ? '\\' : '/'
   return `${await dataDir($)}${sep}characters`
 }
+// 输入：$ = 引擎句柄；model = 本次请求的模型名（turn.step 里 API 报告的实际作答模型也走这里）。
+// 输出：无返回值（Promise<void>）。副作用：更新 actors/lastModels；换角色时清理旧角色的会话卡片、写 <宿主>-host.json；换模型时发 session.modelChanged。
 async function noteModel($: EngineInterface, model: string): Promise<void> {
-  if (!model) return
-  const sid = await $.session.id()
-  let who = characterForModel(model) ?? characterForUrl((await $.env.get('ANTHROPIC_BASE_URL')) ?? '') ?? ID
-  if (who !== ID && !(await $.fs.exists(`${await charactersDir($)}/${who}/character.json`))) who = ID   // 这个角色没装
-  const old = actors.get(sid)
-  if (old === who) return
-  actors.set(sid, who)
-  // 换了角色：这个会话从原来那个角色的多会话记录里拿掉，免得那边留着一张「还在忙」的卡片
+  if (!model) return                                        // 没报模型名：什么都不做（原样）
+  const sid = await $.session.id()                          // 本会话 id（原样）
+  let who = characterForModel(model) ?? characterForUrl((await $.env.get('ANTHROPIC_BASE_URL')) ?? '') ?? ID   // 模型名→角色；认不出看中转地址；再认不出用主桌宠（原样）
+  if (who !== ID && !(await $.fs.exists(`${await charactersDir($)}/${who}/character.json`))) who = ID   // 这个角色没装→回退主桌宠（原样）
+  // ↓ 新增：仅换模型时发 modelChanged（raw=turn.step）；character 用刚算出的 who（actors 可能还没更新）
+  const prevModel = lastModels.get(sid)                     // 这个会话上次用的模型名
+  if (prevModel !== model) {                                // 模型字符串变了才发（首次也算：prevModel 为 undefined）
+    lastModels.set(sid, model)                              // 记住本次模型名
+    emitCpe($, { raw: 'turn.step', name: 'session.modelChanged', model, character: who, data: { model } })   // 发统一事件
+  }
+  // ↑ 新增结束；以下全部原样
+  const old = actors.get(sid)                               // 这个会话之前在演的角色
+  if (old === who) return                                   // 角色没变：到此为止（原样；注意 modelChanged 在这之前已发——同角色换模型也要报）
+  actors.set(sid, who)                                      // 记住新角色（原样）
+  // 换了角色：这个会话从原来那个角色的多会话记录里拿掉，免得那边留着一张「还在忙」的卡片（原样）
   if (old) await dropSession($, old, sid)
-  // 桌宠切到 Claude 的 App 时按它换角色（和 DeepSeek Harness、WorkBuddy 的 <宿主>-host.json 一样）
+  // 桌宠切到 Claude 的 App 时按它换角色（和 DeepSeek Harness、WorkBuddy 的 <宿主>-host.json 一样）（原样）
   await write($, `${ID}-host.json`, { character: who, model, ts: Date.now() / 1000 })
 }
+
 async function dropSession($: EngineInterface, who: string, sid: string): Promise<void> {
   try {
     const file = `${await stateDir($)}/${who}-sessions.json`
@@ -131,17 +199,17 @@ async function clientOf($: EngineInterface): Promise<string> {
 // 写状态；同时按会话另外记一份 <角色>-sessions.json（{会话id: {pose, event, ts, client}}），
 // 同时开着好几个会话在干活时，桌宠演「手忙脚乱」，每个会话一张小卡片
 type State = { pose: string; event: string; tool: string; ts: number }
-async function setState($: EngineInterface, state: State): Promise<void> {
-  await write($, 'seen-claude-mod', Math.floor(Date.now() / 1000)).catch(() => {})   // 心跳：最近一次收到消息。写数字：write 会 JSON.stringify，传字符串会多一层引号（#44）
+async function setState($: EngineInterface, state: State, cpe?: Cpe): Promise<void> {
+  await write($, 'seen-claude-mod', Math.floor(Date.now() / 1000)).catch(() => {})   // 心跳（原样）
   let sid = ''
   try { sid = await $.session.id() } catch {}
   const who = actors.get(sid) ?? ID
   const client = await clientOf($)
-  await write($, `${who}-state.json`, state)
-  // 另外按客户端写一份 <角色>@<客户端>-state.json（多桌宠时额外那只读它）：不管桌宠开没开多桌宠都写，mod 不知道设置。
-  // 主文件已经写好了，这份写不了就算了，不能因为它让 Claude 的事件报错
-  await write($, `${who}@${client}-state.json`, { ...state, client }).catch(() => {})
-  ledger($, state.event, state.tool, sid, 'shown', `${who} ${state.pose}`)   // 不等它写完：记录不该拖慢状态更新
+  await write($, `${who}-state.json`, state)          // 主文件（原样，:140）
+  // 主文件写成功后追加 CPE（入队即返回，不拖慢；raw 用引擎事件名，pose/tool 取状态值）
+  if (cpe) emitCpe($, { ...cpe, pose: state.pose, tool: state.tool })
+  await write($, `${who}@${client}-state.json`, { ...state, client }).catch(() => {})   // @client 份（原样）
+  ledger($, state.event, state.tool, sid, 'shown', `${who} ${state.pose}`)              // 账本（原样）
   try {
     const file = `${await stateDir($)}/${who}-sessions.json`
     let known: Record<string, { pose: string; event: string; ts: number; client?: string }> = {}
@@ -240,7 +308,8 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     void ensurePet($).catch(() => {})
-    await setState($, { pose: 'idle', event: 'SessionStart', tool: '', ts: Date.now() / 1000 })
+    // 各事件注册处的 `setState` 调用补 `cpe` 参数 
+    await setState($, { pose: 'idle', event: 'SessionStart', tool: '', ts: Date.now() / 1000 }, { raw: 'session.start' })
     const usage = await $.session.usage()
     const q = quotaOf(usage.rateLimits)
     if (q) await write($, `${ID}-quota.json`, q)
@@ -250,7 +319,8 @@ export const register: Register = on => {
   on('prompt.submit', async ($, e, next) => {
     void ensurePet($).catch(() => {})
     tools = 0
-    await setState($, { pose: 'listening', event: 'UserPromptSubmit', tool: '', ts: Date.now() / 1000 })
+    // 各事件注册处的 `setState` 调用补 `cpe` 参数 
+    await setState($, { pose: 'listening', event: 'UserPromptSubmit', tool: '', ts: Date.now() / 1000 }, { raw: 'prompt.submit' })
     return next(e)
   })
 
@@ -264,41 +334,55 @@ export const register: Register = on => {
 
   on('tool.call', async ($, e, next) => {
     tools += 1
-    await setState($, { pose: poseForTool(e.tool), event: 'PreToolUse', tool: e.tool, ts: Date.now() / 1000 })
+    // 各事件注册处的 `setState` 调用补 `cpe` 参数 
+    await setState($, { pose: poseForTool(e.tool), event: 'PreToolUse', tool: e.tool, ts: Date.now() / 1000 }, { raw: 'tool.call', name: 'tool.pre' })
     const r = await next(e)
     const failed = 'deny' in r && r.deny !== undefined ? true : r.isError === true
-    await setState($, { pose: failed ? 'oops' : 'thinking', event: 'PostToolUse', tool: e.tool, ts: Date.now() / 1000 })
+    // 各事件注册处的 `setState` 调用补 `cpe` 参数 
+    await setState($, { pose: failed ? 'oops' : 'thinking', event: 'PostToolUse', tool: e.tool, ts: Date.now() / 1000 }, { raw: 'tool.call', name: 'tool.post', ok: !failed })
     return r
   })
 
   on('turn.complete', async ($, e, next) => {
-    const r = await next(e)
-    const pose =
-      e.reason === 'answer' ? (tools >= BIG_JOB_TOOLS ? 'proud' : 'happy') : e.reason === 'aborted' ? 'surprised' : 'oops'
-    tools = 0
-    await setState($, { pose, event: 'Stop', tool: '', ts: Date.now() / 1000 })
-    return r
-  })
+  const r = await next(e)                     // 先把事件交给下一棒，拿到处理结果
+  const turnTools = tools                     // 清零前记下本轮工具数（turnEnd 的 data 要用）
+  const pose = e.reason === 'answer'          // 按结束原因选姿态：
+    ? (turnTools >= BIG_JOB_TOOLS ? 'proud' : 'happy')   // 正常作答：干了不少活→得意，否则→开心
+    : e.reason === 'aborted' ? 'surprised' : 'oops'      // 被打断→惊讶；其余（出错）→哎呀
+  tools = 0                                   // 本轮工具计数清零，下一轮从头数
+  await setState($, { pose, event: 'Stop', tool: '', ts: Date.now() / 1000 },   // 写桌宠状态（原字段不变）
+    { raw: 'turn.complete',                   // CPE 信封：raw 用引擎事件名
+      name: e.reason === 'aborted' ? 'session.interrupt'      // 统一名：打断→interrupt
+        : e.reason === 'answer' ? 'session.turnEnd'           // 正常作答→turnEnd
+        : 'session.turnError',                              // 其余→turnError
+      ok: e.reason === 'answer' ? true : e.reason === 'aborted' ? undefined : false,   // 成功true/打断不定/出错false
+      data: e.reason === 'answer' ? { tools: turnTools, big: turnTools >= BIG_JOB_TOOLS } : undefined })   // 仅正常作答带工具数
+  return r                                    // 把下一棒的结果原样交回上游
+})
 
   // 要你授权 / MCP 要你填表：只认真的弹到你面前的那一刻（和标准钩子一样用 Notification）。
   // 不用 tool.check 的「ask」判定：auto 模式、PreToolUse 钩子会在弹框前自动放行，那样她干活时会一直举着选项卡
   on('classic.Notification', async ($, e, next) => {
     const kind = String(e.notification_type ?? '').toLowerCase()
     if (kind === 'permission_prompt' || kind === 'elicitation_dialog')
-      await setState($, { pose: 'asking', event: 'Notification', tool: '', ts: Date.now() / 1000 })
+      // 各事件注册处的 `setState` 调用补 `cpe` 参数
+      await setState($, { pose: 'asking', event: 'Notification', tool: '', ts: Date.now() / 1000 }, { raw: 'classic.Notification' })
     return next(e)
   })
 
   // 压缩上下文（/compact 或自动）：只管主对话，后台预先压缩（precompute）和子任务的不算
   on('session.compact', async ($, e, next) => {
-    const shown = (e.trigger === 'manual' || e.trigger === 'auto') && !e.agentId
-    if (shown) await setState($, { pose: 'compact', event: 'PreCompact', tool: '', ts: Date.now() / 1000 })
-    const r = await next(e)
+    const shown = (e.trigger === 'manual' || e.trigger === 'auto') && !e.agentId   // 只认主对话的手动/自动压缩；预压缩、子任务忽略
+    if (shown) await setState($, { pose: 'compact', event: 'PreCompact', tool: '', ts: Date.now() / 1000 },   // 压缩前：埋头整理姿态（
+      { raw: 'session.compact', name: 'session.compactStart' })                    // CPE 信封：统一名 compactStart
+    const r = await next(e)                     // 把事件交给下一棒，拿到处理结果
     // 自动压缩发生在一轮中途，压完接着干活；手动 /compact 压完这一轮就结束了，后面不会再有 Stop，得自己收尾
     if (shown) await setState($, e.trigger === 'manual'
-      ? { pose: 'happy', event: 'Stop', tool: '', ts: Date.now() / 1000 }
-      : { pose: 'thinking', event: 'PostCompact', tool: '', ts: Date.now() / 1000 })
-    return r
+      ? { pose: 'happy', event: 'Stop', tool: '', ts: Date.now() / 1000 }          // 手动：开心收尾
+      : { pose: 'thinking', event: 'PostCompact', tool: '', ts: Date.now() / 1000 },   // 自动：回到思考继续干活
+      { raw: 'session.compact', name: e.trigger === 'manual' ? 'session.turnEnd' : 'session.compactEnd',   // 手动→turnEnd（自己收尾），自动→compactEnd
+        ok: e.trigger === 'manual' ? true : undefined })                           // 手动算成功结束；自动只是中途插曲，不定成败
+    return r                                    // 把下一棒的结果原样交回上游
   })
 
   on('session.measure', async ($, e, next) => {
