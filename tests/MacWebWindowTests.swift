@@ -40,7 +40,7 @@ struct MacWebWindowTests {
         }
         _ = NSApplication.shared.setActivationPolicy(.prohibited)
         let ids: Set<String> = ["com.example.mapped"]
-        let names: Set<String> = ["ollama"]
+        let names: Set<String> = ["ollama", "opencode", "opencode desktop"]
         func eligible(_ id: String, _ name: String) -> Bool {
             App.isAITarget(id, name: name, mapped: ids, names: names)
         }
@@ -48,7 +48,11 @@ struct MacWebWindowTests {
             && eligible("com.qodercn.app", "Qoder") && eligible("x", "Ollama"))
         precondition(!eligible("com.apple.mail", "Mail") && !eligible("com.anthropic.claude-code-url-handler", "Claude Code URL Handler")
             && !eligible("com.qoder.helper", "Qoder Helper"))
-        print("PASS AI apps only")
+        precondition(eligible("x", " OpenCode ") && eligible("y", "OPENCODE Desktop") && !eligible("x", "OpenCode Helper"))
+        let finder = App.pickedApplication(URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app"))
+        precondition(finder?["id"] == "com.apple.finder" && finder?["manual"] == "1")
+        precondition(App.pickedApplication(web) == nil && App.pickedApplication(root.appendingPathComponent("Missing.app")) == nil)
+        print("PASS AI apps only and manual bundle validation without launching")
         let clips = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("app/web/sounds")
         for name in ["pack", "rise", "tear", "deal", "flip", "sparkle", "ssr", "ur", "lr", "done"] {
             precondition(PetSounds.Cue(rawValue: name) != nil)

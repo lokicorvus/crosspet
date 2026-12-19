@@ -527,7 +527,7 @@ def installed_apps(search_dirs: list[Path] | None = None) -> list[DesktopEntry]:
 
 def ai_targets(entries: list[DesktopEntry], mapped: set[str], names: set[str]) -> list[DesktopEntry]:
     """设置页只列已安装的桌面 AI。保留 installed_apps 用来启动用户以前选定的程序。"""
-    known = (set(KNOWN_DESKTOP_IDENTS) | mapped) - EXCLUDED_LAUNCH_IDENTS
+    known = (set(KNOWN_DESKTOP_IDENTS) | mapped | {"opencode", "opencode-desktop"}) - EXCLUDED_LAUNCH_IDENTS
     return [
         entry for entry in entries
         if _norm(entry.desktop_id) not in EXCLUDED_LAUNCH_IDENTS

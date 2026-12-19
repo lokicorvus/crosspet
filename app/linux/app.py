@@ -475,7 +475,7 @@ class CrossPetApp:
             run_js(f"handleClick('pat', {at})")
 
     @property
-    def app_targets(self) -> dict[str, dict[str, str]]:
+    def app_targets(self) -> dict[str, dict[str, Any]]:
         """打开哪个应用：{ 角色 id: { id: 桌面项文件名, name } }，没选过的不在里面"""
         return {k: v for k, v in self.config.get_dict("appTargets").items() if isinstance(v, dict) and v.get("id")}
 
@@ -495,12 +495,40 @@ class CrossPetApp:
             def finish() -> bool:
                 self.offered_apps = apps
                 if self.settings_web is not None:
-                    eval_js(self.settings_web, f"setApps({json.dumps(apps, ensure_ascii=False)})")
+                    eval_js(self.settings_web, f"setApps({json.dumps(apps, ensure_ascii=False)}, true)")
                 return False
 
             GLib.idle_add(finish)
 
         threading.Thread(target=worker, name="crosspet-list-apps", daemon=True).start()
+
+    def pick_app(self, character: str) -> None:
+        """只让系统返回已安装的桌面项，不接收网页传来的路径或启动命令。"""
+        if character not in self.character_ids or self.settings_win is None:
+            return
+        dialog = Gtk.AppChooserDialog.new_for_content_type(
+            self.settings_win, Gtk.DialogFlags.MODAL | Gtk.DialogFlags.DESTROY_WITH_PARENT, "application/octet-stream")
+        dialog.set_title(lang.t("选择桌面应用"))
+        dialog.get_widget().set_show_all(True)
+
+        def finish(chooser: Gtk.AppChooserDialog, response: int) -> None:
+            info = chooser.get_app_info() if response == Gtk.ResponseType.OK else None
+            chooser.destroy()
+            if not info or character not in self.character_ids:
+                return
+            desktop_id = (info.get_id() or "").removesuffix(".desktop")
+            hit = next((e for e in installed_apps() if e.desktop_id == desktop_id), None)
+            if hit is None or desktop_id == "crosspet":
+                if self.settings_web is not None:
+                    eval_js(self.settings_web, "appPickFailed()")
+                return
+            targets = self.app_targets
+            targets[character] = {"id": hit.desktop_id, "name": hit.name, "manual": True}
+            self.config.set("appTargets", targets)
+            self.push_settings()
+
+        dialog.connect("response", finish)
+        dialog.show()
 
     def set_app_target(self, character: str, app: Any) -> None:
         """设置页选了（app 为空 = 改回自动）。只认刚才列出去的程序"""
@@ -3405,6 +3433,9 @@ class CrossPetApp:
                 self.push_settings()
         elif cmd == "listApps":
             self.send_installed_apps()
+        elif cmd == "pickApp":
+            if isinstance(msg.get("character"), str):
+                self.pick_app(msg["character"])
         elif cmd == "appTarget":
             if isinstance(msg.get("character"), str):
                 self.set_app_target(msg["character"], msg.get("app"))

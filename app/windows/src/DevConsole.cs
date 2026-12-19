@@ -130,6 +130,17 @@ namespace CrossPet
         public bool Previewing => window.IsVisible && window.WindowState != WindowState.Minimized;
         public event Action PreviewChanged;
 
+        // WebView2 消息回调返回之后再显示模态窗口，避免重入。
+        public string ChooseExecutable()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = Lang.T("选择桌面应用"), Filter = "Windows (*.exe)|*.exe",
+                CheckFileExists = true, Multiselect = false, RestoreDirectory = true
+            };
+            return window.IsVisible && dialog.ShowDialog(window) == true ? dialog.FileName : null;
+        }
+
         public SettingsWindow(Pet pet, CoreWebView2Environment env)
         {
             this.pet = pet;

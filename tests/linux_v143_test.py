@@ -313,11 +313,11 @@ class DesktopAppsTests(unittest.TestCase):
     def test_ai_targets_only(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
-            for app in ["mail", "cursor", "cursor-url-handler", "my-model", "ollama"]:
+            for app in ["mail", "cursor", "cursor-url-handler", "my-model", "ollama", "opencode-desktop", "qoder", "opencode-helper"]:
                 (folder / f"{app}.desktop").write_text(
                     f"[Desktop Entry]\nType=Application\nName={app}\nExec={app}\n", encoding="utf-8")
             entries = desktop_apps.ai_targets(desktop_apps.installed_apps([folder]), {"my-model"}, {"ollama"})
-            self.assertEqual([e.desktop_id for e in entries], ["cursor", "my-model", "ollama"])
+            self.assertEqual([e.desktop_id for e in entries], ["cursor", "my-model", "ollama", "opencode-desktop", "qoder"])
 
     def test_open_chosen_app(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -384,6 +384,28 @@ class AppAndCompanionV143Tests(unittest.TestCase):
         inst.break_every = lambda _k, d: d
         inst.is_login_autostart = lambda: False
         return inst
+
+    def test_pick_app_uses_native_desktop_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            inst.settings_win = mock.Mock()
+            inst.settings_web = None
+            other = {"id": "old", "name": "Old"}
+            inst.config.set("appTargets", {"gpt": other, "claude": other})
+            with (mock.patch.object(linux_app, "Gtk") as gtk,
+                  mock.patch.object(linux_app, "installed_apps", return_value=[mock.Mock(desktop_id="other")]) as entries):
+                entries.return_value[0].name = "Other"
+                dialog = gtk.AppChooserDialog.new_for_content_type.return_value
+                def pick(response, app_id):
+                    inst.handle_settings({"cmd": "pickApp", "character": "gpt", "path": "ignored"})
+                    dialog.get_app_info.return_value.get_id.return_value = app_id
+                    dialog.connect.call_args.args[1](dialog, response)
+                pick(gtk.ResponseType.CANCEL, "other.desktop")
+                pick(gtk.ResponseType.OK, "missing.desktop")
+                self.assertEqual(inst.app_targets["gpt"], other)
+                pick(gtk.ResponseType.OK, "other.desktop")
+                self.assertEqual(inst.app_targets["gpt"], {"id": "other", "name": "Other", "manual": True})
+                self.assertEqual(inst.app_targets["claude"], other)
 
     def test_app_target_per_character(self):
         with tempfile.TemporaryDirectory() as tmp:

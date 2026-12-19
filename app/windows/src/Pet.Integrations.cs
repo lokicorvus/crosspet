@@ -164,7 +164,7 @@ namespace CrossPet
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
-                ["appClick"] = Store.AppClick, ["appTargets"] = AppTargets, ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
+                ["appClick"] = Store.AppClick, ["appTargets"] = VisibleAppTargets(), ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
                 ["skinPacks"] = skinPacks, ["skinRows"] = skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
                 ["characters"] = Characters().Select(c =>
@@ -307,6 +307,10 @@ namespace CrossPet
                     if (msg.TryGetValue("skin", out var sc) && sc is string cancelSkin) Js($"skinCommand({{ cancel: {Q(cancelSkin)} }})");
                     break;
                 case "listApps": SendInstalledApps(); return;   // 「打开哪个应用」的列表（Pet.Mouse.cs）
+                case "pickApp":
+                    if (msg.TryGetValue("character", out var who) && who is string pickId)
+                        ui.BeginInvoke(new Action(() => PickApp(pickId)));
+                    return;
                 case "appTarget":
                     if (msg.TryGetValue("character", out var atc) && atc is string atId)
                         SetAppTarget(atId, msg.TryGetValue("app", out var ata) ? ata as Dictionary<string, object> : null);

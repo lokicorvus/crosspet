@@ -160,7 +160,7 @@ namespace CrossPet
             return pid == OwnPid;
         }
 
-        static string WindowExe(IntPtr hwnd)
+        static string WindowExe(IntPtr hwnd, bool fullPath = false)
         {
             if (hwnd == IntPtr.Zero) return "";
             GetWindowThreadProcessId(hwnd, out var pid);
@@ -170,7 +170,8 @@ namespace CrossPet
             try
             {
                 var sb = new StringBuilder(1024); int size = sb.Capacity;
-                return QueryFullProcessImageName(h, 0, sb, ref size) ? Path.GetFileName(sb.ToString()).ToLowerInvariant() : "";
+                if (!QueryFullProcessImageName(h, 0, sb, ref size)) return "";
+                return fullPath ? sb.ToString() : Path.GetFileName(sb.ToString()).ToLowerInvariant();
             }
             finally { CloseHandle(h); }
         }
@@ -185,7 +186,7 @@ namespace CrossPet
             return SetForegroundWindow(target);
         }
 
-        internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables)
+        internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables, string exactPath = null)
         {
             // EnumWindows visits the most recently foregrounded ordinary window first.
             // Electron also creates hidden helper windows with the same executable name.
@@ -196,7 +197,8 @@ namespace CrossPet
                 if (!IsWindowVisible(hwnd) || (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0
                     || GetWindowTextLength(hwnd) == 0) return true;
                 if (DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return true;
-                int rank = executables.IndexOf(WindowExe(hwnd));
+                int rank = exactPath == null ? executables.IndexOf(WindowExe(hwnd))
+                    : string.Equals(WindowExe(hwnd, true), exactPath, StringComparison.OrdinalIgnoreCase) ? 0 : -1;
                 if (rank < 0 || rank >= best) return true;
                 best = rank;
                 target = hwnd;

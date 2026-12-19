@@ -76,13 +76,22 @@ static class Program
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
             && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
         var aiExes = new HashSet<string>(bundled.Keys, StringComparer.OrdinalIgnoreCase);
-        var aiNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ChatGPT Classic", "Ollama" };
+        var aiNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ChatGPT Classic", "Ollama", "OpenCode", "OpenCode Desktop" };
         Check("设置中只提供 AI 应用，兼容中文标签、启动器和商店应用",
             DesktopApps.IsAITarget("编程助手", "QODER.EXE", aiExes, aiNames)
             && DesktopApps.IsAITarget("Claude", "claude.exe", aiExes, aiNames)
             && DesktopApps.IsAITarget("ChatGPT Classic", "", aiExes, aiNames)
             && !DesktopApps.IsAITarget("Mail", "mail.exe", aiExes, aiNames)
             && !DesktopApps.IsAITarget("Claude Code URL Handler", "handler.exe", aiExes, aiNames));
+        Check("OpenCode 非英文标题、商店版和同名辅助工具",
+            DesktopApps.IsAITarget("编程", "OpenCode.exe", aiExes, aiNames)
+            && DesktopApps.IsAITarget("OpenCode Desktop", "", aiExes, aiNames)
+            && !DesktopApps.IsAITarget("OpenCode Helper", "opencode-helper.exe", aiExes, aiNames));
+        Check("手选仅接受本地 exe，不把路径当作命令行",
+            DesktopApps.LocalExecutable(@"D:\AI Tools\OpenCode.EXE") && DesktopApps.LocalExecutable(@"C:\工具\Qoder.exe")
+            && !DesktopApps.LocalExecutable(@"\\server\share\Qoder.exe") && !DesktopApps.LocalExecutable(@"C:\CrossPet.exe")
+            && !DesktopApps.LocalExecutable(@"C:\Qoder.exe --flag") && !DesktopApps.LocalExecutable(@"C:\start.cmd")
+            && !DesktopApps.LocalExecutable("opencode.exe") && !DesktopApps.LocalExecutable(null));
         Check("调整设置时临时置顶，退出预览恢复普通层级",
             ZOrderRule.Top("normal", false, false, true) && ZOrderRule.Top("ai", false, false, true)
             && !ZOrderRule.Top("ai", false, false, false));

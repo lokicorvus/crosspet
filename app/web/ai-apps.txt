@@ -40,6 +40,8 @@ Grok
 Z.ai
 OpenCode
 OpenCode Desktop
+OpenCode-Desktop
+Open Code
 Hermes
 Hermes Agent
 Ollama

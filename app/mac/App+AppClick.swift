@@ -1,4 +1,5 @@
 import Cocoa
+import UniformTypeIdentifiers
 
 /// 点桌宠切到她代表的 AI 应用，没开就打开（设置 → 角色 → 点她打开对应应用；Windows 版见 DirectHost.HandleAppClick）。
 /// appClick：double 双击（默认，单击还是摸头）/ single 单击（摸头用右键菜单）/ off 关。
@@ -51,7 +52,7 @@ extension App {
     static func isAITarget(_ id: String, name: String, mapped: Set<String>, names: Set<String>) -> Bool {
         if mapped.contains(id) || knownDesktopBundles.contains(id) { return true }
         if isQoder(id) || (id.hasPrefix("com.workbuddy.") && !id.lowercased().contains("helper")) { return true }
-        return names.contains(name.lowercased())
+        return names.contains(name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
     }
 
     static func installedApps(mapped: Set<String>, names: Set<String>, in roots: [String] = ["/Applications", NSHomeDirectory() + "/Applications"]) -> [[String: String]] {
@@ -65,10 +66,11 @@ extension App {
                       !seen.contains(id) else { continue }
                 let shown = fm.displayName(atPath: path)
                 let label = shown.hasSuffix(".app") ? String(shown.dropLast(4)) : shown
-                guard isAITarget(id, name: label, mapped: mapped, names: names),
+                let fileLabel = String(name.dropLast(4))
+                guard isAITarget(id, name: label, mapped: mapped, names: names) || names.contains(fileLabel.lowercased()),
                       NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil else { continue }
                 seen.insert(id)
-                out.append(["id": id, "name": label])
+                out.append(["id": id, "name": names.contains(fileLabel.lowercased()) ? fileLabel : label])
             }
         }
         for r in roots { scan(r, true) }
@@ -85,8 +87,39 @@ extension App {
             guard let data = try? JSONSerialization.data(withJSONObject: apps), let text = String(data: data, encoding: .utf8) else { return }
             DispatchQueue.main.async {
                 self?.offeredApps = apps
-                self?.settingsWeb?.evaluateJavaScript("setApps(\(text))", completionHandler: nil)
+                self?.settingsWeb?.evaluateJavaScript("setApps(\(text), true)", completionHandler: nil)
             }
+        }
+    }
+
+    /// 手选允许应用程序目录之外的客户端。路径只从系统面板获取，打开时重验包名。
+    static func pickedApplication(_ url: URL) -> [String: String]? {
+        guard url.isFileURL, url.pathExtension.lowercased() == "app",
+              let bundle = Bundle(url: url), let id = bundle.bundleIdentifier, !id.isEmpty,
+              id != Bundle.main.bundleIdentifier, id != "io.github.crosspet",
+              let executable = bundle.executableURL, FileManager.default.isExecutableFile(atPath: executable.path)
+        else { return nil }
+        return ["id": id, "name": url.deletingPathExtension().lastPathComponent, "path": url.path, "manual": "1"]
+    }
+
+    func pickApp(_ character: String) {
+        guard characterIds.contains(character), let window = settingsWindow, window.attachedSheet == nil else { return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.applicationBundle]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: "/Applications")
+        panel.message = Lang.t("选择桌面应用")
+        panel.beginSheetModal(for: window) { [weak self] response in
+            guard response == .OK, let self, self.characterIds.contains(character) else { return }
+            guard let url = panel.url, let target = Self.pickedApplication(url) else {
+                self.settingsWeb?.evaluateJavaScript("appPickFailed()", completionHandler: nil)
+                return
+            }
+            var all = self.appTargets
+            all[character] = target
+            defaults.set(all, forKey: "appTargets")
+            self.pushSettings()
         }
     }
 
@@ -106,14 +139,20 @@ extension App {
         let ws = NSWorkspace.shared
         // 给她选过应用（设置「打开哪个应用」）：一律开那个，删了也不改开别的
         let candidates = appTargets[character]?["id"].map { [$0] } ?? desktopApps(character: character, client: client)
-        guard let bundle = candidates.first(where: { ws.urlForApplication(withBundleIdentifier: $0) != nil }),
-              let url = ws.urlForApplication(withBundleIdentifier: bundle) else {
+        let targetURL: URL?
+        if let target = appTargets[character], let path = target["path"] {
+            let file = URL(fileURLWithPath: path)
+            targetURL = Self.pickedApplication(file)?["id"] == target["id"] ? file : nil
+        } else {
+            targetURL = candidates.lazy.compactMap { ws.urlForApplication(withBundleIdentifier: $0) }.first
+        }
+        guard let url = targetURL, let bundle = Bundle(url: url)?.bundleIdentifier else {
             appLog("点她打开应用：\(character)@\(client ?? "-") 没找到对应的桌面应用")
             say("say('没找到对应的桌面应用')")
             return
         }
         appLog("点她打开应用：\(character)@\(client ?? "-") → \(bundle)")
-        let running = ws.runningApplications.first { $0.bundleIdentifier == bundle }
+        let running = ws.runningApplications.first { $0.bundleIdentifier == bundle && $0.bundleURL == url }
         running?.unhide()
         running?.activate(options: [.activateAllWindows])
         let config = NSWorkspace.OpenConfiguration()

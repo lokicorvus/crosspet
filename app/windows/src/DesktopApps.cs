@@ -33,7 +33,16 @@ namespace CrossPet
         // 普通快捷方式按 AI 进程表认，商店应用和用启动器的客户端还可以按完整显示名认。
         // 刻意不做子串匹配，避免列出卸载器、浏览器配置与同名辅助工具。
         internal static bool IsAITarget(string name, string exe, ISet<string> mapped, ISet<string> names) =>
-            (!string.IsNullOrEmpty(exe) && mapped.Contains(exe)) || names.Contains(name.Trim());
+            (!string.IsNullOrEmpty(exe) && (mapped.Contains(exe) || names.Contains(Path.GetFileNameWithoutExtension(exe))))
+            || names.Contains(name.Trim());
+
+        // 路径只来自系统文件选择器。只接受本机绝对路径的 exe，拒绝网址、脚本、参数和网络共享。
+        internal static bool LocalExecutable(string path) =>
+            !string.IsNullOrWhiteSpace(path) && path.Length > 3 && char.IsLetter(path[0])
+            && path[1] == ':' && path[2] == '\\' && path.IndexOf(':', 2) < 0
+            && path.IndexOfAny(new[] { '"', '\r', '\n', '\0' }) < 0
+            && path.EndsWith(".exe", StringComparison.OrdinalIgnoreCase)
+            && !path.EndsWith(@"\CrossPet.exe", StringComparison.OrdinalIgnoreCase);
 
         /// <summary>设置「打开哪个应用」里列不列这一项：程序和商店应用才列，网址、说明文档、卸载程序不列。
         /// exe：用来找已经开着的窗口；带参数的快捷方式（浏览器里的网页应用、Update.exe 启动器）认不准是哪个窗口，留空，每次交给系统打开</summary>

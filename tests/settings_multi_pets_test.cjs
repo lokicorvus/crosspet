@@ -411,6 +411,41 @@ const cases = [
     p.push({ character: 'gpt', appClick: 'off', appTargets: {} }); assert(hidden(row), '关着时该收起')
     p.ctx.showTab('character'); assert(last() === JSON.stringify({ cmd: 'listApps' }), '打开角色页该要列表：' + last())
   }],
+  ['Kimi 可以打开 OpenCode 或 Qoder，缺失项只调起手选，对话框取消不清空绑定', p => {
+    const who = p.$('appTargetPet'), sel = p.$('appTarget')
+    const choose = key => { sel.value = key; sel.onchange(); return p.posted.at(-1) }
+    const labels = () => sel.options.map(o => o.textContent)
+    const pets = [{ id: 'kimi', name: 'Kimi' }, { id: 'gpt', name: 'GPT' }]
+    const state = { characters: pets, character: 'kimi', appClick: 'double', appTargets: {} }
+    p.push(state)
+    p.ctx.setApps([], true)
+    assert(labels().join() === '自动,OpenCode（未检测到）,Qoder（未检测到）,Cursor（未检测到）,Trae（未检测到）,选择其他应用…', labels())
+    const missing = choose('pick:OpenCode')
+    assert(missing.cmd === 'pickApp' && missing.character === 'kimi' && sel.value === '', '缺失时应手选，取消后回到自动')
+    const op = { id: 'op', name: 'OpenCode Desktop' }, q = { id: 'cn', name: 'Qoder CN IDE' }
+    p.ctx.setApps([{ id: 'kimiapp', name: 'Kimi' }, q, op], true)
+    assert(labels().join() === '自动,OpenCode Desktop,Qoder CN IDE,Cursor（未检测到）,Trae（未检测到）,Kimi,选择其他应用…', labels())
+    const set = choose('op')
+    assert(set.cmd === 'appTarget' && set.character === 'kimi' && set.app.id === 'op', 'Kimi → OpenCode')
+    p.push({ ...state, appTargets: { kimi: op } })
+    const browse = choose('pick:other')
+    assert(browse.cmd === 'pickApp' && browse.character === 'kimi' && sel.value === 'op', '手选前保留绑定')
+    const change = choose('cn')
+    assert(change.character === 'kimi' && change.app.id === 'cn', 'Kimi → Qoder')
+    p.ctx.setApps([q], true)
+    assert(sel.value === op.id && labels().includes('OpenCode Desktop（已选，未检测到）') && !labels().includes('OpenCode（未检测到）'), '卸载后保留绑定并标注，不能重复列出')
+    const manual = { id: 'local:123', name: 'OpenCode', manual: true }
+    p.ctx.setApps([q], true)
+    p.push({ ...state, appTargets: { kimi: manual } })
+    assert(sel.value === manual.id && !labels().some(l => l === 'OpenCode（未检测到）'), '手选后不再显示同名缺失项')
+    who.value = 'gpt'; who.onchange()
+    assert(sel.value === '' && labels().includes('OpenCode（未检测到）'), '另一只桌宠保持自动')
+    p.ctx.setApps([{ id: 'oc', name: '编程助手', exe: 'opencode.exe' }, q], true)
+    assert(!labels().includes('OpenCode（未检测到）'), 'Windows 按 exe 去重')
+    const other = choose('cn')
+    assert(other.character === 'gpt' && other.app.id === 'cn', 'GPT → Qoder')
+    assert(choose('').app === null, '手动改回自动')
+  }],
   ['现有开关照旧', p => {
     p.push({ followApps: true })
     const f = p.q('input[data-key=followApps]')

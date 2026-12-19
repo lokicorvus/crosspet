@@ -298,6 +298,8 @@ extension App {
         case "skinCancel":
             if let skin = msg["skin"] as? String { js("skinCommand({ cancel: \(quote(skin)) })") }
         case "listApps": sendInstalledApps()   // 「打开哪个应用」的列表（App+AppClick.swift）
+        case "pickApp":
+            if let id = msg["character"] as? String { pickApp(id) }
         case "appTarget":
             if let id = msg["character"] as? String { setAppTarget(id, msg["app"] as? [String: Any]); pushSettings() }
         case "rename":

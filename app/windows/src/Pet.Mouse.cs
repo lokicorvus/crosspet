@@ -62,6 +62,22 @@ namespace CrossPet
             {
                 // 给她选过应用（设置「打开哪个应用」）：一律开那个，删了也不改开别的
                 var chosen = AppTarget(character);
+                if (chosen != null && chosen.TryGetValue("path", out var file))
+                {
+                    var path = file as string;
+                    if (!DesktopApps.LocalExecutable(path) || !File.Exists(path))
+                    {
+                        notify("say('没找到对应的桌面应用')");
+                        return;
+                    }
+                    var exact = Native.FindDesktopWindow(null, path);
+                    if (exact != IntPtr.Zero)
+                    {
+                        if (!Native.FocusDesktopWindow(exact)) notify("say('找到了窗口，但没能切到前台')");
+                    }
+                    else Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) });
+                    return;
+                }
                 var candidates = chosen == null ? DesktopApps.Candidates(character, client, Store.ReadJson(Store.AppMap))
                     : new List<string> { chosen.TryGetValue("exe", out var ce) ? ce as string ?? "" : "" }.Where(x => x != "").ToList();
                 if (chosen != null || candidates.Count > 0)
@@ -143,9 +159,40 @@ namespace CrossPet
             {
                 var apps = await Task.Run(() => InstalledApps(aiOnly: true));
                 offeredApps = apps;
-                settings?.Run($"setApps({Store.Json.Serialize(apps)})");
+                settings?.Run($"setApps({Store.Json.Serialize(apps)}, true)");
             }
-            catch (Exception e) { Store.Log("列出装了的程序失败: " + e.Message); }
+            catch (Exception e)
+            {
+                Store.Log("列出装了的程序失败: " + e.Message);
+                offeredApps.Clear();
+                settings?.Run("setApps([], true)");
+            }
+        }
+
+        // 手动选择后只把名称、标识交给网页。网页无法指定程序路径或参数。
+        static Dictionary<string, object> VisibleAppTargets() => AppTargets.ToDictionary(pair => pair.Key, pair =>
+            pair.Value is Dictionary<string, object> target && target.ContainsKey("path")
+                ? (object)target.Where(x => x.Key != "path").ToDictionary(x => x.Key, x => x.Value) : pair.Value);
+
+        void PickApp(string character)
+        {
+            if (settings == null || !Characters().Any(c => c.id == character)) return;
+            try
+            {
+                string path = settings.ChooseExecutable();
+                if (path == null) return;
+                if (!DesktopApps.LocalExecutable(path) || !File.Exists(path)) { settings?.Run("appPickFailed()"); return; }
+                var all = new Dictionary<string, object>(AppTargets);
+                all[character] = new Dictionary<string, object>
+                {
+                    ["id"] = "local:" + Guid.NewGuid().ToString("N"), ["name"] = Path.GetFileNameWithoutExtension(path),
+                    ["path"] = path, ["manual"] = true
+                };
+                Store.Settings["appTargets"] = all;
+                Store.SaveSettings();
+                PushSettings();
+            }
+            catch (Exception e) { Store.Log("选择桌面应用失败: " + e.Message); settings?.Run("appPickFailed()"); }
         }
 
         /// <summary>设置页选了（app 为空 = 改回自动）。只认刚才列出去的程序</summary>
