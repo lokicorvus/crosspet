@@ -75,17 +75,16 @@ body { background: none; }   /* 不然会盖住 #desk */
 .slot.have { cursor: zoom-in; }
 /* 图鉴滚动时不改变格子尺寸，光晕可以画到格子外。 */
 .grid .slot:empty { width: 100%; aspect-ratio: 2 / 3; }
-/* 一张卡的正面（图鉴、摊开、大图共用）：画铺满 + 照 glow.html 的光：外光、内光、流动的边、闪点、镭射。
+/* 一张卡的正面（图鉴、摊开、大图共用）：画铺满 + 照 glow.html 的光：外光、内光、流动的边、闪点。
    五档只换颜色和强度；--gs 是外光的倍数（图鉴里小卡调小） */
 @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @keyframes spin { to { --ang: 360deg; } }
-.face { --glow: transparent; --edge: #ccc; --bw: 2px; --g1: 8px; --g2: 0px; --ig: 6px; --holo: 0; --tagbg: rgba(0, 0, 0, .45); --gs: 1;
+.face { --glow: transparent; --edge: #ccc; --bw: 2px; --g1: 8px; --g2: 0px; --ig: 6px; --tagbg: rgba(0, 0, 0, .45); --gs: 1;
   position: relative; aspect-ratio: 2 / 3; border-radius: 10px; overflow: hidden; background: #ddd8d2;
   box-shadow: 0 0 calc(var(--g1) * var(--gs)) calc(var(--g2) * var(--gs)) var(--glow), 0 3px 8px rgba(0, 0, 0, .2); }
 .face.wide { aspect-ratio: 3 / 2; }
 .face > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
-.face .holo, .face .inglow, .face .spark, .face .edge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
-.face .holo { mix-blend-mode: color-dodge; opacity: 0; transition: opacity .2s; background: repeating-linear-gradient(115deg, #ff9ec4 0%, #ffe08a 6%, #9af0d0 12%, #9ac4ff 18%, #d6b0ff 24%, #ff9ec4 30%); background-size: 300% 300%; background-position: var(--mx, 30%) var(--my, 30%); }
+.face .inglow, .face .spark, .face .edge { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; }
 .face .inglow { box-shadow: inset 0 0 var(--ig) var(--glow); }
 .face .edge { padding: var(--bw); background: var(--edge); -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .face .spark { opacity: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='90'%3E%3Cg fill='%23fff'%3E%3Cpath d='M14 12l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Cpath d='M66 40l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'/%3E%3Cpath d='M34 72l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z'/%3E%3C/g%3E%3C/svg%3E"); -webkit-mask: radial-gradient(ellipse at center, transparent 55%, #000 80%); mask: radial-gradient(ellipse at center, transparent 55%, #000 80%); }
@@ -98,14 +97,14 @@ body { background: none; }   /* 不然会盖住 #desk */
 /* R 蓝光：细、静 */
 .face.t-R { --glow: rgba(90, 150, 255, .55); --edge: linear-gradient(160deg, #a9cbff, #4f86e8); --tagbg: linear-gradient(135deg, #7fb0ff, #3d6fd6); --g1: 8px; --ig: 6px; }
 /* SR 紫光：稍粗，光沿着边慢慢流 */
-.face.t-SR { --glow: rgba(170, 110, 255, .7); --tagbg: linear-gradient(135deg, #c79bff, #7d4bdc); --bw: 2.5px; --edge: conic-gradient(from var(--ang), #7d4bdc, #e2c8ff, #9b6bf0, #7d4bdc, #d0a8ff, #7d4bdc); --g1: 14px; --g2: 1px; --ig: 10px; --holo: .12; }
+.face.t-SR { --glow: rgba(170, 110, 255, .7); --tagbg: linear-gradient(135deg, #c79bff, #7d4bdc); --bw: 2.5px; --edge: conic-gradient(from var(--ang), #7d4bdc, #e2c8ff, #9b6bf0, #7d4bdc, #d0a8ff, #7d4bdc); --g1: 14px; --g2: 1px; --ig: 10px; }
 .face.t-SR .edge { animation: spin 6s linear infinite; }
 /* SSR 金光：更粗更亮，流得更快，外光呼吸，边上有闪点 */
-.face.t-SSR { --glow: rgba(255, 196, 70, .85); --tagbg: linear-gradient(135deg, #ffe08a, #e0a024); --bw: 3px; --edge: conic-gradient(from var(--ang), #c98a14, #fff3c4, #f2b93a, #fff8de, #c98a14, #ffe08a, #c98a14); --g1: 20px; --g2: 2px; --ig: 14px; --holo: .25; animation: breathe 2.4s ease-in-out infinite alternate; }
+.face.t-SSR { --glow: rgba(255, 196, 70, .85); --tagbg: linear-gradient(135deg, #ffe08a, #e0a024); --bw: 3px; --edge: conic-gradient(from var(--ang), #c98a14, #fff3c4, #f2b93a, #fff8de, #c98a14, #ffe08a, #c98a14); --g1: 20px; --g2: 2px; --ig: 14px; animation: breathe 2.4s ease-in-out infinite alternate; }
 .face.t-SSR .edge { animation: spin 4s linear infinite; }
 .face.t-SSR .spark { opacity: .8; animation: tw 1.8s ease-in-out infinite alternate; }
 /* UR 彩虹光：最粗最亮，闪粉，镭射最强 */
-.face.t-UR, .face.t-LR { --glow: rgba(190, 160, 255, .9); --tagbg: linear-gradient(135deg, #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff); --bw: 3.5px; --edge: conic-gradient(from var(--ang), #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff, #ff7eb3); --g1: 26px; --g2: 4px; --ig: 18px; --holo: .4; animation: hueglow 3s linear infinite; }
+.face.t-UR, .face.t-LR { --glow: rgba(190, 160, 255, .9); --tagbg: linear-gradient(135deg, #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff); --bw: 3.5px; --edge: conic-gradient(from var(--ang), #ff7eb3, #ffd36e, #7ef0c2, #7eb8ff, #c99bff, #ff7eb3); --g1: 26px; --g2: 4px; --ig: 18px; animation: hueglow 3s linear infinite; }
 .face.t-UR .edge, .face.t-LR .edge { animation: spin 2.5s linear infinite; }
 .face.t-UR .spark, .face.t-LR .spark { opacity: 1; animation: tw 1.2s ease-in-out infinite alternate; }
 .face.t-UR .tag, .face.t-LR .tag { animation: hue 3s linear infinite; }
@@ -122,10 +121,11 @@ body { background: none; }   /* 不然会盖住 #desk */
 .face .count { position: absolute; right: 6px; top: 6px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); padding: 1px 6px; border-radius: 8px; }
 .face .new { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 800; color: #fff; background: #e0303f; padding: 1px 6px; border-radius: 8px; }
 .grid .face { --gs: .5; }
+/* 图鉴和大图是用来看画的：光只留在卡边和卡外，不盖在画面上（开包时照旧） */
+:is(.grid, #view) .face :is(.inglow, .spark) { display: none; }
 /* 只关掉屏外卡面的循环特效。翻牌、撕包和提到演出层的卡片不受影响。 */
 .offscreen .face, .offscreen .face * { animation-name: none !important; }
 :is(#grid, #spread) .motion .face, :is(#grid, #spread) .motion .face * { animation-delay: var(--elapsed); }
-.slot.have:hover .face .holo { opacity: var(--holo); }
 /* 没抽到：卡背压暗 + 编号，不发光 */
 .face.miss { --glow: transparent; background: var(--off); animation: none; }
 .face.miss > img { filter: grayscale(1) brightness(.55); opacity: .5; }
@@ -146,12 +146,10 @@ body { background: none; }   /* 不然会盖住 #desk */
 #view .big { height: min(82vh, 760px); perspective: 900px; }
 #view .big.wide { height: auto; width: min(86vw, 1100px); }
 #view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; }
-#view .face .holo { opacity: var(--holo); }
 #view .big.wide .face { height: auto; width: 100%; }
 #view .face .tag { font-size: 15px; left: 12px; top: 12px; padding: 4px 8px; }
 #view .face .cap { font-size: 15px; padding: 30px 14px 10px; }
 #view .face .cap span { font-size: 11px; }
-#view .laser { position: absolute; inset: 0; pointer-events: none; mix-blend-mode: screen; background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .28) calc(var(--lx, 50%) - 6%), rgba(160, 220, 255, .22) var(--lx, 50%), rgba(255, 170, 230, .18) calc(var(--lx, 50%) + 6%), transparent 70%); }
 /* 开包：卡背一张张摊开，点一张翻一张 */
 #spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; padding: 24px; }
 #spread .flip { width: clamp(120px, 17vw, 200px); perspective: 900px; cursor: pointer; }
@@ -405,7 +403,7 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
     el.innerHTML = `<img alt="">`
     el.querySelector('img').src = big ? c.img : c.thumb
   }
-  el.insertAdjacentHTML('beforeend', `<span class="holo"></span><span class="inglow"></span><span class="spark"></span><span class="edge"></span>`
+  el.insertAdjacentHTML('beforeend', `<span class="inglow"></span><span class="spark"></span><span class="edge"></span>`
     + `<span class="tag" data-no-lang></span><span class="cap"><b data-no-lang></b><span data-no-lang></span></span>`)
   el.querySelector('.tag').textContent = c.tier
   el.querySelector('.cap b').textContent = c.name
@@ -1151,13 +1149,12 @@ async function reveal(slot, card) {
   await sleep(300)
 }
 
-// ---- 看大图：跟着鼠标倾斜，表面一道镭射 ----
+// ---- 看大图：跟着鼠标倾斜 ----
 function openView(c) {
   const big = $('big')
   big.className = 'big' + (c.wide ? ' wide' : '')
   big.innerHTML = ''
   const f = face(c, { have: c.have, big: true, wide: c.wide })
-  f.insertAdjacentHTML('beforeend', '<span class="laser"></span>')
   big.append(f)
   $('view').classList.add('show')
 }
@@ -1169,7 +1166,6 @@ $('view').onmousemove = e => {
   const r = f.getBoundingClientRect()
   const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
   f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
-  f.style.setProperty('--lx', `${(x + .5) * 100}%`)
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeView() })
 
