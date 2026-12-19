@@ -2,8 +2,17 @@
 # CrossPet Linux 安装脚本：检查依赖 → 安装命令与桌面入口 → 接入 AI → 启动桌宠（对齐 macOS 版）
 set -euo pipefail
 
-cd "$(dirname "$0")/../.."
-ROOT="$(pwd)"
+SOURCE="${BASH_SOURCE[0]}"
+while [ -L "$SOURCE" ]; do
+  DIR="$(cd -P "$(dirname "$SOURCE")" && pwd)"
+  TARGET="$(readlink "$SOURCE")"
+  case "$TARGET" in
+    /*) SOURCE="$TARGET" ;;
+    *) SOURCE="$DIR/$TARGET" ;;
+  esac
+done
+ROOT="$(cd -P "$(dirname "$SOURCE")/../.." && pwd)"
+cd "$ROOT"
 
 say() { printf "\n\033[1m%s\033[0m\n" "$1"; }
 ask() {
@@ -76,11 +85,35 @@ DATA_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/crosspet"
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 
-if command -v crosspet >/dev/null 2>&1; then
-  crosspet --quit >/dev/null 2>&1 || true
-fi
-pkill -f "app\.linux\.main" 2>/dev/null || true
-sleep 0.3
+stop_crosspet() {
+  local state_dir="${CROSSPET_STATE_DIR:-/tmp/crosspet}"
+  local pid_file="$state_dir/pet.pid"
+  local pid=""
+  if [ -r "$pid_file" ]; then
+    pid="$(tr -d '[:space:]' < "$pid_file" 2>/dev/null || true)"
+  fi
+  if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+    if [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'app\.linux\.main'; then
+      kill -TERM "$pid" 2>/dev/null || true
+      for _ in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+      done
+      if kill -0 "$pid" 2>/dev/null; then
+        kill -KILL "$pid" 2>/dev/null || true
+      fi
+    fi
+  fi
+  if [ -z "${CROSSPET_STATE_DIR:-}" ]; then
+    pkill -TERM -f 'python3.*-m[[:space:]]+[a]pp\.linux\.main' 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      pgrep -f 'python3.*-m[[:space:]]+[a]pp\.linux\.main' >/dev/null 2>&1 || break
+      sleep 0.1
+    done
+  fi
+}
+
+stop_crosspet
 
 mkdir -p "$BIN_DIR" "$DATA_DIR" "$APPS_DIR" "$ICON_DIR"
 ln -sf "$ROOT/app/linux/crosspet" "$BIN_DIR/crosspet"
@@ -104,10 +137,10 @@ echo "已安装桌面入口：$APPS_DIR/crosspet.desktop"
 
 say "3/3 接入 AI（已接入的会自动刷新；也可以跳过，以后在桌宠右键「设置… → 接入 AI」里接）"
 INTEGRATE="$ROOT/tools/integrate.py"
-already=$(cd "$ROOT/tools" && python3 -c 'import integrate; print(" ".join(integrate.installed()))')
+already=$(cd "$ROOT/tools" && python3 -c 'import integrate; print(" ".join(integrate.installed()))' 2>/dev/null || true)
 if [ -n "$already" ]; then
   echo "已经接入：${already}（按新版刷新一遍）"
-  python3 "$INTEGRATE" refresh >/dev/null || true
+  python3 "$INTEGRATE" refresh >/dev/null || echo "！部分 AI 接入刷新失败，稍后可在设置 → 接入 AI 中重试"
 fi
 want() {
   case " $already " in *" $1 "*) return 1 ;; esac
@@ -143,11 +176,32 @@ want cursor "接入 Cursor（写入 ~/.cursor/hooks.json）？" && python3 "$INT
 want ccgui "接入 CC GUI（一次接入所有 CLI）？" && python3 "$INTEGRATE" install ccgui || true
 want minimax "接入 MiniMax Code（写入 ~/.minimax/hooks.json，新开的对话生效）？" && python3 "$INTEGRATE" install minimax || true
 
+LAUNCHED=0
+HEADLESS_SKIP=0
 if [ -z "${CROSSPET_NO_OPEN:-}" ]; then
-  nohup "$BIN_DIR/crosspet" >/dev/null 2>&1 &
+  if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+    nohup "$BIN_DIR/crosspet" </dev/null >/dev/null 2>&1 &
+    LAUNCHED=1
+  else
+    HEADLESS_SKIP=1
+  fi
 fi
 
-say "装好了！桌宠在屏幕右下角。"
+if [ "${CROSSPET_UPDATING:-}" = "1" ]; then
+  VER="$(cat "$ROOT/VERSION" 2>/dev/null || echo "新版")"
+  if [ "$HEADLESS_SKIP" = "1" ]; then
+    say "已更新到 ${VER}！"
+    echo "· 未检测到图形界面（DISPLAY / WAYLAND_DISPLAY），跳过自动启动；回到桌面后运行 crosspet 即可。"
+  elif [ "$LAUNCHED" = "1" ]; then
+    say "已更新到 ${VER}！桌宠已在屏幕右下角重启。"
+  else
+    say "已更新到 ${VER}！"
+  fi
+elif [ "$HEADLESS_SKIP" = "1" ]; then
+  say "装好了！未检测到图形界面（DISPLAY / WAYLAND_DISPLAY），回到桌面后运行 crosspet 即可。"
+else
+  say "装好了！桌宠在屏幕右下角。"
+fi
 echo "· 单击摸摸头，拖动换位置，右键打开菜单（换角色、设置、接入 AI……）"
 echo "· 接入状态随时可查：python3 tools/integrate.py status"
 echo "· 平铺式窗口管理器（Hyprland / Sway）说明见 docs/linux.md："
