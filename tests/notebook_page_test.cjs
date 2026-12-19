@@ -328,7 +328,79 @@ const cases = [
     round(e, 'gpt', e.clk.now() / 1000, 60)
     assert(e.run('cardsBadge()') === true, '有没收下的包该亮')
   }],
+  // ---- 头顶的卡包 ----
+  ['pack_gift_needs_opened_cards', async e => {
+    e.run(`packGift('claude', 'all')`)
+    assert(!giftOn(e), '没打开过卡册也冒了')
+    openedCards(e)
+    e.run(`packGift('claude', 'claude')`)
+    assert(giftOn(e), '没冒出来')
+    assert(e.run(`$('packGiftImg').src`) === 'c.webp', '封面不对')
+    e.run(`packGift('claude', 'kimi')`)
+    assert(e.run(`$('packGiftImg').src`) === 'img/card-back.webp', '没有封面时该用卡背')
+  }],
+  ['pack_gift_hides_after_30s', async e => {
+    openedCards(e)
+    e.run(`packGift('claude', 'all')`)
+    await e.advance(29000)
+    assert(giftOn(e), '收早了')
+    await e.advance(1500)
+    assert(!giftOn(e), '没收起')
+  }],
+  ['pack_gift_click_opens_cards', async e => {
+    openedCards(e)
+    for (const click of [`handleClick('pat', 50, 50)`, `appClick(50, 50)`]) {
+      e.run(`packGift('claude', 'all')`)
+      const before = e.msgs().length
+      e.run(click)
+      const sent = e.msgs().slice(before)
+      assert(sent.some(m => m.openCards === true), click + ' 没打开卡册')
+      assert(!sent.some(m => m.openApp), click + ' 还开了应用')
+      assert(!giftOn(e), click + ' 没收起')
+    }
+    assert(nb(e).pats === 0, '点卡包记成了摸头')
+    e.run(`handleClick('pat', 50, 50)`)
+    assert(nb(e).pats === 1, '收起以后点她该算摸头')
+  }],
+  ['pack_gift_hit_area', async e => {
+    openedCards(e)
+    const n = () => JSON.parse(e.run('hitRects()')).length, before = n()
+    e.run(`packGift('claude', 'all')`)
+    assert(n() === before + 1, '卡包点不到')
+  }],
+  ['pack_gift_goes_to_companion', async e => {
+    openedCards(e)
+    e.run('gather()')
+    await e.advance(1500)
+    e.run(`packGift('gpt', 'gpt')`)
+    const call = e.msgs().map(m => m.companionCall).filter(c => c?.fn === 'showPackGift')
+    assert(call.length === 1 && call[0].args[0] === 'g.webp', JSON.stringify(call))
+    assert(!giftOn(e), '主桌宠也冒了')
+  }],
+  ['pack_gift_absent_character_uses_main', async e => {
+    openedCards(e)
+    e.run(`packGift('gpt', 'gpt')`)
+    assert(giftOn(e), '她不在场，该由主桌宠冒')
+  }],
+  ['pack_gift_not_while_away', async e => {
+    openedCards(e)
+    for (const [on, off] of [[`tucked = 'left'`, `tucked = null`], [`egg = {}`, `egg = null`], [`pageHidden = true`, `pageHidden = false`],
+      [`updatingNow = true`, `updatingNow = false`], [`$('newsCard').classList.remove('hidden')`, `$('newsCard').classList.add('hidden')`]]) {
+      e.run(on); e.run(`packGift('claude', 'all')`); e.run(off)
+      assert(!giftOn(e), on + ' 时不该冒')
+    }
+  }],
+  ['pack_gift_hides_when_tucked', async e => {
+    openedCards(e)
+    e.run(`packGift('claude', 'all'); setTucked('left')`)
+    assert(!giftOn(e), '缩回边上没收起')
+    e.run(`setTucked(null)`)
+    await e.advance(2000)
+    assert(!giftOn(e), '出来后不该再冒')
+  }],
 ]
+const openedCards = e => { e.run(`pageHidden = false; localStorage.setItem('crosspet-cards', '{"v":1,"gift":500}'); localStorage.setItem('crosspet-card-art', '{"all":"img/card-back.webp","pets":{"claude":"c.webp","gpt":"g.webp"}}')`) }
+const giftOn = e => !e.run(`$('packGift').classList.contains('hidden')`)
 const round = (e, ch, t, sec) => { hookAt(e, ch, 'listening', 'UserPromptSubmit', t); hookAt(e, ch, 'happy', 'Stop', t + sec) }
 const packs = e => e.run('Rewards.totals(noteStore().rewards).pets')
 const spyGift = e => e.run('var __gifts = []; packGift = (ch, kind) => { __gifts.push([ch, kind]) }')

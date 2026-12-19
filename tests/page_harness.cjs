@@ -81,9 +81,9 @@ function makePage(startMs = START) {
     closest() { return null }
   }
   const els = {}
-  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'poof', 'foot', 'caption', 'quota'])
-    els[id] = new El(['a', 'b', 'blink'].includes(id) ? 'img' : 'div', id)
-  els.a.classList.add('on'); els.bubble.classList.add('hide'); els.newsCard.classList.add('hidden')
+  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'packGift', 'packGiftImg', 'poof', 'foot', 'caption', 'quota'])
+    els[id] = new El(['a', 'b', 'blink', 'packGiftImg'].includes(id) ? 'img' : 'div', id)
+  els.a.classList.add('on'); els.bubble.classList.add('hide'); els.newsCard.classList.add('hidden'); els.packGift.classList.add('hidden')
   els.cards.appendChild(els.more)
   const store = new Map()
   const document = {

@@ -76,7 +76,7 @@ namespace CrossPet
         bool cardsTest;   // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）
         readonly Dictionary<string, Dictionary<string, object>> cardsPackStates = new Dictionary<string, Dictionary<string, object>>();   // 每个弹最后一条下载状态：窗口关着也记着，重新打开时补给页面
 
-        void OpenCards(bool test)
+        internal void OpenCards(bool test)
         {
             if (cards != null && cardsTest != test) { cards.Close(); cards = null; }   // 开着的是另一种模式：关掉重开
             cardsTest = test;

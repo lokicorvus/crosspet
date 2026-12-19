@@ -26,6 +26,12 @@ html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-
   border: calc(1.5px * var(--k)) solid var(--accent, #e0b48a); color: #4a2418; font-size: calc(13px * var(--k)); line-height: 1.3; text-align: center;
   box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: opacity .3s; white-space: nowrap; }
 #newsCard.hidden { opacity: 0; visibility: hidden; }
+/* 和她一起挣到的卡包：冒在头顶右侧，点一下打开卡册（packGift）。不占排版、不盖住气泡 */
+#packGift { position: absolute; z-index: 4; right: 0; top: 8%; width: calc(44px * var(--k)); aspect-ratio: 2 / 3; cursor: pointer;
+  transition: opacity .3s; animation: float 2.6s ease-in-out infinite; }
+#packGift img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(5px * var(--k)); box-shadow: 0 2px 8px rgba(0,0,0,.3); display: block; }
+#packGift.hidden { opacity: 0; visibility: hidden; animation: none; }
+@media (prefers-reduced-motion: reduce) { #packGift { animation: none; } }
 #newsCard .btns { display: flex; justify-content: center; gap: calc(10px * var(--k)); }
 #newsCard button { font: inherit; font-size: calc(12px * var(--k)); border: none; background: none; color: #998; padding: 0 calc(6px * var(--k)); min-height: calc(22px * var(--k)); cursor: pointer; }
 #newsCard button.go { color: #c8792f; font-weight: 600; }
@@ -222,6 +228,7 @@ html.no-name #caption { display: none; }
     <div id="fx"></div>
     <div id="cards"><div id="more"></div></div>
     <div id="newsCard" class="hidden"><div id="newsText"></div><div class="btns"><button class="go" data-action="news-open">去看看 ›</button><button data-action="news-close">知道了</button></div></div>
+    <div id="packGift" class="hidden"><img id="packGiftImg" alt=""></div>
     <div id="poof"><i style="--dx:-60px;--dy:-30px"></i><i style="--dx:55px;--dy:-35px"></i><i style="--dx:-45px;--dy:40px"></i><i style="--dx:50px;--dy:35px"></i><i style="--dx:0;--dy:-60px"></i></div>
   </div>
   <div id="foot"><div id="caption"></div><div id="quota"></div></div>
@@ -538,7 +545,7 @@ function setPointerBridge(on) { pointerBridge = !!on }
     if (e.button !== 0 || !down) return
     down = null
     const client = role === 'main' ? clickedClient() : null
-    toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
+    toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard, #packGift'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
   }, true)
   for (const t of ['click', 'dblclick', 'auxclick']) addEventListener(t, swallow, true)
   addEventListener('contextmenu', e => { if (!pointerBridge) return; swallow(e); toShell({ pointer: 'menu', shift: e.shiftKey }) }, true)
@@ -559,7 +566,7 @@ function hitRects() {
     const b = shownRect()
     return JSON.stringify(b ? [[b.left - 4, b.top - 4, b.width + 8, b.height + 8].map(Math.round)] : [])
   }
-  for (const id of ['body', 'bubble', 'caption', 'quota', 'newsCard']) {
+  for (const id of ['body', 'bubble', 'caption', 'quota', 'newsCard', 'packGift']) {
     const el = $(id)
     if (!el || (id === 'bubble' && el.classList.contains('hide')) || el.classList.contains('hidden')) continue
     const cs = getComputedStyle(el)
@@ -581,6 +588,7 @@ let farewellLine = null
 // 从菜单退出：挥手道别（没画 bye 立绘的先用 happy），最后一秒转身走开。
 // line 为空时说一句她自己的道别台词；ms 是外壳多久之后退出
 function farewell(line, ms = 2000) {
+  hidePackGift()
   if (multi) { const m = multi; multi = null; clearInterval(m.flipTimer); clearTimeout(m.recheck); clearTimeout(m.chatter); clearTimeout(m.sayTimer); for (const c of m.cards.values()) c.el.remove(); $('more').classList.remove('on') }
   if (!egg) {
     clearTimeout(thinkTimer); clearTimeout(stuckTimer); updatingNow = false
@@ -1225,6 +1233,7 @@ function setTucked(side, peek = false) {
   if (side === tucked && !!peek === tuckedPeek) return
   // 「新功能」卡片开着时缩回边上：卡片挂在屏幕边、点不到——先收起，等她再出来、闲着的时候重新弹
   if (side && !$('newsCard').classList.contains('hidden')) { hideNews(); queueNews(newsShown, 20000) }
+  if (side) hidePackGift()   // 包已经记好了，出来后不再冒
   // 演彩蛋时被拖到边上：彩蛋直接收场、换回原角色再缩进去——彩蛋角色没有贴边立绘，缩着又演不了下一步，
   // 会一直停在那张图上直到超时；外壳这时量到的切口也是彩蛋的，记在原角色名下，之后贴边位置一直偏
   if (side && egg) quitEggNow()
@@ -2445,8 +2454,33 @@ setInterval(() => {
   noteCommit(store, present[0], nowMs)
   for (const [ch, gift] of quiet) packGift(ch, gift)
 }, NOTE_TICK)
-// 得了包：她头顶冒一个小卡包
-function packGift(ch, kind) {}
+// 得了包：谁挣的谁头顶冒一个小卡包（额外那只交给外壳转，不在场就主桌宠冒）。kind：'all' 综合包，或角色 id（专包）。
+// 没打开过卡册的人不冒（卡册第一次有弹时送见面礼，用它认），包照样记着，等他打开卡册一次收齐
+const PACK_BACK = 'img/card-back.webp'
+function packGift(ch, kind) {
+  let art = null
+  try {
+    if (!(JSON.parse(localStorage.getItem('crosspet-cards') || 'null')?.gift > 0)) return
+    const a = JSON.parse(localStorage.getItem('crosspet-card-art') || 'null')   // 卡册页留的封面地址
+    art = kind === 'all' ? a?.all : a?.pets?.[kind]
+  } catch {}
+  art = art || PACK_BACK
+  const p = ch === mainCharacter() ? null : companionsState?.pets.find(x => x.character === ch)
+  if (p) toShell({ companionCall: { id: p.id, fn: 'showPackGift', args: [art] } })
+  else showPackGift(art)
+}
+// 藏着、缩在边上、演彩蛋、道别、更新、开着「新功能」卡片时不冒，也不事后补（菜单上的点会亮）
+let packGiftTimer = null
+function showPackGift(art) {
+  if (pageHidden || tucked || egg || farewellLine !== null || updatingNow || document.body.classList.contains('parked') || !$('newsCard').classList.contains('hidden')) return
+  const img = $('packGiftImg')
+  img.onerror = () => { img.onerror = null; img.src = PACK_BACK }
+  img.src = typeof art === 'string' && art ? art : PACK_BACK
+  $('packGift').classList.remove('hidden')
+  clearTimeout(packGiftTimer)
+  packGiftTimer = setTimeout(hidePackGift, 30000)
+}
+function hidePackGift() { clearTimeout(packGiftTimer); $('packGift').classList.add('hidden') }
 // 外壳建右键菜单时问：卡册现在能领包吗、有没有一起挣到还没收下的包（「卡册 ●」）。存档在卡册页的 localStorage，同一个来源读得到
 function cardsBadge() {
   try { return CardsView.badge(CardsStore.merge(JSON.parse(localStorage.getItem('crosspet-cards') || 'null'), null) || CardsStore.empty(), Date.now(), Rewards.totals(noteStoreRead()?.rewards)) } catch { return false }
@@ -2703,7 +2737,15 @@ function showQuota(id, q) {
 }
 
 // x、y：外壳交来的点击位置（网页坐标，已经除掉人物大小的缩放）；不带坐标时和以前一样
+// 点没点在开着的卡包上；x、y 是画布坐标
+function onPackGift(x, y) {
+  const el = $('packGift')
+  if (x == null || y == null || el.classList.contains('hidden')) return false
+  const r = toCanvas(el.getBoundingClientRect())
+  return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height
+}
 function handleClick(kind, x, y) {
+  if (onPackGift(x, y)) { hidePackGift(); toShell({ openCards: true }); return }
   const card = $('newsCard')
   if (x != null && y != null && !card.classList.contains('hidden')) {
     const r = toCanvas(card.getBoundingClientRect())   // x、y 是画布坐标
@@ -2732,6 +2774,7 @@ const clickedClient = () => soloOn() ? Companions.soloClient(sessions, Date.now(
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
 function appClick(x, y) {
+  if (onPackGift(x, y)) return handleClick('pat', x, y)
   const card = $('newsCard')
   if (!card.classList.contains('hidden')) {
     const r = toCanvas(card.getBoundingClientRect())
@@ -2960,6 +3003,7 @@ function playEgg(force) {
   preloadSprites([framesFor('pop', manifest.characters[eggId])[0]])
   const mine = egg = { host, timers: [], waiting: false }
   hideNews()   // 演彩蛋时「新功能」卡片收起
+  hidePackGift()
   clearTimeout(revertTimer); clearTimeout(pending)
   poof(() => {
     if (egg !== mine) return   // 烟还没散就被收场了（比如刚冒出来就被拖到边上）

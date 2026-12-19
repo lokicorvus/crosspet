@@ -155,6 +155,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         if d["poked"] as? Bool == true { app.js("notePoke(\(app.quote(character)))") }
         if d["angered"] as? Bool == true { app.js("noteAngry(\(app.quote(character)))") }
         if d["slept"] as? Bool == true { app.js("friendEvent(\(app.quote(character)), 'sleep')") }   // 她睡着了：旁边的朋友小声说一句
+        if d["openCards"] as? Bool == true { app.openCards() }   // 点了她头顶的卡包
         if d["gone"] as? Bool == true { close() }
         if d["openApp"] as? Bool == true { app.openDesktopApp(character: character, client: client) { [weak self] in self?.js($0) } }   // 点她打开对应应用（App+AppClick）
     }
