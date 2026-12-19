@@ -22,13 +22,13 @@ function element() {
 }
 
 function page() {
-  const els = {}, observers = [], saves = [], writes = []
+  const els = {}, observers = [], saves = [], writes = [], stored = {}
   const ctx = vm.createContext({
     location: { search: '' }, performance: { now: () => 100 }, addEventListener() {}, setInterval() {},
     document: { querySelectorAll: () => [], getElementById: id => els[id] ??= element(), addEventListener() {} },
-    localStorage: { getItem: () => null, setItem: (_, value) => writes.push(JSON.parse(value)) },
+    localStorage: { getItem: k => stored[k] ?? null, setItem: (k, value) => { if (k === 'crosspet-card-art') stored[k] = value; else writes.push(JSON.parse(value)) } },
     chrome: { webview: { postMessage: m => { if (m.cardsStore) saves.push(m.cardsStore) } } },
-    CardsRules: Rules, CardsStore: Store, CardsDownload: require('../app/web/cards-download.js'),
+    CardsRules: Rules, CardsStore: Store, Rewards: require('../app/web/rewards.js'), CardsView: require('../app/web/cards-view.js'), CardsDownload: require('../app/web/cards-download.js'),
     CardsFx: { attach() {} }, list,
     IntersectionObserver: class {
       constructor(fn) { this.fn = fn; observers.push(this) }
@@ -40,7 +40,7 @@ function page() {
   ctx.window = ctx
   const run = s => vm.runInContext(s, ctx)
   run(source)
-  return { run, ctx, els, observers, saves, writes }
+  return { run, ctx, els, observers, saves, writes, stored }
 }
 
 test('连开综合包和专包逐包保底、判重，演出前只写一次本地和外壳存档', () => {
@@ -171,4 +171,57 @@ test('连开不叠加普通卡翻牌声，正常逐张翻牌才为每张普通�
   p.ctx.cards = p.ctx.cards.slice(0,3)
   await p.run('revealAll(false)')
   assert.deepEqual(sounds,['flip','flip','flip'])
+})
+
+test('见面礼：有卡包才送，存一次、提示一次；测试模式不送', () => {
+  const p = page()
+  p.run('render=()=>{}; current=null; welcome()')
+  assert.equal(p.saves.length, 0)
+  p.run("current={m:{id:'CP-T'},list}; TEST=true; welcome(); TEST=false")
+  assert.equal(p.writes.length, 0)
+  p.run('welcome(); welcome()')
+  assert.equal(p.saves.length, 1)
+  assert.equal(Store.dustOf(p.saves[0]), 500)
+  assert.equal(p.run('giftNote'), true)
+  p.run("$('giftOk').onclick(); welcome()")
+  assert.equal(p.run('giftNote'), false)
+  assert.equal(p.saves.length, 1)
+})
+
+const earned = (got, pets) => JSON.stringify({ chars: {}, rewards: { work: { ms: 0, got, day: null, n: 0 }, pets } })
+test('送的包：有弹、不在演出、不是测试模式才收，收一次、提示一次', () => {
+  const p = page()
+  p.stored['crosspet-notebook'] = earned(2, { claude: ['round1'] })
+  p.run("render=()=>{}; current=null; syncBonus()")
+  p.run("current={m:{id:'CP-T',names:{claude:'Claude',gpt:'GPT'}},list}; TEST=true; syncBonus(); TEST=false; busy=true; syncBonus()")
+  assert.equal(p.saves.length, 0)
+  p.run('busy=false; syncBonus(); syncBonus()')
+  assert.equal(p.saves.length, 1)
+  assert.deepEqual(p.saves[0].bonus, { all: 2, pets: { claude: 1 } })
+  assert.equal(p.els.bonusAll.textContent, '得到 2 个综合包')
+  assert.equal(p.els.bonusPets.textContent, '得到 1 个专包：Claude')
+  // 没点「知道了」又挣到：数字加在一起
+  p.stored['crosspet-notebook'] = earned(3, { claude: ['round1'], gpt: ['round1'] })
+  p.run('syncBonus()')
+  assert.equal(p.els.bonusAll.textContent, '得到 3 个综合包')
+  assert.equal(p.els.bonusPets.textContent, '得到 2 个专包：Claude · GPT')
+  p.run("$('bonusOk').onclick(); syncBonus()")
+  assert.equal(p.run('bonusNote'), null)
+  assert.equal(p.saves.length, 2)
+})
+test('送的包：小本子读不出来不出错；演完点「收下」就补收', () => {
+  const p = page()
+  p.stored['crosspet-notebook'] = '{坏的'
+  p.run("render=()=>{}; current={m:{id:'CP-T',names:{}},list}; syncBonus()")
+  assert.equal(p.saves.length, 0)
+  p.stored['crosspet-notebook'] = earned(1, {})
+  p.run("$('spread').querySelector=()=>null; busy=true; $('keep').onclick()")
+  assert.equal(p.saves.length, 0)
+  p.run("busy=false; $('keep').onclick()")
+  assert.equal(p.saves.length, 1)
+})
+test('选好弹时留下卡包封面的地址，给桌宠头顶那个卡包用', () => {
+  const p = page()
+  p.run("render=()=>{}; setBackground=()=>{}; sets=[{id:'CP-T',base:'../cards/CP-T/',data:{卡:[],卡包:{claude:'img/p.webp'}}}]; pick('CP-T')")
+  assert.deepEqual(JSON.parse(p.stored['crosspet-card-art']), { all: 'img/card-back.webp', pets: { claude: '../cards/CP-T/img/p.webp' } })
 })

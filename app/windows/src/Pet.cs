@@ -224,6 +224,7 @@ namespace CrossPet
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页
                         if (m.TryGetValue("openSettings", out var tab) && tab is string t) { OpenSettings(t); return; }
+                        if (m.TryGetValue("openCards", out var oc) && oc is bool ocb && ocb) { OpenCards(false); return; }   // 点了头顶的卡包
                         HandlePackMessage(m);        // 皮肤下载：packGet / packCancel / skinRows
                         // 按时段换衣服、皮肤下完换上（网页层判断好了）：只换这个角色已有的衣服，不切换当前角色（和 macOS 的 handlePet 一致）
                         if (m.TryGetValue("wear", out var wv) && wv is Dictionary<string, object> w && w.TryGetValue("id", out var wi) && wi is string wid

@@ -211,6 +211,7 @@ namespace CrossPet
                 else if (pointer == "menu") ui.BeginInvoke(new Action(ShowMenu));
                 return;
             }
+            if (m.TryGetValue("openCards", out var oc) && oc is bool ocb && ocb) { pet.OpenCards(false); return; }   // 点了她头顶的卡包
             if (m.TryGetValue("patted", out var p) && p is bool pb && pb) pet.Js($"notePat({Pet.Q(Character)})");
             // 戳一下、惹她生气：记进小本子（同摸头，只在主桌宠页面记）
             if (m.TryGetValue("poked", out var pk) && pk is bool pkb && pkb) pet.Js($"notePoke({Pet.Q(Character)})");

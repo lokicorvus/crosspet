@@ -16,7 +16,7 @@ function mulberry32(s) {
 // 一个玩家集齐要几天（到 MAX_DAYS 还没齐按 MAX_DAYS 算）。
 // 每天：从 8 点起隔 CLAIM_GAP 领一次，领满 CLAIMS_PER_DAY 次，每次有包就开；没包了、星屑够就买一个综合包（比角色包每张便宜）接着开
 function playOne(list, rng) {
-  let s = Store.empty()
+  let s = Store.giveGift(Store.empty())
   const start = new Date(2027, 0, 1).getTime()
   for (let day = 1; day <= MAX_DAYS; day++) {
     for (let k = 0; k < Store.CLAIMS_PER_DAY; k++) {

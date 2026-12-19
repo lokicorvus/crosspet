@@ -64,7 +64,7 @@ extension App {
     // 这里做同样的事：取本机接口的防伪令牌（每次启动随机生成、只在本机有效，不是账号凭据），
     // 只调额度接口、只取额度数字；令牌只在内存里用，不存盘、不外传。Antigravity 没开就不显示。
     // 令牌在哪：2.34 起（2026-11 实测 2.34.0）不再写在启动参数里，改写进 ~/.gemini/antigravity/daemon/hub_<端口>.json
-    // （pid、httpsPort、csrfToken）；更早的版本在 language_server 的 --csrf_token 参数里。两种都认，新的优先。
+    // （pid、httpsPort、httpPort、csrfToken；2.42 起 httpsPort 是 0，只开 HTTP）；更早的版本在 language_server 的 --csrf_token 参数里。两种都认，新的优先。
 
     enum AgyWhy { case now, turnEnd, tick }
 
@@ -196,13 +196,15 @@ extension App {
         guard ready, defaults.bool(forKey: "agyQuota"), !agyInFlight else { return }
         if why == .tick && (screensAsleep || userHidden) { return }
         agyInFlight = true
-        let cachedPort = agyPort
+        let cached = agyRoute
         let cliDue = Self.agyCliDue(why, since: Date().timeIntervalSince(agyCliAt), busyAgo: agyBusyAt.map { Date().timeIntervalSince($0) })
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
-            let hub = Self.antigravityHub(dirs: Self.agyDaemonDirs, alive: Self.pidAlive)
-            let server = hub.map { ($0.pid, $0.token) } ?? self.antigravityServer()
+            let server = Self.antigravityHub(dirs: Self.agyDaemonDirs, alive: Self.pidAlive) ?? Self.antigravityServer()
             let finishMissingOrFailed: (Bool) -> Void = { hasServer in
+                DispatchQueue.main.async {
+                    if !hasServer { self.agyUnreadSince = nil } else if self.agyUnreadSince == nil { self.agyUnreadSince = Date() }
+                }
                 // 没找到 agy 也算问过一次：找它要起登录 shell，不能每分钟来一遍
                 if cliDue { DispatchQueue.main.async { self.agyCliAt = Date() } }
                 if cliDue, let bin = Self.agyCliBinary() {
@@ -211,7 +213,8 @@ extension App {
                             self.agyInFlight = false
                             guard defaults.bool(forKey: "agyQuota") else { return }
                             if let q {
-                                self.agyPort = nil
+                                self.agyRoute = nil
+                                self.agyUnreadSince = nil
                                 self.agyLast = (q, Date())
                                 self.agyLiveFromCli = true
                                 self.lastAgyNote = "\(Self.clock()) （agy 命令行，\(String(format: "%.1f", Double(ms) / 1000)) 秒）"
@@ -220,7 +223,7 @@ extension App {
                                 }
                             } else {
                                 self.agyLiveFromCli = false
-                                self.lastAgyNote = "\(Self.clock()) agy 命令行失败：\(err ?? "原因不明")"
+                                self.lastAgyNote = (hasServer ? self.lastAgyNote + "；" : "\(Self.clock()) ") + "agy 命令行失败：\(err ?? "原因不明")"
                                 self.pushAgyStale()
                             }
                         }
@@ -241,13 +244,23 @@ extension App {
                     }
                 }
             }
-            guard let (pid, token) = server else { finishMissingOrFailed(false); return }
-            let ports = cachedPort?.pid == pid ? [cachedPort!.port] : hub?.port.map { [$0] } ?? self.listeningPorts(pid)
-            let from = hub != nil ? "daemon 文件" : "启动参数"
-            DispatchQueue.main.async { self.lastAgyNote = "\(Self.clock()) 找到服务进程（令牌来自\(from)），端口 \(ports.count) 个" }
-            self.askAntigravity(pid: pid, token: token, ports: ports) { ok in
-                if ok { DispatchQueue.main.async { self.agyInFlight = false } }
-                else { finishMissingOrFailed(true) }
+            guard let server else { finishMissingOrFailed(false); return }
+            Self.askAgy(server, cached: cached?.pid == server.pid ? cached?.route : nil) { q, route, tried in
+                DispatchQueue.main.async {
+                    self.lastAgyNote = "\(Self.clock()) \(server.note)" + (route.map { "，走 \($0)" } ?? "")
+                        + (tried.isEmpty ? "" : "，没通的：" + tried.joined(separator: "、"))
+                    self.agyRoute = route.map { (server.pid, $0) }
+                    guard let q, let json = try? JSONSerialization.data(withJSONObject: q), let arg = String(data: json, encoding: .utf8) else {
+                        DispatchQueue.global(qos: .utility).async { finishMissingOrFailed(true) }   // 找 agy 要起登录 shell，不能占着主线程
+                        return
+                    }
+                    self.agyInFlight = false
+                    self.agyUnreadSince = nil
+                    guard defaults.bool(forKey: "agyQuota") else { return }   // 查的途中关掉了额度显示
+                    self.agyLast = (q, Date())
+                    self.agyLiveFromCli = false
+                    self.quotaJS("gemini", "setQuota('gemini', \(arg))")
+                }
             }
         }
     }
@@ -255,14 +268,10 @@ extension App {
     static func pidAlive(_ pid: Int32) -> Bool { pid > 0 && (kill(pid, 0) == 0 || errno == EPERM) }
 
     /// 新版（2.34 起）：Antigravity 把本机服务的 pid、端口、令牌写在 daemon/hub_<端口>.json（桌面版和 CLI 目录都扫）。
-    /// 可能留着上次没删掉的旧文件，所以只认进程还活着的；有几个就取最新改过的那个。port 是 httpsPort（没有就是 nil，回头查监听端口）
-    static func antigravityHub(dir: URL, alive: (Int32) -> Bool) -> (pid: Int32, token: String, port: Int?)? {
-        antigravityHub(dirs: [dir], alive: alive)
-    }
-
-    static func antigravityHub(dirs: [URL], alive: (Int32) -> Bool) -> (pid: Int32, token: String, port: Int?)? {
+    /// 可能留着上次没删掉的旧文件，所以只认进程还活着的；有几个就取最新改过的那个
+    static func antigravityHub(dirs: [URL], alive: (Int32) -> Bool) -> AgyService? {
         let fm = FileManager.default
-        var found: [(pid: Int32, token: String, port: Int?, at: Date)] = []
+        var found: [(service: AgyService, at: Date)] = []
         for dir in dirs {
             guard let names = try? fm.contentsOfDirectory(atPath: dir.path) else { continue }
             for n in names where n.hasPrefix("hub_") && n.hasSuffix(".json") {
@@ -271,35 +280,41 @@ extension App {
                       let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
                       let pid = (obj["pid"] as? NSNumber)?.int32Value, alive(pid),
                       let token = obj["csrfToken"] as? String, !token.isEmpty else { continue }
+                // 2.42 起 httpsPort 写 0，意思是没开
+                func port(_ key: String) -> Int? { (obj[key] as? NSNumber).map(\.intValue).flatMap { (1..<65536).contains($0) ? $0 : nil } }
                 let at = (try? fm.attributesOfItem(atPath: url.path)[.modificationDate] as? Date) ?? .distantPast
-                found.append((pid, token, (obj["httpsPort"] as? NSNumber)?.intValue, at))
+                found.append((AgyService(pid: pid, token: token, https: port("httpsPort"), http: port("httpPort"),
+                                         version: obj["lsVersion"] as? String ?? ""), at))
             }
         }
-        return found.max { $0.at < $1.at }.map { ($0.pid, $0.token, $0.port) }
+        return found.max { $0.at < $1.at }?.service
     }
 
-    /// 旧版：找到 Antigravity 的 language_server 进程，从启动参数 --csrf_token 里取令牌，返回 (pid, 令牌)
-    func antigravityServer() -> (Int32, String)? {
+    /// 旧版：找到 Antigravity 的 language_server 进程，从启动参数 --csrf_token 里取令牌。
+    /// 进程在、但哪儿都没有令牌（以后又换了地方）：也返回，token 是空的，好告诉用户「读不到」
+    static func antigravityServer() -> AgyService? {
         guard let out = run("/bin/ps", ["-axo", "pid=,command="]) else { return nil }
+        var bare: AgyService?
         for line in out.split(separator: "\n") where line.contains("Antigravity.app/Contents/Resources/bin/language_server") {
             let parts = line.split(separator: " ").map(String.init)
             guard let pid = Int32(parts.first ?? "") else { continue }
             for (i, a) in parts.enumerated() {
-                if a.hasPrefix("--csrf_token=") { return (pid, String(a.dropFirst("--csrf_token=".count))) }
-                if a == "--csrf_token", i + 1 < parts.count { return (pid, parts[i + 1]) }
+                if a.hasPrefix("--csrf_token=") { return AgyService(pid: pid, token: String(a.dropFirst("--csrf_token=".count)), from: "启动参数") }
+                if a == "--csrf_token", i + 1 < parts.count { return AgyService(pid: pid, token: parts[i + 1], from: "启动参数") }
             }
+            if bare == nil { bare = AgyService(pid: pid, token: "") }
         }
-        return nil
+        return bare
     }
 
-    func listeningPorts(_ pid: Int32) -> [Int] {
+    static func listeningPorts(_ pid: Int32) -> [Int] {
         guard let out = run("/usr/sbin/lsof", ["-nP", "-a", "-p", "\(pid)", "-iTCP", "-sTCP:LISTEN"]) else { return [] }
         return out.split(separator: "\n").dropFirst().compactMap { line in
             line.split(separator: " ").first { $0.contains("127.0.0.1:") }.flatMap { Int($0.split(separator: ":").last ?? "") }
         }
     }
 
-    func run(_ path: String, _ args: [String]) -> String? {
+    static func run(_ path: String, _ args: [String]) -> String? {
         let p = Process(), pipe = Pipe()
         p.executableURL = URL(fileURLWithPath: path); p.arguments = args
         p.standardOutput = pipe; p.standardError = FileHandle.nullDevice
@@ -309,49 +324,72 @@ extension App {
         return String(data: data, encoding: .utf8)
     }
 
-    /// 每个端口先问「额度汇总」（RetrieveUserQuotaSummary：和 Antigravity 的「View Usage」同一份数据，刚对话完就更新），
+    // ---- 怎么连（三端同一套规则：Windows 在 AntigravityQuota.Connect.cs，Linux 在 quota.py 的 ask_service）----
+    // 这是 Antigravity 内部用的接口，端口和协议说换就换（2.42 起从 HTTPS 换成了 HTTP）。所以不认死一种：
+    // 上次通的 → 文件里写的 → 它实际在听的端口，两种协议都试；哪个通就记住哪个，失效了重新找。
+    static func agyRoutes(cached: AgyRoute?, https: Int?, http: Int?, listening: [Int]) -> [AgyRoute] {
+        var all = [cached, https.map { AgyRoute(scheme: "https", port: $0) }, http.map { AgyRoute(scheme: "http", port: $0) }].compactMap { $0 }
+        for p in listening { all += [AgyRoute(scheme: "https", port: p), AgyRoute(scheme: "http", port: p)] }
+        return all.reduce(into: []) { if !$0.contains($1) { $0.append($1) } }
+    }
+
+    /// 交回（额度，通的那种连法，没通的各是什么结果）。结果里不带令牌，反馈「额度不对」时给人看。在后台线程上回调
+    static func askAgy(_ s: AgyService, cached: AgyRoute?, done: @escaping ([String: Any]?, AgyRoute?, [String]) -> Void) {
+        guard !s.token.isEmpty else { done(nil, nil, []); return }
+        let first = agyRoutes(cached: cached, https: s.https, http: s.http, listening: [])
+        tryAgy(first[...], token: s.token, tried: []) { q, route, tried in
+            if q != nil { done(q, route, tried); return }
+            let more = agyRoutes(cached: nil, https: nil, http: nil, listening: listeningPorts(s.pid)).filter { !first.contains($0) }
+            tryAgy(more[...], token: s.token, tried: tried, done: done)
+        }
+    }
+
+    private static func tryAgy(_ routes: ArraySlice<AgyRoute>, token: String, tried: [String], done: @escaping ([String: Any]?, AgyRoute?, [String]) -> Void) {
+        guard let route = routes.first else { done(nil, nil, tried); return }
+        askAgyRoute(route, token: token) { q, why in
+            if let q { done(q, route, tried) }
+            else { tryAgy(routes.dropFirst(), token: token, tried: tried + ["\(route) \(why)"], done: done) }
+        }
+    }
+
+    /// 一种连法：先问「额度汇总」（RetrieveUserQuotaSummary：和 Antigravity 的「View Usage」同一份数据，刚对话完就更新），
     /// 旧版 Antigravity 没有这个接口时退回「用户状态」（GetUserStatus：里面的额度是模型列表顺带的一份缓存，会慢几分钟）。
-    /// 2026-10-14 实测：View Usage 已经 98%，用户状态里还是 100%。和 Windows 版 AntigravityQuota.Read 一致
+    /// 2026-10-14 实测：View Usage 已经 98%，用户状态里还是 100%
     static let agyMethods = ["RetrieveUserQuotaSummary", "GetUserStatus"]
-    func askAntigravity(pid: Int32, token: String, ports: [Int], method: Int = 0, done: @escaping (Bool) -> Void) {
-        guard let port = ports.first else { done(false); return }
-        let req = Self.agyRequest(port: port, method: Self.agyMethods[method], token: token)
-        if agySession == nil { agySession = URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil) }
-        agySession!.dataTask(with: req) { [weak self] data, resp, _ in
-            guard let self else { done(false); return }
-            guard (resp as? HTTPURLResponse)?.statusCode == 200, let data,
-                  let obj = try? JSONSerialization.jsonObject(with: data), let q = Self.antigravityParse(obj) else {
-                if method + 1 < Self.agyMethods.count {   // 这个端口换旧接口再问一次
-                    self.askAntigravity(pid: pid, token: token, ports: ports, method: method + 1, done: done); return
-                }
-                self.agyPort = nil
-                self.askAntigravity(pid: pid, token: token, ports: Array(ports.dropFirst()), done: done)  // 换下一个端口试
-                return
-            }
-            self.agyPort = (pid, port)
-            guard let json = try? JSONSerialization.data(withJSONObject: q), let arg = String(data: json, encoding: .utf8) else { done(false); return }
-            DispatchQueue.main.async {
-                self.agyLast = (q, Date())
-                self.agyLiveFromCli = false
-                self.quotaJS("gemini", "setQuota('gemini', \(arg))")
-                done(true)
-            }
+    private static func askAgyRoute(_ route: AgyRoute, token: String, method: Int = 0, why: String = "", done: @escaping ([String: Any]?, String) -> Void) {
+        agySession.dataTask(with: agyRequest(route, method: agyMethods[method], token: token)) { data, resp, _ in
+            guard let code = (resp as? HTTPURLResponse)?.statusCode else { done(nil, why.isEmpty ? "连不上" : why); return }   // 连都连不上，换接口也没用
+            if code == 200, let data, let obj = try? JSONSerialization.jsonObject(with: data), let q = antigravityParse(obj) { done(q, ""); return }
+            let why = !why.isEmpty ? why : code == 200 ? "回复里没有额度" : "HTTP \(code)"
+            if method + 1 < agyMethods.count { askAgyRoute(route, token: token, method: method + 1, why: why, done: done) } else { done(nil, why) }
         }.resume()
     }
 
+    /// 只连本机：不走系统代理（有的代理软件连 127.0.0.1 也接管，HTTP 会把令牌交给它）
+    static let agySession: URLSession = {
+        let c = URLSessionConfiguration.ephemeral
+        c.connectionProxyDictionary = [:]
+        return URLSession(configuration: c, delegate: LocalhostTrust(), delegateQueue: nil)
+    }()
+
+    /// 服务开着却一直读不到：满一分钟才说（它刚启动时本来就要等几秒）。定时每 60 秒查一次，留 5 秒余量，免得差一点又等一轮
+    static func agyUnreadDue(_ since: Date?, now: Date = Date()) -> Bool { since.map { now.timeIntervalSince($0) >= 55 } ?? false }
+
     /// 没问到（Antigravity 关了、或者问不通）：问到过就接着交最后一次的数，标上 source: stale 和几点问到的（网页标「HH:mm 的数据」，
-    /// 过了重置时间的窗口算满，见 agy-quota.js）；从没问到过就不显示。和 GPT 额度（applyCodex）一样
+    /// 过了重置时间的窗口算满，见 agy-quota.js）；从没问到过：Antigravity 开着就说「暂时读不到额度」（网页写字），没开就不显示。和 GPT 额度（applyCodex）一样
     func pushAgyStale() {
         guard defaults.bool(forKey: "agyQuota") else { return }   // 查的途中关掉了额度显示
-        guard let last = agyLast else { quotaJS("gemini", "setQuota('gemini', null)"); return }
+        guard let last = agyLast else {
+            quotaJS("gemini", "setQuota('gemini', \(Self.agyUnreadDue(agyUnreadSince) ? "{unread:true}" : "null"))"); return
+        }
         var q = last.quota
         q["source"] = "stale"; q["at"] = last.at.timeIntervalSince1970
         guard let json = try? JSONSerialization.data(withJSONObject: q), let arg = String(data: json, encoding: .utf8) else { return }
         quotaJS("gemini", "setQuota('gemini', \(arg))")
     }
 
-    static func agyRequest(port: Int, method: String, token: String) -> URLRequest {
-        var req = URLRequest(url: URL(string: "https://127.0.0.1:\(port)/exa.language_server_pb.LanguageServerService/\(method)")!)
+    static func agyRequest(_ route: AgyRoute, method: String, token: String) -> URLRequest {
+        var req = URLRequest(url: URL(string: "\(route.scheme)://127.0.0.1:\(route.port)/exa.language_server_pb.LanguageServerService/\(method)")!)
         req.httpMethod = "POST"
         req.timeoutInterval = 5
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -491,4 +529,21 @@ extension App {
         return ["text": parts.joined(separator: " ｜ "), "low": minLeft <= 0.1]
     }
 
+}
+
+/// 连 Antigravity 本机服务的一种办法
+struct AgyRoute: Equatable, CustomStringConvertible {
+    let scheme: String, port: Int
+    var description: String { "\(scheme) \(port)" }
+}
+
+/// Antigravity 的本机服务。端口 nil = 文件里没写、或者写的 0（没开）；token 空 = 进程在，但找不到令牌
+struct AgyService {
+    let pid: Int32, token: String
+    var https: Int?, http: Int?
+    var version = "", from = "daemon 文件"
+    var note: String {
+        token.isEmpty ? "找到服务进程，但 daemon/hub_*.json 和启动参数里都没有令牌"
+            : "找到服务进程（令牌来自\(from)\(version.isEmpty ? "" : "，Antigravity \(version)")）"
+    }
 }

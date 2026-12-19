@@ -64,7 +64,7 @@ PY
 ALIVE=$$; DEAD=2147480
 hub "没有 daemon 文件：null（程序退回查启动参数，兼容旧版）" 'q is None'
 printf '{"pid":%s,"httpsPort":51880,"httpPort":51881,"lsVersion":"2.34.0","csrfToken":"tok-live"}' $ALIVE > "$D/hub_51881.json"
-hub "新版：从 hub 文件取 pid、https 端口、令牌" 'q == {"pid": '$ALIVE', "token": "tok-live", "port": 51880}'
+hub "新版：从 hub 文件取 pid、两种端口、令牌、版本" 'q == {"pid": '$ALIVE', "token": "tok-live", "https": 51880, "http": 51881, "version": "2.34.0"}'
 printf '{"pid":%s,"httpsPort":40000,"csrfToken":"tok-dead"}' $DEAD > "$D/hub_40001.json"
 hub "进程已经没了的旧文件不认（哪怕更新）" 'q["token"] == "tok-live"'
 printf '{"pid":%s,"httpsPort":50000,"csrfToken":"tok-old"}' $ALIVE > "$D/hub_50001.json"; touch -t 202001010000 "$D/hub_50001.json"
@@ -72,7 +72,9 @@ hub "几个都活着：取最新改过的那个" 'q["token"] == "tok-live"'
 printf '{"pid":%s,"httpsPort":51880,"csrfToken":""}' $ALIVE > "$D/hub_51881.json"
 hub "令牌是空的不认，退到别的文件" 'q["token"] == "tok-old"'
 printf '{"pid":%s,"csrfToken":"tok-noport"}' $ALIVE > "$D/hub_51881.json"
-hub "没写端口：port 不给（程序回头查监听端口）" 'q == {"pid": '$ALIVE', "token": "tok-noport"}'
+hub "没写端口：端口不给（程序回头查监听端口）" 'q == {"pid": '$ALIVE', "token": "tok-noport", "version": ""}'
+printf '{"pid":%s,"httpsPort":0,"httpPort":60808,"lsVersion":"2.42.0","csrfToken":"tok-http"}' $ALIVE > "$D/hub_51881.json"
+hub "2.42 起：httpsPort 是 0 = 没开，不当端口" 'q == {"pid": '$ALIVE', "token": "tok-http", "http": 60808, "version": "2.42.0"}'
 echo 'not json' > "$D/hub_51881.json"
 hub "坏文件跳过" 'q["token"] == "tok-old"'
 
@@ -100,4 +102,29 @@ test "$("$BIN" --agy-cli-tick-probe 120 30)" = "yes" || { echo "FAIL cli tick bu
 test "$("$BIN" --agy-cli-tick-probe 60 30)" = "no" || { echo "FAIL cli tick busy no"; fail=1; }
 test "$("$BIN" --agy-cli-tick-probe 200 -1)" = "no" || { echo "FAIL cli tick idle no"; fail=1; }
 test "$("$BIN" --agy-cli-tick-probe 300 -1)" = "yes" || { echo "FAIL cli tick idle yes"; fail=1; }
+# 真的去连一个假的 Antigravity 服务：换端口、换协议都要能自己找到（tests/fake_antigravity.py）
+live() {   # 名字 模式 期望（q 是 {quota, route, tried}，leaked 是令牌有没有被转走）
+  L=$(mktemp -d "$D/live.XXXX"); mkfifo "$L/in"
+  python3 tests/fake_antigravity.py "$2" "$L" < "$L/in" > "$L/out" & exec 9> "$L/in"
+  for _ in $(seq 100); do [ -s "$L/out" ] && break; sleep .05; done
+  out=$(perl -e 'alarm 30; exec @ARGV' "$BIN" --agy-live-probe "$L" 2>/dev/null || true)
+  exec 9>&-; wait $! 2>/dev/null || true
+  python3 - "$1" "$3" "$out" "$L/leaked" <<'PY' || fail=1
+import json, os, sys
+name, expect, out, leak = sys.argv[1:5]
+try: q = json.loads(out)
+except Exception: q = None
+ok = False
+try: ok = bool(eval(expect, {"q": q, "json": json, "leaked": os.path.exists(leak)}))
+except Exception: pass
+print(("PASS" if ok else "FAIL"), name, "" if ok else out)
+sys.exit(0 if ok else 1)
+PY
+}
+live "连接：2.42 只开 HTTP 也问得到，一次就中" http 'q["quota"]["text"].startswith("Gemini") and q["route"].startswith("http ") and q["tried"] == []'
+live "连接：旧版自签名 HTTPS 照旧" https 'q["quota"]["text"].startswith("Gemini") and q["route"].startswith("https ") and q["tried"] == []'
+live "连接：文件里的端口不对，查它实际在听的端口" moved 'q["quota"]["text"].startswith("Gemini") and q["route"].startswith("http ") and len(q["tried"]) >= 2'
+live "连接：文件里没写端口也找得到" nofields 'q["quota"]["text"].startswith("Gemini")'
+live "连接：都不行时写清楚每种连法的结果" denied 'q["quota"] is None and any("HTTP 401" in t for t in q["tried"]) and "tok-fake" not in json.dumps(q)' 
+live "连接：不跟着跳转走，令牌不会被带到别处" redirect 'q["quota"] is None and not leaked and any("HTTP 302" in t for t in q["tried"])'
 exit $fail

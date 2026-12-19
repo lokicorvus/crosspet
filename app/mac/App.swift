@@ -66,8 +66,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var lastAgyNote = "还没查过"   // 最近一次找 Antigravity 服务的结果（反馈「额度不对」用）
 
     // Gemini 额度 用的
-    var agySession: URLSession?
-    var agyPort: (pid: Int32, port: Int)?
+    var agyRoute: (pid: Int32, route: AgyRoute)?   // 上次通的连法
+    var agyUnreadSince: Date?   // 服务开着却读不到额度，从什么时候开始的（见 agyUnreadDue）
     var agyTurnEnd: DispatchWorkItem?   // Antigravity 回完一轮后要查的那次额度
     var agyLast: (quota: [String: Any], at: Date)?   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
     var agyInFlight = false
@@ -86,8 +86,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             syncCompanionWindows()
         }
     }
-    // 在设置里可以预览待命中的桌宠，手动隐藏始终优先。预览不修改原来的待命状态。
-    var userHidden: Bool { petVisibility == .manual || (petVisibility == .standby && !previewingSettings) }
+    // 开着设置、在玩卡册时，待命中的桌宠也出来，手动隐藏始终优先。不修改原来的待命状态。
+    var userHidden: Bool { petVisibility == .manual || (petVisibility == .standby && !usingOwnWindow) }
+    var wasUsingOwnWindow = false
+    var frontIsSelf = { NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier }   // 测试里换掉
     var hotKeyRef: EventHotKeyRef?
     var hotKeyHandlerInstalled = false
     var hotkeyFailed = false

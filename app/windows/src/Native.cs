@@ -152,6 +152,14 @@ namespace CrossPet
         /// <summary>前台窗口所属程序的文件名（小写，如 codex.exe）；取不到返回空串。只看程序名，不读窗口标题和内容</summary>
         public static string ForegroundExe() => WindowExe(GetForegroundWindow());
 
+        static readonly uint OwnPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+        /// <summary>前台是不是 CrossPet 自己的窗口（设置、卡册、右键菜单）</summary>
+        public static bool ForegroundIsOurs()
+        {
+            GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
+            return pid == OwnPid;
+        }
+
         static string WindowExe(IntPtr hwnd)
         {
             if (hwnd == IntPtr.Zero) return "";

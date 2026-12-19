@@ -67,3 +67,6 @@ test('stale_past_reset_counts_full', () => {
   assert.equal(v.low, false)
 })
 test('live_has_no_note', () => assert.equal(view(sample(), 'week', now).note, undefined))
+test('unread_says_so_in_both_modes', () => {
+  for (const mode of ['week', 'cg']) assert.deepEqual(view({ unread: true }, mode, now), { text: '暂时读不到额度', low: false })
+})

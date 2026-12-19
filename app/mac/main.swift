@@ -39,12 +39,13 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-quota-probe") {
     print(String(decoding: try! JSONSerialization.data(withJSONObject: q), as: UTF8.self)); exit(0)
 }
 
-// 测试用：从目录里找 Antigravity 的 daemon/hub_*.json，打印 {pid, token, port} 或 null 就退出（tests/antigravity_quota_probe.sh）
+// 测试用：从目录里找 Antigravity 的 daemon/hub_*.json，打印 {pid, token, https, http, version} 或 null 就退出（tests/antigravity_quota_probe.sh）
 if let i = CommandLine.arguments.firstIndex(of: "--agy-hub-probe") {
     guard i + 1 < CommandLine.arguments.count else { print("null"); exit(1) }
-    guard let h = App.antigravityHub(dir: URL(fileURLWithPath: CommandLine.arguments[i + 1]), alive: App.pidAlive) else { print("null"); exit(0) }
-    var o: [String: Any] = ["pid": Int(h.pid), "token": h.token]
-    if let p = h.port { o["port"] = p }
+    guard let h = App.antigravityHub(dirs: [URL(fileURLWithPath: CommandLine.arguments[i + 1])], alive: App.pidAlive) else { print("null"); exit(0) }
+    var o: [String: Any] = ["pid": Int(h.pid), "token": h.token, "version": h.version]
+    if let p = h.https { o["https"] = p }
+    if let p = h.http { o["http"] = p }
     print(String(decoding: try! JSONSerialization.data(withJSONObject: o), as: UTF8.self)); exit(0)
 }
 
@@ -73,21 +74,20 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-cli-tick-probe") {
     print(App.agyCliTickDue(since: n[0], busyAgo: n[1] < 0 ? nil : n[1]) ? "yes" : "no"); exit(0)
 }
 
-// 测试用：在本机真问一次 Antigravity 额度（只用新版 daemon 文件里的令牌，不打印令牌），打印排好版的额度 JSON 就退出。手动实测用
-if CommandLine.arguments.contains("--agy-live-probe") {
-    guard let h = App.antigravityHub(dirs: App.agyDaemonDirs, alive: App.pidAlive), let port = h.port else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
+// 测试用：真问一次 Antigravity 额度（不打印令牌），打印 {quota, route, tried} 就退出。后面带一个目录就从那里找 hub 文件
+// （tests/antigravity_quota_probe.sh 用假服务）；不带就问本机正在跑的 Antigravity，手动实测用
+if let i = CommandLine.arguments.firstIndex(of: "--agy-live-probe") {
+    let dirs = i + 1 < CommandLine.arguments.count ? [URL(fileURLWithPath: CommandLine.arguments[i + 1])] : App.agyDaemonDirs
+    guard let s = App.antigravityHub(dirs: dirs, alive: App.pidAlive) else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
     let sem = DispatchSemaphore(value: 0)
-    var out = "null"
-    URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil)
-        .dataTask(with: App.agyRequest(port: port, method: App.agyMethods[0], token: h.token)) { data, resp, err in
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            if let data, let obj = try? JSONSerialization.jsonObject(with: data), let q = App.antigravityParse(obj),
-               let j = try? JSONSerialization.data(withJSONObject: q) { out = String(decoding: j, as: UTF8.self) }
-            else { out = "null（HTTP \(code) \(err?.localizedDescription ?? "")）" }
-            sem.signal()
-        }.resume()
-    _ = sem.wait(timeout: .now() + 8)
-    print(out); exit(out.hasPrefix("{") ? 0 : 1)
+    var o: [String: Any] = [:], ok = false
+    App.askAgy(s, cached: nil) { q, route, tried in
+        ok = q != nil
+        o = ["quota": q ?? NSNull(), "route": route?.description ?? NSNull(), "tried": tried]
+        sem.signal()
+    }
+    sem.wait()
+    print(String(decoding: try! JSONSerialization.data(withJSONObject: o), as: UTF8.self)); exit(ok ? 0 : 1)
 }
 
 // 测试用：算一次「换大小时窗口放在哪」，打印 x y 宽 高 就退出（tests/window_place_probe.sh）

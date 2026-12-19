@@ -109,3 +109,15 @@ test('防误点：正挡着的时候又买了一包、这回没动，原来的�
   const g = V.slipStart(null, 'claude', 500, 300, 1000)
   assert.equal(V.slipStart(g, 'claude', 300, 300, 1100), g)
 })
+
+test('myPacks：只有送的专包、没买过的角色也列出来', () => {
+  const m = V.model(set, '../', names)
+  const s = { ...S.empty(), bonus: { all: 0, pets: { claude: 1, nobody: 2 } } }
+  assert.deepEqual(V.myPacks(s, m, R.cardList(data)).packs.map(p => [p.kind, p.n, p.canOpen]), [['claude', 1, true], ['nobody', 2, false]])
+})
+test('badge：没看过的送的包也标点', () => {
+  const s = S.claim(S.empty(), at(12, 20)), now = at(12, 20, 12, 5)
+  assert.equal(V.badge(s, now), false)
+  assert.equal(V.badge(s, now, { all: 0, pets: {} }), false)
+  assert.equal(V.badge(s, now, { all: 1, pets: {} }), true)
+})

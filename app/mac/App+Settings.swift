@@ -120,6 +120,7 @@ extension App {
         }
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
+        if let d = body as? [String: Any], d["openCards"] as? Bool == true { openCards() }   // 点了头顶的卡包
         // 点她打开对应应用（App+AppClick）：client 是网页算的她占着的客户端（Companions.clickClient），没有就按角色找
         if let d = body as? [String: Any], d["openApp"] as? Bool == true, let id = currentId {
             openDesktopApp(character: id, client: d["client"] as? String) { [weak self] in self?.js($0) }
@@ -139,7 +140,7 @@ extension App {
             NSApp.activate(ignoringOtherApps: true)
             if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
-            settingsVisibilityChanged()
+            ownWindowChanged()
             return
         }
         pendingSettingsTab = tab
@@ -161,7 +162,7 @@ extension App {
         w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
-        settingsVisibilityChanged()
+        ownWindowChanged()
     }
 
     func settingsState() -> [String: Any] {

@@ -103,6 +103,7 @@ extension App {
         if let w = cardsWindow {
             NSApp.activate(ignoringOtherApps: true)
             w.makeKeyAndOrderFront(nil)
+            ownWindowChanged()
             return
         }
         let config = WKWebViewConfiguration()
@@ -132,6 +133,7 @@ extension App {
         w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+        ownWindowChanged()
     }
 
     /// cards.html 发来的：cardsReady → 先给备份、再给弹包，再补上窗口关着时的下载状态；cardsStore → 写备份；
