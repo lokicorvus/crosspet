@@ -6,6 +6,7 @@
 //
 // 存档：{ v: 1, packs: { got, used }（综合包）, petPacks: { [角色]: { got, used } }（专包，买过才有）, dust: { got, used },
 //         gift: 见面礼送了多少星屑（0 = 还没送），
+//         bonus: { all, pets: { [角色]: n } }（和桌宠一起挣到的包，累计数，照小本子的账同步过来，只增不减，见 rewards.js），
 //         claims: { day: 'YYYY-MM-DD' | null, n: 这天领了几次, last: 上次领的时间(ms) },
 //         sets: { [弹]: { owned: { [卡号]: 张数 } } } }
 ;(function (root) {
@@ -20,7 +21,7 @@
   // 弹名、卡号来自存档和弹包，可能叫 toString、constructor：只认对象自己的键，不然会读到原型上的函数
   const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined)
 
-  function empty() { return { v: 1, packs: { got: 0, used: 0 }, petPacks: {}, dust: { got: 0, used: 0 }, gift: 0, claims: { day: null, n: 0, last: 0 }, sets: {} } }
+  function empty() { return { v: 1, packs: { got: 0, used: 0 }, petPacks: {}, dust: { got: 0, used: 0 }, gift: 0, bonus: { all: 0, pets: {} }, claims: { day: null, n: 0, last: 0 }, sets: {} } }
 
   const pad = n => String(n).padStart(2, '0')
   // 本机时区的日历日
@@ -29,8 +30,21 @@
 
   // 手上有几包：'all' 是综合包，其余是这个角色的专包
   function packsLeft(s, kind = 'all') {
-    const p = kind === 'all' ? s.packs : own(s.petPacks || {}, kind)
-    return p ? Math.max(0, p.got - p.used) : 0
+    const p = (kind === 'all' ? s.packs : own(s.petPacks || {}, kind)) || { got: 0, used: 0 }
+    const sent = (kind === 'all' ? s.bonus?.all : own(s.bonus?.pets || {}, kind)) || 0
+    return Math.max(0, p.got + sent - p.used)
+  }
+
+  // 收下挣到的包：totals 是 Rewards.totals 给的累计数，每一项取多的。没有变多返回 null；gained 是这次多了几个
+  function takeBonus(s, totals) {
+    const old = s.bonus || { all: 0, pets: {} }
+    const all = Math.max(old.all, totals.all), pets = { ...old.pets }, gained = { all: all - old.all, pets: {} }
+    for (const [pet, n] of Object.entries(totals.pets)) {
+      const had = own(old.pets, pet) || 0
+      if (n > had) { pets[pet] = n; gained.pets[pet] = n - had }
+    }
+    if (!gained.all && !Object.keys(gained.pets).length) return null
+    return { state: { ...s, bonus: { all, pets } }, gained }
   }
 
   // 下一次能领的时间（不大于 nowMs 就是现在能领）：离上次满 CLAIM_GAP；今天领满 CLAIMS_PER_DAY 次就等到明天零点。
@@ -102,7 +116,7 @@
     })
     const state = { ...s, dust: { ...s.dust, got: dustGot }, sets: { ...s.sets, [set]: { ...before, owned } } }
     if (kind === 'all') state.packs = { ...s.packs, used: s.packs.used + 1 }
-    else { const old = own(s.petPacks, kind); state.petPacks = { ...s.petPacks, [kind]: { ...old, used: old.used + 1 } } }
+    else { const old = own(s.petPacks, kind) || { got: 0, used: 0 }; state.petPacks = { ...s.petPacks, [kind]: { ...old, used: old.used + 1 } } }
     return { state, drawn }
   }
 
@@ -135,6 +149,12 @@
     return out
   }
 
+  function cleanBonus(b) {
+    const pets = {}
+    for (const [pet, n] of Object.entries(isObj(b) && isObj(b.pets) ? b.pets : {})) if (pet !== '__proto__' && count(n)) pets[pet] = n
+    return { all: isObj(b) ? count(b.all) : 0, pets }
+  }
+
   function clean(x) {
     if (!isObj(x)) return null
     const packs = isObj(x.packs) ? x.packs : {}
@@ -156,6 +176,7 @@
       petPacks: cleanPetPacks(x.petPacks),
       dust,
       gift: count(x.gift),
+      bonus: cleanBonus(x.bonus),
       claims: cleanClaims(x.claims),
       sets,
     }
@@ -177,16 +198,17 @@
       const p = own(x.petPacks, kind) || { got: 0, used: 0 }, q = own(y.petPacks, kind) || { got: 0, used: 0 }
       petPacks[kind] = { got: Math.max(p.got, q.got), used: Math.max(p.used, q.used) }
     }
+    const bonus = (takeBonus(x, y.bonus) || { state: x }).state.bonus
     // 领包记录：取晚的那天；同一天领的次数取多的。上次领的时间取晚的
     const p = x.claims, q = y.claims
     const day = !p.day ? q.day : !q.day ? p.day : (p.day > q.day ? p.day : q.day)
     const n = Math.max(p.day === day ? p.n : 0, q.day === day ? q.n : 0)
     const claims = { day, n, last: Math.max(p.last, q.last) }
     return { v: 1, packs: { got: Math.max(x.packs.got, y.packs.got), used: Math.max(x.packs.used, y.packs.used) }, petPacks,
-      dust: { got: Math.max(x.dust.got, y.dust.got), used: Math.max(x.dust.used, y.dust.used) }, gift: Math.max(x.gift, y.gift), claims, sets }
+      dust: { got: Math.max(x.dust.got, y.dust.got), used: Math.max(x.dust.used, y.dust.used) }, gift: Math.max(x.gift, y.gift), bonus, claims, sets }
   }
 
-  const api = { CLAIM_PACKS, CLAIMS_PER_DAY, CLAIM_GAP, GIFT, empty, giveGift, dayOf, packsLeft, nextClaimAt, claim, priceOf, canBuy, buy, canOpen, openList, open, dustOf, progress, merge }
+  const api = { CLAIM_PACKS, CLAIMS_PER_DAY, CLAIM_GAP, GIFT, empty, giveGift, dayOf, packsLeft, takeBonus, nextClaimAt, claim, priceOf, canBuy, buy, canOpen, openList, open, dustOf, progress, merge }
   root.CardsStore = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

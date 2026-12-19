@@ -61,7 +61,7 @@
   // 我的卡包：只列手上有的，综合包在前，专包照卡池的顺序，这一弹没有的角色排最后（留着不丢，但开不了）
   function myPacks(state, m, list) {
     const kinds = Rules.packKinds(list)
-    for (const kind of Object.keys(state.petPacks || {})) if (!kinds.includes(kind)) kinds.push(kind)
+    for (const kind of [...Object.keys(state.petPacks || {}), ...Object.keys(state.bonus?.pets || {})]) if (!kinds.includes(kind)) kinds.push(kind)
     const packs = []
     for (const kind of kinds) {
       const n = Store.packsLeft(state, kind)
@@ -92,8 +92,8 @@
     return { N: 'flip', R: 'flip', SR: 'sparkle', SSR: 'ssr', UR: 'ur', LR: 'lr' }[tier] || 'flip'
   }
 
-  // 菜单上「卡册」要不要标点：现在能领包
-  function badge(state, nowMs) { return Store.nextClaimAt(state, nowMs) <= nowMs }
+  // 菜单上「卡册」要不要标点：现在能领包，或者有和桌宠一起挣到、还没收下的包（totals 是 Rewards.totals 给的，可以不给）
+  function badge(state, nowMs, totals) { return Store.nextClaimAt(state, nowMs) <= nowMs || !!(totals && Store.takeBonus(state, totals)) }
 
   // 防误点：领完、买完，多出一叠，页面会挪；手快多点的一下可能落在别的按钮上，没看清就开了包、花了星屑。
   // guard：null 是不挡，否则 { what: 刚点的是什么, at: 上次点的时间(ms) }。

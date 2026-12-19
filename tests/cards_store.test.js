@@ -187,3 +187,27 @@ test('merge：弹名、卡号是 toString / constructor 这类名字也不出错
   assert.equal(S.packsLeft(S.empty(), 'constructor'), 0)
   assert.deepEqual(S.progress(S.empty(), 'toString', [{ key: 'constructor', tier: 'R', pets: [] }]), { have: 0, total: 1 })
 })
+
+test('送的包：取多的，只报变多的，重复同步不多给', () => {
+  const t = { all: 2, pets: { claude: 1 } }
+  const a = S.takeBonus(S.empty(), t)
+  assert.deepEqual(a.gained, t)
+  assert.equal(S.packsLeft(a.state), 2)
+  assert.equal(S.packsLeft(a.state, 'claude'), 1)
+  assert.equal(S.takeBonus(a.state, t), null)
+  assert.equal(S.takeBonus(a.state, { all: 1, pets: {} }), null)
+  assert.deepEqual(S.takeBonus(a.state, { all: 2, pets: { claude: 1, gpt: 1 } }).gained, { all: 0, pets: { gpt: 1 } })
+})
+test('只有送的专包、没买过：能开，开完就没了', () => {
+  const s = S.takeBonus(S.empty(), { all: 0, pets: { claude: 1 } }).state
+  assert.deepEqual(S.openList(s, list), ['claude'])
+  const r = S.open(s, 'CP-T', list, 'claude', Math.random)
+  assert.equal(r.drawn.length, 5)
+  assert.equal(S.packsLeft(r.state, 'claude'), 0)
+  assert.equal(S.open(r.state, 'CP-T', list, 'claude', Math.random), null)
+})
+test('合并：bonus 各取多的，旧存档没有就是 0，坏的丢掉', () => {
+  const s = S.takeBonus(S.empty(), { all: 3, pets: { gpt: 2 } }).state
+  assert.deepEqual(S.merge(s, { v: 1, packs: { got: 3, used: 3 } }).bonus, s.bonus)
+  assert.deepEqual(S.merge({ v: 1, bonus: { all: -1, pets: { gpt: 'x' } } }, null).bonus, { all: 0, pets: {} })
+})
