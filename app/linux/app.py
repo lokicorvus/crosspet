@@ -363,7 +363,8 @@ class CrossPetApp:
         # Timers
         GLib.timeout_add(300, self._timer_poll_states)
         GLib.timeout_add(50, self._timer_click_through)
-        GLib.timeout_add(500, self._timer_wm_poll)
+        if self.wm.name != "kwin":  # KWin 通过会话总线直接通知，不要重复触发跟随
+            GLib.timeout_add(500, self._timer_wm_poll)
         GLib.timeout_add(5000, self._timer_push_running)
         GLib.timeout_add(15000, self._timer_quota)
         GLib.timeout_add(3000, self._timer_watch_claude)
@@ -3520,6 +3521,8 @@ class CrossPetApp:
             if is_x11
             else f"Wayland（{self.wm.name}）请在窗口管理器配置中绑定 crosspet --toggle（如 Hyprland：bind = CTRL ALT, P, exec, crosspet --toggle）"
         )
+        if self.wm.name == "kwin":
+            hotkey_note = "在 KDE 系统设置 → 快捷键中添加 CrossPet，为「显示或隐藏桌宠」绑定按键，也可直接绑定命令 crosspet --toggle。"
         try:
             plugins_obj = json.loads(self.plugin_status)
         except ValueError:
@@ -4231,6 +4234,8 @@ class CrossPetApp:
         if c == "quit":
             self.quit()
             return {"ok": True}
+        if c == "wm-info" and self.wm.name == "kwin":
+            return {"ok": True, "info": self.wm.info()}
         if c == "status":
             return {
                 "ok": True,

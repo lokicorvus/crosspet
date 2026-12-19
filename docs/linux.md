@@ -70,6 +70,16 @@ crosspet
   ```
   压缩包安装的则运行 `bash ~/.local/share/crosspet/bundle/uninstall.sh`。
 
+## KDE Plasma 6 / KWin Wayland
+
+在设置里打开「跟随前台 AI 应用」或在右键菜单把层级设为「跟着 AI」，再切到 ChatGPT 等已映射的桌面应用。普通应用在桌宠所在屏幕全屏时会触发全屏避让，切到其他屏幕或退出全屏即可恢复。全屏的 AI 应用仍保留桌宠。终端里的 Codex 任务通过 Hooks 识别，不需要把整个终端映射给 GPT。
+
+桌宠运行时通过会话 D-Bus 临时加载 `app/linux/kwin.js`。只传前台应用标识、进程号、全屏状态和输出信息，不读取窗口标题或内容。正常退出时卸载，不修改 `kwinrc`。不需要安装额外的 KWin 插件。
+
+- **检查**：启动桌宠后运行 `crosspet --wm-info`，应看到 `backend` 为 `kwin`、`kwinScript` 为 `running`。没有前台窗口时 `activeWindow` 为 `null`。Wayland 下不读取全局鼠标坐标。
+- **关闭或排错**：退出桌宠后运行 `CROSSPET_KWIN_SCRIPT=0 crosspet` 即可停用前台检测（`disabled`）。脚本接口不可用时（`unavailable`）仍能拖动、使用托盘和接收 AI 任务事件。只运行诊断命令不会加载脚本（`not-running`）。
+- **快捷键**：重新运行安装脚本更新桌面入口。在「系统设置 → 键盘 → 快捷键」中添加 CrossPet，给「显示或隐藏桌宠」（Show or hide CrossPet）分配空闲按键。也可以直接绑定命令 `~/.local/bin/crosspet --toggle`。安装时不占用快捷键。
+
 ## Hyprland 推荐配置
 
 在 `~/.config/hypr/hyprland.conf` 中添加：
@@ -97,7 +107,7 @@ layerrule = no_anim on, match:namespace crosspet-notebook
 | 命令 | 说明 |
 |---|---|
 | `crosspet` | 启动 CrossPet（若已在运行则呼出到前台） |
-| `crosspet --toggle` | 切换显示 / 隐藏（适合绑定到 Hyprland / Sway 快捷键） |
+| `crosspet --toggle` | 切换显示 / 隐藏（适合绑定到 KDE / Hyprland / Sway 快捷键） |
 | `crosspet --show` / `--hide` | 显示 / 隐藏桌宠 |
 | `crosspet --bring-to-front` | 叫到最前面（拖出屏幕时重置回右下角） |
 | `crosspet --settings` | 打开设置窗口 |
