@@ -5,6 +5,7 @@
 // 设计：docs/superpowers/specs/2026-12-10-抽卡-design.md、docs/superpowers/specs/2026-12-18-卡包页-design.md
 //
 // 存档：{ v: 1, packs: { got, used }（综合包）, petPacks: { [角色]: { got, used } }（专包，买过才有）, dust: { got, used },
+//         gift: 见面礼送了多少星屑（0 = 还没送），
 //         claims: { day: 'YYYY-MM-DD' | null, n: 这天领了几次, last: 上次领的时间(ms) },
 //         sets: { [弹]: { owned: { [卡号]: 张数 } } } }
 ;(function (root) {
@@ -13,11 +14,13 @@
   const CLAIM_PACKS = 3
   const CLAIMS_PER_DAY = 8
   const CLAIM_GAP = 3_600_000
+  // 见面礼：每人一次，以后出新弹不再送（2026-12-19 loki 定）。单独记，不加进 dust.got：合并、恢复、补送多少次都只算一份
+  const GIFT = 500
   const DAY_RE = /^\d{4}-\d{2}-\d{2}$/
   // 弹名、卡号来自存档和弹包，可能叫 toString、constructor：只认对象自己的键，不然会读到原型上的函数
   const own = (o, k) => (Object.hasOwn(o, k) ? o[k] : undefined)
 
-  function empty() { return { v: 1, packs: { got: 0, used: 0 }, petPacks: {}, dust: { got: 0, used: 0 }, claims: { day: null, n: 0, last: 0 }, sets: {} } }
+  function empty() { return { v: 1, packs: { got: 0, used: 0 }, petPacks: {}, dust: { got: 0, used: 0 }, gift: 0, claims: { day: null, n: 0, last: 0 }, sets: {} } }
 
   const pad = n => String(n).padStart(2, '0')
   // 本机时区的日历日
@@ -48,7 +51,10 @@
   }
 
   function setOf(s, set) { return own(s.sets, set) || { owned: {} } }
-  function dustOf(s) { return Math.max(0, s.dust.got - s.dust.used) }
+  function dustOf(s) { return Math.max(0, s.dust.got + (s.gift || 0) - s.dust.used) }
+
+  // 送见面礼；送过了返回 null
+  function giveGift(s) { return s.gift ? null : { ...s, gift: GIFT } }
 
   // 一包多少星屑：综合包 100、角色包 300
   function priceOf(kind) { return kind === 'all' ? Rules.PACK_PRICE.all : Rules.PACK_PRICE.pet }
@@ -149,6 +155,7 @@
       packs: { got: count(packs.got), used: count(packs.used) },
       petPacks: cleanPetPacks(x.petPacks),
       dust,
+      gift: count(x.gift),
       claims: cleanClaims(x.claims),
       sets,
     }
@@ -176,10 +183,10 @@
     const n = Math.max(p.day === day ? p.n : 0, q.day === day ? q.n : 0)
     const claims = { day, n, last: Math.max(p.last, q.last) }
     return { v: 1, packs: { got: Math.max(x.packs.got, y.packs.got), used: Math.max(x.packs.used, y.packs.used) }, petPacks,
-      dust: { got: Math.max(x.dust.got, y.dust.got), used: Math.max(x.dust.used, y.dust.used) }, claims, sets }
+      dust: { got: Math.max(x.dust.got, y.dust.got), used: Math.max(x.dust.used, y.dust.used) }, gift: Math.max(x.gift, y.gift), claims, sets }
   }
 
-  const api = { CLAIM_PACKS, CLAIMS_PER_DAY, CLAIM_GAP, empty, dayOf, packsLeft, nextClaimAt, claim, priceOf, canBuy, buy, canOpen, openList, open, dustOf, progress, merge }
+  const api = { CLAIM_PACKS, CLAIMS_PER_DAY, CLAIM_GAP, GIFT, empty, giveGift, dayOf, packsLeft, nextClaimAt, claim, priceOf, canBuy, buy, canOpen, openList, open, dustOf, progress, merge }
   root.CardsStore = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -235,6 +235,12 @@ body { background: none; }   /* 不然会盖住 #desk */
     <button id="testReset">清空测试存档</button>
   </div>
 </section>
+<section class="card on hidden" data-tab="packs" id="giftCard">
+  <div class="body row">
+    <span class="grow"><b id="giftTitle"></b><br><span class="muted">够买一个喜欢的角色专包，再加两个综合包</span></span>
+    <button class="primary" id="giftOk">知道了</button>
+  </div>
+</section>
 <section class="card on" data-tab="packs" id="mineCard">
   <div class="head"><h2 id="mineTitle">我的卡包</h2><button class="hidden" id="openAll"></button></div>
   <div class="piles" id="mine"></div>
@@ -323,6 +329,18 @@ function restoreCards(saved) {
   render()
 }
 
+// 见面礼：有卡包能买了才送（这时已经和备份合并过），送的这次在最上面说一声
+let giftNote = false
+function welcome() {
+  const next = TEST || !current ? null : CardsStore.giveGift(state)
+  if (!next) return
+  giftNote = true
+  $('giftTitle').textContent = `送你 ${CardsStore.GIFT} 星屑`
+  save(next)
+  render()
+}
+$('giftOk').onclick = () => { giftNote = false; render() }
+
 // ---- 外壳给数据 ----
 function setCards(p) {
   gotCards = true
@@ -346,6 +364,7 @@ function setCards(p) {
   // 下完又收到 setCards：选中的弹还在就不变（筛选也留着）；之前一弹都没有，就选新装的
   if (current && sets.some(s => s.id === current.m.id)) pick(current.m.id, true)
   else pick(sets.length ? sets[sets.length - 1].id : null)   // 默认最新一弹
+  welcome()
 }
 $('testReset').onclick = () => {
   if (!TEST || busy) return
@@ -419,7 +438,7 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
 
 function render() {
   const has = !!current
-  for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST))
+  for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST) || (c.id === 'giftCard' && !giftNote))
   for (const id of ['tabs', 'dust']) $(id).classList.toggle('hidden', !has)
   if (!has) showTab('packs')   // 一弹都没有：只剩下载那一栏
   renderDl()

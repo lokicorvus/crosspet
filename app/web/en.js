@@ -635,6 +635,8 @@ globalThis.EN =
 "开包": "Open pack",
 "收下": "Keep",
 "跳过演出": "Skip reveals",
+"送你 {0#} 星屑": "Here's {0} stardust for you",
+"够买一个喜欢的角色专包，再加两个综合包": "Enough for one character pack of your choice plus two standard packs.",
 "重复的卡会变成星屑": "Duplicate cards turn into stardust",
 "可以领了": "Ready to claim",
 "还要 {0}": "{0} to go",

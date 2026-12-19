@@ -172,3 +172,18 @@ test('连开不叠加普通卡翻牌声，正常逐张翻牌才为每张普通�
   await p.run('revealAll(false)')
   assert.deepEqual(sounds,['flip','flip','flip'])
 })
+
+test('见面礼：有卡包才送，存一次、提示一次；测试模式不送', () => {
+  const p = page()
+  p.run('render=()=>{}; current=null; welcome()')
+  assert.equal(p.saves.length, 0)
+  p.run("current={m:{id:'CP-T'},list}; TEST=true; welcome(); TEST=false")
+  assert.equal(p.writes.length, 0)
+  p.run('welcome(); welcome()')
+  assert.equal(p.saves.length, 1)
+  assert.equal(Store.dustOf(p.saves[0]), 500)
+  assert.equal(p.run('giftNote'), true)
+  p.run("$('giftOk').onclick(); welcome()")
+  assert.equal(p.run('giftNote'), false)
+  assert.equal(p.saves.length, 1)
+})

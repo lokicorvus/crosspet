@@ -125,6 +125,28 @@ test('merge：各取多的，花掉的不会退回来', () => {
   assert.deepEqual(S.merge({ ...a, claims: { day: '2026-12-03', n: 3, last: at(12, 3, 15) } }, a).claims, { day: '2026-12-03', n: 3, last: at(12, 3, 15) })
   assert.deepEqual(m.sets['CP-T'], { owned: { a: 3, b: 1 } })
 })
+test('见面礼：500 星屑只送一次，老存档也补；关窗重开、从备份恢复都不再送', () => {
+  const a = S.giveGift(S.empty())
+  assert.equal(S.dustOf(a), 500)
+  assert.equal(S.giveGift(a), null)
+  assert.equal(S.giveGift(S.merge(JSON.parse(JSON.stringify(a)), null)), null)   // 关窗重开
+  const old = { v: 1, packs: { got: 9, used: 9 }, claims: { day: null, n: 0, last: 0 }, sets: { A: { owned: { a: 2 }, dustGot: 700, dustUsed: 40 } } }
+  const b = S.giveGift(S.merge(old, null))
+  assert.equal(S.dustOf(b), 1160)
+  const spent = S.buy(b, list, 'claude')
+  for (const m of [S.merge(spent, old), S.merge(old, spent)]) {   // 备份是送之前的那份：花掉的不回来，也不再送
+    assert.equal(S.dustOf(m), 860)
+    assert.equal(S.giveGift(m), null)
+  }
+  // 换回不认识这个字段的旧版再换回来：补的还是同一份，余额不变
+  const { gift, ...lost } = spent
+  assert.equal(S.dustOf(S.giveGift(S.merge(lost, null))), 860)
+})
+test('见面礼：够买一个专包加两个综合包', () => {
+  let s = S.giveGift(S.empty())
+  for (const kind of ['claude', 'all', 'all']) s = S.buy(s, list, kind)
+  assert.equal(S.dustOf(s), 0)
+})
 test('老存档：各弹星屑加起来，包和卡不变；再读一遍不变', () => {
   const old = { v: 1, packs: { got: 9, used: 6 }, claims: { day: null, n: 0, last: 0 }, sets: { A: { owned: { a: 2 }, dustGot: 50, dustUsed: 40 }, B: { owned: {}, dustGot: 30, dustUsed: 5 } } }
   const m = S.merge(old, null)
