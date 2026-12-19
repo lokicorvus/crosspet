@@ -139,7 +139,7 @@ extension App {
             NSApp.activate(ignoringOtherApps: true)
             if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
-            settingsVisibilityChanged()
+            ownWindowChanged()
             return
         }
         pendingSettingsTab = tab
@@ -161,7 +161,7 @@ extension App {
         w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
-        settingsVisibilityChanged()
+        ownWindowChanged()
     }
 
     func settingsState() -> [String: Any] {

@@ -15,12 +15,16 @@ namespace CrossPet
         readonly Window window;
         readonly WebView2 web;
         public event Action Closed;
+        public bool Showing => window.IsVisible && window.WindowState != WindowState.Minimized;
+        public event Action ShowingChanged;
 
         public CardsWindow(Pet pet, CoreWebView2Environment env, bool test)
         {
             // 卡册一直是深色：网页还没画出来时的底和 cards.html 的底色一样（#15131a），打开不闪白
             web = new WebView2 { DefaultBackgroundColor = System.Drawing.Color.FromArgb(0x15, 0x13, 0x1a) };
             window = new Window { Title = Lang.T("CrossPet 卡册") + (test ? " · " + Lang.T("测试模式") : ""), Width = 960, Height = WindowSize.FitHeight(700), MinWidth = 720, MinHeight = 520, Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x15, 0x13, 0x1a)), Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
+            window.StateChanged += (_, __) => ShowingChanged?.Invoke();
+            window.Activated += (_, __) => ShowingChanged?.Invoke();   // 前台钩子不报自己的窗口，切回卡册要自己说
             WebWindow.Attach(window, web, env, "cards.html", json =>
             {
                 if (Store.Json.DeserializeObject(json) is Dictionary<string, object> msg)
@@ -79,9 +83,11 @@ namespace CrossPet
             if (cards == null)
             {
                 cards = new CardsWindow(this, env, test);
-                cards.Closed += () => { StopSound(true); cards = null; _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
+                cards.ShowingChanged += ApplyLayer;
+                cards.Closed += () => { StopSound(true); cards = null; ApplyLayer(); _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
             }
             cards.Show();
+            ApplyLayer();
         }
 
         /// <summary>交给 setCards 的：装好的弹、各自的版本、程序版本（页面拿它挑能下的弹）、看图的地址和当前角色</summary>

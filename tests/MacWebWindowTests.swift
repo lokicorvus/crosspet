@@ -111,6 +111,27 @@ struct MacWebWindowTests {
         precondition(waitFor { app.previewingSettings && app.panel.level == .floating })
         app.settingsWindow?.close()
         precondition(app.panel.level == .normal && app.layerMode == "normal")
+        // 卡册：前台是 CrossPet 时陪着，切去别的程序按原层级，待命跟着收放，手动隐藏优先
+        var front = true
+        app.frontIsSelf = { front }
+        app.openCardsTest()
+        precondition(app.panel.level == .floating)
+        front = false; app.applyLayer()
+        precondition(app.panel.level == .normal && app.panel.alphaValue == 1)
+        app.petVisibility = .standby
+        precondition(app.panel.alphaValue == 0)
+        front = true; app.applyLayer()
+        precondition(app.panel.alphaValue == 1 && app.panel.level == .floating)
+        front = false; app.applyLayer()
+        precondition(app.panel.alphaValue == 0)
+        front = true
+        app.petVisibility = .manual; app.applyLayer()
+        precondition(app.panel.alphaValue == 0)
+        app.petVisibility = .visible; app.applyLayer()
+        precondition(app.panel.level == .floating)
+        app.cardsWindow?.close()
+        precondition(app.panel.level == .normal && app.layerMode == "normal")
+        print("PASS cards float, switch away, close, standby and manual hide")
         print("PASS settings preview, minimize, restore, close, standby and manual hide")
     }
 }

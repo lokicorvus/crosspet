@@ -89,7 +89,10 @@ namespace CrossPet
 
         // 设置成为前台也能看到预览。用户选的层级、手动隐藏和待命状态都不改。
         bool PreviewingSettings => settings?.Previewing == true;
-        bool ShouldFloat => ZOrderRule.Top(LayerMode, LayerMode == "ai" && AIActive(), frontIsShell, PreviewingSettings);
+        // 正在玩卡册：窗口开着，前台也是 CrossPet。切去别的程序就不算，免得卡册留在后面时她一直挡着。
+        bool PlayingCards => cards?.Showing == true && Native.ForegroundIsOurs();
+        bool UsingOwnWindow => PreviewingSettings || PlayingCards;
+        bool ShouldFloat => ZOrderRule.Top(LayerMode, LayerMode == "ai" && AIActive(), frontIsShell, UsingOwnWindow);
 
         void ApplyMainLayer()
         {
@@ -102,13 +105,13 @@ namespace CrossPet
                 hiddenForFullscreen = hide;
                 Store.Log(hide ? $"全屏中，先藏起来（前台 {Native.ForegroundExe()}）" : "退出全屏，出来了");
             }
-            bool waiting = agentStandby && !PreviewingSettings;
+            bool waiting = agentStandby && !UsingOwnWindow;
             SetConcealed(hide || waiting);
             if (waiting) return;
             var top = ShouldFloat;
             if (Host.Topmost == top || surfacing) return;
             // 原本被别的窗口挡着、要浮上来：先藏起来，换完层级再淡入（没被挡住就直接换，免得闪一下）
-            if (top && !PreviewingSettings && !hiddenForFullscreen && Native.Covered(hwnd)) { _ = Surface(); return; }
+            if (top && !UsingOwnWindow && !hiddenForFullscreen && Native.Covered(hwnd)) { _ = Surface(); return; }
             Host.Topmost = top;
             if (top) Raise();
         }

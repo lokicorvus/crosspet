@@ -4,11 +4,11 @@ import WebKit
 // 三个独立窗口共用 App 作为弱代理。用完就拆掉网页消息通道，避免每次打开都留下一份监听。
 extension App: NSWindowDelegate {
     func windowDidMiniaturize(_ notification: Notification) {
-        if let w = notification.object as? NSWindow, w === settingsWindow { settingsVisibilityChanged() }
+        if let w = notification.object as? NSWindow, w === settingsWindow || w === cardsWindow { ownWindowChanged() }
     }
 
     func windowDidDeminiaturize(_ notification: Notification) {
-        if let w = notification.object as? NSWindow, w === settingsWindow { settingsVisibilityChanged() }
+        if let w = notification.object as? NSWindow, w === settingsWindow || w === cardsWindow { ownWindowChanged() }
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -18,12 +18,13 @@ extension App: NSWindowDelegate {
             pendingSettingsTab = nil
             settingsWeb = nil
             settingsWindow = nil
-            settingsVisibilityChanged()
+            ownWindowChanged()
         } else if window === cardsWindow {
             sounds.stop(cards: true)
             detachPage(cardsWeb, channel: "cards")
             cardsWeb = nil
             cardsWindow = nil
+            ownWindowChanged()
             refreshCardsBadge()   // 刚领过包时刷新菜单上的点
         } else if window === devWindow {
             detachPage(devWeb, channel: "dev")
