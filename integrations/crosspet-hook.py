@@ -1046,6 +1046,85 @@ if name == "SessionStart" and str(event.get("source", "")).lower() in ("compact"
     ledger("dropped", "session-restart")
     sys.exit(0)
 
+# 统一事件流（CPE）内联实现
+# 为什么内联：钩子装机是单文件复制，运行时旁边没有 cpe.py 可 import；逻辑与 integrations/cpe.py 保持一致。
+CPE_KEEP, CPE_MAX = 400, 480   # 滚动保留最近 400 行，超 480 截（仿账本 200/240）
+_CPE_MAP = {
+    "SessionStart": "session.start", "SessionEnd": "session.end",
+    "UserPromptSubmit": "session.prompt", "BeforeAgent": "session.prompt",
+    "PreToolUse": "tool.pre", "BeforeTool": "tool.pre",
+    "PostToolUse": "tool.post", "AfterTool": "tool.post",
+    "PostToolUseFailure": "tool.fail",
+    "Stop": "session.turnEnd", "AfterAgent": "session.turnEnd",
+    "StopFailure": "session.turnError",
+    "Interrupt": "session.interrupt", "StopCancelled": "session.interrupt",
+    "PreCompact": "session.compactStart", "PreCompress": "session.compactStart",
+    "PostCompact": "session.compactEnd",
+    "ModelChanged": "session.modelChanged", "BeforeModel": "session.modelChanged",
+    "PreInvocation": "session.modelChanged",
+    "PermissionRequest": "session.waitUser", "Elicitation": "session.waitUser",
+    "Notification": "session.waitUser",
+    "PermissionResult": "session.userReplied", "ElicitationResult": "session.userReplied",
+    "SubagentStart": "subagent.start", "SubagentStop": "subagent.stop",
+}
+_CPE_DATA_WHITELIST = {"tools", "big", "via", "source", "model", "reason"}  # data 只许这些键落盘
+_cpe_seq = 0  # 进程内自增序号
+
+
+def _append_cpe(raw, host, client, character, pose="", tool="", session="", turn="", model="", ok=None, data=None):
+    """
+    内联版 CPE 追加（同 integrations/cpe.py）。写 <state_dir>/events.jsonl，加锁、滚动 400、异常静默。
+    :param raw: 原始事件名。
+    :param host: 接入名。
+    :param client: 客户端。
+    :param character: 角色 id。
+    :param pose: pose 元数据（可空）。
+    :param tool: tool 元数据（可空）。
+    :param session: session 元数据（可空）。
+    :param turn: turn 元数据（可空）。
+    :param model: model 元数据（可空）。
+    :param ok: 成败（None=省略）。
+    :param data: 附加字段 dict。
+    :return: bool——成功追加 True；未知事件 / 锁超时 / 任何写入异常 False（绝不抛错）。
+    :side_effect: 追加一行 JSONL；session 哈希化；data 按白名单过滤。"""
+    global _cpe_seq
+    cname = _CPE_MAP.get(raw)          # 未知事件名不进流
+    if not cname:
+        return False
+    try:
+        _cpe_seq += 1
+        now = time.time()
+        sid = hashlib.sha1(session.encode("utf-8")).hexdigest()[:6] if session else ""  # 会话哈希短码
+        safe = {k: v for k, v in (data or {}).items() if k in _CPE_DATA_WHITELIST} if isinstance(data, dict) else {}
+        env = {"v": 1, "id": f"{int(now * 1000)}-{os.getpid()}-{_cpe_seq}", "ts": now,
+               "name": cname, "raw": raw, "host": host, "client": client, "character": character,
+               "model": model or "", "session": sid, "turn": turn or "",
+               "tool": str(tool or "").lower(), "pose": pose or ""}
+        if ok is not None:
+            env["ok"] = bool(ok)
+        env["data"] = safe
+        line = json.dumps(env, ensure_ascii=False)
+        path = state_dir / "events.jsonl"
+        with open(state_dir / ".events-stream.lock", "a+") as lock:   # 独立锁文件
+            _lock(lock)                                              # 0.15s 超时抛 TimeoutError → except 兜住
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+            rows = path.read_text(encoding="utf-8").splitlines()
+            if len(rows) > CPE_MAX:                                  # 超 480 截回最近 400
+                tmp = state_dir / f".events-stream.{os.getpid()}.tmp"
+                tmp.write_text("\n".join(rows[-CPE_KEEP:]) + "\n", encoding="utf-8")
+                tmp.replace(path)
+            if os.name == "nt":
+                try:
+                    import msvcrt          # 局部导入（同 ledger():112-118；钩子无顶层 msvcrt）
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                except Exception:
+                    pass
+        return True
+    except Exception:
+        return False                       # 写不了静默跳过：绝不让钩子报错退出    
+
 def write_state(path: Path, data: dict) -> None:
     # 临时文件名带进程号：同一个角色的几个钩子同时写（好几个对话一起干活）时不会抢同一个临时文件
     tmp = state_dir / f".{path.stem}.{os.getpid()}.json"
