@@ -1142,6 +1142,24 @@ def write_state(path: Path, data: dict) -> None:
 
 if pose:
     write_state(state_dir / f"{character}-state.json", state)
+    # 统一事件流：主状态写成功、且上面所有丢弃检查（turn_gate/session-restart）都通过后才追加
+    # state 字典（:1014）已有 pose/event/tool/ts/host/session/turn，直接取用；session 哈希化在 _append_cpe 内做。
+    try:
+        _ok, _data = None, None
+        if cpe_raw in ("PostToolUse", "AfterTool"):         # 工具结束：成败按 tool_failed() 取反
+            _ok = not tool_failed()
+        elif cpe_raw in ("PostToolUseFailure", "StopFailure"):
+            _ok = False                                     # 工具/轮次失败
+        elif cpe_raw in ("Stop", "AfterAgent"):
+            _ok = True                                      # 正常收尾
+        if cpe_raw in ("Stop", "AfterAgent"):               # turnEnd 带本轮工具数与「大活」标记
+            _data = {"tools": cpe_turn_tools, "big": cpe_turn_tools >= BIG_JOB_TOOLS}
+        _append_cpe(cpe_raw, host=state.get("host", ""), client=client, character=character,
+                    pose=state.get("pose") or "", tool=state.get("tool") or "",
+                    session=state.get("session") or "", turn=state.get("turn") or "",
+                    model=str(event.get("model") or ""), ok=_ok, data=_data)
+    except Exception:
+        pass                                                # 事件流写不了不能影响状态文件与钩子本身
     # 另外按客户端写一份（多桌宠时额外那只读它）：不管桌宠开没开多桌宠都写，钩子不知道设置。
     # 这份是附加的，写不了只记一笔，主文件已经写好了，不能因为它让钩子报错
     if client_state:
