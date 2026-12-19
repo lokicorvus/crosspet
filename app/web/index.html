@@ -2328,13 +2328,17 @@ function noteStoreRead() {
   try { const v = JSON.parse(localStorage.getItem(NOTE_KEY)); if (v && typeof v === 'object' && !Array.isArray(v) && v.chars) return v } catch {}
   return null
 }
+// 小本子里有、送包的账（rewards）上没有的成就都是以前的事：更新前的、补算出来的、从旧备份并回来的。记成老的，每个角色一共补 1 个包
+function oldRewards(store) {
+  let rewards = store.rewards || Rewards.empty()
+  for (const [ch, rec] of Object.entries(store.chars || {})) rewards = Rewards.addOld(rewards, ch, Object.keys(rec?.milestones || {}))
+  return rewards === store.rewards ? store : { ...store, rewards }
+}
 // 读不到就从现在开始记（liveSince = 现在）。只有主桌宠存
-// 第一次有送包的账（rewards）时，已经达成的小成就都算老的，每个角色一共补 1 个包
-const withRewards = store => (store.rewards ? store : { ...store, rewards: Rewards.settle(store.chars) })
 function noteStore() {
   const v = noteStoreRead()
   if (v?.rewards) return v
-  const s = withRewards(v || Notebook.empty(Date.now()))
+  const s = oldRewards(v || Notebook.empty(Date.now()))
   if (role === 'main') noteStoreWrite(s)
   return s
 }
@@ -2348,7 +2352,7 @@ function restoreNotebook(saved) {
   if (role !== 'main') return
   const local = noteStoreRead(), both = Notebook.merge(local, saved)
   if (!both) return
-  const merged = withRewards(both)
+  const merged = oldRewards(both)
   const json = JSON.stringify(merged)
   if (json !== JSON.stringify(local)) { try { localStorage.setItem(NOTE_KEY, json) } catch {} }
   if (json !== JSON.stringify(saved)) toShell({ notebookStore: merged })
@@ -2364,10 +2368,11 @@ function applyNotebookBackfill(payload) {
   const before = noteStore()
   const installed = Object.keys(manifest.characters || {}).filter(id => !manifest.characters[id].egg)
   let after = NotebookBackfill.apply(before, payload, installed)
-  // 补算里达成的小成就是以前的事：记成老的，不逐个送包
-  let rewards = after.rewards
-  for (const [ch, rec] of Object.entries(after.chars)) rewards = Rewards.addOld(rewards, ch, Object.keys(rec.milestones || {}))
-  if (rewards !== after.rewards) after = { ...after, rewards }
+  // 补算里达成的小成就是以前的事：记成老的，不逐个送包。「认识 N 天」按今天再看一遍，不然下一分钟会当成新达成的
+  if (after !== before) {
+    for (const ch of Object.keys(after.chars)) after = Notebook.checkMilestones(after, ch, Date.now(), { friendLevel: noteFriendLevel(ch) }).store
+    after = oldRewards(after)
+  }
   if (after !== before) noteStoreWrite(after)   // 补算里达成的小成就不说（是以前的事）
 }
 // 她和谁关系最好（友谊记录里的最高一档），算「第一次有了好朋友」用
@@ -2744,8 +2749,12 @@ function onPackGift(x, y) {
   const r = toCanvas(el.getBoundingClientRect())
   return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height
 }
+// 点完卡包它就收起了：双击的第二下会落在她身上，摸头、打开 AI 应用都不该算
+let packClickAt = -1e9
+const justClickedPack = () => Date.now() - packClickAt < 600
 function handleClick(kind, x, y) {
-  if (onPackGift(x, y)) { hidePackGift(); toShell({ openCards: true }); return }
+  if (onPackGift(x, y)) { packClickAt = Date.now(); hidePackGift(); toShell({ openCards: true }); return }
+  if (justClickedPack()) return
   const card = $('newsCard')
   if (x != null && y != null && !card.classList.contains('hidden')) {
     const r = toCanvas(card.getBoundingClientRect())   // x、y 是画布坐标
@@ -2774,7 +2783,7 @@ const clickedClient = () => soloOn() ? Companions.soloClient(sessions, Date.now(
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
 function appClick(x, y) {
-  if (onPackGift(x, y)) return handleClick('pat', x, y)
+  if (onPackGift(x, y) || justClickedPack()) return handleClick('pat', x, y)
   const card = $('newsCard')
   if (!card.classList.contains('hidden')) {
     const r = toCanvas(card.getBoundingClientRect())

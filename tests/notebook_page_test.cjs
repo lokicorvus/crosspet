@@ -311,6 +311,21 @@ const cases = [
     assert(packs(e).gpt === 1, JSON.stringify(packs(e)))
     assert(gifts(e).length === 0, JSON.stringify(gifts(e)))
   }],
+  ['backfill_day_milestones_count_as_old', async e => {
+    // 最后一轮在 104 天前：「认识 7 / 30 / 100 天」补算时还没到，下一分钟才到，也算以前的事
+    const T = e.clk.now(), t = T - 104 * 86400000
+    e.run(`applyNotebookBackfill({ installedAt: ${t - 86400000}, files: [{ source: 'codex', events: [{ t: ${t}, k: 'r', m: 'gpt-5', end: ${t + 60000} }] }] })`)
+    e.run('gather()')
+    await e.advance(1500)
+    e.run('pageHidden = false')
+    await e.advance(61000)
+    assert(packs(e).gpt === 1, JSON.stringify(e.run('noteStore().rewards')))
+  }],
+  ['old_backup_restored_after_upgrade', async e => {
+    // 新电脑先开过一次（账已经建好、是空的），再拷回更新前的备份
+    e.run(`restoreNotebook({ v: 1, installedAt: 0, liveSince: 1, backfilled: true, chars: { claude: { rounds: 9, firstMet: 1, milestones: { round1: '2026-01-01', days7: '2026-01-08' } } } })`)
+    assert(packs(e).claude === 1, JSON.stringify(e.run('noteStore().rewards')))
+  }],
   ['stop_replay_gives_nothing', async e => {
     const T = e.clk.now() / 1000
     round(e, 'claude', T, 1800); round(e, 'claude', T, 1800)
@@ -357,6 +372,11 @@ const cases = [
       assert(sent.some(m => m.openCards === true), click + ' 没打开卡册')
       assert(!sent.some(m => m.openApp), click + ' 还开了应用')
       assert(!giftOn(e), click + ' 没收起')
+      // 双击的第二下：不摸头，也不打开 AI 应用
+      const again = e.msgs().length
+      e.run(`handleClick('pat', 50, 50); appClick(50, 50)`)
+      assert(!e.msgs().slice(again).some(m => m.openApp || m.openCards), click + ' 的第二下又开了东西')
+      await e.advance(700)
     }
     assert(nb(e).pats === 0, '点卡包记成了摸头')
     e.run(`handleClick('pat', 50, 50)`)
