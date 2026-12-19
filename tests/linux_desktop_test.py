@@ -60,6 +60,35 @@ class DesktopTests(unittest.TestCase):
         surface.update_hit_rects([])
         self.assertTrue(apply.call_args.args[0].is_empty())
 
+    @mock.patch.object(window.time, "monotonic")
+    def test_wayland_yield_survives_synthetic_leave_but_cannot_stick(self, now):
+        surface = object.__new__(window.PetSurface)
+        surface._apply_input_region = mock.Mock()
+        surface._hit_rects = [window.Rect(0, 0, 10, 10)]
+        surface.yielding = False
+        surface._pointer_over = True
+        self.assertEqual(surface.hover_and_yield(None, True), (True, True))
+        now.return_value = 10
+        surface.set_yielding(True)
+        surface._on_leave(None, None)
+        now.return_value = 11
+        self.assertEqual(surface.hover_and_yield(None, True), (False, True))
+        self.assertEqual(surface.hover_and_yield(None, False), (False, False))
+        now.return_value = 12.5
+        self.assertEqual(surface.hover_and_yield(None, True), (False, False))
+
+    def test_global_cursor_uses_scaled_silhouette_and_ends_yield_outside(self):
+        surface = object.__new__(window.PetSurface)
+        surface.rect = window.Rect(-20, 30, 60, 60)
+        surface.zoom = 2
+        surface._hit_rects = [window.Rect(5, 5, 10, 10)]
+        surface.yielding = False
+        self.assertEqual(surface.hover_and_yield((-15, 42), True), (False, False))
+        self.assertEqual(surface.hover_and_yield((-8, 42), True), (True, True))
+        surface.yielding = True
+        self.assertEqual(surface.hover_and_yield((-8, 42), False), (True, True))
+        self.assertEqual(surface.hover_and_yield((-15, 42), True), (False, False))
+
 
 if __name__ == "__main__":
     unittest.main()

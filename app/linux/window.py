@@ -19,7 +19,7 @@ import cairo
 from gi.repository import Gdk, GLib, Gtk, GtkLayerShell, WebKit2
 
 from .paths import app_log
-from .placement import Rect
+from .placement import Rect, yield_next
 from .wm import MonitorRect, WMBackend
 
 
@@ -189,6 +189,7 @@ class PetSurface:
         self.zoom = 1.0
         self.hidden = False
         self.yielding = False
+        self._yield_until = 0.0
         self.layer_mode = "overlay"  # "overlay" | "top" | "bottom"
         self._has_hit_rects = False
         self._hit_rects: list[Rect] = []
@@ -412,7 +413,24 @@ class PetSurface:
         if yielding and getattr(self, "_down_local", None) is not None:
             self._end_drag(commit=False)
         self.yielding = yielding
+        if yielding:
+            self._yield_until = time.monotonic() + 2.5
         self._apply_input_region()
+
+    def hover_and_yield(self, cursor: tuple[float, float] | None, key: bool) -> tuple[bool, bool]:
+        if not self._hit_rects:
+            return False, False
+        if cursor is None:
+            # Wayland 清空输入区域会触发 leave，此时不能把它当作鼠标移走。
+            # 穿透到另一个进程后也可能收不到松键事件，限时恢复，避免一直点不到。
+            if self.yielding:
+                return False, key and time.monotonic() < self._yield_until
+            over = self.pointer_over
+        else:
+            x = (cursor[0] - self.rect.x) / self.zoom
+            y = (cursor[1] - self.rect.y) / self.zoom
+            over = self.rect.contains_point(*cursor) and any(r.contains_point(x, y) for r in self._hit_rects)
+        return over, yield_next(self.yielding, over=over, key=key)
 
     def update_hit_rects(self, value: Any) -> list[Rect]:
         # 一张立绘通常有数百条扫描线，静止时避免反复解码和提交相同的 Wayland region。
