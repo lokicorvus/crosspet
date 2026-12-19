@@ -331,6 +331,7 @@ html.tucked .mini { visibility: hidden; }`
 
   // 该显示哪几个：她自己（有图的话）排第一，后面是好感度到 2 级的好友，按分数从高到低；
   // 好友多了按「今天 + 她的 id」每天轮换，同一天不变。friends: false（设置「只有她自己的」）就只要她自己
+  // skip：自动排时不带谁（设置「外观」页点格子选「不带她」），先去掉再抽；只要她自己、自己摆过位置时都不看
   // slots：自己摆过位置（六个 id，空着是 ''），按摆的来，不轮换、不看 friends；已经没有的那格空着。
   // guest：刚送来、还没放进格子的那个，送礼那一幕先站到第一个空格（没有空格就顶掉最后一格）
   const MAX_CREW = 6
@@ -343,12 +344,13 @@ html.tucked .mini { visibility: hidden; }`
     return at.flatMap((e, i) => e && at.indexOf(e) === i ? [{ ...e, spot: { x: SPOTS[i][0], y: SPOTS[i][1] } }] : [])
   }
   // 能选的全部：她自己 + 已经送过的好友，不限个数
-  const pool = (receiver, opts = {}) => autoCrew(receiver, { ...opts, friends: true, max: Infinity })
-  function autoCrew(receiver, { store = {}, manifest = {}, today = '', levelOf = () => 0, friends: withFriends = true, max = MAX_CREW } = {}) {
+  const pool = (receiver, opts = {}) => autoCrew(receiver, { ...opts, friends: true, skip: [], max: Infinity })
+  function autoCrew(receiver, { store = {}, manifest = {}, today = '', levelOf = () => 0, friends: withFriends = true, skip = [], max = MAX_CREW } = {}) {
+    const left = id => withFriends && Array.isArray(skip) && skip.includes(id)
     const chars = (manifest && manifest.characters) || {}
     const entry = id => ({ id, sheet: sheetOf(id, chars[id]), move: moveOf(id, chars[id]) })
     const self = chars[receiver] && !chars[receiver].egg ? entry(receiver) : null
-    const mine = self && self.sheet ? [self] : []
+    const mine = self && self.sheet && !left(receiver) ? [self] : []
     const friends = []
     for (const key of withFriends ? Object.keys(store || {}) : []) {
       const pair = key.split('+')
@@ -358,7 +360,7 @@ html.tucked .mini { visibility: hidden; }`
       const points = Number(rec.points) || 0
       if (id === receiver || levelOf(points) < 2) continue
       if (rec.giftShown !== true && (Number(rec.shown) || 0) < 2) continue   // 刚到好朋友、升级那段对话还没演：先不出来，等送礼那一幕
-      if (!chars[id] || chars[id].egg) continue
+      if (!chars[id] || chars[id].egg || left(id)) continue
       const e = entry(id)
       if (e.sheet) friends.push({ e, points })
     }

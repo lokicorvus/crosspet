@@ -39,6 +39,18 @@ extension App {
             return ids
         }
     }
+    /// 自动排小帮手时不带谁（设置「外观」页）：{ 角色 id: [小帮手 id] }
+    var miniSkip: [String: [String]] { Self.cleanMiniSkip(defaults.dictionary(forKey: "miniSkip")) }
+    static func cleanMiniSkip(_ v: Any?) -> [String: [String]] {
+        (v as? [String: Any] ?? [:]).compactMapValues { x in
+            guard let ids = x as? [String], !ids.isEmpty else { return nil }
+            return ids
+        }
+    }
+    var miniSkipJSON: String {
+        guard let data = try? JSONSerialization.data(withJSONObject: miniSkip), let s = String(data: data, encoding: .utf8) else { return "{}" }
+        return s
+    }
     var miniSlotsJSON: String {
         guard let data = try? JSONSerialization.data(withJSONObject: miniSlots), let s = String(data: data, encoding: .utf8) else { return "{}" }
         return s

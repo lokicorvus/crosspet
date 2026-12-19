@@ -229,6 +229,25 @@ const cases = [
     p.push({ ...S, friendship: F, multiPets: false }); box.children[3].onclick()
     assert(pick.querySelector('small').textContent.includes('几个 AI 各显示一只'), '没开多桌宠该说怎么攒')
   }],
+  ['点格子选「不带她」：其余照旧自动排，选单里能带回来；只要她自己、自己摆过时没有这一项', p => {
+    const c = id => ({ id, name: id.toUpperCase(), images: { mini: `file:///${id}/mini.webp` } })
+    const S = { character: 'claude', characters: [c('claude'), c('gpt'), c('kimi')], miniSlots: {}, miniSkip: { gpt: ['kimi'] },
+      friendship: [{ a: 'claude', b: 'gpt', gifted: true, hearts: 6 }, { a: 'claude', b: 'kimi', gifted: true, hearts: 5 }] }
+    const box = p.$('miniSlots'), pick = p.$('miniPick'), who = () => box.children.map(b => b.title).join()
+    const open = i => { if (hidden(pick) || !box.children[i].classList.contains('open')) box.children[i].onclick(); return pick.children.map(b => b.textContent).join() }
+    const tap = t => pick.children.find(b => b.textContent === t).onclick()
+    const last = () => JSON.stringify(p.posted.at(-1)), want = v => JSON.stringify({ cmd: 'set', key: 'miniSkip', value: v })
+    p.push({ ...S, miniSkip: undefined }); assert(!open(2).includes('不带她'), '旧外壳没有 miniSkip，不该有')
+    p.push(S); assert(who() === 'CLAUDE,空着,GPT,空着,KIMI,空着', '原来：' + who())
+    assert(open(2) === '空着,不带她,CLAUDE,GPT,KIMI', '选单：' + open(2))
+    assert(!open(1).includes('不带她'), '空格子没有谁可以不带')
+    open(2); tap('不带她'); assert(last() === want({ gpt: ['kimi'], claude: ['gpt'] }), '不带：' + last())
+    assert(hidden(pick) && who() === 'CLAUDE,空着,KIMI,空着,空着,空着' && hidden(p.$('miniResetRow')), '马上变，仍是自动：' + who())
+    assert(open(1) === '空着,CLAUDE,KIMI,不带的：点一下带回来,GPT', '能带回来：' + open(1))
+    tap('GPT'); assert(last() === want({ gpt: ['kimi'] }) && who() === 'CLAUDE,空着,GPT,空着,KIMI,空着', '带回来：' + last())
+    p.push({ ...S, minisFrom: 'own' }); assert(!open(0).includes('不带她'), '只要她自己时没有')
+    p.push({ ...S, miniSkip: { claude: ['gpt'] }, miniSlots: { claude: ['claude', '', '', '', '', ''] } }); assert(open(0) === '空着,CLAUDE,GPT,KIMI', '自己摆过的没有，谁都能放：' + open(0))
+  }],
   // 额度页：Gemini 额度显示哪些（5小时和本周 / 5小时和 Claude/GPT）
   ['Gemini 额度开着时有「显示哪些」两档，默认「5小时和本周」；关了就藏起来', p => {
     const seg = p.$('agyQuotaMode'); assert(seg, '没有 #agyQuotaMode')

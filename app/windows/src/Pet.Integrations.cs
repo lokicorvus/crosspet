@@ -154,7 +154,7 @@ namespace CrossPet
             var state = new Dictionary<string, object>
             {
                 ["version"] = Store.Version + " Windows", ["platform"] = "windows",
-                ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName, ["showMinis"] = ShowMinis, ["minisFrom"] = MinisFrom, ["miniSlots"] = MiniSlots, ["eggs"] = EggsEnabled, ["hideFullscreen"] = HideFullscreen, ["aura"] = AuraMode,
+                ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName, ["showMinis"] = ShowMinis, ["minisFrom"] = MinisFrom, ["miniSlots"] = MiniSlots, ["miniSkip"] = MiniSkip, ["eggs"] = EggsEnabled, ["hideFullscreen"] = HideFullscreen, ["aura"] = AuraMode,
                 ["followApps"] = Store.Flag("followApps"), ["followEvents"] = Store.Flag("followEvents"),
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
                 ["followAgentVisibility"] = FollowAgentVisibility,
@@ -245,6 +245,7 @@ namespace CrossPet
                         case "codexResets": Store.Settings["codexResets"] = on; Store.SaveSettings(); Js($"setCodexResets({(on ? "true" : "false")})"); break;
                         case "geminiResets": Store.Settings["geminiResets"] = on; Store.SaveSettings(); Js($"setGeminiResets({(on ? "true" : "false")})"); break;
                         case "randomOutfit": Store.Settings["randomOutfit"] = on; Store.SaveSettings(); Js($"setRandomOutfit({(on ? "true" : "false")})"); break;
+                        case "miniSkip": Store.Settings["miniSkip"] = CleanMiniSkip(value); Store.SaveSettings(); Js($"setMiniSkip({Store.Json.Serialize(MiniSkip)})"); break;
                         case "miniSlots": Store.Settings["miniSlots"] = CleanMiniSlots(value); Store.SaveSettings(); Js($"setMiniSlots({Store.Json.Serialize(MiniSlots)})"); break;
                         case "peakSkins": Store.Settings["peakSkins"] = CleanPeakSkins(value); Store.SaveSettings(); Js($"setPeakSkins({Store.Json.Serialize(PeakSkins)})"); break;
                         case "quotaStyle":

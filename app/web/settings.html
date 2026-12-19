@@ -28,7 +28,7 @@
 @media (max-width: 560px) { .look .hero-pet { right: 12px; } .mini-slots { width: 256px; } .mini-slots button { width: 50px; height: 50px; } }
 /* 小帮手的图是一条 20 格的横条，第一格是站着 */
 .mini-face { display: block; width: 46px; height: 50px; background-size: 2000% 100%; background-position: 0 0; background-repeat: no-repeat; }
-.mini-pick { position: absolute; z-index: 20; width: 252px; max-height: 300px; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.mini-pick { position: absolute; z-index: 20; width: 252px; max-height: 380px; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
 .mini-pick button { display: grid; justify-items: center; align-content: end; min-width: 0; height: 74px; padding: 4px 2px; background: none; border: 1.5px solid transparent; border-radius: 10px; font-size: 11px; }
 .mini-pick button:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }
 .mini-pick button.on { border-color: var(--c); } .mini-pick button.used .mini-face { opacity: .5; }
@@ -38,6 +38,7 @@
 @media (prefers-color-scheme: dark) { .mini-pick .locked .mini-face { filter: brightness(0) invert(1); opacity: .2; } }
 .mini-pick button > span:not(.mini-face) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mini-pick .none { align-content: center; }
+.mini-pick .skipped .mini-face { filter: grayscale(1); opacity: .4; }
 /* 拖滑块时要跟手，不缓动 */
 .hero-pet.drag, .hero-pet.drag * { transition: none !important; }
 /* 角色页：背景的大圆展开成正在穿的那套立绘，铺满右边。展示图是 2:3 的全景，整张露出来不裁；左边淡进底色 */
@@ -252,7 +253,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
   <h2>小帮手</h2>
   <div class="item"><div class="label">显示小帮手<small>她脚边陪着自己的小帮手；和别的 AI 成为好朋友后会互送，收到的也一起陪着（最多 6 个）</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="showMinis"><span></span></label></div></div>
-  <div class="item indent" id="minisFromRow"><div class="label">显示谁的<small>点上面的格子，能自己挑谁陪着她、站在哪</small></div>
+  <div class="item indent" id="minisFromRow"><div class="label">显示谁的<small>点上面的格子，能自己挑谁陪着她、站在哪、不带谁</small></div>
     <div class="ctl"><div class="seg" id="minisFrom" data-key="minisFrom"><button data-v="own">只有她自己的</button><button data-v="all">也显示朋友送的</button></div></div></div>
   <div class="item indent hidden" id="miniResetRow"><div class="label">她的小帮手是自己摆的<small>按上面的格子来，点格子换人</small></div>
     <div class="ctl"><button id="miniReset">恢复自动</button></div></div>
@@ -690,7 +691,7 @@ function miniData(s = state) {
   })) }
   const rows = (s?.friendship || []).filter(r => r.gifted)
   const store = Object.fromEntries(rows.map((r, i) => [Friendship.pairKey(r.a, r.b), { points: rows.length - i, giftShown: true }]))
-  const opts = { store, manifest, today: Friendship.localDay(Date.now()), levelOf: () => 2, friends: s?.minisFrom !== 'own' }
+  const opts = { store, manifest, today: Friendship.localDay(Date.now()), levelOf: () => 2, friends: s?.minisFrom !== 'own', skip: s?.miniSkip?.[id] || [] }
   const pool = MiniHelper.pool(id, opts).map(e => ({ ...e, name: manifest.characters[e.id].name }))
   const own = s?.miniSlots?.[id]
   const slots = (own || MiniHelper.autoSlots(MiniHelper.crew(id, opts).map(e => e.id))).map(x => pool.some(e => e.id === x) ? x : '')
@@ -698,7 +699,7 @@ function miniData(s = state) {
   const hearts = x => (s?.friendship || []).find(r => Friendship.pairKey(r.a, r.b) === Friendship.pairKey(x, id))?.hearts || 0
   const locked = faces.filter(c => c.id !== id && manifest.characters[c.id].poses.mini && !pool.some(e => e.id === c.id))
     .map(c => ({ id: c.id, name: c.name || c.id, sheet: manifest.characters[c.id].poses.mini[0], hearts: hearts(c.id) })).sort((a, b) => b.hearts - a.hearts)
-  return { id, pool, locked, slots, saved: own || slots, custom: !!own }
+  return { id, pool, locked, slots, saved: own || slots, custom: !!own, skip: opts.skip, auto: !!s?.miniSkip && !own && opts.friends }   // auto：还在自动排，能在选单里说不带谁（自己摆的，不放就是不带）
 }
 function miniFace(e) {
   const i = document.createElement('span'); i.className = 'mini-face'
@@ -711,7 +712,7 @@ function renderMiniSlots() {
   $('miniSlots').classList.toggle('hidden', !show)
   $('minisFromRow').classList.toggle('hidden', s?.showMinis === false || !!d?.custom)
   $('miniResetRow').classList.toggle('hidden', !d?.custom)
-  const sig = show ? JSON.stringify([d.id, d.slots, d.pool, d.locked, s.multiPets]) : ''
+  const sig = show ? JSON.stringify([d.auto, d.skip, d.id, d.slots, d.pool, d.locked, s.multiPets]) : ''
   if (sig === miniSig) return
   miniSig = sig; closeMiniPick()
   $('miniSlots').replaceChildren(...(show ? d.slots : []).map((x, i) => {
@@ -738,7 +739,15 @@ function openMiniPick(i, at) {
     b.onclick = () => pickMini(i, e ? e.id : '')
     return b
   }
-  box.replaceChildren(item(null, !d.slots[i]), ...d.pool.map(e => item(e, d.slots[i] === e.id, d.slots.includes(e.id) && d.slots[i] !== e.id)))
+  // 自动排着的那个：「不带她」= 以后抽的时候去掉她，其余照旧自动
+  const here = d.auto && d.pool.find(e => e.id === d.slots[i]), no = here && item(null)
+  if (no) { no.children[0].textContent = '不带她'; no.title = here.name; no.onclick = () => skipMini(d.id, here.id) }
+  const away = e => d.auto && d.skip.includes(e.id), out = d.pool.filter(away)
+  box.replaceChildren(item(null, !d.slots[i]), ...(no ? [no] : []), ...d.pool.filter(e => !away(e)).map(e => item(e, d.slots[i] === e.id, d.slots.includes(e.id) && d.slots[i] !== e.id)))
+  if (out.length) {
+    const tip = document.createElement('small'); tip.textContent = '不带的：点一下带回来'
+    box.append(tip, ...out.map(e => { const b = item(e); b.className = 'skipped'; b.onclick = () => skipMini(d.id, e.id); return b }))
+  }
   if (d.locked.length) {   // 没解锁的：剪影 + 攒到几颗心，点不了
     const need = Friendship.LEVEL_HEARTS[1], tip = document.createElement('small')
     tip.textContent = state.multiPets ? `还没送来的：攒到 ${need} 颗心成为好朋友，她就会送` : `还没送来的：先在「角色」页打开「几个 AI 各显示一只」，一起待着攒到 ${need} 颗心，她就会送`
@@ -765,6 +774,14 @@ function pickMini(i, id) {
   if (from >= 0) next[from] = d.slots[i]
   next[i] = id
   saveMiniSlots({ ...state.miniSlots, [d.id]: next })
+}
+function skipMini(id, x) {
+  closeMiniPick()
+  const now = state.miniSkip[id] || [], all = { ...state.miniSkip, [id]: now.includes(x) ? now.filter(y => y !== x) : [...now, x] }
+  if (!all[id].length) delete all[id]
+  state.miniSkip = all
+  post({ cmd: 'set', key: 'miniSkip', value: all })
+  renderMiniSlots()
 }
 function saveMiniSlots(all) {
   if (state) state.miniSlots = all

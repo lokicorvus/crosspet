@@ -458,6 +458,7 @@ let miniHelper = null
 let showMinis = true
 let minisFrom = 'all'   // 设置：all 自己的加朋友送的（默认）/ own 只有她自己的
 let miniSlots = {}      // 设置「外观」页的六个格子：{ 角色 id: 六个小帮手 id }，自己摆过的角色才有
+let miniSkip = {}       // 设置「外观」页点格子选「不带她」：{ 角色 id: [小帮手 id] }，自动排时才看
 let miniGuest = null, miniGuestTimer   // 刚送来、还没放进格子的那个，演完送礼就退场
 function syncMini() {
   if (!window.MiniHelper || !charId) return
@@ -466,7 +467,7 @@ function syncMini() {
     miniHelper.setPaused(effectsHidden())
   }
   if (!showMinis || egg || tucked || char()?.egg) { miniHelper.setOn(false); return }
-  miniHelper.setCrew(MiniHelper.crew(charId, { store: friendStoreRead(), manifest, today: Friendship.localDay(Date.now()), levelOf: Friendship.level, friends: minisFrom !== 'own', slots: miniSlots[charId], guest: miniGuest }))
+  miniHelper.setCrew(MiniHelper.crew(charId, { store: friendStoreRead(), manifest, today: Friendship.localDay(Date.now()), levelOf: Friendship.level, friends: minisFrom !== 'own', skip: miniSkip[charId], slots: miniSlots[charId], guest: miniGuest }))
   miniHelper.setOn(true)
   miniHelper.setMood(MiniHelper.moodOf(pose))
 }
@@ -479,6 +480,7 @@ function setShowMinis(on) { showMinis = !!on; syncMini() }
 function setMinisFrom(s) { minisFrom = s === 'own' ? 'own' : 'all'; syncMini() }
 // 送礼那一幕：她身边 from 送的那个小帮手落下来鞠个躬。主桌宠自己调，额外那只由主桌宠交过来（companionCall）。
 // 先重算一次：刚升到好朋友时，那个小帮手可能还没赶上每分钟的重算
+function setMiniSkip(all) { miniSkip = all && typeof all === 'object' ? all : {}; syncMini() }
 function setMiniSlots(all) { miniSlots = all && typeof all === 'object' ? all : {}; syncMini() }
 function miniGift(from) {
   if (miniSlots[charId]) {   // 自己摆过格子：没给新来的留位置，先站一会儿

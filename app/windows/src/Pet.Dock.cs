@@ -77,6 +77,20 @@ namespace CrossPet
             return output;
         }
         static Dictionary<string, object> MiniSlots => CleanMiniSlots(Store.Settings.TryGetValue("miniSlots", out var v) ? v : null);
+        /// <summary>自动排小帮手时不带谁（设置「外观」页）：{ 角色 id: [小帮手 id] }</summary>
+        static Dictionary<string, object> CleanMiniSkip(object v)
+        {
+            var output = new Dictionary<string, object>();
+            if (!(v is Dictionary<string, object> all)) return output;
+            foreach (var kv in all)
+            {
+                if (kv.Value is string || !(kv.Value is System.Collections.IEnumerable list)) continue;
+                var ids = list.Cast<object>().ToList();
+                if (ids.Count > 0 && ids.All(x => x is string)) output[kv.Key] = ids.Cast<string>().ToArray();
+            }
+            return output;
+        }
+        static Dictionary<string, object> MiniSkip => CleanMiniSkip(Store.Settings.TryGetValue("miniSkip", out var v) ? v : null);
         static bool DsQuotaEnabled => !(Store.Settings.TryGetValue("dsQuota", out var v) && v is bool b && !b);
         internal static bool EdgeDockEnabled => !(Store.Settings.TryGetValue("edgeDock", out var v) && v is bool b && !b);
         internal static void After(int ms, Action a)

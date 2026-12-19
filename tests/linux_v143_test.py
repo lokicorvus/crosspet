@@ -443,6 +443,13 @@ class AppAndCompanionV143Tests(unittest.TestCase):
             self.assertEqual(inst.mini_slots, {"claude": good})
             self.assertEqual(inst.js_calls, [f"setMiniSlots({json.dumps({'claude': good})})"])
 
+    def test_mini_skip_saved_and_pushed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            inst = self._make_stub_app(Path(tmp))
+            inst.handle_settings({"cmd": "set", "key": "miniSkip", "value": {"claude": ["gpt"], "gpt": [], "x": "坏的"}})
+            self.assertEqual(inst.mini_skip, {"claude": ["gpt"]})
+            self.assertEqual(inst.js_calls, [f"setMiniSkip({json.dumps({'claude': ['gpt']})})"])
+
     def test_solo_pet_stays_and_manual_switch_refixes(self):
         with tempfile.TemporaryDirectory() as tmp:
             inst = self._make_stub_app(Path(tmp))
