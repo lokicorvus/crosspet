@@ -265,6 +265,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 
 <div class="card" data-tab="character" id="outfitCard">
   <h2>自动换衣服</h2>
+  <div class="item" id="randomOutfitRow"><div class="label">随机换衣服<small>她退场后换一套，下次出来就是新的<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">对所有角色生效，只从已经下载的衣服里挑。你手动换的会一直穿到她退场；设了峰谷换装的角色按峰谷换</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="randomOutfit"><span></span></label></div></div>
   <div id="peakOutfits"></div>
 </div>
 
@@ -335,6 +337,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><div class="seg" id="peakStyle" data-key="peakStyle"><button data-v="bar">时间条</button><button data-v="text">文字</button><button data-v="off">关</button></div></div></div>
   <div class="item"><div class="label">Codex 重置提醒<small>官方提前宣布重置时，GPT 的额度下多一行<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">右键「会重置吗？」可以问她。数据来自第三方网站 <button class="srclink" data-action="openCodexResets">codex-resets.com</button>，根据官方推文整理，预测不是 OpenAI 的承诺</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="codexResets"><span></span></label></div></div>
+  <div class="item"><div class="label">Gemini 重置提醒<small>官方重置了 Gemini 额度时，她告诉你一声<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">说的是 Antigravity 里的 Gemini 额度，多半是重置完才有消息。右键「会重置吗？」可以问她。数据来自 <button class="srclink" data-action="openGeminiResets">Gemini Resets</button>（CC BY 4.0），根据官方推文整理，还没核实的会标出来</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="geminiResets"><span></span></label></div></div>
 </div>
 
 <div class="card" data-tab="ai" id="integrateCard">
@@ -514,7 +518,7 @@ function renderWardrobe(s, c) {
   renderStage()
   const cards = CharacterCards.outfitCards(SkinPacks.merge(s.characters, s.skinPacks, s.skinRows), c.id)   // 只有这里并进没下载的，别处（峰谷换装、大立绘）照旧只看装好的
   $('outfits').classList.toggle('hidden', cards.length < 2)   // 只有一套没得选
-  $('outfitCard').classList.toggle('hidden', !PeakHours.RULES[c.id] || !c.skins)
+  $('outfitCard').classList.toggle('hidden', !s.characters.some(x => x.skins))   // 谁都没有别的衣服时没得换
   const sig = JSON.stringify([c.id, cards.map(o => [o.id, o.name, o.image, !!o.missing])])
   if (sig !== outfitSig) {
     outfitSig = sig

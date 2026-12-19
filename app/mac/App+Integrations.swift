@@ -250,6 +250,12 @@ extension App {
             case "codexResets":
                 let on = value as? Bool ?? false
                 defaults.set(on, forKey: "codexResets"); js("setCodexResets(\(on))")
+            case "geminiResets":
+                let on = value as? Bool ?? false
+                defaults.set(on, forKey: "geminiResets"); js("setGeminiResets(\(on))")
+            case "randomOutfit":
+                let on = value as? Bool ?? false
+                defaults.set(on, forKey: "randomOutfit"); js("setRandomOutfit(\(on))")
             case "miniSlots":
                 defaults.set(Self.cleanMiniSlots(value), forKey: "miniSlots"); js("setMiniSlots(\(miniSlotsJSON))")
             case "peakSkins":
@@ -322,6 +328,7 @@ extension App {
             case "checkUpdate": checkForUpdate(manual: true)
             case "openCharacters": openCharacters()
             case "openCodexResets": NSWorkspace.shared.open(URL(string: "https://codex-resets.com")!)
+            case "openGeminiResets": NSWorkspace.shared.open(URL(string: "https://gemini-resets.com")!)
             case "openData": NSWorkspace.shared.open(root)
             case "openReleases": NSWorkspace.shared.open(URL(string: "https://github.com/lokicorvus/crosspet/releases")!)
             case "devConsole": openDevConsole()

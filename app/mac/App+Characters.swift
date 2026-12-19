@@ -94,6 +94,7 @@ extension App {
             guard isEgg ? poses["pop"] != nil : (poses["idle"] != nil || poses["default"] != nil) else { continue }
             if !isEgg { defaultNames[id] = info["name"] as? String ?? id; baseOutfit[id] = info["outfit"] as? String; accents[id] = info["accent"] as? String }
             if !isEgg, let custom = renamed[id], !custom.isEmpty { info["name"] = custom }
+            if !isEgg { info["skinIds"] = (skinChoices[id] ?? []).map(\.id) }   // 装好的皮肤：随机换衣服从这里挑
             info["poses"] = poses
             info["blink"] = blink ?? NSNull()
             info["blinkBase"] = blinkBase ?? NSNull()

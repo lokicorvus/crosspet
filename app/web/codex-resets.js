@@ -1,10 +1,17 @@
-// Codex 重置提醒（设置里默认关）：数据来自第三方网站 codex-resets.com（根据 @thsottiaux 的推文整理，预测不是 OpenAI 的承诺）。
+// Codex / Gemini 重置提醒（设置里各一个开关，默认关）：数据来自第三方网站 codex-resets.com、gemini-resets.com（都是根据官方推文整理的，预测不是官方的承诺）。
+// 两个网站同一套接口，差别写在 SITES 里。Gemini 几乎都是重置完才宣布，所以「刚重置过」多留一阵（24 小时）。
 // 这里只做判断：接口的数据整理成三块（官方宣布 / 预测 / 统计）、额度下方显示什么、问她时回答哪一档、要不要主动说。
 // 联网、显示、说话在 index.html；纯函数，网页和测试（tests/codex_resets.test.js）共用。设计见 docs/superpowers/specs/2026-10-14-codex-resets-design.md
 ;(function (root) {
   const sec = s => { const t = typeof s === 'string' ? Date.parse(s) : NaN; return isNaN(t) ? null : t / 1000 }
 
-  function parse(j) {
+  // recent：重置以后多久算「刚重置过」（秒）。Codex 是一个 5 小时额度窗口
+  const SITES = {
+    gpt: { url: 'https://codex-resets.com/api/v1/status', recent: 5 * 3600 },
+    gemini: { url: 'https://gemini-resets.com/api/v1/status', recent: 24 * 3600 },
+  }
+
+  function parse(j, site = 'gpt') {
     const d = j && typeof j === 'object' ? j.data : null
     if (!d || typeof d !== 'object') return null
     const s = d.scheduled_reset, w = d.active_watch, l = d.latest_reset, st = d.stats
@@ -15,10 +22,12 @@
           window: typeof w.forecast_window === 'string' ? w.forecast_window : '', expires: sec(w.expires_at) || 0 } : null
     // reset_type：regular = 官方直接把大家的额度重置了；banked = 发重置卡（存进账户，自己想用时再用，额度不会自己满）。
     // 认不出的当 regular（以前没有这个字段时都是直接重置）
-    const latest = l && typeof l.id === 'string' ? { id: l.id, at: sec(l.announced_at) || 0, card: l.reset_type === 'banked' } : null
+    const latest = l && typeof l.id === 'string' ? { id: l.id, at: sec(l.announced_at) || 0, card: l.reset_type === 'banked',
+      ...(l.verification === 'provisional' ? { unsure: true } : {}),   // 网站自动收录、还没人工核实
+      ...(/\bpaid\b/i.test(l.scope || '') && !/\bfree\b/i.test(l.scope) ? { paid: true } : {}) } : null
     const stats = st && typeof st.days_since_last === 'number' && typeof st.avg_interval_days === 'number'
       ? { since: st.days_since_last, avg: st.avg_interval_days } : null
-    return { announced, watch, latest, stats }
+    return { announced, watch, latest, stats, ...(site === 'gpt' ? {} : { site }) }
   }
 
   // 还有效的宣布：站点没记为已执行，我们也没在宣布之后看到 Codex 额度重置（resetSeenAt：index.html 的 quotaEvent 判出 reset 的时间，秒）
@@ -32,9 +41,8 @@
   const liveWatch = (d, now) => (d?.watch && (!d.watch.expires || d.watch.expires > now) ? d.watch : null)
   // 刚重置过：站点记的最近一次重置在 5 小时内（一个 5 小时额度窗口）。官方常常不提前宣布、直接发「已经重置」（10-20 那次），
   // 这段时间问她要说「刚重置过」，不能说「没风声」
-  const RECENT_SEC = 5 * 3600
   const within = (d, now, span) => (now && d?.latest?.at && now - d.latest.at >= -60 && now - d.latest.at < span ? d.latest : null)
-  const recentReset = (d, now) => { const l = within(d, now, RECENT_SEC); return l && !l.card ? l : null }
+  const recentReset = (d, now) => { const l = within(d, now, SITES[d?.site || 'gpt'].recent); return l && !l.card ? l : null }
   // 刚发了重置卡：一天内问她要说「发的是卡、要自己去用」，不能说「刚重置过、额度满满」（11-01 两次都是卡）
   const CARD_SEC = 24 * 3600
   const recentCard = (d, now) => { const l = within(d, now, CARD_SEC); return l && l.card ? l : null }
@@ -50,7 +58,10 @@
     const a = liveAnnounced(d, resetSeenAt)
     if (a) return a.for ? `🔔 官方已宣布重置 · 预计 ${fmt(a.for)}` : '🔔 官方已宣布重置，还没生效'
     const r = recentReset(d, now)
-    if (r) return `✨ ${agoText(now - r.at)}刚重置过`
+    if (r) {
+      const note = [r.paid && '付费套餐', r.unsure && '待核实'].filter(Boolean).join('，')
+      return `✨ ${agoText(now - r.at)}${d.site ? '官方重置过' : '刚重置过'}${note ? `（${note}）` : ''}`
+    }
     const c = recentCard(d, now)
     return c ? `🎟️ ${agoText(now - c.at)}发了重置卡，要自己去用` : ''
   }
@@ -74,18 +85,19 @@
     return w.chance >= 70 ? 'high' : w.chance >= 30 ? 'mid' : 'low'
   }
 
+  const days = n => (Number.isInteger(n) ? String(n) : n.toFixed(1))   // 1.4 天、13 天
   function answer(d, now, resetSeenAt) {
     if (!d) return { tier: 'offline', pose: POSE.offline, key: 'resetOffline', vars: {} }
     if (doneAnnounced(d, resetSeenAt)) return { tier: 'done', pose: 'reset', key: 'resetDone', vars: {} }   // 不能说「没风声」
     const r = !liveAnnounced(d, resetSeenAt) && recentReset(d, now)
-    if (r) return { tier: 'recent', pose: POSE.recent, key: 'resetRecent', vars: { ago: agoText(now - r.at) } }
+    if (r) return { tier: 'recent', pose: POSE.recent, key: r.unsure ? 'resetRecentUnsure' : 'resetRecent', vars: { ago: agoText(now - r.at) } }
     const c = !liveAnnounced(d, resetSeenAt) && recentCard(d, now)
     if (c) return { tier: 'card', pose: POSE.card, key: 'resetCard', vars: { ago: agoText(now - c.at) } }
     const tier = tierOf(d, now, resetSeenAt)
     if (tier === 'announced') { const a = liveAnnounced(d, resetSeenAt); return { tier, pose: POSE[tier], key: 'resetAnnounced', vars: { when: a.for ? fmt(a.for) : '很快' } } }
     // 站点的统计把发卡也算进「上次」：最近一次是卡就照实说是卡
     if (tier === 'none') return d.stats
-      ? { tier, pose: POSE.none, key: d.latest?.card ? 'resetNoneCard' : 'resetNone', vars: { since: d.stats.since.toFixed(1), avg: d.stats.avg.toFixed(1) } }
+      ? { tier, pose: POSE.none, key: d.latest?.card ? 'resetNoneCard' : 'resetNone', vars: { since: days(d.stats.since), avg: days(d.stats.avg) } }
       : { tier, pose: POSE.none, key: 'resetQuiet', vars: {} }
     const w = liveWatch(d, now)
     const key = { high: 'resetHigh', mid: 'resetMid', low: 'resetLow' }[tier]
@@ -110,11 +122,11 @@
   }
 
   // 能用的台词：句子里的 {占位} 在 vars 里都有。角色自己的（own）一句都用不了就退回默认句，再不行就不说话
-  function usableLines(own, key, vars) {
+  function usableLines(own, key, vars, site = 'gpt') {
     const ok = list => (list || []).filter(l => [...String(l).matchAll(/\{(\w+)\}/g)].every(m => m[1] in vars))
     const mine = ok(own)
     if (mine.length) return mine
-    const dflt = ok(LINES[key])
+    const dflt = ok(SITE_LINES[site]?.[key] || LINES[key])
     return dflt.length ? dflt : ['']
   }
 
@@ -125,6 +137,7 @@
     resetAnnounced: ['官方说了，要重置！预计 {when}。'],
     resetDone: ['官方说的重置已经到了，额度满啦！'],
     resetRecent: ['刚重置过啦！{ago}，额度满满～', '{ago}刚重置过，放心用！'],
+    resetRecentUnsure: ['{ago}好像重置过，消息还没核实，看一眼额度吧。'],
     resetCard: ['{ago}发的是重置卡，额度不会自己满，想用时去 Codex 里用一张。', '这次是发重置卡，不是直接重置哦。'],
     resetHigh: ['这次很有戏：{chance}%，{window}。', '这次很有戏：{chance}%！'],
     resetMid: ['有点风声，{chance}% 吧，别太指望。', '有点风声……别太指望。'],
@@ -135,7 +148,20 @@
     resetOffline: ['我这会儿连不上那个网站……'],
   }
 
-  const api = { parse, notice, answer, toAnnounce, windowText, usableLines, fill, fmt, LINES }
+  // Gemini 的默认台词里和上面不一样的：重置可能是大半天前的事、也可能只给付费套餐，不说「额度满满」
+  const SITE_LINES = {
+    gemini: {
+      resetAnnounced: ['官方说了，要重置 Gemini 额度！预计 {when}。'],
+      resetRecent: ['{ago}官方重置过 Gemini 额度，去看看满了没～'],
+      resetRecentUnsure: ['{ago}好像重置过 Gemini 额度，消息还没核实，看一眼吧～'],
+      resetCard: ['{ago}发的是重置卡，额度不会自己满，想用时自己去用一张。'],
+      resetNone: ['最近没动静。上次重置是 {since} 天前，平均 {avg} 天一次。'],
+      resetNoneCard: ['最近没动静。上次是 {since} 天前发的重置卡，平均 {avg} 天有一次动静。'],
+      resetQuiet: ['最近没动静。'],
+    },
+  }
+
+  const api = { SITES, parse, notice, answer, toAnnounce, windowText, usableLines, fill, fmt, LINES }
   root.CodexResets = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

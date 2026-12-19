@@ -537,6 +537,13 @@ class Companion:
             item.connect("activate", cb)
             menu.append(item)
 
+        if self.quota and (
+            (self.app.codex_resets and self.character == "gpt") or (self.app.gemini_resets and self.character == "gemini")
+        ):
+            item = Gtk.MenuItem(label="会重置吗？")
+            item.connect("activate", lambda _i: self.js("askReset()"))
+            menu.append(item)
+
         skins = self.app.skin_choices.get(self.character) or []
         if skins:
             worn = self.app.config.get_dict("skins").get(self.character, "")

@@ -224,6 +224,7 @@ namespace CrossPet
                 if (egg ? !poses.ContainsKey("pop") : !(poses.ContainsKey("idle") || poses.ContainsKey("default"))) continue;
                 if (!egg) BaseOutfit[id] = info.TryGetValue("outfit", out var o) ? o as string : null;
                 if (!egg && Names.TryGetValue(id, out var custom) && custom is string s && s.Trim() != "") info["name"] = s.Trim();
+                if (!egg) info["skinIds"] = SkinChoices.TryGetValue(id, out var owned) ? owned.Select(x => x.id).ToArray() : new string[0];   // 装好的皮肤：随机换衣服从这里挑
                 info["poses"] = poses; info["blink"] = blink; info["blinkBase"] = blinkBase;
                 chars[id] = info;
             }

@@ -359,6 +359,7 @@ namespace CrossPet
             Add("我们的小本子", () => pet.OpenNotebook(Character, Host.Bounds, Host.DpiScale, Id));   // 这只的角色的
             // 让她先回去：交给主桌宠页面判（她这个客户端开始新的一轮活之前不再出现），页面再发 companionLeave 让她走
             Add("让她先回去", () => pet.Js($"sendHome({Pet.Q(Id)})"));
+            if (Quota && ((Pet.CodexResets && Character == "gpt") || (Pet.GeminiResets && Character == "gemini"))) Add("会重置吗？", () => Js("askReset()"));
             // 换衣服：这个角色有别的衣服（皮肤）时列出来，原版排第一。衣服按角色记，同一个角色的几只一起换（Pet.Wear）
             if (Store.SkinChoices.TryGetValue(Character, out var skins) && skins.Count > 0)
             {

@@ -159,7 +159,7 @@ namespace CrossPet
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
                 ["followAgentVisibility"] = FollowAgentVisibility,
                 ["hermesFallback"] = HermesFallback(),
-                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
                 ["cardSounds"] = CardSounds, ["taskSound"] = Store.Flag("taskSound"),
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
@@ -243,6 +243,8 @@ namespace CrossPet
                         case "quotaAggregate": Store.Settings["quotaAggregate"] = on; Store.SaveSettings(); Js($"setQuotaAggregate({(on ? "true" : "false")})"); break;
                         case "whatsNewSeen": if (value is string seen) { Store.Settings["whatsNewSeen"] = seen; Store.SaveSettings(); } break;   // 打开了「新功能」页：小红点消失
                         case "codexResets": Store.Settings["codexResets"] = on; Store.SaveSettings(); Js($"setCodexResets({(on ? "true" : "false")})"); break;
+                        case "geminiResets": Store.Settings["geminiResets"] = on; Store.SaveSettings(); Js($"setGeminiResets({(on ? "true" : "false")})"); break;
+                        case "randomOutfit": Store.Settings["randomOutfit"] = on; Store.SaveSettings(); Js($"setRandomOutfit({(on ? "true" : "false")})"); break;
                         case "miniSlots": Store.Settings["miniSlots"] = CleanMiniSlots(value); Store.SaveSettings(); Js($"setMiniSlots({Store.Json.Serialize(MiniSlots)})"); break;
                         case "peakSkins": Store.Settings["peakSkins"] = CleanPeakSkins(value); Store.SaveSettings(); Js($"setPeakSkins({Store.Json.Serialize(PeakSkins)})"); break;
                         case "quotaStyle":
@@ -344,6 +346,7 @@ namespace CrossPet
                         case "checkUpdate": _ = CheckForUpdate(true); break;
                         case "openCharacters": Open(Store.Characters); break;
                         case "openCodexResets": Open("https://codex-resets.com"); break;
+                        case "openGeminiResets": Open("https://gemini-resets.com"); break;
                         case "openData": Open(Store.Data); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;

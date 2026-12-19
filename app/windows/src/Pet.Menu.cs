@@ -66,7 +66,7 @@ namespace CrossPet
                 }
                 menu.Items.Add(call);
             }
-            if (CodexResets && current == "gpt") menu.Items.Add(Item("会重置吗？", () => Js("askReset()")));   // 只有 GPT 有这个需求
+            if ((CodexResets && current == "gpt") || (GeminiResets && current == "gemini")) menu.Items.Add(Item("会重置吗？", () => Js("askReset()")));
             Sep();
             // 右键直接换（用户要回来的）：一项一套，有别的衣服（皮肤）的角色展开成几项：「DeepSeek · 女仆装」「DeepSeek · Claude 卫衣」。
             // 最下面「看图选…」打开角色窗口（卡片墙）

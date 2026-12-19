@@ -652,6 +652,14 @@ class CrossPetApp:
         return self.config.get_bool("codexResets", False)
 
     @property
+    def gemini_resets(self) -> bool:
+        return self.config.get_bool("geminiResets", False)
+
+    @property
+    def random_outfit(self) -> bool:
+        return self.config.get_bool("randomOutfit", False)
+
+    @property
     def power_save(self) -> bool:
         return self.config.get_bool("powerSave", False)
 
@@ -918,6 +926,8 @@ class CrossPetApp:
                 if isinstance(custom, str) and custom:
                     info["name"] = custom
 
+            if not is_egg:
+                info["skinIds"] = [s[0] for s in self.skin_choices.get(cid, [])]  # 装好的皮肤：随机换衣服从这里挑
             info["poses"] = poses
             info["blink"] = blink
             info["blinkBase"] = blink_base
@@ -1133,6 +1143,8 @@ class CrossPetApp:
             f"setNeverSleep({str(self.no_sleep).lower()}); "
             f"setQuotaAggregate({str(self.quota_aggregate).lower()}); "
             f"setCodexResets({str(self.codex_resets).lower()}); "
+            f"setGeminiResets({str(self.gemini_resets).lower()}); "
+            f"setRandomOutfit({str(self.random_outfit).lower()}); "
             f"setPeakStyle({_js_quote(self.peak_style)}); "
             f"setQuotaStyle({_js_quote(self.quota_style)}); "
             f"setPeakSkins({self.peak_skins_json}); "
@@ -2890,7 +2902,7 @@ class CrossPetApp:
             call_item.set_submenu(sub)
             menu.append(call_item)
 
-        if self.codex_resets and self.current_id == "gpt":
+        if (self.codex_resets and self.current_id == "gpt") or (self.gemini_resets and self.current_id == "gemini"):
             rst = Gtk.MenuItem(label="会重置吗？")
             rst.connect("activate", lambda _i: self.js("askReset()"))
             menu.append(rst)
@@ -3223,6 +3235,8 @@ class CrossPetApp:
             "dsQuota": self.ds_quota_enabled,
             "quotaAggregate": self.quota_aggregate,
             "codexResets": self.codex_resets,
+            "geminiResets": self.gemini_resets,
+            "randomOutfit": self.random_outfit,
             "peakStyle": self.peak_style,
             "quotaStyle": self.quota_style,
             "peakSkins": self.peak_skins,
@@ -3397,6 +3411,14 @@ class CrossPetApp:
                 on = bool(val)
                 self.config.set("codexResets", on)
                 self.js(f"setCodexResets({str(on).lower()})")
+            elif key == "geminiResets":
+                on = bool(val)
+                self.config.set("geminiResets", on)
+                self.js(f"setGeminiResets({str(on).lower()})")
+            elif key == "randomOutfit":
+                on = bool(val)
+                self.config.set("randomOutfit", on)
+                self.js(f"setRandomOutfit({str(on).lower()})")
             elif key == "miniSlots":
                 self.config.set("miniSlots", self.clean_mini_slots(val))
                 self.js(f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)})")
@@ -3477,6 +3499,8 @@ class CrossPetApp:
                 self._open_external(str(self.characters_dir))
             elif name == "openCodexResets":
                 self._open_external("https://codex-resets.com")
+            elif name == "openGeminiResets":
+                self._open_external("https://gemini-resets.com")
             elif name == "openData":
                 self._open_external(str(self.root))
             elif name == "openReleases":

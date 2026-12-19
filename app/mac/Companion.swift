@@ -226,6 +226,11 @@ final class Companion: NSObject, WKNavigationDelegate {
             item.target = self
             menu.addItem(item)
         }
+        if quota && ((app.codexResets && character == "gpt") || (app.geminiResets && character == "gemini")) {
+            let item = NSMenuItem(title: "会重置吗？", action: #selector(askReset), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
         // 换衣服：这个角色有别的衣服（皮肤）时列出来，原版排第一。衣服按角色记，同一个角色的几只一起换（App.wear）
         if let skins = app.skinChoices[character], !skins.isEmpty {
             let worn = (defaults.dictionary(forKey: "skins") as? [String: String] ?? [:])[character] ?? ""
@@ -248,6 +253,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         NSMenu.popUpContextMenu(menu.inLanguage(), with: event, for: view)
     }
     @objc func pat() { js("handleClick('pat')") }
+    @objc func askReset() { js("askReset()") }
     @objc func poke() { js("handleClick('poke')") }
     @objc func openNotebook() { app.openNotebook(character: character, near: panel.frame, owner: id) }
     /// 让她先回去：交给主桌宠页面判（她这个客户端开始新的一轮活之前不再出现），页面再发 companionLeave 让她走

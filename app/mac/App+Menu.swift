@@ -47,7 +47,7 @@ extension App {
             callItem.submenu = sub
             menu.addItem(callItem)
         }
-        if codexResets && currentId == "gpt" { add(menu, "会重置吗？", #selector(askReset)) }   // 只有 GPT 有这个需求
+        if (codexResets && currentId == "gpt") || (geminiResets && currentId == "gemini") { add(menu, "会重置吗？", #selector(askReset)) }
         if characterIds.count > 1 {
             menu.addItem(.separator())
             // 右键直接换（用户要回来的）：一项一套，有别的衣服（皮肤）的角色展开成几项：「DeepSeek · 女仆装」「DeepSeek · Claude 卫衣」。

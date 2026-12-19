@@ -59,7 +59,7 @@ function makeEnv(html) {
     function setPose(p){if(p===pose)return;pose=p;poseSince=Date.now();history.push({at:Date.now(),charId,pose});setFx(p)}
     function say(line){$('bubble').textContent=line||'';if(line)$('bubble').classList.remove('hide');else $('bubble').classList.add('hide')}
     function applyLook(){} function renderQuota(){} function preloadEdges(){} function preloadArrival(){} function clearEggTimers(){} function companionsRunning(){return false} function updateCompanions(){}
-    function timeGreet(){return false}function greetDue(){return true}function announceReset(){}
+    function timeGreet(){return false}function greetDue(){return true}function announceReset(){}const resets={};
     const role='main',roleInfo=null
     function angerLevel(){return null}function angerNow(){return 0}function react(){}
     function celebrate(id){if(id===charId)show('happy',true)}

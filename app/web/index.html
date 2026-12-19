@@ -260,6 +260,7 @@ addEventListener('error', e => {
 <script src="break-reminders.js"></script>
 <script src="whats-new.js"></script>
 <script src="peak-hours.js"></script>
+<script src="random-outfit.js"></script>
 <script src="companions.js"></script>
 <script src="friendship.js"></script>
 <script src="pair-chat.js"></script>
@@ -285,6 +286,8 @@ addEventListener('error', e => {
 //   setQuotaStyle(s)        额度怎么显示：'text' 文字（默认）/ 'bars' 额度条（quota-bars.js）
 //   setPeakStyle(s)         额度栏怎么显示峰谷时段：'bar' 时间条（默认）/ 'text' 一行文字 / 'off'（只对 peak-hours.js 里有规则的角色）
 //   setPeakSkins(map)       按时段换衣服的设置 { 角色: { peak: 皮肤, valley: 皮肤 } }（'' = 原版，没写 = 不换）
+//   setRandomOutfit(on)     随机换衣服：她退场以后悄悄换一套，下次出来就是新的（设置里的开关，默认关）
+//   setCodexResets(on) / setGeminiResets(on)   重置提醒（默认关）
 //   handleClick(kind)       单击 = pat（摸摸头），右键菜单「戳一下」= poke
 //   playEgg(force)          彩蛋
 //   多桌宠（设置「几个 AI 各显示一只」，默认关）：setRole、setMultiPets、setForeground、setRunning、applyClientState、
@@ -316,7 +319,6 @@ const LOCAL_LINES = {
   remindSit: ['坐好久啦，起来走走～', '站起来伸个懒腰吧！', '起来活动一下，我等你～', '腰酸了吧？起来动一动'],
   remindWater: ['喝口水吧～', '该喝水啦，咕嘟咕嘟', '杯子空了没？去倒点水', '休息一下，喝口水再继续'],
 }
-Object.assign(LOCAL_LINES, CodexResets.LINES)   // 重置提醒的默认台词（角色自己写了同名键就用角色的）
 // 新加的姿态还没画立绘时，先用哪张顶上
 const POSE_FALLBACK = { compact: 'writing', reset: 'happy', feast: 'eat', sorry: 'listening', asking: 'listening', update: 'happy', bye: 'happy',
   reset_check: 'thinking', reset_bell: 'reset', reset_hope: 'happy', reset_maybe: 'hum', reset_nope: 'sulk',   // Codex 重置提醒（见 codex-resets.js）
@@ -642,45 +644,82 @@ setInterval(() => {
   if (r.say) remindBreak(r.say)
 }, 60000)
 
-// ---- Codex 重置提醒（设置里默认关；数据来自第三方网站 codex-resets.com，判断见 codex-resets.js）----
-// 只对 GPT 生效：官方提前宣布了重置，额度下方多一行；右键「会重置吗？」（外壳调 askReset）她按预测分档回答；
-// 出现新的强预测 / 新宣布，她闲着时主动说一次。连不上那个网站时安静失败（国内网络常见）
-const RESETS_URL = 'https://codex-resets.com/api/v1/status'
-let resetsOn = false, resetsData = null, resetsAt = 0, resetsTimer = null, codexResetSeenAt = 0, resetsWaiting = false
-let devResetsSaved = null   // 开发者控制台预演中：预演前的真实开关（见 devResetsPlay）
-function setCodexResets(on) {
+// ---- 重置提醒（设置里 Codex、Gemini 各一个开关，默认关；数据来自第三方网站 codex-resets.com、gemini-resets.com，判断见 codex-resets.js）----
+// 只对 GPT、Gemini 生效，各看各的：官方宣布了重置（Gemini 多半是刚重置完），额度下方多一行；右键「会重置吗？」（外壳调 askReset）她按档回答；
+// 有新消息时，她闲着主动说一次。连不上那个网站时安静失败（国内网络常见）。
+// 联网只由主桌宠查。GPT / Gemini 站在旁边（额外那只）时，主桌宠把查到的记在共用的 localStorage 里、写明归哪只（shareResets），那只自己读来显示和说（takeResets）；
+// 她不在桌面上、开着「合并显示各家额度」时，写在主桌宠的额度表下面
+const newResets = () => ({ on: false, data: null, at: 0, timer: null, seenAt: 0, waiting: false })   // seenAt：我们自己看到额度重置的时间（秒）
+const resets = Object.fromEntries(Object.keys(CodexResets.SITES).map(id => [id, newResets()]))
+let devResetsSaved = null   // 开发者控制台预演中：{ id, on } 预演前的真实开关（见 devResetsPlay）
+const resetsRehearsing = id => devResetsSaved?.id === id
+const setCodexResets = on => setResets('gpt', on)
+const setGeminiResets = on => setResets('gemini', on)
+function setResets(id, on) {
   if (role !== 'main') return   // 额外那只不查、不提醒（只该做一次的事，见「多桌宠」）
-  resetsOn = !!on
-  clearTimeout(resetsTimer)
-  if (!resetsOn) { resetsData = null; resetsAt = 0; renderQuota(); return }
-  pollResets()
+  const s = resets[id]
+  s.on = !!on
+  clearTimeout(s.timer)
+  if (!s.on) { s.data = null; s.at = 0; renderQuota(); shareResets(); return }
+  shareResets()   // 上次退出时留下的先换掉
+  pollResets(id)
 }
-// 查一次：成功更新 resetsData。返回 { ok: 这次查到了没有, wait: 下次多久后再查（毫秒）}。
+const RESETS_SHARED = 'crosspet-resets-shared'
+let resetsShared = null   // 上次写的 / 读到的那份（原文），没变就不动
+const resetsPet = id => (role === 'main' && id !== mainCharacter() && companionsState?.pets.find(p => p.character === id && p.quota)?.id) || null   // 归哪只额外的显示
+function shareResets() {
+  if (role !== 'main') return
+  const out = {}
+  for (const [id, s] of Object.entries(resets)) if (s.on && !resetsRehearsing(id)) out[id] = { data: s.data, seenAt: s.seenAt, pet: resetsPet(id) }
+  const raw = JSON.stringify(out)
+  if (raw === resetsShared) return
+  resetsShared = raw
+  try { localStorage.setItem(RESETS_SHARED, raw) } catch {}
+  renderQuota()   // 她刚站出来 / 刚走：主桌宠额度表下面那行跟着收起 / 出来
+}
+function takeResets() {
+  if (role !== 'companion' || !resets[charId] || leavingNow || document.body.classList.contains('parked')) return
+  let raw = null
+  try { raw = localStorage.getItem(RESETS_SHARED) } catch {}
+  const key = charId + (raw || '')
+  if (key !== resetsShared) {
+    resetsShared = key
+    let mine = null
+    try { mine = JSON.parse(raw)?.[charId] } catch {}
+    const s = resets[charId], on = !!mine && !!roleInfo?.id && mine.pet === roleInfo.id
+    Object.assign(s, { on, data: on ? mine.data : null, seenAt: on ? mine.seenAt || 0 : 0 })
+    renderQuota()
+  }
+  announceReset()
+}
+setInterval(() => { if (role === 'main') shareResets(); else takeResets() }, 5000)
+// 查一次：成功更新 data。返回 { ok: 这次查到了没有, wait: 下次多久后再查（毫秒）}。
 // 失败时保留上次查到的（额度下方那一行、主动提醒照用：官方宣布不会因为断网就失效），但问她时照实说连不上
-async function fetchResets() {
-  if (role !== 'main') return { ok: false, wait: 10 * 60 * 1000 }
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000)
+async function fetchResets(id) {
+  const s = resets[id], ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000)
   const fail = { ok: false, wait: 10 * 60 * 1000 }
   try {
-    const r = await fetch(RESETS_URL, { signal: ctl.signal, cache: 'no-store' })
+    const r = await fetch(CodexResets.SITES[id].url, { signal: ctl.signal, cache: 'no-store' })
     if (r.status === 429) return { ok: false, wait: (parseInt(r.headers.get('Retry-After'), 10) || 1800) * 1000 }
     if (!r.ok) return fail
-    const d = CodexResets.parse(await r.json())
+    const d = CodexResets.parse(await r.json(), id)
     if (!d) return fail
     // 查的途中关了开关、或开发者控制台正在用假数据预演（开始预演前发出的查询这时才回来）：不写回
-    if (resetsOn && !devResetsSaved) { resetsData = d; resetsAt = Date.now() }
+    if (s.on && !resetsRehearsing(id)) { s.data = d; s.at = Date.now() }
     return { ok: true, wait: 30 * 60 * 1000 }
   } catch { return fail } finally { clearTimeout(timer) }
 }
-async function pollResets() {
+async function pollResets(id) {
   if (role !== 'main') return
-  clearTimeout(resetsTimer)
-  const { wait } = await fetchResets()
-  if (!resetsOn || devResetsSaved) return   // 关了，或正在预演（演完 devResetsDone 会重新开始查）
+  const s = resets[id]
+  clearTimeout(s.timer)
+  const { wait } = await fetchResets(id)
+  if (!s.on || resetsRehearsing(id)) return   // 关了，或正在预演（演完 devResetsDone 会重新开始查）
   renderQuota()
+  shareResets()
   announceReset()
-  clearTimeout(resetsTimer)   // 查的途中问她时可能已经续过一个定时：只留一个
-  resetsTimer = setTimeout(pollResets, wait)
+  clearTimeout(s.timer)   // 查的途中问她时可能已经续过一个定时：只留一个
+  s.timer = setTimeout(() => pollResets(id), wait)
 }
 function resetsTold(add) {
   let list = []
@@ -690,11 +729,11 @@ function resetsTold(add) {
 }
 // 挑一句台词填空：句子里用到的数据（概率、窗口……）这次没有，就只挑不含它的句子（角色的都不行就退回默认句，见 usableLines）
 function pickLine(key, vars) {
-  return CodexResets.fill(pick(CodexResets.usableLines(linesOf(key), key, vars)), vars)
+  return CodexResets.fill(pick(CodexResets.usableLines(linesOf(key), key, vars, charId)), vars)
 }
 // data：按哪份数据回答（null = 连不上那个网站）
-function tellReset(data = resetsData) {
-  const a = CodexResets.answer(data, Date.now() / 1000, codexResetSeenAt)
+function tellReset(data = resets[charId]?.data) {
+  const a = CodexResets.answer(data, Date.now() / 1000, resets[charId]?.seenAt)
   show(a.pose, true)
   say(pickLine(a.key, a.vars))
   clearTimeout(revertTimer)
@@ -702,66 +741,74 @@ function tellReset(data = resetsData) {
 }
 // 右键「会重置吗？」：先想一下，每次都现查（是你点的、不常点，查一次不费事）；这次没查到就照实说连不上，不拿旧结果顶替
 async function askReset() {
-  if (role !== 'main') return
-  if (!resetsOn || charId !== 'gpt' || egg || characterTimer) return
+  const id = charId, s = resets[id]
+  if (!s?.on || egg || characterTimer) return
   const generation = characterGeneration
   clearTimeout(revertTimer)
   show('reset_check', true)   // 刷手机查一下（没画就是 thinking）
   say(pick(linesOf('thinking') || ['……']))
   const started = Date.now()
   let ok = true
-  if (!devResetsSaved) {   // 开发者控制台预演：用它给的假数据，不联网
-    const r = await fetchResets()
+  if (!resetsRehearsing(id)) {   // 开发者控制台预演：用它给的假数据，不联网
+    const r = await fetchResets(id)
     ok = r.ok
-    if (resetsOn) { clearTimeout(resetsTimer); resetsTimer = setTimeout(pollResets, r.wait); renderQuota() }   // 问的途中关了开关：不再续上定时
+    if (s.on) { clearTimeout(s.timer); if (role === 'main') s.timer = setTimeout(() => pollResets(id), r.wait); renderQuota() }   // 问的途中关了开关：不再续上定时；定时查只归主桌宠
   }
   await new Promise(r => setTimeout(r, Math.max(0, 1200 - (Date.now() - started))))   // 至少想 1.2 秒：一下子就查完、或一下子就连不上时也看得见她在想
-  if (charId === 'gpt' && generation === characterGeneration && !egg && !characterTimer) tellReset(ok ? resetsData : null)
+  if (charId === id && generation === characterGeneration && !egg && !characterTimer) tellReset(ok ? s.data : null)
 }
-// 主动说一次：只在她是 GPT、闲着时说；不是 GPT 就等 setCharacter 切到 GPT 时再调
+// 主动说一次：只在她是 GPT / Gemini、闲着时说；不是就等 setCharacter 切过来时再调
 function announceReset() {
-  if (role !== 'main') return
-  if (!resetsOn || charId !== 'gpt' || resetsWaiting) return
-  const a = CodexResets.toAnnounce(resetsData, Date.now() / 1000, codexResetSeenAt, resetsTold())
+  const id = charId, s = resets[id]
+  if (!s?.on || s.waiting) return
+  const due = () => CodexResets.toAnnounce(s.data, Date.now() / 1000, s.seenAt, resetsTold())
+  const a = due()
   if (!a) return
-  resetsWaiting = true
+  s.waiting = true
   let tries = 0
   const attempt = () => {
     // 等的途中过期了、宣布已经执行了：不说了
-    if (!resetsOn || charId !== 'gpt' || $('stage').classList.contains('swap') || CodexResets.toAnnounce(resetsData, Date.now() / 1000, codexResetSeenAt, resetsTold())?.id !== a.id) { resetsWaiting = false; return }
+    if (!s.on || charId !== id || $('stage').classList.contains('swap') || due()?.id !== a.id) { s.waiting = false; return }
     // 闲着才说：额度紧张时她的待机样子是 tired、闲久了会睡着，这时也算闲着（重置的消息这时最有用）；
     // tired / sleeping 时气泡里一直挂着「额度快用完了」「zZz」这种待机台词，可以直接盖过去，不用等它收起
     const resting = pose === 'idle' || pose === 'tired' || pose === 'sleeping'
     const quiet = $('bubble').classList.contains('hide') || pose !== 'idle'
     if (resting && quiet && !egg && aiActivity() !== 'work') {
-      resetsWaiting = false; resetsTold(a.id); tellReset(); return
+      s.waiting = false; resetsTold(a.id); tellReset(); return
     }
-    if (++tries < 30) setTimeout(attempt, 20000); else resetsWaiting = false
+    if (++tries < 30) setTimeout(attempt, 20000); else s.waiting = false
   }
   setTimeout(attempt, 3000)
 }
 // 开发者控制台「重置提醒」场景：不联网，用假数据演一档（data 是接口原样的 JSON，null = 连不上）；devResetsDone 恢复真实的
 function devResetsPlay(data) {
-  if (!devResetsSaved) devResetsSaved = { on: resetsOn }
-  resetsOn = true; clearTimeout(resetsTimer)
-  resetsData = data ? CodexResets.parse(data) : null; resetsAt = Date.now()
+  const id = devResetsSaved?.id || charId, s = resets[id]
+  if (!s) return
+  if (!devResetsSaved) devResetsSaved = { id, on: s.on }
+  s.on = true; clearTimeout(s.timer)
+  s.data = data ? CodexResets.parse(data, id) : null; s.at = Date.now()
   renderQuota(); askReset()
 }
 function devResetsDone() {
   if (!devResetsSaved) return
-  const was = devResetsSaved.on; devResetsSaved = null
-  resetsOn = false; setCodexResets(was)
+  const { id, on } = devResetsSaved; devResetsSaved = null
+  resets[id].on = false; setResets(id, on)
 }
-// 额度下方那一行（只在官方宣布、还没执行时有）
+// 额度下方那一行（官方宣布了还没执行，或刚重置过时有）
 function appendResetNotice(el) {
-  if (!resetsOn || charId !== 'gpt') return
-  const t = CodexResets.notice(resetsData, codexResetSeenAt, Date.now() / 1000)
-  if (!t) return
-  const line = document.createElement('div')
-  line.className = 'notice'
-  line.textContent = t
-  if (el.classList.contains('agg')) line.style.gridColumn = '1 / -1'   // 合并显示时是表格：这一行横跨整张表，放在最下面
-  el.appendChild(line)
+  const agg = el.classList.contains('agg')
+  for (const [id, s] of Object.entries(resets)) {
+    const own = id === charId
+    if (!s.on || (!own && (!agg || !quota[id] || resetsPet(id)))) continue   // 别人的只写在合并的额度表下面；她自己站在旁边时由她显示
+    const t = CodexResets.notice(s.data, s.seenAt, Date.now() / 1000)
+    if (!t) continue
+    const line = document.createElement('div')
+    line.className = 'notice'
+    line.textContent = own ? t : `${manifest?.characters?.[id]?.name || id} ${t}`
+    if (agg) line.style.gridColumn = '1 / -1'   // 合并显示时是表格：这一行横跨整张表，放在最下面
+    el.appendChild(line)
+    if (!own && footOver()) line.remove()   // 底栏放不下就不写别人的，不把人物顶上去
+  }
 }
 // ---- 峰谷时段（peak-hours.js）：额度栏下面画今天的时间条，或者一行文字；按时段换衣服见 checkPeakOutfits ----
 let peakStyle = 'bar', devPeakShift = 0
@@ -871,6 +918,31 @@ function checkPeakOutfits(startup) {
   }
 }
 peakTick()
+
+// ---- 随机换衣服（设置里「随机换衣服」，默认关；判断在 random-outfit.js）----
+// 趁她不在桌面上时悄悄换好，下次出来就是新的一套：不会当着你的面换来换去，你手动挑的也能一直穿到她退场。
+// 启动时正站着的那只换一次（上次退出时来不及换）。只从已经下载的里面挑；设了峰谷换装的角色归峰谷管
+let randomOutfit = false, outfitStage = RandomOutfit.fresh()
+function setRandomOutfit(on) {
+  if (role !== 'main') return
+  const startup = setRandomOutfit.called !== true
+  setRandomOutfit.called = true
+  randomOutfit = !!on; outfitStage = RandomOutfit.fresh()
+  if (startup && randomOutfit) setTimeout(() => { if (randomOutfit && !peakBusy()) rollOutfit(mainCharacter()) }, 1800)   // 同峰谷换装：等角色恢复好
+}
+function rollOutfit(id) {
+  if (peakSkins?.[id] && Object.keys(peakSkins[id]).length) return
+  const skin = RandomOutfit.choose(manifest?.characters?.[id])
+  if (skin !== null) toShell({ wear: { id, skin } })
+}
+setInterval(() => {
+  if (role !== 'main' || !randomOutfit || !manifest || egg || characterTimer || devActive) return
+  const onStage = [charId, mainCharacter(), ...(companionsState?.pets || []).map(p => p.character)].filter(Boolean)
+  const r = RandomOutfit.step(outfitStage, onStage, Date.now())
+  outfitStage = r.state
+  if (r.roll) rollOutfit(r.roll)
+}, 5000)
+
 // 开发者控制台「峰谷换装」场景：把时间挪到 at（毫秒时间戳，切换点前几秒），用真实的「高峰穿 / 空闲穿」设置演；
 // 记号放内存（不动真的），devPeakDone 恢复时间、换回原来的衣服
 let devPeakSaved = null
@@ -1119,7 +1191,7 @@ function setCharacter(id, quiet) {
     if (quiet) say('')
     else arrivalGreeting(id, c, busy)
     renderQuota()
-    if (id === 'gpt') characterTimeout(announceReset, 2000)   // 不是 GPT 时攒下的重置提醒，切过来再说
+    if (resets[id]) characterTimeout(announceReset, 2000)   // 不是 GPT / Gemini 时攒下的重置提醒，切过来再说
     const pend = pendingCelebration[id]
     if (pend && Date.now() - pend.at < 10 * 60 * 1000) characterTimeout(() => celebrate(id, pend.ev), 1200)
     // 新立绘加载好再淡入，避免先看到空白（名字、气泡一起出来）
@@ -2737,7 +2809,7 @@ function showQuota(id, q) {
   quota[id] = q
   const ev = quotaEvent(id, q)
   // 官方宣布之后真的重置了：额度下方那一行收起。开发者控制台演「额度提前 reset」用的是假额度，不算（不然真实的宣布会被当成已经执行了）
-  if (ev === 'reset' && id === 'gpt' && !devActive) codexResetSeenAt = Date.now() / 1000
+  if (ev === 'reset' && resets[id] && !devActive) { resets[id].seenAt = Date.now() / 1000; shareResets() }
   if (ev) celebrate(id, ev)
   if (egg) return
   if (id === charId || quotaAggregate || standsIn(id)) renderQuota()   // 聚合 / 代演时别家额度变了也要重画

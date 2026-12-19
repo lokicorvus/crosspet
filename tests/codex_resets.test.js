@@ -168,3 +168,29 @@ test('没有 reset_type 的旧数据照旧当直接重置', () => {
   const l = latestAt(NOW - 2 * 3600); delete l.reset_type
   assert.strictEqual(R.answer(R.parse(base({ latest_reset: l })), NOW, 0).tier, 'recent')
 })
+
+// ---- Gemini（gemini-resets.com，同一套接口；形状照 2026-12-19 的真实返回）----
+const gem = (hoursAgo, extra = {}) => R.parse({ data: { scheduled_reset: null, active_watch: null, stats: { days_since_last: 13, avg_interval_days: 11 },
+  latest_reset: { id: 'g1', kind: 'reset', reset_type: 'full', scope: 'all', verification: 'curated', usable_until: null, announced_at: new Date((NOW - hoursAgo * 3600) * 1000).toISOString(), ...extra } } }, 'gemini')
+
+test('Gemini：重置后 24 小时内都算刚重置过（Codex 是 5 小时）', () => {
+  assert.strictEqual(R.notice(gem(2), 0, NOW), '✨ 2 小时前官方重置过')
+  assert.strictEqual(R.answer(gem(23), NOW, 0).key, 'resetRecent')
+  assert.deepStrictEqual(R.toAnnounce(gem(23), NOW, 0, []), { id: 'r:g1' })
+  assert.strictEqual(R.toAnnounce(gem(23), NOW, 0, ['r:g1']), null)
+  assert.strictEqual(R.notice(gem(25), 0, NOW), '')
+})
+
+test('Gemini：没核实的、只给付费套餐的要标出来', () => {
+  assert.strictEqual(R.notice(gem(2, { verification: 'provisional' }), 0, NOW), '✨ 2 小时前官方重置过（待核实）')
+  assert.strictEqual(R.answer(gem(2, { verification: 'provisional' }), NOW, 0).key, 'resetRecentUnsure')
+  assert.strictEqual(R.notice(gem(2, { scope: 'all paid plans' }), 0, NOW), '✨ 2 小时前官方重置过（付费套餐）')
+  assert.strictEqual(R.notice(gem(2, { scope: 'all plans, paid and free' }), 0, NOW), '✨ 2 小时前官方重置过')
+})
+
+test('Gemini：平时回答上次是几天前，整数天不带小数；默认台词不提 Codex', () => {
+  const a = R.answer(gem(13 * 24), NOW, 0)
+  assert.deepStrictEqual([a.key, a.vars], ['resetNone', { since: '13', avg: '11' }])
+  assert.strictEqual(R.fill(R.usableLines(null, a.key, a.vars, 'gemini')[0], a.vars), '最近没动静。上次重置是 13 天前，平均 11 天一次。')
+  for (const key of Object.keys(R.LINES)) for (const l of R.usableLines(null, key, { ago: '', when: '', chance: 1, window: '', since: '', avg: '' }, 'gemini')) assert.ok(l && !l.includes('Codex'), key)
+})

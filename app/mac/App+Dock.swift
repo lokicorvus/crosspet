@@ -44,6 +44,8 @@ extension App {
         return s
     }
     var codexResets: Bool { defaults.bool(forKey: "codexResets") }   // Codex 重置提醒（默认关，数据来自 codex-resets.com）
+    var geminiResets: Bool { defaults.bool(forKey: "geminiResets") }   // Gemini 重置提醒（默认关，数据来自 gemini-resets.com）
+    var randomOutfit: Bool { defaults.bool(forKey: "randomOutfit") }   // 随机换衣服（默认关，判断在网页层 random-outfit.js）
     /// 省电模式（默认关）：特效每秒 15 帧、闲着 10 秒就停（平时 30 帧、30 秒）
     var powerSave: Bool { defaults.bool(forKey: "powerSave") }
     /// 不睡觉（默认关）：闲太久、AI 会话结束都不睡，判断在网页（setNeverSleep）
