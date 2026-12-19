@@ -854,25 +854,64 @@ ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermissi
                         "ask_user_question", "document_review", "browser_interaction")
 
 
+def _pose_rule_match(rule, t):
+    """
+    判断一条 pose 规则是否命中工具名 t。
+    :param rule: 规则字典。
+    :param t: 小写工具名。
+    :return: bool。无副作用。
+    支持 substring/prefix/regex/equals 与 input_substring（查 tool_input，钩子全局）。
+    """
+    value = rule.get("value")
+    values = value if isinstance(value, list) else [value]   # value 统一成数组
+    match = rule.get("match")
+    if match == "equals":
+        return t in values
+    if match == "prefix":
+        return any(t.startswith(v) for v in values)
+    if match == "substring":
+        return any(v in t for v in values)
+    if match == "regex":
+        return any(re.search(v, t) for v in values)
+    if match == "input_substring":          # 特例：工具参数里带 image_gen（用脚本生图）
+        try:
+            return any(v in tool_input for v in values)   # tool_input 是钩子全局（:829）
+        except Exception:
+            return False
+    return False
+
+
 def pose_for_tool(t: str) -> str:
+    """
+    工具名 → 姿态。优先读共享表 pose-map.json（数据目录，装机时复制）；读不到回退内置规则（旧装机不坏）。
+    :param t: 小写工具名。
+    :return: 姿态名字符串。副作用：可能读一次数据目录的小 JSON 表。
+    """
+    # 先试共享表（单一事实源）；表缺失/损坏/为空都落到下面的内置回退
+    try:
+        table = json.loads((app_data / "pose-map.json").read_text(encoding="utf-8"))
+        rules = table.get("rules")
+        if isinstance(rules, list) and rules:
+            for rule in rules:
+                if isinstance(rule, dict) and _pose_rule_match(rule, t):
+                    return str(rule.get("pose") or "running")
+            return "running"                 # 表内无命中 → 兜底 running
+    except Exception:
+        pass
+    # ---- 内置回退（v1.4.3 原规则，顺序与特例不变；对拍/旧装机用）----
     if t in ASKING_TOOLS:
         return "asking"
-    # 画图：Codex 内置 image_gen 工具，或用脚本 image_gen.py 生成
     if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or "image_gen" in tool_input:
         return "drawing"
-    # MiniMax Code 自带的生图、生视频（image_synthesize、gen_videos、batch_text_to_video……）
     if t in ("image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"):
         return "drawing"
-    # MiniMax Code：看图 / 看视频 / 听音频（images_understand……）、在本地代码里语义搜索、代码审查，都算看资料；
-    # 派给别的智能体的活（assignment_create……）算派小帮手（名字里的 create 别当成写文件）
     if t.endswith("_understand") or t in ("workspace_semantic_search", "code_review"):
         return "reading"
     if t.startswith("assignment_"):
         return "delegating"
-    # Hermes Agent：在本地找文件 / 翻历史会话 / 看终端输出 / 看图，都算看资料（名字里带 search，别当成上网搜）
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"
-    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):   # zoom_image：Qwen Code 放大看图；LS：TRAE 列目录
+    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):
         return "reading"
     if t in ("read_url_content",) or t.startswith("browser"):
         return "searching"
