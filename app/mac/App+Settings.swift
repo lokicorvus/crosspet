@@ -108,6 +108,12 @@ extension App {
 
     /// 桌宠页面发来的消息：「新功能」卡片点了「去看看」→ 打开设置停在「新功能」页
     func handlePet(_ body: Any) {
+        if let d = body as? [String: Any], d["taskDone"] as? Bool == true {
+            if ready && !pauseRealEvents && !screensAsleep && !userHidden && !hiddenForFullscreen && defaults.bool(forKey: "taskSound") {
+                sounds.play(.done, at: root)
+            }
+            return
+        }
         if let d = body as? [String: Any], let standby = d["agentStandby"] as? Bool {
             if ready && followAgentVisibility { setAgentStandby(standby) }
             return
@@ -131,7 +137,9 @@ extension App {
         if let w = settingsWindow {
             if let tab { settingsWeb?.evaluateJavaScript("showTab(\(quote(tab)))", completionHandler: nil) }
             NSApp.activate(ignoringOtherApps: true)
+            if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
+            settingsVisibilityChanged()
             return
         }
         pendingSettingsTab = tab
@@ -153,6 +161,7 @@ extension App {
         w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+        settingsVisibilityChanged()
     }
 
     func settingsState() -> [String: Any] {
@@ -163,6 +172,7 @@ extension App {
             "gptQuota": defaults.bool(forKey: "gptQuota"), "agyQuota": defaults.bool(forKey: "agyQuota"), "agyQuotaMode": agyQuotaMode, "gptQuotaNote": codexNote,
             "login": SMAppService.mainApp.status == .enabled,
             "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
+            "cardSounds": sounds.cardSounds, "taskSound": defaults.bool(forKey: "taskSound"),
             "sitRemind": defaults.bool(forKey: "sitRemind"), "sitEvery": breakEvery("sitEvery", 45), "waterRemind": defaults.bool(forKey: "waterRemind"), "waterEvery": breakEvery("waterEvery", 60),
             "hideHotkey": hideHotkey, "hotkeyFailed": hotkeyFailed, "hotkeys": [["id": "off", "label": "不用快捷键"]] + Self.hotkeyChoices.map { ["id": $0.id, "label": $0.label] },
             "followAgentVisibility": followAgentVisibility, "hermesFallback": hermesFallback,

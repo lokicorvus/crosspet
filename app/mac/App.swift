@@ -86,7 +86,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
             syncCompanionWindows()
         }
     }
-    var userHidden: Bool { petVisibility != .visible }
+    // 在设置里可以预览待命中的桌宠，手动隐藏始终优先。预览不修改原来的待命状态。
+    var userHidden: Bool { petVisibility == .manual || (petVisibility == .standby && !previewingSettings) }
     var hotKeyRef: EventHotKeyRef?
     var hotKeyHandlerInstalled = false
     var hotkeyFailed = false
@@ -159,6 +160,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var eggAllowed = true                     // 有别的桌宠在场时页面发 false：右键「召唤彩蛋」变灰
     var friendshipRows: [Any] = []            // 主桌宠页面最后一次发来的友谊行，设置页显示
     // 卡册（App+Cards.swift）
+    let sounds = PetSounds()
     var cardsWindow: NSWindow?
     var cardsWeb: WKWebView?
     var cardsTest = false                     // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）

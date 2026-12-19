@@ -75,6 +75,17 @@ static class Program
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
             && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
+        var aiExes = new HashSet<string>(bundled.Keys, StringComparer.OrdinalIgnoreCase);
+        var aiNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ChatGPT Classic", "Ollama" };
+        Check("设置中只提供 AI 应用，兼容中文标签、启动器和商店应用",
+            DesktopApps.IsAITarget("编程助手", "QODER.EXE", aiExes, aiNames)
+            && DesktopApps.IsAITarget("Claude", "claude.exe", aiExes, aiNames)
+            && DesktopApps.IsAITarget("ChatGPT Classic", "", aiExes, aiNames)
+            && !DesktopApps.IsAITarget("Mail", "mail.exe", aiExes, aiNames)
+            && !DesktopApps.IsAITarget("Claude Code URL Handler", "handler.exe", aiExes, aiNames));
+        Check("调整设置时临时置顶，退出预览恢复普通层级",
+            ZOrderRule.Top("normal", false, false, true) && ZOrderRule.Top("ai", false, false, true)
+            && !ZOrderRule.Top("ai", false, false, false));
         Check("自选应用：普通程序记下可执行文件", DesktopApps.Listable("Zed", @"C:\Apps\Zed.exe", "", "Zed.App", out var exe) && exe == "zed.exe");
         Check("自选应用：带参数的快捷方式列出来，但不认窗口", DesktopApps.Listable("Gmail", @"C:\chrome_proxy.exe", "--app-id=x", "Chrome.x", out exe) && exe == "");
         Check("自选应用：商店应用列出来", DesktopApps.Listable("Claude", null, null, "Claude_x!App", out exe) && exe == "claude.exe");

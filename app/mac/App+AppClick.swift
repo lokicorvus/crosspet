@@ -47,18 +47,28 @@ extension App {
     /// { 角色 id: { id: bundle id, name } }，没选过的不在里面
     var appTargets: [String: [String: String]] { defaults.dictionary(forKey: "appTargets") as? [String: [String: String]] ?? [:] }
 
-    /// 这台 Mac 上装的程序，按名字排；「应用程序」文件夹里再往下看一层（实用工具、厂商文件夹）
-    static func installedApps(in roots: [String] = ["/Applications", "/System/Applications", NSHomeDirectory() + "/Applications"]) -> [[String: String]] {
+    /// 只列桌面 AI。优先认已绑定的包名，补充没有自动跟随规则的独立客户端。
+    static func isAITarget(_ id: String, name: String, mapped: Set<String>, names: Set<String>) -> Bool {
+        if mapped.contains(id) || knownDesktopBundles.contains(id) { return true }
+        if isQoder(id) || (id.hasPrefix("com.workbuddy.") && !id.lowercased().contains("helper")) { return true }
+        return names.contains(name.lowercased())
+    }
+
+    static func installedApps(mapped: Set<String>, names: Set<String>, in roots: [String] = ["/Applications", NSHomeDirectory() + "/Applications"]) -> [[String: String]] {
         let fm = FileManager.default
         var out: [[String: String]] = [], seen: Set<String> = [Bundle.main.bundleIdentifier ?? ""]
         func scan(_ dir: String, _ deeper: Bool) {
             for name in (try? fm.contentsOfDirectory(atPath: dir)) ?? [] where !name.hasPrefix(".") {
                 let path = dir + "/" + name
                 if !name.hasSuffix(".app") { if deeper { scan(path, false) }; continue }
-                guard let id = NSDictionary(contentsOfFile: path + "/Contents/Info.plist")?["CFBundleIdentifier"] as? String, seen.insert(id).inserted,
-                      NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil else { continue }   // 这台机器上用不了的系统程序（如启动转换助理）查不到，不列
+                guard let id = NSDictionary(contentsOfFile: path + "/Contents/Info.plist")?["CFBundleIdentifier"] as? String,
+                      !seen.contains(id) else { continue }
                 let shown = fm.displayName(atPath: path)
-                out.append(["id": id, "name": shown.hasSuffix(".app") ? String(shown.dropLast(4)) : shown])
+                let label = shown.hasSuffix(".app") ? String(shown.dropLast(4)) : shown
+                guard isAITarget(id, name: label, mapped: mapped, names: names),
+                      NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) != nil else { continue }
+                seen.insert(id)
+                out.append(["id": id, "name": label])
             }
         }
         for r in roots { scan(r, true) }
@@ -67,8 +77,11 @@ extension App {
 
     /// 设置页要程序列表：后台扫，扫完交回去
     func sendInstalledApps() {
+        let mapped = Set(appToCharacter.keys), file = root.appendingPathComponent("web/ai-apps.txt")
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let apps = App.installedApps()
+            let catalog = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+            let names = Set(catalog.split(whereSeparator: { $0.isNewline }).map { $0.lowercased() })
+            let apps = App.installedApps(mapped: mapped, names: names)
             guard let data = try? JSONSerialization.data(withJSONObject: apps), let text = String(data: data, encoding: .utf8) else { return }
             DispatchQueue.main.async {
                 self?.offeredApps = apps

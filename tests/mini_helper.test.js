@@ -137,3 +137,13 @@ test('autoSlots：自动排的放进格子，位置和桌面上的左右、前�
     })
   }
 })
+
+test('反重力自己的小帮手走跑步，其他皮肤和借原版图的仍然扑跳', () => {
+  const skin = {skin: 'gemini-antigravity', poses: { mini: ['antigravity/mini.webp'] }}
+  assert.equal(M.moveOf('gemini', skin), 'run')
+  assert.equal(M.moveOf('gemini', {...skin, poses: {}}), 'pounce')
+  assert.equal(M.moveOf('gemini', {...skin, skin:'gemini-magician'}), 'pounce')
+  const opts = {manifest: {characters: {gemini:skin}}}
+  assert.equal(M.crew('gemini', opts)[0].move, 'run')
+  assert.equal(M.crew('gemini', {...opts, slots: ['', 'gemini']})[0].move, 'run')
+})

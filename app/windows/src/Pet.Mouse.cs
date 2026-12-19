@@ -104,8 +104,19 @@ namespace CrossPet
         List<Dictionary<string, object>> offeredApps = new List<Dictionary<string, object>>();   // 最近一次交给设置页的程序列表
 
         /// <summary>这台电脑上装的程序（开始菜单里的，含商店应用），按名字排</summary>
-        static List<Dictionary<string, object>> InstalledApps()
+        static List<Dictionary<string, object>> InstalledApps(bool aiOnly = false)
         {
+            // 已经保存的旧绑定仍可以按原 id 启动，只有设置候选列表需要过滤。
+            var mapped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (aiOnly)
+            {
+                var map = Store.ReadJson(Store.AppMap) ?? Store.ReadJson(Path.Combine(Store.Install, "apps.json"));
+                if (map != null) foreach (var kv in map)
+                    if (kv.Value is string role && !string.IsNullOrWhiteSpace(role)) mapped.Add(kv.Key);
+                var text = Store.ReadText(Path.Combine(Store.Install, "web", "ai-apps.txt")) ?? "";
+                names.UnionWith(text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            }
             var list = new List<Dictionary<string, object>>();
             var seen = new HashSet<string>();
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true));
@@ -115,7 +126,9 @@ namespace CrossPet
                 {
                     string id = item.ExtendedProperty("System.AppUserModel.ID") as string, name = (string)item.Name;
                     if (!DesktopApps.Listable(name, item.ExtendedProperty("System.Link.TargetParsingPath") as string,
-                        item.ExtendedProperty("System.Link.Arguments") as string, id, out string exe) || !seen.Add(id)) continue;
+                        item.ExtendedProperty("System.Link.Arguments") as string, id, out string exe)) continue;
+                    if (aiOnly && !DesktopApps.IsAITarget(name, exe, mapped, names)) continue;
+                    if (!seen.Add(id)) continue;
                     list.Add(new Dictionary<string, object> { ["id"] = id, ["name"] = name, ["exe"] = exe });
                 }
                 catch (System.Runtime.InteropServices.COMException) { }
@@ -128,7 +141,7 @@ namespace CrossPet
         {
             try
             {
-                var apps = await Task.Run(() => InstalledApps());
+                var apps = await Task.Run(() => InstalledApps(aiOnly: true));
                 offeredApps = apps;
                 settings?.Run($"setApps({Store.Json.Serialize(apps)})");
             }

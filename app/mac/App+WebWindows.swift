@@ -3,6 +3,14 @@ import WebKit
 
 // 三个独立窗口共用 App 作为弱代理。用完就拆掉网页消息通道，避免每次打开都留下一份监听。
 extension App: NSWindowDelegate {
+    func windowDidMiniaturize(_ notification: Notification) {
+        if let w = notification.object as? NSWindow, w === settingsWindow { settingsVisibilityChanged() }
+    }
+
+    func windowDidDeminiaturize(_ notification: Notification) {
+        if let w = notification.object as? NSWindow, w === settingsWindow { settingsVisibilityChanged() }
+    }
+
     func windowWillClose(_ notification: Notification) {
         guard let window = notification.object as? NSWindow else { return }
         if window === settingsWindow {
@@ -10,7 +18,9 @@ extension App: NSWindowDelegate {
             pendingSettingsTab = nil
             settingsWeb = nil
             settingsWindow = nil
+            settingsVisibilityChanged()
         } else if window === cardsWindow {
+            sounds.stop(cards: true)
             detachPage(cardsWeb, channel: "cards")
             cardsWeb = nil
             cardsWindow = nil

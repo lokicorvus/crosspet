@@ -79,7 +79,7 @@ namespace CrossPet
             if (cards == null)
             {
                 cards = new CardsWindow(this, env, test);
-                cards.Closed += () => { cards = null; _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
+                cards.Closed += () => { StopSound(true); cards = null; _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
             }
             cards.Show();
         }
@@ -106,6 +106,7 @@ namespace CrossPet
         /// cardsIndex → 取弹包索引；packGet / packCancel → 只收卡册的（kind 是 cards）</summary>
         internal void HandleCards(Dictionary<string, object> m, Action<string> run)
         {
+            if (m.TryGetValue("cardSound", out var sound) && sound is string cue) { CardSound(cue); return; }
             if (m.TryGetValue("cardsReady", out var r) && r is bool ready && ready)
             {
                 var states = cardsPackStates.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => $"; packState({Store.Json.Serialize(cardsPackStates[k])})");

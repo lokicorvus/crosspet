@@ -27,7 +27,20 @@ extension App {
         }
     }
 
-    var shouldFloat: Bool { layerMode == "always" || (layerMode == "ai" && (fullscreenOverride || aiActive)) }
+    // 设置本身会成为前台。预览只在窗口显示期间生效，关闭后使用刚选的层级。
+    var previewingSettings: Bool {
+        guard let w = settingsWindow else { return false }
+        return w.isVisible && !w.isMiniaturized
+    }
+
+    func settingsVisibilityChanged() {
+        guard panel != nil else { return }
+        checkFullscreen()
+        applyHiddenState()
+        applyLayer()
+    }
+
+    var shouldFloat: Bool { previewingSettings || layerMode == "always" || (layerMode == "ai" && (fullscreenOverride || aiActive)) }
 
     func applyLayer() {
         // 每次轮询（0.3 秒）都看：程序一进全屏，窗口列表马上就是全屏后的大小，但「切换空间」的通知要等动画放完才来，
@@ -41,7 +54,7 @@ extension App {
         let level: NSWindow.Level = top ? .floating : (layerMode == "ai" ? NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1) : .normal)
         guard panel.level != level else { return }
         // 原本被别的窗口挡着、要浮上来：先藏起来，换完层级再淡入（没被挡住就直接换，免得闪一下）
-        guard top, isCovered() else {
+        guard top, !previewingSettings, isCovered() else {
             panel.level = level
             if top { panel.orderFrontRegardless() } else if layerMode == "normal" { orderBelowFrontWindow() }
             return

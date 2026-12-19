@@ -65,9 +65,12 @@ test('连开综合包和专包逐包保底、判重，演出前只写一次本�
     assert.deepEqual(p.writes, [expected])
     assert.deepEqual(p.saves, [expected])
   }
+  const cues = [], send = p.ctx.chrome.webview.postMessage
+  p.ctx.chrome.webview.postMessage = msg => { if (msg.cardSound) cues.push(msg.cardSound); send(msg) }
   p.run("state=initial; current={list, m:{id:'CP-T'}}; Math.random=random; showSpread=verify; revealAll=()=>{}; openAll(); openAll()")
   assert.equal(p.writes.length, 1)
   assert.equal(p.saves.length, 1)
+  assert.deepEqual(cues,['deal'])
   assert.equal(p.run('CardsStore.packsLeft(state,"unknown")'), 1)
 })
 
@@ -141,4 +144,31 @@ test('正式背景随页面加载，专属背景切换后拒绝迟到的旧图',
   p.ctx.setBackground(null)
   pending[3].onload()
   assert.equal(p.els.desk.firstElementChild, undefined)
+})
+
+test('抽卡只在成功扣包后触发，跳过演出立即停止，静音或音频不可用不阻断发牌', () => {
+  const p = page(), events = []
+  p.ctx.chrome.webview.postMessage = msg => events.push(msg.cardSound || 'store')
+  p.run("current={m:{id:'CP-T'},list}; draft=null; drawOne=()=>draft; showSpread=()=>{}; openPack('all')")
+  assert.deepEqual(events, [])
+  p.ctx.draft = {state:Store.empty(),drawn:[]}
+  p.run("openPack('all'); $('skipFx').onclick(); cardSound('ssr')")
+  assert.deepEqual(events, ['store','pack','stop'])
+  p.run("fast=false; document.hidden=true; cardSound('lr')")
+  assert.equal(events.length, 3)
+  p.ctx.chrome.webview.postMessage = () => { throw Error('audio unavailable') }
+  assert.doesNotThrow(() => p.run("document.hidden=false; cardSound('tear')"))
+})
+
+test('连开不叠加普通卡翻牌声，正常逐张翻牌才为每张普通卡发声', async () => {
+  const p = page(), sounds = []
+  p.ctx.chrome.webview.postMessage = msg => { if (msg.cardSound) sounds.push(msg.cardSound) }
+  p.ctx.cards = Array.from({length:20}, () => ({ classList:element().classList,card:{tier:'R'} }))
+  p.ctx.setTimeout = setImmediate; p.ctx.clearTimeout = clearImmediate
+  p.run("$('spread').querySelectorAll=()=>cards")
+  await p.run('revealAll(true)')
+  assert.equal(sounds.length, 0)
+  p.ctx.cards = p.ctx.cards.slice(0,3)
+  await p.run('revealAll(false)')
+  assert.deepEqual(sounds,['flip','flip','flip'])
 })

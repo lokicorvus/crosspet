@@ -138,6 +138,7 @@ extension App {
     /// cardsIndex → 取弹包索引；packGet / packCancel → 只收卡册的（kind 是 cards），交给 cardPacks
     func handleCards(_ body: Any) {
         guard let d = body as? [String: Any], let v = cardsWeb else { return }
+        if let name = d["cardSound"] as? String { sounds.card(name, at: root); return }
         if d["cardsReady"] as? Bool == true {
             let states = cardsPackStates.keys.sorted().compactMap { cardsPackStates[$0] }.map { "packState(\(Self.json($0)))" }
             v.evaluateJavaScript((["restoreCards(\(savedCardsJSON()))", "setCards(\(Self.json(cardsPayload())))"] + states).joined(separator: "; "), completionHandler: nil)

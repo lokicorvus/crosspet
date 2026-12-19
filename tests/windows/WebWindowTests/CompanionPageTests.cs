@@ -33,6 +33,15 @@ namespace CrossPet
 
             try
             {
+                if (!CardSounds || Store.Flag("taskSound")) throw new Exception("声音默认值");
+                Store.Settings["cardSounds"] = false;
+                CardSound("ssr");
+                if (lastSoundWasCard != null) throw new Exception("静音时不应播放");
+                Store.Settings.Remove("cardSounds");
+                CardSound("../file");
+                CardSound("done");
+                if (lastSoundWasCard != null) throw new Exception("卡册发来了未知音效");
+                Console.WriteLine("PASS disabled and unknown card sounds");
                 var main = NewHost();
                 web = main.Web;
                 await web.EnsureCoreWebView2Async(env);
@@ -42,6 +51,35 @@ namespace CrossPet
                 await WaitForPage(core);
                 ready = true;
                 await checkWindows();
+
+                // 用实际的设置窗口验证预览开关。主桌宠只载入本地空白页。
+                Host = main;
+                hwnd = main.Handle;
+                Store.Settings["layer"] = "normal";
+                Store.Settings["hideFullscreen"] = false;
+                OpenSettings();
+                if (!PreviewingSettings || !Host.Topmost) throw new Exception("设置打开后桌宠未浮起");
+                var dialog = System.Windows.Application.Current.Windows.Cast<System.Windows.Window>().Single(w => w.IsVisible);
+                dialog.WindowState = System.Windows.WindowState.Minimized;
+                if (PreviewingSettings || Host.Topmost) throw new Exception("最小化后未恢复");
+                dialog.WindowState = System.Windows.WindowState.Normal;
+                if (!Host.Topmost) throw new Exception("还原后没有预览");
+                SetAgentStandby(true);
+                if (concealed) throw new Exception("待命挡住了设置预览");
+                dialog.Close();
+                if (!concealed || settings != null) throw new Exception("关闭后未恢复待命");
+                SetAgentStandby(false);
+                SetUserHidden(true);
+                OpenSettings();
+                if (!concealed) throw new Exception("预览取消了手动隐藏");
+                System.Windows.Application.Current.Windows.Cast<System.Windows.Window>().Single(w => w.IsVisible).Close();
+                SetUserHidden(false);
+                ApplyLayer();
+                if (Host.Topmost || LayerMode != "normal") throw new Exception("预览改写了原层级");
+                Store.Settings.Remove("layer");
+                Store.Settings.Remove("hideFullscreen");
+                await Task.Delay(420);
+                Console.WriteLine("PASS settings preview, minimize, standby and manual hide");
                 var children = new List<Task>();
                 await CheckChild(NewHost(), 1, null);
                 var first = hosts[1].Web.CoreWebView2;

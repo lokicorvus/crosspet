@@ -279,6 +279,11 @@ body { background: none; }   /* 不然会盖住 #desk */
 // 网页 → 外壳：{ cardsReady: true }、{ cardsStore: 存档 }（每次存档写完）、{ cardsIndex: true }（打开时取一次索引）、{ packGet }、{ packCancel }
 const $ = id => document.getElementById(id)
 const post = msg => window.chrome?.webview ? window.chrome.webview.postMessage(msg) : window.webkit?.messageHandlers?.cards?.postMessage(msg)
+// 提示跟随画面落点。只有外壳能选择本地音频文件，播放失败不影响卡册和存档。
+function cardSound(name) {
+  if (name !== 'stop' && (fast || document.hidden)) return
+  try { post({ cardSound: name }) } catch {}
+}
 const KEY = 'crosspet-cards'
 const BACK = 'img/card-back.webp'
 const TIER_NAMES = ['N', 'R', 'SR', 'SSR', 'UR', 'LR']
@@ -703,6 +708,7 @@ function openPack(kind) {
   const r = drawOne(kind)
   if (!r) return
   save(r.state)
+  cardSound('pack')
   if (window.CardsPack3D) showPack(kind, r.drawn)
   else showSpread(r.drawn)   // 3D 卡包没加载成（没有 WebGL 之类）：直接摊开
 }
@@ -751,11 +757,13 @@ async function tearPack(p, drawn, best) {
     $('tip').style.opacity = 0
     // 好卡的包（有 SSR 以上，UR / LR 也装成金）：撕开前光从缝里先透出来、包抖一下
     if (big) {
+      cardSound('rise')
       anim(leak, [{ opacity: 0, transform: 'scaleY(.1)' }, { opacity: .55, transform: 'scaleY(.35)' }], { duration: 500 })
       $('pkTilt').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-2px,1px) rotate(-1deg)' }, { transform: 'translate(2px,-1px) rotate(1deg)' }], { duration: 70, iterations: 7 })
       await sleep(560)
     }
     const flew = p.tear()
+    cardSound('tear')
     anim(leak, [{ opacity: big ? .55 : 0, transform: 'scaleY(.3)' }, { opacity: 1, transform: 'scaleY(1)', offset: .35 }, { opacity: 0, transform: 'scaleY(1.15)' }], { duration: 1500 })
     CardsFx.burst(r.left + r.width / 2, r.top + r.height * .14, big ? 90 : 40, LEAK[best][1], big ? 7 : 4, 60, big)
     await sleep(350)
@@ -792,6 +800,7 @@ async function deal(drawn, from) {
       { transform: 'none' }], { duration: 1600, delay: (n - 1 - k) * 90, fill: 'backwards' }).finished.catch(() => {})
   })
   await sleep(640)
+  cardSound('deal')
   await anim($('pk'), [{ transform: 'none', opacity: 1 }, { transform: 'translateY(120px) scale(.9)', opacity: 0 }], { duration: 320, easing: 'ease-in' })
   await Promise.all(runs)
 }
@@ -819,6 +828,7 @@ function openAll() {
   }
   if (!drawn.length) return
   save(next)
+  cardSound('deal')   // 连开只播一次铺牌声
   showSpread(drawn, true)
   revealAll(true)
 }
@@ -874,7 +884,10 @@ async function revealAll(bigFirst = false) {
     for (const f of order) {
       if (big(f.card.tier) && !fast) await reveal(f, f.card)
       else if (fast) { if (f.card.tier === 'LR' && f.card.wide) widenSlot(f, f.card); f.classList.add('open') }
-      else { f.classList.add('open'); if (!bigFirst) await sleep(140) }
+      else {
+        f.classList.add('open')
+        if (!bigFirst) { cardSound('flip'); await sleep(140) }
+      }
     }
   } finally { busy = fast = false; $('skipFx').classList.add('hidden'); keepLabel() }
 }
@@ -892,6 +905,7 @@ $('keep').onclick = () => {
   if (busy) return
   if ($('spread').querySelector('.flip:not(.open)')) return revealAll()
   if (pack3d) { pack3d.dispose(); pack3d = null }
+  cardSound('stop')
   dismiss($('stage'), $('spread'), clearSpread)
   render()
   guard = { what: 'keep', at: performance.now() }   // 暗幕收起来，底下的按钮就在鼠标下面：双击的第二下别又开一包
@@ -917,6 +931,7 @@ const anim = (el, kf, o) => {
 $('skipFx').onclick = () => {
   if (fast) return
   fast = true
+  cardSound('stop')
   for (const done of [...waiting]) done()
 }
 const center = () => ({ x: innerWidth / 2, y: innerHeight / 2 })
@@ -1015,6 +1030,7 @@ async function revealSSR(slot, card) {
   await toCenter(h, r, 1.75)
   const spin = anim(both, [{ transform: 'rotateY(0)' }, { transform: 'rotateY(900deg)' }], { duration: 1100, easing: 'cubic-bezier(.3,0,.2,1)' })
   await sleep(950)
+  cardSound('ssr')
   anim($('fxFlash'), [{ opacity: .85 }, { opacity: 0 }], { duration: 450 })
   CardsFx.burst(c.x, c.y, 160, 'gold', 11, 90)
   CardsFx.ring(c.x, c.y, 'gold', 2)
@@ -1051,6 +1067,7 @@ async function revealUR(slot, card) {
   sp.style.backgroundImage = `url('${card.img}')`
   sp.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'forwards' })
   h.style.opacity = 0
+  cardSound('ur')
   anim($('fxFlash'), [{ opacity: 1 }, { opacity: 0 }], { duration: 700 })
   CardsFx.burst(c.x, c.y, 220, 'rainbow', 14, 110)
   await anim(sp, [{ filter: 'blur(16px) brightness(1.6)', transform: 'scale(1.25)' }, { filter: 'blur(0) brightness(1)', transform: 'scale(1.05)' }], { duration: 1500, easing: 'cubic-bezier(.2,.7,.2,1)' })
@@ -1109,6 +1126,7 @@ async function revealLR(slot, card) {
   sp.style.backgroundImage = `url('${card.img}')`
   sp.classList.add('contain')
   sp.animate([{ opacity: 1 }, { opacity: 1 }], { duration: 1, fill: 'forwards' })
+  cardSound('lr')
   anim($('fxFlash'), [{ opacity: 1 }, { opacity: 0 }], { duration: 800 })
   CardsFx.burst(c.x, c.y, 200, 'platinum', 13, 120)
   CardsFx.ring(c.x, c.y, 'platinum', 3)
@@ -1138,6 +1156,7 @@ function widen(h, card) {
 
 async function reveal(slot, card) {
   const kind = CardsView.revealKind(card.tier)
+  cardSound(kind === 'flip' || kind === 'sparkle' ? kind : 'rise')
   if (kind === 'ssr') return revealSSR(slot, card)
   if (kind === 'ur') return revealUR(slot, card)
   if (kind === 'lr') return revealLR(slot, card)
