@@ -1,6 +1,15 @@
 #!/bin/sh
 # CrossPet 卸载：撤销所有 AI 接入（只删 CrossPet 自己加的条目，改动前都会备份），删除 App 和运行目录
-cd "$(dirname "$0")"
+SELF="$0"
+while [ -L "$SELF" ]; do
+  DIR="$(cd -P "$(dirname "$SELF")" && pwd)"
+  TARGET="$(readlink "$SELF")"
+  case "$TARGET" in
+    /*) SELF="$TARGET" ;;
+    *) SELF="$DIR/$TARGET" ;;
+  esac
+done
+cd "$(cd -P "$(dirname "$SELF")" && pwd)"
 if [ "$(uname -s)" = "Linux" ]; then
   exec "$(pwd)/app/linux/uninstall.sh" "$@"
 fi

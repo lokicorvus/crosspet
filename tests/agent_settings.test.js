@@ -1,0 +1,31 @@
+'use strict'
+const { test } = require('node:test')
+const assert = require('node:assert/strict')
+const { makePage } = require('./settings_multi_pets_test.cjs')
+
+test('Hermes 未知模型选项跟随可选角色，失效时回到当前角色', () => {
+  const p = makePage()
+  p.push({ hermesFallback: 'deepseek' })
+  const sel = p.$('hermesFallback')
+  assert.equal(sel.value, 'deepseek')
+  assert.equal(sel.options.length, 4)
+  sel.value = 'gpt'; sel.onchange()
+  sel.value = ''; sel.onchange()
+  assert.deepEqual(p.sets('hermesFallback'), ['gpt', ''])
+  p.push({ hermesFallback: 'missing' })
+  assert.equal(sel.value, '')
+})
+
+test('所有 AI 关闭后自动收起单独保存，既不强开登录启动，也不修改原有钩子自启动', () => {
+  const p = makePage()
+  p.push({ login:false, aiAutostart:true, followAgentVisibility:false })
+  const input = p.q('input[data-key=followAgentVisibility]')
+  assert.match(input.closest('.item').textContent, /所有 AI 关闭后自动收起/)
+  assert.equal(input.checked, false)
+  input.checked=true; input.onchange()
+  assert.deepEqual(p.sets('followAgentVisibility'), [true])
+  assert.deepEqual(p.sets('login'), [])
+  assert.deepEqual(p.sets('aiAutostart'), [])
+  p.push({ followAgentVisibility:true })
+  assert.equal(input.checked, true)
+})

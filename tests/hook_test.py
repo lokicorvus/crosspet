@@ -48,6 +48,19 @@ class HookModelHostTests(unittest.TestCase):
         except FileNotFoundError:
             return None
 
+    def test_codex_choice_tools(self):
+        self.add_character('gpt')
+        for tool in ('request_user_input', 'request_user_input_async', 'functions.request_user_input_async'):
+            event = {'session_id': 'choice', 'tool_name': tool}
+            self.fire('gpt', {**event, 'hook_event_name': 'PreToolUse'})
+            ask = self.read('gpt-state.json')
+            self.assertEqual(ask['pose'], 'asking', tool)
+            self.fire('gpt', {**event, 'hook_event_name': 'PostToolUse'})
+            self.assertEqual(self.read('gpt-state.json')['pose'], 'thinking', tool)
+            self.fire('gpt', {**event, 'hook_event_name': 'PreToolUse', 'tool_name': 'Bash'})
+            expected = ask['ts'] if tool.endswith('_async') else None
+            self.assertEqual(self.read('gpt-sessions.json')['choice'].get('asyncAskTs'), expected)
+
     # 宿主名同时也是角色名的多模型宿主（qwen）：<名字>-sessions.json 归多会话状态用，
     # 模型必须另记 <名字>-models.json。混在一起时第二条事件会把会话状态当模型名读，直接崩
     def test_named_multi_model_host_keeps_models_and_sessions_apart(self):

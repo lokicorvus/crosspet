@@ -39,12 +39,13 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-quota-probe") {
     print(String(decoding: try! JSONSerialization.data(withJSONObject: q), as: UTF8.self)); exit(0)
 }
 
-// 测试用：从目录里找 Antigravity 的 daemon/hub_*.json，打印 {pid, token, port} 或 null 就退出（tests/antigravity_quota_probe.sh）
+// 测试用：从目录里找 Antigravity 的 daemon/hub_*.json，打印 {pid, token, https, http, version} 或 null 就退出（tests/antigravity_quota_probe.sh）
 if let i = CommandLine.arguments.firstIndex(of: "--agy-hub-probe") {
     guard i + 1 < CommandLine.arguments.count else { print("null"); exit(1) }
-    guard let h = App.antigravityHub(dir: URL(fileURLWithPath: CommandLine.arguments[i + 1]), alive: App.pidAlive) else { print("null"); exit(0) }
-    var o: [String: Any] = ["pid": Int(h.pid), "token": h.token]
-    if let p = h.port { o["port"] = p }
+    guard let h = App.antigravityHub(dirs: [URL(fileURLWithPath: CommandLine.arguments[i + 1])], alive: App.pidAlive) else { print("null"); exit(0) }
+    var o: [String: Any] = ["pid": Int(h.pid), "token": h.token, "version": h.version]
+    if let p = h.https { o["https"] = p }
+    if let p = h.http { o["http"] = p }
     print(String(decoding: try! JSONSerialization.data(withJSONObject: o), as: UTF8.self)); exit(0)
 }
 
@@ -73,21 +74,20 @@ if let i = CommandLine.arguments.firstIndex(of: "--agy-cli-tick-probe") {
     print(App.agyCliTickDue(since: n[0], busyAgo: n[1] < 0 ? nil : n[1]) ? "yes" : "no"); exit(0)
 }
 
-// 测试用：在本机真问一次 Antigravity 额度（只用新版 daemon 文件里的令牌，不打印令牌），打印排好版的额度 JSON 就退出。手动实测用
-if CommandLine.arguments.contains("--agy-live-probe") {
-    guard let h = App.antigravityHub(dirs: App.agyDaemonDirs, alive: App.pidAlive), let port = h.port else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
+// 测试用：真问一次 Antigravity 额度（不打印令牌），打印 {quota, route, tried} 就退出。后面带一个目录就从那里找 hub 文件
+// （tests/antigravity_quota_probe.sh 用假服务）；不带就问本机正在跑的 Antigravity，手动实测用
+if let i = CommandLine.arguments.firstIndex(of: "--agy-live-probe") {
+    let dirs = i + 1 < CommandLine.arguments.count ? [URL(fileURLWithPath: CommandLine.arguments[i + 1])] : App.agyDaemonDirs
+    guard let s = App.antigravityHub(dirs: dirs, alive: App.pidAlive) else { print("null（没找到 daemon/hub_*.json）"); exit(1) }
     let sem = DispatchSemaphore(value: 0)
-    var out = "null"
-    URLSession(configuration: .ephemeral, delegate: LocalhostTrust(), delegateQueue: nil)
-        .dataTask(with: App.agyRequest(port: port, method: App.agyMethods[0], token: h.token)) { data, resp, err in
-            let code = (resp as? HTTPURLResponse)?.statusCode ?? 0
-            if let data, let obj = try? JSONSerialization.jsonObject(with: data), let q = App.antigravityParse(obj),
-               let j = try? JSONSerialization.data(withJSONObject: q) { out = String(decoding: j, as: UTF8.self) }
-            else { out = "null（HTTP \(code) \(err?.localizedDescription ?? "")）" }
-            sem.signal()
-        }.resume()
-    _ = sem.wait(timeout: .now() + 8)
-    print(out); exit(out.hasPrefix("{") ? 0 : 1)
+    var o: [String: Any] = [:], ok = false
+    App.askAgy(s, cached: nil) { q, route, tried in
+        ok = q != nil
+        o = ["quota": q ?? NSNull(), "route": route?.description ?? NSNull(), "tried": tried]
+        sem.signal()
+    }
+    sem.wait()
+    print(String(decoding: try! JSONSerialization.data(withJSONObject: o), as: UTF8.self)); exit(ok ? 0 : 1)
 }
 
 // 测试用：算一次「换大小时窗口放在哪」，打印 x y 宽 高 就退出（tests/window_place_probe.sh）
@@ -98,6 +98,12 @@ if let i = CommandLine.arguments.firstIndex(of: "--window-place-probe") {
     let r = App.placeWindow(old: NSRect(x: n[0], y: n[1], width: n[2], height: n[3]), size: NSSize(width: n[4], height: n[5]),
                             oldFoot: n[6], newFoot: n[7], anchor: anchor, visibleMinY: n[8])
     print([r.minX, r.minY, r.width, r.height].map { String(format: "%g", Double($0)) }.joined(separator: " ")); exit(0)
+}
+
+// 测试用：「跟随系统」时，系统是这些语言分别显示什么（Lang.forSystem），一行一个
+if let i = CommandLine.arguments.firstIndex(of: "--lang-probe") {
+    for tag in CommandLine.arguments.dropFirst(i + 1) { print(Lang.forSystem(tag)) }
+    exit(0)
 }
 
 // 测试用：额外那几只第一次出现放在哪，每行打印一只的 x y 宽 高就退出（tests/companion_place_probe.sh）。
@@ -128,10 +134,55 @@ if let i = CommandLine.arguments.firstIndex(of: "--companion-seq-probe") {
     exit(0)
 }
 
+// 测试用：上次贴着边的重新出现放哪（App.companionDockSpot）。参数：left|right、原来的 x y 宽 高、可见区 x y 宽 高、别只的 x y（一样大）…
+if let i = CommandLine.arguments.firstIndex(of: "--companion-dock-probe") {
+    let a = CommandLine.arguments.dropFirst(i + 1), n = a.dropFirst().compactMap { Double($0) }.map { CGFloat($0) }
+    guard let side = a.first, n.count >= 8 else { print("参数不对"); exit(1) }
+    let others = stride(from: 8, to: n.count - 1, by: 2).map { NSRect(x: n[$0], y: n[$0 + 1], width: n[2], height: n[3]) }
+    let r = App.companionDockSpot(want: NSRect(x: n[0], y: n[1], width: n[2], height: n[3]), others: others, side: side,
+                                  visible: NSRect(x: n[4], y: n[5], width: n[6], height: n[7]))
+    print([r.minX, r.minY].map { String(format: "%g", Double($0)) }.joined(separator: " "))
+    exit(0)
+}
+
+// 测试用：皮肤包（tests/pack_store_probe.sh）。参数：命令 参数…
+if let i = CommandLine.arguments.firstIndex(of: "--pack-probe") {
+    let a = Array(CommandLine.arguments.dropFirst(i + 1)), url = { (n: Int) in URL(fileURLWithPath: a[n]) }
+    switch a.first {
+    case "version" where a.count == 2: print(PackStore.version(of: url(1)) ?? "null")
+    case "installed" where a.count == 2: print(PackStore.installedVersion(url(1)) ?? "null")
+    case "names": print(a.dropFirst().map { PackStore.validName($0) ? "yes" : "no" }.joined(separator: " "))
+    case "sync" where a.count == 3:
+        print(PackStore.shouldSync(url(1), catalog: (try? JSONSerialization.jsonObject(with: Data(a[2].utf8))) as? [String: Any]) ? "yes" : "no")
+    case "install" where a.count >= 5:
+        do { try PackStore.install(zips: a.dropFirst(4).map { URL(fileURLWithPath: $0) }, id: a[2], version: a[3], folder: "characters", root: url(1)); print("ok") } catch { print("failed") }
+    case "newer" where a.count == 3: print(App.isNewer(a[1], than: a[2]) ? "yes" : "no")
+    case "recover" where a.count == 2: PackStore.recover(root: url(1)); print("ok")
+    default: print("参数不对"); exit(1)
+    }
+    exit(0)
+}
+
+// 测试用：下载地址开头（tests/pack_download_probe.sh）
+if CommandLine.arguments.contains("--pack-base-probe") { print(PackDownloader.base(repo: "a/b")); exit(0) }
+// 测试用：真的下一次皮肤包，每次状态变化打印一行（tests/pack_download_probe.sh）。参数：数据目录、packGet 的 JSON
+if let i = CommandLine.arguments.firstIndex(of: "--pack-download-probe") {
+    guard i + 2 < CommandLine.arguments.count,
+          let m = (try? JSONSerialization.jsonObject(with: Data(CommandLine.arguments[i + 2].utf8))) as? [String: Any] else { print("参数不对"); exit(1) }
+    let sem = DispatchSemaphore(value: 0)
+    let d = PackDownloader(root: URL(fileURLWithPath: CommandLine.arguments[i + 1]), repo: "a/b") { s in
+        let state = s["state"] as? String ?? ""
+        print([state, s["error"] as? String, ((s["need"] as? Int64) ?? 0) > 0 ? "need" : nil].compactMap { $0 }.joined(separator: " "))   // need：空间不够时报了还差多少
+        if !["downloading", "installing"].contains(state) { sem.signal() }
+    }
+    d.get(m); sem.wait(); exit(0)
+}
+
 let app = NSApplication.shared
 let delegate = App()
 app.delegate = delegate
 app.setActivationPolicy(.accessory)
+app.mainMenu = App.editingMainMenu()
 app.run()
 
 /// 只信任本机 127.0.0.1 的自签名证书（Antigravity 后台服务用的是自签名 HTTPS）

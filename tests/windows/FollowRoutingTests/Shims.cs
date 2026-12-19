@@ -60,7 +60,9 @@ namespace CrossPet
     sealed partial class Pet
     {
         bool ready = true, frontIsAI, frontIsShell, dockOut = false, DsQuotaEnabled = false;
-        bool MultiPetsOn => false;
+        public bool MultiPetsOn = false;
+        public int MultiPushes;
+        void PushMultiPets() => MultiPushes++;
         public bool Paused = false;
         string current = "gpt";
         string NotebookOwner => "";
@@ -83,7 +85,8 @@ namespace CrossPet
         enum CodexWhy { TurnEnd }
         void RefreshCodexQuota(CodexWhy why) { }
         enum AgyWhy { TurnEnd }
-        Task RefreshGeminiQuota(AgyWhy why) => Task.CompletedTask;
+        int agyTurnEnds;
+        void RefreshQuota(AgyWhy why) { }
         void PushForeground() { }
         void FollowTo(string id, string why, string via = "") => SwitchTo(id, why, via);
         void CompanionsJs(string code) { }
@@ -93,7 +96,7 @@ namespace CrossPet
         void NoteSessions(string id, string json) { }
         void NoteCharState(string id, string json, string pose, DateTime at) { }
         void QuotaJS(string id, string code) { }
-        void PollClientStates() { }
+        void PollClientStates(StateFiles files) { }
         static string SwitchesFile => "";
         static void NotePet(string id, Dictionary<string, object> state, string result, string detail = "") { }
 

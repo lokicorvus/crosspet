@@ -7,6 +7,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var panel: NSPanel!
     var web: WKWebView!
     var timer: Timer?
+    var pointerTimer: Timer?
     var quotaTimer: Timer?
     var followEventGeneration: UInt64 = 0
     var ready = false {
@@ -16,12 +17,21 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         didSet { followEventGeneration &+= 1 }   // 同 id 的手动选择也要让旧事件答复失效。
     }
 
-    let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("CrossPet", isDirectory: true)
+    let root: URL
+    init(root: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        .appendingPathComponent("CrossPet", isDirectory: true)) {
+        self.root = root
+        super.init()
+    }
+
     var charactersDir: URL { root.appendingPathComponent("characters") }
 
     var characterIds: [String] = []           // 可切换的角色（不含彩蛋）
     var skinChoices: [String: [(id: String, name: String)]] = [:]   // 角色 → 可换的衣服（皮肤）
+    var skinPacks: [String: Any]?            // 皮肤目录和装着的版本（App+Packs）；没有目录、还没算完是 nil
+    var skinRows: [String: Any] = [:]        // 桌宠页面最后一次发来的下载进度，设置页显示
+    lazy var packs = PackDownloader(root: root, repo: repoSlug) { [weak self] m in DispatchQueue.main.async { self?.packChanged(m) } }
+    lazy var cardPacks = PackDownloader(root: root, repo: repoSlug) { [weak self] m in DispatchQueue.main.async { self?.cardsPackChanged(m) } }   // 卡册的弹包：和皮肤分开下，互不取消
     var baseOutfit: [String: String] = [:]   // 原版衣服叫什么（character.json 的 outfit，比如「女仆装」）
     var displayNames: [String: String] = [:]  // id → 显示名（含用户改的名）
     var appToCharacter: [String: String] = [:]
@@ -56,8 +66,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var lastAgyNote = "还没查过"   // 最近一次找 Antigravity 服务的结果（反馈「额度不对」用）
 
     // Gemini 额度 用的
-    var agySession: URLSession?
-    var agyPort: (pid: Int32, port: Int)?
+    var agyRoute: (pid: Int32, route: AgyRoute)?   // 上次通的连法
+    var agyUnreadSince: Date?   // 服务开着却读不到额度，从什么时候开始的（见 agyUnreadDue）
     var agyTurnEnd: DispatchWorkItem?   // Antigravity 回完一轮后要查的那次额度
     var agyLast: (quota: [String: Any], at: Date)?   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
     var agyInFlight = false
@@ -66,10 +76,20 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var agyBusyAt: Date?
     var pageCrashes: [Date] = []   // 主桌宠页面的网页进程最近几次退出的时间（见 webViewWebContentProcessDidTerminate）
 
-    // 快捷键隐藏 用的
-    var userHidden = false {
-        didSet { if userHidden != oldValue { applyHiddenState(); syncCompanionWindows() } }   // 快捷键藏起来：和全屏时收着一样，只是透明；额外那几只一起藏
+    // 手动隐藏和等 AI 时收起共用透明、鼠标穿透和暂停动画的路径，但自动显示不能取消手动隐藏。
+    enum PetVisibility { case visible, manual, standby }
+    var petVisibility = PetVisibility.visible {
+        didSet {
+            guard oldValue != petVisibility else { return }
+            if oldValue == .standby && petVisibility == .visible { checkFullscreen() }
+            applyHiddenState()
+            syncCompanionWindows()
+        }
     }
+    // 开着设置、在玩卡册时，待命中的桌宠也出来，手动隐藏始终优先。不修改原来的待命状态。
+    var userHidden: Bool { petVisibility == .manual || (petVisibility == .standby && !usingOwnWindow) }
+    var wasUsingOwnWindow = false
+    var frontIsSelf = { NSWorkspace.shared.frontmostApplication?.processIdentifier == ProcessInfo.processInfo.processIdentifier }   // 测试里换掉
     var hotKeyRef: EventHotKeyRef?
     var hotKeyHandlerInstalled = false
     var hotkeyFailed = false
@@ -81,6 +101,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var lastPose: [String: (pose: String, at: Date)] = [:]   // 各角色最近一次状态（判断 AI 在不在干活）
 
     // 贴边 用的
+    var offeredApps: [[String: String]] = []   // 最近一次交给设置页的程序列表（App+AppClick）
     var reactTo: [String: Any] = [:]   // 各角色 character.json 里的 reactTo（代演谁）
     var dock: String?            // "left" / "right"
     var dockOut = false          // 跑出来了
@@ -140,6 +161,13 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var companionTarget = 0                   // 这一轮主桌宠页面发来的列表里一共几只额外桌宠：新开的那只按这个数排格子（companionOrigin）
     var eggAllowed = true                     // 有别的桌宠在场时页面发 false：右键「召唤彩蛋」变灰
     var friendshipRows: [Any] = []            // 主桌宠页面最后一次发来的友谊行，设置页显示
+    // 卡册（App+Cards.swift）
+    let sounds = PetSounds()
+    var cardsWindow: NSWindow?
+    var cardsWeb: WKWebView?
+    var cardsTest = false                     // 卡册窗口开的是测试模式（包和星屑不限，网页另存测试存档）
+    var cardsBadge = false                    // 现在能领包：右键菜单写「卡册 ●」
+    var cardsPackStates: [String: [String: Any]] = [:]   // 每个弹最后一条下载状态：窗口关着也记着，重新打开时补给页面
     // 小本子（App+Notebook.swift）
     var notebookPanel: NSPanel?
     var notebookWeb: WKWebView?
@@ -164,6 +192,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // MARK: 启动
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        PackStore.recover(root: root)   // 上次换皮肤换到一半停了：先把旧的挪回来
         syncBundledResources()
         markLaunched()
         try? FileManager.default.createDirectory(at: eventsDir, withIntermediateDirectories: true)   // 钩子 / 插件的事件记录写在这里（见 App+Log）
@@ -212,6 +241,8 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         container.addSubview(drag)
 
         panel.contentView = container
+        // 网页首次收到运行状态后会明确回复是否待命，先收起，避免没有 AI 时闪一下。
+        if followAgentVisibility { petVisibility = .standby }
         panel.orderFrontRegardless()
         setupStatusItem()
         registerHotKey()
@@ -228,15 +259,18 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         // 看不见时停动画：窗口被完全挡住、屏幕休眠、锁屏（锁屏时会话失活）
         NotificationCenter.default.addObserver(forName: NSWindow.didChangeOcclusionStateNotification, object: panel, queue: .main) { [weak self] _ in self?.updatePageHidden() }
         let ws = NSWorkspace.shared.notificationCenter
+        ws.addObserver(forName: NSWorkspace.didLaunchApplicationNotification, object: nil, queue: .main) { [weak self] note in
+            guard let self, self.followAgentVisibility,
+                  let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+                  let bundle = app.bundleIdentifier, self.clientOf(bundle) != nil else { return }
+            self.pushAgentPresence()
+        }
         for (name, asleep) in [(NSWorkspace.screensDidSleepNotification, true), (NSWorkspace.screensDidWakeNotification, false),
                                (NSWorkspace.sessionDidResignActiveNotification, true), (NSWorkspace.sessionDidBecomeActiveNotification, false)] {
             ws.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.screensAsleep = asleep; self?.updatePageHidden() }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in self?.pollStates() }
-        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
-            self?.updateClickThrough()
-            self?.companions.values.forEach { $0.updateClickThrough() }
-        }
+        updatePointerPolling()
         // 多桌宠：每 5 秒告诉主桌宠页面哪些有窗口的 AI 程序在跑（开关打开或正集合时才做）
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pushRunning() }
         quotaTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.refreshCodexQuota(.tick); self?.refreshAntigravityQuota(.tick) }

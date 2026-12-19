@@ -1,0 +1,74 @@
+{
+ "about": "鼓腮 · 沿用原版眉眼和线条，动作取自三套皮肤各自的鼓腮台词。与原有批次独立。",
+ "items": [
+  {
+   "char": "gpt-miracle",
+   "pose": "puffed",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/puffed.webp",
+     "sha256": "8f70ddc1a0302f8a06ec9605ca964ec883e3e0b09d9359f99c9dc81ef4cd921a"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "puffed",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/puffed.webp",
+     "sha256": "f5784cb25728309a7cb9d19fbaea1da2ccf1dca7f67afabd179ae9dbec271e10"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "puffed",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/puffed.webp",
+     "sha256": "9d79cbe96fbd481cda47a1276048932778f87cc4fe6b7ab882e7a331484e04f4"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

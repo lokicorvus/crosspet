@@ -1,0 +1,196 @@
+{
+ "批次": "CP-01-第五批",
+ "说明": "CP-01 第五批 23 张：除 Claude、DeepSeek 外每个 pet 第五张 R；只有 2 张 SR 的六个 pet 各补一张绘本 / 贴纸，星辰 GPT 第二张换装；SSR 补 GLM、MiniMax 异画，千问、Grok 像素，豆包（City Pop）、GPT（彩色玻璃，新画风，不行就换回验证过的）画风反转，双人千问+DeepSeek、MiniMax+GPT。UR、群像、隐藏卡暂不画。",
+ "卡": [
+  {
+   "编号": "R-doubao-05",
+   "卡种": "R-日常",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a cozy living room on a rainy evening. She sits on the sofa hugging her plush mascot head on her lap, chatting happily on a video call on a phone propped against a cushion, waving at the screen with her big open smile."
+  },
+  {
+   "编号": "R-gemini-05",
+   "卡种": "R-日常",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "a sunny home office in the afternoon. She is curled up asleep right on top of a warm closed laptop on the desk like a cat, cheek squished against it, her tail hanging over the edge of the desk, a half-finished cup of milk beside her.",
+   "选用": "v1"
+  },
+  {
+   "编号": "R-glm-05",
+   "卡种": "R-日常",
+   "角色": [
+    "glm"
+   ],
+   "画面": "a small stationery shop at closing time. She sits behind the counter with a closed-eye fox smile, happily counting coins into neat little stacks, her black Z book open beside her as a ledger; warm lamp light, her tail curled around the stool."
+  },
+  {
+   "编号": "R-gpt-05",
+   "卡种": "R-日常",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "a warm wooden tea shop on an autumn evening, lit by orange paper lamps. She sits at the counter in a calm three-quarter view, holding a small cup of tea in both hands and blowing on it, a slight content smile; red maple leaves outside the window."
+  },
+  {
+   "编号": "R-grok-05",
+   "卡种": "R-日常",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a messy desk at night lit by a desk lamp. She leans back in her chair laughing with her fangs showing, pointing at her monitor as if she just caught someone's mistake, a can of soda in her other hand, her twin-tails swinging."
+  },
+  {
+   "编号": "R-kimi-05",
+   "卡种": "R-日常",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a small bakery kitchen early in the morning. She takes a tray of fresh round bread out of the oven with big oven mitts, humming happily with her eyes half-closed, warm golden light from the oven."
+  },
+  {
+   "编号": "R-minimax-05",
+   "卡种": "R-日常",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "a breezy rooftop on a summer afternoon. She stands holding a small handheld camera up toward the big white clouds, one eye closed as she frames the shot, her hair blown by the wind and her tote bag on her shoulder."
+  },
+  {
+   "编号": "R-qwen-05",
+   "卡种": "R-日常",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a busy office in the afternoon. She walks between the desks carrying a big tray full of bubble-tea cups, cheerfully handing one out with her free hand, her opened fan tucked into her sash."
+  },
+  {
+   "编号": "SR-doubao-贴纸-02",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "the sticker shows her wearing her plush mascot head pushed up on top of her own head like a hat, giving a peace sign with a big open-mouthed grin. Smaller stickers around her: her plush mascot head, a chat bubble with no words, a lanyard badge with the ring logo, a little ring logo.",
+   "选用": "v1"
+  },
+  {
+   "编号": "SR-glm-绘本-02",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "glm"
+   ],
+   "画面": "a snowy winter night in a small forest village. She runs a tiny lantern-lit market stall made of wood under the falling snow, selling warm chestnuts to a line of little forest animals in scarves, smiling her sly closed-eye fox smile as she takes an acorn as payment."
+  },
+  {
+   "编号": "SR-grok-贴纸-02",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "grok"
+   ],
+   "画面": "the sticker shows her sitting cross-legged with a game controller in her hands, glancing up with a smug fang-showing smirk as if she just won. Smaller stickers around her: a game controller, a little bat, a lightning bolt, a crown."
+  },
+  {
+   "编号": "SR-kimi-绘本-02",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a quiet seaside at dawn. She sits on a large smooth rock by the water playing her violin softly, and a few little seals and seabirds have gathered on the rocks around her to listen; pale pink morning sky."
+  },
+  {
+   "编号": "SR-minimax-贴纸-02",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "the sticker shows her wearing big headphones around her neck and holding a small microphone toward the viewer like an interviewer, eyebrows raised with an excited grin. Smaller stickers around her: a film reel, a clapperboard without text, a pink sound-wave, her tote bag."
+  },
+  {
+   "编号": "SR-qwen-贴纸-02",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "the sticker shows her holding a big gift box with a ribbon out toward the viewer with both hands, smiling warmly as if offering it to you. Smaller stickers around her: a cup of bubble tea, her opened fan, a little gift box, a red envelope without text."
+  },
+  {
+   "编号": "SR-gpt-astra-换装-02",
+   "卡种": "SR-换装",
+   "角色": [
+    "gpt-astra"
+   ],
+   "画面": "a quiet hilltop meadow at night under a sky full of stars. She sits on her crescent-moon cushion on the grass with her short brass telescope across her lap and her navy star-chart scroll unrolled beside her, looking up at the sky with a faint knowing smile; her tail curls into a crescent-moon shape. Her whole outfit visible."
+  },
+  {
+   "编号": "SSR-glm-异画-01",
+   "卡种": "SSR-异画",
+   "角色": [
+    "glm"
+   ],
+   "画面": "a towering night city of glowing paper lanterns floating in the sky. She rides on the back of a gigantic black fox spirit made of swirling ink and blue fire that leaps between the floating lanterns, her hair and tail streaming in the wind, one hand holding up her open Z book from which glowing golden coins pour out and scatter across the sky. Low angle, with the giant fox's huge paw close in the foreground."
+  },
+  {
+   "编号": "SSR-minimax-异画-01",
+   "卡种": "SSR-异画",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "a giant movie screen in the night sky that is bursting open like a window: a whole film world (a tidal wave, a castle, a dragon) is pouring out of it toward the viewer. She leaps out of the screen together with it, holding her handheld camera up to keep filming, her coat flying open, long strips of glowing film reel spiraling around her. High tilted angle, with a huge curl of film reel close in the foreground."
+  },
+  {
+   "编号": "SSR-qwen-像素-01",
+   "卡种": "SSR-像素",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a 16-bit pixel art scene from an RPG: a grand traditional Chinese tea house at night with red lanterns: she stands at the entrance opening her pixel fan with a warm smile, a little pixel treasure chest overflowing with gold coins beside her, a canal with lantern reflections behind."
+  },
+  {
+   "编号": "SSR-grok-像素-01",
+   "卡种": "SSR-像素",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a 16-bit pixel art scene from an RPG: the throne room of a gothic demon castle at midnight, purple torches and stained glass: she lounges on a huge throne with one leg crossed, grinning with her fangs, a little pixel bat perched on the armrest."
+  },
+  {
+   "编号": "SSR-doubao-画风反转-01",
+   "卡种": "SSR-画风反转",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a seaside city boulevard at sunset. She rides in the passenger seat of a little open-top car with her arm up waving at the viewer, her long hair blowing in the wind, her plush mascot head in the seat beside her; palm trees, the sea and big pastel clouds behind her.",
+   "风格": "STYLE: a 1980s Japanese City Pop illustration (like a retro album cover): flat clean airbrushed color areas, crisp simple outlines, bright pastel sky gradients from pink to teal, strong sunset light, glossy reflections, a clean graphic composition with lots of open sky. Her face stays cute and anime-like with big shiny eyes."
+  },
+  {
+   "编号": "SSR-gpt-画风反转-01",
+   "卡种": "SSR-画风反转",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "she sits gracefully with her wings half-opened and her long tail curling around her in a big circle, hands folded on her lap, eyes closed with a calm small smile, inside a tall arched cathedral window; around her, panels of stylized clouds, stars and white flowers. Light shining through the glass from behind.",
+   "风格": "STYLE: a stained-glass window: the whole picture is made of pieces of colored glass separated by thick dark lead lines, glowing with light shining through from behind, rich jewel tones (deep blue, violet, gold) with her white hair, dress and wings in pale glowing glass. Keep her face simple, cute and young: big gentle eyes made of only a few clean pieces, never a stiff, realistic or old saint-like face."
+  },
+  {
+   "编号": "SSR-deepseek-qwen-双人-01",
+   "卡种": "SSR-双人",
+   "角色": [
+    "deepseek",
+    "qwen"
+   ],
+   "画面": "a small warm restaurant at night. Qwen has just treated DeepSeek to a huge bowl of fluffy white rice; DeepSeek holds the bowl with both hands, eyes sparkling and cheeks already full, while Qwen sits close beside her with her chin on her hand, smiling fondly and pushing another little dish toward her. One warm pendant lamp above the table."
+  },
+  {
+   "编号": "SSR-minimax-gpt-双人-01",
+   "卡种": "SSR-双人",
+   "角色": [
+    "minimax",
+    "gpt"
+   ],
+   "画面": "a quiet garden path in the afternoon. MiniMax leans in very close to GPT holding her handheld camera right up to GPT's face with a mischievous grin; GPT keeps a composed face but is blushing slightly, one hand half-raised to block the lens and her tail curled up in embarrassment. Soft warm afternoon sun from the side."
+  }
+ ]
+}

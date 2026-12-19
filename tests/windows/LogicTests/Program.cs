@@ -10,25 +10,96 @@ static class Program
     static int fails;
     static void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + name); if (!ok) fails++; }
 
+    // 商店版 AI 写的状态被系统转进它的私有目录：抄回真目录
+    static void PackagedStateTests()
+    {
+        var local = Path.Combine(Path.GetTempPath(), "crosspet-packaged-" + Guid.NewGuid().ToString("N"));
+        var real = Path.Combine(local, "CrossPet", "state");
+        var priv = Path.Combine(local, "Packages", "Claude_abc", "LocalCache", "Local", "CrossPet", "state");
+        try
+        {
+            Directory.CreateDirectory(real); Directory.CreateDirectory(Path.Combine(local, "Packages", "Other_x"));
+            var log = new List<string>();
+            var s = new PackagedState(local, real, log.Add);
+            s.Scan();
+            Check("商店版状态：没有私有目录时不动", s.Sync() == 0 && log.Count == 0);
+            Directory.CreateDirectory(priv);
+            var t0 = DateTime.UtcNow.AddMinutes(-5);
+            void Put(string dir, string name, string text, int sec) { var f = Path.Combine(dir, name); File.WriteAllText(f, text); File.SetLastWriteTimeUtc(f, t0.AddSeconds(sec)); }
+            string Real(string name) { var f = Path.Combine(real, name); return File.Exists(f) ? File.ReadAllText(f) : null; }
+            Put(priv, "claude-state.json", "a", 10); Put(priv, "seen-claude-mod", "1", 10); Put(priv, "pet.pid", "9", 10);
+            Put(priv, "gpt-state.json", "old", 10); Put(real, "gpt-state.json", "new", 20);
+            s.Scan(); s.Scan();
+            Check("商店版状态：新文件抄回来，时间不变", s.Sync() == 2 && Real("claude-state.json") == "a" && Real("seen-claude-mod") == "1"
+                && Math.Abs((File.GetLastWriteTimeUtc(Path.Combine(real, "claude-state.json")) - t0.AddSeconds(10)).TotalSeconds) < 1);
+            Check("商店版状态：真目录更新的不覆盖，pet.pid 不抄", Real("gpt-state.json") == "new" && Real("pet.pid") == null);
+            Check("商店版状态：没变就不重抄，日志只记一次", s.Sync() == 0 && log.Count == 1);
+            Put(priv, "claude-state.json", "b", 30);
+            Check("商店版状态：变了就再抄", s.Sync() == 1 && Real("claude-state.json") == "b");
+        }
+        finally { try { Directory.Delete(local, true); } catch { } }
+    }
+
     static int Main()
     {
+        ResourceSyncTests.Run(Check);
         var apps = new Dictionary<string, object> {
             ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
             ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
-            ["antigravity ide.exe"] = "gemini"
+            ["antigravity ide.exe"] = "gemini", ["zcode.exe"] = "zcode", ["qoder.exe"] = "qoder", ["tongyi.exe"] = "qwen"
         };
         List<string> Apps(string pet, string client) => DesktopApps.Candidates(pet, client, apps);
         Check("Claude 模型在 Cursor 里时打开 Cursor", Apps("claude", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        foreach (var sample in File.ReadAllLines(Path.Combine(AppContext.BaseDirectory, "../../../../../fixtures/system-language.txt")))
+        {
+            if (sample.Length == 0 || sample[0] == '#') continue;
+            var p = sample.Split(' ');
+            Check("跟随系统：" + p[0] + " → " + p[1], LangRule.ForSystem(p[0]) == p[1]);
+        }
+        Check("跟随系统：读不到语言用简体", LangRule.ForSystem("") == "zh-Hans" && LangRule.ForSystem(null) == "zh-Hans");
         Check("独立 Claude 桌面端", Apps("claude", "claude-desktop").SequenceEqual(new[] { "claude.exe" }));
         Check("CLI 或未知客户端不跳到同模型的桌面程序", Apps("claude", "claude-cli").Count == 0 && Apps("claude", "unknown").Count == 0);
         Check("无客户端时认用户对照表", Apps("browser", null).SequenceEqual(new[] { "my-browser.exe" }) && Apps("absent", null).Count == 0);
+        Check("GLM 没有自己的桌面程序，开 ZCode", Apps("glm", null).SequenceEqual(new[] { "zcode.exe" }));
+        Check("GLM 在别的客户端干活时不误开 ZCode", Apps("glm", "claude-cli").Count == 0 && Apps("glm", "cursor").SequenceEqual(new[] { "cursor.exe" }));
+        Check("自己的桌面程序排在默认宿主前面", Apps("qwen", null).SequenceEqual(new[] { "tongyi.exe", "qoder.exe" }));
         Check("程序别名和新版 ChatGPT 优先级", Apps("claude", "antigravity").Single() == "antigravity ide.exe"
             && Apps("gpt", "codex").SequenceEqual(new[] { "chatgpt.exe", "codex.exe" }));
         var browser = Apps("browser", null);
+        var bundled = JsonDocument.Parse(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "../../../../../../app/windows/apps.json"))).RootElement
+            .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
+        Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
+            && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        PackagedStateTests();
         Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
             && DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT Classic", null, null, "Vendor!Classic") == int.MaxValue);
+        var aiExes = new HashSet<string>(bundled.Keys, StringComparer.OrdinalIgnoreCase);
+        var aiNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "ChatGPT Classic", "Ollama", "OpenCode", "OpenCode Desktop" };
+        Check("设置中只提供 AI 应用，兼容中文标签、启动器和商店应用",
+            DesktopApps.IsAITarget("编程助手", "QODER.EXE", aiExes, aiNames)
+            && DesktopApps.IsAITarget("Claude", "claude.exe", aiExes, aiNames)
+            && DesktopApps.IsAITarget("ChatGPT Classic", "", aiExes, aiNames)
+            && !DesktopApps.IsAITarget("Mail", "mail.exe", aiExes, aiNames)
+            && !DesktopApps.IsAITarget("Claude Code URL Handler", "handler.exe", aiExes, aiNames));
+        Check("OpenCode 非英文标题、商店版和同名辅助工具",
+            DesktopApps.IsAITarget("编程", "OpenCode.exe", aiExes, aiNames)
+            && DesktopApps.IsAITarget("OpenCode Desktop", "", aiExes, aiNames)
+            && !DesktopApps.IsAITarget("OpenCode Helper", "opencode-helper.exe", aiExes, aiNames));
+        Check("手选仅接受本地 exe，不把路径当作命令行",
+            DesktopApps.LocalExecutable(@"D:\AI Tools\OpenCode.EXE") && DesktopApps.LocalExecutable(@"C:\工具\Qoder.exe")
+            && !DesktopApps.LocalExecutable(@"\\server\share\Qoder.exe") && !DesktopApps.LocalExecutable(@"C:\CrossPet.exe")
+            && !DesktopApps.LocalExecutable(@"C:\Qoder.exe --flag") && !DesktopApps.LocalExecutable(@"C:\start.cmd")
+            && !DesktopApps.LocalExecutable("opencode.exe") && !DesktopApps.LocalExecutable(null));
+        Check("调整设置时临时置顶，退出预览恢复普通层级",
+            ZOrderRule.Top("normal", false, false, true) && ZOrderRule.Top("ai", false, false, true)
+            && !ZOrderRule.Top("ai", false, false, false));
+        Check("自选应用：普通程序记下可执行文件", DesktopApps.Listable("Zed", @"C:\Apps\Zed.exe", "", "Zed.App", out var exe) && exe == "zed.exe");
+        Check("自选应用：带参数的快捷方式列出来，但不认窗口", DesktopApps.Listable("Gmail", @"C:\chrome_proxy.exe", "--app-id=x", "Chrome.x", out exe) && exe == "");
+        Check("自选应用：商店应用列出来", DesktopApps.Listable("Claude", null, null, "Claude_x!App", out exe) && exe == "claude.exe");
+        Check("自选应用：网址、文档、卸载程序、没有 id 的不列", !DesktopApps.Listable("官网", "https://a.b", "", "x", out _) && !DesktopApps.Listable("说明", @"C:\readme.txt", "", "x", out _)
+            && !DesktopApps.Listable("Uninstall Zed", @"C:\unins.exe", "", "x", out _) && !DesktopApps.Listable("卸载微信", @"C:\u.exe", "", "x", out _) && !DesktopApps.Listable("Zed", @"C:\z.exe", "", null, out _));
         var root = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "characters");
         string file, mime;
 
@@ -50,6 +121,19 @@ static class Program
         Check("空的文件名", !SpritePath.TryResolve(root, "/characters/claude/", out file, out mime));
         Check("结尾是点", !SpritePath.TryResolve(root, "/characters/claude./idle.webp", out file, out mime));
         Check("控制字符", !SpritePath.TryResolve(root, "/characters/claude/a%00.webp", out file, out mime));
+
+        // 卡册的卡图：https://crosspet.data/cards/<弹>/(img|thumb)/<名>.webp → 数据目录 cards/ 里的文件
+        var dataRoot = Path.Combine(Path.GetTempPath(), "crosspet-card-test");
+        Check("卡册大图", CardPath.TryResolve(dataRoot, "/cards/CP-01/img/cba339d96ce8.webp", out file, out mime)
+            && mime == "image/webp" && file == Path.GetFullPath(Path.Combine(dataRoot, "cards", "CP-01", "img", "cba339d96ce8.webp")));
+        Check("卡册小图", CardPath.TryResolve(dataRoot, "/cards/CP-01/thumb/cba339d96ce8.webp", out file, out mime));
+        Check("卡册：弹号是 ..", !CardPath.TryResolve(dataRoot, "/cards/%2E%2E/img/x.webp", out file, out mime));
+        Check("卡册：编码的斜杠", !CardPath.TryResolve(dataRoot, "/cards/CP-01/img/..%2F..%2Fx.webp", out file, out mime));
+        Check("卡册：cards.json 不给", !CardPath.TryResolve(dataRoot, "/cards/CP-01/cards.json", out file, out mime));
+        Check("卡册：不是 webp 不给", !CardPath.TryResolve(dataRoot, "/cards/CP-01/img/a.png", out file, out mime));
+        Check("卡册：img、thumb 以外的目录不给", !CardPath.TryResolve(dataRoot, "/cards/CP-01/other/a.webp", out file, out mime));
+        Check("卡册：段数不对", !CardPath.TryResolve(dataRoot, "/cards/CP-01/img/a/b.webp", out file, out mime)
+            && !CardPath.TryResolve(dataRoot, "/cards/a.webp", out file, out mime));
 
         // 藏起来时鼠标穿透（WS_EX_TRANSPARENT = 0x20）：只动这一位，别的样式原样保留
         const int layered = 0x80000, noActivate = 0x08000000, toolWindow = 0x80, transparent = 0x20;
@@ -116,6 +200,14 @@ static class Program
             && AntigravityQuota.CliDue("turnEnd", 25, null) && !AntigravityQuota.CliDue("turnEnd", 10, null)
             && AntigravityQuota.CliDue("tick", 120, 30) && !AntigravityQuota.CliDue("tick", 60, 30)
             && !AntigravityQuota.CliDue("tick", 200, null) && AntigravityQuota.CliDue("tick", 300, null));
+        {   // #95：查额度时 agy 会顺带起一个检查更新的进程，Windows 上闪黑框；只对 CrossPet 起的那次关掉
+            var psi = new System.Diagnostics.ProcessStartInfo("agy.exe", "usage --json");
+            AntigravityQuota.QuietCli(psi);
+            var wsl = AntigravityQuota.WslCliArgs("Ubuntu", "/home/u/.local/bin/agy");
+            Check("Gemini CLI：查额度时关掉 agy 的自动更新检查（本机、WSL 都关，#95）",
+                psi.EnvironmentVariables["AGY_CLI_DISABLE_AUTO_UPDATE"] == "true"
+                && wsl == "-d Ubuntu -e bash -lic \"AGY_CLI_DISABLE_AUTO_UPDATE=true exec '/home/u/.local/bin/agy' usage --json\"");
+        }
         object DeserializeJson(string s) => Js(JsonDocument.Parse(s).RootElement);
         var obj1 = AntigravityQuota.ExtractJsonObject("{warning}\n{\"status\":\"SUCCESS\"}\n", DeserializeJson);
         var obj2 = AntigravityQuota.ExtractJsonObject("I1207 init...\n{\n  \"status\": \"SUCCESS\",\n  \"x\": 1\n}\n", DeserializeJson);
@@ -143,6 +235,13 @@ static class Program
         Check("Gemini CLI：IsProbeProcess 精准识别探针进程且不误伤桌面版", duringProbe && !afterProbe);
 
         // 网页大小核对（只记日志不修正）：量两次、两次一致且和画布差 2% 以上才算对不上——拖滑块时网页还没排完，量到的是半路的数
+        var secondary = ZoomCheck.ScaleForDpi(96, 144);
+        Check("副屏 100% 优先于所有者窗口 150%", secondary == 1 && Math.Round(260 * 1.3 * secondary) == 338 && Math.Round(362 * 1.3 * secondary) == 471);
+        Check("归位到 150% 主屏，读取失败依次回退", ZoomCheck.ScaleForDpi(144, 96) == 1.5 && ZoomCheck.ScaleForDpi(0, 120) == 1.25 && ZoomCheck.ScaleForDpi(0, 0) == 1);
+        var screenChange = new ZoomCheck.MonitorChange();
+        Check("普通拖动不改尺寸", !screenChange.ShouldResize(0x0231) && !screenChange.ShouldResize(0x0232));
+        Check("跨屏时和松手时各校正一次", !screenChange.ShouldResize(0x0231) && screenChange.ShouldResize(0x02E0) && screenChange.ShouldResize(0x0232) && !screenChange.ShouldResize(0x0232));
+        Check("系统缩放变化不影响下次拖动", screenChange.ShouldResize(0x02E0) && !screenChange.ShouldResize(0x0231) && !screenChange.ShouldResize(0x0232));
         Check("网页大小：对得上不记", !ZoomCheck.Off(260, 362, 260, 362, 260, 362));
         Check("网页大小：差 1% 以内不记（取整误差）", !ZoomCheck.Off(260, 362, 258.5, 360, 258.5, 360));
         Check("网页大小：两次都偏小且一致才记", ZoomCheck.Off(260, 362, 208, 289.6, 208, 289.6));
@@ -286,11 +385,19 @@ static class Program
         Check("卡片图：portrait、portrait-card、avatar 不算姿态", !CardImages.IsSprite("portrait") && !CardImages.IsSprite("portrait-card") && !CardImages.IsSprite("avatar") && CardImages.IsSprite("idle") && CardImages.IsSprite("happy-2"));
         var cardRoot = Path.Combine(Path.GetTempPath(), "crosspet-cards-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Path.Combine(cardRoot, "deepseek"));
-        foreach (var f in new[] { "idle.webp", "idle-blink.webp", "portrait.webp", "avatar.png", "happy.webp" }) File.WriteAllText(Path.Combine(cardRoot, "deepseek", f), "");
+        foreach (var f in new[] { "idle.webp", "idle-blink.webp", "portrait.webp", "avatar.png", "happy.webp", "mini.webp" }) File.WriteAllText(Path.Combine(cardRoot, "deepseek", f), "");
         Directory.CreateDirectory(Path.Combine(cardRoot, "mine"));
         File.WriteAllText(Path.Combine(cardRoot, "mine", "default.png"), "");
         var ci = CardImages.Of(cardRoot, "deepseek", "crosspet.data");
-        Check("卡片图：有展示图、头像和待机图", ci.Count == 3 && (string)ci["avatar"] == "https://crosspet.data/characters/deepseek/avatar.png" && (string)ci["portrait"] == "https://crosspet.data/characters/deepseek/portrait.webp" && (string)ci["idle"] == "https://crosspet.data/characters/deepseek/idle.webp");
+        string NoV(object u) => ((string)u).Split('?')[0];
+        Check("卡片图：有展示图、头像、待机图和小帮手", ci.Count == 4 && NoV(ci["mini"]) == "https://crosspet.data/characters/deepseek/mini.webp" && NoV(ci["avatar"]) == "https://crosspet.data/characters/deepseek/avatar.png" && NoV(ci["portrait"]) == "https://crosspet.data/characters/deepseek/portrait.webp" && NoV(ci["idle"]) == "https://crosspet.data/characters/deepseek/idle.webp");
+        // 换了图地址要跟着变，不然网页一直用内存里的旧图。皮肤包里的文件时间都是 1980 年：时间、大小都一样时靠包的版本分
+        var cardDir = Path.Combine(cardRoot, "deepseek"); var cardIdle = Path.Combine(cardDir, "idle.webp");
+        string IdleUrl() => (string)CardImages.Of(cardRoot, "deepseek", "crosspet.data")["idle"];
+        void Put(string text, string ver) { File.WriteAllText(cardIdle, text); File.SetLastWriteTimeUtc(cardIdle, new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Utc)); File.WriteAllText(Path.Combine(cardDir, ".crosspet-pack.json"), "{\"id\":\"deepseek\",\"version\":\"" + ver + "\"}"); }
+        Put("aa", "v1"); var iu1 = IdleUrl(); var iuSame = IdleUrl(); Put("bb", "v2"); var iu2 = IdleUrl(); Put("bbb", "v2"); var iu3 = IdleUrl();
+        Check("图的地址：没换图不变，换了包、换了图都变", iu1 == iuSame && iu1 != iu2 && iu2 != iu3);
+        Check("图的地址：带着版本照样找得到文件", SpritePath.TryResolve(cardRoot, new Uri(iu3).AbsolutePath, out var iuFile, out _) && Path.GetFileName(iuFile) == "idle.webp");
         Check("卡片图：只有 default 的自定义角色什么都不给", CardImages.Of(cardRoot, "mine", "crosspet.data").Count == 0);
         Check("卡片图：文件夹不存在也不出错", CardImages.Of(cardRoot, "nobody", "crosspet.data").Count == 0);
         Directory.Delete(cardRoot, true);
@@ -301,10 +408,10 @@ static class Program
         // 那边测试 tests/companion_place_probe.sh）。都要整个在可见区里、两两不重叠、不压着主桌宠
         // bodies：只比去掉顶上气泡空白的那部分（屏幕放不下整窗口时允许压着气泡空白）
         // cores：再去掉左右两边的透明边（排不下时左右相邻压着这截，见 CompanionPlace.SideShare）
-        string Layout(CompanionPlace.Rect main, int n, CompanionPlace.Size size, CompanionPlace.Rect vis, bool bodies = false, bool cores = false)
+        string Layout(CompanionPlace.Rect main, int n, CompanionPlace.Size size, CompanionPlace.Rect vis, bool bodies = false, bool cores = false, bool tight = false)
         {
             var s = CompanionPlace.Slots(main, n, size, vis);
-            CompanionPlace.Rect B(CompanionPlace.Rect r) => cores ? CompanionPlace.Core(r) : bodies ? CompanionPlace.Body(r) : r;
+            CompanionPlace.Rect B(CompanionPlace.Rect r) => cores ? CompanionPlace.Core(r, tight) : bodies ? CompanionPlace.Body(r) : r;
             if (s.Length != n) return $"只有 {s.Length} 只（要 {n} 只）";
             bool Over(CompanionPlace.Rect a, CompanionPlace.Rect b) => a.X < b.X + b.W - 0.01 && b.X < a.X + a.W - 0.01 && a.Y < b.Y + b.H - 0.01 && b.Y < a.Y + a.H - 0.01;
             for (int i = 0; i < n; i++)
@@ -363,15 +470,51 @@ static class Program
             if (one != "ok") l59.Add($"({mx},{my}) {one}");
         }
         Check("多桌宠位置：2560×1600 大号 9 只，主桌宠停在哪都不叠（" + (l59.Count == 0 ? "ok" : l59.Count + " 处，比如 " + l59[0]) + "）", l59.Count == 0);
+        // #85（@xxwl12122）：同一块屏幕 10 只，以前 96% 的位置第 10 只会叠上去；现在上下再压头顶空白
+        int l85 = 0, l85all = 0;
+        for (var mx = 0; mx <= 2560 - 624; mx += 20) for (var my = 0; my <= 1600 - 869; my += 20)
+        {
+            l85all++;
+            if (Layout(R(mx, my, 624, 869), 9, big, R(0, 0, 2560, 1600), cores: true, tight: true) != "ok") l85++;
+        }
+        var l85at = Layout(R(146, 694, 624, 869), 9, big, R(0, 0, 2560, 1600), cores: true, tight: true);
+        Check($"多桌宠位置：2560×1600 大号 10 只几乎都不叠（{l85} / {l85all} 处叠，报的那处 {l85at}）", l85at == "ok" && l85 * 33 < l85all);
+        // #75：更新包的校验值
+        var shaAbc = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
+        Dictionary<string, object> Rel(string digest) => new Dictionary<string, object> { ["assets"] = new object[] {
+            new Dictionary<string, object> { ["name"] = "other.zip", ["digest"] = "sha256:" + new string('0', 64) },
+            new Dictionary<string, object> { ["name"] = "a.zip", ["digest"] = digest } } };
+        Check("更新校验：取对应安装包的 sha256，没有或格式不对就是 null", UpdateHash.Expected(Rel("sha256:" + shaAbc.ToUpperInvariant()), "a.zip") == shaAbc
+            && UpdateHash.Expected(Rel(null), "a.zip") == null && UpdateHash.Expected(Rel("sha256:abc"), "a.zip") == null
+            && UpdateHash.Expected(Rel("md5:" + shaAbc), "a.zip") == null && UpdateHash.Expected(Rel(shaAbc), "b.zip") == null && UpdateHash.Expected(null, "a.zip") == null);
+        bool Hash(string text) => UpdateHash.Matches(new System.IO.MemoryStream(System.Text.Encoding.ASCII.GetBytes(text)), shaAbc);
+        Check("更新校验：内容对得上才算过", Hash("abc") && !Hash("abd") && !Hash(""));
+        // #95：agy 连着问不到就隔久一点，手动刷新不受限，恢复后照旧
+        Check("Gemini 额度：agy 连着失败时隔得越来越久", !AntigravityQuota.CliDue("tick", 360, null, 1) && AntigravityQuota.CliDue("tick", 600, null, 1)
+            && !AntigravityQuota.CliDue("turnEnd", 900, 30, 2) && !AntigravityQuota.CliDue("tick", 10000, 30, 9) && AntigravityQuota.CliDue("tick", 10800, null, 9)
+            && AntigravityQuota.CliDue("now", 0, null, 9) && AntigravityQuota.CliDue("tick", 300, null, 0));
         // 默认大小在 1280×720 上放不下 12 只：躲不开重叠，但每只都夹在可见区里
         var crowded = CompanionPlace.Slots(R(1280 - 260 - 40, 680 - 362 - 100, 260, 362), 12, pet1, vis720);
         Check("多桌宠位置：放不下时 12 只照样都在可见区里", crowded.Length == 12
             && crowded.All(r => r.X >= -0.01 && r.Y >= -0.01 && r.X + r.W <= 1280.01 && r.Y + r.H <= 680.01));
         // 叠放时要错开：不能有两只左上角完全重合（完全盖住就只看得见一只）
         Check("多桌宠位置：放不下时 12 只左上角两两不重合", crowded.Select(r => (r.X, r.Y)).Distinct().Count() == 12);
+        // #77：两只贴在同一边、上下离得近，重启后第二只被放回主桌宠那一排，再滑到边上就整只叠住
+        var dkVis = R(0, 0, 1920, 1040); var dkMain = R(1582, 469, 338, 471);
+        CompanionPlace.Rect Dk(double y, string side, params CompanionPlace.Rect[] o) => CompanionPlace.DockSpot(R(side == "left" ? -20 : 1600, y, 338, 471), o, side, dkVis);
+        Check("贴边重新出现：错开着的回到原来的高度", Dk(219, "right", dkMain).Y == 219 && Dk(219, "right", dkMain).X == 1582);
+        var dkSame = Dk(469, "right", dkMain);
+        Check("贴边重新出现：已经叠住的挪开，身子不重叠、不出屏幕", Math.Abs(dkSame.Y - 469) >= 471 * (1 - CompanionPlace.BubbleShare) - 1 && dkSame.Y >= 0 && dkSame.Bottom <= 1040);
+        Check("贴边重新出现：另一边的不算", Dk(469, "left", dkMain).Y == 469 && Dk(469, "left", dkMain).X == 0);
+        var dkTwo = Dk(469, "right", dkMain, dkSame);
+        Check("贴边重新出现：第三只也不和前两只叠住", Math.Abs(dkTwo.Y - 469) >= 117 && Math.Abs(dkTwo.Y - dkSame.Y) >= 117);
         Check("多桌宠位置：0 只、空尺寸不出错", CompanionPlace.Slots(mainBR, 0, pet1, vis1080).Length == 0
             && CompanionPlace.Slots(mainBR, 3, new CompanionPlace.Size(0, 0), vis1080).Length == 0);
         // 在跑的程序算哪个客户端：要和钩子写的 client 一致。ChatGPT 桌面版里跑的是 Codex，算 codex（不然 ChatGPT 开着时多一只 gpt@gpt）
+        foreach (var agentExe in new[] { "codex.exe", "claude.exe", "agy.exe" })
+            Check("跟随 AI：" + agentExe + " 忽略无窗口的 CLI，记住缩到托盘的桌面应用",
+                !RunningClient.DesktopAgent(agentExe, false, false) && RunningClient.DesktopAgent(agentExe, true, false) && RunningClient.DesktopAgent(agentExe, false, true));
+        Check("跟随 AI：普通桌面程序不要求窗口", RunningClient.DesktopAgent("chatgpt.exe", false, false));
         Check("在跑的程序：ChatGPT 桌面版算 codex", RunningClient.Of("chatgpt.exe", "gpt", false) == "codex");
         Check("在跑的程序：Codex 算 codex", RunningClient.Of("codex.exe", "gpt", true) == "codex");
         Check("在跑的程序：有窗口的 Claude 是桌面，没窗口的不算", RunningClient.Of("claude.exe", "claude", true) == "claude-desktop" && RunningClient.Of("claude.exe", "claude", false) == null);
@@ -447,7 +590,7 @@ static class Program
         var nbTiny = NotebookPlace.Place(new CompanionPlace.Rect(100, 100, 260, 362), nbSize, new CompanionPlace.Rect(0, 0, 300, 500), 12);
         Check("小本子位置：屏幕比本子还小时贴左上角", nbTiny.X == 0 && nbTiny.Y == 0);
         // 主桌宠页面交给外壳转的事（companionCall 的 fn）：外壳只认名单里的；页面新加了一种、名单忘了加，额外那只就收不到（送礼那一幕曾经这样）
-        Check("转话名单：认 celebrate / chat / answerRoll / miniGift", new[] { "celebrate", "chat", "answerRoll", "miniGift" }.All(CompanionCallRule.Allows));
+        Check("转话名单：认 celebrate / chat / answerRoll / miniGift / showPackGift", new[] { "celebrate", "chat", "answerRoll", "miniGift", "showPackGift" }.All(CompanionCallRule.Allows));
         Check("转话名单：别的不认", !CompanionCallRule.Allows("eval") && !CompanionCallRule.Allows(null) && !CompanionCallRule.Allows(""));
         var indexHtml = FindUp(Path.Combine("app", "web", "index.html"));
         Check("转话名单：找得到 index.html", indexHtml != null);
@@ -455,7 +598,7 @@ static class Program
         {
             var fns = System.Text.RegularExpressions.Regex.Matches(File.ReadAllText(indexHtml), @"companionCall:\s*\{[^}]*?fn:\s*'(\w+)'")
                 .Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
-            Check("转话名单：页面里交出去的 fn 都在名单里（" + string.Join("、", fns) + "）", fns.Count >= 4 && fns.All(CompanionCallRule.Allows));
+            Check("转话名单：页面里交出去的 fn 都在名单里（" + string.Join("、", fns) + "）", fns.Count >= 5 && fns.All(CompanionCallRule.Allows));
         }
 
         // Antigravity 2.34 起令牌写在 daemon\hub_<端口>.json（不在启动参数里了），挑法和 macOS 的 tests/antigravity_quota_probe.sh 一样
@@ -464,7 +607,7 @@ static class Program
             Func<int, bool> alive = pid => pid != 999;
             var now = new DateTime(2026, 11, 22, 12, 0, 0);
             var h1 = AntigravityQuota.PickHub(new[] { (H("{\"pid\":10,\"httpsPort\":51880,\"httpPort\":51881,\"lsVersion\":\"2.34.0\",\"csrfToken\":\"tok\"}"), now) }, alive);
-            Check("hub：取 pid、https 端口、令牌", h1 != null && h1.Value.pid == 10 && h1.Value.token == "tok" && h1.Value.port == 51880);
+            Check("hub：取 pid、https 端口、令牌", h1 != null && h1.Pid == 10 && h1.Token == "tok" && h1.Https == 51880 && h1.Http == 51881 && h1.Version == "2.34.0");
             Check("hub：没有文件 = null（退回查启动参数）", AntigravityQuota.PickHub(new (object, DateTime)[0], alive) == null);
             var h2 = AntigravityQuota.PickHub(new[] {
                 (H("{\"pid\":10,\"httpsPort\":1,\"csrfToken\":\"old\"}"), now.AddHours(-1)),
@@ -473,10 +616,16 @@ static class Program
                 (H("{\"pid\":12,\"httpsPort\":4,\"csrfToken\":\"\"}"), now.AddHours(2)),
                 ("not json", now.AddHours(3)),
             }, alive);
-            Check("hub：进程没了的、令牌空的、坏文件都不认，活着的里取最新", h2 != null && h2.Value.token == "new" && h2.Value.port == 3);
+            Check("hub：进程没了的、令牌空的、坏文件都不认，活着的里取最新", h2 != null && h2.Token == "new" && h2.Https == 3);
             var h3 = AntigravityQuota.PickHub(new[] { (H("{\"pid\":10,\"csrfToken\":\"tok\"}"), now) }, alive);
-            Check("hub：没写端口 = port 为 null（回头查监听端口）", h3 != null && h3.Value.port == null);
+            Check("hub：没写端口 = null（回头查监听端口）", h3 != null && h3.Https == null && h3.Http == null);
+            var h4 = AntigravityQuota.PickHub(new[] { (H("{\"pid\":10,\"httpsPort\":0,\"httpPort\":60808,\"lsVersion\":\"2.42.0\",\"csrfToken\":\"tok\"}"), now) }, alive);
+            Check("hub：2.42 起 httpsPort 是 0 = 没开，不当端口", h4 != null && h4.Https == null && h4.Http == 60808);
         }
+
+        AgyServiceTests.Run(Check, text => Js(JsonDocument.Parse(text).RootElement));
+        PetPollingTests.Run(Check);
+        PackTests.Run(Check);
 
         Console.WriteLine(fails == 0 ? "全部通过" : $"{fails} 项失败");
         return fails == 0 ? 0 : 1;

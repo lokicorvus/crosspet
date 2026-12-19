@@ -1,0 +1,77 @@
+{
+ "批次": "UR定妆",
+ "通用": "定妆-通用.txt",
+ "说明": "皮肤的大人定妆图（2026-12-11 loki 定：没有大人版的皮肤先让 GPT 画定妆，loki 满意了再画 UR 卡面）。loki 定了哪版，就把它存成 art/抽卡/UR定妆/<皮肤 id>.webp。底下已经有的 <id>.webp 是 loki 给的大人定妆图（deepseek、claude、claude-saint、doubao、gemini、glm、gpt、gpt-astra、grok、kimi、minimax、qwen）。 2026-12-11 loki：定妆只定样子，姿势不要紧，不重画；已存 deepseek-hoodie(v2)、knit、pajamas、winter、gemini-magician(v1)。gpt-onesie 用 v2。",
+ "卡": [
+  {
+   "编号": "定妆-deepseek-hoodie",
+   "卡种": "大人定妆",
+   "角色": [
+    "deepseek-hoodie"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek.webp"
+   ],
+   "画面": "the joke of this skin is that she is wearing Claude's hoodie and is very pleased with herself about it. She stands with her weight on one hip, the oversized hoodie slipping a little off one shoulder, sleeves swallowing her hands; one sleeve-covered hand pinches the 'Claude' name badge and holds it out toward the viewer to show it off, the other hand hidden in the hoodie pocket. A smug, mischievous half-closed-eye grin with one small fang, a slight head tilt, as if saying 'it's mine now'. Her tail flicks up happily behind her.",
+   "选用": "v2"
+  },
+  {
+   "编号": "定妆-deepseek-knit",
+   "卡种": "大人定妆",
+   "角色": [
+    "deepseek-knit"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek.webp"
+   ],
+   "画面": "a cool autumn day out, and she is secretly worried the chunky sweater makes her look round. She pulls the hem of the sweater down with both sleeve-covered hands and glances down at herself, cheeks puffed and a little pink, a pouty tsundere frown ('it's the sweater, not me!'), one foot turned inward. Her beret sits slightly tilted, the pom-pom swinging; her tail curls defensively around her legs."
+  },
+  {
+   "编号": "定妆-deepseek-pajamas",
+   "卡种": "大人定妆",
+   "角色": [
+    "deepseek-pajamas"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek.webp"
+   ],
+   "画面": "work is over and she is very sleepy. She stands in her fluffy whale slippers, hugging her pillow to her chest with both arms, one eye closed and the other half open, a big soft yawn, her nightcap drooping to one side and the pom-pom hanging by her cheek. Her shoulders are slumped and relaxed, her tail dragging lazily on the floor. Cozy, drowsy, a little messy."
+  },
+  {
+   "编号": "定妆-deepseek-winter",
+   "卡种": "大人定妆",
+   "角色": [
+    "deepseek-winter"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek.webp"
+   ],
+   "画面": "bundled up warm for the cold, whale hood up. She hunches happily into her scarf so it covers her mouth and nose, only her bright smiling eyes showing above it, both mittened hands wrapped around a steaming paper cup held close to her chin. Her knees are pressed together against the cold, shoulders raised; her tail swings cheerfully. Her breath shows as a small soft puff."
+  },
+  {
+   "编号": "定妆-gemini-magician",
+   "卡种": "大人定妆",
+   "角色": [
+    "gemini-magician"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/gemini.webp"
+   ],
+   "画面": "a stage magician in the middle of a trick, playfully clever. Facing the viewer, she tips her top hat with one hand while the other hand holds the short black wand with white tips pointed toward the viewer, as if she just made something vanish. A sly catlike smile with one eyebrow raised and a knowing wink, as if she has a secret up her sleeve. A light, confident stage stance, one foot pointed forward, her tail curling into a question-mark shape."
+  },
+  {
+   "编号": "定妆-gpt-onesie",
+   "卡种": "大人定妆",
+   "角色": [
+    "gpt-onesie"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/成品/定妆-gpt-onesie__v3.png",
+    "art/抽卡/UR定妆/参考/龙崽-白色拼片-用户参考-v1.png",
+    "art/抽卡/UR定妆/gpt.webp"
+   ],
+   "画面": "TARGETED EDIT: the THIRD attached image (gpt-onesie v3) is the edit target and the approved fluffy fabric reference. The FOURTH attached image is the user's reference for the SIZE AND SHAPE OF THE CREAM-WHITE FRONT PANEL only. The first two images are outfit-detail references and the last image is her approved adult identity reference. Keep the v3 face, expression, adult proportions, raised sleeve at her cheek, head tilt, hair, hood, stuffed horns, wings, tail, legs, footies, white background and thick fluffy fleece rendering. Change only the cream-white front insert to the fourth image's TALL, SLIM, gently tapered oval proportions: start just below the collar at the upper chest, run down the center of the torso, and end at the lower hip above the inseam. At its widest, the cream panel takes about 40 to 45 percent of the visible torso-front width. Keep substantial lavender fleece visible on both sides. The cream insert is a long central fabric panel, with a softly rounded upper edge and tapered rounded lower tip, matching the fourth reference's visual area. Preserve the v3 thick cozy fleece texture and loose rounded silhouette everywhere, including on this cream panel; the fourth reference supplies panel area, not thin cloth or its arm pose. Retain the stitched scale rows and the six-loop felt knot patch, keeping the knot close to its v3 size and centered over the belly. Preserve all other parts of v3.",
+   "选用": "v2"
+  }
+ ]
+}

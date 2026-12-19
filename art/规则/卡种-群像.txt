@@ -1,0 +1,8 @@
+CARD TYPE - GROUP PORTRAIT: all ten CrossPet girls together in one picture, like the key visual of the whole set.
+- EXACTLY TEN characters, each one exactly once: no one missing, no one duplicated, no extra people. They are described below as CHARACTER 1 to CHARACTER 10, and the attached reference images are in the same order (CHARACTER 1's reference first).
+- Every character keeps her OWN design exactly (hair color and style, eye color, ears, horns, wings, tail, accessories, outfit colors). Do NOT mix features between characters and do not give everyone the same face: each has her own face shape, eyes and expression from her reference.
+- Every face is fully visible, unobstructed and turned toward the viewer or in a clear three-quarter view; no face is hidden behind someone else's head, hand or prop (bodies and shoulders may overlap, like in a real group photo).
+- FACES MUST BE LARGE: with ten people in one picture, do not shrink everyone into small full-body figures. Follow the framing given in the SCENE line so that each face is big enough to be drawn with full, crisp detail. Arrange them in clear rows or tiers so that the group reads as a tidy, balanced composition, with the positions given in the SCENE line.
+- Each girl has her own small, characterful pose and expression (given in the SCENE line) so you can tell their personalities apart at a glance.
+- Clean picture: a simple background made of a few big shapes that frames the group. NO sparkles, glitter, floating particles, confetti or busy small details. Faces need room: do not crowd the picture with props.
+- The character descriptions below were written one by one for their desktop sprites: ignore any line about canvas, framing, scale lock, height lock or a single-character pose.

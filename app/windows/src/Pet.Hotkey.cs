@@ -54,7 +54,8 @@ namespace CrossPet
         {
             userHidden = hidden;
             if (hidden) CloseNotebook();
-            if (!hidden) { fullscreenOverride = true; hiddenForFullscreen = false; }
+            // 手动叫出来后，页面直到下一次 AI 状态切换才会再发待命指令。
+            if (!hidden) { agentStandby = false; fullscreenOverride = true; hiddenForFullscreen = false; }
             SetConcealed(hidden);
             if (!hidden) { RefreshCodexQuota(CodexWhy.Tick); RefreshQuota(AgyWhy.Tick); }   // 藏着时没查：叫回来补一次（自带间隔，不会多问）
         }
@@ -64,7 +65,13 @@ namespace CrossPet
             Undock();
             Store.Settings.Remove("position"); Store.SaveSettings();
             RestorePosition();
-            if (userHidden) SetUserHidden(false);   // 快捷键藏起来的：一起恢复（包括动画）
+            // 第一次移动让窗口进入主屏，再按主屏缩放计算尺寸、距右下角的偏移。
+            ResizeHost(shownScale > 0 ? shownScale : Scale);
+            RestorePosition();
+            shownFootPx = pageFoot * Host.Width / pageW;
+            lastHitRects = null;
+            dockCut.Clear();
+            if (userHidden || agentStandby) SetUserHidden(false);   // 快捷键或待命藏起来的：一起恢复（包括动画）
             fullscreenOverride = true; hiddenForFullscreen = false;   // 你主动叫她：全屏时也出来，前台窗口换了再按规则藏
             SetConcealed(false);
         }

@@ -81,6 +81,23 @@ const cases = [
     e.run(`setMinisFrom('all')`)
     assert(ids(e) === 'claude,gemini', `all: ${ids(e)}`)
   }],
+  // 设置「外观」页的格子：按摆的来；换位置会重新站；新收到的先站一会儿再退场；别的角色不受影响
+  ['mini_slots_arranged_by_hand', async () => {
+    const e = await fresh({ 'claude+gemini': { points: 200, shown: 2 } })
+    const left = () => e.run(`$('figure').children.filter(c => c.classList.contains('mini')).map(c => c.children[0].style.transform).join()`)
+    e.run(`setMiniSlots({ claude: ['', 'claude', '', '', '', ''] })`)
+    assert(ids(e) === 'claude' && left() === 'translateX(-88px)', `left: ${ids(e)} ${left()}`)
+    e.run(`setMiniSlots({ claude: ['', '', '', '', '', 'claude'] })`)
+    assert(left() === 'translateX(-104px)', `moved: ${left()}`)
+    e.run(`setMinisFrom('own')`)
+    assert(e.run('minisVisible()') === true, '自己摆过的照样演送礼')
+    e.run(`miniGift('gemini')`)
+    assert(ids(e).split(',').sort().join() === 'claude,gemini', `guest: ${ids(e)}`)
+    await e.advance(9000)
+    assert(ids(e) === 'claude', `guest left: ${ids(e)}`)
+    e.run(`setMiniSlots({ gemini: ['', '', '', '', '', ''] }); setMinisFrom('all')`)
+    assert(ids(e) === 'claude,gemini', `auto again: ${ids(e)}`)
+  }],
   ['crew_recomputed_every_minute', async () => {
     const e = await fresh({})
     assert(ids(e) === 'claude', `start: ${ids(e)}`)

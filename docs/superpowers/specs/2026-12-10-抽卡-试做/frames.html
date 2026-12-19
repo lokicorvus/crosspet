@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>SR / SSR 卡框候选（一次性）</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#e9e7e1; font-family:-apple-system,"PingFang SC",sans-serif; color:#333; }
+  header { padding:18px 28px 0; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  header p { margin:0; font-size:13px; color:#888; }
+  h2 { font-size:15px; margin:24px 28px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:40px; padding:18px 28px 6px; align-items:flex-end; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .lab { font-size:12px; color:#666; text-align:center; line-height:1.5; max-width:220px; }
+  .lab b { color:#333; }
+
+  .c { --w:220px; width:var(--w); aspect-ratio:2/3; position:relative; perspective:900px; flex:none; }
+  .c .in { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .15s ease-out; }
+  .abs { position:absolute; }
+  .art { position:absolute; background-size:cover; background-position:center 30%; }
+  svg.k { position:absolute; width:34px; height:34px; overflow:visible; }
+  svg.k.tl { left:0; top:0 } svg.k.tr { right:0; top:0; transform:scaleX(-1) }
+  svg.k.bl { left:0; bottom:0; transform:scaleY(-1) } svg.k.br { right:0; bottom:0; transform:scale(-1,-1) }
+
+  /* 共用：底部名字 */
+  .nm { left:0; right:0; text-align:center; white-space:nowrap; }
+  .nm small { font-weight:500; opacity:.85; margin-left:4px; font-size:.8em; }
+
+  /* ============ SR-A 珠光细框 ============ */
+  .srA .in { border-radius:14px; padding:5px; box-shadow:0 6px 16px rgba(40,50,80,.22);
+    background:linear-gradient(135deg,#fdfdff,#e6ecf7 25%,#fbf3fb 45%,#e3f2f4 65%,#f7f8fc); }
+  .srA .art { inset:5px; border-radius:10px; }
+  .srA .line { inset:12px; border-radius:6px; border:1px solid rgba(255,255,255,.9); box-shadow:0 0 0 1px rgba(60,80,120,.12), 0 0 0 3px rgba(255,255,255,.25); pointer-events:none; }
+  .srA svg.k { color:#fff; filter:drop-shadow(0 0 1px rgba(40,60,100,.5)); }
+  .srA .k { margin:9px; }
+  .srA .dia { width:8px; height:8px; background:#fff; transform:rotate(45deg); box-shadow:0 0 0 1px rgba(60,80,120,.25); }
+  .srA .d1 { left:calc(50% - 4px); top:8px } .srA .d2 { left:calc(50% - 4px); bottom:8px }
+  .srA .ribbon { left:5px; right:5px; bottom:5px; height:56px; border-radius:0 0 10px 10px;
+    background:linear-gradient(transparent, rgba(20,30,60,.55)); }
+  .srA .nm { bottom:22px; font:700 14px/1 "PingFang SC"; color:#fff; letter-spacing:1px; text-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .srA .rar { left:0; right:0; top:16px; text-align:center; font:italic 700 12px/1 Georgia,serif; color:#fff; letter-spacing:3px; text-shadow:0 1px 3px rgba(0,0,0,.45); }
+  .srA .num { left:0; right:0; bottom:11px; text-align:center; font:7px/1 Georgia,serif; color:rgba(255,255,255,.8); letter-spacing:2px; }
+  .srA .sheen { inset:5px; border-radius:10px; background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%);
+    background-size:300% 100%; background-position:var(--mx,120%) 0; transition:background-position .1s; pointer-events:none; }
+
+  /* ============ SR-B 蓝银切角 ============ */
+  .srB .in { filter:drop-shadow(0 6px 10px rgba(20,30,70,.3)); }
+  .srB .rim { inset:0; background:linear-gradient(160deg,#2c3f7a,#18234a 50%,#2a3c74);
+    clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 16px,100% calc(100% - 16px),calc(100% - 16px) 100%,16px 100%,0 calc(100% - 16px),0 16px); }
+  .srB .silver { inset:4px; background:linear-gradient(135deg,#f4f6fa,#a9b4c8 30%,#eef2f8 50%,#8f9bb3 75%,#e7ebf2);
+    clip-path:polygon(13px 0,calc(100% - 13px) 0,100% 13px,100% calc(100% - 13px),calc(100% - 13px) 100%,13px 100%,0 calc(100% - 13px),0 13px); }
+  .srB .art { inset:6px;
+    clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 12px,100% calc(100% - 12px),calc(100% - 12px) 100%,12px 100%,0 calc(100% - 12px),0 12px); }
+  .srB .tab { left:50%; bottom:6px; transform:translateX(-50%); white-space:nowrap; padding:6px 18px 7px; min-width:58%;
+    background:linear-gradient(#22336a,#141d40); color:#eef2f8; font:700 13px/1 "PingFang SC"; text-align:center; letter-spacing:1px;
+    clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 100%,0 100%); box-shadow:0 -1px 0 #c9d2e2 inset; }
+  .srB .tab small { font-weight:500; opacity:.8; margin-left:4px; font-size:.8em; }
+  .srB .gem { left:50%; top:3px; transform:translateX(-50%); width:44px; height:18px; background:linear-gradient(#22336a,#141d40);
+    clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,8px 100%); color:#dfe6f2; font:italic 800 11px/18px Georgia,serif; text-align:center; letter-spacing:1px; }
+  .srB .num { right:14px; top:12px; font:7px/1 monospace; color:rgba(255,255,255,.85); text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  .srB .sheen { inset:6px; background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.3) 50%,transparent 58%);
+    background-size:300% 100%; background-position:var(--mx,120%) 0; clip-path:inherit; }
+
+  /* ============ SR-C 水晶描花 ============ */
+  .srC .in { border-radius:16px; overflow:hidden; box-shadow:0 0 0 1px rgba(255,255,255,.8), 0 6px 16px rgba(40,50,80,.25); }
+  .srC .art { inset:0; }
+  .srC .glass { inset:0; border-radius:16px; pointer-events:none;
+    box-shadow:inset 0 0 0 7px rgba(255,255,255,.28), inset 0 0 0 8px rgba(255,255,255,.75), inset 0 0 18px 8px rgba(190,215,255,.45);
+    backdrop-filter:none; }
+  .srC svg.k { color:#fff; width:46px; height:46px; margin:6px; filter:drop-shadow(0 0 2px rgba(80,120,200,.6)); }
+  .srC .nm { bottom:18px; font:600 15px/1 "Songti SC",serif; color:#fff; letter-spacing:3px; text-shadow:0 0 6px rgba(60,90,170,.9), 0 1px 2px rgba(0,0,0,.4); }
+  .srC .rar { right:18px; top:16px; font:italic 700 12px/1 Georgia,serif; color:#fff; text-shadow:0 0 5px rgba(60,90,170,.9); letter-spacing:2px; }
+  .srC .num { left:0; right:0; bottom:8px; text-align:center; font:7px/1 Georgia,serif; color:rgba(255,255,255,.85); letter-spacing:2px; text-shadow:0 0 4px rgba(60,90,170,.9); }
+  .srC .fog { left:0; right:0; bottom:0; height:30%; background:linear-gradient(transparent, rgba(110,140,210,.45)); }
+
+  /* ============ SSR-A 香槟金细雕 ============ */
+  .ssrA .in { border-radius:14px; padding:7px; box-shadow:0 0 0 1px #8b6a2e, 0 8px 20px rgba(60,40,10,.3), 0 0 22px rgba(230,200,130,.35);
+    background:linear-gradient(135deg,#f8edd2,#cfb07a 20%,#f3e3bb 38%,#b8955a 55%,#efdcb0 72%,#c9a86e 88%,#f6e9c8); }
+  .ssrA .art { inset:7px; border-radius:9px; }
+  .ssrA .inner { inset:7px; border-radius:9px; box-shadow:inset 0 0 0 1px rgba(90,60,15,.6), inset 0 0 0 2px rgba(255,244,214,.7); pointer-events:none; }
+  .ssrA .line2 { inset:15px; border-radius:5px; border:1px solid rgba(246,230,190,.85); pointer-events:none; }
+  .ssrA svg.k { color:#f3dfae; width:40px; height:40px; margin:11px; filter:drop-shadow(0 1px 1px rgba(60,40,10,.6)); }
+  .ssrA .crest { left:50%; top:0; transform:translateX(-50%); width:62px; height:26px; }
+  .ssrA .crest svg { width:100%; height:100%; filter:drop-shadow(0 1px 1px rgba(60,40,10,.5)); }
+  .ssrA .plate { left:50%; bottom:2px; transform:translateX(-50%); padding:6px 20px; border-radius:3px; white-space:nowrap;
+    background:linear-gradient(#f6e7c1,#c8a565); box-shadow:0 0 0 1px #8b6a2e, inset 0 1px 0 #fff8e2; color:#4a3410;
+    font:700 12px/1 "Songti SC",serif; letter-spacing:3px; }
+  .ssrA .plate small { font-weight:400; letter-spacing:1px; margin-left:4px; }
+  .ssrA .num { right:22px; bottom:30px; font:7px/1 Georgia,serif; color:#fff6dc; letter-spacing:1.5px; text-shadow:0 1px 2px rgba(0,0,0,.7); }
+  .ssrA .holo { inset:7px; border-radius:9px; mix-blend-mode:soft-light; opacity:.55; pointer-events:none;
+    background:linear-gradient(115deg,transparent 20%,#ffd9a0 35%,#ffffff 45%,#c8e6ff 55%,transparent 70%);
+    background-size:300% 300%; background-position:var(--mx,20%) var(--my,20%); }
+
+  /* ============ SSR-B 夜幕鎏金（装饰艺术） ============ */
+  .ssrB .in { border-radius:6px; background:#10132a; padding:9px; box-shadow:0 0 0 1px #c9a24c, 0 10px 22px rgba(10,10,30,.4); }
+  .ssrB .art { inset:14px 14px 14px 14px; }
+  .ssrB .gl { inset:5px; border:1px solid #c9a24c; border-radius:3px; pointer-events:none; }
+  .ssrB .gl2 { inset:12px; border:1px solid #e7c873; pointer-events:none; box-shadow:0 0 0 1px rgba(16,19,42,.8); }
+  .ssrB svg.k { color:#e7c873; width:44px; height:44px; margin:12px; }
+  .ssrB .top { left:50%; top:0; transform:translateX(-50%); width:84px; height:22px; background:#10132a; }
+  .ssrB .top svg { width:100%; height:100%; }
+  .ssrB .bot { left:14px; right:14px; bottom:14px; height:46px; background:linear-gradient(transparent, rgba(16,19,42,.92) 70%); }
+  .ssrB .nm { bottom:24px; font:600 14px/1 "Didot","Songti SC",serif; color:#f3dc9a; letter-spacing:4px; }
+  .ssrB .num { left:0; right:0; bottom:4px; text-align:center; font:7px/1 Georgia,serif; color:#c9a24c; letter-spacing:3px; }
+  .ssrB .holo { inset:14px; mix-blend-mode:color-dodge; opacity:.22; pointer-events:none;
+    background:repeating-linear-gradient(115deg,#ff9ec4 0%,#ffe08a 6%,#9af0d0 12%,#9ac4ff 18%,#d6b0ff 24%,#ff9ec4 30%);
+    background-size:300% 300%; background-position:var(--mx,30%) var(--my,30%); }
+
+  /* ============ SSR-C 珍珠金饰 ============ */
+  .ssrC .in { border-radius:18px; padding:8px; box-shadow:0 8px 20px rgba(80,60,40,.25), 0 0 0 1px rgba(200,170,110,.7);
+    background:radial-gradient(circle at 30% 20%,#fffdf8,#f2ece2 40%,#efe6f0 70%,#e8f0f2); }
+  .ssrC .art { inset:8px; border-radius:12px; }
+  .ssrC .gold { inset:8px; border-radius:12px; box-shadow:inset 0 0 0 1.5px #d8b46a, inset 0 0 0 3px rgba(255,255,255,.6); pointer-events:none; }
+  .ssrC .pearls { pointer-events:none; }
+  .ssrC .pearls.t, .ssrC .pearls.b { left:30px; right:30px; height:8px;
+    background:radial-gradient(circle at 50% 50%,#fff 0,#f3ede6 45%,#d9cfc4 70%,transparent 72%) 0 0/9px 8px repeat-x; }
+  .ssrC .pearls.t { top:0 } .ssrC .pearls.b { bottom:0 }
+  .ssrC svg.k { color:#d2ab5c; width:38px; height:38px; margin:2px; }
+  .ssrC .bow { left:50%; top:-6px; transform:translateX(-50%); width:56px; height:24px; }
+  .ssrC .bow svg { width:100%; height:100%; }
+  .ssrC .nm { bottom:22px; font:700 14px/1 "PingFang SC"; color:#fff; letter-spacing:2px; text-shadow:0 1px 4px rgba(90,60,20,.8); }
+  .ssrC .rar { left:0; right:0; bottom:40px; text-align:center; font:italic 800 11px/1 Georgia,serif; color:#ffe9b0; letter-spacing:4px; text-shadow:0 1px 3px rgba(90,60,20,.9); }
+  .ssrC .num { left:0; right:0; bottom:12px; text-align:center; font:7px/1 Georgia,serif; color:#fff8e6; letter-spacing:2px; text-shadow:0 1px 2px rgba(0,0,0,.6); }
+  .ssrC .fade { left:8px; right:8px; bottom:8px; height:34%; border-radius:0 0 12px 12px; background:linear-gradient(transparent, rgba(120,80,40,.5)); }
+  .ssrC .holo { inset:8px; border-radius:12px; mix-blend-mode:soft-light; opacity:.6; pointer-events:none;
+    background:radial-gradient(circle at var(--mx,30%) var(--my,25%),rgba(255,255,255,.9),transparent 35%); }
+  .ssrC .spark { pointer-events:none; inset:8px; border-radius:12px;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='%23fff'%3E%3Cpath d='M12 10l1 3 3 1-3 1-1 3-1-3-3-1 3-1z'/%3E%3Cpath d='M60 34l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z'/%3E%3Cpath d='M30 64l.6 1.6 1.6.6-1.6.6-.6 1.6-.6-1.6-1.6-.6 1.6-.6z'/%3E%3C/g%3E%3C/svg%3E");
+    animation:tw 2.4s ease-in-out infinite alternate; }
+  @keyframes tw { from { opacity:.2 } to { opacity:.9 } }
+</style>
+</head>
+<body>
+<header>
+  <h1>SR / SSR 卡框候选 · 各三种</h1>
+  <p>都是卡片形式，框做细、做精致，把画面让出来。SR 统一用 DeepSeek 毛衣、SSR 统一用 Claude 圣女，方便只比框。鼠标移上去看光。</p>
+</header>
+
+<h2>SR</h2><div class="row" id="sr"></div>
+<h2>SSR</h2><div class="row" id="ssr"></div>
+<h2>换一张图看看（各取第一种）</h2><div class="row" id="mix"></div>
+<div style="height:40px"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <!-- 细花角：两道弧线 + 卷草 + 小珠 -->
+    <symbol id="flou" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round">
+        <path d="M1 30V9Q1 1 9 1h21"/>
+        <path d="M5 22V12q0-7 7-7h10"/>
+        <path d="M12 12q5 1 6 6q-4 1-6-2q-1-2 0-4z"/>
+        <path d="M18 18q4 4 10 4M18 18q4 4 4 10"/>
+      </g>
+      <circle cx="30" cy="1" r="1.4" fill="currentColor"/><circle cx="1" cy="30" r="1.4" fill="currentColor"/>
+    </symbol>
+    <!-- 装饰艺术扇形角 -->
+    <symbol id="deco" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="1">
+        <path d="M0 0h34M0 0v34"/><path d="M4 4h22M4 4v22"/>
+        <path d="M4 18A14 14 0 0 1 18 4"/><path d="M4 12A8 8 0 0 1 12 4"/>
+        <path d="M4 4L15 15"/><path d="M4 4L9 16M4 4L16 9"/>
+      </g>
+      <circle cx="15" cy="15" r="1.6" fill="currentColor"/>
+    </symbol>
+    <!-- 珍珠金饰角 -->
+    <symbol id="pearlk" viewBox="0 0 40 40">
+      <g fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+        <path d="M8 30q-2-14 6-20t18-4"/><path d="M14 18q4-2 6 1t-1 5q-3 1-4-2"/>
+      </g>
+      <circle cx="8" cy="8" r="4" fill="#fffaf2" stroke="currentColor" stroke-width="1"/>
+      <circle cx="8" cy="8" r="1.6" fill="currentColor"/>
+    </symbol>
+  </defs>
+</svg>
+
+<script>
+const img = id => `url('/characters/${id}/portrait.webp')`
+const K = (sym) => ['tl','tr','bl','br'].map(p => `<svg class="k ${p}"><use href="#${sym}"/></svg>`).join('')
+const nm = d => `${d.name}${d.skin?`<small>${d.skin}</small>`:''}`
+const T = {
+  srA: d => `<div class="art" style="background-image:${img(d.id)}"></div><div class="abs sheen"></div><div class="abs ribbon"></div>
+    <div class="abs line"></div>${K('flou')}<div class="abs dia d1"></div><div class="abs dia d2"></div>
+    <div class="abs rar">SR</div><div class="abs nm">${nm(d)}</div><div class="abs num">CP-01 · 042/118</div>`,
+  srB: d => `<div class="abs rim"></div><div class="abs silver"></div><div class="art" style="background-image:${img(d.id)}"></div><div class="abs sheen"></div>
+    <div class="abs gem">SR</div><div class="abs num">042/118</div><div class="abs tab">${nm(d)}</div>`,
+  srC: d => `<div class="art" style="background-image:${img(d.id)}"></div><div class="abs fog"></div><div class="abs glass"></div>${K('flou')}
+    <div class="abs rar">SR</div><div class="abs nm">${d.skin||d.name}</div><div class="abs num">${d.name.toUpperCase()} · 042/118</div>`,
+  ssrA: d => `<div class="art" style="background-image:${img(d.id)}"></div><div class="abs holo"></div><div class="abs inner"></div><div class="abs line2"></div>${K('flou')}
+    <div class="abs crest"><svg viewBox="0 0 62 26"><path d="M2 13h16M44 13h16" stroke="#8b6a2e" stroke-width="1"/><path d="M31 2l10 11-10 11-10-11z" fill="#f6e7c1" stroke="#8b6a2e"/><text x="31" y="16.5" text-anchor="middle" font-family="Georgia" font-style="italic" font-weight="900" font-size="7.5" fill="#6b4a12">SSR</text><circle cx="18" cy="13" r="2" fill="#f6e7c1" stroke="#8b6a2e" stroke-width=".8"/><circle cx="44" cy="13" r="2" fill="#f6e7c1" stroke="#8b6a2e" stroke-width=".8"/></svg></div>
+    <div class="abs num">015/118</div><div class="abs plate">${d.name}<small>${d.skin}</small></div>`,
+  ssrB: d => `<div class="art" style="background-image:${img(d.id)}"></div><div class="abs holo"></div><div class="abs bot"></div><div class="abs gl"></div><div class="abs gl2"></div>${K('deco')}
+    <div class="abs top"><svg viewBox="0 0 84 22"><g stroke="#e7c873" fill="none" stroke-width="1"><path d="M0 11h22M62 11h22"/><path d="M28 18L42 4l14 14"/><path d="M33 18L42 9l9 9"/></g><text x="42" y="20" text-anchor="middle" font-family="Georgia" font-style="italic" font-size="6.5" font-weight="700" fill="#f3dc9a" letter-spacing="1">SSR</text></svg></div>
+    <div class="abs nm">${d.skin||d.name}</div><div class="abs num">${d.name.toUpperCase()} · 015 / 118</div>`,
+  ssrC: d => `<div class="art" style="background-image:${img(d.id)}"></div><div class="abs fade"></div><div class="abs holo"></div><div class="abs spark"></div><div class="abs gold"></div>
+    <div class="abs pearls t"></div><div class="abs pearls b"></div>${K('pearlk')}
+    <div class="abs bow"><svg viewBox="0 0 56 24"><g fill="#fffaf2" stroke="#d2ab5c" stroke-width="1"><path d="M28 12q-12-12-22-6q-4 6 4 10q10 2 18-4z"/><path d="M28 12q12-12 22-6q4 6-4 10q-10 2-18-4z"/></g><circle cx="28" cy="12" r="4.5" fill="#fffaf2" stroke="#d2ab5c"/><circle cx="28" cy="12" r="1.8" fill="#d2ab5c"/></svg></div>
+    <div class="abs rar">SSR</div><div class="abs nm">${nm(d)}</div><div class="abs num">CP-01 · 015/118</div>`,
+}
+const LAB = {
+  srA:'<b>A 珠光细框</b><br>珠光白窄边 + 画上一道白细线、四角细花，名字压在画底',
+  srB:'<b>B 蓝银切角</b><br>深蓝外沿 + 银色内沿，切角卡形，上下梯形小标签',
+  srC:'<b>C 水晶描花</b><br>几乎无框，只有一圈玻璃感内光和四角白描花，宋体名字',
+  ssrA:'<b>A 香槟金细雕</b><br>香槟金框（不是亮黄），双细线、卷草角、菱形徽章、金铭牌',
+  ssrB:'<b>B 夜幕鎏金</b><br>深夜蓝底 + 金色装饰艺术线条，扇形角、山形顶饰',
+  ssrC:'<b>C 珍珠金饰</b><br>珍珠白圆角框、上下一排珍珠、蝴蝶结、闪烁星点',
+}
+const D = {
+  knit:{id:'deepseek-knit',name:'DeepSeek',skin:'毛衣'}, saint:{id:'claude-saint',name:'Claude',skin:'圣女'},
+  pj:{id:'deepseek-pajamas',name:'DeepSeek',skin:'睡衣'}, magi:{id:'gemini-magician',name:'Gemini',skin:'魔术师'},
+  onesie:{id:'gpt-onesie',name:'GPT',skin:'降智龙崽'}, winter:{id:'deepseek-winter',name:'DeepSeek',skin:'冬装'},
+}
+function make(kind, d, lab=true) {
+  const c = document.createElement('div'); c.className = 'c ' + kind
+  c.innerHTML = `<div class="in">${T[kind](d)}</div>`
+  const inner = c.querySelector('.in')
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height
+    inner.style.transform = `rotateY(${(x-.5)*12}deg) rotateX(${(.5-y)*12}deg)`
+    c.style.setProperty('--mx', (x*100)+'%'); c.style.setProperty('--my', (y*100)+'%')
+  })
+  c.addEventListener('mouseleave', () => { inner.style.transform = '' })
+  const col = document.createElement('div'); col.className = 'col'; col.append(c)
+  if (lab) { const l = document.createElement('div'); l.className = 'lab'; l.innerHTML = LAB[kind]; col.append(l) }
+  return col
+}
+for (const k of ['srA','srB','srC']) document.getElementById('sr').append(make(k, D.knit))
+for (const k of ['ssrA','ssrB','ssrC']) document.getElementById('ssr').append(make(k, D.saint))
+;[['srA','pj'],['srB','onesie'],['ssrA','magi'],['ssrB','winter']].forEach(([k,d]) => document.getElementById('mix').append(make(k, D[d], false)))
+</script>
+</body>
+</html>

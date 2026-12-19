@@ -131,23 +131,25 @@ namespace CrossPet
 
         /// <summary>
         /// 新版（2.34 起）Antigravity 把本机服务的 pid、端口、令牌写在 %USERPROFILE%\.gemini\antigravity\daemon\hub_&lt;端口&gt;.json
-        /// （pid、httpsPort、csrfToken；2026-11 在 macOS 2.34.0 上实测，Windows 按同一个位置找，未实测）。
-        /// 可能留着上次没删掉的旧文件，所以只认进程还活着的；有几个就取最新改过的那个。port 是 httpsPort，没写就是 null（回头查监听端口）。
+        /// （pid、httpsPort、httpPort、csrfToken、lsVersion；2.42 起 httpsPort 写 0，只开 HTTP）。
+        /// 可能留着上次没删掉的旧文件，所以只认进程还活着的；有几个就取最新改过的那个。端口没写或写 0 就是 null。
         /// 和 macOS 版 antigravityHub 一致
         /// </summary>
-        public static (int pid, string token, int? port)? PickHub(IEnumerable<(object json, DateTime at)> files, Func<int, bool> alive)
+        public static Service PickHub(IEnumerable<(object json, DateTime at)> files, Func<int, bool> alive)
         {
-            (int pid, string token, int? port, DateTime at)? best = null;
+            Service best = null; var bestAt = DateTime.MinValue;
+            int? Port(Dictionary<string, object> o, string key) => o.TryGetValue(key, out var v) && TryInt(v, out var n) && n > 0 && n < 65536 ? n : (int?)null;
             foreach (var (json, at) in files)
             {
                 if (!(json is Dictionary<string, object> o)) continue;
-                int pid, port;
+                int pid;
                 if (!o.TryGetValue("pid", out var p) || !TryInt(p, out pid) || !alive(pid)) continue;
                 if (!o.TryGetValue("csrfToken", out var t) || !(t is string token) || token.Length == 0) continue;
-                int? hp = o.TryGetValue("httpsPort", out var hpo) && TryInt(hpo, out port) ? port : (int?)null;
-                if (best == null || at > best.Value.at) best = (pid, token, hp, at);
+                if (best != null && at <= bestAt) continue;
+                best = new Service { Pid = pid, Token = token, Https = Port(o, "httpsPort"), Http = Port(o, "httpPort"), Version = o.TryGetValue("lsVersion", out var ver) ? ver as string ?? "" : "" };
+                bestAt = at;
             }
-            return best == null ? ((int, string, int?)?)null : (best.Value.pid, best.Value.token, best.Value.port);
+            return best;
         }
 
         static bool TryInt(object v, out int n)
@@ -220,6 +222,13 @@ namespace CrossPet
             return true;
         }
 
+        // #95：agy 每次运行都会看要不要检查更新（约 15 分钟一次），检查时自己再起一个 agy，那个进程没藏窗口，Windows 上闪黑框。
+        // 只对 CrossPet 查额度起的这一次关掉（agy 自带的开关），用户自己用 agy 时照常更新。和 macOS 的 queryAgyCli 一致
+        internal const string NoAutoUpdate = "AGY_CLI_DISABLE_AUTO_UPDATE";
+        internal static void QuietCli(System.Diagnostics.ProcessStartInfo psi) => psi.EnvironmentVariables[NoAutoUpdate] = "true";
+        // WSL 里的 agy：环境变量传不进去，写在命令里
+        internal static string WslCliArgs(string distro, string agy) => $"-d {distro} -e bash -lic \"{NoAutoUpdate}=true exec '{agy}' usage --json\"";
+
         static int probePid;
         static int probeActive;
 
@@ -245,7 +254,10 @@ namespace CrossPet
         public static bool CliTickDue(double since, double? busyAgo) =>
             since >= (busyAgo.HasValue && busyAgo.Value < 600 ? 115 : 295);
 
-        public static bool CliDue(string why, double since, double? busyAgo) =>
-            why == "now" || (why == "turnEnd" ? since >= 20 : why == "tick" && CliTickDue(since, busyAgo));
+        /// <summary>fails：连着几次没问到。agy 没登录、一跑就崩时，它会自己再拉起子进程、闪一下黑框（#95），
+        /// 所以越问不到隔得越久：10 分钟、30 分钟、1 小时、3 小时；问到一次就恢复。手动刷新（now）不受限</summary>
+        public static bool CliDue(string why, double since, double? busyAgo, int fails = 0) =>
+            why == "now" || since >= CliBackoff(fails) && (why == "turnEnd" ? since >= 20 : why == "tick" && CliTickDue(since, busyAgo));
+        static double CliBackoff(int fails) => fails <= 0 ? 0 : fails == 1 ? 600 : fails == 2 ? 1800 : fails == 3 ? 3600 : 10800;
     }
 }

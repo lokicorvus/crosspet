@@ -75,6 +75,8 @@ class TrayIcon:
         menu.popup(None, None, Gtk.StatusIcon.position_menu, self._status_icon, button, act_time)
 
     def refresh_menu(self) -> None:
+        if self._status_icon is not None:
+            self._status_icon.set_tooltip_text(lang.t("CrossPet：左键叫到最前面，右键打开菜单"))
         if self._indicator is None:
             return
         menu = self._build_menu()

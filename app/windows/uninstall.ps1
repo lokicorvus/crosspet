@@ -28,11 +28,21 @@ try {
             & $python $integrator uninstall $target
             if ($LASTEXITCODE -ne 0) { throw "撤销 $target 的接入失败，程序文件已保留。" }
         }
-        # 只关掉这个位置的 CrossPet，等它释放文件
-        $processes = @(Get-Process CrossPet -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $exe })
-        foreach ($process in $processes) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue }
-        if ($processes.Count -gt 0) {
-            Wait-Process -Id $processes.Id -Timeout 10 -ErrorAction SilentlyContinue
+        # 只关掉这个位置的 CrossPet，等它真的退出、释放文件，最多等 15 秒。
+        # 读不到路径的不动它，但也要等：正在退出的进程会短暂读不到路径，只查一次会误报「还在运行」；
+        # 一直读不到的（比如用管理员身份开的）到时间就停下来说清楚，不能报「卸载成功」却留下还在跑的程序。
+        # 只看这个登录会话里的：别的 Windows 用户开着的不归这次卸载管
+        $session = (Get-Process -Id $PID).SessionId
+        $deadline = (Get-Date).AddSeconds(15)
+        while ($true) {
+            $left = @(Get-Process CrossPet -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session -and !$_.HasExited -and (!$_.Path -or $_.Path -eq $exe) })
+            if ($left.Count -eq 0) { break }
+            if ((Get-Date) -ge $deadline) {
+                foreach ($process in $left) { Write-Host "没关掉：PID $($process.Id)，路径「$($process.Path)」" }
+                throw 'CrossPet 还在运行，没能关掉它。请先右键桌宠退出，再卸载。'
+            }
+            foreach ($process in $left) { if ($process.Path -eq $exe) { Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue } }
+            Start-Sleep -Milliseconds 300
         }
         $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
         if (Test-Path $run) {

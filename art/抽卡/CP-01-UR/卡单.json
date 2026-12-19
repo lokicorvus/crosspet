@@ -1,0 +1,225 @@
+{
+ "批次": "CP-01-UR",
+ "说明": "UR 大人形态：卡种「UR-大人」（干净少噪点 + 专属礼服 + 宏大但干净的构图），参考图最后一张是 art/抽卡/UR定妆/<id>.webp。DeepSeek 两张 v2 loki 定了（2026-12-11）。2026-12-11 loki：所有角色都出；皮肤的大人卡作为隐藏卡（编号以「隐藏-」开头）；同日 loki 又定：隐藏卡就是特殊点的 UR，不另分档，卡单里 \"稀有度\": \"UR\"，和 UR 共用一份卡种规则。",
+ "卡": [
+  {
+   "编号": "UR-deepseek-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "deepseek"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek.webp"
+   ],
+   "画面": "night on a calm moonlit ocean. She stands on the surface of the still, mirror-like water in a one-of-a-kind deep-sea evening gown: a long flowing navy gown fading to bright blue at the hem like her hair, a sheer white lace overlay shaped like her apron, small gold vine embroidery, her navy bow tie and blue diamond brooch, a long sheer blue cape flowing from her shoulders like a whale fin, and an elegant white lace version of her maid headdress. Behind her, a gigantic whale rises out of the sea in one huge, calm arch, drawn as a big dark-blue silhouette against an enormous pale full moon. Low angle looking up at her. She turns toward the viewer mid-step, one hand reaching out to the viewer, her gown, cape and hair sweeping in one big curve, a tender, slightly emotional smile. Cool moonlight from behind, a soft warm reflected light on her face."
+  },
+  {
+   "编号": "UR-deepseek-02",
+   "卡种": "UR-大人",
+   "角色": [
+    "deepseek"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek.webp"
+   ],
+   "画面": "a grand empty ballroom at night with one wall made of a gigantic glass window looking into the deep ocean; a huge whale glides slowly past the window as a big calm silhouette. She is in the middle of a waltz turn on the polished floor, alone, in a one-of-a-kind deep-sea evening gown: a long navy ball gown with a wide flowing skirt fading to bright blue at the hem, a white lace bodice and overlay inspired by her apron, gold vine embroidery, her navy bow tie and blue diamond brooch, long white gloves, an elegant white lace headdress. Her skirt and hair swirl out in one big circle; she looks at the viewer over her raised hand with a bright, happy smile, her tail curling with the turn. Tilted camera from slightly below. Soft blue light from the ocean window, a warm glow from one chandelier above."
+  },
+  {
+   "编号": "UR-claude-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "claude"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/claude.webp"
+   ],
+   "画面": "golden hour on a gentle hill covered in an endless field of orange daisies, drawn as soft broad bands of color, under an enormous low setting sun drawn as one big clean warm disc. Her one-of-a-kind gown: a long cream-white ball gown with orange flower embroidery at the hem, orange and black front panels, a black waist sash with gold tassels, and her short cape collar grown into a long flowing cream cape; her orange flower hair ornament. Low angle. She hugs her brown hardcover book to her chest with one arm and tucks a strand of wind-blown hair behind her ear with the other hand, a shy, warm smile at the viewer, the cape and hair swept sideways in one big curve. Warm backlight from the sun, soft warm light on her face."
+  },
+  {
+   "编号": "UR-doubao-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "doubao"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/doubao.webp"
+   ],
+   "画面": "blue hour on a city rooftop high above a calm sea of soft city lights drawn as a few big blurred color shapes. Floating in the sky behind her is a gigantic version of her spinning-top star, one huge clean glossy shape fading from gold-orange to sky blue. Her one-of-a-kind outfit: a stage-idol version of her look: a white and lavender gown with the purple-blue ring logo on the chest, puffy white sleeves with aqua cuffs, and her translucent purple-to-aqua coat-tails grown into a long flowing train. She is caught mid-jump, one hand making a peace sign toward the viewer, the other arm flung out, a big bright laugh, her side ponytail and the train flying up in one big arc. Low angle. Soft cool evening light, a warm glow from the giant star.",
+   "选用": "v1"
+  },
+  {
+   "编号": "UR-gemini-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "gemini"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/gemini.webp"
+   ],
+   "画面": "twilight high above a vast sea of soft clouds, the sky a smooth gradient from deep blue to pink. Behind her hangs one gigantic iridescent four-pointed star, a huge clean shape with a gold rim. Her one-of-a-kind gown: a long navy and violet gown with star gems at the high collar, white off-shoulder sleeves with navy cuffs, a violet sash, the skirt fading from navy to pink-magenta at the hem with a few large star charms. She stands on the edge of a cloud, one finger to her lips with her smug little ':3' cat smile, the other hand reaching playfully toward the viewer, her cat tail curling, hair and skirt sweeping in one curve. Low angle. Soft warm light from the giant star behind her, cool twilight on her front."
+  },
+  {
+   "编号": "UR-glm-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "glm"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/glm.webp"
+   ],
+   "画面": "a still winter night after the snow has stopped, a vast smooth snowfield under a deep blue sky, and one gigantic red torii gate standing behind her as a big clean silhouette. No falling snow. Her one-of-a-kind gown: a long black-and-white formal maid ball gown with silver trim and blue diamond charms, a long white apron panel with a black 'Z' bow, her maid headdress with the black sleep mask, the ribbon with the square 'Z' charm and two silver bells. She holds her black 'Z' book open in one hand as if checking a price, the other hand's finger at her lips, a sly, sweet, calculating smile and narrowed eyes at the viewer, her big fox tail swishing in one curve behind her. Slightly low angle. Cool moonlight, a warm lantern glow from one side on her face."
+  },
+  {
+   "编号": "UR-gpt-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "gpt"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/gpt.webp"
+   ],
+   "画面": "night over a calm deep-blue sea, the sky a smooth dark gradient from midnight navy to deep indigo with only a few large soft stars, and behind her one gigantic pale full moon low over the water, drawn as one big clean disc, its light making a long silver path on the dark sea. The background is DARK so her white figure stands out with strong contrast. Her one-of-a-kind gown: a long white qipao-style evening gown with crystal diamond ornaments down the front and white interlaced-knot ornaments with tassels at the waist, her long translucent sleeves and over-skirt grown into a long flowing veil-like train, with a few soft lavender and silver accents. She stands on the moonlit water facing the viewer, her small white wings half spread, one hand extended gracefully toward the viewer, a calm, knowing big-sister smile with half-lidded eyes, her long white hair, the veil and her scaled tail sweeping in one big curve. Low angle. Cool silver moonlight rimming her from behind, a soft warm light on her face; deep shadows in the background."
+  },
+  {
+   "编号": "UR-grok-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "grok"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/grok.webp"
+   ],
+   "画面": "a vast dark gothic hall at night, drawn with a few big simple shapes, and behind her one gigantic round stained-glass rose window glowing deep red and gold. Her one-of-a-kind gown: a grand black gothic ball gown with gold vine embroidery, the small cape collar with deep-red lining grown into a long dramatic cape, her dark tiara-crown with the gold slashed-circle emblem, black twin-tail bows with bat-wing shapes. No weapon, no axe. She stands on the steps in front of the window, one hand on her hip, the other pointing straight at the viewer, a cocky wink and a wide fang-showing grin, her golden twin-tails and the cape flaring in one big curve. Low angle. Red and gold light from the window behind, a soft cool light on her face."
+  },
+  {
+   "编号": "UR-kimi-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "kimi"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/kimi.webp"
+   ],
+   "画面": "night on a glass rooftop under a vast sky with one huge, smooth curtain of aurora in soft green and violet, drawn as broad clean bands of light. Her one-of-a-kind gown: a long navy-and-white concert gown with a white frilly bodice, the navy bow with the round 'K' badge, puffy navy sleeves, and a long skirt whose hem shows a piano-key pattern; her white maid headdress with the silver crescent-moon ornament and music-note pin. She plays a small warm-wood violin, eyes gently closed, humming with a soft open smile, her silver-white hair and skirt swept in one big curve as she sways. Three-quarter view, slightly low angle. Cool light from the aurora behind, a warm light on her face and violin."
+  },
+  {
+   "编号": "UR-minimax-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "minimax"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/minimax.webp"
+   ],
+   "画面": "the night of her film's premiere, at the end of a long red carpet on a seaside terrace at dusk; behind her, a gigantic orange-and-cream spiral conch shell rises from the sea like a monument, drawn as one big clean shape against a smooth sky fading from rose to deep violet. USER-APPROVED COSTUME OVERRIDE: wear EXACTLY the outfit in the LAST approved grown-up reference, with no formalwear redesign. Her original white open coat with pink lining and pink film-strip trim; white collared shirt; pink lanyard and white sound-wave ID badge; brown-beige plaid skirt in the approved grown-up reference's exact knee-length cut with its pink film-strip slit; pink belt with gold sound-wave buckle; original white flat-cap/beret with pink band, pink bow and sound-wave emblem; seashell earrings, black choker, white socks with pink stripes and chunky white-and-pink sneakers. The cream MINIMAX tote bag hangs from its brown strap over her right shoulder at the viewer's left hip, as in the approved reference. Keep the original outfit colors, cut, layers and accessories. No evening gown, off-shoulder formal dress, opera gloves, sheer cape or gown train. She walks toward the viewer mid-step, holding her small conch up beside her face like a microphone, the other hand framing the viewer with a director's finger frame, a big radiant open-mouthed laugh; her coat tails and short fluffy orange-pink hair move naturally in the sea breeze. Natural uncrossed legs. Low angle, whole figure visible. Warm golden light on her front, a cool violet sky behind. The cinematic scene and giant conch provide the UR impact while her approved costume stays unchanged.",
+   "选用": "v3"
+  },
+  {
+   "编号": "UR-qwen-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "qwen"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/qwen.webp"
+   ],
+   "画面": "a grand quiet palace courtyard in spring, and behind her one gigantic round moon-gate doorway in a white wall opening onto a clear blue sky, drawn as one big clean circle. Her one-of-a-kind gown: a formal version of her look: a long white mandarin-collar gown with gold frog buttons, a dark-navy wide-sleeved over-robe with gold Greek-key borders grown into a long trailing robe, the blue front panel with the round emblem brooch, her tilted navy hat with the gold-framed emblem and blue tassels, her long braid. She steps toward the viewer opening her blue folding fan with one hand and offering a small teacup to the viewer with the other, a warm, gracious, generous smile. Three-quarter view, low angle. Soft warm spring light from the side."
+  },
+  {
+   "编号": "隐藏-deepseek-hoodie-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "deepseek-hoodie"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek-hoodie.webp"
+   ],
+   "画面": "late evening in a cozy, spacious attic study that clearly belongs to someone bookish: warm wooden floor, tall shelves of books along the sides drawn as simple calm blocks of color, and in the center one gigantic round window, taller than two people, showing a calm deep-blue night sky over a far city with soft warm lights, drawn as one big clean circle. She has snuck in wearing Claude's hoodie. Her one-of-a-kind outfit: a dressed-up version of the 'Claude hoodie' look: the oversized cream zip-up hoodie worn long like a soft sweater dress reaching mid-thigh, slim and draping (not puffed out), hood up over her head with her whale-fin ears poking out, the orange collar bow and drawstrings, orange asterisks on the sleeves, the 'Claude' badge on its orange lanyard, her orange asterisk hair clip, a little of the orange pleated skirt with white frill at the hem, cream leg warmers, mary-janes kicked off on the floor. She sits sideways on the wide round windowsill, knees pulled up, leaning back against the window frame, a big mug of warm milk in one sleeve-covered hand, the other hand lifting the 'Claude' badge toward the viewer with a smug, sleepy, mischievous fang grin and half-closed eyes, as if saying 'it's mine now'. Her whale tail drapes down over the edge of the windowsill. Camera at eye level, clear three-quarter view, the whole figure visible and in proportion. Light: one warm desk lamp from the side on her, cool blue night light from the window behind her outlining her silhouette.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-deepseek-knit-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "deepseek-knit"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek-knit.webp"
+   ],
+   "画面": "a cool clear autumn afternoon under one gigantic golden ginkgo tree whose canopy fills the sky as one big clean yellow shape, the ground a smooth carpet of gold. No falling leaves. Her clothing must match the LAST approved grown-up reference exactly: an oversized cream-white cable-knit turtleneck SWEATER ending around her hips, with the navy spouting-whale knit on the chest and navy sleeve bows, worn OVER A SEPARATE SHORT NAVY TARTAN PLEATED SKIRT with its small white ribbon bow. Keep the cream knit beret with whale pin, navy bow and pom-pom, the small round whale bag on its original thin crossbody strap, cream knit leg warmers with navy bows, and navy Mary Jane shoes. No sweater dress, no long knitted skirt, no ball-gown conversion, no new waist belt, no giant waist bow, no added scarf. She turns lightly on the spot, one sleeve-covered hand at her mouth laughing, the other arm out, her long hair and whale tail moving naturally with the turn. The short sweater and separate short plaid skirt retain their approved shapes. Slightly low angle. Warm autumn light from the side.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-deepseek-pajamas-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "deepseek-pajamas"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek-pajamas.webp"
+   ],
+   "画面": "a dreamy night sky, and behind her a gigantic sleeping whale made of soft clouds, drawn as one huge smooth shape, under a pale crescent moon. Her one-of-a-kind outfit: a dressed-up version of her whale pajamas: a long flowing nightgown with the same cloud pattern and colors, her nightcap with a long drooping tail and pom-pom, fluffy whale slippers. She drifts in the air hugging her pillow with one arm, eyes half closed, giving the viewer a drowsy little wave and a sleepy smile, her hair and nightgown floating in one soft curve. Gentle cool moonlight, a warm soft light on her face.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-deepseek-winter-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "deepseek-winter"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/deepseek-winter.webp"
+   ],
+   "画面": "dusk on a vast frozen sea, smooth pale ice to the horizon, and behind her a gigantic whale tail made of clear blue ice rising out of the ice as one big clean shape, the sky a smooth gradient from rose to deep blue. No falling snow. Her one-of-a-kind outfit: a dressed-up version of her winter whale coat: a long navy whale coat-gown with white fur trim and pom-poms, the whale hood up with its water-spout puff, the scarf flowing long. She glides toward the viewer on ice skates, arms opened wide for balance, a bright laughing smile with pink cheeks, her scarf, coat and tail sweeping behind her in one curve. Low angle. Warm last light of the sun from behind, cool blue on the ice.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-gemini-magician-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "gemini-magician"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/gemini-magician.webp"
+   ],
+   "画面": "a vast theater stage, the house dark, huge deep-red curtains drawn as a few big simple shapes, one single large spotlight circle on her. Her one-of-a-kind outfit: the grand-finale version of her magician costume: a longer tailcoat-gown in the same navy, violet and gold, a long cape, her small tilted top hat. She has just finished her big trick: with one hand she sweeps off her top hat in a bow toward the viewer, and from the hat one long silk ribbon arcs across the whole stage in one big curve; the other hand holds the short black wand with white tips. A sly catlike smile and a wink, her tail curling into a question mark. Low angle. Warm spotlight from above.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-gpt-onesie-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "gpt-onesie"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/gpt-onesie.webp"
+   ],
+   "画面": "a soft sunny meadow under a smooth pale-blue sky, and lying behind her like a hill a gigantic plush lavender dragon toy with stitch lines, fast asleep, drawn as one big clean shape. Her one-of-a-kind outfit: a dressed-up version of her dragon-cub onesie: the same lavender onesie with the cream belly and knot symbol, the hood with the stuffed horns, with a big lavender ribbon bow and a longer plush tail. She leans back against the giant plush dragon, one long sleeve raised to her cheek, head tilted, blinking at the viewer with a small soft 'o' mouth as if she just woke up, plush wings drooping. Gentle and dreamy. Soft warm sunlight.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-claude-saint-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "claude-saint"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/claude-saint.webp"
+   ],
+   "画面": "dawn on the wide white marble steps of an enormous ancient temple, its columns drawn as a few big clean shapes, the sky a smooth gradient from pale gold to blue. Her one-of-a-kind outfit: a ceremonial version of her saint look: a long flowing cream-white Greek robe, her black cloak with the orange-gold meander border grown long and trailing down the steps, gold sunburst brooches, the braided red-orange cord belt, her golden laurel ornament; bare feet. She holds her rule scroll unrolled in both hands, and a breeze lifts one corner of it; she glances at the viewer with a tiny, surprised, secretly curious smile and a faint blush, as if wondering what it would be like to break a rule just once. Her hair and cloak drift in one curve. Low angle. Soft warm sunrise from behind.",
+   "稀有度": "UR"
+  },
+  {
+   "编号": "隐藏-gpt-astra-01",
+   "卡种": "UR-大人",
+   "角色": [
+    "gpt-astra"
+   ],
+   "参考": [
+    "art/抽卡/UR定妆/gpt-astra.webp"
+   ],
+   "画面": "night high above a calm sea of clouds, and filling the sky behind her one gigantic pale ringed planet drawn as one big clean shape, with only a few large soft stars. Her one-of-a-kind gown: the formal stargazer version of her look: a long white halter gown with purple diamond gems and gold trim, a long navy over-skirt with a few tiny stars turned into a sweeping train, her gold planetary ring circling her waist, the gold crescent-moon ornament on her shoulder. She holds a small brass astrolabe up beside her face and looks at the viewer with a knowing, slightly teasing little smile, her wings half open and her scaled tail curling, hair and train sweeping in one curve. Low angle. Soft cool light from the planet, warm light on her face.",
+   "稀有度": "UR"
+  }
+ ]
+}

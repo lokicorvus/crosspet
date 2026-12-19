@@ -37,7 +37,7 @@ test('英文：整句、句式、拆开查，查不到的照旧', () => {
   for (const [a, b] of [['设置…', 'Settings…'], ['更新到 v1.5.0？', 'Update to v1.5.0?'], ['3 分钟前', '3 min ago'], ['GPT · 群星', 'GPT · Stargazer'],
     ['按当前模型换角色；新开的会话生效；上次收到消息：刚刚', 'Character follows the current model; Applies to new sessions; last message just now'],
     ['工作状态 + 余额；完全退出再打开 Harness 生效；上次收到消息：3 分钟前', 'Activity and balance. Fully quit and reopen Harness to apply; last message 3 min ago'],
-    ['更新到 v2？\n\n会自动下载（约 20 MB）、安装并重新打开，设置、角色和 AI 接入都保留。', 'Update to v2?\n\nIt downloads (about 20 MB), installs and reopens by itself. Your settings, characters and AI connections are kept.'],
+    ['更新到 v2？\n\n会自动下载、安装并重新打开，设置、角色和 AI 接入都保留。', 'Update to v2?\n\nIt downloads, installs and reopens by itself. Your settings, characters and AI connections are kept.'],
     ['5小时 剩余 50% · 10:00 重置 · 本周 剩余 80%', '5h 50% left · resets 10:00 · Week 80% left'], ['本周 剩余 8% · 12/3 重置 · 09:05 的数据', 'Week 8% left · resets 12/3 · as of 09:05'],
     ['今天想吃白米饭', '今天想吃白米饭']]) assert.equal(english(a), b)
 })
@@ -96,4 +96,25 @@ test('英文：小本子里通用的批注、留言、提示和桌宠自己拼�
   const all = [...flat(NL.NOTES['*']), ...flat(NL.SIGNS['*']), ...flat(NF.GREET['*']), ...flat(NF.DATA_MSG['*']), ...flat(NF.CAMEO['*']), ...flat(NF.HINT),
     'Claude到！', 'Claude 在这儿～', '唔…你回来啦', '我先走啦～下次重新打开 AI 我再出来', '已阅', '一般 · 还能更好', '咕噜 · 咕噜', '喵 · GEMINI', 'GROK · 别乱翻', '嗯哼，仅对你全天免费。 ']
   assert.deepEqual(all.map(fill).filter(s => HAN.test(english(s))), [])
+})
+
+test('设置页和卡册都引共用样式 ui-base.css，设置页的颜色变量只在那里定义', () => {
+  for (const f of ['settings.html', 'cards.html']) assert.match(web(f), /href="ui-base\.css"/, f)
+  assert.match(web('ui-base.css'), /--accent:/)
+  assert.doesNotMatch(web('settings.html'), /--accent:\s*color-mix/)
+})
+
+test('卡册页接上了 lang.js，写着的字都有译文', () => {
+  const html = web('cards.html')
+  assert.match(html, /src="lang\.js"/)
+  const t = html.split('<script')[0].replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>/g, '').replace(/<(\w+)[^>]*data-no-lang[^>]*>[^<]*<\/\1>/g, '')
+  const miss = []
+  for (const m of t.matchAll(/>([^<>]+)<|(?:title|placeholder|aria-label)="([^"]*)"/g)) { const s = (m[1] || m[2]).trim(); if (HAN.test(s) && HAN.test(english(s))) miss.push(s) }
+  // 脚本里拼出来的字（按钮、副标题、空状态）
+  for (const s of ['可以领了', '还要 {0}', '星屑 {0}', '我的卡包 · {0} 包', '还没有卡包，在下面领或者买', '这一弹没有她的卡', '{0} 张', '买 · {0} 星屑', '全部角色', '全部档位', '综合包', '{0} 专包', '+{0} 星屑', '已收集 {0} / {1}', 'N 卡 {0} / {1}', '领 3 包', '收下', '全部翻开', '全部开完（{0} 包）',
+    // 下载卡图那一栏
+    '卡图', '正在看有哪些卡…', '连不上，稍后再试', '重试', '下载', '取消', '下载第 1 弹卡图（约 400 MB）', '下完不用联网也能开包', '第 1 弹有新卡（约 1,200 MB）', '第 1 弹',
+    '排队中', '正在装…', '没下完，网断了', '下坏了', '硬盘空间不够', '硬盘空间不够，还差约 {0} MB', '没装上', '更新 CrossPet 后才能下第 2 弹'])
+    if (HAN.test(english(s.replace(/\{\d\}/g, '2')))) miss.push(s)
+  assert.deepEqual(miss, [])
 })

@@ -1,0 +1,184 @@
+{
+ "批次": "CP-01-第二批",
+ "说明": "CP-01 第二批 22 张：每个 pet 第二张 R、上线皮肤的换装卡、补齐各 SR / SSR 卡种。双人卡等第一批两张按新规矩重画、loki 看过再出。UR、群像、隐藏卡暂不画。",
+ "卡": [
+  {
+   "编号": "R-deepseek-02",
+   "卡种": "R-日常",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "a small kitchen in the morning. She stands on a little step stool at the stove, flipping a pancake in a pan with a proud, concentrated face, the tip of her tongue out; a plate with a wobbly stack of pancakes beside her, one slightly burnt. Morning sun through the window, a few drops of batter on her apron."
+  },
+  {
+   "编号": "R-claude-02",
+   "卡种": "R-日常",
+   "角色": [
+    "claude"
+   ],
+   "画面": "a small sunny garden in spring. She kneels by a flower bed planting seedlings, a little trowel in one hand, gently patting the soil with the other, a soft happy smile; a watering can and a basket of seedling pots beside her, a book left open on the grass."
+  },
+  {
+   "编号": "R-doubao-02",
+   "卡种": "R-日常",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a busy little street-side snack stall in the evening. She holds up a skewer of grilled food toward the viewer as if offering a bite, cheeks puffed from the bite she just took, eyes sparkling, her mascot head tucked under her other arm. Warm string lights, steam rising from the grill."
+  },
+  {
+   "编号": "R-gemini-02",
+   "卡种": "R-日常",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "a cozy living room in the afternoon. She is caught red-pawed: sitting inside a cardboard box far too small for her, ears perked, tail sticking out over the edge, looking up at the viewer with a guilty but smug :3 face. Packing tape and the box lid scattered on the floor."
+  },
+  {
+   "编号": "R-glm-02",
+   "卡种": "R-日常",
+   "角色": [
+    "glm"
+   ],
+   "画面": "a quiet bedroom at night. She is about to sleep: sitting on the edge of her bed in the dark, pulling her sleep mask down over her eyes with both hands, a satisfied sly smile, her big tail wrapped around her like a blanket. Only a small bedside lamp is on; her black Z book lies closed on the nightstand."
+  },
+  {
+   "编号": "R-gpt-02",
+   "卡种": "R-日常",
+   "角色": [
+    "gpt"
+   ],
+   "画面": "a bright cafe by the window. She sits at a small round table, sipping black coffee from a white cup with her eyes closed, savoring it; a laptop half-closed in front of her, her tail curled neatly under the chair. Morning light, a small vase with one white flower."
+  },
+  {
+   "编号": "R-grok-02",
+   "卡种": "R-日常",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a messy bedroom in the morning. She has overslept: sitting up in bed with wild bed-head hair, twin-tails half undone, holding her small black smartphone and staring at it in horror at the time, fang showing in a shocked open mouth. Clothes tossed over a chair, sunlight already bright."
+  },
+  {
+   "编号": "R-kimi-02",
+   "卡种": "R-日常",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a small music room in the afternoon. She stands on her tiptoes reaching up to put a stack of loose sheet music on a high shelf, a few sheets slipping out and floating down around her, her mouth open in a little 'oops'. Her violin case leans against the piano, warm window light."
+  },
+  {
+   "编号": "R-minimax-02",
+   "卡种": "R-日常",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "a small recording booth. She sits in front of a studio microphone with big headphones on, one hand pressing an earcup, eyes closed, singing happily into the mic; the tote bag hangs from the back of her chair. Warm booth light, foam panels on the wall."
+  },
+  {
+   "编号": "R-qwen-02",
+   "卡种": "R-日常",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a quiet traditional tea room in the afternoon. She kneels at a low table pouring tea from a small teapot into two cups, the sleeve of her other hand held back gracefully, a gentle welcoming smile toward the viewer as if the second cup is for them; her closed fan rests beside the tray. Soft light through paper screens."
+  },
+  {
+   "编号": "SR-claude-saint-换装-01",
+   "卡种": "SR-换装",
+   "角色": [
+    "claude-saint"
+   ],
+   "画面": "a tall quiet chapel at dawn. She stands in the aisle holding her sealed rule scroll to her chest with both hands, eyes gently closed in a calm prayer, the morning light from a tall plain window falling on her and her laurel crown. Stone pillars, a few white flowers on the pews."
+  },
+  {
+   "编号": "SR-deepseek-winter-换装-01",
+   "卡种": "SR-换装",
+   "角色": [
+    "deepseek-winter"
+   ],
+   "画面": "a snowy street on a winter evening. She stands in the falling snow with her whale hood up, both mittened hands holding a steaming paper cup of cocoa, eyes closed in bliss after the first sip, a few snowflakes on her hood. Warm shop windows glowing behind her, footprints in the snow."
+  },
+  {
+   "编号": "SR-deepseek-pajamas-换装-01",
+   "卡种": "SR-换装",
+   "角色": [
+    "deepseek-pajamas"
+   ],
+   "画面": "her bedroom late at night. She stands by the bed in her whale pajamas hugging her pillow tightly, yawning a huge yawn with one eye squeezed shut, her nightcap slipping to one side, bare feet in fluffy slippers. A small night light shaped like a moon, the bed turned down and waiting."
+  },
+  {
+   "编号": "SR-deepseek-hoodie-换装-01",
+   "卡种": "SR-换装",
+   "角色": [
+    "deepseek-hoodie"
+   ],
+   "画面": "a cozy sofa on a lazy weekend. She stands in front of a mirror in her hoodie, pulling the hood up with both hands and grinning proudly at her reflection, showing off the name badge; a game controller and a bag of chips on the sofa behind her. Soft afternoon light."
+  },
+  {
+   "编号": "SR-gpt-astra-换装-01",
+   "卡种": "SR-换装",
+   "角色": [
+    "gpt-astra"
+   ],
+   "画面": "an old observatory dome at night. She stands beside a large brass telescope, one hand resting on it, the other holding her navy star-chart scroll half unrolled, glancing at the viewer with a small knowing smile. The dome is open to a clear night sky full of stars; a single warm oil lamp on a desk of star maps."
+  },
+  {
+   "编号": "SR-doubao-绘本-01",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "doubao"
+   ],
+   "画面": "a little seaside town on a breezy morning. She runs along a path between flower boxes, holding her mascot head up high like a kite, her ponytail flying, laughing; a few seagulls and fluffy clouds above a pastel sea."
+  },
+  {
+   "编号": "SR-grok-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "grok"
+   ],
+   "画面": "the sticker shows her with hands on her hips and a cocky fang-showing grin, one eye winking, twin-tails perked up. Around her on the scrapbook page: black and gold washi tape strips, a small crown sticker, a small sticker of her phone, a tiny lightning bolt sticker, doodled stars. Paper: dark grey dotted paper."
+  },
+  {
+   "编号": "SR-minimax-贴纸-01",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "minimax"
+   ],
+   "画面": "the sticker shows her pointing at the viewer like a director with a big grin, her tote bag on her shoulder. Around her on the scrapbook page: pink and orange washi tape strips, a small clapperboard sticker (blank), a small conch shell sticker, a film strip sticker, doodled sound waves. Paper: cream grid paper."
+  },
+  {
+   "编号": "SSR-kimi-像素-01",
+   "卡种": "SSR-像素",
+   "角色": [
+    "kimi"
+   ],
+   "画面": "a 16-bit pixel art night scene from an RPG town square: she stands on the rim of a stone fountain playing her violin under a pixel crescent moon, a few pixel townsfolk cats sitting and listening, lit windows of pixel houses around the square, small pixel music notes drifting up."
+  },
+  {
+   "编号": "SSR-qwen-异画-01",
+   "卡种": "SSR-异画",
+   "角色": [
+    "qwen"
+   ],
+   "画面": "a lantern festival on a wide dark river at night. She leaps from the stone railing of an old arched bridge, sweeping her opened fan in a big arc, and the gust of wind from her fan lifts hundreds of glowing paper lanterns off the water: they spiral up into the night sky around her in a huge swirling river of warm light. She is in mid-air, her long sleeves spread like wings, her braid and ribbons flying, a bright, delighted smile. Camera: steep low angle from the water's surface looking up at her against the sky, a few big blurry lanterns close in the foreground. The rest of the picture is deep blue night; the lanterns are the only warm light."
+  },
+  {
+   "编号": "SSR-grok-异画-01",
+   "卡种": "SSR-异画",
+   "角色": [
+    "grok"
+   ],
+   "画面": "a gothic castle balcony at midnight during a thunderstorm. She stands on the stone railing with one boot up, cape and twin-tails whipping in the wind, throwing her head back in a triumphant fang-showing laugh as a huge lightning bolt splits the sky behind her. Dark red and black clouds, rain streaks, the lightning outlining her silhouette in white. Camera: low angle from the balcony floor."
+  },
+  {
+   "编号": "SSR-gemini-画风反转-01",
+   "卡种": "SSR-画风反转",
+   "角色": [
+    "gemini"
+   ],
+   "画面": "she sits gracefully on a crescent moon, one paw-hand raised as if batting at a small star dangling on a thread, her tail curling down in a long elegant S-curve, her long purple-to-pink hair flowing out in big decorative waves that blend into the ornament, a smug :3 smile. Behind her, a big round decorative halo filled with a stylized starry sky; the whole picture framed by an ornate Art Nouveau arch of stars and vines (part of the picture, not a card border).",
+   "风格": "STYLE: an Art Nouveau decorative poster in the manner of Alphonse Mucha: elegant flowing outlines of even weight, flat soft colors with subtle gradients, a large ornate circular halo behind her head and shoulders, decorative borders of stylized stars, crescent moons and curling vines, a muted palette of lavender, dusty violet, soft gold and cream, a light paper texture.",
+   "选用": "v4"
+  }
+ ]
+}

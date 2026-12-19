@@ -144,6 +144,11 @@ class WMBackend:
 
     name = "generic"
 
+    # 合成器会不会把 layer-shell 表面画到它所属 wl_output 以外的区域。
+    # KWin 会（跨屏拖动靠它：拖动中不换 output，窗口才能跟手，见 window.py），
+    # wlroots 系（Hyprland / Sway / river 等）只画在本屏，拖动中换 output 前露出的部分看不见。
+    layer_shell_spans_outputs = False
+
     def active_window(self) -> ActiveWindow | None:
         return None
 
@@ -166,13 +171,18 @@ class WMBackend:
             if display is None:
                 return []
             out: list[MonitorRect] = []
+            seen: dict[str, int] = {}
             for i in range(display.get_n_monitors()):
                 m = display.get_monitor(i)
                 g = m.get_geometry()
                 wa = m.get_workarea()
+                base_name = (m.get_connector() if hasattr(m, "get_connector") else None) or m.get_model() or f"monitor-{i}"
+                count = seen.get(base_name, 0)
+                seen[base_name] = count + 1
+                name = base_name if count == 0 else f"{base_name}#{i}"
                 out.append(
                     MonitorRect(
-                        name=m.get_model() or f"monitor-{i}",
+                        name=name,
                         x=float(g.x),
                         y=float(g.y),
                         w=float(g.width),
@@ -877,6 +887,23 @@ class GenericBackend(WMBackend):
     name = "generic"
 
 
+class KWinBackend(GenericBackend):
+    """KDE Plasma Wayland（KWin）。显示器 / 前台窗口走 Gdk 那套，只是多一个渲染特性标志。"""
+
+    name = "kwin"
+    layer_shell_spans_outputs = True
+
+
+def _is_kde_wayland() -> bool:
+    """Plasma 上 KWin 的 Wayland 会话（只认环境变量，别用 Gdk 去问，启动阶段还不一定连上）。"""
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        return False
+    if os.environ.get("KDE_FULL_SESSION", "").lower() in ("1", "true"):
+        return True
+    desktops = {p.strip().lower() for p in os.environ.get("XDG_CURRENT_DESKTOP", "").split(":") if p.strip()}
+    return "kde" in desktops
+
+
 def detect_wm_backend(dispatcher: Callable[[Callable[[], None]], None] | None = None) -> WMBackend:
     """Detect active compositor / WM backend."""
     if os.environ.get("GDK_BACKEND", "").lower() == "x11":
@@ -890,6 +917,8 @@ def detect_wm_backend(dispatcher: Callable[[Callable[[], None]], None] | None = 
     session = os.environ.get("XDG_SESSION_TYPE", "").lower()
     if session == "x11" or (os.environ.get("DISPLAY") and not os.environ.get("WAYLAND_DISPLAY")):
         return X11Backend(dispatcher=dispatcher)
+    if _is_kde_wayland():
+        return KWinBackend()
     return GenericBackend()
 
 

@@ -1,7 +1,7 @@
 {
   "name": "Kimi",
   "accent": "#3a4a9c",
-  "apps": ["com.moonshot.kimichat"],
+  "apps": ["com.moonshot.kimichat", "com.kimi.code.desktop"],
   "greeting": "月亮这边的 Kimi 来啦～今天想听什么曲子？",
   "glyph": { "fill": "#4a5fb0" },
   "fx": { "proud": "victory" },

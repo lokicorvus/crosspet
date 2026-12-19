@@ -2,32 +2,11 @@
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CrossPet 设置</title>
+<link rel="stylesheet" href="ui-base.css">
 <style>
 /* 她站在最上面，整页的颜色跟着她的主题色走（--c，脚本里按当前角色设）；跟着系统深浅色。
    外观页那块舞台变高，就是人物 / 文字大小的实时预览 */
-@property --c { syntax: '<color>'; inherits: true; initial-value: #e8a33d; }
-:root { transition: --c .5s ease; color-scheme: light dark; --ease: cubic-bezier(.22, 1, .36, 1); --c: #e8a33d; --size: 1; --text: 1;
-  --accent: color-mix(in srgb, var(--c) 68%, #2b1710); --on-accent: #fff; --bg: color-mix(in srgb, var(--c) 6%, #f8f7f5); --panel: #fff; --ink: #33261f; --muted: #7d6f66;
-  --line: color-mix(in srgb, var(--c) 12%, #ebe7e3); --stage: color-mix(in srgb, var(--c) 30%, #fff); --glow: color-mix(in srgb, var(--c) 8%, #fff); --off: color-mix(in srgb, var(--c) 10%, #d5cfca);
-  --ok: #23824a; --warn: #a86400; --bad: #c0392b; --field: #fff; --hover: color-mix(in srgb, var(--c) 9%, #fff); --heart: #e0303f; --heart-line: #5a1f1f; --heart-empty: #d9cfc4; --heart-empty-hi: #ebe3da; --frame: #a9744a; --frame-hi: #e7c59a; --face-bg: #f3e6d2; }
-@media (prefers-color-scheme: dark) {
-  :root { --accent: color-mix(in srgb, var(--c) 62%, #fff); --on-accent: #1d1714; --bg: color-mix(in srgb, var(--c) 5%, #1a1817); --panel: color-mix(in srgb, var(--c) 6%, #262322); --ink: #f0e9e3; --muted: #ab9f96;
-    --line: color-mix(in srgb, var(--c) 10%, #393432); --stage: color-mix(in srgb, var(--c) 32%, #1d1a19); --glow: color-mix(in srgb, var(--c) 58%, #1d1a19); --off: #4b4541;
-    --ok: #5cc184; --warn: #e3b341; --bad: #f08a7c; --field: color-mix(in srgb, var(--c) 4%, #1f1c1b); --hover: color-mix(in srgb, var(--c) 14%, #2c2826); --heart: #ee3d4c; --heart-line: #1c0f0f; --heart-empty: #4a403a; --heart-empty-hi: #574c45; --frame: #8a5c38; --frame-hi: #b98b5e; --face-bg: #3a302a; }
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); }
-body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif; color: var(--ink); padding: 0 16px 24px; }
-/* 舞台 */
-.hero { position: relative; display: flex; align-items: center; height: 124px; margin: 0 -16px; padding: 0 22px; overflow: hidden; background: var(--stage); transition: height .45s var(--ease); }
-.hero::before { content: ''; position: absolute; right: -30px; top: 50%; width: 340px; height: 340px; border-radius: 50%; background: var(--glow); transform: translateY(-34%); transition: width .5s var(--ease), height .5s var(--ease), right .5s var(--ease), transform .5s var(--ease), opacity .3s; }
 .look .hero { height: 292px; }
-.hero-text { position: relative; z-index: 1; min-width: 0; }
-.hero h1 { font-size: 26px; line-height: 1.15; margin: 0; }
-.sub { font-size: 12.5px; margin: 3px 0 10px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
-/* 平时只露头：呆毛、帽子最高的角色（睡衣小鲸）也要露出下巴，所以缩到 .84 */
-.hero-pet { position: absolute; right: 24px; bottom: -65px; width: 232px; height: 210px; display: flex; justify-content: center; transition: bottom .45s var(--ease); }
-.hero-pet img { height: 210px; width: auto; max-width: none; transform: scale(.84); transform-origin: 50% 100%; transition: transform .45s var(--ease); }
 .hero-bubble, .hero-plate { position: absolute; left: 50%; white-space: nowrap; font-size: calc(12px * var(--text)); background: var(--panel); opacity: 0; transform: translateX(-50%) scale(.8); transition: opacity .15s, transform .3s var(--ease), bottom .45s var(--ease), font-size .3s var(--ease); }
 .hero-bubble { bottom: calc(112px * var(--size) + .6em); padding: .35em .9em; border-radius: 1.1em; transform-origin: 50% 100%; }
 .hero-plate { top: calc(100% + .3em); font-weight: 600; padding: .05em .8em; border-radius: 1em; transform-origin: 50% 0; }
@@ -36,6 +15,30 @@ body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe
 .look .hero-pet.aura img { filter: drop-shadow(0 0 17px color-mix(in srgb, var(--c) 45%, #fff)); }
 .look .hero-bubble, .look .hero-plate { opacity: 1; transform: translateX(-50%); transition-delay: .12s, .12s, 0s, 0s; }
 .hero-plate.hidden { display: block !important; opacity: 0 !important; }
+/* 小帮手的六个格子：围在她两边，上 = 身后、中 = 身边、下 = 脚前，和桌面上的站位对应（中线和 .hero-pet 对齐） */
+.look .hero-pet { right: 44px; }
+.mini-slots { position: absolute; right: 0; top: 0; width: 320px; height: 100%; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s; }
+.look .mini-slots { opacity: 1; visibility: visible; transition: opacity .3s .2s; }
+.mini-slots button { position: absolute; width: 56px; height: 56px; padding: 0; border-radius: 13px; pointer-events: auto; display: grid; place-items: center; overflow: hidden;
+  background: color-mix(in srgb, var(--panel) 72%, transparent); border: 1.5px solid color-mix(in srgb, var(--c) 45%, var(--line)); transition: transform .2s var(--ease), border-color .15s; }
+.mini-slots button:hover, .mini-slots button.open { transform: scale(1.06); border-color: var(--c); }
+.mini-slots button.empty { border-style: dashed; border-color: color-mix(in srgb, var(--ink) 28%, transparent); background: color-mix(in srgb, var(--panel) 35%, transparent); color: color-mix(in srgb, var(--ink) 45%, transparent); font-size: 20px; }
+.mini-slots .s0, .mini-slots .s1 { top: 118px; } .mini-slots .s2, .mini-slots .s3 { top: 190px; } .mini-slots .s4, .mini-slots .s5 { top: 46px; }
+.mini-slots .s0 { right: 6px; } .mini-slots .s2, .mini-slots .s4 { right: 20px; } .mini-slots .s1 { left: 6px; } .mini-slots .s3, .mini-slots .s5 { left: 20px; }
+@media (max-width: 560px) { .look .hero-pet { right: 12px; } .mini-slots { width: 256px; } .mini-slots button { width: 50px; height: 50px; } }
+/* 小帮手的图是一条 20 格的横条，第一格是站着 */
+.mini-face { display: block; width: 46px; height: 50px; background-size: 2000% 100%; background-position: 0 0; background-repeat: no-repeat; }
+.mini-pick { position: absolute; z-index: 20; width: 252px; max-height: 380px; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
+.mini-pick button { display: grid; justify-items: center; align-content: end; min-width: 0; height: 74px; padding: 4px 2px; background: none; border: 1.5px solid transparent; border-radius: 10px; font-size: 11px; }
+.mini-pick button:hover { background: color-mix(in srgb, var(--c) 14%, transparent); }
+.mini-pick button.on { border-color: var(--c); } .mini-pick button.used .mini-face { opacity: .5; }
+.mini-pick small { grid-column: 1 / -1; margin: 6px 4px 2px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 11px; line-height: 1.45; opacity: .75; }
+.mini-pick .locked { height: 88px; opacity: 1; cursor: default; color: color-mix(in srgb, var(--ink) 60%, transparent); } .mini-pick .locked:hover { background: none; }
+.mini-pick .locked .mini-face { filter: brightness(0); opacity: .42; }
+@media (prefers-color-scheme: dark) { .mini-pick .locked .mini-face { filter: brightness(0) invert(1); opacity: .2; } }
+.mini-pick button > span:not(.mini-face) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini-pick .none { align-content: center; }
+.mini-pick .skipped .mini-face { filter: grayscale(1); opacity: .4; }
 /* 拖滑块时要跟手，不缓动 */
 .hero-pet.drag, .hero-pet.drag * { transition: none !important; }
 /* 角色页：背景的大圆展开成正在穿的那套立绘，铺满右边。展示图是 2:3 的全景，整张露出来不裁；左边淡进底色 */
@@ -60,9 +63,17 @@ body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe
 .wardrobe .outfits { display: flex; animation: rise .4s var(--ease) .08s backwards; }
 .outfits button { position: relative; width: 60px; height: 90px; padding: 0; border: 2px solid var(--panel); border-radius: 10px; overflow: hidden; background: var(--panel); transition: border-color .2s, transform .25s var(--ease); }
 .outfits button:hover { transform: translateY(-2px); }
+/* 通用的 button:hover 描边、:active 缩放在 ui-base.css 里，排在这条前面会被盖掉：这里补回来 */
+.outfits button:hover { border-color: var(--accent); }
+.outfits button:active:not(:disabled) { transform: scale(.96); }
 .outfits button.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .outfits img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 .outfits img.art { object-fit: cover; }
+/* 还没下载的皮肤：角上标大小；下载中、失败时盖一层，字放中间 */
+.outfits .dl { position: absolute; right: 3px; bottom: 3px; padding: 1px 5px; border-radius: 8px; font-size: 10px; line-height: 1.5; color: #fff; background: rgb(0 0 0 / .55); }
+.outfits .dl::before { content: '↓ '; }
+.outfits .busy .dl, .outfits .failed .dl { inset: 0; display: grid; place-items: center; padding: 4px; border-radius: 0; font-size: 11px; text-align: center; }
+.outfits .busy .dl::before, .outfits .failed .dl::before { content: none; }
 .peaksel { display: flex; flex-direction: column; gap: 4px; align-items: flex-end; }
 /* 反馈页 */
 .fb { padding: 4px 16px 16px; }
@@ -89,34 +100,12 @@ body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe
 .fb-done { text-align: center; padding: 34px 16px; }
 .fb-done b { font-size: 16px; }
 .fb-done p { margin: 3px 0 14px; color: var(--muted); }
-.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
-.card h2 { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0; padding: 11px 16px 3px; }
-.card h2 em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 5px; }
 .item { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 46px; }
-.item + .item::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
-/* 标签页：一次只看一组设置；往下滚时停在顶上 */
-.tabs { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; gap: 2px; margin: 0 -16px 14px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
-.tabs button { border: none; border-radius: 16px; background: none; color: var(--muted); padding: 5px 13px; white-space: nowrap; }
-.tabs button:hover { color: var(--ink); background: var(--hover); }
-.tabs button.on { background: var(--accent); color: var(--on-accent); }
-.tabs button { font-weight: 500; }
-/* 标签、几选一：选中的底色滑过去（位置由脚本最下面的 slide 量） */
-.tabs button, .seg button { position: relative; z-index: 1; transition: color .2s, transform .15s; }
-.seg { position: relative; }
-.slide::before { content: ''; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)); border-radius: 7px; background: var(--accent); }
-.tabs.slide::before { border-radius: 16px; }
-.slide.go::before { transition: transform .38s var(--ease), width .38s var(--ease); }
-.slide button.on, .slide button.on:hover { background: none; color: var(--on-accent); }
-/* 换页：卡片依次浮上来 */
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
-.card[data-tab].on, .pane[data-tab].on { animation: rise .38s var(--ease) backwards; }
-.card[data-tab].on ~ .card[data-tab].on, .card[data-tab].on ~ .pane[data-tab].on { animation-delay: .04s; }
-.card[data-tab].on ~ .card[data-tab].on ~ .card[data-tab].on { animation-delay: .08s; }
+.item + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
 /* 行收起时先留着，脚本播完再藏 */
 .item.hidden.leaving { display: flex !important; }
 .more.hidden.leaving { display: block !important; }
 #updateCard { margin: 14px 0 4px; }
-.card[data-tab]:not(.on), .pane[data-tab]:not(.on) { display: none; }
 /* 换角色：一排探头头像，点谁换谁 */
 .roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; padding: 8px 16px 4px; }
 .roster button { position: relative; height: 92px; padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: color-mix(in srgb, var(--k) 22%, var(--panel)); }
@@ -133,11 +122,8 @@ body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe
 /* 接入 AI：谁来演就放谁的头像 */
 .ai-face { width: 36px; height: 36px; flex: none; border-radius: 10px; overflow: hidden; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: var(--muted); background: color-mix(in srgb, var(--k, var(--muted)) 20%, var(--panel)); }
 .ai-face img { width: 100%; height: 100%; object-fit: cover; object-position: left bottom; transform: scale(1.22); transform-origin: 30% 100%; }
-button.ghost { border-color: transparent; background: none; color: var(--muted); padding: 4px 6px; }
-button.ghost:hover { color: var(--bad); }
 @media (prefers-color-scheme: dark) { .look .hero-pet.aura.auto img { filter: none; } }
 /* 「新功能」页（文案在 whats-new.js） */
-.tabs button.dot::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #d9534f; margin-left: 4px; vertical-align: 2px; }
 .news-ver { display: flex; justify-content: space-between; padding: 8px 14px 4px; font-size: 11px; font-weight: 600; color: var(--muted); }
 .news-ver em { font-style: normal; color: var(--accent); }
 .news-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 14px; border-top: 1px solid var(--line); }
@@ -153,21 +139,12 @@ button.ghost:hover { color: var(--bad); }
 .item .label { flex: 1; min-width: 0; }
 .item .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
 .item .ctl { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 7px; padding: 4px 11px; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
-button:active:not(:disabled) { transform: scale(.96); }
-button:hover { border-color: var(--accent); }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-button:focus-visible, select:focus-visible, .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
-button:disabled { opacity: .5; cursor: default; }
 button.qq-copy { font: inherit; display: inline-block; border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--line)); background: color-mix(in srgb, var(--accent) 12%, var(--panel)); color: var(--ink); border-radius: 18px; padding: 5px 14px; cursor: pointer; white-space: nowrap; transition: background .12s, border-color .12s; }
 button.qq-copy b, button.qq-copy span { display: inline; }
 button.qq-copy b { color: var(--accent); font-size: 1.12em; letter-spacing: .5px; margin: 0 1px; }
 button.qq-copy span { color: var(--muted); font-size: .9em; }
 button.qq-copy:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
 button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--panel)); color: var(--ok); }
-input[type=text], select { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
-input[type=text] { width: 150px; }
-input[type=range] { width: 150px; accent-color: var(--accent); }
 .val { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 /* 文字大小旁边的锁：像 PS 改图像大小的锁链。锁着 = 文字跟着人物 */
 .link { padding: 2px 6px; line-height: 0; color: var(--muted); }
@@ -176,15 +153,6 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 .link svg { width: 16px; height: 16px; }
 .srclink { all: unset; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }   /* 说明文字里的来源链接 */
 .link.on { color: var(--accent); border-color: var(--accent); }
-/* 开关 */
-.switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
-.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
-.switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--off); transition: background .25s; cursor: pointer; }
-.switch span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .2s var(--ease); }
-.switch:active span::after { width: 20px; }
-.switch input:checked + span { background: var(--accent); }
-.switch input:checked + span::after { transform: translateX(16px); }
-.switch:active input:checked + span::after { transform: translateX(12px); }
 /* 三选一 */
 .seg { display: inline-flex; gap: 2px; padding: 2px; border-radius: 9px; background: color-mix(in srgb, var(--off) 45%, var(--panel)); }
 .seg button { border: none; border-radius: 7px; padding: 3px 11px; background: none; }
@@ -197,6 +165,11 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 .hidden { display: none !important; }
 /* 多桌宠（角色页）：开关下面的两个选项缩进一点；单选按钮 */
 .item.indent { padding-left: 28px; }
+#appTargetRow { flex-wrap: wrap; }
+#appTargetRow .label { flex: 1 1 172px; }
+#appTargetRow .choices { margin-left: auto; max-width: 100%; flex-wrap: nowrap; color: var(--muted); }
+#appTargetPet { max-width: 101px; } #appTarget { width: 168px; max-width: 100%; }
+#appTargetRow select { min-width: 0; text-overflow: ellipsis; }
 .choices { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .choices.stack { flex-direction: column; align-items: flex-start; gap: 3px; margin-top: 4px; }
 .choices label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
@@ -235,7 +208,6 @@ input[type=range] { width: 150px; accent-color: var(--accent); }
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 @media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 </style></head>
 <body>
 <header class="hero">
@@ -246,7 +218,9 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="outfits" id="outfits" role="group" aria-label="她的衣服"></div></div>
   <div class="hero-art" id="heroArt" aria-hidden="true"></div>
   <div class="hero-pet" id="heroPet" aria-hidden="true"><div class="hero-bubble">气泡的字这么大</div><img id="heroImg" class="hidden" alt=""><div class="hero-plate" id="heroPlate"></div></div>
+  <div class="mini-slots hidden" id="miniSlots" role="group" aria-label="小帮手站在哪"></div>
 </header>
+<div class="mini-pick hidden" id="miniPick" role="menu" aria-label="选小帮手"></div>
 
 <div class="card hidden" id="updateCard">
   <div class="item"><div class="label"><b id="updateText"></b><small id="updateNote">自动下载、安装并重新打开，设置、角色和 AI 接入都保留。</small></div>
@@ -275,6 +249,16 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><div class="seg" id="aura"><button data-v="auto">自动</button><button data-v="on">始终显示</button><button data-v="off">关闭</button></div></div></div>
 </div>
 
+<div class="card" data-tab="look">
+  <h2>小帮手</h2>
+  <div class="item"><div class="label">显示小帮手<small>她脚边陪着自己的小帮手；和别的 AI 成为好朋友后会互送，收到的也一起陪着（最多 6 个）</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="showMinis"><span></span></label></div></div>
+  <div class="item indent" id="minisFromRow"><div class="label">显示谁的<small>点上面的格子，能自己挑谁陪着她、站在哪、不带谁</small></div>
+    <div class="ctl"><div class="seg" id="minisFrom" data-key="minisFrom"><button data-v="own">只有她自己的</button><button data-v="all">也显示朋友送的</button></div></div></div>
+  <div class="item indent hidden" id="miniResetRow"><div class="label">她的小帮手是自己摆的<small>按上面的格子来，点格子换人</small></div>
+    <div class="ctl"><button id="miniReset">恢复自动</button></div></div>
+</div>
+
 <div class="card" data-tab="character" id="rosterCard">
   <h2>换角色</h2>
   <div class="roster" id="roster"></div>
@@ -282,27 +266,36 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 
 <div class="card" data-tab="character" id="outfitCard">
   <h2>自动换衣服</h2>
+  <div class="item" id="randomOutfitRow"><div class="label">随机换衣服<small>她退场后换一套，下次出来就是新的<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">对所有角色生效，只从已经下载的衣服里挑。你手动换的会一直穿到她退场；设了峰谷换装的角色按峰谷换</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="randomOutfit"><span></span></label></div></div>
   <div id="peakOutfits"></div>
 </div>
 
 <div class="card" data-tab="character">
   <h2>自动换人</h2>
+  <div class="item" id="soloPetRow"><div class="label">谁来演<small>固定以后不再换人，哪个 AI 干活都由她来演</small></div>
+    <div class="ctl choices"><label><input type="radio" name="soloPet" value="rule">跟着 AI 换人</label>
+      <label><input type="radio" name="soloPet" value="fixed">固定为</label><select id="soloPetSelect" aria-label="固定的角色"></select></div></div>
+  <div id="followRows">
   <div class="item"><div class="label">跟随前台 AI 应用<small>切到哪个 AI 的 App，就换成哪个角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followApps"><span></span></label></div></div>
   <div class="item" data-only="followEvents"><div class="label">跟随 AI 工作事件<small>在终端里用 AI 时，按最近在干活的 AI 换角色</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="followEvents"><span></span></label></div></div>
+  </div>
 </div>
 
 <div class="card" data-tab="character">
   <h2>和她玩</h2>
   <div class="item"><div class="label">随机彩蛋<small>偶尔有别的角色冒出来捣乱；关掉后右键「召唤彩蛋」还能手动看</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="eggs"><span></span></label></div></div>
-  <div class="item hidden" data-only="appClick"><div class="label">点她打开对应应用<small>切到她代表的 AI，没开就帮你打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">选「单击」后，摸头用右键菜单</small></div>
+  <div class="item hidden" data-only="appClick"><div class="label">点她打开对应应用<small>切到选好的应用，没开就帮你打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">选「单击」后，摸头用右键菜单</small></div>
     <div class="ctl"><div class="seg" id="appClick" data-key="appClick"><button data-v="double">双击</button><button data-v="single">单击</button><button data-v="off">关</button></div></div></div>
+  <div class="item indent hidden" id="appTargetRow"><div class="label">打开哪个 AI 应用<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button><small>每只桌宠单独设置，比如让 Kimi 打开 OpenCode。</small><small class="more hidden">「自动」跟随当前 AI。点「未检测到」或「选择其他应用…」可以手动选择桌面客户端。</small><small id="appPickError" class="warn hidden" role="alert">无法使用这个应用，请重新选择桌面客户端。</small></div>
+    <div class="ctl choices"><select id="appTargetPet" aria-label="给哪个角色选"></select><span aria-hidden="true">→</span><select id="appTarget" aria-label="打开哪个 AI 应用"></select></div></div>
 </div>
 
 <div class="card" data-tab="character">
-  <h2>多桌宠和小帮手</h2>
+  <h2>多桌宠</h2>
   <div class="item"><div class="label">几个 AI 各显示一只<small>同时开着几个 AI 时，每个各来一只</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="multiPets"><span></span></label></div></div>
   <div class="item indent" id="mainPetRow"><div class="label">主桌宠</div>
@@ -312,10 +305,6 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
       <div class="choices stack"><label><input type="radio" name="petsRest" value="auto">干活时出来，闲下来就走</label>
         <label><input type="radio" name="petsRest" value="stay">干活时出来，程序关了才走</label>
         <label><input type="radio" name="petsRest" value="open">程序开着就在，关了才走</label></div></div></div>
-  <div class="item"><div class="label">显示小帮手<small>她脚边陪着自己的小帮手；和别的 AI 成为好朋友后会互送，收到的也一起陪着（最多 6 个）</small></div>
-    <div class="ctl"><label class="switch"><input type="checkbox" data-key="showMinis"><span></span></label></div></div>
-  <div class="item indent" id="minisFromRow"><div class="label">显示谁的</div>
-    <div class="ctl"><div class="seg" id="minisFrom" data-key="minisFrom"><button data-v="own">只有她自己的</button><button data-v="all">也显示朋友送的</button></div></div></div>
 </div>
 
 <div class="card hidden" data-tab="character" id="friendship">
@@ -349,11 +338,17 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><div class="seg" id="peakStyle" data-key="peakStyle"><button data-v="bar">时间条</button><button data-v="text">文字</button><button data-v="off">关</button></div></div></div>
   <div class="item"><div class="label">Codex 重置提醒<small>官方提前宣布重置时，GPT 的额度下多一行<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">右键「会重置吗？」可以问她。数据来自第三方网站 <button class="srclink" data-action="openCodexResets">codex-resets.com</button>，根据官方推文整理，预测不是 OpenAI 的承诺</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="codexResets"><span></span></label></div></div>
+  <div class="item"><div class="label">Gemini 重置提醒<small>官方重置了 Gemini 额度时，她告诉你一声<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">说的是 Antigravity 里的 Gemini 额度，多半是重置完才有消息。右键「会重置吗？」可以问她。数据来自 <button class="srclink" data-action="openGeminiResets">Gemini Resets</button>（CC BY 4.0），根据官方推文整理，还没核实的会标出来</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="geminiResets"><span></span></label></div></div>
 </div>
 
 <div class="card" data-tab="ai" id="integrateCard">
   <div class="item"><div class="label">AI 开始工作时自动出现<small>桌宠没开着就自己打开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">从菜单退出后，要等重新打开 AI 或重启电脑才会再自己出现</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="aiAutostart"><span></span></label></div></div>
+  <div class="item" data-only="followAgentVisibility"><div class="label">所有 AI 关闭后自动收起<small>收起所有桌宠，CrossPet 留在菜单栏或托盘<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">最后一个可识别的 AI 应用关闭后，如果命令行还有任务，等任务结束再收起。下次打开 AI 或开始工作时自动恢复。手动隐藏的桌宠不会自动出现。</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="followAgentVisibility"><span></span></label></div></div>
+  <div class="item" data-only="hermesFallback"><div class="label">Hermes 认不出模型时<small>能识别的模型仍用对应角色</small></div>
+    <div class="ctl"><select id="hermesFallback" aria-label="Hermes 认不出模型时"></select></div></div>
 </div>
 
 <div class="pane" data-tab="ai" id="integrations"></div>
@@ -384,6 +379,20 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="noSleep"><span></span></label></div></div>
   <div class="item"><div class="label">省电模式<small>小特效慢一点，笔记本用电池时可以开<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">身边的小特效刷新慢一点、闲着时更快停下；人物动作照旧</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="powerSave"><span></span></label></div></div>
+</div>
+
+<div class="card" data-tab="general">
+  <h2>声音</h2>
+  <div class="item"><div class="label">任务完成提示音<small>AI 顺利完成一轮时，轻响两声</small></div>
+    <div class="ctl"><button data-action="previewTaskSound" aria-label="试听任务完成提示音">试听</button><label class="switch"><input type="checkbox" aria-label="任务完成提示音" data-key="taskSound"><span></span></label></div></div>
+  <div class="item"><div class="label">等你选择提示音<small>AI 等你选择、回答或授权时，轻敲两下再上扬</small></div>
+    <div class="ctl"><button data-action="previewAskSound" aria-label="试听等你选择提示音">试听</button><label class="switch"><input type="checkbox" aria-label="等你选择提示音" data-key="askSound"><span></span></label></div></div>
+  <div class="item" data-only="cardSounds"><div class="label">抽卡音效<small>撕包、翻牌和稀有卡揭晓时播放</small></div>
+    <div class="ctl"><select id="cardCue" aria-label="选择要试听的抽卡音效">
+      <option value="pack">出包</option><option value="packRise">开包蓄力</option><option value="tear">撕包</option><option value="deal">发牌</option>
+      <option value="flip">N / R</option><option value="sparkle">SR</option><option value="rise">翻牌蓄力</option>
+      <option value="ssr" selected>SSR</option><option value="ur">UR</option><option value="lr">LR</option>
+    </select><button data-action="previewCardSound" aria-label="试听抽卡音效">试听</button><label class="switch"><input type="checkbox" aria-label="抽卡音效" data-key="cardSounds"><span></span></label></div></div>
 </div>
 
 <div class="card" data-tab="general">
@@ -443,6 +452,9 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="qq-group.js"></script>
 <script src="peak-hours.js"></script>
 <script src="character-cards.js"></script>
+<script src="skin-packs.js"></script>
+<script src="friendship.js"></script>
+<script src="mini-helper.js"></script>
 <script src="feedback-plan.js"></script>
 <script src="feedback-form.js"></script>
 <script>
@@ -511,21 +523,35 @@ function showArt(a) {
 function renderWardrobe(s, c) {
   if (document.activeElement !== $('name')) { $('name').value = c.custom || ''; $('name').placeholder = c.defaultName || c.name || '' }
   renderStage()
-  const cards = CharacterCards.outfitCards(s.characters, c.id)
+  const cards = CharacterCards.outfitCards(SkinPacks.merge(s.characters, s.skinPacks, s.skinRows), c.id)   // 只有这里并进没下载的，别处（峰谷换装、大立绘）照旧只看装好的
   $('outfits').classList.toggle('hidden', cards.length < 2)   // 只有一套没得选
-  $('outfitCard').classList.toggle('hidden', !PeakHours.RULES[c.id] || !c.skins)
-  const sig = JSON.stringify([c.id, cards.map(o => [o.id, o.name, o.image])])
+  $('outfitCard').classList.toggle('hidden', !s.characters.some(x => x.skins))   // 谁都没有别的衣服时没得换
+  const sig = JSON.stringify([c.id, cards.map(o => [o.id, o.name, o.image, !!o.missing])])
   if (sig !== outfitSig) {
     outfitSig = sig
     $('outfits').replaceChildren(...cards.map(o => {
       const b = document.createElement('button'); b.type = 'button'; b.title = o.name; b.dataset.id = o.id
       if (o.image) { const i = document.createElement('img'); i.src = o.image; i.alt = ''; i.className = o.art ? 'art' : ''; b.append(i) }
       b.setAttribute('aria-label', o.name)
-      b.onclick = () => { stopPeek(); post({ cmd: 'skin', id: c.id, skin: o.id }) }
+      if (o.missing) { const d = document.createElement('span'); d.className = 'dl'; b.classList.add('missing'); b.append(d) }
+      b.onclick = e => {
+        if (o.missing && e?.detail > 1) return   // 习惯双击的人：第二下不算取消
+        if (o.missing) { post({ cmd: b.classList.contains('busy') ? 'skinCancel' : 'skinGet', skin: o.id }); return }
+        stopPeek(); post({ cmd: 'skin', id: c.id, skin: o.id })
+      }
       b.onmouseenter = () => peekAt(b.classList.contains('on') ? null : { image: o.preview, art: o.art, outfit: o.name })
       b.onmouseleave = unpeekSoon
       return b
     }))
+  }
+  for (const b of $('outfits').children) {
+    const o = cards.find(o => o.missing && o.id === b.dataset.id)
+    if (!o) continue
+    const st = o.row?.state
+    b.classList.toggle('busy', !!st && st !== 'failed'); b.classList.toggle('failed', st === 'failed')
+    const text = !st ? (Math.round(o.size / 1e5) / 10).toFixed(1) + ' MB' : st === 'queued' ? '排队中' : st === 'installing' ? '正在装' : st === 'downloading' ? (o.row.pct ?? 0) + '%'
+      : o.row.error === 'space' ? '硬盘空间不够' : '没下成，点这里重试'
+    const d = b.querySelector('.dl'); if (d.textContent !== text) d.textContent = text
   }
   for (const b of $('outfits').children) { const on = cards.some(o => o.on && o.id === b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)) }
   renderPeakOutfits(s)
@@ -615,8 +641,8 @@ function setState(s) {
   $('updateCard').classList.toggle('hidden', !s.update)
   if (s.update) $('updateText').textContent = s.updating ? `正在更新到 ${s.update}…` : `有新版本 ${s.update}`
   document.querySelector('[data-action=update]').disabled = !!s.updating
-  // 没有一键更新（Windows 的 Setup 版）：按钮打开发布页，自己下载新的安装包装到原来的文件夹
-  $('updateNote').textContent = s.updateManual ? '在发布页下载新的 Setup 安装包，装到原来的文件夹，设置、角色和 AI 接入都保留。' : '自动下载、安装并重新打开，设置、角色和 AI 接入都保留。'
+  // 没有一键更新（Windows 的 Setup 版或 Linux 版）：按钮打开发布页
+  $('updateNote').textContent = s.updateNote || (s.updateManual ? '在发布页下载新的 Setup 安装包，装到原来的文件夹，设置、角色和 AI 接入都保留。' : '自动下载、安装并重新打开，设置、角色和 AI 接入都保留。')
   $('updateBtn').textContent = s.updateManual ? '去下载' : '更新'
   if (document.activeElement !== $('size')) $('size').value = s.size
   $('sizeVal').textContent = Math.round(s.size * 100) + '%'
@@ -627,6 +653,7 @@ function setState(s) {
   showLink(linked)
   renderHero(s); preview(s.size, text)
   for (const b of $('appClick').children) b.classList.toggle('on', b.dataset.v === (s.appClick || 'double'))
+  renderAppTarget()
   for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
   for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
@@ -635,7 +662,7 @@ function setState(s) {
   for (const [id, def] of [['sitEvery', 45], ['waterEvery', 60]]) if (document.activeElement !== $(id)) $(id).value = String(s[id] || def)
   for (const b of $('quotaStyle').children) b.classList.toggle('on', b.dataset.v === (s.quotaStyle || 'text'))
   for (const b of $('minisFrom').children) b.classList.toggle('on', b.dataset.v === (s.minisFrom === 'own' ? 'own' : 'all'))
-  $('minisFromRow').classList.toggle('hidden', s.showMinis === false)
+  renderMiniSlots()
   for (const b of $('agyQuotaMode').children) b.classList.toggle('on', b.dataset.v === (s.agyQuotaMode === 'cg' ? 'cg' : 'week'))
   $('agyQuotaModeRow').classList.toggle('hidden', s.agyQuota === false)
   if (s.loginNote) $('loginLabel').innerHTML = `登录时自动启动<small>${s.loginNote}</small>`
@@ -649,8 +676,174 @@ function setState(s) {
   const gn = $('gptNote')
   gn.textContent = s.gptQuotaNote || '让电脑上的 Codex 自己查用量（不对话、不耗额度，不碰登录凭据）'
   gn.classList.toggle('warn', !!s.gptQuotaNote)
+  const fallback = $('hermesFallback')
+  if (s.hermesFallback !== undefined && document.activeElement !== fallback) {
+    fallback.replaceChildren(new Option('当前角色', ''), ...(s.characters || []).map(c =>
+      new Option(c.name || c.id, c.id, false, c.id === s.hermesFallback)))
+  }
   renderIntegrations(s.integrations)
   renderMultiPets(s)
+}
+
+// ---- 小帮手的格子（外观页）：六格对应桌面上的六个站位，下标是 mini-helper.js 的 SPOTS 顺序。没自己摆过的，显示自动排出来的样子 ----
+const SLOT_NAMES = ['右边', '左边', '右前', '左前', '右后', '左后']
+let miniOpen = -1, miniSig = ''   // 正在选第几格
+function miniData(s = state) {
+  const id = s?.character, faces = s?.characters || []
+  // 凑成桌宠那边的清单和好感度记录，用同一个 crew 算，两边不会对不上；友谊行本来就按分数从高到低
+  const manifest = { characters: Object.fromEntries(faces.map(c => {
+    const worn = c.skins?.find(k => k.id === (c.skin || '')), sheet = worn?.images?.mini || c.images?.mini
+    return [c.id, { name: c.name || c.id, poses: sheet ? { mini: [sheet] } : {} }]
+  })) }
+  const rows = (s?.friendship || []).filter(r => r.gifted)
+  const store = Object.fromEntries(rows.map((r, i) => [Friendship.pairKey(r.a, r.b), { points: rows.length - i, giftShown: true }]))
+  const opts = { store, manifest, today: Friendship.localDay(Date.now()), levelOf: () => 2, friends: s?.minisFrom !== 'own', skip: s?.miniSkip?.[id] || [] }
+  const pool = MiniHelper.pool(id, opts).map(e => ({ ...e, name: manifest.characters[e.id].name }))
+  const own = s?.miniSlots?.[id]
+  const slots = (own || MiniHelper.autoSlots(MiniHelper.crew(id, opts).map(e => e.id))).map(x => pool.some(e => e.id === x) ? x : '')
+  // 还没送过的：有小帮手的角色都列出来，心多的在前
+  const hearts = x => (s?.friendship || []).find(r => Friendship.pairKey(r.a, r.b) === Friendship.pairKey(x, id))?.hearts || 0
+  const locked = faces.filter(c => c.id !== id && manifest.characters[c.id].poses.mini && !pool.some(e => e.id === c.id))
+    .map(c => ({ id: c.id, name: c.name || c.id, sheet: manifest.characters[c.id].poses.mini[0], hearts: hearts(c.id) })).sort((a, b) => b.hearts - a.hearts)
+  return { id, pool, locked, slots, saved: own || slots, custom: !!own, skip: opts.skip, auto: !!s?.miniSkip && !own && opts.friends }   // auto：还在自动排，能在选单里说不带谁（自己摆的，不放就是不带）
+}
+function miniFace(e) {
+  const i = document.createElement('span'); i.className = 'mini-face'
+  i.setAttribute('style', `background-image: url("${e.sheet.replace(/"/g, '%22')}")`)
+  return i
+}
+function renderMiniSlots() {
+  const s = state, on = !!s?.miniSlots && s.showMinis !== false, d = on ? miniData(s) : null
+  const show = !!(d?.pool.length || d?.locked.length)
+  $('miniSlots').classList.toggle('hidden', !show)
+  $('minisFromRow').classList.toggle('hidden', s?.showMinis === false || !!d?.custom)
+  $('miniResetRow').classList.toggle('hidden', !d?.custom)
+  const sig = show ? JSON.stringify([d.auto, d.skip, d.id, d.slots, d.pool, d.locked, s.multiPets]) : ''
+  if (sig === miniSig) return
+  miniSig = sig; closeMiniPick()
+  $('miniSlots').replaceChildren(...(show ? d.slots : []).map((x, i) => {
+    const e = d.pool.find(p => p.id === x), b = document.createElement('button')
+    b.type = 'button'; b.className = 's' + i + (e ? '' : ' empty'); b.title = e ? e.name : '空着'
+    b.setAttribute('aria-label', SLOT_NAMES[i]); b.append(e ? miniFace(e) : '+')
+    b.onclick = ev => { ev?.stopPropagation?.(); miniOpen === i ? closeMiniPick() : openMiniPick(i, b) }
+    return b
+  }))
+}
+function closeMiniPick() {
+  miniOpen = -1; $('miniPick').classList.add('hidden')
+  for (const b of $('miniSlots').children) b.classList.remove('open')
+}
+function openMiniPick(i, at) {
+  closeMiniPick()
+  const d = miniData(), box = $('miniPick')
+  miniOpen = i; at.classList.add('open')
+  const item = (e, on, used) => {
+    const b = document.createElement('button'), n = document.createElement('span')
+    b.type = 'button'; b.setAttribute('role', 'menuitem'); b.className = [on && 'on', used && 'used', !e && 'none'].filter(Boolean).join(' ')
+    n.textContent = e ? e.name : '空着'
+    b.append(...(e ? [miniFace(e)] : []), n)
+    b.onclick = () => pickMini(i, e ? e.id : '')
+    return b
+  }
+  // 自动排着的那个：「不带她」= 以后抽的时候去掉她，其余照旧自动
+  const here = d.auto && d.pool.find(e => e.id === d.slots[i]), no = here && item(null)
+  if (no) { no.children[0].textContent = '不带她'; no.title = here.name; no.onclick = () => skipMini(d.id, here.id) }
+  const away = e => d.auto && d.skip.includes(e.id), out = d.pool.filter(away)
+  box.replaceChildren(item(null, !d.slots[i]), ...(no ? [no] : []), ...d.pool.filter(e => !away(e)).map(e => item(e, d.slots[i] === e.id, d.slots.includes(e.id) && d.slots[i] !== e.id)))
+  if (out.length) {
+    const tip = document.createElement('small'); tip.textContent = '不带的：点一下带回来'
+    box.append(tip, ...out.map(e => { const b = item(e); b.className = 'skipped'; b.onclick = () => skipMini(d.id, e.id); return b }))
+  }
+  if (d.locked.length) {   // 没解锁的：剪影 + 攒到几颗心，点不了
+    const need = Friendship.LEVEL_HEARTS[1], tip = document.createElement('small')
+    tip.textContent = state.multiPets ? `还没送来的：攒到 ${need} 颗心成为好朋友，她就会送` : `还没送来的：先在「角色」页打开「几个 AI 各显示一只」，一起待着攒到 ${need} 颗心，她就会送`
+    box.append(tip, ...d.locked.map(e => {
+      const b = item(e), n = document.createElement('span')
+      b.disabled = true; b.onclick = null; b.className = 'locked'; b.title = e.name
+      n.textContent = e.hearts >= need ? '快送来了' : `♥ ${e.hearts}/${need}`; b.append(n)
+      return b
+    }))
+  }
+  box.classList.remove('hidden')
+  const r = at.getBoundingClientRect?.()
+  if (r) {   // 贴在格子下面，出了右边就往左收
+    const w = Math.min(252, innerWidth - 16)
+    box.style.left = Math.max(8, Math.min(r.left + r.width / 2 - w / 2, document.documentElement.clientWidth - w - 8)) + 'px'
+    box.style.top = r.bottom + scrollY + 6 + 'px'
+  }
+}
+// 选的已经在别的格子里：两格对调
+function pickMini(i, id) {
+  const d = miniData(), next = d.saved.slice(), from = id ? next.indexOf(id) : -1
+  closeMiniPick()
+  if (d.slots[i] === id) return
+  if (from >= 0) next[from] = d.slots[i]
+  next[i] = id
+  saveMiniSlots({ ...state.miniSlots, [d.id]: next })
+}
+function skipMini(id, x) {
+  closeMiniPick()
+  const now = state.miniSkip[id] || [], all = { ...state.miniSkip, [id]: now.includes(x) ? now.filter(y => y !== x) : [...now, x] }
+  if (!all[id].length) delete all[id]
+  state.miniSkip = all
+  post({ cmd: 'set', key: 'miniSkip', value: all })
+  renderMiniSlots()
+}
+function saveMiniSlots(all) {
+  if (state) state.miniSlots = all
+  post({ cmd: 'set', key: 'miniSlots', value: all })
+  renderMiniSlots()
+}
+
+// ---- 打开哪个应用（角色页）：左边选角色，右边选应用；列表由外壳扫（listApps → setApps），每次打开「角色」页要一次 ----
+let installedApps = [], appPickerAvailable = false, appPetPicked = null   // 左边自己选过哪个角色；没选过就跟着现在这只
+// 常用客户端固定位置。未检测到的项目只打开系统选择器，不会把名称当路径启动。
+const featuredApps = [
+  ['OpenCode', /^open[ -]?code(?:[ -]desktop)?$/i],
+  ['Qoder', /^qoder(?:[ -]?cn)?(?:[ -]ide)?$/i],
+  ['Cursor', /^cursor$/i],
+  ['Trae', /^trae(?:[ -]?cn)?$/i],
+]
+function appOptions(now) {
+  const choices = [new Option('自动', '', false, !now)]
+  const add = a => choices.push(new Option(a.name, a.id, false, a.id === now?.id))
+  function picker(text, key) {
+    const o = new Option(text, 'pick:' + key)
+    o.dataset.pickApp = '1'
+    choices.push(o)
+  }
+  const remaining = new Set(installedApps)
+  if (now && !installedApps.some(a => a.id === now.id)) {
+    if (now.manual) remaining.add(now)
+    else if (appPickerAvailable) add({ ...now, name: now.name + '（已选，未检测到）' })
+    else add(now)  // 扫描尚未完成，保留原绑定
+  }
+  if (appPickerAvailable) {
+    for (const [name, pattern] of featuredApps) {
+      const matches = [...remaining].filter(a => [a.name, a.exe, a.id].some(x => x && pattern.test(x.trim().replace(/\.(exe|app|desktop)$/i, ''))))
+      if (!matches.length && !pattern.test(now?.name || '')) picker(name + '（未检测到）', name)
+      for (const a of matches) { add(a); remaining.delete(a) }
+    }
+  }
+  for (const app of remaining) add(app)
+  if (appPickerAvailable) picker('选择其他应用…', 'other')
+  return choices
+}
+function appPickFailed() { $('appPickError').classList.remove('hidden') }
+function renderAppTarget(refreshList = false) {
+  const s = state, pets = s?.characters || []
+  $('appTargetRow').classList.toggle('hidden', !s?.appTargets || s.appClick === 'off' || !pets.length)
+  if (!s?.appTargets) return
+  const pet = pets.some(c => c.id === appPetPicked) ? appPetPicked : s.character
+  const who = $('appTargetPet'), sel = $('appTarget')
+  if (document.activeElement !== who) who.replaceChildren(...pets.map(c => new Option(c.name || c.id, c.id, false, c.id === pet)))
+  if (document.activeElement === sel && !refreshList) return
+  sel.replaceChildren(...appOptions(s.appTargets[pet]))
+}
+function setApps(list, canPick = false) {
+  appPickerAvailable = canPick === true
+  installedApps = Array.isArray(list) ? list.filter(a => a?.id && a.name) : []
+  renderAppTarget(true)
 }
 
 // ---- 多桌宠（角色页）：开关关着时两个选项收起；「她们的友谊」开关打开过、又有记录才显示，关着时灰掉 ----
@@ -674,6 +867,16 @@ function renderMultiPets(s) {
   // 下拉是空的（外壳没给角色）：「固定为」点了也只能发 ""，干脆灰掉
   document.querySelector('input[name=mainPet][value=fixed]').disabled = sel.disabled = !sel.options.length
   for (const r of document.querySelectorAll('input[name=mainPet]')) r.checked = (r.value === 'fixed') === !!main
+  // 谁来演：固定一个角色演所有 AI。几个 AI 各显示一只时用不上（那边有「主桌宠固定为」），收起来
+  const solo = s.soloPet || '', soloSel = $('soloPetSelect')
+  $('soloPetRow').classList.toggle('hidden', on)
+  $('followRows').classList.toggle('hidden', !on && !!solo)
+  if (document.activeElement !== soloSel) {
+    const pick = solo || s.character   // 还没固定时，默认选着现在这只
+    soloSel.replaceChildren(...(s.characters || []).map(c => new Option(c.name || c.id, c.id, false, c.id === pick)))
+  }
+  document.querySelector('input[name=soloPet][value=fixed]').disabled = soloSel.disabled = !soloSel.options.length
+  for (const r of document.querySelectorAll('input[name=soloPet]')) r.checked = (r.value === 'fixed') === !!solo
   const rest = s.petsRest === 'stay' || s.petsRest === 'open' ? s.petsRest : 'auto'
   for (const r of document.querySelectorAll('input[name=petsRest]')) r.checked = r.value === rest
   // 友谊：外壳交来 Friendship.rows 的结果 [{ a, b, label, hearts, partial }]，hearts 0–10 颗整心，partial 正在攒的那颗攒到几分之几（0 / .25 / .5 / .75）
@@ -844,14 +1047,37 @@ function renderIntegrations(list) {
 // 宿主做完一件事后的提示（接入结果、检查更新结果等）
 function notice(text) { toast(text) }
 
+$('miniReset').onclick = () => { const all = { ...state?.miniSlots }; delete all[state?.character]; saveMiniSlots(all) }
+document.addEventListener?.('click', e => { if (miniOpen >= 0 && !e.target.closest?.('#miniPick')) closeMiniPick() })
+document.addEventListener?.('keydown', e => { if (e.key === 'Escape') closeMiniPick() })
+$('appTargetPet').onchange = () => { $('appPickError').classList.add('hidden'); appPetPicked = $('appTargetPet').value; $('appTargetPet').blur?.(); renderAppTarget() }
+$('appTarget').onchange = () => {
+  const sel = $('appTarget'), character = $('appTargetPet').value
+  const chosen = Array.from(sel.options).find(o => o.selected)
+  if (!chosen || !character) return
+  appPetPicked = character
+  $('appPickError').classList.add('hidden')
+  sel.blur?.()
+  if (chosen.dataset.pickApp) {
+    renderAppTarget()  // 先恢复原值，系统对话框取消时不改配置
+    post({ cmd: 'pickApp', character })
+    return
+  }
+  const app = installedApps.find(a => a.id === chosen.value)
+  if (app || !chosen.value) post({ cmd: 'appTarget', character, app: app || null })
+}
 for (const b of $('appClick').children) b.onclick = () => post({ cmd: 'set', key: 'appClick', value: b.dataset.v })
+$('hermesFallback').onchange = () => post({ cmd: 'set', key: 'hermesFallback', value: $('hermesFallback').value })
 for (const el of document.querySelectorAll('input[data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
 for (const b of $('aura').children) b.onclick = () => post({ cmd: 'set', key: 'aura', value: b.dataset.v })
 for (const b of $('peakStyle').children) b.onclick = () => post({ cmd: 'set', key: 'peakStyle', value: b.dataset.v })
 for (const b of $('quotaStyle').children) b.onclick = () => post({ cmd: 'set', key: 'quotaStyle', value: b.dataset.v })
 for (const b of $('minisFrom').children) b.onclick = () => post({ cmd: 'set', key: 'minisFrom', value: b.dataset.v })
 for (const b of $('agyQuotaMode').children) b.onclick = () => post({ cmd: 'set', key: 'agyQuotaMode', value: b.dataset.v })
-for (const b of document.querySelectorAll('[data-action]')) b.onclick = () => post({ cmd: 'action', name: b.dataset.action })
+for (const b of document.querySelectorAll('[data-action]')) b.onclick = () => {
+  const name = b.dataset.action
+  post(name === 'previewCardSound' ? { cmd: 'action', name, cue: $('cardCue').value } : { cmd: 'action', name })
+}
 // 锁链图标：锁着 = 两节扣在一起；解开 = 断开
 const LINK_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1a2.5 2.5 0 01-3.5-3.5l1-1"/></svg>'
 const LINK_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1a2.5 2.5 0 01-3.5-3.5l1-1M3 3l1.5 1.5M13 13l-1.5-1.5"/></svg>'
@@ -888,6 +1114,9 @@ $('hideHotkey').onchange = () => post({ cmd: 'set', key: 'hideHotkey', value: $(
 // 主桌宠：点「固定为」用下拉里选着的角色；换下拉就直接固定为那个角色
 for (const r of document.querySelectorAll('input[name=mainPet]')) r.onchange = () => post({ cmd: 'set', key: 'mainPet', value: r.value === 'fixed' ? $('mainPetSelect').value : '' })
 $('mainPetSelect').onchange = () => post({ cmd: 'set', key: 'mainPet', value: $('mainPetSelect').value })
+// 谁来演：同上
+for (const r of document.querySelectorAll('input[name=soloPet]')) r.onchange = () => post({ cmd: 'set', key: 'soloPet', value: r.value === 'fixed' ? $('soloPetSelect').value : '' })
+$('soloPetSelect').onchange = () => post({ cmd: 'set', key: 'soloPet', value: $('soloPetSelect').value })
 for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = () => post({ cmd: 'set', key: 'petsRest', value: r.value })
 
 // 标签页：记住上次看的是哪一页（每个人自己的小习惯，存不下也没关系）
@@ -897,8 +1126,9 @@ function showTab(tab) {
   document.body.classList.toggle('look', tab === 'look')
   document.body.classList.toggle('wardrobe', tab === 'character')
   $('heroGo').classList.toggle('hidden', tab === 'character')
-  showRename(false); stopPeek(); if (state) renderStage()
+  showRename(false); stopPeek(); closeMiniPick(); if (state) renderStage()
   if (tab === 'feedback') feedback.open()
+  if (tab === 'character') post({ cmd: 'listApps' })   // 「打开哪个应用」的列表：每次打开都重扫，刚装的也在
   // 滚下去之后换页，从新页的开头看起（外观、角色页要露出上面的大图）
   if (window.scrollY > 124) window.scrollTo(0, tab === 'look' || tab === 'character' ? 0 : 124)
   try { localStorage.setItem('crosspet-settings-tab', tab) } catch {}

@@ -155,6 +155,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         if d["poked"] as? Bool == true { app.js("notePoke(\(app.quote(character)))") }
         if d["angered"] as? Bool == true { app.js("noteAngry(\(app.quote(character)))") }
         if d["slept"] as? Bool == true { app.js("friendEvent(\(app.quote(character)), 'sleep')") }   // 她睡着了：旁边的朋友小声说一句
+        if d["openCards"] as? Bool == true { app.openCards() }   // 点了她头顶的卡包
         if d["gone"] as? Bool == true { close() }
         if d["openApp"] as? Bool == true { app.openDesktopApp(character: character, client: client) { [weak self] in self?.js($0) } }   // 点她打开对应应用（App+AppClick）
     }
@@ -225,6 +226,11 @@ final class Companion: NSObject, WKNavigationDelegate {
             item.target = self
             menu.addItem(item)
         }
+        if quota && ((app.codexResets && character == "gpt") || (app.geminiResets && character == "gemini")) {
+            let item = NSMenuItem(title: "会重置吗？", action: #selector(askReset), keyEquivalent: "")
+            item.target = self
+            menu.addItem(item)
+        }
         // 换衣服：这个角色有别的衣服（皮肤）时列出来，原版排第一。衣服按角色记，同一个角色的几只一起换（App.wear）
         if let skins = app.skinChoices[character], !skins.isEmpty {
             let worn = (defaults.dictionary(forKey: "skins") as? [String: String] ?? [:])[character] ?? ""
@@ -247,12 +253,13 @@ final class Companion: NSObject, WKNavigationDelegate {
         NSMenu.popUpContextMenu(menu.inLanguage(), with: event, for: view)
     }
     @objc func pat() { js("handleClick('pat')") }
+    @objc func askReset() { js("askReset()") }
     @objc func poke() { js("handleClick('poke')") }
     @objc func openNotebook() { app.openNotebook(character: character, near: panel.frame, owner: id) }
     /// 让她先回去：交给主桌宠页面判（她这个客户端开始新的一轮活之前不再出现），页面再发 companionLeave 让她走
     @objc func sendHome() { app.js("sendHome(\(app.quote(id)))") }
     @objc func openSettings() { app.openSettings() }
-    @objc func wearOutfit(_ sender: NSMenuItem) { if let skin = sender.representedObject as? String { app.wear(character, skin) } }
+    @objc func wearOutfit(_ sender: NSMenuItem) { if let skin = sender.representedObject as? String { app.pickedByHand(); app.wear(character, skin) } }
 
     // MARK: 大小、藏起来、层级（跟着主桌宠）
 

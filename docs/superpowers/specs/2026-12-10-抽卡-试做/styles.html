@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>抽卡卡面风格候选（一次性）</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#ecebe6; font-family:-apple-system,"PingFang SC",sans-serif; color:#333; }
+  header { padding:18px 28px 0; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  header p { margin:0; font-size:13px; color:#888; }
+  h2 { font-size:15px; margin:26px 28px 0; }
+  .row { display:flex; flex-wrap:wrap; gap:44px; padding:18px 28px 8px; align-items:flex-end; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .lab { font-size:12px; color:#666; text-align:center; line-height:1.5; max-width:220px; }
+  .lab b { color:#333; }
+
+  .c { --w:210px; width:var(--w); aspect-ratio:2/3; position:relative; perspective:900px; flex:none; }
+  .c .in { position:absolute; inset:0; transform-style:preserve-3d; transition:transform .15s ease-out; }
+  .art { position:absolute; background-size:cover; background-position:center 30%; }
+  .abs { position:absolute; }
+
+  /* ================= SR-1 杂志封面 ================= */
+  .mag .in { background:#fff; box-shadow:0 4px 14px rgba(0,0,0,.25); overflow:hidden; border-radius:3px; }
+  .mag .art { inset:0; }
+  .mag .mast { left:0; right:0; top:6px; text-align:center; font:900 40px/1 "Didot","Bodoni 72",Georgia,serif; letter-spacing:-1px;
+               color:#fff; text-shadow:0 2px 8px rgba(0,0,0,.35); mix-blend-mode:normal; }
+  .mag .issue { left:10px; right:10px; top:50px; display:flex; justify-content:space-between; font:700 8px/1 Georgia,serif; color:#fff; letter-spacing:1.5px; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .mag .line { left:10px; bottom:30px; font:800 15px/1.15 "PingFang SC"; color:#fff; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+  .mag .line small { display:block; font-size:9px; font-weight:600; opacity:.95; margin-top:3px; }
+  .mag .bar { right:9px; bottom:9px; width:44px; height:24px; background:#fff; padding:3px 3px 8px; border-radius:1px; }
+  .mag .bar::before { content:''; position:absolute; inset:3px 3px 8px; background:repeating-linear-gradient(90deg,#111 0 1px,transparent 1px 2px,#111 2px 4px,transparent 4px 5px,#111 5px 6px,transparent 6px 8px); }
+  .mag .bar::after { content:'CP·01'; position:absolute; bottom:1px; left:0; right:0; text-align:center; font:6px monospace; }
+  .mag .sticker { right:10px; top:62px; width:34px; height:34px; border-radius:50%; background:#e8433d; color:#fff; display:grid; place-items:center;
+                  font:italic 900 13px/1 Georgia,serif; transform:rotate(12deg); box-shadow:0 2px 4px rgba(0,0,0,.3); }
+  .mag .gloss { inset:0; background:linear-gradient(120deg,transparent 40%,rgba(255,255,255,.35) 50%,transparent 60%); background-size:300% 100%; background-position:var(--mx,100%) 0; mix-blend-mode:soft-light; }
+
+  /* ================= SR-2 邮票 ================= */
+  .stamp .in { filter:drop-shadow(0 3px 6px rgba(0,0,0,.22)); }
+  .stamp .paper { inset:0; background:#fdfbf4;
+    -webkit-mask:radial-gradient(circle 5px at 7px 7px,#0000 98%,#000) -7px -7px/14px 14px;
+    mask:radial-gradient(circle 5px at 7px 7px,#0000 98%,#000) -7px -7px/14px 14px; }
+  .stamp .paper2 { inset:7px; background:#fdfbf4; }
+  .stamp .art { inset:16px 16px 44px 16px; box-shadow:0 0 0 1px rgba(0,0,0,.15); }
+  .stamp .val { left:20px; top:20px; font:900 24px/1 Georgia,serif; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.6); }
+  .stamp .val small { font-size:10px; }
+  .stamp .cty { left:16px; right:16px; bottom:22px; display:flex; justify-content:space-between; align-items:baseline; font:700 10px/1 "Songti SC",serif; color:var(--accent); letter-spacing:2px; }
+  .stamp .cty span:last-child { font:600 9px/1 "PingFang SC"; color:#777; letter-spacing:0; }
+  .stamp .post { right:-18px; top:30px; width:110px; height:70px; opacity:.55; transform:rotate(-14deg);
+    background:no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 70'%3E%3Cg fill='none' stroke='%23333' stroke-width='1.6'%3E%3Ccircle cx='32' cy='35' r='27'/%3E%3Ccircle cx='32' cy='35' r='21'/%3E%3Cpath d='M62 20q8-5 16 0t16 0t16 0M62 32q8-5 16 0t16 0t16 0M62 44q8-5 16 0t16 0t16 0'/%3E%3C/g%3E%3Ctext x='32' y='33' font-size='7' text-anchor='middle' font-family='monospace' fill='%23333'%3E2026.12%3C/text%3E%3Ctext x='32' y='43' font-size='6' text-anchor='middle' font-family='sans-serif' fill='%23333'%3ECROSSPET%3C/text%3E%3C/svg%3E"); }
+
+  /* ================= SR-3 胶片 ================= */
+  .film .in { background:#141414; border-radius:4px; box-shadow:0 5px 14px rgba(0,0,0,.35); overflow:hidden; }
+  .film .holes { top:0; bottom:0; width:14px; background:repeating-linear-gradient(180deg,transparent 0 6px,#ecebe6 6px 14px,transparent 14px 20px);
+    -webkit-mask:linear-gradient(90deg,transparent 3px,#000 3px 11px,transparent 11px); mask:linear-gradient(90deg,transparent 3px,#000 3px 11px,transparent 11px); }
+  .film .h1 { left:2px } .film .h2 { right:2px }
+  .film .art { inset:14px 22px 30px 22px; border-radius:3px; filter:saturate(1.15) sepia(.12) contrast(1.05); }
+  .film .edge { left:22px; right:22px; bottom:9px; display:flex; justify-content:space-between; font:700 8px/1 monospace; color:#ff9a2e; letter-spacing:1px; }
+  .film .name { left:30px; bottom:38px; font:700 13px/1 "PingFang SC"; color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.7); }
+  .film .leak { inset:14px 22px 30px 22px; background:radial-gradient(ellipse at 100% 0%,rgba(255,120,40,.55),transparent 45%); mix-blend-mode:screen; }
+
+  /* ================= SSR-1 拱窗彩玻璃 ================= */
+  .arch .in { background:radial-gradient(ellipse at 50% 20%,#2a2f6b,#0d1030 75%); border-radius:12px; box-shadow:0 0 0 1px #c9a34a,0 8px 20px rgba(0,0,0,.35); overflow:hidden; }
+  .arch .glass { inset:0; opacity:.7;
+    background:
+      conic-gradient(from 200deg at 0 0,#c0392b33,#2e86de33,#f1c40f33,#8e44ad33) 0 0/50% 30% no-repeat,
+      conic-gradient(from 90deg at 100% 0,#16a08533,#e67e2233,#2e86de33,#c0392b33) 100% 0/50% 30% no-repeat; }
+  .arch .win { left:14px; right:14px; top:14px; bottom:46px; border-radius:50% 50% 6px 6px / 34% 34% 6px 6px; overflow:hidden;
+    box-shadow:0 0 0 2px #e8c66a,0 0 0 4px #5a4210,0 0 0 5px #e8c66a,0 0 24px 4px rgba(232,198,106,.5); }
+  .arch .win .art { inset:0; }
+  .arch .rays { inset:-40%; background:repeating-conic-gradient(from 0deg at 50% 0%,rgba(255,240,200,.18) 0 4deg,transparent 4deg 14deg); mix-blend-mode:screen; animation:rot 18s linear infinite; }
+  @keyframes rot { to { transform:rotate(360deg) } }
+  .arch .lead { inset:0; background:
+      linear-gradient(90deg,transparent calc(50% - .5px),rgba(40,28,6,.5) calc(50% - .5px) calc(50% + .5px),transparent 0) 0 0/100% 30% no-repeat; }
+  .arch .plaque { left:50%; bottom:12px; transform:translateX(-50%); padding:5px 16px; border-radius:3px;
+    background:linear-gradient(#f6dd92,#c99a35); color:#3b2705; font:700 12px/1 "Songti SC",serif; letter-spacing:3px; white-space:nowrap;
+    box-shadow:0 1px 0 #fff6d0 inset,0 2px 4px rgba(0,0,0,.5); }
+  .arch .rar { right:14px; bottom:16px; font:italic 900 11px/1 Georgia,serif; color:#e8c66a; }
+  .arch .num { left:14px; bottom:17px; font:8px monospace; color:#e8c66a99; }
+
+  /* ================= SSR-2 亚克力立牌 ================= */
+  .acr { aspect-ratio:2/3.35; }
+  .acr .in { }
+  .acr .slab { left:6px; right:6px; top:0; bottom:26px; border-radius:16px;
+    background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.12) 40%,rgba(255,255,255,.3));
+    box-shadow:0 0 0 1px rgba(255,255,255,.9) inset,0 0 0 2px rgba(160,180,210,.5),0 10px 20px rgba(0,0,0,.18); backdrop-filter:blur(2px); }
+  .acr .art { left:16px; right:16px; top:10px; bottom:36px; border-radius:10px; }
+  .acr .bevel { left:6px; right:6px; top:0; bottom:26px; border-radius:16px; pointer-events:none;
+    background:
+      radial-gradient(circle at var(--mx,25%) var(--my,15%),rgba(255,255,255,.75),transparent 28%),
+      linear-gradient(90deg,rgba(126,184,255,.35),transparent 8%,transparent 92%,rgba(255,126,179,.35));
+    mix-blend-mode:screen; }
+  .acr .base { left:50%; bottom:0; transform:translateX(-50%); width:78%; height:30px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 35%,rgba(255,255,255,.95),rgba(205,215,232,.85) 55%,rgba(150,165,190,.9));
+    box-shadow:0 6px 10px rgba(0,0,0,.25),0 0 0 1px rgba(255,255,255,.8) inset; }
+  .acr .foot { left:50%; bottom:16px; transform:translateX(-50%); width:30%; height:16px; background:linear-gradient(rgba(255,255,255,.7),rgba(200,210,230,.7)); border-radius:2px; }
+  .acr .name { left:0; right:0; bottom:6px; text-align:center; font:800 11px/1 "PingFang SC"; color:#556; letter-spacing:1px; }
+  .acr .rar { right:22px; top:16px; font:italic 900 14px/1 Georgia,serif; color:#fff; padding:3px 6px; border-radius:4px;
+              background:linear-gradient(135deg,#f6c94a,#c27a14); box-shadow:0 1px 3px rgba(0,0,0,.35); }
+
+  /* ================= SSR-3 限定门票 ================= */
+  .tk .in { filter:drop-shadow(0 6px 10px rgba(0,0,0,.28)); }
+  .tk .body { inset:0; border-radius:10px; background:#1b1d33;
+    -webkit-mask:radial-gradient(circle 11px at 0 76%,#0000 98%,#000) left/51% 100% no-repeat, radial-gradient(circle 11px at 100% 76%,#0000 98%,#000) right/51% 100% no-repeat;
+    mask:radial-gradient(circle 11px at 0 76%,#0000 98%,#000) left/51% 100% no-repeat, radial-gradient(circle 11px at 100% 76%,#0000 98%,#000) right/51% 100% no-repeat; }
+  .tk .art { left:26px; right:8px; top:8px; height:calc(76% - 14px); border-radius:6px 6px 2px 2px; }
+  .tk .foil { left:8px; top:8px; width:13px; height:calc(76% - 14px); border-radius:3px;
+    background:linear-gradient(180deg,#ff7eb3,#ffd36e,#7ef0c2,#7eb8ff,#c99bff,#ff7eb3); background-size:100% 300%; animation:foil 4s linear infinite; }
+  @keyframes foil { to { background-position:0 300% } }
+  .tk .perf { left:16px; right:16px; top:76%; border-top:2px dashed rgba(255,255,255,.35); }
+  .tk .stub { left:16px; right:16px; top:calc(76% + 9px); bottom:10px; display:flex; justify-content:space-between; align-items:center; color:#f2d27a; }
+  .tk .stub .t1 { font:900 15px/1.1 Georgia,serif; letter-spacing:1px; }
+  .tk .stub .t1 small { display:block; font:600 9px/1.4 "PingFang SC"; color:#cfd3ff; letter-spacing:2px; }
+  .tk .stub .t2 { text-align:right; font:9px/1.5 monospace; color:#cfd3ff; }
+  .tk .stub .t2 b { display:block; font:italic 900 16px/1 Georgia,serif; color:#f2d27a; }
+  .tk .shine { left:26px; right:8px; top:8px; height:calc(76% - 14px); border-radius:6px 6px 2px 2px; mix-blend-mode:color-dodge; opacity:.25;
+    background:repeating-linear-gradient(115deg,#ff7eb3 0%,#ffd36e 7%,#7ef0c2 14%,#7eb8ff 21%,#c99bff 28%,#ff7eb3 35%); background-size:300% 300%; background-position:var(--mx,30%) var(--my,30%); }
+
+  /* ================= 隐藏-1 设计稿蓝图 ================= */
+  .bp .in { background:#1f4f9c; border-radius:4px; box-shadow:0 6px 16px rgba(0,0,0,.35); overflow:hidden;
+    background-image:linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px),
+                     linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);
+    background-size:30px 30px,30px 30px,6px 6px,6px 6px; }
+  .bp .art { inset:26px 22px 52px 22px; filter:grayscale(1) invert(1) contrast(2.2) brightness(1.1); mix-blend-mode:screen; opacity:.9; }
+  .bp .box { inset:26px 22px 52px 22px; border:1px solid rgba(255,255,255,.7); }
+  .bp .dim { left:22px; right:22px; top:14px; height:8px; border-left:1px solid #fff; border-right:1px solid #fff; }
+  .bp .dim::before { content:''; position:absolute; left:0; right:0; top:4px; border-top:1px solid rgba(255,255,255,.8); }
+  .bp .dim::after { content:'512 px'; position:absolute; left:50%; top:-1px; transform:translateX(-50%); background:#1f4f9c; padding:0 4px; font:8px monospace; color:#fff; }
+  .bp .tb { left:12px; right:12px; bottom:10px; height:34px; border:1px solid rgba(255,255,255,.8); display:grid; grid-template-columns:1fr 64px; font:8px/1.4 monospace; color:#fff; }
+  .bp .tb div { padding:3px 5px; }
+  .bp .tb div + div { border-left:1px solid rgba(255,255,255,.8); }
+  .bp .tb b { font:700 11px "PingFang SC"; letter-spacing:1px; }
+  .bp .seal { right:18px; top:34px; padding:3px 6px; border:2px solid #ff5a4e; color:#ff5a4e; font:900 13px/1 "Songti SC",serif; letter-spacing:2px; transform:rotate(-12deg); opacity:.9; }
+
+  /* ================= 隐藏-2 信号故障 ================= */
+  .gl .in { background:#050608; border-radius:6px; box-shadow:0 0 0 1px #2bff9c55,0 8px 20px rgba(0,0,0,.5); overflow:hidden; }
+  .gl .art { inset:20px 10px 44px 10px; }
+  .gl .ch { background-blend-mode:multiply; mix-blend-mode:screen; }
+  .gl .r { background-color:#f00; transform:translateX(-3px); }
+  .gl .g { background-color:#0f0; }
+  .gl .b { background-color:#00f; transform:translateX(3px); }
+  .gl .slice { inset:20px 10px 44px 10px; background-size:cover; background-position:center 30%; animation:slice 2.6s steps(1) infinite; }
+  @keyframes slice {
+    0%,86%,100% { clip-path:inset(100% 0 0 0); transform:none }
+    88% { clip-path:inset(30% 0 58% 0); transform:translateX(9px) }
+    91% { clip-path:inset(62% 0 25% 0); transform:translateX(-12px) }
+    94% { clip-path:inset(12% 0 80% 0); transform:translateX(6px) } }
+  .gl .scan { inset:0; background:repeating-linear-gradient(180deg,rgba(0,0,0,.35) 0 1px,transparent 1px 3px); pointer-events:none; }
+  .gl .top { left:10px; right:10px; top:6px; display:flex; justify-content:space-between; font:9px/1 monospace; color:#2bff9c; }
+  .gl .top i { font-style:normal; animation:blink 1s steps(1) infinite; color:#ff4e6a; }
+  @keyframes blink { 50% { opacity:0 } }
+  .gl .cmd { left:10px; right:10px; bottom:10px; font:11px/1.5 monospace; color:#2bff9c; }
+  .gl .cmd span { color:#9aa; }
+
+  /* ================= 隐藏-3 星图舷窗 ================= */
+  .sky .in { border-radius:14px; overflow:hidden; box-shadow:0 0 0 1px #c8a24a,0 10px 22px rgba(0,0,0,.45);
+    background:radial-gradient(ellipse at 50% 40%,#1a1640,#07060f 70%); }
+  .sky .stars { inset:0; background:
+      radial-gradient(1px 1px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 82% 12%,#fff,transparent),radial-gradient(1.5px 1.5px at 70% 80%,#fff,transparent),
+      radial-gradient(1px 1px at 22% 86%,#fff,transparent),radial-gradient(1px 1px at 90% 55%,#fff,transparent),radial-gradient(1px 1px at 8% 60%,#fff,transparent),
+      radial-gradient(1.5px 1.5px at 40% 6%,#fff,transparent),radial-gradient(1px 1px at 55% 94%,#fff,transparent); animation:tw 3s ease-in-out infinite alternate; }
+  @keyframes tw { to { opacity:.4 } }
+  .sky .lines { inset:0; background:no-repeat center/100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 210 315'%3E%3Cg stroke='%23e6c87888' stroke-width='.7' fill='none'%3E%3Cpath d='M18 40L50 22L84 38L60 58'/%3E%3Cpath d='M150 260L178 280L196 252L172 236'/%3E%3Cpath d='M170 30L192 52L176 70'/%3E%3C/g%3E%3Cg fill='%23f3dc9a'%3E%3Ccircle cx='18' cy='40' r='1.6'/%3E%3Ccircle cx='50' cy='22' r='1.6'/%3E%3Ccircle cx='84' cy='38' r='1.6'/%3E%3Ccircle cx='60' cy='58' r='1.6'/%3E%3Ccircle cx='150' cy='260' r='1.6'/%3E%3Ccircle cx='178' cy='280' r='1.6'/%3E%3Ccircle cx='196' cy='252' r='1.6'/%3E%3Ccircle cx='172' cy='236' r='1.6'/%3E%3Ccircle cx='170' cy='30' r='1.6'/%3E%3Ccircle cx='192' cy='52' r='1.6'/%3E%3Ccircle cx='176' cy='70' r='1.6'/%3E%3C/g%3E%3C/svg%3E"); }
+  .sky .ring { left:50%; top:44%; width:176px; height:176px; transform:translate(-50%,-50%); border-radius:50%;
+    background:repeating-conic-gradient(#e6c878 0 1deg,transparent 1deg 6deg); padding:9px;
+    -webkit-mask:radial-gradient(circle,transparent 79px,#000 80px 88px,transparent 88px); mask:radial-gradient(circle,transparent 79px,#000 80px 88px,transparent 88px);
+    animation:rot 40s linear infinite; }
+  .sky .port { left:50%; top:44%; width:156px; height:156px; transform:translate(-50%,-50%); border-radius:50%; overflow:hidden;
+    box-shadow:0 0 0 2px #e6c878,0 0 0 5px #07060f,0 0 0 6px #e6c87899,0 0 30px 6px rgba(160,140,255,.45); }
+  .sky .port .art { inset:-10% -10% -40% -10%; background-position:center 25%; }
+  .sky .name { left:0; right:0; bottom:46px; text-align:center; font:600 14px/1 "Songti SC",serif; color:#f3dc9a; letter-spacing:6px; }
+  .sky .sub { left:0; right:0; bottom:28px; text-align:center; font:8px/1 Georgia,serif; color:#e6c87899; letter-spacing:4px; }
+  .sky .num { left:0; right:0; bottom:12px; text-align:center; font:italic 10px/1 Georgia,serif; color:#e6c878; letter-spacing:2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>卡面风格候选 · SR / SSR / 隐藏 各三种</h1>
+  <p>不局限于「框套画」：杂志、邮票、胶片、拱窗、立牌、门票、设计稿、故障信号、星图。每档可以挑一种，也可以一档多种风格轮着用（比如一弹的 SR 一半杂志一半邮票）。鼠标移上去看光效。</p>
+</header>
+
+<h2>SR</h2><div class="row" id="sr"></div>
+<h2>SSR</h2><div class="row" id="ssr"></div>
+<h2>隐藏</h2><div class="row" id="sec"></div>
+<div style="height:40px"></div>
+
+<script>
+const img = id => `url('/characters/${id}/portrait.webp')`
+const A = (id, cls='', extra='') => `<div class="art ${cls}" style="background-image:${img(id)};${extra}"></div>`
+const T = {
+  mag: (d) => `${A(d.id)}<div class="abs mast">${d.en}</div>
+    <div class="abs issue"><span>VOL.01 · 2026.12</span><span>CROSSPET</span></div>
+    <div class="abs sticker">SR</div>
+    <div class="abs line">${d.skin}特辑<small>${d.name} 的${d.skin}全记录</small></div>
+    <div class="abs bar"></div><div class="abs gloss"></div>`,
+  stamp: (d) => `<div class="abs paper"></div><div class="abs paper2"></div>${A(d.id)}
+    <div class="abs val">SR<small> 分</small></div>
+    <div class="abs cty"><span>CROSSPET 邮政</span><span>${d.name} · ${d.skin}</span></div>
+    <div class="abs post"></div>`,
+  film: (d) => `<div class="abs holes h1"></div><div class="abs holes h2"></div>${A(d.id)}<div class="abs leak"></div>
+    <div class="abs name">${d.name} ${d.skin}</div>
+    <div class="abs edge"><span>CROSSPET 400</span><span>▸ 13A</span><span>SR</span></div>`,
+  arch: (d) => `<div class="abs glass"></div><div class="abs win">${A(d.id)}<div class="abs rays"></div><div class="abs lead"></div></div>
+    <div class="abs num">015/118</div><div class="abs plaque">${d.name} · ${d.skin}</div><div class="abs rar">SSR</div>`,
+  acr: (d) => `<div class="abs slab"></div>${A(d.id)}<div class="abs bevel"></div><div class="abs rar">SSR</div>
+    <div class="abs foot"></div><div class="abs base"></div><div class="abs name">${d.name} · ${d.skin}</div>`,
+  tk: (d) => `<div class="abs body"></div>${A(d.id)}<div class="abs shine"></div><div class="abs foil"></div><div class="abs perf"></div>
+    <div class="abs stub"><div class="t1">ADMIT ONE<small>${d.name} · ${d.skin} 限定</small></div><div class="t2"><b>SSR</b>No.000731</div></div>`,
+  bp: (d) => `<div class="abs dim"></div>${A(d.id)}<div class="abs box"></div><div class="abs seal">机密</div>
+    <div class="abs tb"><div><b>${d.name}</b><br>PROTOTYPE · REV.0</div><div>CP-01<br>119/118</div></div>`,
+  gl: (d) => `${A(d.id,'ch r')}${A(d.id,'ch g')}${A(d.id,'ch b')}<div class="abs slice" style="background-image:${img(d.id)}"></div><div class="abs scan"></div>
+    <div class="abs top"><span>CH-119/118</span><i>● REC</i></div>
+    <div class="abs cmd">&gt; ${d.en.toLowerCase()}.exe<br><span>signal lost · 你不该看到这张</span></div>`,
+  sky: (d) => `<div class="abs stars"></div><div class="abs lines"></div><div class="abs ring"></div><div class="abs port">${A(d.id)}</div>
+    <div class="abs name">${d.skin||d.name}</div><div class="abs sub">${d.en.toUpperCase()} · CONSTELLATION</div><div class="abs num">— 119 / 118 —</div>`,
+}
+const D = {
+  knit:{id:'deepseek-knit',name:'DeepSeek',en:'DeepSeek',skin:'毛衣'},
+  pj:{id:'deepseek-pajamas',name:'DeepSeek',en:'DeepSeek',skin:'睡衣'},
+  onesie:{id:'gpt-onesie',name:'GPT',en:'GPT',skin:'降智龙崽'},
+  saint:{id:'claude-saint',name:'Claude',en:'Claude',skin:'圣女'},
+  magi:{id:'gemini-magician',name:'Gemini',en:'Gemini',skin:'魔术师'},
+  winter:{id:'deepseek-winter',name:'DeepSeek',en:'DeepSeek',skin:'冬装'},
+  astra:{id:'gpt-astra',name:'GPT',en:'GPT',skin:'群星'},
+  kimi:{id:'kimi',name:'Kimi',en:'Kimi',skin:''},
+  gemini:{id:'gemini',name:'Gemini',en:'Gemini',skin:''},
+}
+const LAB = {
+  mag:'<b>杂志封面</b><br>大标题压在画上，封面要点、条码、红色价签',
+  stamp:'<b>邮票</b><br>锯齿边、面值、盖了一半的邮戳',
+  film:'<b>胶片</b><br>黑底齿孔、边缘橙字、漏光',
+  arch:'<b>拱窗彩玻璃</b><br>拱形窗、金色铅条、转动的光束、铭牌',
+  acr:'<b>亚克力立牌</b><br>透明厚板、跟鼠标走的反光、底座',
+  tk:'<b>限定门票</b><br>可撕的票根、侧边镭射条、编号',
+  bp:'<b>设计稿</b><br>蓝图网格、画面变线稿、尺寸线、「机密」章',
+  gl:'<b>信号故障</b><br>RGB 错位、扫描线、偶尔撕裂一下',
+  sky:'<b>星图舷窗</b><br>圆窗、转动的刻度环、星座连线',
+}
+function make(kind, d) {
+  const c = document.createElement('div'); c.className = 'c ' + kind; c.style.setProperty('--accent', '#3b5bb5')
+  c.innerHTML = `<div class="in">${T[kind](d)}</div>`
+  const inner = c.querySelector('.in')
+  c.addEventListener('mousemove', e => {
+    const r = c.getBoundingClientRect(), x = (e.clientX-r.left)/r.width, y = (e.clientY-r.top)/r.height
+    inner.style.transform = `rotateY(${(x-.5)*14}deg) rotateX(${(.5-y)*14}deg)`
+    c.style.setProperty('--mx', (x*100)+'%'); c.style.setProperty('--my', (y*100)+'%')
+  })
+  c.addEventListener('mouseleave', () => { inner.style.transform = '' })
+  const col = document.createElement('div'); col.className = 'col'; col.append(c)
+  const l = document.createElement('div'); l.className = 'lab'; l.innerHTML = LAB[kind]; col.append(l)
+  return col
+}
+const put = (row, list) => list.forEach(([k,d]) => document.getElementById(row).append(make(k, D[d])))
+put('sr',  [['mag','knit'], ['stamp','pj'], ['film','onesie']])
+put('ssr', [['arch','saint'], ['acr','magi'], ['tk','winter']])
+put('sec', [['bp','kimi'], ['gl','gemini'], ['sky','astra']])
+</script>
+</body>
+</html>

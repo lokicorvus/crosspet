@@ -29,7 +29,7 @@ namespace CrossPet
         // 一段目录名 / 文件名：解码后不能是空、. 、..，不能带路径分隔符、盘符冒号、Windows 不认的字符，结尾不能是点或空格
         // （Windows 会悄悄去掉结尾的点和空格，换成另一个文件）。这些按 Windows 的规矩写死，在 macOS 上测也一样
         const string Bad = "/\\:*?\"<>|";
-        static bool SafeSegment(string s)
+        internal static bool SafeSegment(string s)
         {
             if (string.IsNullOrWhiteSpace(s) || s == "." || s == ".." || s.EndsWith(".") || s.EndsWith(" ")) return false;
             foreach (var c in s) if (c < 32 || Bad.IndexOf(c) >= 0) return false;

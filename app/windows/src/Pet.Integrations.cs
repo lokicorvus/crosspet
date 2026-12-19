@@ -128,7 +128,7 @@ namespace CrossPet
             ("gemini", "Gemini CLI", null),
             ("workbuddy", "WorkBuddy", "按当前模型换角色，没有对应角色的模型由当前角色来演"),
             ("zcode", "ZCode（智谱）", "按会话的模型换角色，GLM 角色没装时由当前角色来演"),
-            ("hermes", "Hermes Agent", "按当前模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效"),
+            ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
             ("cursor", "Cursor", "按当前模型换角色，认不出的模型由当前角色来演；新开的对话生效"),
             ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
             ("qwen", "Qwen Code（阿里）", "按当前模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效"),
@@ -140,20 +140,33 @@ namespace CrossPet
             ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」，并把「Hooks 命令运行方式」改成不用沙箱（沙箱不让写 %LOCALAPPDATA%\\CrossPet）"),
         };
 
+        // 只把这个角色 id 放进桌宠与钩子共用的文件，和 macOS 一致。
+        static string HermesFile => Path.Combine(Store.Data, "hermes-fallback.json");
+        string HermesFallback()
+        {
+            var pref = Store.ReadJson(HermesFile);
+            return pref != null && pref.TryGetValue("character", out var v) && v is string id
+                && Characters().Any(c => c.id == id) ? id : "";
+        }
+
         public Dictionary<string, object> SettingsState()
         {
             var state = new Dictionary<string, object>
             {
                 ["version"] = Store.Version + " Windows", ["platform"] = "windows",
-                ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName, ["showMinis"] = ShowMinis, ["minisFrom"] = MinisFrom, ["eggs"] = EggsEnabled, ["hideFullscreen"] = HideFullscreen, ["aura"] = AuraMode,
+                ["size"] = Scale, ["textSize"] = TextScale, ["textLinked"] = TextLinked, ["showName"] = ShowName, ["showMinis"] = ShowMinis, ["minisFrom"] = MinisFrom, ["miniSlots"] = MiniSlots, ["miniSkip"] = MiniSkip, ["eggs"] = EggsEnabled, ["hideFullscreen"] = HideFullscreen, ["aura"] = AuraMode,
                 ["followApps"] = Store.Flag("followApps"), ["followEvents"] = Store.Flag("followEvents"),
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
-                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["followAgentVisibility"] = FollowAgentVisibility,
+                ["hermesFallback"] = HermesFallback(),
+                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["cardSounds"] = CardSounds, ["taskSound"] = Store.Flag("taskSound"), ["askSound"] = Store.Flag("askSound"),
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
-                ["appClick"] = Store.AppClick, ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["friendship"] = friendshipRows ?? new object[0],
+                ["appClick"] = Store.AppClick, ["appTargets"] = VisibleAppTargets(), ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
+                ["skinPacks"] = skinPacks, ["skinRows"] = skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
                 ["characters"] = Characters().Select(c =>
                 {
                     var info = Store.ReadJson(Path.Combine(Store.Characters, c.id, "character.json"));
@@ -162,6 +175,7 @@ namespace CrossPet
                         ["id"] = c.id, ["name"] = c.name,
                         ["defaultName"] = info?["name"] as string ?? c.id,
                         ["accent"] = info?["accent"] as string,
+                        ["outfit"] = Store.BaseOutfit.TryGetValue(c.id, out var own) && own != null ? own : "原版",
                         ["images"] = CardImages.Of(Store.Characters, c.id, Store.DataHost),   // 角色页卡片图（原版）
                         ["custom"] = Store.Names.TryGetValue(c.id, out var n) ? n as string ?? "" : "",
                     };
@@ -201,15 +215,20 @@ namespace CrossPet
                     {
                         case "size":
                             var v = Math.Min(1.6, Math.Max(0.6, Math.Round(Convert.ToDouble(value) * 100) / 100));
-                            Store.Settings["size"] = v; Store.SaveSettings(); ApplySizes(v);
+                            Store.Settings["size"] = v; Store.ScheduleSettingsSave(); ApplySizes(v);
                             break;
                         case "textSize":   // 单独调文字：同时记为解锁
                             Store.Settings["textSize"] = Math.Min(1.6, Math.Max(0.6, Math.Round(Convert.ToDouble(value) * 100) / 100));
-                            Store.Settings["textLinked"] = false; Store.SaveSettings(); ApplySizes();
+                            Store.Settings["textLinked"] = false; Store.ScheduleSettingsSave(); ApplySizes();
                             break;
                         case "textLinked": Store.Settings["textLinked"] = !(value is bool lb) || lb; Store.SaveSettings(); ApplySizes(); break;
                         case "appClick":
                             if (value is string ac && (ac == "off" || ac == "double" || ac == "single")) { Store.Settings["appClick"] = ac; Store.SaveSettings(); }
+                            break;
+                        case "cardSounds": case "taskSound": case "askSound":
+                            Store.Settings[key] = on;
+                            Store.SaveSettings();
+                            if (!on) StopSound(key);
                             break;
                         case "showMinis": Store.Settings["showMinis"] = on; Store.SaveSettings(); Js($"setShowMinis({(on ? "true" : "false")})"); break;
                         case "agyQuotaMode":
@@ -224,6 +243,10 @@ namespace CrossPet
                         case "quotaAggregate": Store.Settings["quotaAggregate"] = on; Store.SaveSettings(); Js($"setQuotaAggregate({(on ? "true" : "false")})"); break;
                         case "whatsNewSeen": if (value is string seen) { Store.Settings["whatsNewSeen"] = seen; Store.SaveSettings(); } break;   // 打开了「新功能」页：小红点消失
                         case "codexResets": Store.Settings["codexResets"] = on; Store.SaveSettings(); Js($"setCodexResets({(on ? "true" : "false")})"); break;
+                        case "geminiResets": Store.Settings["geminiResets"] = on; Store.SaveSettings(); Js($"setGeminiResets({(on ? "true" : "false")})"); break;
+                        case "randomOutfit": Store.Settings["randomOutfit"] = on; Store.SaveSettings(); Js($"setRandomOutfit({(on ? "true" : "false")})"); break;
+                        case "miniSkip": Store.Settings["miniSkip"] = CleanMiniSkip(value); Store.SaveSettings(); Js($"setMiniSkip({Store.Json.Serialize(MiniSkip)})"); break;
+                        case "miniSlots": Store.Settings["miniSlots"] = CleanMiniSlots(value); Store.SaveSettings(); Js($"setMiniSlots({Store.Json.Serialize(MiniSlots)})"); break;
                         case "peakSkins": Store.Settings["peakSkins"] = CleanPeakSkins(value); Store.SaveSettings(); Js($"setPeakSkins({Store.Json.Serialize(PeakSkins)})"); break;
                         case "quotaStyle":
                             if (value is string qs && (qs == "text" || qs == "bars")) { Store.Settings["quotaStyle"] = qs; Store.SaveSettings(); Js($"setQuotaStyle({Q(qs)})"); }
@@ -253,6 +276,17 @@ namespace CrossPet
                             Store.Settings[key] = on; Store.SaveSettings();
                             if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
                             break;
+                        case "followAgentVisibility":
+                            Store.Settings[key] = on; Store.SaveSettings();
+                            ResetAgentPresence();
+                            break;
+                        case "hermesFallback":
+                            if (value is string fallback && (fallback == "" || Characters().Any(c => c.id == fallback)))
+                            {
+                                try { Store.WriteJson(HermesFile, new { character = fallback }); }
+                                catch (Exception e) { Store.Log("保存 Hermes 角色失败：" + e.Message); }
+                            }
+                            break;
                         case "aiAutostart": SetAIAutostart(on); break;
                         case "dsQuota":
                             Store.Settings["dsQuota"] = on; Store.SaveSettings();
@@ -261,13 +295,28 @@ namespace CrossPet
                             break;
                         case "edgeDock": Store.Settings["edgeDock"] = on; Store.SaveSettings(); if (!on) Undock(); break;
                         case "login": if (on != LoginEnabled) ToggleLogin(); break;
-                        case "character": if (value is string id) SwitchTo(id, "manual", "settings"); break;
+                        case "character": if (value is string id) { PickedByHand(); SwitchTo(id, "manual", "settings"); } break;
                     }
                     CompanionsSettingChanged(key);   // 共用的设置额外那几只跟着
                     break;
                 case "skin":   // 换衣服：记下来，重新载入立绘，并换成这个角色
                     if (msg.TryGetValue("id", out var kid) && kid is string skinId && Characters().Any(x => x.id == skinId) && msg.TryGetValue("skin", out var kv) && kv is string skinName)
-                    { Wear(skinId, skinName); SwitchTo(skinId, "skin", skinName); }
+                    { PickedByHand(); Wear(skinId, skinName); SwitchTo(skinId, "skin", skinName); }
+                    break;
+                case "skinGet":      // 点了还没下载的皮肤：交给桌宠页面排队
+                    if (msg.TryGetValue("skin", out var sg) && sg is string getSkin) Js($"skinCommand({{ get: {Q(getSkin)} }})");
+                    break;
+                case "skinCancel":
+                    if (msg.TryGetValue("skin", out var sc) && sc is string cancelSkin) Js($"skinCommand({{ cancel: {Q(cancelSkin)} }})");
+                    break;
+                case "listApps": SendInstalledApps(); return;   // 「打开哪个应用」的列表（Pet.Mouse.cs）
+                case "pickApp":
+                    if (msg.TryGetValue("character", out var who) && who is string pickId)
+                        ui.BeginInvoke(new Action(() => PickApp(pickId)));
+                    return;
+                case "appTarget":
+                    if (msg.TryGetValue("character", out var atc) && atc is string atId)
+                        SetAppTarget(atId, msg.TryGetValue("app", out var ata) ? ata as Dictionary<string, object> : null);
                     break;
                 case "rename":
                     if (msg.TryGetValue("id", out var rid) && rid is string cid && Characters().Any(x => x.id == cid))
@@ -293,9 +342,13 @@ namespace CrossPet
                     switch (msg.TryGetValue("name", out var an) ? an as string : null)
                     {
                         case "update": if (CanSelfUpdate) _ = SelfUpdate(); else if (latestRelease is var (_, releasePage)) Open(releasePage); break;
+                        case "previewCardSound": CardSound(msg.TryGetValue("cue", out var cue) ? cue as string : "ssr", preview: true); break;
+                        case "previewTaskSound": PlayCue("done", preview: true); break;
+                        case "previewAskSound": PlayCue("ask", preview: true); break;
                         case "checkUpdate": _ = CheckForUpdate(true); break;
                         case "openCharacters": Open(Store.Characters); break;
                         case "openCodexResets": Open("https://codex-resets.com"); break;
+                        case "openGeminiResets": Open("https://gemini-resets.com"); break;
                         case "openData": Open(Store.Data); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;
@@ -348,10 +401,17 @@ namespace CrossPet
             {
                 using (var p = Process.Start(psi))
                 {
+                    // 两路输出都放后台读：在这里直接 ReadToEnd 会一直等到进程结束，下面的超时就没用了（#76）。
+                    // 上限 90 秒：integrate.py 里装插件那一步自己最多等 60 秒，别抢在它前面
+                    var std = p.StandardOutput.ReadToEndAsync();
                     var err = p.StandardError.ReadToEndAsync();
-                    output = p.StandardOutput.ReadToEnd() + err.Result;
-                    if (!p.WaitForExit(30000)) { p.Kill(); output += "\n（超时）"; }
-                    code = p.ExitCode;
+                    var done = p.WaitForExit(90000);
+                    if (!done) AntigravityQuota.KillTree(p);
+                    // 它开的子进程可能还占着输出：最多再等 2 秒，有多少算多少
+                    System.Threading.Tasks.Task.WaitAll(new System.Threading.Tasks.Task[] { std, err }, 2000);
+                    output = (std.IsCompleted ? std.Result : "") + (err.IsCompleted ? err.Result : "");
+                    if (!done) output += "\n（超时）";
+                    code = done ? p.ExitCode : -1;
                 }
             }
             catch (Exception e) { output = e.Message; code = -1; }

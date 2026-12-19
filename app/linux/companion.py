@@ -12,6 +12,7 @@ gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
 from . import lang
+from .desktop_apps import ClickCounter
 from .placement import (
     Rect,
     dock_busy,
@@ -64,6 +65,7 @@ class Companion:
         self.dock_leave_at: float | None = None
         self.dock_cut: dict[str, float] = {}
         self._crashes = 0
+        self._click_counter = ClickCounter()
 
         w, h = app.surface.rect.w, app.surface.rect.h
         ox, oy = app.companion_origin(self.key, w, h)
@@ -172,6 +174,10 @@ class Companion:
             self.app.js(f"noteAngry({_js_quote(self.character)})")
         if d.get("slept") is True:
             self.app.js(f"friendEvent({_js_quote(self.character)}, 'sleep')")
+        if d.get("openApp") is True:
+            self.app.open_desktop_app(self.character, self.client, self.js)
+        if d.get("openCards") is True:
+            self.app.open_cards()
         if d.get("gone") is True:
             self.close()
 
@@ -299,7 +305,7 @@ class Companion:
     # ---- Layer / Visibility / Click-through ----
 
     def sync_with_main(self) -> None:
-        hidden = self.app.user_hidden or self.app.hidden_for_fullscreen
+        hidden = self.app.concealed
         self.surface.set_hidden(hidden)
         if not hidden:
             self.surface.set_layer(self.app.effective_layer())
@@ -308,13 +314,13 @@ class Companion:
     def update_page_hidden(self) -> None:
         if not self.ready:
             return
-        hidden = self.app.user_hidden or self.app.hidden_for_fullscreen or self.app.screens_asleep
+        hidden = self.app.concealed or self.app.screens_asleep
         self.js(f"setPageHidden({str(hidden).lower()})")
 
     def update_click_through(self, cursor: tuple[float, float] | None, yield_key: bool) -> None:
         if self.closed or not self.ready:
             return
-        if self.app.user_hidden or self.app.hidden_for_fullscreen:
+        if self.app.concealed:
             self.surface.set_hidden(True)
             self._set_yield(False)
             return
@@ -503,16 +509,23 @@ class Companion:
     # ---- Pointer & Menu ----
 
     def _on_click(self, cx: float, cy: float) -> None:
-        self.js(f"handleClick('pat', {cx:.1f}, {cy:.1f})")
+        counter = getattr(self, "_click_counter", None)
+        if counter is None:
+            counter = ClickCounter()
+            self._click_counter = counter
+        count = counter.record(cx, cy)
+        self.app.pet_clicked(count, cx, cy, self.js, counter)
 
     def _on_drag_start(self) -> None:
         self.app.close_notebook()
         self.undock()
 
     def _on_drag_end(self, shook: bool) -> None:
-        self.save_origin()
         if not shook:
             self.check_dock()
+        if self.dock is None:
+            self.surface.clamp_horizontal_to_monitor()
+        self.save_origin()
 
     def _on_menu(self, ev: Gdk.EventButton, _shift: bool) -> None:
         menu = Gtk.Menu()
@@ -524,6 +537,13 @@ class Companion:
         ):
             item = Gtk.MenuItem(label=label)
             item.connect("activate", cb)
+            menu.append(item)
+
+        if self.quota and (
+            (self.app.codex_resets and self.character == "gpt") or (self.app.gemini_resets and self.character == "gemini")
+        ):
+            item = Gtk.MenuItem(label="会重置吗？")
+            item.connect("activate", lambda _i: self.js("askReset()"))
             menu.append(item)
 
         skins = self.app.skin_choices.get(self.character) or []

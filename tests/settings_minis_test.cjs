@@ -162,10 +162,10 @@ const click = el => { if (el.type === 'radio' || el.type === 'checkbox') el.chec
 
 const sw = p => p.q('input[data-key=showMinis]')
 const cases = [
-  ['开关在「角色」页、在多桌宠那张卡里，文案照设计稿', p => {
+  ['开关在「外观」页，和「显示谁的」一张卡', p => {
     const s = sw(p); assert(s, '没有 data-key=showMinis 的开关')
-    const card = s.closest('.card'); assert(card && card.dataset.tab === 'character', '开关不在「角色」页')
-    assert(card.querySelector('input[data-key=multiPets]'), '该和 multiPets 开关在同一张卡')
+    const card = s.closest('.card'); assert(card && card.dataset.tab === 'look', '开关不在「外观」页')
+    assert(card.querySelector('#minisFrom'), '该和「显示谁的」在同一张卡')
     const label = s.closest('.item').querySelector('.label').textContent
     assert(label.includes('显示小帮手'), '标题不对：' + label)
     assert(label.includes('她脚边陪着自己的小帮手；和别的 AI 成为好朋友后会互送，收到的也一起陪着（最多 6 个）'), '说明不对：' + label)
@@ -193,6 +193,60 @@ const cases = [
     p.push({ showMinis: true })
     click(p.$('minisFrom').querySelector('[data-v=own]'))
     assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'minisFrom', value: 'own' }), '消息不对：' + JSON.stringify(p.posted.at(-1)))
+  }],
+  ['六个格子：显示自动排的样子；点格子挑人、对调、空着；恢复自动', p => {
+    const c = id => ({ id, name: id.toUpperCase(), images: { mini: `file:///${id}/mini.webp` } })
+    const S = { character: 'claude', characters: [c('claude'), c('gpt'), c('kimi'), { id: 'mine', name: '我画的', images: {} }], miniSlots: {},
+      friendship: [{ a: 'claude', b: 'gpt', gifted: true, hearts: 6 }, { a: 'claude', b: 'kimi', gifted: true, hearts: 5 }, { a: 'gpt', b: 'kimi', gifted: true, hearts: 5 }, { a: 'claude', b: 'mine', gifted: true, hearts: 4 }] }
+    const box = p.$('miniSlots'), pick = p.$('miniPick'), who = () => box.children.map(b => b.title).join()
+    const last = () => JSON.stringify(p.posted.at(-1)), want = v => JSON.stringify({ cmd: 'set', key: 'miniSlots', value: v })
+    const choose = (i, name) => { box.children[i].onclick(); pick.children.find(b => b.textContent === name).onclick() }
+    p.push({ ...S, miniSlots: undefined }); assert(hidden(box), '旧外壳没有 miniSlots，该收起')
+    p.push(S)
+    assert(!hidden(box) && who() === 'CLAUDE,空着,GPT,空着,KIMI,空着', '自动排的样子：' + who())
+    assert(hidden(p.$('miniResetRow')) && !hidden(p.$('minisFromRow')), '没摆过不该有「恢复自动」')
+    box.children[1].onclick()
+    assert(!hidden(pick) && pick.children.map(b => b.textContent).join() === '空着,CLAUDE,GPT,KIMI', '没有缺的就不列没解锁的；能选的：' + pick.children.map(b => b.textContent))
+    box.children[1].onclick(); assert(hidden(pick), '再点一下该收起')
+    choose(1, 'GPT'); assert(last() === want({ claude: ['claude', 'gpt', '', '', 'kimi', ''] }), '挪到空格：' + last())
+    assert(hidden(pick) && who() === 'CLAUDE,GPT,空着,空着,KIMI,空着', '马上变：' + who())
+    choose(0, 'KIMI'); assert(last() === want({ claude: ['kimi', 'gpt', '', '', 'claude', ''] }), '对调：' + last())
+    choose(1, '空着'); assert(last() === want({ claude: ['kimi', '', '', '', 'claude', ''] }), '空着：' + last())
+    assert(!hidden(p.$('miniResetRow')) && hidden(p.$('minisFromRow')), '摆过了该有「恢复自动」')
+    p.push({ ...S, character: 'gpt', miniSlots: { claude: ['kimi', '', '', '', 'claude', ''] } })
+    assert(who() === 'GPT,空着,CLAUDE,空着,KIMI,空着', '别的角色照旧自动：' + who())
+    p.push({ ...S, miniSlots: { claude: ['kimi', '', '', '', 'claude', ''], gpt: ['', '', '', '', '', ''] } })
+    click(p.$('miniReset')); assert(last() === want({ gpt: ['', '', '', '', '', ''] }), '恢复自动只管她：' + last())
+    p.push({ ...S, showMinis: false }); assert(hidden(box), '关了小帮手该收起')
+    p.push({ ...S, character: 'mine', characters: [S.characters[3]], friendship: [] }); assert(hidden(box), '谁都没有小帮手该收起')
+    // 没解锁的：心多的在前，没有图的不列，点不了
+    const F = [{ a: 'claude', b: 'kimi', gifted: false, hearts: 2 }, { a: 'claude', b: 'qwen', gifted: false, hearts: 4 }]
+    p.push({ ...S, characters: [...S.characters, c('qwen')], friendship: F, multiPets: true })
+    box.children[3].onclick()
+    const lock = pick.children.filter(b => b.classList.contains('locked'))
+    assert(lock.map(b => b.textContent).join() === 'QWEN快送来了,KIMI♥ 2/4,GPT♥ 0/4', '没解锁的：' + lock.map(b => b.textContent))
+    assert(lock.every(b => b.disabled && !b.onclick) && !pick.querySelector('small').textContent.includes('角色'), '该点不了')
+    p.push({ ...S, friendship: F, multiPets: false }); box.children[3].onclick()
+    assert(pick.querySelector('small').textContent.includes('几个 AI 各显示一只'), '没开多桌宠该说怎么攒')
+  }],
+  ['点格子选「不带她」：其余照旧自动排，选单里能带回来；只要她自己、自己摆过时没有这一项', p => {
+    const c = id => ({ id, name: id.toUpperCase(), images: { mini: `file:///${id}/mini.webp` } })
+    const S = { character: 'claude', characters: [c('claude'), c('gpt'), c('kimi')], miniSlots: {}, miniSkip: { gpt: ['kimi'] },
+      friendship: [{ a: 'claude', b: 'gpt', gifted: true, hearts: 6 }, { a: 'claude', b: 'kimi', gifted: true, hearts: 5 }] }
+    const box = p.$('miniSlots'), pick = p.$('miniPick'), who = () => box.children.map(b => b.title).join()
+    const open = i => { if (hidden(pick) || !box.children[i].classList.contains('open')) box.children[i].onclick(); return pick.children.map(b => b.textContent).join() }
+    const tap = t => pick.children.find(b => b.textContent === t).onclick()
+    const last = () => JSON.stringify(p.posted.at(-1)), want = v => JSON.stringify({ cmd: 'set', key: 'miniSkip', value: v })
+    p.push({ ...S, miniSkip: undefined }); assert(!open(2).includes('不带她'), '旧外壳没有 miniSkip，不该有')
+    p.push(S); assert(who() === 'CLAUDE,空着,GPT,空着,KIMI,空着', '原来：' + who())
+    assert(open(2) === '空着,不带她,CLAUDE,GPT,KIMI', '选单：' + open(2))
+    assert(!open(1).includes('不带她'), '空格子没有谁可以不带')
+    open(2); tap('不带她'); assert(last() === want({ gpt: ['kimi'], claude: ['gpt'] }), '不带：' + last())
+    assert(hidden(pick) && who() === 'CLAUDE,空着,KIMI,空着,空着,空着' && hidden(p.$('miniResetRow')), '马上变，仍是自动：' + who())
+    assert(open(1) === '空着,CLAUDE,KIMI,不带的：点一下带回来,GPT', '能带回来：' + open(1))
+    tap('GPT'); assert(last() === want({ gpt: ['kimi'] }) && who() === 'CLAUDE,空着,GPT,空着,KIMI,空着', '带回来：' + last())
+    p.push({ ...S, minisFrom: 'own' }); assert(!open(0).includes('不带她'), '只要她自己时没有')
+    p.push({ ...S, miniSkip: { claude: ['gpt'] }, miniSlots: { claude: ['claude', '', '', '', '', ''] } }); assert(open(0) === '空着,CLAUDE,GPT,KIMI', '自己摆过的没有，谁都能放：' + open(0))
   }],
   // 额度页：Gemini 额度显示哪些（5小时和本周 / 5小时和 Claude/GPT）
   ['Gemini 额度开着时有「显示哪些」两档，默认「5小时和本周」；关了就藏起来', p => {

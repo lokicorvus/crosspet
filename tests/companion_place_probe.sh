@@ -83,9 +83,25 @@ SIDE=0.19
 check_layout issue59-left 370 190 624 869 8 624 869 0 0 2560 1600
 check_layout issue59-low 300 20 624 869 8 624 869 0 0 2560 1600
 check_layout issue59-corner 0 0 624 869 8 624 869 0 0 2560 1600
+# #85：同一块屏幕 10 只：上下再压着头顶空白（109/362，见 App.headShare）
+SIDE=0.24
+SHARE=$(awk 'BEGIN { print 109 / 362 }')
+check_layout issue85-left 146 37 624 869 9 624 869 0 0 2560 1600
+check_layout issue85-middle 900 300 624 869 9 624 869 0 0 2560 1600
+MODE=--companion-seq-probe
+check_layout issue85-seq 146 37 624 869 9 624 869 0 0 2560 1600
+MODE=--companion-place-probe
 SIDE=0
 SHARE=0
 check_layout laptop-three-fit 1164 513 310 431 3 310 431 0 85 1512 859
+# #77：上次贴着边的重新出现（App.companionDockSpot）。y 向上；主桌宠贴右边、y=100
+MODE=--companion-dock-probe
+dock() { name=$1; want=$2; shift 2; got=$(run "$@"); if [ "$got" = "$want" ]; then echo "PASS $name"; else echo "FAIL $name：$got（要 $want）"; fail=1; fi; }
+dock dock-keeps-height "1582 350" right 1600 350 338 471 0 0 1920 1040 1582 100
+dock dock-unstacks "1582 494.235" right 1600 100 338 471 0 0 1920 1040 1582 100
+dock dock-other-side "0 100" left -20 100 338 471 0 0 1920 1040 1582 100
+dock dock-third "1582 217.75" right 1600 100 338 471 0 0 1920 1040 1582 100 1582 494.235
+MODE=--companion-place-probe
 # 屏幕太小放不下：只要求都在可见区里（重叠躲不开）
 out=$(run 1100 100 260 362 20 260 362 0 0 1440 875)
 bad=$(printf '%s\n' "$out" | awk 'NF == 4 { k++; if ($1 < -0.01 || $2 < -0.01 || $1 + $3 > 1440.01 || $2 + $4 > 875.01) b++ } END { if (k != 20) print "只有 " k + 0 " 只"; else if (b) print b " 只出了可见区"; else print "ok" }')

@@ -59,9 +59,11 @@ def _handle_probes(argv: list[str]) -> int | None:
         if hub is None:
             print("null")
             return 0
-        out: dict[str, object] = {"pid": hub[0], "token": hub[1]}
-        if hub[2] is not None:
-            out["port"] = hub[2]
+        out: dict[str, object] = {"pid": hub.pid, "token": hub.token, "version": hub.version}
+        if hub.https is not None:
+            out["https"] = hub.https
+        if hub.http is not None:
+            out["http"] = hub.http
         print(json.dumps(out, ensure_ascii=False))
         return 0
 

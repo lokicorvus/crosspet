@@ -84,6 +84,31 @@ namespace CrossPet
         void PushFacts(Dictionary<string, string> sections, string key = null) => settings?.Run($"setFacts({Store.Json.Serialize(FeedbackFacts(sections, key))})");
 
         string lastUpdateCheck = "还没查过", diagText = "";
+        // 只统计这个数据目录的 WebView2。WorkingSet 的共享页会重复，合计用私有提交量并标明口径。
+        string WebViewMemory()
+        {
+            try
+            {
+                var ids = env.GetProcessInfos().Select(info => info.ProcessId).Distinct().ToList();
+                long bytes = 0;
+                int read = 0;
+                foreach (int pid in ids)
+                {
+                    try
+                    {
+                        using (var process = Process.GetProcessById(pid)) bytes += process.PrivateMemorySize64;
+                        read++;
+                    }
+                    catch (ArgumentException) { }  // 收集时进程可能已退出
+                    catch (InvalidOperationException) { }
+                    catch (System.ComponentModel.Win32Exception) { }
+                }
+                if (read == 0) return "CrossPet WebView2 私有提交量不可用";
+                return $"CrossPet WebView2（读到 {read}/{ids.Count} 个进程）私有提交量 {bytes / 1048576} MiB";
+            }
+            catch (Exception) { return "CrossPet WebView2 进程列表不可用"; }
+        }
+
         readonly DateTime launchedAt = DateTime.Now;
         /// <summary>收集反馈要的段落（want 来自 web/feedback-plan.js 的 sectionsFor）。网页 2 秒不回就写「网页没有回应」；接入诊断在后台跑</summary>
         async Task<Dictionary<string, string>> CollectFeedback(List<string> want)
@@ -111,7 +136,7 @@ namespace CrossPet
                                 + $"画布 {Math.Round(pageW)}×{Math.Round(pageH)}，人物大小 {(int)(Scale * 100)}%，文字 {(TextLinked ? "跟着" : (int)(TextScale * 100) + "%")}";
                             break;
                         case "front": o[id] = $"前台 {Native.ForegroundExe()}，是桌面或任务栏 {(Native.ForegroundIsShell() ? "是" : "否")}；被别的窗口挡住 {(hwnd != IntPtr.Zero && Native.Covered(hwnd) ? "是" : "否")}"; break;
-                        case "hidden": o[id] = $"因全屏藏着 {(hiddenForFullscreen ? "是" : "否")}，快捷键藏着 {(userHidden ? "是" : "否")}，从菜单退出的标记 {(File.Exists(UserQuitFlag) ? "有" : "无")}，锁屏 {(sessionLocked ? "是" : "否")}"; break;
+                        case "hidden": o[id] = $"因全屏藏着 {(hiddenForFullscreen ? "是" : "否")}，快捷键藏着 {(userHidden ? "是" : "否")}，等待 AI {(agentStandby ? "是" : "否")}，从菜单退出的标记 {(File.Exists(UserQuitFlag) ? "有" : "无")}，锁屏 {(sessionLocked ? "是" : "否")}"; break;
                         case "renderRestart": o[id] = File.Exists(Path.Combine(Store.Data, "render-restart.txt")) ? "记录：" + Read(Path.Combine(Store.Data, "render-restart.txt")).Trim() : "没有记录"; break;
                         case "install":
                             var missing = InstallCheck.Missing(Store.Install);
@@ -125,18 +150,17 @@ namespace CrossPet
                         case "switches": o[id] = Ledger.Tail(SwitchesFile, 200); break;
                         case "settings":
                             var skins = Store.Settings.TryGetValue("skins", out var sv) ? Store.Json.Serialize(sv) : "{}";
-                            o[id] = $"跟随前台 {(Store.Flag("followApps") ? "开" : "关")}，跟随事件 {(Store.Flag("followEvents") ? "开" : "关")}，AI 干活自动出现 {(AIAutostart ? "开" : "关")}，衣服 {skins}，"
-                                + $"峰谷换装 {(PeakSkins.Count == 0 ? "无" : Store.Json.Serialize(PeakSkins))}，省电 {(PowerSave ? "开" : "关")}，彩蛋 {(EggsEnabled ? "开" : "关")}，额度合并 {(QuotaAggregate ? "开" : "关")}，额度样式 {QuotaStyle}，重置提醒 {(CodexResets ? "开" : "关")}";
+                            o[id] = $"跟随前台 {(Store.Flag("followApps") ? "开" : "关")}，跟随事件 {(Store.Flag("followEvents") ? "开" : "关")}，固定一个角色 {(SoloPet == "" ? "无" : SoloPet)}，AI 干活自动出现 {(AIAutostart ? "开" : "关")}，衣服 {skins}，"
+                                + $"峰谷换装 {(PeakSkins.Count == 0 ? "无" : Store.Json.Serialize(PeakSkins))}，省电 {(PowerSave ? "开" : "关")}，彩蛋 {(EggsEnabled ? "开" : "关")}，额度合并 {(QuotaAggregate ? "开" : "关")}，额度样式 {QuotaStyle}，重置提醒 Codex {(CodexResets ? "开" : "关")} Gemini {(GeminiResets ? "开" : "关")}，随机换衣服 {(RandomOutfit ? "开" : "关")}";
                             break;
                         case "characters": o[id] = CharacterFolders(); break;
                         case "quota:gpt": o[id] = $"最近一次 {lastGptQuota}\n额度文件 {Read(Path.Combine(Store.State, "gpt-quota.json"))}"; break;
                         case "quota:gemini": o[id] = $"找服务 {AntigravityQuota.LastNote}\n额度文件 {Read(Path.Combine(Store.State, "gemini-quota.json"))}"; break;
                         case "quota:deepseek": o[id] = $"插件自检 {Read(Path.Combine(Store.State, "deepseek-plugin.json"))}\n余额文件 {Read(Path.Combine(Store.State, "deepseek-quota.json"))}"; break;
                         case "perf":
-                            var me = Process.GetCurrentProcess();
-                            var webviews = Process.GetProcessesByName("msedgewebview2");
-                            o[id] = $"CrossPet 进程：CPU 时间 {(int)me.TotalProcessorTime.TotalSeconds} 秒（运行 {(int)(DateTime.Now - launchedAt).TotalMinutes} 分钟），内存 {me.WorkingSet64 / 1048576} MB；"
-                                + $"网页进程（所有程序的 WebView2 合计）{webviews.Length} 个、内存 {webviews.Sum(x => { try { return x.WorkingSet64; } catch { return 0L; } }) / 1048576} MB；省电 {(PowerSave ? "开" : "关")}；"
+                            using (var me = Process.GetCurrentProcess())
+                                o[id] = $"CrossPet 进程：CPU 时间 {(int)me.TotalProcessorTime.TotalSeconds} 秒（运行 {(int)(DateTime.Now - launchedAt).TotalMinutes} 分钟），工作集 {me.WorkingSet64 / 1048576} MiB，私有提交量 {me.PrivateMemorySize64 / 1048576} MiB；"
+                                + $"{WebViewMemory()}；省电 {(PowerSave ? "开" : "关")}；"
                                 + $"GPT 额度 {(Store.Flag("gptQuota") ? "开" : "关")}，Gemini 额度 {(Store.Flag("agyQuota") ? "开" : "关")}，DeepSeek 余额 {(DsQuotaEnabled ? "开" : "关")}";
                             break;
                         case "page":

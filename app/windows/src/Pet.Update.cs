@@ -50,7 +50,7 @@ namespace CrossPet
                     if (i >= 0) { tag = Uri.UnescapeDataString(final.Substring(i + 5)); fromPage = true; }
                 }
                 }
-                if (tag != null && Newer(tag, Store.Version))
+                if (tag != null && VersionRule.Newer(tag, Store.Version))
                 {
                     var url = body != null && body.TryGetValue("html_url", out var u) && u is string s && s.StartsWith("https://github.com/") ? s : $"https://github.com/{Repo}/releases/tag/{tag}";
                     var first = latestRelease?.tag != tag;
@@ -102,7 +102,7 @@ namespace CrossPet
         {
             if (updateSetup != null) { await SelfUpdateSetup(); return; }
             if (updating || !(latestRelease is var (tag, page)) || updateZip == null) return;
-            if (MessageBox.Show($"更新到 {tag}？\n\n会自动下载（约 20 MB）、安装并重新打开，设置、角色和 AI 接入都保留。",
+            if (MessageBox.Show($"更新到 {tag}？\n\n会自动下载、安装并重新打开，设置、角色和 AI 接入都保留。",
                     "CrossPet 更新", MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
             updating = true;
             try
@@ -130,6 +130,7 @@ namespace CrossPet
                         }
                     }
                 }
+                await VerifyDownload(zip, tag, "CrossPet-Windows.zip");
                 Js($"setUpdateProgress(100, {Q("下载好了，正在安装…")})");
                 await Task.Run(() => System.IO.Compression.ZipFile.ExtractToDirectory(zip, dir));
                 var root = Path.Combine(dir, "CrossPet");
@@ -150,6 +151,26 @@ namespace CrossPet
                 if (MessageBox.Show("自动更新没成功：" + e.Message + "\n\n要打开下载页手动更新吗？", "CrossPet 更新",
                         MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes) Open(page);
             }
+        }
+
+        /// <summary>装之前和 GitHub 发布页登记的 SHA-256 比一下，对不上就不装（#75）。
+        /// 登记的值拿不到（接口限流、连不上）时只记一笔、照常装：和以前一样，不因为查不到就更新不了</summary>
+        async Task VerifyDownload(string file, string tag, string asset)
+        {
+            string expected = null;
+            try
+            {
+                var req = new HttpRequestMessage(HttpMethod.Get, $"https://api.github.com/repos/{Repo}/releases/tags/{Uri.EscapeDataString(tag)}");
+                req.Headers.UserAgent.ParseAdd("CrossPet/" + Store.Version);
+                var res = await http.SendAsync(req);
+                res.EnsureSuccessStatusCode();
+                expected = UpdateHash.Expected(Store.Json.DeserializeObject(await res.Content.ReadAsStringAsync()) as Dictionary<string, object>, asset);
+            }
+            catch (Exception e) { Store.Log("更新：拿不到安装包的校验值: " + e.Message); }
+            if (expected == null) { Store.Log("更新：没有校验值可比，跳过校验"); return; }
+            var ok = await Task.Run(() => { using (var f = File.OpenRead(file)) return UpdateHash.Matches(f, expected); });
+            if (!ok) throw new Exception("下载的安装包和发布页的对不上（可能没下完整）");
+            Store.Log("更新：安装包校验通过");
         }
 
         /// <summary>
@@ -189,6 +210,7 @@ namespace CrossPet
                 // 下了一半、或者拿到的是网页（不是程序）就不装
                 using (var f = File.OpenRead(exe))
                     if (f.Length < 1024 * 1024 || f.ReadByte() != 'M' || f.ReadByte() != 'Z') throw new Exception("下载的安装包不完整");
+                await VerifyDownload(exe, tag, "CrossPet-Windows-Setup.exe");
                 Js($"setUpdateProgress(100, {Q("下载好了，正在安装…")})");
                 Store.Log($"更新（Setup）：{Store.Version} → {tag}");
                 var log = Path.Combine(dir, "setup.log");
@@ -215,8 +237,8 @@ namespace CrossPet
             {
                 var text = await http.GetStringAsync($"https://github.com/{Repo}/releases.atom");
                 var tags = System.Text.RegularExpressions.Regex.Matches(text, "/releases/tag/([^\"<]+)").Cast<System.Text.RegularExpressions.Match>()
-                    .Select(m => Uri.UnescapeDataString(m.Groups[1].Value)).Distinct().Where(t => Newer(t, Store.Version)).ToList();
-                tags.Sort((x, y) => Newer(x, y) ? -1 : Newer(y, x) ? 1 : 0);
+                    .Select(m => Uri.UnescapeDataString(m.Groups[1].Value)).Distinct().Where(t => VersionRule.Newer(t, Store.Version)).ToList();
+                tags.Sort((x, y) => VersionRule.Newer(x, y) ? -1 : VersionRule.Newer(y, x) ? 1 : 0);
                 foreach (var t in tags)
                 {
                     var asset = Store.SetupManaged ? "CrossPet-Windows-Setup.exe" : "CrossPet-Windows.zip";
@@ -227,36 +249,6 @@ namespace CrossPet
             }
             catch (Exception e) { Store.Log("检查测试版更新失败: " + e.Message); }
             return null;
-        }
-
-        public static bool Newer(string tag, string cur)
-        {
-            (int[] core, string[] pre) P(string v)
-            {
-                var parts = v.Trim().TrimStart('v', 'V').Split(new[] { '-' }, 2);
-                return (parts[0].Split('.').Select(x => int.TryParse(x, out var n) ? n : 0).ToArray(),
-                        parts.Length > 1 ? parts[1].Split('.') : new string[0]);
-            }
-            var a = P(tag); var b = P(cur);
-            for (int i = 0; i < Math.Max(3, Math.Max(a.core.Length, b.core.Length)); i++)
-            {
-                var x = i < a.core.Length ? a.core[i] : 0; var y = i < b.core.Length ? b.core[i] : 0;
-                if (x != y) return x > y;
-            }
-            if (a.pre.Length == 0 || b.pre.Length == 0) return a.pre.Length == 0 && b.pre.Length > 0;   // 正式版 > 同号测试版
-            for (int i = 0; i < Math.Max(a.pre.Length, b.pre.Length); i++)
-            {
-                if (i >= a.pre.Length) return false;
-                if (i >= b.pre.Length) return true;
-                string x = a.pre[i], y = b.pre[i];
-                if (x == y) continue;
-                bool xn = int.TryParse(x, out var nx), yn = int.TryParse(y, out var ny);
-                if (xn && yn) return nx > ny;
-                if (xn) return false;   // 数字段比文字段小（semver 规则）
-                if (yn) return true;
-                return string.CompareOrdinal(x, y) > 0;
-            }
-            return false;
         }
     }
 }

@@ -65,10 +65,13 @@ namespace CrossPet
         // ---------------- 启动 ----------------
         public void Start()
         {
+            try { PackStore.Recover(Store.Data); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }   // 上次换皮肤换到一半停了：先把旧的挪回来
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 
-            Host = new DirectHost(true) { Topmost = LayerMode != "normal" };
+            // 开启联动时先等主页面判断一次，避免还没开 AI 就闪出桌宠。
+            agentStandby = concealed = FollowAgentVisibility;
+            Host = new DirectHost(!concealed) { Topmost = LayerMode != "normal", ForcePassThrough = concealed };
             web = Host.Web;
             Host.MessageHook = HotKeyHook;
             Host.HandleCreated += (_, __) =>
@@ -80,11 +83,11 @@ namespace CrossPet
             };
             // 拖动 / 单击 / 右键：网页收到鼠标后交给外壳（pointer 消息，见 HandlePointer），外壳照旧处理（和 macOS 版的 DragView 一样）
             // 鼠标只在桌宠本体、气泡、名牌、额度上才接（hitRects），窗口其余地方穿过去，点击直接落到后面的窗口
-            Every(TimeSpan.FromMilliseconds(250), () => { _ = UpdateHitRects(); });
-            Every(TimeSpan.FromMilliseconds(80), UpdateDockHover);
+            Host.WatchPointer(() => _ = UpdateHitRects(), UpdateDockHover);
             // 换了系统缩放（改了缩放、拖到缩放不同的另一块屏幕）：窗口按新缩放重设物理像素大小，脚底不动
-            Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            Host.MonitorScaleChanged += () => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
+                if (Host.IsDisposed || !Host.IsHandleCreated || !ready) return;
                 Store.Log($"系统缩放变了：现在 {Math.Round(Host.DpiScale * 100)}%");
                 lastHitRects = null; dockCut.Clear();
                 ApplyScale(shownScale > 0 ? shownScale : Scale, Anchor.Feet);
@@ -115,8 +118,7 @@ namespace CrossPet
             Every(TimeSpan.FromMilliseconds(300), Poll);
             Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(AgyWhy.Tick); RefreshCodexQuota(CodexWhy.Tick); });
             Every(TimeSpan.FromSeconds(3), WatchClaudeConfig);
-            Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 桌面 AI 程序整个关掉了：还在干活的状态当作结束（#60）
-            Every(TimeSpan.FromSeconds(5), () => PushRunning());   // 多桌宠：在跑的 AI 程序（开关关着、没在集合时直接返回）
+            Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 退出、待命和多桌宠共用一次进程扫描
             // 锁屏时动画全停（看不见还在画，白白耗电）
             SystemEvents.SessionSwitch += (_, e) =>
             {
@@ -173,7 +175,7 @@ namespace CrossPet
                     if (!a.IsSuccess) { Store.Log("桌宠页面加载失败: " + a.WebErrorStatus); return; }
                     LoadCharacters();
                     // 不再 setShellPrepares(true)：副桌宠换成 DirectHost 后一秒开一只不卡，一起预开好几只反而卡（试验 C：同时开 6 只停 206ms，1.3.9-test.13 集合时主桌宠卡很久）
-                    await core.ExecuteScriptAsync($"restoreFriendship({SavedFriendshipJson()}); restoreNotebook({SavedNotebookJson()}); setLanguage({Q(Lang.Current)}); init({ManifestJson}); setCharacter({Q(current)}, true); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setEggsEnabled({(EggsEnabled ? "true" : "false")}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate({(QuotaAggregate ? "true" : "false")}); setCodexResets({(CodexResets ? "true" : "false")}); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)}); setPeakSkins({Store.Json.Serialize(PeakSkins)}); setPointerBridge(true); {BreakRemindersJs}");
+                    await core.ExecuteScriptAsync($"restoreFriendship({SavedFriendshipJson()}); restoreNotebook({SavedNotebookJson()}); setLanguage({Q(Lang.Current)}); init({ManifestJson}); setCharacter({Q(current)}, true); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setEggsEnabled({(EggsEnabled ? "true" : "false")}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate({(QuotaAggregate ? "true" : "false")}); setCodexResets({(CodexResets ? "true" : "false")}); setGeminiResets({(GeminiResets ? "true" : "false")}); setRandomOutfit({(RandomOutfit ? "true" : "false")}); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)}); setPeakSkins({Store.Json.Serialize(PeakSkins)}); setPointerBridge(true); {BreakRemindersJs}");
                     if (Store.Settings.TryGetValue("dock", out var dk) && dk is string side && EdgeDockEnabled) After(1500, () => SetDock(side));   // 上次是贴着边的
                     // 刚更新完（上次打开的是别的版本）：让她说一声
                     var last = Store.Settings.TryGetValue("lastVersion", out var lv) ? lv as string : null;
@@ -183,10 +185,11 @@ namespace CrossPet
                     {
                         Store.Settings["lastVersion"] = Store.Version; Store.SaveSettings();
                         // 带上上次的版本：这版（跳过的几版合在一起）有新功能就弹「新功能」卡片（见 whats-new.js）
-                        if (last != null && Newer(Store.Version, last)) Js($"justUpdated({Q("v" + Store.Version)}, {Q(last)})");
+                        if (last != null && VersionRule.Newer(Store.Version, last)) Js($"justUpdated({Q("v" + Store.Version)}, {Q(last)})");
                     }
                     ready = true;
                     // 多桌宠：开关关着时页面不会再发列表，额外的窗口直接关掉；开着时等页面热身完发完整列表再对齐（崩溃恢复、渲染出错重启后也一样）
+                    StartSkinPacks();
                     CompanionsMainReloaded();
                     PushMultiPets();
                     ApplyMainPet();   // 固定了主桌宠：换成她（页面不换，外壳自己换）
@@ -194,6 +197,8 @@ namespace CrossPet
                     ApplySizes(anchor: Anchor.Corner);   // 解锁过文字大小的：按画布重设窗口，左上角不动（锁着的尺寸不变）
                     stamps.Clear();
                     Poll();
+                    UpdatePageHidden();   // 重新加载后即使透明度没变，页面也要知道现在是否该暂停动画
+                    ResetAgentPresence();
                     RefreshQuota();
                     RefreshCodexQuota(CodexWhy.Now);
                     RefreshPlugins(tellPet: true);   // 插件旧了：等她闲下来提醒一句
@@ -206,11 +211,24 @@ namespace CrossPet
                     try
                     {
                         if (!(Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m)) return;
+                        if (m.TryGetValue("agentStandby", out var flag) && flag is bool standby)
+                        {
+                            if (ready && FollowAgentVisibility) SetAgentStandby(standby);
+                            return;
+                        }
+                        bool ask = m.TryGetValue("taskAsk", out var input) && input is true;
+                        if (ask || (m.TryGetValue("taskDone", out var done) && done is true))
+                        {
+                            if (ready && !Paused && !sessionLocked && !concealed) PlayCue(ask ? "ask" : "done");
+                            return;
+                        }
                         if (HandlePointer(m)) return;
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页
                         if (m.TryGetValue("openSettings", out var tab) && tab is string t) { OpenSettings(t); return; }
-                        // 按时段换衣服（网页层判断好了时段）：只换这个角色已有的衣服，不切换当前角色（和 macOS 的 handlePet 一致）
+                        if (m.TryGetValue("openCards", out var oc) && oc is bool ocb && ocb) { OpenCards(false); return; }   // 点了头顶的卡包
+                        HandlePackMessage(m);        // 皮肤下载：packGet / packCancel / skinRows
+                        // 按时段换衣服、皮肤下完换上（网页层判断好了）：只换这个角色已有的衣服，不切换当前角色（和 macOS 的 handlePet 一致）
                         if (m.TryGetValue("wear", out var wv) && wv is Dictionary<string, object> w && w.TryGetValue("id", out var wi) && wi is string wid
                             && w.TryGetValue("skin", out var ws) && ws is string wskin && Characters().Any(c => c.id == wid)
                             && (wskin == "" || (Store.SkinChoices.TryGetValue(wid, out var wl) && wl.Any(x => x.id == wskin))))
@@ -262,12 +280,16 @@ namespace CrossPet
 
         /// <summary>两个虚拟域名：程序自带的网页（安装目录\web，文件夹映射）、角色立绘（数据目录\characters，程序自己读文件，
         /// 不能用文件夹映射，原因见 SpriteResources）。只在网页的域名里导航，外部网页一律不开</summary>
-        public static void Map(CoreWebView2 core)
+        public static void Map(CoreWebView2 core, Action<CoreWebView2NewWindowRequestedEventArgs> bind = null)
         {
             core.SetVirtualHostNameToFolderMapping(Store.AppHost, Path.Combine(Store.Install, "web"), CoreWebView2HostResourceAccessKind.Allow);
             SpriteResources.Attach(core);
             core.NavigationStarting += (_, a) => { if (!a.Uri.StartsWith($"https://{Store.AppHost}/")) a.Cancel = true; };
-            core.NewWindowRequested += (_, a) => a.Handled = true;
+            core.NewWindowRequested += (_, a) =>
+            {
+                a.Handled = true;   // 拦住所有普通弹窗，只允许已登记的本地桌宠请求
+                bind?.Invoke(a);
+            };
         }
 
         List<(string id, string name)> characters = new List<(string id, string name)>();   // 可切换的角色（不含彩蛋）

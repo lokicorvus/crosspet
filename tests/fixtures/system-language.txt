@@ -1,0 +1,18 @@
+# 「跟随系统」：系统语言 → 显示语言。三个外壳的测试共用
+zh-Hans-CN zh-Hans
+zh-Hans-TW zh-Hans
+zh-CN zh-Hans
+zh-SG zh-Hans
+zh zh-Hans
+zh-Hant-TW zh-Hant
+zh-Hant-US zh-Hant
+zh-TW zh-Hant
+zh-HK zh-Hant
+zh-MO zh-Hant
+yue-Hant-HK zh-Hant
+yue-Hans-CN zh-Hans
+en-US en
+en-CN en
+en en
+ja-JP en
+fr-FR en

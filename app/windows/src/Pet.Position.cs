@@ -42,8 +42,11 @@ namespace CrossPet
         void SavePosition()
         {
             Native.GetWindowRect(hwnd, out var r);
+            if (Store.Settings.TryGetValue("position", out var pos) && pos is Dictionary<string, object> old
+                && old.TryGetValue("x", out var x) && Equals(x, r.Left)
+                && old.TryGetValue("y", out var y) && Equals(y, r.Top)) return;
             Store.Settings["position"] = new Dictionary<string, object> { ["x"] = r.Left, ["y"] = r.Top };
-            Store.SaveSettings();
+            Store.ScheduleSettingsSave();
         }
     }
 }

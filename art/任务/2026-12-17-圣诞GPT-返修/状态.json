@@ -1,0 +1,35 @@
+{
+ "about": "idle-2：idle-2 · 待机第二张；thinking：thinking · 思考",
+ "items": [
+  {
+   "char": "gpt-miracle",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "thinking",
+   "state": "已导入",
+   "notes": [
+    "包里那张的小龙多了一只手：两只前爪趴在头上，又有一只托着下巴。小龙一共只能有两只前爪。"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  }
+ ]
+}

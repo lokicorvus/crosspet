@@ -9,8 +9,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../../../app/windows/src/SpritePath.cs" />
+    <Compile Include="../../../app/windows/src/CardPath.cs" />
     <Compile Include="../../../app/windows/src/ConcealStyle.cs" />
     <Compile Include="../../../app/windows/src/AntigravityQuota.Parse.cs" />
+    <Compile Include="../../../app/windows/src/AntigravityQuota.Connect.cs" />
     <Compile Include="../../../app/windows/src/ZoomCheck.cs" />
     <Compile Include="../../../app/windows/src/InstallCheck.cs" />
     <Compile Include="../../../app/windows/src/ZOrderRule.cs" />
@@ -19,12 +21,20 @@
     <Compile Include="../../../app/windows/src/RenderRestartState.cs" />
     <Compile Include="../../../app/windows/src/CardImages.cs" />
     <Compile Include="../../../app/windows/src/CompanionPlace.cs" />
+    <Compile Include="../../../app/windows/src/UpdateHash.cs" />
+    <Compile Include="../../../app/windows/src/LangRule.cs" />
     <Compile Include="../../../app/windows/src/RunningClient.cs" />
+    <Compile Include="../../../app/windows/src/ClientSnapshot.cs" />
+    <Compile Include="../../../app/windows/src/StateFiles.cs" />
     <Compile Include="../../../app/windows/src/DesktopApps.cs" />
+    <Compile Include="../../../app/windows/src/PackagedState.cs" />
     <Compile Include="../../../app/windows/src/YieldRule.cs" />
     <Compile Include="../../../app/windows/src/ProcessStop.cs" />
     <Compile Include="../../../app/windows/src/NotebookScan.cs" />
     <Compile Include="../../../app/windows/src/NotebookPlace.cs" />
     <Compile Include="../../../app/windows/src/CompanionCallRule.cs" />
+    <Compile Include="../../../app/windows/src/ResourceSync.cs" />
+    <Compile Include="../../../app/windows/src/PackStore.cs" />
+    <Compile Include="../../../app/windows/src/VersionRule.cs" />
   </ItemGroup>
 </Project>

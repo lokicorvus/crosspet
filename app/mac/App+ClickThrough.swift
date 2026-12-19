@@ -7,6 +7,22 @@ extension App {
     // MARK: 点击穿透
     // 窗口比桌宠大（给动作、气泡留的空间）：鼠标不在桌宠本体、气泡、名牌、额度上时让窗口不接鼠标，点击落到后面的窗口
 
+    // 这只定时器是所有窗口共用的。仅主桌宠被挡住时，别的桌宠可能仍能点。
+    func updatePointerPolling() {
+        if screensAsleep || userHidden || hiddenForFullscreen {
+            pointerTimer?.invalidate()
+            pointerTimer = nil
+            setYield(false)
+            companions.values.forEach { $0.setYield(false) }
+        } else if pointerTimer == nil {
+            pointerTimer = Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+                self?.updateClickThrough()
+                self?.companions.values.forEach { $0.updateClickThrough() }
+            }
+            pointerTimer?.fire()
+        }
+    }
+
     func updateClickThrough() {
         if userHidden || hiddenForFullscreen {   // 收着：透明的窗口不能接鼠标（下面会按命中区域反复切换，这里先拦住）
             if !panel.ignoresMouseEvents { panel.ignoresMouseEvents = true }

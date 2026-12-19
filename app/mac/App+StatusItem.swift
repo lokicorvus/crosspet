@@ -39,7 +39,7 @@ extension App {
     @objc func bringToFront() {
         let visible = NSScreen.screens.contains { $0.visibleFrame.intersects(panel.frame.insetBy(dx: 40, dy: 40)) }
         if !visible { resetPosition() }
-        userHidden = false
+        petVisibility = .visible
         fullscreenOverride = true; hiddenForFullscreen = false   // 你主动叫她：全屏时也出来（切换空间 / 前台程序后再按规则收起来）
         if layerMode == "ai" { panel.level = .floating }
         panel.orderFrontRegardless()
@@ -66,6 +66,7 @@ extension App {
         let parts = v.split(separator: "|", maxSplits: 1, omittingEmptySubsequences: false).map(String.init)
         guard let id = parts.first, characterIds.contains(id) else { return }
         let skin = parts.count > 1 ? parts[1] : ""
+        pickedByHand()
         if skinChoices[id]?.isEmpty == false {
             guard skin.isEmpty || skinChoices[id]?.contains(where: { $0.id == skin }) == true else { return }
             wear(id, skin)
@@ -112,7 +113,7 @@ extension App {
     @objc func toggleAntigravityQuota() {
         let on = !defaults.bool(forKey: "agyQuota")
         defaults.set(on, forKey: "agyQuota")
-        if on { refreshAntigravityQuota() } else { agyLast = nil; agyLiveFromCli = false; quotaJS("gemini", "setQuota('gemini', null)") }
+        if on { refreshAntigravityQuota() } else { agyLast = nil; agyLiveFromCli = false; agyUnreadSince = nil; quotaJS("gemini", "setQuota('gemini', null)") }
     }
 
     /// 背景光晕：auto（跟着系统深浅色，深色模式下关）/ on / off

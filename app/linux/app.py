@@ -26,8 +26,11 @@ from gi.repository import Gdk, GLib, Gtk, WebKit2
 
 from . import lang
 from .companion import Companion
+from .desktop_apps import ClickCounter, ai_targets, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
+from .packs import PackDownloader, PackStore
 from .paths import (
+    image_uri,
     ConfigStore,
     Ledger,
     app_log,
@@ -41,6 +44,7 @@ from .paths import (
 from .placement import (
     HEAD_ROOM,
     Rect,
+    companion_dock_spot,
     companion_pick,
     dock_busy,
     dock_clamp_y,
@@ -54,6 +58,7 @@ from .placement import (
     yield_next,
 )
 from .quota import AntigravityQuota, CodexQuotaSource
+from .sounds import PetSounds
 from .tray import TrayIcon
 from .window import PetSurface, create_shared_web_context, create_webview, eval_js
 from .wm import (
@@ -165,6 +170,7 @@ class CrossPetApp:
         self.launched_at = time.time()
 
         sync_bundled_resources(self.root, self.src_root)
+        PackStore.recover(self.root)
         self._mark_launched()
         self.events_dir.mkdir(parents=True, exist_ok=True)
         app_log(f"启动 {self.version}，{_os_summary()}")
@@ -190,6 +196,7 @@ class CrossPetApp:
         self.pause_real_events = False
         self._page_crashes: list[float] = []
         self._present_clients: set[str] | None = None
+        self._click_counter = ClickCounter()
 
         self.stamps: dict[str, float] = {}
         self._pending_switch_source: int | None = None
@@ -205,7 +212,8 @@ class CrossPetApp:
         self.codex_note = ""
         self.last_gpt_quota = "还没读过"
 
-        self.agy_port: tuple[int, int] | None = None
+        self.agy_route: tuple[int, tuple[str, int]] | None = None   # 上次通的连法（进程号，(协议, 端口)）
+        self.agy_unread_since: float | None = None   # 服务开着却读不到，从什么时候开始的
         self.agy_last: tuple[dict[str, Any], float] | None = None
         self.agy_live = False
         self.agy_live_at = 0.0
@@ -214,7 +222,8 @@ class CrossPetApp:
         self.agy_busy_at: float | None = None
         self.agy_in_flight = False
         self.agy_pending_force = False
-        self._agy_hub_sig: tuple[int, int | None] | None = None
+        self._agy_hub_sig: tuple[int, int | None, int | None] | None = None
+        self._agy_turn_end_timers: list[int] = []
         self.last_agy_note = "还没查过"
 
         # Visibility / Layer / Fullscreen
@@ -224,6 +233,7 @@ class CrossPetApp:
         self.fullscreen_checked_at = 0.0
         self.screens_asleep = False
         self.was_away = False
+        self.agent_standby = self.follow_agent_visibility
         self.hotkey_failed = False
         self._last_active_sig: tuple[str, ...] | None = None
         self._last_fullscreen_flag: bool | None = None
@@ -281,9 +291,21 @@ class CrossPetApp:
         # Secondary windows & Notebook
         self.settings_win: Gtk.Window | None = None
         self.settings_web: WebKit2.WebView | None = None
+        self.offered_apps: list[dict[str, str]] = []  # 最近一次交给设置页的程序列表
         self.pending_settings_tab: str | None = None
         self.dev_win: Gtk.Window | None = None
         self.dev_web: WebKit2.WebView | None = None
+        self.cards_win: Gtk.Window | None = None
+        self.cards_web: WebKit2.WebView | None = None
+        self.cards_test = False
+        self.cards_badge = False
+        self.cards_pack_states: dict[str, dict[str, Any]] = {}
+        self.sounds = PetSounds(self.config.get_bool)
+        self.card_packs = PackDownloader(
+            self.root,
+            self.REPO_SLUG,
+            lambda m: GLib.idle_add(lambda msg=m: (self.cards_pack_changed(msg), False)[1]),
+        )
 
         self.notebook_surface: PetSurface | None = None
         self.notebook_character: str | None = None
@@ -319,7 +341,11 @@ class CrossPetApp:
         self.surface.set_zoom(scale)
         self.surface.win.connect("key-press-event", self._on_modifier_event)
         self.surface.webview.connect("motion-notify-event", self._on_pet_motion_modifiers)
+        if self.agent_standby:
+            self.surface.win.set_opacity(0.0)
         self.surface.show()
+        if self.agent_standby:
+            self.surface.set_hidden(True)
 
         self.tray = TrayIcon(
             icon_path=self.src_root / "app" / "icon" / "AppIcon.png",
@@ -446,6 +472,156 @@ class CrossPetApp:
         return self.config.get_bool("followEvents", True)
 
     @property
+    def follow_agent_visibility(self) -> bool:
+        cfg = getattr(self, "config", None)
+        return cfg.get_bool("followAgentVisibility", False) if cfg is not None else False
+
+    @property
+    def hermes_file(self) -> Path:
+        return self.root / "hermes-fallback.json"
+
+    @property
+    def hermes_fallback(self) -> str:
+        try:
+            obj = json.loads(self.hermes_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return ""
+        cid = obj.get("character") if isinstance(obj, dict) else None
+        return cid if isinstance(cid, str) and cid in self.character_ids else ""
+
+    def _get_sounds(self) -> PetSounds:
+        s = getattr(self, "sounds", None)
+        if s is None:
+            s = PetSounds(self.config.get_bool)
+            self.sounds = s
+        return s
+
+    @property
+    def app_click_mode(self) -> str:
+        v = self.config.get_str("appClick")
+        return v if v in ("off", "double", "single") else "double"
+
+    def pet_clicked(
+        self,
+        count: int,
+        x: float,
+        y: float,
+        run_js: Callable[[str], None],
+        counter: ClickCounter | None = None,
+    ) -> None:
+        at = f"{x:.1f}, {y:.1f}"
+        mode = self.app_click_mode
+        if mode == "single":
+            run_js(f"appClick({at})")
+        elif mode == "double" and count >= 2:
+            if counter is not None:
+                counter.reset()
+            run_js(f"appClick({at})")
+        else:
+            run_js(f"handleClick('pat', {at})")
+
+    @property
+    def app_targets(self) -> dict[str, dict[str, Any]]:
+        """打开哪个应用：{ 角色 id: { id: 桌面项文件名, name } }，没选过的不在里面"""
+        return {k: v for k, v in self.config.get_dict("appTargets").items() if isinstance(v, dict) and v.get("id")}
+
+    def send_installed_apps(self) -> None:
+        """设置页要程序列表：后台扫，扫完交回去"""
+
+        mapped = set(self.app_to_character)
+
+        def worker() -> None:
+            try:
+                names = (self.root / "web" / "ai-apps.txt").read_text(encoding="utf-8").casefold().splitlines()
+            except OSError:
+                names = []
+            entries = ai_targets(installed_apps(), mapped, set(names))
+            apps = [{"id": e.desktop_id, "name": e.name} for e in entries]
+
+            def finish() -> bool:
+                self.offered_apps = apps
+                if self.settings_web is not None:
+                    eval_js(self.settings_web, f"setApps({json.dumps(apps, ensure_ascii=False)}, true)")
+                return False
+
+            GLib.idle_add(finish)
+
+        threading.Thread(target=worker, name="crosspet-list-apps", daemon=True).start()
+
+    def pick_app(self, character: str) -> None:
+        """只让系统返回已安装的桌面项，不接收网页传来的路径或启动命令。"""
+        if character not in self.character_ids or self.settings_win is None:
+            return
+        dialog = Gtk.AppChooserDialog.new_for_content_type(
+            self.settings_win, Gtk.DialogFlags.MODAL | Gtk.DialogFlags.DESTROY_WITH_PARENT, "application/octet-stream")
+        dialog.set_title(lang.t("选择桌面应用"))
+        dialog.get_widget().set_show_all(True)
+
+        def finish(chooser: Gtk.AppChooserDialog, response: int) -> None:
+            info = chooser.get_app_info() if response == Gtk.ResponseType.OK else None
+            chooser.destroy()
+            if not info or character not in self.character_ids:
+                return
+            desktop_id = (info.get_id() or "").removesuffix(".desktop")
+            hit = next((e for e in installed_apps() if e.desktop_id == desktop_id), None)
+            if hit is None or desktop_id == "crosspet":
+                if self.settings_web is not None:
+                    eval_js(self.settings_web, "appPickFailed()")
+                return
+            targets = self.app_targets
+            targets[character] = {"id": hit.desktop_id, "name": hit.name, "manual": True}
+            self.config.set("appTargets", targets)
+            self.push_settings()
+
+        dialog.connect("response", finish)
+        dialog.show()
+
+    def set_app_target(self, character: str, app: Any) -> None:
+        """设置页选了（app 为空 = 改回自动）。只认刚才列出去的程序"""
+        if character not in self.character_ids:
+            return
+        targets = self.app_targets
+        if app is None:
+            targets.pop(character, None)
+        else:
+            hit = next((a for a in self.offered_apps if isinstance(app, dict) and a["id"] == app.get("id")), None)
+            if hit is None:
+                return
+            targets[character] = hit
+        self.config.set("appTargets", targets)
+
+    def open_desktop_app(self, character: str, client: str | None, run_js: Callable[[str], None]) -> None:
+        apps_map = dict(getattr(self, "app_to_character", {}) or {})
+        chosen = self.app_targets.get(character)  # 给她选过应用（设置「打开哪个应用」）：一律开那个
+
+        def worker() -> None:
+            res = open_chosen_app(chosen["id"], self.wm.name) if chosen else open_linux_desktop_app(
+                character=character,
+                client=client,
+                wm_name=self.wm.name,
+                apps_map=apps_map,
+                client_of_fn=self.client_of,
+                host_app_fn=self.host_app,
+                is_qoder_fn=self.is_qoder,
+                host_defaults=self.HOST_DEFAULTS,
+            )
+
+            def finish() -> bool:
+                if res.ok:
+                    app_log(f"点她打开应用：{character}@{client or '-'} → {res.target} ({res.method})")
+                elif not res.found:
+                    app_log(f"点她打开应用：{character}@{client or '-'} 没找到对应的桌面应用")
+                    run_js("say('没找到对应的桌面应用')")
+                else:
+                    app_log(f"点她打开应用：{res.target} 没能打开：{res.error}")
+                    run_js("say('桌面应用没能打开')")
+                return False
+
+            GLib.idle_add(finish)
+
+        threading.Thread(target=worker, name="crosspet-open-app", daemon=True).start()
+
+    @property
     def eggs_enabled(self) -> bool:
         return self.config.get_bool("eggs", True)
 
@@ -480,6 +656,36 @@ class CrossPetApp:
         return v if v in ("text", "off") else "bar"
 
     @staticmethod
+    def clean_mini_slots(v: Any) -> dict[str, list[str]]:
+        """小帮手的格子（设置「外观」页）：{ 角色 id: 六个小帮手 id，空着是 "" }；下标的意思见 mini-helper.js 的 SPOTS"""
+        if not isinstance(v, dict):
+            return {}
+        return {
+            cid: list(ids)
+            for cid, ids in v.items()
+            if isinstance(cid, str) and isinstance(ids, list) and len(ids) == 6 and all(isinstance(x, str) for x in ids)
+        }
+
+    @property
+    def mini_slots(self) -> dict[str, list[str]]:
+        return self.clean_mini_slots(self.config.get("miniSlots"))
+
+    @staticmethod
+    def clean_mini_skip(v: Any) -> dict[str, list[str]]:
+        """自动排小帮手时不带谁（设置「外观」页）：{ 角色 id: [小帮手 id] }"""
+        if not isinstance(v, dict):
+            return {}
+        return {
+            cid: list(ids)
+            for cid, ids in v.items()
+            if isinstance(cid, str) and isinstance(ids, list) and ids and all(isinstance(x, str) for x in ids)
+        }
+
+    @property
+    def mini_skip(self) -> dict[str, list[str]]:
+        return self.clean_mini_skip(self.config.get("miniSkip"))
+
+    @staticmethod
     def clean_peak_skins(v: Any) -> dict[str, dict[str, str]]:
         if not isinstance(v, dict):
             return {}
@@ -503,6 +709,14 @@ class CrossPetApp:
     @property
     def codex_resets(self) -> bool:
         return self.config.get_bool("codexResets", False)
+
+    @property
+    def gemini_resets(self) -> bool:
+        return self.config.get_bool("geminiResets", False)
+
+    @property
+    def random_outfit(self) -> bool:
+        return self.config.get_bool("randomOutfit", False)
 
     @property
     def power_save(self) -> bool:
@@ -545,6 +759,12 @@ class CrossPetApp:
         return v if v in self.character_ids else ""
 
     @property
+    def solo_pet(self) -> str:
+        """固定一个角色演所有 AI（设置「谁来演」）：空 = 跟着 AI 换人；几个 AI 各显示一只时不生效，角色不在了当没固定"""
+        v = self.config.get_str("soloPet", "") or ""
+        return v if not self.multi_pets_on and v in self.character_ids else ""
+
+    @property
     def companions_forwarding(self) -> bool:
         return self.multi_pets_on or self.page_gathering
 
@@ -582,6 +802,12 @@ class CrossPetApp:
             (self.state_dir / "pet.pid").unlink()
         except OSError:
             pass
+        packs = getattr(self, "card_packs", None)
+        if packs is not None:
+            packs.drop()
+        sounds = getattr(self, "sounds", None)
+        if sounds is not None:
+            sounds.stop()
         self.wm.stop()
         self.ipc.stop()
 
@@ -659,11 +885,11 @@ class CrossPetApp:
     def card_images(self, char_id: str) -> dict[str, str]:
         d = self.characters_dir / char_id
         out: dict[str, str] = {}
-        for stem in ("portrait", "portrait-card", "avatar", "idle"):
+        for stem in ("portrait", "portrait-card", "avatar", "idle", "mini"):
             for ext in ("webp", "png"):
                 f = d / f"{stem}.{ext}"
                 if f.exists():
-                    out[stem] = f.as_uri()
+                    out[stem] = image_uri(f)
                     break
         return out
 
@@ -693,7 +919,7 @@ class CrossPetApp:
                 stem = f.stem
                 if stem in ("portrait", "portrait-card", "avatar"):
                     continue
-                uri = f.as_uri()
+                uri = image_uri(f)
                 if stem == "idle-blink":
                     blink = uri
                     continue
@@ -765,6 +991,8 @@ class CrossPetApp:
                 if isinstance(custom, str) and custom:
                     info["name"] = custom
 
+            if not is_egg:
+                info["skinIds"] = [s[0] for s in self.skin_choices.get(cid, [])]  # 装好的皮肤：随机换衣服从这里挑
             info["poses"] = poses
             info["blink"] = blink
             info["blinkBase"] = blink_base
@@ -811,6 +1039,9 @@ class CrossPetApp:
         if cid != self.current_id and self.notebook_owner == "main":
             self.close_notebook()
         self.current_id = cid
+        if self.solo_pet and self.solo_pet != cid and why in ("manual", "skin"):  # 固定了一个角色时自己换人：改成固定新选的这只
+            self.config.set("soloPet", cid)
+            self.push_multi_pets()
         self.config.set("character", cid)
         if self.dock is not None and not self.dock_out:
             GLib.timeout_add(800, lambda: (self.apply_dock(), False)[1])
@@ -855,7 +1086,15 @@ class CrossPetApp:
             return "ccgui"
         if self.is_qoder(s):
             return "qoder"
-        if s in ("minimax", "minimax-code", "minimax code", "com.minimax.agent"):
+        if s in (
+            "minimax",
+            "minimax-code",
+            "minimax code",
+            "minimax-code-cn",
+            "minimax code cn",
+            "com.minimax.agent",
+            "com.minimax.agent.cn",
+        ):
             return "minimax"
         return None
 
@@ -904,7 +1143,34 @@ class CrossPetApp:
                 return True
         return False
 
+    @staticmethod
+    def _is_previewing_settings(obj: Any) -> bool:
+        settings = getattr(obj, "settings_win", None)
+        return settings is not None and bool(settings.get_mapped())
+
+    @staticmethod
+    def _is_playing_cards(obj: Any) -> bool:
+        cards = getattr(obj, "cards_win", None)
+        if cards is None or not cards.get_mapped():
+            return False
+        is_active = getattr(cards, "is_active", None)
+        return bool(is_active()) if callable(is_active) else True
+
+    @property
+    def previewing_settings(self) -> bool:
+        return self._is_previewing_settings(self)
+
+    @property
+    def playing_cards(self) -> bool:
+        return self._is_playing_cards(self)
+
+    @property
+    def using_own_window(self) -> bool:
+        return self._is_previewing_settings(self) or self._is_playing_cards(self)
+
     def effective_layer(self) -> str:
+        if CrossPetApp._is_previewing_settings(self) or CrossPetApp._is_playing_cards(self):
+            return "overlay"
         if self.layer_mode == "normal":
             return "bottom"
         if self.layer_mode == "ai":
@@ -959,12 +1225,16 @@ class CrossPetApp:
             f"setShowName({str(self.show_name).lower()}); "
             f"setShowMinis({str(self.show_minis).lower()}); "
             f"setMinisFrom({_js_quote(self.minis_from)}); "
+            f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)}); "
+            f"setMiniSkip({json.dumps(self.mini_skip, ensure_ascii=False)}); "
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setEggsEnabled({str(self.eggs_enabled).lower()}); "
             f"setPowerSave({str(self.power_save).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
             f"setQuotaAggregate({str(self.quota_aggregate).lower()}); "
             f"setCodexResets({str(self.codex_resets).lower()}); "
+            f"setGeminiResets({str(self.gemini_resets).lower()}); "
+            f"setRandomOutfit({str(self.random_outfit).lower()}); "
             f"setPeakStyle({_js_quote(self.peak_style)}); "
             f"setQuotaStyle({_js_quote(self.quota_style)}); "
             f"setPeakSkins({self.peak_skins_json}); "
@@ -972,6 +1242,7 @@ class CrossPetApp:
         )
         self.apply_sizes(anchor="corner")
         self.update_page_hidden()
+        self.push_agent_presence()
         self.stamps = {}
         try:
             self.poll_states()
@@ -985,7 +1256,7 @@ class CrossPetApp:
 
         win = self.wm.active_window()
         mapped, ident = self._map_window_to_target(win)
-        if self.follow_apps and mapped:
+        if self.follow_apps and not self.solo_pet and mapped:
             target = self.host_character(mapped)
             if target in self.character_ids:
                 self.follow_foreground(target, why="startup", via=ident)
@@ -1034,7 +1305,7 @@ class CrossPetApp:
         mapped, ident = self._map_window_to_target(win)
         if mapped == "gemini" or (win is not None and any(i in self.AGY_CLASSES for i in win.identifiers)):
             self.refresh_antigravity_quota("front")
-        if not self.follow_apps:
+        if not self.follow_apps or self.solo_pet:
             return
         if not mapped:
             return
@@ -1142,8 +1413,7 @@ class CrossPetApp:
                 elif kind == "state" and cid == "gemini" and self._is_antigravity_state(parsed):
                     if '"event": "Stop"' in text or '"event":"Stop"' in text:
                         self.agy_busy_at = None
-                        GLib.timeout_add(800, lambda: (self.refresh_antigravity_quota("turnEnd"), False)[1])
-                        GLib.timeout_add(3000, lambda: (self.refresh_antigravity_quota("turnEnd"), False)[1])
+                        self._schedule_agy_turn_end()
                     else:
                         self.agy_busy_at = stamp
                         self.refresh_antigravity_quota("event")
@@ -1167,7 +1437,7 @@ class CrossPetApp:
             if stamp == self.stamps.get(skey):
                 continue
             self.stamps[skey] = stamp
-            if not self.follow_apps or self.pause_real_events:
+            if not self.follow_apps or self.solo_pet or self.pause_real_events:
                 continue
             win = self.wm.active_window()
             mapped, ident = self._map_window_to_target(win)
@@ -1185,7 +1455,7 @@ class CrossPetApp:
     def follow_event(self, cid: str) -> None:
         self.follow_event_gen += 1
         gen = self.follow_event_gen
-        if not self.ready or self.pause_real_events or not self.follow_events or cid == self.current_id:
+        if not self.ready or self.pause_real_events or not self.follow_events or self.solo_pet or cid == self.current_id:
             return
         win = self.wm.active_window()
         host, ident = self._map_window_to_target(win)
@@ -1214,6 +1484,7 @@ class CrossPetApp:
                 or self.current_id != cur_at
                 or self.follow_apps != apps
                 or self.follow_events != events
+                or self.solo_pet
             ):
                 self._note_pet(cid, None, "skipped", "answer-stale")
                 return
@@ -1239,6 +1510,10 @@ class CrossPetApp:
             if time.monotonic() - self.fullscreen_checked_at >= 0.25:
                 self.check_fullscreen()
             if self.hidden_for_fullscreen:
+                return
+            if getattr(self, "agent_standby", False) and not (
+                CrossPetApp._is_previewing_settings(self) or CrossPetApp._is_playing_cards(self)
+            ):
                 return
             target = self.effective_layer()
             if self.surface.layer_mode != target:
@@ -1268,7 +1543,9 @@ class CrossPetApp:
 
     @property
     def concealed(self) -> bool:
-        return self.user_hidden or self.hidden_for_fullscreen
+        using_own = CrossPetApp._is_previewing_settings(self) or CrossPetApp._is_playing_cards(self)
+        waiting = getattr(self, "agent_standby", False) and not using_own
+        return self.user_hidden or self.hidden_for_fullscreen or waiting
 
     def apply_hidden_state(self) -> None:
         hidden = self.concealed
@@ -1278,11 +1555,11 @@ class CrossPetApp:
     def update_page_hidden(self) -> None:
         if not self.ready:
             return
-        hidden = self.screens_asleep or self.user_hidden or self.hidden_for_fullscreen
+        hidden = self.screens_asleep or self.concealed
         self.js(f"setPageHidden({str(hidden).lower()})")
         for c in list(self.companions.values()):
             c.update_page_hidden()
-        away = self.screens_asleep or self.user_hidden
+        away = self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)
         if self.was_away and not away:
             self.refresh_codex_quota("tick")
             self.refresh_antigravity_quota("wake")
@@ -1326,7 +1603,7 @@ class CrossPetApp:
         return True
 
     def _update_main_click_through(self, cursor: tuple[float, float] | None, yield_key: bool) -> None:
-        if self.user_hidden or self.hidden_for_fullscreen:
+        if self.concealed:
             self._set_yield(False)
             return
         if self.surface.is_dragging:
@@ -1418,7 +1695,7 @@ class CrossPetApp:
         self.apply_dock()
 
     def _dock_busy(self) -> bool:
-        react = self.react_to.get(self.current_id) if self.current_id else None
+        react = "*" if self.solo_pet else self.react_to.get(self.current_id) if self.current_id else None
         mine = [
             pose
             for k, pose in self.last_pose.items()
@@ -1619,12 +1896,67 @@ class CrossPetApp:
         cur_mon = self.surface.current_monitor()
         vf = cur_mon.work_area if cur_mon else self._primary_work_area()
         picked = companion_pick(self.surface.rect, others, saved_rect, self.companion_target, w, h, vf)
+        side = self.config.get_str(f"dock-{key}")
+        if side and self.edge_dock_enabled:
+            # 一会儿会滑回边上（_restore_dock），直接按贴边放，不然和主桌宠同一排，滑过去就叠上（#77）
+            want = saved_rect or picked
+            mon = next((m for m in mons if m.work_area.intersects(want.inset(40, 40))), None)
+            picked = companion_dock_spot(want, [self.surface.rect, *others], side, mon.work_area if mon else vf)
         return picked.x, picked.y
+
+    def _cancel_agy_turn_end_timers(self) -> None:
+        timers = getattr(self, "_agy_turn_end_timers", None)
+        if not timers:
+            return
+        for sid in list(timers):
+            try:
+                GLib.source_remove(sid)
+            except Exception:
+                pass
+        timers.clear()
+
+    def _schedule_agy_turn_end(self) -> None:
+        timers = getattr(self, "_agy_turn_end_timers", None)
+        if timers is None:
+            timers = []
+            self._agy_turn_end_timers = timers
+        self._cancel_agy_turn_end_timers()
+        for delay in (800, 3000):
+            box: list[int] = []
+
+            def fire(_box: list[int] = box) -> bool:
+                if _box and _box[0] in timers:
+                    timers.remove(_box[0])
+                self.refresh_antigravity_quota("turnEnd")
+                return False
+
+            sid = GLib.timeout_add(delay, fire)
+            if isinstance(sid, int) and sid > 0:
+                box.append(sid)
+                timers.append(sid)
+
+    def play_task_sound(self, asking: bool = False, preview: bool = False) -> None:
+        cue = "ask" if asking else "done"
+        self._get_sounds().play(cue, self.root, preview=preview)
 
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
             return
+        asking = body.get("taskAsk") is True
+        if asking or body.get("taskDone") is True:
+            if (self.ready and not self.pause_real_events and not self.screens_asleep
+                    and not self.concealed and self.config.get_bool("askSound" if asking else "taskSound", False)):
+                self.play_task_sound(asking)
+            return
         self.handle_companion_message(body)
+        if isinstance(body.get("agentStandby"), bool):
+            if self.ready and self.follow_agent_visibility:
+                self.set_agent_standby(body["agentStandby"])
+        if body.get("openCards") is True:
+            self.open_cards()
+        if body.get("openApp") is True and self.current_id:
+            client = body.get("client") if isinstance(body.get("client"), str) and body.get("client") else None
+            self.open_desktop_app(self.current_id, client, self.js)
         tab = body.get("openSettings")
         if isinstance(tab, str):
             self.open_settings_at(tab)
@@ -1725,7 +2057,7 @@ class CrossPetApp:
         args = call.get("args")
         if (
             not isinstance(pid, str)
-            or fn not in ("celebrate", "chat", "answerRoll", "miniGift")
+            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift")
             or not isinstance(args, list)
             or pid not in self.companions
         ):
@@ -1777,7 +2109,7 @@ class CrossPetApp:
             self.js("dismiss()")
 
     def push_multi_pets(self) -> None:
-        obj = {"on": self.multi_pets_on, "rest": self.pets_rest, "mainPet": self.main_pet}
+        obj = {"on": self.multi_pets_on, "rest": self.pets_rest, "mainPet": self.main_pet, "soloPet": self.solo_pet}
         self.js(f"setMultiPets({json.dumps(obj, ensure_ascii=False)})")
 
     def set_companion_setting(self, key: str, value: Any) -> bool:
@@ -1800,12 +2132,18 @@ class CrossPetApp:
                 self.push_multi_pets()
                 self.apply_main_pet()
             return True
+        if key == "soloPet":
+            if isinstance(value, str) and (not value or value in self.character_ids):
+                self.config.set("soloPet", value)
+                self.push_multi_pets()
+                self.apply_main_pet()
+            return True
         return False
 
     def apply_main_pet(self) -> None:
-        mid = self.main_pet
-        if self.multi_pets_on and mid and mid != self.current_id:
-            self.switch_to(mid, why="manual", via="mainPet")
+        mid = self.main_pet if self.multi_pets_on else self.solo_pet
+        if mid and mid != self.current_id:
+            self.switch_to(mid, why="manual", via="mainPet" if self.multi_pets_on else "soloPet")
 
     def companions_setting_changed(self, key: str) -> None:
         if not self.companions:
@@ -1816,7 +2154,7 @@ class CrossPetApp:
         elif key in ("textSize", "textLinked"):
             for c in self.companions.values():
                 c.apply_sizes(anchor="feet")
-        elif key in ("showName", "showMinis", "minisFrom", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle"):
+        elif key in ("showName", "showMinis", "minisFrom", "miniSlots", "miniSkip", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle"):
             self.companions_js(self.companion_look_js)
         elif key == "edgeDock" and not self.edge_dock_enabled:
             for c in self.companions.values():
@@ -1830,6 +2168,8 @@ class CrossPetApp:
             f"setShowName({str(self.show_name).lower()}); "
             f"setShowMinis({str(self.show_minis).lower()}); "
             f"setMinisFrom({_js_quote(self.minis_from)}); "
+            f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)}); "
+            f"setMiniSkip({json.dumps(self.mini_skip, ensure_ascii=False)}); "
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setPowerSave({str(self.power_save).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
@@ -2010,6 +2350,26 @@ class CrossPetApp:
         clients = self.running_clients()
         return sorted(f"{cid}@{cl}" for cl in clients for cid in self.character_ids)
 
+    def push_agent_presence(self) -> None:
+        if not self.ready:
+            return
+        enabled = self.follow_agent_visibility
+        has_running = enabled and bool(self.running_clients())
+        self.js(f"setAgentPresence({str(enabled).lower()}, {str(has_running).lower()})")
+
+    def set_agent_standby(self, standby: bool) -> None:
+        if self.user_hidden:
+            return
+        if standby == getattr(self, "agent_standby", False):
+            return
+        self.agent_standby = standby
+        if standby:
+            self.close_notebook()
+        self.apply_hidden_state()
+        self.sync_companion_windows()
+        self.apply_layer()
+        self.tray.refresh_menu()
+
     def watch_client_quit(self) -> None:
         if not self.ready:
             return
@@ -2017,12 +2377,16 @@ class CrossPetApp:
         prev = self._present_clients
         self._present_clients = now
         if prev is None:
+            if self.follow_agent_visibility:
+                self.push_agent_presence()
             return
         for cl in sorted(prev - now):
             app_log(f"程序关掉了：{cl}，还没结束的状态当作结束")
             code = f"clientQuit({_js_quote(cl)})"
             self.js(code)
             self.companions_js(code)
+        if self.follow_agent_visibility and (bool(prev) != bool(now) or bool(prev - now)):
+            self.push_agent_presence()
 
     def _timer_watch_client_quit(self) -> bool:
         try:
@@ -2171,7 +2535,7 @@ class CrossPetApp:
         if not self.ready or not self.config.get_bool("agyQuota", False):
             return
         hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs())
-        sig = (hub[0], hub[2]) if hub is not None else None
+        sig = (hub.pid, hub.https, hub.http) if hub is not None else None
         if sig == self._agy_hub_sig:
             return
         self._agy_hub_sig = sig
@@ -2179,6 +2543,7 @@ class CrossPetApp:
             self.refresh_antigravity_quota("daemon")
         else:
             self.agy_live = False
+            self.agy_unread_since = None
             self._push_agy_stale()
 
     def _timer_quota(self) -> bool:
@@ -2192,7 +2557,7 @@ class CrossPetApp:
     def refresh_codex_quota(self, why: str) -> None:
         if not self.ready or not self.config.get_bool("gptQuota", False) or self.codex_in_flight:
             return
-        if why == "tick" and (self.screens_asleep or self.user_hidden):
+        if why == "tick" and (self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)):
             return
         since = time.monotonic() - self.codex_live_at
         if why == "now":
@@ -2264,7 +2629,7 @@ class CrossPetApp:
     def refresh_antigravity_quota(self, why: str = "now") -> None:
         if not self.ready or not self.config.get_bool("agyQuota", False):
             return
-        if why == "tick" and (self.screens_asleep or self.user_hidden):
+        if why == "tick" and (self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)):
             return
         since = time.monotonic() - self.agy_live_at
         if why in ("now", "daemon"):
@@ -2289,50 +2654,22 @@ class CrossPetApp:
         self.agy_live_at = time.monotonic()
 
         def worker() -> None:
-            hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs())
+            svc = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs()) or AntigravityQuota.antigravity_server()
             parsed: dict[str, Any] | None = None
-            ok_port: int | None = None
-            pid = 0
+            route: tuple[str, int] | None = None
             note = ""
-            daemon_attempted = False
+            daemon_attempted = svc is not None
             cli_due = False
             via_cli = False
 
-            if hub is not None:
-                pid, token, port = hub
-                ports: list[int] = []
-                if self.agy_port and self.agy_port[0] == pid:
-                    ports.append(self.agy_port[1])
-                if port and port not in ports:
-                    ports.append(port)
-                if not ports:
-                    ports.extend(AntigravityQuota.listening_ports(pid))
-                src_note = "daemon 文件"
-                daemon_attempted = True
-                parsed, ok_port = AntigravityQuota.query_ports(pid, token, ports)
-                if parsed is None and self.agy_port and self.agy_port[0] == pid:
-                    extra_ports = [p for p in AntigravityQuota.listening_ports(pid) if p not in ports]
-                    if extra_ports:
-                        ports.extend(extra_ports)
-                        parsed, ok_port = AntigravityQuota.query_ports(pid, token, extra_ports)
-                note = f"{_clock()} 找到服务进程（令牌来自{src_note}），端口 {len(ports)} 个"
-            else:
-                srv = AntigravityQuota.antigravity_server()
-                if srv is not None:
-                    pid, token = srv
-                    ports = [self.agy_port[1]] if (self.agy_port and self.agy_port[0] == pid) else []
-                    for p in AntigravityQuota.listening_ports(pid):
-                        if p not in ports:
-                            ports.append(p)
-                    src_note = "启动参数"
-                    daemon_attempted = True
-                    parsed, ok_port = AntigravityQuota.query_ports(pid, token, ports)
-                    if parsed is None and self.agy_port and self.agy_port[0] == pid:
-                        extra_ports = [p for p in AntigravityQuota.listening_ports(pid) if p not in ports]
-                        if extra_ports:
-                            ports.extend(extra_ports)
-                            parsed, ok_port = AntigravityQuota.query_ports(pid, token, extra_ports)
-                    note = f"{_clock()} 找到服务进程（令牌来自{src_note}），端口 {len(ports)} 个"
+            if svc is not None:
+                cached = self.agy_route[1] if (self.agy_route and self.agy_route[0] == svc.pid) else None
+                parsed, route, tried = AntigravityQuota.ask_service(svc, cached)
+                note = f"{_clock()} {svc.note}"
+                if route is not None:
+                    note += f"，走 {route[0]} {route[1]}"
+                if tried:
+                    note += "，没通的：" + "、".join(tried)
 
             if parsed is None:
                 cli_since = time.monotonic() - getattr(self, "agy_cli_at", -1e9)
@@ -2348,7 +2685,7 @@ class CrossPetApp:
                         if parsed is not None:
                             note = f"{_clock()} （agy 命令行，{cli_ms / 1000:.1f} 秒）"
                         else:
-                            note = f"{_clock()} agy 命令行失败：{cli_err or '原因不明'}"
+                            note = (note + "；" if note else f"{_clock()} ") + f"agy 命令行失败：{cli_err or '原因不明'}"
                     elif not daemon_attempted:
                         note = f"{_clock()} 没找到 Antigravity 的服务进程（daemon/hub_*.json 和启动参数里都没有令牌，也没找到 agy 命令）"
                 elif not daemon_attempted:
@@ -2359,11 +2696,12 @@ class CrossPetApp:
                 if not self.config.get_bool("agyQuota", False):
                     self.agy_pending_force = False
                     return False
-                if parsed is not None and (ok_port is not None or via_cli):
+                if parsed is not None:
                     if note:
                         self.last_agy_note = note
                     now_ts = time.time()
-                    self.agy_port = (pid, ok_port) if (not via_cli and ok_port is not None) else None
+                    self.agy_route = (svc.pid, route) if (svc is not None and route is not None) else None
+                    self.agy_unread_since = None
                     self.agy_last = (parsed, now_ts)
                     self.agy_source = "cli" if via_cli else "daemon"
                     self.agy_live = True
@@ -2378,9 +2716,13 @@ class CrossPetApp:
                     if not keep_cli_live:
                         if note:
                             self.last_agy_note = note
-                        self.agy_port = None
+                        self.agy_route = None
                         self.agy_live = False
                         self.agy_source = None
+                        if not daemon_attempted:
+                            self.agy_unread_since = None
+                        elif self.agy_unread_since is None:
+                            self.agy_unread_since = time.monotonic()
                         self._push_agy_stale()
                         if daemon_attempted and not via_cli and why in ("daemon", "now", "front"):
                             GLib.timeout_add(2500, lambda: (self.refresh_antigravity_quota("turnEnd"), False)[1])
@@ -2397,7 +2739,8 @@ class CrossPetApp:
         if not self.config.get_bool("agyQuota", False):
             return
         if self.agy_last is None:
-            self.quota_js("gemini", "setQuota('gemini', null)")
+            unread = AntigravityQuota.unread_due(self.agy_unread_since, time.monotonic())
+            self.quota_js("gemini", "setQuota('gemini', " + ('{"unread": true}' if unread else "null") + ")")
             return
         q = dict(self.agy_last[0])
         q["source"] = "stale"
@@ -2597,16 +2940,23 @@ class CrossPetApp:
     # ---- Context Menu & Actions ----
 
     def _on_pet_click(self, cx: float, cy: float) -> None:
-        self.js(f"handleClick('pat', {cx:.1f}, {cy:.1f})")
+        counter = getattr(self, "_click_counter", None)
+        if counter is None:
+            counter = ClickCounter()
+            self._click_counter = counter
+        count = counter.record(cx, cy)
+        self.pet_clicked(count, cx, cy, self.js, counter)
 
     def _on_pet_drag_start(self) -> None:
         self.close_notebook()
         self.undock()
 
     def _on_pet_drag_end(self, shook: bool) -> None:
-        self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
         if not shook:
             self.check_dock()
+        if self.dock is None:
+            self.surface.clamp_horizontal_to_monitor()
+        self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
 
     def _on_pet_menu(self, ev: Gdk.EventButton, shift: bool) -> None:
         menu = self.build_menu(show_dev=shift)
@@ -2617,7 +2967,7 @@ class CrossPetApp:
         menu = Gtk.Menu()
         if self.latest_release is not None:
             tag, _url = self.latest_release
-            it = Gtk.MenuItem(label=f"⬆️ 有新版本 {tag}（打开发布页）")
+            it = Gtk.MenuItem(label=f"⬆️ 有新版本 {tag}，点这里下载")
             it.connect("activate", lambda _i: self.open_release())
             menu.append(it)
             menu.append(Gtk.SeparatorMenuItem())
@@ -2626,10 +2976,13 @@ class CrossPetApp:
             ("摸摸头", lambda _i: self.js("handleClick('pat')")),
             ("戳一下", lambda _i: self.js("handleClick('poke')")),
             ("我们的小本子", self.open_own_notebook),
+            ("卡册 ●" if getattr(self, "cards_badge", False) else "卡册", self.open_cards),
         ):
             it = Gtk.MenuItem(label=label)
             it.connect("activate", cb)
             menu.append(it)
+        if getattr(self, "ready", False):
+            self.refresh_cards_badge()
 
         egg_item = Gtk.MenuItem(label="召唤彩蛋")
         if self.egg_allowed:
@@ -2663,7 +3016,7 @@ class CrossPetApp:
             call_item.set_submenu(sub)
             menu.append(call_item)
 
-        if self.codex_resets and self.current_id == "gpt":
+        if (self.codex_resets and self.current_id == "gpt") or (self.gemini_resets and self.current_id == "gemini"):
             rst = Gtk.MenuItem(label="会重置吗？")
             rst.connect("activate", lambda _i: self.js("askReset()"))
             menu.append(rst)
@@ -2716,6 +3069,9 @@ class CrossPetApp:
             dev_item = Gtk.MenuItem(label="开发者控制台…")
             dev_item.connect("activate", lambda _i: self.open_dev_console())
             menu.append(dev_item)
+            cards_test_item = Gtk.MenuItem(label="卡册（测试模式）")
+            cards_test_item.connect("activate", self.open_cards_test)
+            menu.append(cards_test_item)
 
         reset_item = Gtk.MenuItem(label="回到右下角")
         reset_item.connect("activate", lambda _i: self.reset_position())
@@ -2776,9 +3132,11 @@ class CrossPetApp:
         self.set_user_hidden(not self.concealed)
 
     def set_user_hidden(self, hidden: bool) -> None:
-        if hidden == self.user_hidden and (hidden or not self.hidden_for_fullscreen):
+        standby = getattr(self, "agent_standby", False)
+        if hidden == self.user_hidden and (hidden or (not self.hidden_for_fullscreen and not standby)):
             return
         self.user_hidden = hidden
+        self.agent_standby = False
         if hidden:
             self.close_notebook()
         else:
@@ -2848,6 +3206,8 @@ class CrossPetApp:
             if tab:
                 eval_js(self.settings_web, f"showTab({_js_quote(tab)})")
             self.settings_win.present()
+            self.apply_hidden_state()
+            self.apply_layer()
             return
         self.pending_settings_tab = tab
 
@@ -2861,6 +3221,8 @@ class CrossPetApp:
         def on_close() -> None:
             self.settings_win = None
             self.settings_web = None
+            self.apply_hidden_state()
+            self.apply_layer()
 
         self.settings_win, self.settings_web = self._open_secondary(
             "CrossPet 设置",
@@ -2873,12 +3235,227 @@ class CrossPetApp:
             on_load,
             on_close,
         )
+        self.apply_hidden_state()
+        self.apply_layer()
 
     def open_character_page(self) -> None:
         self.open_settings_at("character")
 
     def open_feedback(self) -> None:
         self.open_settings_at("feedback")
+
+    # ---- Cards (卡册) ----
+
+    @property
+    def cards_file(self) -> Path:
+        return self.root / "cards.json"
+
+    def save_cards_file(self, store: dict[str, Any]) -> None:
+        self._save_json_file(self.cards_file, store)
+
+    def saved_cards_json(self) -> str:
+        try:
+            raw = self.cards_file.read_text(encoding="utf-8")
+            obj = json.loads(raw)
+            if isinstance(obj, dict):
+                return raw
+        except (OSError, ValueError):
+            pass
+        return "null"
+
+    def card_sets(self) -> list[dict[str, Any]]:
+        cards_dir = self.root / "cards"
+        if not cards_dir.is_dir():
+            return []
+        out: list[dict[str, Any]] = []
+        try:
+            names = sorted(p.name for p in cards_dir.iterdir() if p.is_dir())
+        except OSError:
+            return []
+        for name in names:
+            try:
+                obj = json.loads((cards_dir / name / "cards.json").read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                continue
+            if isinstance(obj, dict):
+                out.append({"id": name, "base": f"../cards/{name}/", "data": obj})
+        return out
+
+    def cards_installed(self, sets: list[dict[str, Any]]) -> dict[str, str]:
+        cards_dir = self.root / "cards"
+        installed: dict[str, str] = {}
+        for item in sets:
+            sid = item.get("id")
+            if isinstance(sid, str):
+                ver = PackStore.installed_version(cards_dir / sid)
+                if ver:
+                    installed[sid] = ver
+        return installed
+
+    def cards_payload(self) -> dict[str, Any]:
+        sets = self.card_sets()
+        payload: dict[str, Any] = {
+            "sets": sets,
+            "installed": self.cards_installed(sets),
+            "app": self.version,
+            "spriteBase": "../",
+            "names": dict(getattr(self, "display_names", {}) or {}),
+            "lang": lang.current(),
+            "test": bool(getattr(self, "cards_test", False)),
+        }
+        cid = getattr(self, "current_id", None)
+        accents = getattr(self, "accents", {}) or {}
+        if cid and cid in accents:
+            payload["accent"] = accents[cid]
+        return payload
+
+    def _cards_window_title(self, test: bool | None = None) -> str:
+        is_test = bool(getattr(self, "cards_test", False)) if test is None else test
+        base = lang.t("CrossPet 卡册")
+        return f"{base} · {lang.t('测试模式')}" if is_test else base
+
+    def fetch_cards_index(self) -> None:
+        name = PackDownloader.cards_index_name(self.version)
+        url = f"{PackDownloader.base_url(self.REPO_SLUG)}/packs/{name}"
+
+        def worker() -> None:
+            result_json = "null"
+            try:
+                req = urllib.request.Request(url, headers={"User-Agent": "CrossPet-Linux"})
+                with PackDownloader.open_url(req, timeout=15) as resp:
+                    if getattr(resp, "status", 200) == 200:
+                        obj = json.loads(resp.read().decode("utf-8"))
+                        if isinstance(obj, dict):
+                            result_json = json.dumps(obj, ensure_ascii=False)
+            except Exception:
+                result_json = "null"
+
+            def deliver() -> bool:
+                if result_json == "null":
+                    app_log(f"弹包索引 {name} 取不到")
+                wv = getattr(self, "cards_web", None)
+                if wv is not None:
+                    eval_js(wv, f"setCardsIndex({result_json})")
+                return False
+
+            GLib.idle_add(deliver)
+
+        threading.Thread(target=worker, name="crosspet-cards-index", daemon=True).start()
+
+    def cards_pack_changed(self, m: dict[str, Any]) -> None:
+        sid = m.get("id") if isinstance(m.get("id"), str) else ""
+        state = m.get("state") if isinstance(m.get("state"), str) else ""
+        if state != "downloading":
+            app_log(f"弹包 {sid}：{state} {m.get('error') or ''}")
+        states = getattr(self, "cards_pack_states", None)
+        if states is None:
+            states = {}
+            self.cards_pack_states = states
+        if sid:
+            states[sid] = m
+        wv = getattr(self, "cards_web", None)
+        if wv is None:
+            return
+        if state == "done":
+            eval_js(wv, f"setCards({json.dumps(self.cards_payload(), ensure_ascii=False)})")
+        eval_js(wv, f"packState({json.dumps(m, ensure_ascii=False)})")
+
+    def open_cards(self, _item: Any = None) -> None:
+        self.show_cards(test=False)
+
+    def open_cards_test(self, _item: Any = None) -> None:
+        self.show_cards(test=True)
+
+    def show_cards(self, test: bool) -> None:
+        win = getattr(self, "cards_win", None)
+        if win is not None and bool(getattr(self, "cards_test", False)) != test:
+            win.destroy()
+            self.cards_win = None
+            self.cards_web = None
+            win = None
+        self.cards_test = test
+        if win is not None:
+            win.present()
+            self.apply_hidden_state()
+            self.apply_layer()
+            return
+
+        def on_load(_wv: WebKit2.WebView) -> None:
+            self.apply_hidden_state()
+            self.apply_layer()
+
+        def on_close() -> None:
+            self.cards_win = None
+            self.cards_web = None
+            self._get_sounds().stop("cardSounds")
+            self.apply_hidden_state()
+            self.apply_layer()
+            self.refresh_cards_badge()
+
+        self.cards_win, self.cards_web = self._open_secondary(
+            self._cards_window_title(test),
+            "crosspet-cards",
+            960,
+            self._fit_height(700),
+            "web/cards.html",
+            "cards",
+            self.handle_cards,
+            on_load,
+            on_close,
+        )
+        try:
+            self.cards_win.set_size_request(720, 520)
+            self.cards_web.set_background_color(Gdk.RGBA(0x15 / 255.0, 0x13 / 255.0, 0x1A / 255.0, 1.0))
+        except Exception:
+            pass
+        try:
+            self.cards_win.connect(
+                "notify::is-active",
+                lambda *_a: (self.apply_hidden_state(), self.apply_layer()),
+            )
+        except Exception:
+            pass
+        self.apply_hidden_state()
+        self.apply_layer()
+
+    def handle_cards(self, body: Any) -> None:
+        if not isinstance(body, dict):
+            return
+        wv = getattr(self, "cards_web", None)
+        if wv is None:
+            return
+        snd = body.get("cardSound")
+        if isinstance(snd, str):
+            self._get_sounds().card(snd, self.root)
+            return
+        if body.get("cardsReady") is True:
+            states = getattr(self, "cards_pack_states", {}) or {}
+            parts = [
+                f"restoreCards({self.saved_cards_json()})",
+                f"setCards({json.dumps(self.cards_payload(), ensure_ascii=False)})",
+            ]
+            for sid in sorted(states):
+                parts.append(f"packState({json.dumps(states[sid], ensure_ascii=False)})")
+            eval_js(wv, "; ".join(parts))
+        if not bool(getattr(self, "cards_test", False)) and isinstance(body.get("cardsStore"), dict):
+            self.save_cards_file(body["cardsStore"])
+        if body.get("cardsIndex") is True:
+            self.fetch_cards_index()
+        pack_get = body.get("packGet")
+        if isinstance(pack_get, dict) and pack_get.get("kind") == "cards":
+            self.card_packs.get(pack_get)
+        pack_cancel = body.get("packCancel")
+        if isinstance(pack_cancel, dict) and pack_cancel.get("kind") == "cards" and isinstance(pack_cancel.get("id"), str):
+            self.card_packs.cancel("cards", pack_cancel["id"])
+
+    def refresh_cards_badge(self) -> None:
+        if not getattr(self, "ready", False):
+            return
+
+        def on_res(val: Any) -> None:
+            self.cards_badge = val is True
+
+        self.js("typeof cardsBadge === 'function' && cardsBadge()", on_res)
 
     def open_dev_console(self) -> None:
         if self.dev_win is not None:
@@ -2978,11 +3555,16 @@ class CrossPetApp:
             "showName": self.show_name,
             "showMinis": self.show_minis,
             "minisFrom": self.minis_from,
+            "miniSlots": self.mini_slots,
+            "miniSkip": self.mini_skip,
             "eggs": self.eggs_enabled,
             "hideFullscreen": self.hide_in_fullscreen,
             "aura": self.aura_mode,
             "followApps": self.follow_apps,
             "followEvents": self.follow_events,
+            "followAgentVisibility": self.follow_agent_visibility,
+            "hermesFallback": self.hermes_fallback,
+            "appClick": self.app_click_mode,
             "gptQuota": self.config.get_bool("gptQuota", False),
             "agyQuota": self.config.get_bool("agyQuota", False),
             "agyQuotaMode": self.agy_quota_mode,
@@ -2992,6 +3574,8 @@ class CrossPetApp:
             "dsQuota": self.ds_quota_enabled,
             "quotaAggregate": self.quota_aggregate,
             "codexResets": self.codex_resets,
+            "geminiResets": self.gemini_resets,
+            "randomOutfit": self.random_outfit,
             "peakStyle": self.peak_style,
             "quotaStyle": self.quota_style,
             "peakSkins": self.peak_skins,
@@ -2999,6 +3583,9 @@ class CrossPetApp:
             "lang": lang.current(),
             "powerSave": self.power_save,
             "noSleep": self.no_sleep,
+            "taskSound": self.config.get_bool("taskSound", False),
+            "askSound": self.config.get_bool("askSound", False),
+            "cardSounds": self.config.get_bool("cardSounds", True),
             "sitRemind": self.config.get_bool("sitRemind", False),
             "sitEvery": self.break_every("sitEvery", 45),
             "waterRemind": self.config.get_bool("waterRemind", False),
@@ -3009,7 +3596,9 @@ class CrossPetApp:
             "aiAutostart": self.ai_autostart,
             "multiPets": self.multi_pets_on,
             "petsRest": self.pets_rest,
+            "appTargets": self.app_targets,
             "mainPet": self.main_pet,
+            "soloPet": self.solo_pet,
             "friendship": self.friendship_rows,
             "character": self.current_id or (self.character_ids[0] if self.character_ids else ""),
             "characters": chars_list,
@@ -3020,6 +3609,8 @@ class CrossPetApp:
             state["hotkeyNote"] = hotkey_note
         if self.latest_release is not None:
             state["update"] = self.latest_release[0]
+            state["updateManual"] = True
+            state["updateNote"] = "在发布页下载新版，或从源码目录运行 ./update.sh 更新，设置、角色和 AI 接入都保留。"
         if self.integrated is not None and self.integrate_script is not None:
             seen = self.last_seen
             now = time.time()
@@ -3076,6 +3667,11 @@ class CrossPetApp:
                 on = bool(val)
                 self.config.set("showName", on)
                 self.js(f"setShowName({str(on).lower()})")
+            elif key in ("cardSounds", "taskSound", "askSound"):
+                on = bool(val)
+                self.config.set(key, on)
+                if not on:
+                    self._get_sounds().stop(key)
             elif key == "showMinis":
                 on = bool(val)
                 self.config.set("showMinis", on)
@@ -3093,6 +3689,16 @@ class CrossPetApp:
                 self.config.set("followApps", bool(val))
             elif key == "followEvents":
                 self.config.set("followEvents", bool(val))
+            elif key == "followAgentVisibility":
+                on = bool(val)
+                self.config.set("followAgentVisibility", on)
+                if not on:
+                    self.set_agent_standby(False)
+                self.push_agent_presence()
+            elif key == "hermesFallback" and isinstance(val, str) and (val == "" or val in self.character_ids):
+                self._save_json_file(self.hermes_file, {"character": val})
+            elif key == "appClick" and isinstance(val, str) and val in ("off", "double", "single"):
+                self.config.set("appClick", val)
             elif key == "hideFullscreen":
                 self.config.set("hideFullscreen", bool(val))
                 self.check_fullscreen()
@@ -3130,6 +3736,12 @@ class CrossPetApp:
                 self.companions_js(f"setLanguage({_js_quote(lang.current())})")
                 if self.settings_win is not None:
                     self.settings_win.set_title(lang.t("CrossPet 设置"))
+                if self.dev_win is not None:
+                    self.dev_win.set_title(lang.t("CrossPet 开发者控制台"))
+                if getattr(self, "cards_win", None) is not None:
+                    self.cards_win.set_title(self._cards_window_title())
+                if getattr(self, "cards_web", None) is not None:
+                    eval_js(self.cards_web, f"setLanguage({_js_quote(lang.current())})")
                 self.tray.refresh_menu()
             elif key == "powerSave":
                 on = bool(val)
@@ -3155,6 +3767,20 @@ class CrossPetApp:
                 on = bool(val)
                 self.config.set("codexResets", on)
                 self.js(f"setCodexResets({str(on).lower()})")
+            elif key == "geminiResets":
+                on = bool(val)
+                self.config.set("geminiResets", on)
+                self.js(f"setGeminiResets({str(on).lower()})")
+            elif key == "randomOutfit":
+                on = bool(val)
+                self.config.set("randomOutfit", on)
+                self.js(f"setRandomOutfit({str(on).lower()})")
+            elif key == "miniSkip":
+                self.config.set("miniSkip", self.clean_mini_skip(val))
+                self.js(f"setMiniSkip({json.dumps(self.mini_skip, ensure_ascii=False)})")
+            elif key == "miniSlots":
+                self.config.set("miniSlots", self.clean_mini_slots(val))
+                self.js(f"setMiniSlots({json.dumps(self.mini_slots, ensure_ascii=False)})")
             elif key == "peakSkins":
                 self.config.set("peakSkins", self.clean_peak_skins(val))
                 self.js(f"setPeakSkins({self.peak_skins_json})")
@@ -3194,6 +3820,15 @@ class CrossPetApp:
                 self.wear(cid, skin)
                 self.switch_to(cid, why="skin", via=skin)
                 self.push_settings()
+        elif cmd == "listApps":
+            self.send_installed_apps()
+        elif cmd == "pickApp":
+            if isinstance(msg.get("character"), str):
+                self.pick_app(msg["character"])
+        elif cmd == "appTarget":
+            if isinstance(msg.get("character"), str):
+                self.set_app_target(msg["character"], msg.get("app"))
+                self.push_settings()
         elif cmd == "rename":
             cid = msg.get("id")
             if isinstance(cid, str) and cid in self.character_ids:
@@ -3215,12 +3850,19 @@ class CrossPetApp:
             name = msg.get("name")
             if name == "update":
                 self.open_release()
+            elif name == "previewCardSound":
+                cue = msg.get("cue") if isinstance(msg.get("cue"), str) else "ssr"
+                self._get_sounds().card(cue, self.root, preview=True)
+            elif name in ("previewTaskSound", "previewAskSound"):
+                self.play_task_sound(name == "previewAskSound", preview=True)
             elif name == "checkUpdate":
                 self.check_for_update(manual=True)
             elif name == "openCharacters":
                 self._open_external(str(self.characters_dir))
             elif name == "openCodexResets":
                 self._open_external("https://codex-resets.com")
+            elif name == "openGeminiResets":
+                self._open_external("https://gemini-resets.com")
             elif name == "openData":
                 self._open_external(str(self.root))
             elif name == "openReleases":
@@ -3368,6 +4010,7 @@ class CrossPetApp:
                 out[sid] = (
                     f"因全屏收着 {'是' if self.hidden_for_fullscreen else '否'}，"
                     f"快捷键藏着 {'是' if self.user_hidden else '否'}，"
+                    f"等待 AI {'是' if getattr(self, 'agent_standby', False) else '否'}，"
                     f"从菜单退出的标记 {'有' if self.user_quit_flag.exists() else '无'}，"
                     f"全屏时被叫出来 {'是' if self.fullscreen_override else '否'}"
                 )
@@ -3389,7 +4032,7 @@ class CrossPetApp:
             elif sid == "settings":
                 skins = self.config.get_dict("skins")
                 out[sid] = (
-                    f"跟随前台 {'开' if self.follow_apps else '关'}，跟随事件 {'开' if self.follow_events else '关'}，"
+                    f"跟随前台 {'开' if self.follow_apps else '关'}，跟随事件 {'开' if self.follow_events else '关'}，固定一个角色 {self.solo_pet or '无'}，"
                     f"AI 干活自动出现 {'开' if self.ai_autostart else '关'}，衣服 {skins or '无'}，"
                     f"省电 {'开' if self.power_save else '关'}，彩蛋 {'开' if self.eggs_enabled else '关'}"
                 )
@@ -3555,7 +4198,8 @@ class CrossPetApp:
             fresh = (self.latest_release is None) or (self.latest_release[0] != tag)
             self.latest_release = (tag, page)
             if fresh or manual:
-                self.js(f"notifyUpdate({_js_quote(tag)})")
+                msg = f"有新版本 {tag} 啦～右键菜单里点「点这里下载」，或在源码目录运行 ./update.sh 更新"
+                self.js(f"notifyUpdate({_js_quote(tag)}, {_js_quote(msg)})")
             self.push_settings()
             self.tray.refresh_menu()
         elif manual:

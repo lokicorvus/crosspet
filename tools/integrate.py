@@ -10,6 +10,8 @@
 - 只添加 CrossPet 自己的条目，不动你原有的配置；卸载只删 CrossPet 的条目
 - 识别 CrossPet 条目的标记：命令里含 crosspet-hook.py，或插件 id 为 crosspet
 """
+from __future__ import annotations
+
 import json
 import re
 import os
@@ -443,6 +445,17 @@ def _indent(line: str) -> int:
     return len(line) - len(line.lstrip())
 
 
+def dsh_item_end(lines: list, i: int) -> int:
+    """第 i 行开头的那一项到哪结束（返回最后一行的下一行）：比它缩进深的都是它的，包括 config 里的列表；
+    中间的空行不算结束（手改时常空一行，#55），项尾后面的空行不算它的"""
+    end = j = i + 1
+    while j < len(lines) and (not lines[j].strip() or _indent(lines[j]) > _indent(lines[i])):
+        j += 1
+        if lines[j - 1].strip():
+            end = j
+    return end
+
+
 def dsh_strip(text: str) -> str:
     """去掉 CrossPet 自己写进 cordis.patch.yml 的那几行，别的一行不动。
     Harness 加服务商等配置时会写到文件末尾，也就是我们这段的两行注释中间（甚至挂在我们的 - insert: 下面），
@@ -456,11 +469,7 @@ def dsh_strip(text: str) -> str:
             if s.startswith(DSH_BLOCK_START) and i > 0 and not lines[i - 1].strip():
                 drop.add(i - 1)   # 接入时在这段前面空的那一行
         elif re.fullmatch(r"-\s+id:\s*['\"]?crosspet['\"]?", s):
-            body = [i]
-            j = i + 1
-            while j < len(lines) and lines[j].strip() and _indent(lines[j]) > _indent(line) and not lines[j].lstrip().startswith("-"):
-                body.append(j)
-                j += 1
+            body = range(i, dsh_item_end(lines, i))
             if not any(DSH_PLUGIN_NAME in lines[k] for k in body):
                 continue
             drop.update(body)
@@ -476,6 +485,22 @@ def dsh_strip(text: str) -> str:
             drop.add(k)
     out = "\n".join(l for i, l in enumerate(lines) if i not in drop).rstrip("\n")
     return out + "\n" if out.strip() else ""
+
+
+def dsh_item_extra(text: str) -> list:
+    """我们那一项里 id、name 以外用户自己加的行（config: 下的 officialProviders、lowBalance……），
+    缩进换算成 DSH_BLOCK 里的位置。更新插件时整段重写，靠它把这些配置原样带回去（#55）"""
+    lines = text.split("\n")
+    for i, line in enumerate(lines):
+        if not re.fullmatch(r"-\s+id:\s*['\"]?crosspet['\"]?", line.strip()):
+            continue
+        body = lines[i + 1:dsh_item_end(lines, i)]
+        if not any(DSH_PLUGIN_NAME in l for l in body):
+            continue
+        shift = 4 - _indent(line)   # DSH_BLOCK 里「- id: crosspet」缩进 4
+        extra = [l for l in body if not re.fullmatch(r"name:\s*['\"]?" + re.escape(DSH_PLUGIN_NAME) + r"['\"]?", l.strip())]
+        return [" " * max(0, _indent(l) + shift) + l.lstrip() if l.strip() else "" for l in extra]
+    return []
 
 
 def dsh_units(text: str) -> list:
@@ -555,7 +580,14 @@ def make_link(link: Path, target: Path) -> None:
 def remove_link(link: Path) -> None:
     """只拆链接本身，绝不顺着链接删到插件本体。"""
     if link.is_symlink() or (hasattr(os.path, "isjunction") and os.path.isjunction(link)):
-        os.rmdir(link) if os.name == "nt" and link.is_dir() else link.unlink()
+        if os.name != "nt":
+            link.unlink()
+            return
+        # 不能先问 link.is_dir()：那要穿过联接去看另一头，Setup 安装器带着 RedirectionGuard 时会被 Windows 拦下（WinError 448）
+        try:
+            os.rmdir(link)
+        except NotADirectoryError:   # 指向文件的软链接
+            link.unlink()
     elif link.exists():
         if link.is_dir():
             shutil.rmtree(link)
@@ -583,6 +615,7 @@ def deepseek(install: bool) -> None:
     pkg = load_json(pkg_path)
     deps = pkg.setdefault("dependencies", {})
     patch = patch_path.read_text(encoding="utf-8") if patch_path.exists() else ""
+    extra = dsh_item_extra(patch)   # 用户在我们这一项里加的配置（officialProviders 等），重写时带回去
     patch = dsh_restore(dsh_strip(patch), patch_path)   # 先去掉旧的那几行（只去我们自己的）；找回要赶在下面备份删掉老备份之前
     if install:
         if DSH_PLUGIN_DIR.exists():
@@ -601,8 +634,11 @@ def deepseek(install: bool) -> None:
         link.parent.mkdir(parents=True, exist_ok=True)
         remove_link(link)
         make_link(link, DSH_PLUGIN_DIR)
-        patch = patch.rstrip("\n") + "\n" + DSH_BLOCK
+        block = DSH_BLOCK.replace(DSH_BLOCK_END, "".join(l + "\n" for l in extra) + DSH_BLOCK_END) if extra else DSH_BLOCK
+        patch = patch.rstrip("\n") + "\n" + block
         print(f"  已安装插件到 {DSH_PLUGIN_DIR}")
+        if extra:
+            print("  保留了插件配置（config）里你自己加的设置")
     else:
         deps.pop(DSH_PLUGIN_NAME, None)
         remove_link(link)
@@ -1126,7 +1162,7 @@ def hermes(install: bool) -> None:
         print(f"  已删除 {HERMES_PLUGIN}")
     if install:
         if ok:
-            print(f"  已在 {HERMES_CONFIG} 里启用插件 crosspet → 新开的 Hermes 会话生效；按当前模型换角色，没有对应角色的模型由当前角色来演")
+            print(f"  已在 {HERMES_CONFIG} 里启用插件 crosspet → 新开的 Hermes 会话生效，按当前模型换角色。认不出的模型默认由当前角色来演")
         else:
             print("  ！没能自动启用插件，请运行一次：hermes plugins enable crosspet")
 
@@ -1815,9 +1851,16 @@ if __name__ == "__main__":
     elif len(sys.argv) == 2 and sys.argv[1] == "status":
         status()
     elif len(sys.argv) == 2 and sys.argv[1] == "refresh":
+        failed = []
         for t in installed():
             print(f"更新 {t}：")
-            TARGETS[t](True)
+            try:
+                TARGETS[t](True)
+            except Exception as e:   # 一个 AI 出错不能连累后面的
+                failed.append(t)
+                print(f"  更新失败：{type(e).__name__}: {e}")
+        if failed:
+            sys.exit(f"这些没更新成功：{'、'.join(failed)}")
     elif len(sys.argv) == 2 and sys.argv[1] == "heal":   # 给桌宠用：被别的工具冲掉的接回去，输出接回去的目标（JSON 数组）
         print(json.dumps(heal()))
     elif len(sys.argv) == 3 and sys.argv[1] in ("install", "uninstall") and sys.argv[2] in TARGETS:

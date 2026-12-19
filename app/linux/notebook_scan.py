@@ -17,7 +17,8 @@ def _millis(s: Any) -> int | None:
     if not isinstance(s, str) or not s:
         return None
     try:
-        dt = datetime.fromisoformat(s)
+        # Python 3.10 及更早版本不接受 UTC 时间戳结尾的 Z。
+        dt = datetime.fromisoformat(s[:-1] + "+00:00" if s.endswith("Z") else s)
         return int(round(dt.timestamp() * 1000))
     except ValueError:
         return None

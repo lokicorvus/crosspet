@@ -4,7 +4,8 @@
 @property --aura { syntax: '<color>'; inherits: true; initial-value: #ffd9b0; }
 /* --k：文字区域（气泡、名牌、额度）相对人物再放大多少，外壳调 setSizes 设；锁着时 1 */
 :root { --aura: #ffd9b0; --aura-o: .35; --k: 1; }
-html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; cursor: default;
+/* refit 放大画布时 transform 不撑开布局，裁剪范围要覆盖实际视口（#98）。 */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; cursor: default;
   font-family: -apple-system, "PingFang SC", sans-serif; }
 /* 从下往上排：底栏（名牌 + 额度）固定高度贴着窗口底边，人物在它上面，气泡从人物头顶往上长。
    这样名牌开关、额度有几行、台词有多长，人物都不挪位置，额度也不会被长台词挤出窗口
@@ -26,6 +27,12 @@ html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-
   border: calc(1.5px * var(--k)) solid var(--accent, #e0b48a); color: #4a2418; font-size: calc(13px * var(--k)); line-height: 1.3; text-align: center;
   box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: opacity .3s; white-space: nowrap; }
 #newsCard.hidden { opacity: 0; visibility: hidden; }
+/* 和她一起挣到的卡包：冒在头顶右侧，点一下打开卡册（packGift）。不占排版、不盖住气泡 */
+#packGift { position: absolute; z-index: 4; right: 0; top: 8%; width: calc(44px * var(--k)); aspect-ratio: 2 / 3; cursor: pointer;
+  transition: opacity .3s; animation: float 2.6s ease-in-out infinite; }
+#packGift img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(5px * var(--k)); box-shadow: 0 2px 8px rgba(0,0,0,.3); display: block; }
+#packGift.hidden { opacity: 0; visibility: hidden; animation: none; }
+@media (prefers-reduced-motion: reduce) { #packGift { animation: none; } }
 #newsCard .btns { display: flex; justify-content: center; gap: calc(10px * var(--k)); }
 #newsCard button { font: inherit; font-size: calc(12px * var(--k)); border: none; background: none; color: #998; padding: 0 calc(6px * var(--k)); min-height: calc(22px * var(--k)); cursor: pointer; }
 #newsCard button.go { color: #c8792f; font-weight: 600; }
@@ -61,8 +68,14 @@ html.aura-off #aura, html.aura-off .aura-rings { display: none; }
 #body img#blink { transition: none; }
 #body img:not([src]), #body img[src=""] { visibility: hidden; }   /* 还没换上立绘：WebKit 会给没图的 img 画一圈灰框（额外那只刚开窗口时闪一下） */
 #fx { position: absolute; inset: 0; transition: opacity .3s; pointer-events: none; }
+/* WebView2 只合成星星所在图层的透明度。与原 SVG 同尺寸，避免单独合成带缩放的 path 时边缘移位。 */
+@keyframes twinkle { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
+.idle-star { position: absolute; inset: 0; animation: twinkle 3s linear infinite both; }
+/* 用户开启省电时沿用 30 帧。每半个闪烁周期为 1.5 秒，正常模式始终连续插值。 */
+#fx.save .idle-star { animation-timing-function: steps(45, end); }
 /* 闲着久了：身边的特效淡出（见「特效省电」） */
 #fx.rest { opacity: 0; transition: opacity 1.2s; }
+html.tucked #fx *, html.tucked #cards *, body.parked #stage *, #fx.rest * { animation-play-state: paused; }
 /* 看不见（被挡住、锁屏）：所有动画暂停 */
 html.frozen *, html.frozen *::before, html.frozen *::after { animation-play-state: paused !important; }
 /* 多会话：每个正在干活的对话一张小卡片，放在桌宠两侧 / 四个角 */
@@ -110,6 +123,7 @@ html.tucked-art #body { animation: none !important; transform: none !important; 
 html.no-name #caption { display: none; }
 /* 额外那只：同一个角色站了两只时，名字下面一行小字标客户端（「桌面」「终端」，setRole 的 info.label） */
 #caption[data-label]:not([data-label=""])::after { content: attr(data-label); display: block; text-align: center; font-size: .78em; line-height: 1.2; opacity: .65; }
+#foot.oneline #caption::after { display: inline !important; margin-left: calc(4px * var(--k)); }   /* 底栏放不下：小字挪到名字同一行（见 footOver） */
 #quota { max-width: calc(236px * var(--k)); text-align: center; line-height: 1.35; margin-top: calc(2px * var(--k)); padding: calc(1px * var(--k)) calc(8px * var(--k));
   border-radius: calc(7px * var(--k)); background: rgba(255,255,255,.8); color: #6b4a3a; font-size: calc(10px * var(--k)); }
 #quota:empty { display: none; }
@@ -215,6 +229,7 @@ html.no-name #caption { display: none; }
     <div id="fx"></div>
     <div id="cards"><div id="more"></div></div>
     <div id="newsCard" class="hidden"><div id="newsText"></div><div class="btns"><button class="go" data-action="news-open">去看看 ›</button><button data-action="news-close">知道了</button></div></div>
+    <div id="packGift" class="hidden"><img id="packGiftImg" alt=""></div>
     <div id="poof"><i style="--dx:-60px;--dy:-30px"></i><i style="--dx:55px;--dy:-35px"></i><i style="--dx:-45px;--dy:40px"></i><i style="--dx:50px;--dy:35px"></i><i style="--dx:0;--dy:-60px"></i></div>
   </div>
   <div id="foot"><div id="caption"></div><div id="quota"></div></div>
@@ -245,16 +260,22 @@ addEventListener('error', e => {
 <script src="break-reminders.js"></script>
 <script src="whats-new.js"></script>
 <script src="peak-hours.js"></script>
+<script src="random-outfit.js"></script>
 <script src="companions.js"></script>
 <script src="friendship.js"></script>
 <script src="pair-chat.js"></script>
 <script src="pet-talk.js"></script>
 <script src="notebook-diary.js"></script>
+<script src="rewards.js"></script>
 <script src="notebook.js"></script>
 <script src="notebook-lines.js"></script>
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script>
 <script src="notebook-backfill.js"></script>
+<script src="skin-packs.js"></script>
+<script src="cards-rules.js"></script>
+<script src="cards-store.js"></script>
+<script src="cards-view.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
 //   init(manifest)          角色清单（characters/*/character.json + 立绘）
@@ -265,6 +286,8 @@ addEventListener('error', e => {
 //   setQuotaStyle(s)        额度怎么显示：'text' 文字（默认）/ 'bars' 额度条（quota-bars.js）
 //   setPeakStyle(s)         额度栏怎么显示峰谷时段：'bar' 时间条（默认）/ 'text' 一行文字 / 'off'（只对 peak-hours.js 里有规则的角色）
 //   setPeakSkins(map)       按时段换衣服的设置 { 角色: { peak: 皮肤, valley: 皮肤 } }（'' = 原版，没写 = 不换）
+//   setRandomOutfit(on)     随机换衣服：她退场以后悄悄换一套，下次出来就是新的（设置里的开关，默认关）
+//   setCodexResets(on) / setGeminiResets(on)   重置提醒（默认关）
 //   handleClick(kind)       单击 = pat（摸摸头），右键菜单「戳一下」= poke
 //   playEgg(force)          彩蛋
 //   多桌宠（设置「几个 AI 各显示一只」，默认关）：setRole、setMultiPets、setForeground、setRunning、applyClientState、
@@ -296,7 +319,6 @@ const LOCAL_LINES = {
   remindSit: ['坐好久啦，起来走走～', '站起来伸个懒腰吧！', '起来活动一下，我等你～', '腰酸了吧？起来动一动'],
   remindWater: ['喝口水吧～', '该喝水啦，咕嘟咕嘟', '杯子空了没？去倒点水', '休息一下，喝口水再继续'],
 }
-Object.assign(LOCAL_LINES, CodexResets.LINES)   // 重置提醒的默认台词（角色自己写了同名键就用角色的）
 // 新加的姿态还没画立绘时，先用哪张顶上
 const POSE_FALLBACK = { compact: 'writing', reset: 'happy', feast: 'eat', sorry: 'listening', asking: 'listening', update: 'happy', bye: 'happy',
   reset_check: 'thinking', reset_bell: 'reset', reset_hope: 'happy', reset_maybe: 'hum', reset_nope: 'sulk',   // Codex 重置提醒（见 codex-resets.js）
@@ -333,10 +355,13 @@ const clientQuitAt = {}   // 关掉了的桌面 AI 程序（客户端）→ 关�
 const char = () => manifest.characters[charId]
 // 当前角色是不是也在响应 id 这个 AI 的事件（character.json 的 reactTo；代码里叫“代演 standIn”，见 stand-in.js）：
 // 是的话它的状态 / 多会话 / 庆祝也由她来演
-const standsIn = id => StandIn.covers(manifest?.characters?.[charId]?.reactTo, charId, id)
+// 设置里「谁来演」固定了她（soloPet）：所有 AI 都算她的，和写了 "*" 一样；多桌宠开着时不生效
+const soloOn = () => role === 'main' && !multiPets.on && !!multiPets.soloPet && multiPets.soloPet === charId
+const standInSpec = () => soloOn() ? '*' : manifest?.characters?.[charId]?.reactTo
+const standsIn = id => StandIn.covers(standInSpec(), charId, id)
 const linesOf = p => (char()?.lines && char().lines[p]) || LOCAL_LINES[p]
-function framesFor(p) {
-  const c = char(); if (!c) return []
+function framesFor(p, c = char()) {
+  if (!c) return []
   for (let q = p, i = 0; q && i < 4; q = POSE_FALLBACK[q], i++) if (c.poses[q]) return c.poses[q]   // 没画的顺着替补往下找
   return c.poses.idle || c.poses.default || []
 }
@@ -376,6 +401,24 @@ setInterval(() => {
   }
 }, 2000)
 
+// Windows 的默认待机只有两颗闪星。把原路径分到同一坐标系的两个 SVG，让浏览器直接合成，
+// 不再每帧调用 setCurrentTime。只接受原有的 3 秒线性闪烁，换成其他特效仍由 refreshEffects 接管。
+function compositeIdleStars(fx) {
+  const svg = fx.firstElementChild
+  if (!svg || svg.children.length !== 2) return
+  const stars = [...svg.querySelectorAll(':scope > path > animate[attributeName="opacity"][values="0;1;0"][dur="3s"]')]
+  if (stars.length !== 2) return
+  for (const a of stars) {
+    const layer = svg.cloneNode(false), path = a.parentNode
+    layer.classList.add('idle-star')
+    layer.style.animationDelay = a.getAttribute('begin')
+    a.remove()
+    path.removeAttribute('opacity')
+    layer.appendChild(path)
+    fx.appendChild(layer)
+  }
+  svg.remove()
+}
 // instant：同一个姿态里只是数字变了（比如更新进度），直接换掉，不淡出淡入；as：这个姿态改用别的特效（见 chat）
 function setFx(p, instant, as) {
   const fx = $('fx'), owner = charId, poseAt = p, generation = characterGeneration
@@ -385,6 +428,7 @@ function setFx(p, instant, as) {
     const named = char()?.fx?.[as || p]
     const inner = !window.CrossFx || as === 'none' ? '' : named && CrossFx.named?.[named] ? CrossFx.named[named] : CrossFx.surroundings(as || p)
     fx.innerHTML = inner ? `<svg viewBox="0 0 ${CrossFx.CW} ${CrossFx.CH}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : ''
+    if (window.chrome?.webview && !named && (as || p) === 'idle') compositeIdleStars(fx)
     fx.classList.remove('hide')
   }
   if (instant) { render(); return }
@@ -413,29 +457,41 @@ function setPose(p, instant) {
 let miniHelper = null
 let showMinis = true
 let minisFrom = 'all'   // 设置：all 自己的加朋友送的（默认）/ own 只有她自己的
+let miniSlots = {}      // 设置「外观」页的六个格子：{ 角色 id: 六个小帮手 id }，自己摆过的角色才有
+let miniSkip = {}       // 设置「外观」页点格子选「不带她」：{ 角色 id: [小帮手 id] }，自动排时才看
+let miniGuest = null, miniGuestTimer   // 刚送来、还没放进格子的那个，演完送礼就退场
 function syncMini() {
   if (!window.MiniHelper || !charId) return
-  miniHelper = miniHelper || MiniHelper.attach($('figure'))
+  if (!miniHelper) {
+    miniHelper = MiniHelper.attach($('figure'))
+    miniHelper.setPaused(effectsHidden())
+  }
   if (!showMinis || egg || tucked || char()?.egg) { miniHelper.setOn(false); return }
-  miniHelper.setCrew(MiniHelper.crew(charId, { store: friendStoreRead(), manifest, today: Friendship.localDay(Date.now()), levelOf: Friendship.level, friends: minisFrom !== 'own' }))
+  miniHelper.setCrew(MiniHelper.crew(charId, { store: friendStoreRead(), manifest, today: Friendship.localDay(Date.now()), levelOf: Friendship.level, friends: minisFrom !== 'own', skip: miniSkip[charId], slots: miniSlots[charId], guest: miniGuest }))
   miniHelper.setOn(true)
   miniHelper.setMood(MiniHelper.moodOf(pose))
 }
 setInterval(syncMini, 60_000)
 // 主桌宠这边小帮手看得见：看不见时不记送礼、不演，等看得见了补演（不然那一次就白丢了）。
-// 设成「只有她自己的」时朋友送的不出来，送礼那一幕也看不到，同样先不记
-const minisVisible = () => showMinis && minisFrom !== 'own' && !tucked && !egg
+// 设成「只有她自己的」时朋友送的不出来，送礼那一幕也看不到，同样先不记（自己摆过格子的不看这一项）
+const minisVisible = () => showMinis && (minisFrom !== 'own' || !!miniSlots[charId]) && !tucked && !egg
 // 外壳调：设置里的「迷你小帮手」开关，和下面那两档（只有她自己的 / 也显示朋友送的）
 function setShowMinis(on) { showMinis = !!on; syncMini() }
 function setMinisFrom(s) { minisFrom = s === 'own' ? 'own' : 'all'; syncMini() }
 // 送礼那一幕：她身边 from 送的那个小帮手落下来鞠个躬。主桌宠自己调，额外那只由主桌宠交过来（companionCall）。
 // 先重算一次：刚升到好朋友时，那个小帮手可能还没赶上每分钟的重算
+function setMiniSkip(all) { miniSkip = all && typeof all === 'object' ? all : {}; syncMini() }
+function setMiniSlots(all) { miniSlots = all && typeof all === 'object' ? all : {}; syncMini() }
 function miniGift(from) {
+  if (miniSlots[charId]) {   // 自己摆过格子：没给新来的留位置，先站一会儿
+    miniGuest = from; clearTimeout(miniGuestTimer)
+    miniGuestTimer = setTimeout(() => { miniGuest = null; syncMini() }, 8000)
+  }
   syncMini()
   miniHelper?.gift(from)
 }
 // 名牌上的名字：设置里可以关掉（额度照常显示）
-function setShowName(on) { document.documentElement.classList.toggle('no-name', !on) }
+function setShowName(on) { document.documentElement.classList.toggle('no-name', !on); renderQuota() }   // 名牌占底栏的高度：额度放不放得下要重新看
 // 文字大小（设置里和人物大小分开调）：外壳交来人物大小、文字大小、锁没锁；这里定好文字区域放大多少（--k），
 // 把画布尺寸交回外壳去设窗口（窗口 = 画布 × 人物大小）。规则在 text-size.js；锁着时 k = 1，和以前一样
 function setSizes(size, textSize, linked) {
@@ -443,6 +499,7 @@ function setSizes(size, textSize, linked) {
   document.documentElement.style.setProperty('--k', String(L.k))
   canvasW = L.w; canvasH = L.h
   refit()
+  refitQuota()
   return JSON.stringify({ w: L.w, h: L.h, foot: L.foot })
 }
 // ---- 网页自己铺满窗口 ----
@@ -467,7 +524,7 @@ function refit() {
   box.style.transform = `translate(${fitX}px, ${fitY}px) scale(${f})`
   document.documentElement.style.setProperty('--fit-h', canvasH + 'px')
 }
-addEventListener('resize', refit)
+addEventListener('resize', () => { refit(); refitQuota() })
 // 网页坐标（getBoundingClientRect 量的）→ 画布坐标
 function toCanvas(r) { return { left: (r.left - fitX) / fit, top: (r.top - fitY) / fit, width: r.width / fit, height: r.height / fit } }
 // Windows 系统直接合成的窗口（DirectHost.cs）：网页不再隔着一层接鼠标的透明层，鼠标直接落到网页上。
@@ -492,8 +549,8 @@ function setPointerBridge(on) { pointerBridge = !!on }
     swallow(e)
     if (e.button !== 0 || !down) return
     down = null
-    const client = role === 'main' ? Companions.clickClient(mainCharacter(), claim, sessions, Date.now()) : null
-    toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
+    const client = role === 'main' ? clickedClient() : null
+    toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard, #packGift'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
   }, true)
   for (const t of ['click', 'dblclick', 'auxclick']) addEventListener(t, swallow, true)
   addEventListener('contextmenu', e => { if (!pointerBridge) return; swallow(e); toShell({ pointer: 'menu', shift: e.shiftKey }) }, true)
@@ -514,7 +571,7 @@ function hitRects() {
     const b = shownRect()
     return JSON.stringify(b ? [[b.left - 4, b.top - 4, b.width + 8, b.height + 8].map(Math.round)] : [])
   }
-  for (const id of ['body', 'bubble', 'caption', 'quota', 'newsCard']) {
+  for (const id of ['body', 'bubble', 'caption', 'quota', 'newsCard', 'packGift']) {
     const el = $(id)
     if (!el || (id === 'bubble' && el.classList.contains('hide')) || el.classList.contains('hidden')) continue
     const cs = getComputedStyle(el)
@@ -536,6 +593,7 @@ let farewellLine = null
 // 从菜单退出：挥手道别（没画 bye 立绘的先用 happy），最后一秒转身走开。
 // line 为空时说一句她自己的道别台词；ms 是外壳多久之后退出
 function farewell(line, ms = 2000) {
+  hidePackGift()
   if (multi) { const m = multi; multi = null; clearInterval(m.flipTimer); clearTimeout(m.recheck); clearTimeout(m.chatter); clearTimeout(m.sayTimer); for (const c of m.cards.values()) c.el.remove(); $('more').classList.remove('on') }
   if (!egg) {
     clearTimeout(thinkTimer); clearTimeout(stuckTimer); updatingNow = false
@@ -588,45 +646,82 @@ setInterval(() => {
   if (r.say) remindBreak(r.say)
 }, 60000)
 
-// ---- Codex 重置提醒（设置里默认关；数据来自第三方网站 codex-resets.com，判断见 codex-resets.js）----
-// 只对 GPT 生效：官方提前宣布了重置，额度下方多一行；右键「会重置吗？」（外壳调 askReset）她按预测分档回答；
-// 出现新的强预测 / 新宣布，她闲着时主动说一次。连不上那个网站时安静失败（国内网络常见）
-const RESETS_URL = 'https://codex-resets.com/api/v1/status'
-let resetsOn = false, resetsData = null, resetsAt = 0, resetsTimer = null, codexResetSeenAt = 0, resetsWaiting = false
-let devResetsSaved = null   // 开发者控制台预演中：预演前的真实开关（见 devResetsPlay）
-function setCodexResets(on) {
+// ---- 重置提醒（设置里 Codex、Gemini 各一个开关，默认关；数据来自第三方网站 codex-resets.com、gemini-resets.com，判断见 codex-resets.js）----
+// 只对 GPT、Gemini 生效，各看各的：官方宣布了重置（Gemini 多半是刚重置完），额度下方多一行；右键「会重置吗？」（外壳调 askReset）她按档回答；
+// 有新消息时，她闲着主动说一次。连不上那个网站时安静失败（国内网络常见）。
+// 联网只由主桌宠查。GPT / Gemini 站在旁边（额外那只）时，主桌宠把查到的记在共用的 localStorage 里、写明归哪只（shareResets），那只自己读来显示和说（takeResets）；
+// 她不在桌面上、开着「合并显示各家额度」时，写在主桌宠的额度表下面
+const newResets = () => ({ on: false, data: null, at: 0, timer: null, seenAt: 0, waiting: false })   // seenAt：我们自己看到额度重置的时间（秒）
+const resets = Object.fromEntries(Object.keys(CodexResets.SITES).map(id => [id, newResets()]))
+let devResetsSaved = null   // 开发者控制台预演中：{ id, on } 预演前的真实开关（见 devResetsPlay）
+const resetsRehearsing = id => devResetsSaved?.id === id
+const setCodexResets = on => setResets('gpt', on)
+const setGeminiResets = on => setResets('gemini', on)
+function setResets(id, on) {
   if (role !== 'main') return   // 额外那只不查、不提醒（只该做一次的事，见「多桌宠」）
-  resetsOn = !!on
-  clearTimeout(resetsTimer)
-  if (!resetsOn) { resetsData = null; resetsAt = 0; renderQuota(); return }
-  pollResets()
+  const s = resets[id]
+  s.on = !!on
+  clearTimeout(s.timer)
+  if (!s.on) { s.data = null; s.at = 0; renderQuota(); shareResets(); return }
+  shareResets()   // 上次退出时留下的先换掉
+  pollResets(id)
 }
-// 查一次：成功更新 resetsData。返回 { ok: 这次查到了没有, wait: 下次多久后再查（毫秒）}。
+const RESETS_SHARED = 'crosspet-resets-shared'
+let resetsShared = null   // 上次写的 / 读到的那份（原文），没变就不动
+const resetsPet = id => (role === 'main' && id !== mainCharacter() && companionsState?.pets.find(p => p.character === id && p.quota)?.id) || null   // 归哪只额外的显示
+function shareResets() {
+  if (role !== 'main') return
+  const out = {}
+  for (const [id, s] of Object.entries(resets)) if (s.on && !resetsRehearsing(id)) out[id] = { data: s.data, seenAt: s.seenAt, pet: resetsPet(id) }
+  const raw = JSON.stringify(out)
+  if (raw === resetsShared) return
+  resetsShared = raw
+  try { localStorage.setItem(RESETS_SHARED, raw) } catch {}
+  renderQuota()   // 她刚站出来 / 刚走：主桌宠额度表下面那行跟着收起 / 出来
+}
+function takeResets() {
+  if (role !== 'companion' || !resets[charId] || leavingNow || document.body.classList.contains('parked')) return
+  let raw = null
+  try { raw = localStorage.getItem(RESETS_SHARED) } catch {}
+  const key = charId + (raw || '')
+  if (key !== resetsShared) {
+    resetsShared = key
+    let mine = null
+    try { mine = JSON.parse(raw)?.[charId] } catch {}
+    const s = resets[charId], on = !!mine && !!roleInfo?.id && mine.pet === roleInfo.id
+    Object.assign(s, { on, data: on ? mine.data : null, seenAt: on ? mine.seenAt || 0 : 0 })
+    renderQuota()
+  }
+  announceReset()
+}
+setInterval(() => { if (role === 'main') shareResets(); else takeResets() }, 5000)
+// 查一次：成功更新 data。返回 { ok: 这次查到了没有, wait: 下次多久后再查（毫秒）}。
 // 失败时保留上次查到的（额度下方那一行、主动提醒照用：官方宣布不会因为断网就失效），但问她时照实说连不上
-async function fetchResets() {
-  if (role !== 'main') return { ok: false, wait: 10 * 60 * 1000 }
-  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000)
+async function fetchResets(id) {
+  const s = resets[id], ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 10000)
   const fail = { ok: false, wait: 10 * 60 * 1000 }
   try {
-    const r = await fetch(RESETS_URL, { signal: ctl.signal, cache: 'no-store' })
+    const r = await fetch(CodexResets.SITES[id].url, { signal: ctl.signal, cache: 'no-store' })
     if (r.status === 429) return { ok: false, wait: (parseInt(r.headers.get('Retry-After'), 10) || 1800) * 1000 }
     if (!r.ok) return fail
-    const d = CodexResets.parse(await r.json())
+    const d = CodexResets.parse(await r.json(), id)
     if (!d) return fail
     // 查的途中关了开关、或开发者控制台正在用假数据预演（开始预演前发出的查询这时才回来）：不写回
-    if (resetsOn && !devResetsSaved) { resetsData = d; resetsAt = Date.now() }
+    if (s.on && !resetsRehearsing(id)) { s.data = d; s.at = Date.now() }
     return { ok: true, wait: 30 * 60 * 1000 }
   } catch { return fail } finally { clearTimeout(timer) }
 }
-async function pollResets() {
+async function pollResets(id) {
   if (role !== 'main') return
-  clearTimeout(resetsTimer)
-  const { wait } = await fetchResets()
-  if (!resetsOn || devResetsSaved) return   // 关了，或正在预演（演完 devResetsDone 会重新开始查）
+  const s = resets[id]
+  clearTimeout(s.timer)
+  const { wait } = await fetchResets(id)
+  if (!s.on || resetsRehearsing(id)) return   // 关了，或正在预演（演完 devResetsDone 会重新开始查）
   renderQuota()
+  shareResets()
   announceReset()
-  clearTimeout(resetsTimer)   // 查的途中问她时可能已经续过一个定时：只留一个
-  resetsTimer = setTimeout(pollResets, wait)
+  clearTimeout(s.timer)   // 查的途中问她时可能已经续过一个定时：只留一个
+  s.timer = setTimeout(() => pollResets(id), wait)
 }
 function resetsTold(add) {
   let list = []
@@ -636,11 +731,11 @@ function resetsTold(add) {
 }
 // 挑一句台词填空：句子里用到的数据（概率、窗口……）这次没有，就只挑不含它的句子（角色的都不行就退回默认句，见 usableLines）
 function pickLine(key, vars) {
-  return CodexResets.fill(pick(CodexResets.usableLines(linesOf(key), key, vars)), vars)
+  return CodexResets.fill(pick(CodexResets.usableLines(linesOf(key), key, vars, charId)), vars)
 }
 // data：按哪份数据回答（null = 连不上那个网站）
-function tellReset(data = resetsData) {
-  const a = CodexResets.answer(data, Date.now() / 1000, codexResetSeenAt)
+function tellReset(data = resets[charId]?.data) {
+  const a = CodexResets.answer(data, Date.now() / 1000, resets[charId]?.seenAt)
   show(a.pose, true)
   say(pickLine(a.key, a.vars))
   clearTimeout(revertTimer)
@@ -648,66 +743,74 @@ function tellReset(data = resetsData) {
 }
 // 右键「会重置吗？」：先想一下，每次都现查（是你点的、不常点，查一次不费事）；这次没查到就照实说连不上，不拿旧结果顶替
 async function askReset() {
-  if (role !== 'main') return
-  if (!resetsOn || charId !== 'gpt' || egg || characterTimer) return
+  const id = charId, s = resets[id]
+  if (!s?.on || egg || characterTimer) return
   const generation = characterGeneration
   clearTimeout(revertTimer)
   show('reset_check', true)   // 刷手机查一下（没画就是 thinking）
   say(pick(linesOf('thinking') || ['……']))
   const started = Date.now()
   let ok = true
-  if (!devResetsSaved) {   // 开发者控制台预演：用它给的假数据，不联网
-    const r = await fetchResets()
+  if (!resetsRehearsing(id)) {   // 开发者控制台预演：用它给的假数据，不联网
+    const r = await fetchResets(id)
     ok = r.ok
-    if (resetsOn) { clearTimeout(resetsTimer); resetsTimer = setTimeout(pollResets, r.wait); renderQuota() }   // 问的途中关了开关：不再续上定时
+    if (s.on) { clearTimeout(s.timer); if (role === 'main') s.timer = setTimeout(() => pollResets(id), r.wait); renderQuota() }   // 问的途中关了开关：不再续上定时；定时查只归主桌宠
   }
   await new Promise(r => setTimeout(r, Math.max(0, 1200 - (Date.now() - started))))   // 至少想 1.2 秒：一下子就查完、或一下子就连不上时也看得见她在想
-  if (charId === 'gpt' && generation === characterGeneration && !egg && !characterTimer) tellReset(ok ? resetsData : null)
+  if (charId === id && generation === characterGeneration && !egg && !characterTimer) tellReset(ok ? s.data : null)
 }
-// 主动说一次：只在她是 GPT、闲着时说；不是 GPT 就等 setCharacter 切到 GPT 时再调
+// 主动说一次：只在她是 GPT / Gemini、闲着时说；不是就等 setCharacter 切过来时再调
 function announceReset() {
-  if (role !== 'main') return
-  if (!resetsOn || charId !== 'gpt' || resetsWaiting) return
-  const a = CodexResets.toAnnounce(resetsData, Date.now() / 1000, codexResetSeenAt, resetsTold())
+  const id = charId, s = resets[id]
+  if (!s?.on || s.waiting) return
+  const due = () => CodexResets.toAnnounce(s.data, Date.now() / 1000, s.seenAt, resetsTold())
+  const a = due()
   if (!a) return
-  resetsWaiting = true
+  s.waiting = true
   let tries = 0
   const attempt = () => {
     // 等的途中过期了、宣布已经执行了：不说了
-    if (!resetsOn || charId !== 'gpt' || $('stage').classList.contains('swap') || CodexResets.toAnnounce(resetsData, Date.now() / 1000, codexResetSeenAt, resetsTold())?.id !== a.id) { resetsWaiting = false; return }
+    if (!s.on || charId !== id || $('stage').classList.contains('swap') || due()?.id !== a.id) { s.waiting = false; return }
     // 闲着才说：额度紧张时她的待机样子是 tired、闲久了会睡着，这时也算闲着（重置的消息这时最有用）；
     // tired / sleeping 时气泡里一直挂着「额度快用完了」「zZz」这种待机台词，可以直接盖过去，不用等它收起
     const resting = pose === 'idle' || pose === 'tired' || pose === 'sleeping'
     const quiet = $('bubble').classList.contains('hide') || pose !== 'idle'
     if (resting && quiet && !egg && aiActivity() !== 'work') {
-      resetsWaiting = false; resetsTold(a.id); tellReset(); return
+      s.waiting = false; resetsTold(a.id); tellReset(); return
     }
-    if (++tries < 30) setTimeout(attempt, 20000); else resetsWaiting = false
+    if (++tries < 30) setTimeout(attempt, 20000); else s.waiting = false
   }
   setTimeout(attempt, 3000)
 }
 // 开发者控制台「重置提醒」场景：不联网，用假数据演一档（data 是接口原样的 JSON，null = 连不上）；devResetsDone 恢复真实的
 function devResetsPlay(data) {
-  if (!devResetsSaved) devResetsSaved = { on: resetsOn }
-  resetsOn = true; clearTimeout(resetsTimer)
-  resetsData = data ? CodexResets.parse(data) : null; resetsAt = Date.now()
+  const id = devResetsSaved?.id || charId, s = resets[id]
+  if (!s) return
+  if (!devResetsSaved) devResetsSaved = { id, on: s.on }
+  s.on = true; clearTimeout(s.timer)
+  s.data = data ? CodexResets.parse(data, id) : null; s.at = Date.now()
   renderQuota(); askReset()
 }
 function devResetsDone() {
   if (!devResetsSaved) return
-  const was = devResetsSaved.on; devResetsSaved = null
-  resetsOn = false; setCodexResets(was)
+  const { id, on } = devResetsSaved; devResetsSaved = null
+  resets[id].on = false; setResets(id, on)
 }
-// 额度下方那一行（只在官方宣布、还没执行时有）
+// 额度下方那一行（官方宣布了还没执行，或刚重置过时有）
 function appendResetNotice(el) {
-  if (!resetsOn || charId !== 'gpt') return
-  const t = CodexResets.notice(resetsData, codexResetSeenAt, Date.now() / 1000)
-  if (!t) return
-  const line = document.createElement('div')
-  line.className = 'notice'
-  line.textContent = t
-  if (el.classList.contains('agg')) line.style.gridColumn = '1 / -1'   // 合并显示时是表格：这一行横跨整张表，放在最下面
-  el.appendChild(line)
+  const agg = el.classList.contains('agg')
+  for (const [id, s] of Object.entries(resets)) {
+    const own = id === charId
+    if (!s.on || (!own && (!agg || !quota[id] || resetsPet(id)))) continue   // 别人的只写在合并的额度表下面；她自己站在旁边时由她显示
+    const t = CodexResets.notice(s.data, s.seenAt, Date.now() / 1000)
+    if (!t) continue
+    const line = document.createElement('div')
+    line.className = 'notice'
+    line.textContent = own ? t : `${manifest?.characters?.[id]?.name || id} ${t}`
+    if (agg) line.style.gridColumn = '1 / -1'   // 合并显示时是表格：这一行横跨整张表，放在最下面
+    el.appendChild(line)
+    if (!own && footOver()) line.remove()   // 底栏放不下就不写别人的，不把人物顶上去
+  }
 }
 // ---- 峰谷时段（peak-hours.js）：额度栏下面画今天的时间条，或者一行文字；按时段换衣服见 checkPeakOutfits ----
 let peakStyle = 'bar', devPeakShift = 0
@@ -715,6 +818,21 @@ const peakNow = () => Date.now() + devPeakShift   // 开发者控制台「峰谷
 let quotaStyle = 'text'
 function setQuotaStyle(s) { quotaStyle = s === 'bars' ? 'bars' : 'text'; renderQuota() }
 function setPeakStyle(s) { peakStyle = ['bar', 'text', 'off'].includes(s) ? s : 'bar'; renderQuota() }
+// 底栏（#foot）有高度预算，超了人物会被顶上去：放不放得下都问这里。
+// 留 1.5 的余量：offsetHeight 是取整过的，macOS 的 WebKit 在某些大小（0.75、0.8、0.96……）把正好 62 的底栏报成 63，
+// 不留余量的话额度条会无故退回文字、峰谷条不见。
+// 名字下面有客户端小字（「桌面」「终端」）时，先把它挪到名字同一行，还放不下才算放不下（renderQuota 每次重画先放回去）
+function footOver() {
+  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
+  const foot = $('foot'), over = () => foot.offsetHeight > 62 * Math.max(1, k) + 1.5
+  if (!over()) return false
+  if (!$('caption').dataset.label || foot.classList.contains('oneline')) return true
+  foot.classList.add('oneline')
+  return over()
+}
+// 大小变了，放不放得下也可能变：重画额度。外壳先调 setSizes、再改窗口和网页缩放，拖滑块时还会连着变，所以等停下来再画一次
+let quotaFitTimer = null
+function refitQuota() { clearTimeout(quotaFitTimer); quotaFitTimer = setTimeout(renderQuota, 120) }
 function appendPeakBar(el) {
   const rule = peakStyle !== 'off' && window.PeakHours?.RULES[charId]
   if (!rule) return
@@ -724,8 +842,7 @@ function appendPeakBar(el) {
     line.className = `peaktext ${st.kind}-on`; line.textContent = st.text; line.title = rule.label
     if (el.classList.contains('agg')) line.style.gridColumn = '1 / -1'
     el.appendChild(line)
-    const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
-    if ($('foot').offsetHeight > 62 * Math.max(1, k) + 0.5) line.remove()   // 底栏高度预算，同下面时间条
+    if (footOver()) line.remove()   // 底栏高度预算，同下面时间条
     return
   }
   const box = document.createElement('div')
@@ -746,10 +863,8 @@ function appendPeakBar(el) {
   if (el.classList.contains('agg')) box.style.gridColumn = '1 / -1'   // 合并显示时横跨整张表，放在最下面
   el.appendChild(box)
   // 底栏（#foot）有高度预算，超了人物会被顶上去：放不下先去掉刻度，还放不下（合并显示四家、多行额度）就不画
-  const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
-  const over = () => $('foot').offsetHeight > 62 * Math.max(1, k) + 0.5
-  if (over()) ticks.remove()
-  if (over()) box.remove()
+  if (footOver()) ticks.remove()
+  if (footOver()) box.remove()
 }
 // 每分钟（对齐到整分）挪一次时间条上的竖线；按时段换衣服也在这里看
 let peakTimer = null
@@ -805,6 +920,31 @@ function checkPeakOutfits(startup) {
   }
 }
 peakTick()
+
+// ---- 随机换衣服（设置里「随机换衣服」，默认关；判断在 random-outfit.js）----
+// 趁她不在桌面上时悄悄换好，下次出来就是新的一套：不会当着你的面换来换去，你手动挑的也能一直穿到她退场。
+// 启动时正站着的那只换一次（上次退出时来不及换）。只从已经下载的里面挑；设了峰谷换装的角色归峰谷管
+let randomOutfit = false, outfitStage = RandomOutfit.fresh()
+function setRandomOutfit(on) {
+  if (role !== 'main') return
+  const startup = setRandomOutfit.called !== true
+  setRandomOutfit.called = true
+  randomOutfit = !!on; outfitStage = RandomOutfit.fresh()
+  if (startup && randomOutfit) setTimeout(() => { if (randomOutfit && !peakBusy()) rollOutfit(mainCharacter()) }, 1800)   // 同峰谷换装：等角色恢复好
+}
+function rollOutfit(id) {
+  if (peakSkins?.[id] && Object.keys(peakSkins[id]).length) return
+  const skin = RandomOutfit.choose(manifest?.characters?.[id])
+  if (skin !== null) toShell({ wear: { id, skin } })
+}
+setInterval(() => {
+  if (role !== 'main' || !randomOutfit || !manifest || egg || characterTimer || devActive) return
+  const onStage = [charId, mainCharacter(), ...(companionsState?.pets || []).map(p => p.character)].filter(Boolean)
+  const r = RandomOutfit.step(outfitStage, onStage, Date.now())
+  outfitStage = r.state
+  if (r.roll) rollOutfit(r.roll)
+}, 5000)
+
 // 开发者控制台「峰谷换装」场景：把时间挪到 at（毫秒时间戳，切换点前几秒），用真实的「高峰穿 / 空闲穿」设置演；
 // 记号放内存（不动真的），devPeakDone 恢复时间、换回原来的衣服
 let devPeakSaved = null
@@ -830,6 +970,8 @@ function setQuotaAggregate(on) { quotaAggregate = !!on; renderQuota() }
 function renderQuota() {
   const el = $('quota')
   el.style.gridTemplateColumns = ''
+  el.title = ''
+  $('foot').classList.remove('oneline')
   if (egg) { el.replaceChildren(); el.className = ''; return }
   // 写了 reactTo（代演）的角色，即使没开「合并显示各家额度」，小窗也列出她响应的那几家
   // （不然她自己没有额度，小窗一直是空的）
@@ -849,9 +991,11 @@ function renderQuota() {
     el.className = 'bars'   // 不加 low：快用完的那一行自己变红，整块不变红底
     appendResetNotice(el)
     appendPeakBar(el)
-    // 底栏高度预算（同 appendPeakBar）：额度条加上重置提醒、峰谷条还是放不下，就这一次按文字画，人物不被顶上去
-    const k = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--k')) || 1
-    if ($('foot').offsetHeight <= 62 * Math.max(1, k) + 0.5) return
+    // 底栏高度预算：放不下先去掉「15:20 的数据」那行小字（鼠标停上去能看到），保住额度条；
+    // 加上重置提醒、峰谷条还是放不下，就这一次按文字画，人物不被顶上去
+    if (footOver() && bars.note) { [...el.children].find(c => c.className === 'qnote')?.remove(); el.title = bars.note }
+    if (!footOver()) return
+    el.title = ''
   }
   // 多个额度窗口 / 额度池用「｜」隔开，每个占一行，不在半中间折行
   el.replaceChildren(...(q?.text || '').split(/\s*｜\s*/).filter(Boolean).map(t => {
@@ -896,14 +1040,11 @@ function show(p, urgent) {
 
 // ---- 由 Swift 调用 ----
 function init(m) {
+  // 换装会重新发整份清单。正在登场或表演的访客只属于换装前的皮肤。
+  const previous = egg?.host
+  const changedSkin = previous && manifest.characters[previous]?.skin !== m.characters[previous]?.skin
   manifest = m
-  // 预加载失败也报（页面里的监听收不到）。额外那只只演她自己：只预加载她的立绘。以前每个窗口都把所有角色的几百张全读一遍，
-  // 集合时一下开七八个窗口就是几千次读文件，人物要用的那几张排在后面，卡好几秒（#59）
-  const own = role === 'companion' && roleInfo?.character
-  for (const [id, c] of Object.entries(m.characters)) {
-    if (own && id !== own) continue
-    for (const list of Object.values(c.poses)) for (const u of list) { const i = new Image(); i.onerror = () => window.chrome?.webview?.postMessage({ imageError: u }); i.src = u }
-  }
+  if (changedSkin && m.characters[previous]) setCharacter(previous, true)
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
   if (characterTarget && manifest.characters[characterTarget]) return
@@ -949,7 +1090,10 @@ function arrivalGreeting(id, c, busy) {
 }
 // 举手答到：有专属图就用（art/姿态/roll_call.md），没有用 proud；show 会按 TRANSIENT 回到常态。正在干活不换图、只说
 function rollCall(c, busy) { if (!busy) show(hasPose('roll_call') ? 'roll_call' : 'proud', true); say(`${c.name}到！`) }
-const busyNow = () => { const s = charState[charId]; return !!(s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle') }
+function busyNow(id = charId) {
+  const s = charState[id]
+  return !!(s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle')
+}
 // 由主桌宠调（companionCall）：集合时她已经站着（干活冒出来的、程序开着就在的），不另开窗口，就地答到。演彩蛋、道别、更新时不答
 function answerRoll() {
   const c = char()
@@ -967,6 +1111,7 @@ function arriveNow() {
   stage.style.transition = ''
   holdForArrival()
   document.body.classList.remove('parked')
+  applyFxRate()
   const p = $('poof'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go')
   setTimeout(() => {
     // 先换上答到的图、说好话（气泡藏着），图解码好了人、名字、气泡一起出来（#59）
@@ -1011,6 +1156,10 @@ function setCharacter(id, quiet) {
   }
   dropTimers()
   characterTarget = id
+  // init 先选第一个角色，外壳随即恢复上次的角色。等目标稳定后再利用冒烟的 330ms 预读。
+  setTimeout(() => {
+    if (generation === characterGeneration && characterTarget === id) preloadArrival(id)
+  }, 32)
   if (role === 'main' && companionsRunning()) updateCompanions()   // 换成了站着的那只的角色：马上对调，和她同时噗
   endMulti()
   characterTimeout(refreshMulti, 700, id, generation)   // 换过去的角色如果也有好几个对话在干活，接着演
@@ -1033,16 +1182,18 @@ function setCharacter(id, quiet) {
     setBlinkSrc(c.blink)
     $('caption').textContent = c.name
     const s = charState[id]
-    const busy = s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle'
+    const busy = busyNow(id)
     setPose(busy ? s.pose : restPose(), true)
-    if (busy) watchStuck()   // 接着演她自己的活：卡住兜底按她自己的时间重新算
+    // 接着演她自己的活：卡住兜底按她自己的时间重新算。不能只看 busy（1 分钟内）：restPose 会接着演 3 分钟内的活，
+    // 那时没上兜底的话，之后再没有事件（Codex 额度用完、被打断），她就一直思考下去
+    if (aiActivity() === 'work') watchStuck(Date.now() / 1000 - s.ts)
     if (busy && s.pose === 'listening') thinkTimer = characterTimeout(() => show('thinking'), LISTEN_TO_THINKING)
     // 这个时段 / 节日还没打过招呼：演专属的登场动作；打过了就用平常那句（30 分钟冷却）
     // 集合来的那只（窗口 id <角色>@gather）：大家演同一个得意动作、说「（名字）到！」，不用各自的招呼（也不看冷却）
     if (quiet) say('')
     else arrivalGreeting(id, c, busy)
     renderQuota()
-    if (id === 'gpt') characterTimeout(announceReset, 2000)   // 不是 GPT 时攒下的重置提醒，切过来再说
+    if (resets[id]) characterTimeout(announceReset, 2000)   // 不是 GPT / Gemini 时攒下的重置提醒，切过来再说
     const pend = pendingCelebration[id]
     if (pend && Date.now() - pend.at < 10 * 60 * 1000) characterTimeout(() => celebrate(id, pend.ev), 1200)
     // 新立绘加载好再淡入，避免先看到空白（名字、气泡一起出来）
@@ -1138,12 +1289,16 @@ function endUpdate() {
 }
 
 // 有新版本：演几秒「收到礼物」（没画 update 立绘时用 happy），气泡一直留着，等下次说别的话再换掉
-// manual：没有一键更新（Windows 的 Setup 版），右键菜单里那一项是「有新版本 …，点这里下载」
+// manual：没有一键更新（Windows 的 Setup 版或 Linux 版），传字符串时直接用作提示文案
 function notifyUpdate(tag, manual = false) {
   if (role !== 'main') return
   if (egg) return
   show('update', true)
-  say(manual ? `有新版本 ${tag} 啦～右键菜单里点「点这里下载」，装到原来的文件夹就好` : `有新版本 ${tag} 啦～右键菜单里点「更新」就好`)
+  say(typeof manual === 'string' && manual
+    ? manual
+    : manual
+      ? `有新版本 ${tag} 啦～右键菜单里点「点这里下载」，装到原来的文件夹就好`
+      : `有新版本 ${tag} 啦～右键菜单里点「更新」就好`)
   clearTimeout(revertTimer)
   revertTimer = characterTimeout(() => setPose(restPose()), 6500)
 }
@@ -1157,6 +1312,7 @@ function setTucked(side, peek = false) {
   if (side === tucked && !!peek === tuckedPeek) return
   // 「新功能」卡片开着时缩回边上：卡片挂在屏幕边、点不到——先收起，等她再出来、闲着的时候重新弹
   if (side && !$('newsCard').classList.contains('hidden')) { hideNews(); queueNews(newsShown, 20000) }
+  if (side) hidePackGift()   // 包已经记好了，出来后不再冒
   // 演彩蛋时被拖到边上：彩蛋直接收场、换回原角色再缩进去——彩蛋角色没有贴边立绘，缩着又演不了下一步，
   // 会一直停在那张图上直到超时；外壳这时量到的切口也是彩蛋的，记在原角色名下，之后贴边位置一直偏
   if (side && egg) quitEggNow()
@@ -1166,6 +1322,7 @@ function setTucked(side, peek = false) {
   tucked = side; tuckedPeek = !!side && !!peek
   const cl = document.documentElement.classList
   cl.toggle('tucked', !!side)
+  applyFxRate()
   cl.toggle('tucked-left', side === 'left'); cl.toggle('tucked-right', side === 'right')
   cl.toggle('tucked-art', !!side && !!char()?.poses?.[`edge_${side}`])
   clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
@@ -1201,12 +1358,28 @@ function slideFrom(before, edge) {
   if (img.complete && img.naturalWidth) run()   // 新图已经解码好（预加载过）：马上量
   else img.addEventListener('load', run, { once: true })
 }
+// 只预读马上要显示的图。不能在 init 里遍历整份清单：换装、改名和皮肤下载也会重新交清单。
+function preloadSprites(urls) {
+  for (const url of new Set(urls)) {
+    if (!url) continue
+    const image = new Image()
+    // 离开 DOM 的预读错误不会冒到页面上的监听器。
+    image.onerror = () => window.chrome?.webview?.postMessage({ imageError: url })
+    image.src = url
+  }
+}
+function preloadArrival(id) {
+  const c = manifest.characters[id]
+  const target = busyNow(id) ? charState[id].pose : quota[id]?.low ? 'tired' : 'idle'
+  preloadSprites([framesFor(target, c)[0], c.blink])
+}
 // 贴边、探出来、待机的图先载入好：换图时不会有一两帧空白（闪一下）
 let preloaded = null
 function preloadEdges() {
   if (preloaded === charId) return
   preloaded = charId
-  for (const p of ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired']) for (const u of framesFor(p)) { const i = new Image(); i.src = u }
+  const poses = ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired']
+  preloadSprites(poses.flatMap(p => framesFor(p)).filter(url => url !== currentUrl))
 }
 // 正在显示的立绘实际画出来的范围（object-fit: contain，按 object-position 对齐）
 function shownRect() {   // 画布坐标
@@ -1278,6 +1451,17 @@ function toShell(msg) {
   try { if (window.chrome?.webview) window.chrome.webview.postMessage(msg); else window.webkit?.messageHandlers?.pet?.postMessage(msg) } catch {}
 }
 
+// 皮肤按需下载：队列放在桌宠页面（设置窗口关了下载也继续），判断在 skin-packs.js，外壳只管下和装。
+// 外壳调：setSkinPacks（有哪些皮肤、装着哪个版本）、skinCommand（设置页点的；manual = 用户自己换了衣服或角色）、packState（下载进度）
+const skinQueue = SkinPacks.createQueue({
+  send: toShell,
+  wear: (id, skin) => toShell({ wear: { id, skin } }),
+  report: rows => toShell({ skinRows: rows }),
+})
+function setSkinPacks(p) { skinQueue.setPacks(p) }
+function skinCommand(c) { if (c.get) skinQueue.get(c.get); else if (c.cancel) skinQueue.cancel(c.cancel); else if (c.manual) skinQueue.manual() }
+function packState(m) { skinQueue.onState(m) }
+
 // Claude 的配置被别的工具改掉了（比如 CC Switch 3.x 切换服务商会整个重写 settings.json），外壳已经接回去了：说一声
 function configHealed() {
   if (egg || farewellLine !== null) return
@@ -1312,14 +1496,15 @@ function setName(id, name) {
 // 放宽到 10 分钟，见 companions.js 的 stuckAfter
 const NOT_WORKING = new Set(['idle', 'sleeping', 'asking', 'tired', 'hungry', 'happy', 'proud', 'oops', 'surprised'])
 let stuckTimer = null
-function watchStuck() {
+// ago：最后那条事件是几秒前的（换上来时她的活已经干了一会儿），从那时算起
+function watchStuck(ago = 0) {
   clearTimeout(stuckTimer)
   stuckTimer = characterTimeout(() => {
     if (egg || multi || updatingNow || !pose || NOT_WORKING.has(pose) || pose.startsWith('greet_') || pose.startsWith('fest_')) return
     clearTimeout(thinkTimer)
     show('idle', true)
     say('')
-  }, Companions.stuckAfter(charState[charId]))
+  }, Math.max(0, Companions.stuckAfter(charState[charId]) - Math.max(0, ago) * 1000) + (ago > 0 ? 50 : 0))   // 多等一点：到点时 aiActivity 必须已经判成停了
 }
 
 // ---- 特效省电 ----
@@ -1331,9 +1516,56 @@ function watchStuck() {
 // - 窗口看不见（被挡住、锁屏、屏幕休眠）：外壳调 setPageHidden(true)，全部暂停
 const RESTING = new Set(['idle', 'tired', 'sleeping'])
 let powerSave = false, fxResting = false, pageHidden = false, fxClock = null, fxFps = 0, restTimer = null
+// 只在特效内容变化时找需要手动推进的 SVG。空场景、纯 CSS 动画都不用帧循环。
+// WebKit 即使在三行字完全静止时也会持续刷新无限循环的 SVG 文字动画。
+// 每 3 秒只安排一轮 3 次淡入，间隔 750ms，每次 150ms。卡片换内容时一并撤销。
+function terminalClock(group) {
+  const lines = [...group.querySelectorAll('text')]
+  let fades = [], timer = null, start = 0, elapsed = 0
+  function cancel() {
+    clearTimeout(timer); timer = null
+    for (const fade of fades) fade.cancel()
+    fades = []
+  }
+  function cycle() {
+    cancel()
+    const phase = (performance.now() - start) % 3000
+    fades = lines.map((line, i) => line.animate([{ opacity: 0 }, { opacity: 1 }],
+      { duration: 150, delay: 750 * i - phase, fill: 'backwards' }))
+    timer = setTimeout(cycle, Math.ceil(3000 - phase))
+  }
+  function setPaused(paused) {
+    if (paused === (timer === null)) return
+    if (paused) {
+      elapsed = performance.now() - start
+      clearTimeout(timer); timer = null
+      for (const fade of fades) if (fade.playState !== 'finished') fade.pause()
+    } else {
+      start = performance.now() - elapsed
+      cycle()
+    }
+  }
+  return { setPaused, cancel }
+}
+const terminals = new Map()
+const effectsHidden = () => pageHidden || !!tucked || document.body.classList.contains('parked')
+let timedEffects = []
+function refreshEffects() {
+  for (const [group, clock] of terminals) if (!group.isConnected) {
+    clock.cancel()
+    terminals.delete(group)
+  }
+  for (const group of document.querySelectorAll('#fx .terminal, #cards .terminal')) {
+    if (!terminals.has(group)) terminals.set(group, terminalClock(group))
+  }
+  timedEffects = [...document.querySelectorAll('#fx svg, #cards svg')]
+    .filter(s => s.querySelector('animate, animateTransform, animateMotion'))
+  fxTick()   // 新插入的 SVG 即使藏着也要立即暂停它自己的时钟
+  applyFxRate()
+}
 function fxTick() {
   const now = performance.now()
-  for (const s of document.querySelectorAll('#fx svg, #cards svg')) {
+  for (const s of timedEffects) {
     if (s._fxT === undefined) { s.pauseAnimations(); s._fxT = s.getCurrentTime(); s._fxS = now }
     else if (!s.animationsPaused()) {
       // 窗口藏起来再露出来（macOS 切换桌面、被挡住又露出）时，WebKit 会自己把暂停的 SVG 动画重新开起来：
@@ -1341,20 +1573,26 @@ function fxTick() {
       // 重新停住，从上一帧的时间接着走（也不跨过藏起来的那段）
       s.pauseAnimations(); s._fxT = s._fxLast ?? s.getCurrentTime(); s._fxS = now
     }
+    // 隐藏期间的会话更新也会触发观察器，只接管新图，已停下的图不能跟着快进。
+    if (!fxFps && s._fxLast !== undefined) continue
     s._fxLast = s._fxT + (now - s._fxS) / 1000
     s.setCurrentTime(s._fxLast)
   }
 }
 function applyFxRate() {
-  const fps = pageHidden ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
+  const hidden = effectsHidden()
+  miniHelper?.setPaused(hidden)
+  for (const clock of terminals.values()) clock.setPaused(hidden || fxResting)
+  const suspended = hidden || !timedEffects.length
+  const fps = suspended ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
   document.documentElement.classList.toggle('frozen', pageHidden)
   if (fps === fxFps && (fps === 0 || fxClock)) return
   // 停过表（藏起来、闲着歇了）再开：从停下时的那一帧接着走，不一下子跳过停着的那段
-  if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of document.querySelectorAll('#fx svg, #cards svg')) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }
+  if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of timedEffects) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }
   fxFps = fps
   clearInterval(fxClock); fxClock = null
-  fxTick()   // 新出现的先接管（停住自己的时钟）
+  if (!fps && fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0 }
   if (fps > 0) {
     // 跟着屏幕刷新出帧（隔几帧出一帧），节拍均匀；单用定时器和屏幕刷新对不齐，一帧停得长一帧停得短，移动的文字、画笔看着一抖一抖
     if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop)
@@ -1371,14 +1609,18 @@ function fxLoop(t) {
   if (t - fxLast >= 1000 / fxFps - 4) { fxLast = t; fxTick() }
   fxRaf = requestAnimationFrame(fxLoop)
 }
-// 新画上去的特效马上接管，别先按 60 帧跑一下
-new MutationObserver(() => fxTick()).observe(document.getElementById('stage'), { childList: true, subtree: true })
+const fxObserver = new MutationObserver(refreshEffects)
+for (const id of ['fx', 'cards']) fxObserver.observe($(id), { childList: true, subtree: true })
 function noteRest(p) {
   clearTimeout(restTimer)
   if (fxResting) { fxResting = false; applyFxRate() }
   if (RESTING.has(p)) restTimer = setTimeout(() => { if (RESTING.has(pose)) { fxResting = true; applyFxRate() } }, powerSave ? 10000 : 30000)
 }
-function setPowerSave(on) { powerSave = !!on; fxFps = -1; noteRest(pose); applyFxRate() }
+function setPowerSave(on) {
+  powerSave = !!on
+  if (window.chrome?.webview) $('fx').classList.toggle('save', powerSave)
+  fxFps = -1; noteRest(pose); applyFxRate()
+}
 // 不睡觉（设置里，默认关）：闲着太久、AI 会话结束都不睡；正睡着时打开就醒过来
 let neverSleep = false
 function setNeverSleep(on) {
@@ -1406,8 +1648,69 @@ const SESSION_FLIP = 1500    // 左右两帧多久换一次
 let multi = null             // 正在演：{ side, flipTimer, cards: Map(会话id → {el, pose, shownAt, pending}), order: [会话id] }
 
 let multiWait = null        // 等「派小帮手」演完再进多会话
+// 「所有 AI 关闭后自动收起」独立于多桌宠和钩子自启动。外壳只报桌面程序是否在跑，
+// 这里合并命令行会话。只在状态变化时发消息，手动从托盘叫回来后不反复收起。
+const agentVisibility = { enabled: false, desktop: false, sent: null, timer: null, hide: null }
+const untrackedAgents = new Map()  // 没有会话号的接入，按来源保留最后状态
+function setAgentPresence(enabled, desktop) {
+  if (role !== 'main') return
+  agentVisibility.enabled = !!enabled
+  agentVisibility.desktop = !!desktop
+  syncAgentVisibility()
+}
+function syncAgentVisibility() {
+  const a = agentVisibility
+  if (role !== 'main') return
+  clearTimeout(a.timer); a.timer = null
+  const send = standby => {
+    if (a.sent === standby) return
+    a.sent = standby
+    toShell({ agentStandby: standby })
+  }
+  if (!a.enabled) {
+    clearTimeout(a.hide); a.hide = null
+    if (a.sent === true) send(false)
+    a.sent = null
+    return
+  }
+  const now = Date.now()
+  const until = a.desktop ? 0 : Companions.workUntil(sessions, untrackedAgents, now)
+  if (a.desktop || until > now) {
+    clearTimeout(a.hide); a.hide = null
+    send(false)
+    if (until > now) a.timer = setTimeout(syncAgentVisibility, Math.ceil(until - now))
+  } else if (a.sent === null) {
+    send(true)
+  } else if (!a.sent && !a.hide) {
+    // 退出后很快重开，或从一个客户端换到另一个，不闪一下。
+    a.hide = setTimeout(() => { a.hide = null; send(true) }, 2000)
+  }
+}
+function trackAgentState(id, s) {
+  if (role !== 'main' || !s) return
+  const source = s.client || s.host || id
+  // 有些接入第一条消息没有会话号，后续有了就只看 setSessions，防止旧状态拖到超时。
+  if (s.session) untrackedAgents.delete(source)
+  else untrackedAgents.set(source, s)
+  if (agentVisibility.enabled) syncAgentVisibility()
+}
 function setSessions(id, map) {
+  const before = sessions[id]
   sessions[id] = Companions.endSessionsByQuit(map || {}, clientQuitAt)
+  // 主状态只保留最后一条，另一个会话可能在两次轮询之间把提问盖掉。只补变化的等待状态。
+  for (const [sid, s] of Object.entries(sessions[id])) {
+    const prev = before?.[sid]
+    if (s && (s.pose === 'asking' || prev?.pose === 'asking' || s.asyncAskTs) &&
+        (s.ts !== prev?.ts || s.event !== prev?.event || s.pose !== prev?.pose))
+      noteTaskSound(id, s, sid)
+  }
+  // 主状态的 host（如 gpt）和退出通知的 client（如 codex）可能不同。
+  // 正式会话接手后，按客户端清掉先前没有编号的状态，旧会话不能清掉新任务。
+  if (untrackedAgents.size) for (const entry of Object.values(sessions[id])) {
+    const prev = untrackedAgents.get(entry?.client)
+    if (prev && prev.ts <= entry.ts) untrackedAgents.delete(entry.client)
+  }
+  if (agentVisibility.enabled) syncAgentVisibility()
   updateCompanions()   // 先算主桌宠占着哪个客户端，refreshMulti 只演那个客户端的会话
   refreshMulti()
 }
@@ -1500,6 +1803,9 @@ function startMulti() {
   clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer); clearTimeout(stuckTimer)
   multi = { side: 'left', cards: new Map(), order: [], busy: 0, asking: false }
   $('fx').classList.add('hide')
+  // 等 300ms 的淡出播完再清掉底图，避免多会话时在卡片后面一直播放看不见的特效。
+  const owner = multi
+  setTimeout(() => { if (multi === owner) $('fx').replaceChildren() }, 300)
   multi.flipTimer = setInterval(() => { if (multi && !multi.asking) { multi.side = multi.side === 'left' ? 'right' : 'left'; multiPose() } }, SESSION_FLIP)
   chatterLater()
 }
@@ -1542,7 +1848,10 @@ function endMulti() {
   shownAt = 0
   // 回到只剩的那一个对话的样子（没有就是待机）
   const left = Object.values(currentSessions()).filter(e => sessionKind(e, Date.now() / 1000) === 'work' || sessionKind(e, Date.now() / 1000) === 'ask')
+  const previous = pose
   show(left.length ? left[0].pose : 'idle', true)
+  // 多会话和剩下的单个会话可能都在等回答，姿势没变时 setPose 不会重建已淡出的特效。
+  if (pose === previous && $('fx').classList.contains('hide')) setFx(pose, true)
   watchStuck()
 }
 
@@ -1580,9 +1889,48 @@ function diagnosePets(windows) {
     windows: Array.isArray(windows) ? windows : null,
   }
 }
+// 只有主窗口接收事件时提示。换角色、从待机恢复、额外桌宠重演以及摸头都不算。
+const soundPageStart = Date.now(), sounded = new Set(), waitingForInput = new Map()
+const lastSound = { taskDone: -Infinity, taskAsk: -Infinity }
+function freshSound(ts) {
+  const now = Date.now(), ms = ts * 1000
+  return Number.isFinite(ts) && ms >= soundPageStart && now - ms <= 5000 && ms <= now + 500
+}
+function notifyTask(kind, key) {
+  if (sounded.has(key)) return
+  sounded.add(key)
+  if (sounded.size > 128) sounded.delete(sounded.values().next().value)
+  // 遮挡时 macOS 也会让页面休眠。隐藏、锁屏和独立开关由外壳判断。两种提示各自合并。
+  const now = Date.now()
+  if (now - lastSound[kind] < 1000) return
+  lastSound[kind] = now
+  toShell({ [kind]: true })
+}
+function noteTaskSound(id, s, session = null) {
+  if (role !== 'main' || !s || !freshSound(s.ts)) return
+  const sid = session ?? s.session ?? '', source = JSON.stringify([id, sid])
+  // 同一个问题可能还会发 Notification。回答后重新计，不按整轮压掉下一次选择。
+  const asking = s.pose === 'asking' && ['PreToolUse', 'BeforeTool', 'Notification', 'PermissionRequest', 'Elicitation'].includes(s.event)
+  const pending = waitingForInput.get(source)
+  if (!asking) {
+    if (pending && s.ts >= pending.ts) waitingForInput.delete(source)
+  } else if (!pending || (s.ts - pending.ts) * 1000 > Companions.stuckAfter(s) || (s.turn && pending.turn && s.turn !== pending.turn)) {
+    waitingForInput.set(source, { ts: s.ts, turn: s.turn })
+    if (waitingForInput.size > 64) waitingForInput.delete(waitingForInput.keys().next().value)
+    notifyTask('taskAsk', JSON.stringify(['ask', source, s.ts]))
+  }
+  // 异步选择工具返回只表示问题已发出。同步工具的 PostToolUse 则表示已经回答，不能补响。
+  if (s.event !== 'SessionEnd' && freshSound(s.asyncAskTs))
+    notifyTask('taskAsk', JSON.stringify(['ask', source, s.asyncAskTs]))
+  // 会话表没有轮次号，完成提示只认主状态。没有轮次号的接入用原始时间戳去重。
+  if (session === null && (s.event === 'Stop' || s.event === 'AfterAgent') && (s.pose === 'happy' || s.pose === 'proud'))
+    notifyTask('taskDone', JSON.stringify(['done', s.host || id, sid, s.turn || s.ts]))
+}
 function applyCharState(id, s) {
   noteNotebookEvent(id === 'current' ? charId : id, s)
   s = Companions.endedByQuit(s, clientQuitAt)
+  noteTaskSound(id, s)
+  trackAgentState(id, s)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）
   if (id === 'current') { playCharState(charId, s); return }
@@ -1661,7 +2009,7 @@ function playCharState(id, s) {
 // 开关关着时这些一律不发、applyClientState 不演，行为和以前一样；只有你主动「集合」时例外（只叫集合来的，不冒干活的，
 // 解散完发一次空列表就停）。这一套只在主桌宠页面（role 'main'）做。
 // role / roleInfo 在脚本最前面声明
-let multiPets = { on: false, rest: 'auto', mainPet: '' }
+let multiPets = { on: false, rest: 'auto', mainPet: '', soloPet: '' }
 let foreground = null            // 前台 { kind: 'ai' | 'terminal' | 'ours' | 'other', character?, client? }
 let runningKeys = null           // 有窗口的 AI 程序在跑的「角色@客户端」（Set）；null = 外壳还没交，decide 当作不知道
 let claim = null                 // 主桌宠占着她角色的哪个客户端 { key, since }（Companions.mainClaim）
@@ -1736,6 +2084,7 @@ function setRole(r, info) {
   role = r === 'companion' ? 'companion' : 'main'
   roleInfo = info || null
   $('caption').dataset.label = role === 'companion' && roleInfo?.label ? String(roleInfo.label) : ''
+  refitQuota()   // 小字占底栏的高度：额度放不放得下要重新看
 }
 // 由外壳调（额外那只的页面，主桌宠页面发了 companionLeave）：说一句道别，冒一团烟不见，然后 toShell({ gone: true }) 让外壳关窗口
 const LEAVE_BYE_MS = 1500
@@ -1757,7 +2106,7 @@ function leaveNow() {
 function setMultiPets(o) {
   const was = multiPets.on
   const rest = o?.rest === 'stay' || o?.rest === 'open' ? o.rest : 'auto'
-  multiPets = { on: !!o?.on, rest, mainPet: typeof o?.mainPet === 'string' ? o.mainPet : '' }
+  multiPets = { on: !!o?.on, rest, mainPet: typeof o?.mainPet === 'string' ? o.mainPet : '', soloPet: typeof o?.soloPet === 'string' ? o.soloPet : '' }
   if (role !== 'main') return
   if (multiPets.on && !was && gathered.length) updateCompanions()   // 正集合着：页面没重载、状态都在，不用等
   else if (multiPets.on && !was) {
@@ -1782,6 +2131,8 @@ function clientQuit(client) {
   if (!client) return
   clientQuitAt[client] = Date.now() / 1000
   for (const id of Object.keys(sessions)) sessions[id] = Companions.endSessionsByQuit(sessions[id], clientQuitAt)
+  untrackedAgents.delete(client)
+  if (agentVisibility.enabled) syncAgentVisibility()
   let mine = false
   for (const id of Object.keys(charState)) {
     const ended = Companions.endedByQuit(charState[id], clientQuitAt)
@@ -1940,7 +2291,7 @@ function updateCompanions() {
   }
   claim = Companions.mainClaim({ mainCharacter: main, foreground, clients, last: claim, nowMs })
   if (nowMs < companionsReadyAt) return
-  const reactTo = chars[main]?.reactTo
+  const reactTo = soloOn() ? '*' : chars[main]?.reactTo
   const covered = new Set(Object.keys(chars).filter(id => StandIn.covers(reactTo, main, id)))
   const prevPets = companionsState?.pets || []
   const characterOf = {}
@@ -2012,7 +2363,7 @@ function friendStoreRead() {
 // 每次写都顺手交给外壳存一份 friendship.json（数据目录里，和设置、角色放一起），网页的存储丢了靠它找回（见 restoreFriendship）
 function friendStoreWrite(store) {
   try { localStorage.setItem(FRIEND_KEY, JSON.stringify(store)) } catch {}
-  if (role === 'main') toShell({ friendshipStore: store })
+  if (role === 'main') { toShell({ friendshipStore: store }); sendFriendship(store) }   // 送礼记号变了，设置页的格子要多一个能选的
 }
 // 外壳载入完、init 之前调：saved 是 friendship.json 的内容（没有就是 null）。并进网页的存储；
 // 网页这边有备份里没有的（或更高的）也回写一次，备份跟上
@@ -2083,11 +2434,17 @@ function noteStoreRead() {
   try { const v = JSON.parse(localStorage.getItem(NOTE_KEY)); if (v && typeof v === 'object' && !Array.isArray(v) && v.chars) return v } catch {}
   return null
 }
+// 小本子里有、送包的账（rewards）上没有的成就都是以前的事：更新前的、补算出来的、从旧备份并回来的。记成老的，每个角色一共补 1 个包
+function oldRewards(store) {
+  let rewards = store.rewards || Rewards.empty()
+  for (const [ch, rec] of Object.entries(store.chars || {})) rewards = Rewards.addOld(rewards, ch, Object.keys(rec?.milestones || {}))
+  return rewards === store.rewards ? store : { ...store, rewards }
+}
 // 读不到就从现在开始记（liveSince = 现在）。只有主桌宠存
 function noteStore() {
   const v = noteStoreRead()
-  if (v) return v
-  const s = Notebook.empty(Date.now())
+  if (v?.rewards) return v
+  const s = oldRewards(v || Notebook.empty(Date.now()))
   if (role === 'main') noteStoreWrite(s)
   return s
 }
@@ -2099,8 +2456,9 @@ function noteStoreWrite(store) {
 // 外壳载入完、init 之前调：saved 是 notebook.json（没有就是 null）。每个角色留多的那份；网页这边多的回写给外壳
 function restoreNotebook(saved) {
   if (role !== 'main') return
-  const local = noteStoreRead(), merged = Notebook.merge(local, saved)
-  if (!merged) return
+  const local = noteStoreRead(), both = Notebook.merge(local, saved)
+  if (!both) return
+  const merged = oldRewards(both)
   const json = JSON.stringify(merged)
   if (json !== JSON.stringify(local)) { try { localStorage.setItem(NOTE_KEY, json) } catch {} }
   if (json !== JSON.stringify(saved)) toShell({ notebookStore: merged })
@@ -2115,7 +2473,12 @@ function applyNotebookBackfill(payload) {
   if (role !== 'main') return
   const before = noteStore()
   const installed = Object.keys(manifest.characters || {}).filter(id => !manifest.characters[id].egg)
-  const after = NotebookBackfill.apply(before, payload, installed)
+  let after = NotebookBackfill.apply(before, payload, installed)
+  // 补算里达成的小成就是以前的事：记成老的，不逐个送包。「认识 N 天」按今天再看一遍，不然下一分钟会当成新达成的
+  if (after !== before) {
+    for (const ch of Object.keys(after.chars)) after = Notebook.checkMilestones(after, ch, Date.now(), { friendLevel: noteFriendLevel(ch) }).store
+    after = oldRewards(after)
+  }
   if (after !== before) noteStoreWrite(after)   // 补算里达成的小成就不说（是以前的事）
 }
 // 她和谁关系最好（友谊记录里的最高一档），算「第一次有了好朋友」用
@@ -2125,10 +2488,19 @@ function noteFriendLevel(ch) {
   for (const [key, r] of Object.entries(store)) if (key.split('+').includes(ch) && r) best = Math.max(best, Friendship.level(r.points || 0))
   return best
 }
-// 写进去，顺手看小成就；新达成的她说一句（台词：character.json 的 milestones 优先，没有用通用的）
-function noteCommit(store, ch, nowMs) {
+// 看小成就，新达成的每个送一个她的专包（没有专包的角色送综合包）。gift：头顶冒哪种包，没得包是 null
+function noteReach(store, ch, nowMs) {
   const r = Notebook.checkMilestones(store, ch, nowMs, { friendLevel: noteFriendLevel(ch) })
+  let rewards = r.store.rewards, packs = 0
+  for (const id of r.reached) { const g = Rewards.grant(rewards, ch, id); rewards = g.rewards; packs += g.packs }
+  return { store: packs ? { ...r.store, rewards } : r.store, reached: r.reached, gift: !packs ? null : CardsRules.PETS.includes(ch) ? ch : 'all' }
+}
+// 写进去，顺手看小成就；新达成的她说一句（台词：character.json 的 milestones 优先，没有用通用的）。
+// gift：这次还因为别的得了包（干活满 1 小时），一起只冒一个
+function noteCommit(store, ch, nowMs, gift = null) {
+  const r = noteReach(store, ch, nowMs)
   noteStoreWrite(r.store)
+  if (r.gift || gift) packGift(ch, r.gift || gift)
   for (const id of r.reached) {
     const rec = r.store.chars[ch]
     const line = String(manifest.characters?.[ch]?.milestones?.[id] ?? Notebook.MILESTONES[id].line).replace('{h}', rec.nightHour ?? '')
@@ -2153,7 +2525,9 @@ function noteNotebookEvent(ch, s) {
     if (rec && s.ts <= (rec.lastTs || 0)) return
     let next = Notebook.recordRound(store, ch, start, ms)
     next = { ...next, chars: { ...next.chars, [ch]: { ...next.chars[ch], lastTs: s.ts } } }
-    noteCommit(next, ch, ms)
+    // 装 CrossPet 之前的那轮 recordRound 不算进轮数，干活时间也不算
+    const worked = next.chars[ch].rounds > (rec?.rounds || 0) ? Rewards.addWork(next.rewards, start, ms) : { rewards: next.rewards, packs: 0 }
+    noteCommit({ ...next, rewards: worked.rewards }, ch, ms, worked.packs ? 'all' : null)
     // 刚干完一轮大活（≥ 2 分钟；重放的旧状态不算）：朋友夸一句
     if (ms - start >= BIG_ROUND_MS && Date.now() - ms < FRESH_MS) friendEvent(ch, 'done')
     return
@@ -2186,9 +2560,42 @@ setInterval(() => {
   let store = NotebookDiary.tick(noteStore(), { nowMs, present, friendship: friendStoreRead(), fest: festivalOf(new Date(nowMs)), installed: noteInstalled() })
   store = Notebook.addMinute(store, present, nowMs)
   // 「认识 N 天」这类按日子到的：顺手在这里看（不说话的那几个也在这里补上）
-  for (const ch of present.slice(1)) store = Notebook.checkMilestones(store, ch, nowMs, { friendLevel: noteFriendLevel(ch) }).store
+  const quiet = []
+  for (const ch of present.slice(1)) { const r = noteReach(store, ch, nowMs); store = r.store; if (r.gift) quiet.push([ch, r.gift]) }
   noteCommit(store, present[0], nowMs)
+  for (const [ch, gift] of quiet) packGift(ch, gift)
 }, NOTE_TICK)
+// 得了包：谁挣的谁头顶冒一个小卡包（额外那只交给外壳转，不在场就主桌宠冒）。kind：'all' 综合包，或角色 id（专包）。
+// 没打开过卡册的人不冒（卡册第一次有弹时送见面礼，用它认），包照样记着，等他打开卡册一次收齐
+const PACK_BACK = 'img/card-back.webp'
+function packGift(ch, kind) {
+  let art = null
+  try {
+    if (!(JSON.parse(localStorage.getItem('crosspet-cards') || 'null')?.gift > 0)) return
+    const a = JSON.parse(localStorage.getItem('crosspet-card-art') || 'null')   // 卡册页留的封面地址
+    art = kind === 'all' ? a?.all : a?.pets?.[kind]
+  } catch {}
+  art = art || PACK_BACK
+  const p = ch === mainCharacter() ? null : companionsState?.pets.find(x => x.character === ch)
+  if (p) toShell({ companionCall: { id: p.id, fn: 'showPackGift', args: [art] } })
+  else showPackGift(art)
+}
+// 藏着、缩在边上、演彩蛋、道别、更新、开着「新功能」卡片时不冒，也不事后补（菜单上的点会亮）
+let packGiftTimer = null
+function showPackGift(art) {
+  if (pageHidden || tucked || egg || farewellLine !== null || updatingNow || document.body.classList.contains('parked') || !$('newsCard').classList.contains('hidden')) return
+  const img = $('packGiftImg')
+  img.onerror = () => { img.onerror = null; img.src = PACK_BACK }
+  img.src = typeof art === 'string' && art ? art : PACK_BACK
+  $('packGift').classList.remove('hidden')
+  clearTimeout(packGiftTimer)
+  packGiftTimer = setTimeout(hidePackGift, 30000)
+}
+function hidePackGift() { clearTimeout(packGiftTimer); $('packGift').classList.add('hidden') }
+// 外壳建右键菜单时问：卡册现在能领包吗、有没有一起挣到还没收下的包（「卡册 ●」）。存档在卡册页的 localStorage，同一个来源读得到
+function cardsBadge() {
+  try { return CardsView.badge(CardsStore.merge(JSON.parse(localStorage.getItem('crosspet-cards') || 'null'), null) || CardsStore.empty(), Date.now(), Rewards.totals(noteStoreRead()?.rewards)) } catch { return false }
+}
 // 外壳打开小本子时取：面板要的数据 + 她的批注 / 落款（character.json 的 notebook，没写就是 null，用主题里的）
 function notebookFor(ch) {
   const chars = manifest.characters || {}
@@ -2431,7 +2838,7 @@ function showQuota(id, q) {
   quota[id] = q
   const ev = quotaEvent(id, q)
   // 官方宣布之后真的重置了：额度下方那一行收起。开发者控制台演「额度提前 reset」用的是假额度，不算（不然真实的宣布会被当成已经执行了）
-  if (ev === 'reset' && id === 'gpt' && !devActive) codexResetSeenAt = Date.now() / 1000
+  if (ev === 'reset' && resets[id] && !devActive) { resets[id].seenAt = Date.now() / 1000; shareResets() }
   if (ev) celebrate(id, ev)
   if (egg) return
   if (id === charId || quotaAggregate || standsIn(id)) renderQuota()   // 聚合 / 代演时别家额度变了也要重画
@@ -2441,7 +2848,19 @@ function showQuota(id, q) {
 }
 
 // x、y：外壳交来的点击位置（网页坐标，已经除掉人物大小的缩放）；不带坐标时和以前一样
+// 点没点在开着的卡包上；x、y 是画布坐标
+function onPackGift(x, y) {
+  const el = $('packGift')
+  if (x == null || y == null || el.classList.contains('hidden')) return false
+  const r = toCanvas(el.getBoundingClientRect())
+  return x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height
+}
+// 点完卡包它就收起了：双击的第二下会落在她身上，摸头、打开 AI 应用都不该算
+let packClickAt = -1e9
+const justClickedPack = () => Date.now() - packClickAt < 600
 function handleClick(kind, x, y) {
+  if (onPackGift(x, y)) { packClickAt = Date.now(); hidePackGift(); toShell({ openCards: true }); return }
+  if (justClickedPack()) return
   const card = $('newsCard')
   if (x != null && y != null && !card.classList.contains('hidden')) {
     const r = toCanvas(card.getBoundingClientRect())   // x、y 是画布坐标
@@ -2458,22 +2877,27 @@ function handleClick(kind, x, y) {
   if (kind === 'pat') { if (role === 'main') notePat(mainCharacter()); else toShell({ patted: true }) }
   // 戳一下记进小本子：同摸头，额外那只交给外壳转给主桌宠（notePoke）
   if (kind === 'poke') { if (role === 'main') notePoke(mainCharacter()); else toShell({ poked: true }) }
-  if (kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
+  if (eggsEnabled && kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
   if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦'); return }
   if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
   const pokePose = char()?.pokePose && hasPose(char().pokePose) ? char().pokePose : 'surprised'
   show(kind === 'poke' ? pokePose : 'pat', true)
 }
 
+// 双击主桌宠开哪个客户端：固定了她演所有 AI 时，开最近有动静的那个
+const clickedClient = () => soloOn() ? Companions.soloClient(sessions, Date.now()) : Companions.clickClient(mainCharacter(), claim, sessions, Date.now())
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
 function appClick(x, y) {
+  // 单击开应用也能点破彩蛋，双击的第二下不应穿透到原角色。
+  if (egg || char()?.egg) { catchEgg(); return }
+  if (onPackGift(x, y) || justClickedPack()) return handleClick('pat', x, y)
   const card = $('newsCard')
   if (!card.classList.contains('hidden')) {
     const r = toCanvas(card.getBoundingClientRect())
     if (x >= r.left && x <= r.left + r.width && y >= r.top && y <= r.top + r.height) return handleClick('pat', x, y)
   }
-  toShell({ openApp: true, client: role === 'main' ? Companions.clickClient(mainCharacter(), claim, sessions, Date.now()) : null })
+  toShell({ openApp: true, client: role === 'main' ? clickedClient() : null })
 }
 
 // ---- 甩她 / 红温 ----
@@ -2632,7 +3056,7 @@ function devRelease() {
 function devStatus() {
   const frames = framesFor(pose)
   return { charId, pose, egg: egg ? { host: egg.host, waiting: egg.waiting } : null, held: devHeld(),
-    image: currentUrl.split('/').slice(-2).join('/'), usesFallback: !!(pose && !char()?.poses?.[pose]),
+    image: currentUrl.split('?')[0].split('/').slice(-2).join('/'), usesFallback: !!(pose && !char()?.poses?.[pose]),
     fx: (char()?.fx || {})[pose] || null, quota: quota, bubble: $('bubble').classList.contains('hide') ? '' : $('bubble').textContent,
     frames: frames.length, fallback: POSE_FALLBACK, transient: TRANSIENT }
 }
@@ -2693,8 +3117,10 @@ function playEgg(force) {
   if (!eggId) return false
   if (!force && pose !== 'idle') return false
   const host = charId
+  preloadSprites([framesFor('pop', manifest.characters[eggId])[0]])
   const mine = egg = { host, timers: [], waiting: false }
   hideNews()   // 演彩蛋时「新功能」卡片收起
+  hidePackGift()
   clearTimeout(revertTimer); clearTimeout(pending)
   poof(() => {
     if (egg !== mine) return   // 烟还没散就被收场了（比如刚冒出来就被拖到边上）
@@ -2745,10 +3171,11 @@ function quitEggNow() {
 }
 function endEgg() {
   if (!egg) return
-  const host = egg.host
+  const host = egg.host, generation = characterGeneration
   clearEggTimers()
   egg = null
   poof(() => {
+    if (generation !== characterGeneration || !manifest.characters[host]) return
     charId = host; pose = null; currentUrl = ''
     const c = char()
     applyLook(c)

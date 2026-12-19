@@ -154,6 +154,15 @@ extension App {
         }
     }
 
+    // 钩子是独立进程，和 Windows 一样只共享这一个角色 id，不让它读整份设置。
+    var hermesFile: URL { root.appendingPathComponent("hermes-fallback.json") }
+    var hermesFallback: String {
+        guard let data = try? Data(contentsOf: hermesFile),
+              let pref = try? JSONDecoder().decode([String: String].self, from: data),
+              let id = pref["character"], characterIds.contains(id) else { return "" }
+        return id
+    }
+
     func pushSettings() {
         guard settingsWeb != nil else { return }
         // 当前角色以桌宠页面里正在演的为准（启动时外壳会先从 UserDefaults 恢复上次的角色，见 didFinish）
@@ -188,6 +197,11 @@ extension App {
                 defaults.set(value as? Bool ?? true, forKey: "textLinked"); applySizes()
             case "showName":
                 let on = value as? Bool ?? true; defaults.set(on, forKey: "showName"); js("setShowName(\(on))")
+            case "cardSounds", "taskSound", "askSound":
+                if let on = value as? Bool {
+                    defaults.set(on, forKey: key)
+                    if !on { sounds.stop(setting: key) }
+                }
             case "showMinis":
                 let on = value as? Bool ?? true; defaults.set(on, forKey: "showMinis"); js("setShowMinis(\(on))")
             case "agyQuotaMode":
@@ -236,6 +250,16 @@ extension App {
             case "codexResets":
                 let on = value as? Bool ?? false
                 defaults.set(on, forKey: "codexResets"); js("setCodexResets(\(on))")
+            case "geminiResets":
+                let on = value as? Bool ?? false
+                defaults.set(on, forKey: "geminiResets"); js("setGeminiResets(\(on))")
+            case "randomOutfit":
+                let on = value as? Bool ?? false
+                defaults.set(on, forKey: "randomOutfit"); js("setRandomOutfit(\(on))")
+            case "miniSkip":
+                defaults.set(Self.cleanMiniSkip(value), forKey: "miniSkip"); js("setMiniSkip(\(miniSkipJSON))")
+            case "miniSlots":
+                defaults.set(Self.cleanMiniSlots(value), forKey: "miniSlots"); js("setMiniSlots(\(miniSlotsJSON))")
             case "peakSkins":
                 defaults.set(Self.cleanPeakSkins(value), forKey: "peakSkins"); js("setPeakSkins(\(peakSkinsJSON))")
             case "quotaStyle":
@@ -251,12 +275,21 @@ extension App {
                 let on = value as? Bool ?? true
                 defaults.set(on, forKey: "edgeDock")
                 if !on { undock() }
+            case "hermesFallback":
+                if let id = value as? String, id.isEmpty || characterIds.contains(id) {
+                    do { try JSONEncoder().encode(["character": id]).write(to: hermesFile, options: .atomic) }
+                    catch { appLog("保存 Hermes 角色失败：\(error)") }
+                }
+            case "followAgentVisibility":
+                defaults.set(value as? Bool ?? false, forKey: key)
+                if !followAgentVisibility { setAgentStandby(false) }
+                pushAgentPresence()
             case "aiAutostart":
                 setAIAutostart(value as? Bool ?? true)
             case "login":
                 if (value as? Bool ?? false) != (SMAppService.mainApp.status == .enabled) { toggleLogin() }
             case "character":
-                if let id = value as? String, characterIds.contains(id) { switchTo(id, why: "manual", via: "settings") }
+                if let id = value as? String, characterIds.contains(id) { pickedByHand(); switchTo(id, why: "manual", via: "settings") }
             default: break
             }
             pushSettings()
@@ -264,9 +297,19 @@ extension App {
             if let target = msg["target"] as? String, let action = msg["action"] as? String { integrate(action, target) }
         case "skin":   // 换衣服：记下来，重新载入立绘；正在显示的就是她的话马上换上
             guard let id = msg["id"] as? String, characterIds.contains(id), let skin = msg["skin"] as? String else { return }
+            pickedByHand()
             wear(id, skin)
             switchTo(id, why: "skin", via: skin)
             pushSettings()
+        case "skinGet":      // 点了还没下载的皮肤：交给桌宠页面排队
+            if let skin = msg["skin"] as? String { js("skinCommand({ get: \(quote(skin)) })") }
+        case "skinCancel":
+            if let skin = msg["skin"] as? String { js("skinCommand({ cancel: \(quote(skin)) })") }
+        case "listApps": sendInstalledApps()   // 「打开哪个应用」的列表（App+AppClick.swift）
+        case "pickApp":
+            if let id = msg["character"] as? String { pickApp(id) }
+        case "appTarget":
+            if let id = msg["character"] as? String { setAppTarget(id, msg["app"] as? [String: Any]); pushSettings() }
         case "rename":
             guard let id = msg["id"] as? String, characterIds.contains(id) else { return }
             var names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]
@@ -282,9 +325,13 @@ extension App {
         case "action":
             switch msg["name"] as? String {
             case "update": selfUpdate()
+            case "previewCardSound": sounds.card(msg["cue"] as? String ?? "ssr", at: root, preview: true)
+            case "previewTaskSound": sounds.play(.done, at: root, preview: true)
+            case "previewAskSound": sounds.play(.ask, at: root, preview: true)
             case "checkUpdate": checkForUpdate(manual: true)
             case "openCharacters": openCharacters()
             case "openCodexResets": NSWorkspace.shared.open(URL(string: "https://codex-resets.com")!)
+            case "openGeminiResets": NSWorkspace.shared.open(URL(string: "https://gemini-resets.com")!)
             case "openData": NSWorkspace.shared.open(root)
             case "openReleases": NSWorkspace.shared.open(URL(string: "https://github.com/lokicorvus/crosspet/releases")!)
             case "devConsole": openDevConsole()

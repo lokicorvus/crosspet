@@ -47,7 +47,7 @@ function makePage(startMs = START) {
   class El {
     constructor(tag, id) {
       this.tagName = String(tag).toUpperCase(); this.id = id || ''; this.classList = new ClassList()
-      this.style = { setProperty() {}, getPropertyValue() { return '' } }
+      this.style = { setProperty() {}, removeProperty() {}, getPropertyValue() { return '' } }
       this.children = []; this.parentNode = null; this._text = ''; this._html = ''; this._src = ''; this.attrs = {}
       this.complete = true; this.onload = null; this.dataset = {}
     }
@@ -81,9 +81,9 @@ function makePage(startMs = START) {
     closest() { return null }
   }
   const els = {}
-  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'poof', 'foot', 'caption', 'quota'])
-    els[id] = new El(['a', 'b', 'blink'].includes(id) ? 'img' : 'div', id)
-  els.a.classList.add('on'); els.bubble.classList.add('hide'); els.newsCard.classList.add('hidden')
+  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'packGift', 'packGiftImg', 'poof', 'foot', 'caption', 'quota'])
+    els[id] = new El(['a', 'b', 'blink', 'packGiftImg'].includes(id) ? 'img' : 'div', id)
+  els.a.classList.add('on'); els.bubble.classList.add('hide'); els.newsCard.classList.add('hidden'); els.packGift.classList.add('hidden')
   els.cards.appendChild(els.more)
   const store = new Map()
   const document = {
@@ -102,7 +102,7 @@ function makePage(startMs = START) {
     getComputedStyle: () => ({ objectPosition: '50% 100%', display: 'block', visibility: 'visible', getPropertyValue: () => '' }),
     localStorage: { getItem: k => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
     fetch: () => new Promise(() => {}), AbortController: class { constructor() { this.signal = {} } abort() {} },
-    addEventListener() {},
+    addEventListener() {}, innerWidth: 260, innerHeight: 362,
   }
   // 页面发给外壳的消息（toShell 走 macOS 的 pet 通道）都记下来
   const shellMsgs = []
@@ -111,7 +111,7 @@ function makePage(startMs = START) {
   ctx.globalThis = ctx
   vm.createContext(ctx)
   vm.runInContext('Math.random = () => 0.99', ctx)   // 不随机出闲时小动作、彩蛋
-  for (const f of ['effects.js', 'text-size.js', 'codex-quota.js', 'quota-aggregate.js', 'agy-quota.js', 'quota-bars.js', 'plugin-update.js', 'stand-in.js', 'follow-policy.js', 'codex-resets.js', 'break-reminders.js', 'peak-hours.js', 'whats-new.js', 'companions.js', 'friendship.js', 'pair-chat.js', 'pet-talk.js', 'notebook-diary.js', 'notebook.js', 'notebook-lines.js', 'notebook-friends.js', 'notebook-events.js', 'notebook-backfill.js', 'mini-helper.js'])
+  for (const f of ['effects.js', 'text-size.js', 'codex-quota.js', 'quota-aggregate.js', 'agy-quota.js', 'quota-bars.js', 'plugin-update.js', 'stand-in.js', 'follow-policy.js', 'codex-resets.js', 'break-reminders.js', 'peak-hours.js', 'random-outfit.js', 'whats-new.js', 'companions.js', 'friendship.js', 'pair-chat.js', 'pet-talk.js', 'notebook-diary.js', 'rewards.js', 'notebook.js', 'notebook-lines.js', 'notebook-friends.js', 'notebook-events.js', 'notebook-backfill.js', 'mini-helper.js', 'skin-packs.js', 'cards-rules.js', 'cards-store.js', 'cards-view.js'])
     vm.runInContext(fs.readFileSync(path.join(WEB, f), 'utf8'), ctx, { filename: f })
   const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/\r\n/g, '\n')
   const start = html.lastIndexOf('<script>\n'), end = html.lastIndexOf('</script>')
@@ -134,7 +134,7 @@ function makePage(startMs = START) {
     function sess(...entries) { const o = {}; entries.forEach(([sid, p, ev]) => o[sid] = { pose: p, event: ev || 'PreToolUse', ts: (Date.now() - 150) / 1000 }); return o }
   `)
   run('setPageHidden(true)')   // 特效的逐帧刷新不在这里测
-  return { run, clk, advance: ms => clk.advance(ms), state: () => run('__state()'), says: () => run('__says'), errors: clk.errors,
+  return { run, clk, advance: ms => clk.advance(ms), state: () => run('__state()'), says: () => run('__says'), errors: clk.errors, shellMsgs,
     msgs: () => shellMsgs.map(x => x.msg), shellMsgs }
 }
 

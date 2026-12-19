@@ -13,7 +13,7 @@ extension App {
     }
 
     /// 语义化版本比较：先比 主.次.补丁；一样时正式版比测试版新（1.2.4 < 1.2.5-beta.1 < 1.2.5-beta.2 < 1.2.5）
-    func isNewer(_ tag: String, than current: String) -> Bool {
+    static func isNewer(_ tag: String, than current: String) -> Bool {
         func parse(_ v: String) -> (core: [Int], pre: [String]) {
             let s = v.trimmingCharacters(in: CharacterSet(charactersIn: "vV "))
             let parts = s.split(separator: "-", maxSplits: 1).map(String.init)
@@ -50,7 +50,7 @@ extension App {
                 let re = try? NSRegularExpression(pattern: "/releases/tag/([^\"<]+)")
                 let tags = Set((re?.matches(in: text, range: NSRange(text.startIndex..., in: text)) ?? []).compactMap { m in
                     Range(m.range(at: 1), in: text).map { String(text[$0]) } })
-                let newer = tags.filter { self.isNewer($0, than: self.currentVersion) }.sorted { self.isNewer($0, than: $1) }
+                let newer = tags.filter { Self.isNewer($0, than: self.currentVersion) }.sorted { Self.isNewer($0, than: $1) }
                 self.firstWithAsset(newer) { tag in
                     if let tag { self.gotLatest(tag, page: URL(string: "https://github.com/\(self.repoSlug)/releases/tag/\(tag)"), manual: manual) }
                     else { self.checkStable(manual: manual) }
@@ -93,7 +93,7 @@ extension App {
     func gotLatest(_ tag: String, page: URL?, manual: Bool) {
             DispatchQueue.main.async { self.lastUpdateCheck = "\(Self.clock()) " + (tag.isEmpty ? "没拿到版本号" : "最新 \(tag)") }
             DispatchQueue.main.async {
-                if !tag.isEmpty, let page = page, self.isNewer(tag, than: self.currentVersion) {
+                if !tag.isEmpty, let page = page, Self.isNewer(tag, than: self.currentVersion) {
                     let isFresh = self.latestRelease?.tag != tag
                     self.latestRelease = (tag, page)
                     if isFresh || manual { self.js("notifyUpdate(\(self.quote(tag)))") }
@@ -204,7 +204,9 @@ extension App {
             try? fm.removeItem(at: dsh); try? fm.copyItem(at: dshSrc, to: dsh)
         }
         let bundled = res.appendingPathComponent("characters")
-        for dir in (try? fm.contentsOfDirectory(atPath: bundled.path)) ?? [] {
+        let catalog = Self.skinCatalog(res.appendingPathComponent("web"))
+        for dir in (try? fm.contentsOfDirectory(atPath: bundled.path)) ?? [] where PackStore.shouldSync(bundled.appendingPathComponent(dir), catalog: catalog) {
+            if BundledCharacterSync.canSkipCopy(from: bundled.appendingPathComponent(dir), to: charactersDir.appendingPathComponent(dir)) { continue }
             replace(dir, in: charactersDir, from: bundled)
         }
     }
@@ -221,6 +223,8 @@ extension App {
             devJS("setAppInfo(\(data)); boot(\(manifestJSON))")
             return
         }
+        // 辅助窗口刚打开就关闭时，迟到的导航完成回调不能重新初始化主桌宠。
+        guard webView === web else { return }
         ready = true
         js("restoreFriendship(\(savedFriendshipJSON()))")   // 在 init（loadCharacters 里）之前：init 发给设置页的友谊行就是并好的
         js("restoreNotebook(\(savedNotebookJSON()))")       // 小本子同上（init 完页面看要不要补算）
@@ -237,16 +241,18 @@ extension App {
         if let side = defaults.string(forKey: "dock"), edgeDockEnabled {   // 上次是贴着边的
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.setDock(side) }
         }
-        js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
+        js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setGeminiResets(\(geminiResets)); setRandomOutfit(\(randomOutfit)); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
         applySizes(anchor: .corner)   // 解锁过文字大小的：按画布重设窗口，左下角不动（锁着的尺寸不变）
         updatePageHidden()
+        startSkinPacks()
         stamps = [:]
         pollStates()
+        pushAgentPresence()
         refreshCodexQuota(.now)
         refreshAntigravityQuota()
         refreshPlugins(tellPet: true)   // 插件旧了：等她闲下来提醒一句
         if companionsForwarding { startForwarding() }
-        if followApps, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+        if followApps, soloPet.isEmpty, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
            let id = appToCharacter[front] ?? hostApp(front), characterIds.contains(hostCharacter(id)) {
             followForeground(hostCharacter(id), why: "startup", via: front)
         }

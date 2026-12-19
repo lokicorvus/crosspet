@@ -47,7 +47,7 @@ namespace CrossPet
         async void RefreshCodexQuota(CodexWhy why)
         {
             if (!ready || !Store.Flag("gptQuota") || codexInFlight) return;
-            if (why == CodexWhy.Tick && (userHidden || sessionLocked)) return;
+            if (why == CodexWhy.Tick && (userHidden || agentStandby || sessionLocked)) return;
             var since = (DateTime.UtcNow - codexLiveAt).TotalSeconds;
             var ask = why == CodexWhy.Now || (why == CodexWhy.TurnEnd && since >= 20) || (why == CodexWhy.Tick && CodexTickDue(since, codexBusyAt.HasValue ? (DateTime.UtcNow - codexBusyAt.Value).TotalSeconds : (double?)null));
             if (!ask) return;
@@ -95,23 +95,27 @@ namespace CrossPet
         int agyTurnEnds;   // Antigravity 回完了几轮（Poll 里等 1.5 秒再查额度，只认最后一次）
         enum AgyWhy { Now, TurnEnd, Tick }
         bool askingGemini, agyLiveFromCli;
+        DateTime? agyUnreadSince;   // 服务开着却读不到额度，从什么时候开始的（见 UnreadDue）
+        int agyCliFails;   // agy 命令行连着几次没问到：越多隔得越久（见 CliDue）
         DateTime agyCliAt = DateTime.MinValue;
         DateTime? agyBusyAt;
         Dictionary<string, object> agyLast; DateTime agyLastAt;   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
         async Task RefreshGeminiQuota(AgyWhy why = AgyWhy.Now)
         {
             if (askingGemini) return;
-            if (why == AgyWhy.Tick && (userHidden || sessionLocked)) return;
+            if (why == AgyWhy.Tick && (userHidden || agentStandby || sessionLocked)) return;
             var sinceCli = (DateTime.UtcNow - agyCliAt).TotalSeconds;
             double? busyAgo = agyBusyAt.HasValue ? (DateTime.UtcNow - agyBusyAt.Value).TotalSeconds : (double?)null;
             var whyStr = why == AgyWhy.Now ? "now" : why == AgyWhy.TurnEnd ? "turnEnd" : "tick";
-            var allowCli = AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo);
+            var allowCli = AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo, agyCliFails);
             var keepCliNote = !allowCli && agyLiveFromCli && agyLast != null;
             askingGemini = true;
             try
             {
-                var (q, usedCli) = await Task.Run(() => AntigravityQuota.Read(allowCli, keepCliNote));   // 进程查询 / 查找命令比较慢，放到后台
-                if (usedCli) agyCliAt = DateTime.UtcNow;
+                var (q, usedCli, unread) = await Task.Run(() => AntigravityQuota.Read(allowCli, keepCliNote));   // 进程查询 / 查找命令比较慢，放到后台
+                if (usedCli) { agyCliAt = DateTime.UtcNow; agyCliFails = q == null ? agyCliFails + 1 : 0; }
+                else if (q != null) agyCliFails = 0;
+                agyUnreadSince = unread ? agyUnreadSince ?? DateTime.UtcNow : (DateTime?)null;
                 if (!Store.Flag("agyQuota")) return;   // 查的途中关掉了额度显示
                 if (q != null)
                 {
@@ -125,9 +129,10 @@ namespace CrossPet
                     if (agyLast != null)
                     {
                         // 没问到（Antigravity 关了、或者问不通）：接着交最后一次的数，标上 source: stale 和几点问到的（网页标「HH:mm 的数据」，
-                        // 过了重置时间的窗口算满，见 agy-quota.js）。和 GPT 额度一样；从没问到过就不显示
+                        // 过了重置时间的窗口算满，见 agy-quota.js）。和 GPT 额度一样；从没问到过：Antigravity 开着就说读不到（下面那条），没开就不显示
                         q = new Dictionary<string, object>(agyLast) { ["source"] = "stale", ["at"] = new DateTimeOffset(agyLastAt).ToUnixTimeSeconds() };
                     }
+                    else if (AntigravityQuota.UnreadDue(agyUnreadSince, DateTime.UtcNow)) q = new Dictionary<string, object> { ["unread"] = true };   // 网页写「暂时读不到额度」
                 }
                 QuotaJS("gemini", $"setQuota('gemini', {(q == null ? "null" : Store.Json.Serialize(q))})");
             }

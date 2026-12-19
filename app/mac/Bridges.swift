@@ -3,7 +3,11 @@ import Cocoa
 import ServiceManagement
 import WebKit
 
-final class LocalhostTrust: NSObject, URLSessionDelegate {
+/// 问 Antigravity 本机服务用：只信任 127.0.0.1 的自签名证书（它的 HTTPS 是自签名的）；不跟着跳转走，令牌不会被带到别处
+final class LocalhostTrust: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? { nil }
+
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge) async
         -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         if challenge.protectionSpace.host == "127.0.0.1", let trust = challenge.protectionSpace.serverTrust {
@@ -15,7 +19,7 @@ final class LocalhostTrust: NSObject, URLSessionDelegate {
 
 /// 控制台页面 → App 的消息通道（单独一个对象，避免 WKUserContentController 强引用 App 造成循环）
 final class DevBridge: NSObject, WKScriptMessageHandler {
-    enum Kind { case dev, settings, pet, companion, notebook }
+    enum Kind { case dev, settings, pet, companion, notebook, cards }
     weak var app: App?
     weak var companion: Companion?   // kind 是 companion 时：消息是哪只额外桌宠的页面发来的
     let kind: Kind
@@ -27,6 +31,7 @@ final class DevBridge: NSObject, WKScriptMessageHandler {
         case .pet: app?.handlePet(message.body)
         case .companion: companion?.handleMessage(message.body)
         case .notebook: app?.handleNotebook(message.body)
+        case .cards: app?.handleCards(message.body)
         }
     }
 }

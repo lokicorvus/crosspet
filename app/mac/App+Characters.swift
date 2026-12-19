@@ -9,14 +9,24 @@ extension App {
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
     func cardImages(_ id: String) -> [String: String] {
-        let dir = charactersDir.appendingPathComponent(id)
+        let dir = charactersDir.appendingPathComponent(id), pack = PackStore.stampedVersion(dir)
         var d: [String: String] = [:]
-        for stem in ["portrait", "portrait-card", "avatar", "idle"] {   // portrait-card：卡片用的小图
+        for stem in ["portrait", "portrait-card", "avatar", "idle", "mini"] {   // portrait-card：卡片用的小图；mini：小帮手（外观页的格子）
             if let f = ["webp", "png"].map({ dir.appendingPathComponent("\(stem).\($0)") }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
-                d[stem] = f.absoluteString
+                d[stem] = Self.imageURL(f, pack: pack)
             }
         }
         return d
+    }
+
+    /// 图的地址带上版本：皮肤更新、自己换了图以后地址跟着变。地址不变时 WebKit 一直拿内存里的旧图，重启才换（1.4.4-beta.1 更新皮肤后还显示旧立绘）。
+    /// 只看修改时间不够：皮肤包里的文件时间都写死成 1980 年，所以再带上包的版本
+    static func imageURL(_ file: URL, pack: String?) -> String {
+        let a = try? FileManager.default.attributesOfItem(atPath: file.path)
+        let at = Int(((a?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0) * 1000), size = (a?[.size] as? NSNumber)?.intValue ?? 0
+        var c = URLComponents(url: file, resolvingAgainstBaseURL: false)
+        c?.queryItems = [URLQueryItem(name: "v", value: "\(pack ?? "")-\(at)-\(size)")]
+        return c?.url?.absoluteString ?? file.absoluteString
     }
 
     /// 扫描 characters/<id>/：character.json + 立绘（.webp / .png）。文件名去掉 -2、-3 后缀是姿态名，idle-blink 是眨眼帧。
@@ -32,6 +42,7 @@ extension App {
             .sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
         // 立绘：<文件名去掉 -2、-3> 是姿态名，idle-blink 是眨眼帧（照着 idle 本身画的）
         func sprites(_ dir: URL) -> (poses: [String: [String]], blink: String?, blinkBase: String?) {
+            let pack = PackStore.stampedVersion(dir)
             let files = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? [])
                 .filter { $0.hasSuffix(".webp") || $0.hasSuffix(".png") }.sorted()
             var poses: [String: [String]] = [:]
@@ -39,7 +50,7 @@ extension App {
             for f in files {
                 let name = (f as NSString).deletingPathExtension
                 if name == "portrait" || name == "portrait-card" || name == "avatar" { continue }   // 展示立绘、探头头像只给设置页的卡片用，不是姿态
-                let url = dir.appendingPathComponent(f).absoluteString
+                let url = Self.imageURL(dir.appendingPathComponent(f), pack: pack)
                 if name == "idle-blink" { blink = url; continue }
                 if name == "idle" { blinkBase = url }
                 let pose = name.split(separator: "-").first.map(String.init) ?? name
@@ -83,6 +94,7 @@ extension App {
             guard isEgg ? poses["pop"] != nil : (poses["idle"] != nil || poses["default"] != nil) else { continue }
             if !isEgg { defaultNames[id] = info["name"] as? String ?? id; baseOutfit[id] = info["outfit"] as? String; accents[id] = info["accent"] as? String }
             if !isEgg, let custom = renamed[id], !custom.isEmpty { info["name"] = custom }
+            if !isEgg { info["skinIds"] = (skinChoices[id] ?? []).map(\.id) }   // 装好的皮肤：随机换衣服从这里挑
             info["poses"] = poses
             info["blink"] = blink ?? NSNull()
             info["blinkBase"] = blinkBase ?? NSNull()
@@ -106,7 +118,7 @@ extension App {
         if last != currentVersion {
             defaults.set(currentVersion, forKey: "lastVersion")
             // 带上上次的版本：这版（跳过的几版合在一起）有新功能就弹「新功能」卡片（见 whats-new.js）
-            if last != nil, isNewer(currentVersion, than: last!) { js("justUpdated(\(quote("v" + currentVersion)), \(quote(last!)))") }
+            if last != nil, Self.isNewer(currentVersion, than: last!) { js("justUpdated(\(quote("v" + currentVersion)), \(quote(last!)))") }
         }
     }
 
@@ -117,6 +129,10 @@ extension App {
         if id != currentId { appLog("换角色 \(currentId ?? "-") → \(id)（\(why)\(via.isEmpty ? "" : " " + via)）") }
         if id != currentId, notebookOwner == "main" { closeNotebook() }   // 换了角色：她的小本子收起
         currentId = id
+        if !soloPet.isEmpty, soloPet != id, why == "manual" || why == "skin" {   // 固定了一个角色时自己换人：改成固定新选的这只
+            defaults.set(id, forKey: "soloPet")
+            pushMultiPets()
+        }
         defaults.set(id, forKey: "character")   // 重启后恢复（didFinish 里）；Windows 的 SwitchTo 也是这么记的
         if dock != nil, !dockOut { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in self?.applyDock() } }   // 换了角色，切口位置跟着变
         js("setCharacter(\(quote(id)))")
@@ -183,7 +199,7 @@ extension App {
         guard ready, let app = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication else { return }
         pendingSwitch?.cancel()
         pushForeground()   // 多桌宠：前台是不是 AI 软件 / 终端（开关关着、没在集合时不发）
-        guard followApps, let bundle = app.bundleIdentifier, let mapped = appToCharacter[bundle] ?? hostApp(bundle) else { return }
+        guard followApps, soloPet.isEmpty, let bundle = app.bundleIdentifier, let mapped = appToCharacter[bundle] ?? hostApp(bundle) else { return }
         let id = hostCharacter(mapped)
         guard id != currentId, characterIds.contains(id) else { return }
         let work = DispatchWorkItem { [weak self] in
