@@ -715,8 +715,43 @@ def character_for_model(model: str):
 
 
 def qoder_character(model: str):
-    """Qoder 的模型名或内部代号（后面可能带 _latest、_38max……）是谁的；认不出是 None"""
-    return character_for_model(model) or QODER_MODEL_KEYS.get(re.sub(r"_.*$", "", model.lower()))
+    """
+    Qoder 的模型名或内部代号（后面可能带 _latest、_38max……）是谁的；认不出是 None。
+    代号表优先读 model-map.json 的 qoderKeys，读不到回退内置 QODER_MODEL_KEYS。
+    :param model: 模型名字符串。
+    :return: 角色 id 或 None。
+    """
+    keys = QODER_MODEL_KEYS                       # 内置回退（:651-655 保留）
+    try:
+        table = json.loads((app_data / "model-map.json").read_text(encoding="utf-8"))
+        tk = table.get("qoderKeys")
+        if isinstance(tk, dict) and tk:
+            keys = tk                             # 读到共享表就用表
+    except Exception:
+        pass
+    return character_for_model(model) or keys.get(re.sub(r"_.*$", "", model.lower()))
+
+
+def host_fallback_character(host: str):
+    """
+    宿主 → 自家兜底角色 id；表里没登记这个宿主则 None。通用处理「多模型宿主认不出的模型」：
+    促销期匿名模型（Qoder 的 HungerG、TRAE 可能出现的匿名豆包系模型等）不该丢给主桌宠代演，
+    应由该宿主厂商自家模型的角色来演。优先读共享表 model-map.json 的 hostFallback，
+    读不到回退内置 HOST_DEFAULT_MODEL（:646，模型名经 character_for_model 翻译成角色）。
+    :param host: 宿主 id 字符串。
+    :return: 角色 id 或 None（是否已装立绘由调用方 installed 判断）。
+    """
+    try:
+        table = json.loads((app_data / "model-map.json").read_text(encoding="utf-8"))
+        hf = table.get("hostFallback")
+        if isinstance(hf, dict):
+            cid = hf.get(host)
+            if isinstance(cid, str) and cid:
+                return cid                        # 表里直接登记角色 id，新宿主改表即生效、不改代码
+    except Exception:
+        pass                                      # 表缺失/损坏/独立提取时无 app_data 全局 → 内置回退
+    dm = HOST_DEFAULT_MODEL.get(host)             # 内置回退：存的是默认模型名，翻译成角色
+    return character_for_model(dm) if dm else None
 
 
 def qoder_transcript_model() -> str:
