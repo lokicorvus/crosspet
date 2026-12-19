@@ -3,6 +3,7 @@
 // 设计：docs/superpowers/specs/2026-11-08-notebook-design.md
 ;(function (root) {
   const Friendship = root.Friendship || (typeof require === 'function' ? require('./friendship.js') : null)
+  const Rewards = root.Rewards || (typeof require === 'function' ? require('./rewards.js') : null)
   const Diary = root.NotebookDiary || (typeof require === 'function' ? require('./notebook-diary.js') : null)
   const DAY = 86_400_000
   // 按天的轮数只留最近这么多天（算「最忙的一天」用；最忙那天另外记着，删了也不丢）
@@ -202,6 +203,8 @@
     if (chats.length) out.chats = chats.slice(0, CHAT_KEEP)
     const events = Diary ? Diary.mergeEvents(local.events, saved.events) : []
     if (events.length) out.events = events
+    const rewards = Rewards ? Rewards.merge(local.rewards, saved.rewards) : local.rewards
+    if (rewards) out.rewards = rewards
     return out
   }
 
