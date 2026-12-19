@@ -176,6 +176,8 @@ class Companion:
             self.app.js(f"friendEvent({_js_quote(self.character)}, 'sleep')")
         if d.get("openApp") is True:
             self.app.open_desktop_app(self.character, self.client, self.js)
+        if d.get("openCards") is True:
+            self.app.open_cards()
         if d.get("gone") is True:
             self.close()
 
@@ -303,7 +305,7 @@ class Companion:
     # ---- Layer / Visibility / Click-through ----
 
     def sync_with_main(self) -> None:
-        hidden = self.app.user_hidden or self.app.hidden_for_fullscreen
+        hidden = self.app.concealed
         self.surface.set_hidden(hidden)
         if not hidden:
             self.surface.set_layer(self.app.effective_layer())
@@ -312,13 +314,13 @@ class Companion:
     def update_page_hidden(self) -> None:
         if not self.ready:
             return
-        hidden = self.app.user_hidden or self.app.hidden_for_fullscreen or self.app.screens_asleep
+        hidden = self.app.concealed or self.app.screens_asleep
         self.js(f"setPageHidden({str(hidden).lower()})")
 
     def update_click_through(self, cursor: tuple[float, float] | None, yield_key: bool) -> None:
         if self.closed or not self.ready:
             return
-        if self.app.user_hidden or self.app.hidden_for_fullscreen:
+        if self.app.concealed:
             self.surface.set_hidden(True)
             self._set_yield(False)
             return
