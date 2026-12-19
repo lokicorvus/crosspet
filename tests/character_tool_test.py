@@ -57,6 +57,19 @@ class Check(unittest.TestCase):
         self.assertIn("float", steps["2 整套立绘"])      # Gemini 的专属动作
         self.assertNotIn("avatar", steps["2 整套立绘"])
 
+    def test_numbered_images_share_one_required_line(self):
+        with mock.patch.multiple(character,
+                                 required_poses=lambda: ["idle-2", "idle-3", "pat-2", "pat-3"],
+                                 sprites=lambda cid: {"idle", "idle-2", "idle-3", "pat"},
+                                 config=lambda cid: {"lines": {"idle": ["x"]}},
+                                 text_tables=lambda cid: {"对话": [], "小本子": []}):
+            steps = dict(character.check("sample"))
+        missing = steps["4 台词和对话"]
+        self.assertFalse(any(m.startswith("台词 idle") for m in missing))
+        self.assertEqual(missing.count("台词 pat"), 1)
+        self.assertNotIn("台词 pat-2", missing)
+        self.assertIn("pat-2", steps["2 整套立绘"])
+
     def test_missing_picture_fails(self):
         glob = Path.glob
         def without_pat(self, pattern):
