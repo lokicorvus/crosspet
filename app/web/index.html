@@ -965,7 +965,11 @@ function show(p, urgent) {
 
 // ---- 由 Swift 调用 ----
 function init(m) {
+  // 换装会重新发整份清单。正在登场或表演的访客只属于换装前的皮肤。
+  const previous = egg?.host
+  const changedSkin = previous && manifest.characters[previous]?.skin !== m.characters[previous]?.skin
   manifest = m
+  if (changedSkin && m.characters[previous]) setCharacter(previous, true)
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
   if (characterTarget && manifest.characters[characterTarget]) return
@@ -2771,7 +2775,7 @@ function handleClick(kind, x, y) {
   if (kind === 'pat') { if (role === 'main') notePat(mainCharacter()); else toShell({ patted: true }) }
   // 戳一下记进小本子：同摸头，额外那只交给外壳转给主桌宠（notePoke）
   if (kind === 'poke') { if (role === 'main') notePoke(mainCharacter()); else toShell({ poked: true }) }
-  if (kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
+  if (eggsEnabled && kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
   if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦'); return }
   if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
   const pokePose = char()?.pokePose && hasPose(char().pokePose) ? char().pokePose : 'surprised'
@@ -2783,6 +2787,8 @@ const clickedClient = () => soloOn() ? Companions.soloClient(sessions, Date.now(
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
 function appClick(x, y) {
+  // 单击开应用也能点破彩蛋，双击的第二下不应穿透到原角色。
+  if (egg || char()?.egg) { catchEgg(); return }
   if (onPackGift(x, y) || justClickedPack()) return handleClick('pat', x, y)
   const card = $('newsCard')
   if (!card.classList.contains('hidden')) {
@@ -3063,10 +3069,11 @@ function quitEggNow() {
 }
 function endEgg() {
   if (!egg) return
-  const host = egg.host
+  const host = egg.host, generation = characterGeneration
   clearEggTimers()
   egg = null
   poof(() => {
+    if (generation !== characterGeneration || !manifest.characters[host]) return
     charId = host; pose = null; currentUrl = ''
     const c = char()
     applyLook(c)
