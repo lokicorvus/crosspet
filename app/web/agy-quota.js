@@ -4,6 +4,7 @@
 //   （文字格式同 codex-quota.js：只在剩得最少的那个后面标重置时间；过了重置时间的算满）
 // - cg：原样，就是外壳挑的两组各一行
 // 两种都会在旧数据后面标「HH:mm 的数据」（见 view）
+// 外壳交来 { unread: true }：Antigravity 开着，却一直读不到额度（多半是它更新后改了接口），也没有旧数据可用。说一声，免得以为是自己没设好
 ;(function (root) {
   const pad = n => String(n).padStart(2, '0')
   function when(sec, nowSec) {
@@ -13,6 +14,7 @@
 
   // Antigravity 关了 / 问不到时外壳接着交最后一次的数（source: 'stale'，at 是几点问到的）：和 GPT 一样在后面标「HH:mm 的数据」
   function view(q, mode, nowSec) {
+    if (q?.unread) return { text: '暂时读不到额度', low: false }
     const v = pick(q, mode, nowSec)
     if (!v || q.source !== 'stale' || !(q.at > 0)) return v
     const d = new Date(q.at * 1000), note = `${pad(d.getHours())}:${pad(d.getMinutes())} 的数据`

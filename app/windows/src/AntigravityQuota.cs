@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Management;
-using System.Net;
-using System.Net.Http;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,81 +12,58 @@ namespace CrossPet
     /// Gemini 额度（可选，默认关）：和 macOS 版一样，向本机正在运行的 Antigravity 后台服务（language_server）问一次额度——
     /// Antigravity 自己的界面就是这样拿额度的。令牌（每次启动随机生成、只在本机有效，不是账号凭据）：2.34 起写在
     /// %USERPROFILE%\.gemini\antigravity\daemon\hub_&lt;端口&gt;.json 里（见 PickHub），更早的版本在 language_server 的 --csrf_token 启动参数里，两种都认，新的优先。
-    /// 只在内存里用，只发给 127.0.0.1；只信任本机的自签名证书。Antigravity 没开就不显示。
+    /// 只在内存里用，只发给 127.0.0.1（怎么连见 AntigravityQuota.Connect.cs）。Antigravity 没开就不显示。
     /// </summary>
     static partial class AntigravityQuota
     {
-        static readonly HttpClient http = new HttpClient(new HttpClientHandler
-        {
-            // 只信任本机 127.0.0.1 的自签名证书（Antigravity 后台服务用的是自签名 HTTPS）
-            ServerCertificateCustomValidationCallback = (req, cert, chain, errors) => req.RequestUri.Host == "127.0.0.1",
-        }) { Timeout = TimeSpan.FromSeconds(5) };
-        static int cachedPid, cachedPort;
+        static int cachedPid; static Route cachedRoute;   // 上次通的连法
         /// <summary>最近一次找服务的结果（反馈「额度不对」用）</summary>
         public static string LastNote = "还没查过";
 
-        public static async Task<(Dictionary<string, object> quota, bool usedCli)> Read(bool allowCli = true, bool keepCliNote = false)
+        /// <summary>serverUnread：Antigravity 的服务开着，但问不到额度（命令行也没问到）</summary>
+        public static async Task<(Dictionary<string, object> quota, bool usedCli, bool serverUnread)> Read(bool allowCli = true, bool keepCliNote = false)
         {
-            var hub = FindHub();
-            var server = hub != null ? (hub.Value.pid, hub.Value.token) : FindServer();
+            var server = FindHub() ?? FindServer();
+            var note = "";
             if (server != null)
             {
-                var (pid, token) = server.Value;
-                var ports = cachedPid == pid ? new List<int> { cachedPort }
-                    : hub?.port != null ? new List<int> { hub.Value.port.Value } : ListeningPorts(pid);
-                LastNote = $"{DateTime.Now:MM-dd HH:mm} 找到服务进程（令牌来自{(hub != null ? "daemon 文件" : "启动参数")}），端口 {ports.Count} 个";
-                // 每个端口先问「额度汇总」（和 Antigravity 的「View Usage」同一份数据，刚对话完就更新），旧版没有这个接口时退回「用户状态」
-                // （里面的额度是缓存，会慢几分钟；2026-10-14 实测 View Usage 已经 98%，用户状态里还是 100%）。和 macOS 版 askAntigravity 一致
-                foreach (var port in ports)
-                foreach (var method in new[] { "RetrieveUserQuotaSummary", "GetUserStatus" })
-                {
-                    try
-                    {
-                        var req = new HttpRequestMessage(HttpMethod.Post, $"https://127.0.0.1:{port}/exa.language_server_pb.LanguageServerService/{method}")
-                        {
-                            Content = new StringContent("{\"metadata\":{\"ideName\":\"antigravity\",\"extensionName\":\"antigravity\",\"locale\":\"en\"}}", Encoding.UTF8, "application/json"),
-                        };
-                        req.Headers.Add("X-Codeium-Csrf-Token", token);
-                        var res = await http.SendAsync(req);
-                        if (res.StatusCode != HttpStatusCode.OK) continue;
-                        var q = Parse(Store.Json.DeserializeObject(await res.Content.ReadAsStringAsync()));
-                        if (q == null) continue;
-                        cachedPid = pid; cachedPort = port;
-                        return (q, false);
-                    }
-                    catch { }
-                }
-                cachedPid = 0;
+                var (q, route, tried) = await Ask(server, cachedPid == server.Pid ? cachedRoute : null, ListeningPorts, Store.Json.DeserializeObject);
+                note = $"{DateTime.Now:MM-dd HH:mm} {server.Note}" + (route != null ? $"，走 {route}" : "") + (tried.Count > 0 ? "，没通的：" + string.Join("、", tried) : "");
+                LastNote = note;
+                cachedPid = route != null ? server.Pid : 0; cachedRoute = route;
+                if (q != null) return (q, false, false);
             }
+            var unread = server != null;
+            var prefix = unread ? note + "；" : $"{DateTime.Now:MM-dd HH:mm} ";   // 服务问不通时的诊断留着，命令行的结果接在后面
             if (!allowCli)
             {
                 if (server == null && !keepCliNote) LastNote = $"{DateTime.Now:MM-dd HH:mm} 没找到 Antigravity 的服务进程（daemon\\hub_*.json 和启动参数里都没有令牌）";
-                return (null, false);
+                return (null, false, unread);
             }
             var bin = FindCliBinary();
             if (bin != null)
             {
                 var (q, err, ms) = await QueryCli(bin);
                 if (err != null && err.StartsWith("起不来")) ForgetCli();
-                if (q != null) { LastNote = $"{DateTime.Now:MM-dd HH:mm} （agy 命令行，{ms / 1000.0:0.0} 秒）"; return (q, true); }
+                if (q != null) { LastNote = $"{DateTime.Now:MM-dd HH:mm} （agy 命令行，{ms / 1000.0:0.0} 秒）"; return (q, true, false); }
                 var w = await QueryWslCli();
-                if (w.quota != null) { LastNote = $"{DateTime.Now:MM-dd HH:mm} （agy 命令行（{wslCliNote}），{w.ms / 1000.0:0.0} 秒）"; return (w.quota, true); }
-                LastNote = $"{DateTime.Now:MM-dd HH:mm} agy 命令行失败：{err ?? w.error ?? "原因不明"}";
-                return (null, true);
+                if (w.quota != null) { LastNote = $"{DateTime.Now:MM-dd HH:mm} （agy 命令行（{wslCliNote}），{w.ms / 1000.0:0.0} 秒）"; return (w.quota, true, false); }
+                LastNote = prefix + $"agy 命令行失败：{err ?? w.error ?? "原因不明"}";
+                return (null, true, unread);
             }
             var wslRes = await QueryWslCli();
-            if (wslRes.quota != null) { LastNote = $"{DateTime.Now:MM-dd HH:mm} （agy 命令行（{wslCliNote}），{wslRes.ms / 1000.0:0.0} 秒）"; return (wslRes.quota, true); }
+            if (wslRes.quota != null) { LastNote = $"{DateTime.Now:MM-dd HH:mm} （agy 命令行（{wslCliNote}），{wslRes.ms / 1000.0:0.0} 秒）"; return (wslRes.quota, true, false); }
             if (wslRes.error != null)
             {
-                LastNote = $"{DateTime.Now:MM-dd HH:mm} agy 命令行失败（{wslCliNote}）：{wslRes.error}";
-                return (null, true);
+                LastNote = prefix + $"agy 命令行失败（{wslCliNote}）：{wslRes.error}";
+                return (null, true, unread);
             }
             if (server == null) LastNote = $"{DateTime.Now:MM-dd HH:mm} 没找到 Antigravity 的服务进程（daemon\\hub_*.json 和启动参数里都没有令牌，也没找到 agy 命令）";
-            return (null, false);
+            return (null, false, unread);
         }
 
         /// <summary>新版：读 daemon\hub_*.json（桌面版和 CLI 目录都扫），只认进程还活着的、取最新改过的（挑法在 PickHub）</summary>
-        static (int pid, string token, int? port)? FindHub()
+        static Service FindHub()
         {
             try
             {
@@ -116,9 +91,11 @@ namespace CrossPet
             catch (Exception e) { Store.Log("读取 Antigravity daemon 文件失败: " + e.Message); return null; }
         }
 
-        /// <summary>旧版：找到 Antigravity 的 language_server 进程，从启动参数 --csrf_token 里取令牌，返回 (pid, 令牌)</summary>
-        static (int, string)? FindServer()
+        /// <summary>旧版：找到 Antigravity 的 language_server 进程，从启动参数 --csrf_token 里取令牌。
+        /// 进程在、但哪儿都没有令牌（以后又换了地方）：也返回，Token 是空的，好告诉用户「读不到」</summary>
+        static Service FindServer()
         {
+            Service bare = null;
             try
             {
                 using (var search = new ManagementObjectSearcher("SELECT ProcessId, CommandLine, ExecutablePath FROM Win32_Process WHERE Name LIKE 'language_server%'"))
@@ -128,11 +105,12 @@ namespace CrossPet
                         var cmd = p["CommandLine"] as string ?? "";
                         if (path.IndexOf("antigravity", StringComparison.OrdinalIgnoreCase) < 0) continue;
                         var token = Arg(cmd, "--csrf_token");
-                        if (token != null) return (Convert.ToInt32(p["ProcessId"]), token);
+                        if (token != null) return new Service { Pid = Convert.ToInt32(p["ProcessId"]), Token = token, From = "启动参数" };
+                        bare = bare ?? new Service { Pid = Convert.ToInt32(p["ProcessId"]), Token = "" };
                     }
             }
             catch (Exception e) { Store.Log("查找 Antigravity 后台服务失败: " + e.Message); }
-            return null;
+            return bare;
         }
 
         static string Arg(string cmd, string name)

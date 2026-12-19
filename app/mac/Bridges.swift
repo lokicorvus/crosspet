@@ -3,7 +3,11 @@ import Cocoa
 import ServiceManagement
 import WebKit
 
-final class LocalhostTrust: NSObject, URLSessionDelegate {
+/// 问 Antigravity 本机服务用：只信任 127.0.0.1 的自签名证书（它的 HTTPS 是自签名的）；不跟着跳转走，令牌不会被带到别处
+final class LocalhostTrust: NSObject, URLSessionTaskDelegate {
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? { nil }
+
     func urlSession(_ session: URLSession, didReceive challenge: URLAuthenticationChallenge) async
         -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         if challenge.protectionSpace.host == "127.0.0.1", let trust = challenge.protectionSpace.serverTrust {

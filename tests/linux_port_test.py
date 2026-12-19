@@ -169,7 +169,7 @@ class QuotaAndNotebookTests(unittest.TestCase):
                 encoding="utf-8",
             )
             res = quota.AntigravityQuota.antigravity_hub([d, d2])
-            self.assertEqual(res, (pid, "tok-live", 51880))
+            self.assertEqual((res.pid, res.token, res.https, res.http), (pid, "tok-live", 51880, None))
 
             (d2 / "hub_61881.json").write_text(
                 json.dumps({"pid": pid, "httpsPort": 61880, "csrfToken": "tok-cli"}),
@@ -177,7 +177,62 @@ class QuotaAndNotebookTests(unittest.TestCase):
             )
             os.utime(d2 / "hub_61881.json", (time.time() + 10, time.time() + 10))
             res2 = quota.AntigravityQuota.antigravity_hub([d, d2])
-            self.assertEqual(res2, (pid, "tok-cli", 61880))
+            self.assertEqual((res2.pid, res2.token, res2.https), (pid, "tok-cli", 61880))
+
+            # 2.42 起：httpsPort 写 0 = 没开
+            (d / "hub_60808.json").write_text(
+                json.dumps({"pid": pid, "httpsPort": 0, "httpPort": 60808, "lsVersion": "2.42.0", "csrfToken": "tok-http"}),
+                encoding="utf-8",
+            )
+            os.utime(d / "hub_60808.json", (time.time() + 20, time.time() + 20))
+            res3 = quota.AntigravityQuota.antigravity_hub([d, d2])
+            self.assertEqual((res3.https, res3.http, res3.version), (None, 60808, "2.42.0"))
+
+    def test_antigravity_routes_order(self):
+        r = quota.AntigravityQuota.routes
+        self.assertEqual(r(None, 51880, 51881, []), [("https", 51880), ("http", 51881)])
+        self.assertEqual(r(("http", 7), None, 7, []), [("http", 7)])
+        self.assertEqual(r(None, None, 8, [8, 9]), [("http", 8), ("https", 8), ("https", 9), ("http", 9)])
+
+    def test_antigravity_live_connection(self):
+        def ask(mode, cached=None):
+            with tempfile.TemporaryDirectory() as tmp:
+                srv = subprocess.Popen([sys.executable, str(REPO / "tests/fake_antigravity.py"), mode, tmp],
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                try:
+                    ports = json.loads(srv.stdout.readline())["ports"]
+                    svc = quota.AntigravityQuota.antigravity_hub(Path(tmp))
+                    with mock.patch.object(quota.AntigravityQuota, "listening_ports", return_value=ports) as lp:
+                        res = quota.AntigravityQuota.ask_service(svc, cached)
+                    return (*res, lp.called, (Path(tmp) / "leaked").exists())
+                finally:
+                    srv.communicate("")
+
+        for mode, scheme in (("http", "http"), ("https", "https")):
+            q, route, tried, looked, _ = ask(mode)
+            self.assertTrue(q and q["text"].startswith("Gemini"), mode)
+            self.assertEqual((route[0], tried, looked), (scheme, [], False))
+        for mode in ("moved", "nofields"):
+            q, route, _tried, looked, _ = ask(mode)
+            self.assertTrue(q, mode)
+            self.assertEqual((route[0], looked), ("http", True))
+        q, route, tried, _, _ = ask("http", cached=("https", 1))   # 记住的连法失效了：重新找
+        self.assertTrue(q)
+        self.assertEqual(len(tried), 1)
+        q, route, tried, _, _ = ask("denied")
+        self.assertIsNone(q)
+        self.assertTrue(any("HTTP 401" in t for t in tried), tried)
+        self.assertNotIn("tok-fake", " ".join(tried))
+        q, _, tried, _, leaked = ask("redirect")
+        self.assertIsNone(q)
+        self.assertFalse(leaked)
+        self.assertTrue(any("HTTP 302" in t for t in tried), tried)
+
+    def test_antigravity_unread_after_a_minute(self):
+        f = quota.AntigravityQuota.unread_due
+        self.assertFalse(f(None, 100.0))
+        self.assertFalse(f(100.0, 130.0))
+        self.assertTrue(f(100.0, 160.0))
 
     def test_antigravity_cli_query_and_cooldown(self):
         fake = str(REPO / "tests/fake_agy.py")
@@ -580,7 +635,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
             inst.sessions_text = {}
             inst.quota_code = {}
             inst.quota_seq = 0
-            inst.agy_port = None
+            inst.agy_route = None
+            inst.agy_unread_since = None
             inst.agy_last = None
             inst.agy_live = False
             inst.agy_live_at = 0.0
@@ -717,7 +773,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
             inst.sessions_text = {}
             inst.quota_code = {}
             inst.quota_seq = 0
-            inst.agy_port = None
+            inst.agy_route = None
+            inst.agy_unread_since = None
             inst.agy_last = None
             inst.agy_live = False
             inst.agy_live_at = 0.0
@@ -822,7 +879,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                 self.assertIsNone(inst.agy_busy_at)
 
             # 5. CLI fallback runs on "now" / due ticks and preserves live CLI quota during cooldown
-            inst.agy_port = None
+            inst.agy_route = None
+            inst.agy_unread_since = None
             inst.agy_last = None
             inst.agy_live = False
             inst.agy_source = None
@@ -876,6 +934,27 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                 self.assertEqual(len(quota_calls), 1)
                 self.assertIn('"source": "stale"', quota_calls[0])
                 self.assertIn("没找到 agy 命令", inst.last_agy_note)
+
+            # 6. 服务开着却一直读不到、也从没读到过：满一分钟才说「暂时读不到」；Antigravity 关了就收起
+            inst.agy_last = None
+            inst.agy_unread_since = None
+            svc = quota.AgyService(pid=os.getpid(), token="tok", http=1, version="9.9.9")
+            with (
+                mock.patch.dict(os.environ, {"CROSSPET_AGY_BIN": "/nonexistent/agy"}),
+                mock.patch.object(quota.AntigravityQuota, "antigravity_hub", return_value=svc),
+                mock.patch.object(quota.AntigravityQuota, "ask_service", return_value=(None, None, ["http 1 HTTP 401"])),
+                mock.patch("app.linux.app.threading.Thread", _SyncThread),
+                mock.patch.object(linux_app.GLib, "idle_add", side_effect=lambda fn: fn()),
+                mock.patch.object(linux_app.GLib, "timeout_add"),
+            ):
+                quota_calls.clear()
+                inst.refresh_antigravity_quota("now")
+                self.assertIn("null", quota_calls[-1])
+                self.assertIn("9.9.9", inst.last_agy_note)
+                self.assertIn("http 1 HTTP 401", inst.last_agy_note)
+                inst.agy_unread_since -= 61
+                inst.refresh_antigravity_quota("now")
+                self.assertIn('"unread": true', quota_calls[-1])
 
     def test_secondary_webview_select_stylesheet(self):
         import gi

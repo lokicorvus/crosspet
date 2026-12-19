@@ -422,6 +422,7 @@ globalThis.EN =
 "{0#} 重置": "resets {0}",
 "重置": "resets",
 "{0#} 的数据": "as of {0}",
+"暂时读不到额度": "Usage unavailable right now",
 "周日": "Sun",
 "周一": "Mon",
 "周二": "Tue",

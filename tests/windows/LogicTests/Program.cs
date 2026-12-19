@@ -574,7 +574,7 @@ static class Program
             Func<int, bool> alive = pid => pid != 999;
             var now = new DateTime(2026, 11, 22, 12, 0, 0);
             var h1 = AntigravityQuota.PickHub(new[] { (H("{\"pid\":10,\"httpsPort\":51880,\"httpPort\":51881,\"lsVersion\":\"2.34.0\",\"csrfToken\":\"tok\"}"), now) }, alive);
-            Check("hub：取 pid、https 端口、令牌", h1 != null && h1.Value.pid == 10 && h1.Value.token == "tok" && h1.Value.port == 51880);
+            Check("hub：取 pid、https 端口、令牌", h1 != null && h1.Pid == 10 && h1.Token == "tok" && h1.Https == 51880 && h1.Http == 51881 && h1.Version == "2.34.0");
             Check("hub：没有文件 = null（退回查启动参数）", AntigravityQuota.PickHub(new (object, DateTime)[0], alive) == null);
             var h2 = AntigravityQuota.PickHub(new[] {
                 (H("{\"pid\":10,\"httpsPort\":1,\"csrfToken\":\"old\"}"), now.AddHours(-1)),
@@ -583,11 +583,14 @@ static class Program
                 (H("{\"pid\":12,\"httpsPort\":4,\"csrfToken\":\"\"}"), now.AddHours(2)),
                 ("not json", now.AddHours(3)),
             }, alive);
-            Check("hub：进程没了的、令牌空的、坏文件都不认，活着的里取最新", h2 != null && h2.Value.token == "new" && h2.Value.port == 3);
+            Check("hub：进程没了的、令牌空的、坏文件都不认，活着的里取最新", h2 != null && h2.Token == "new" && h2.Https == 3);
             var h3 = AntigravityQuota.PickHub(new[] { (H("{\"pid\":10,\"csrfToken\":\"tok\"}"), now) }, alive);
-            Check("hub：没写端口 = port 为 null（回头查监听端口）", h3 != null && h3.Value.port == null);
+            Check("hub：没写端口 = null（回头查监听端口）", h3 != null && h3.Https == null && h3.Http == null);
+            var h4 = AntigravityQuota.PickHub(new[] { (H("{\"pid\":10,\"httpsPort\":0,\"httpPort\":60808,\"lsVersion\":\"2.42.0\",\"csrfToken\":\"tok\"}"), now) }, alive);
+            Check("hub：2.42 起 httpsPort 是 0 = 没开，不当端口", h4 != null && h4.Https == null && h4.Http == 60808);
         }
 
+        AgyServiceTests.Run(Check, text => Js(JsonDocument.Parse(text).RootElement));
         PetPollingTests.Run(Check);
         PackTests.Run(Check);
 
