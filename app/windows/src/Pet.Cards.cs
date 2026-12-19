@@ -84,7 +84,7 @@ namespace CrossPet
             {
                 cards = new CardsWindow(this, env, test);
                 cards.ShowingChanged += ApplyLayer;
-                cards.Closed += () => { StopSound(true); cards = null; ApplyLayer(); _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
+                cards.Closed += () => { StopSound("cardSounds"); cards = null; ApplyLayer(); _ = RefreshCardsBadge(); };   // 关窗口时可能刚领过包：菜单上的点跟着更新
             }
             cards.Show();
             ApplyLayer();

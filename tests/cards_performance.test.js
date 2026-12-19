@@ -160,7 +160,23 @@ test('抽卡只在成功扣包后触发，跳过演出立即停止，静音或�
   assert.doesNotThrow(() => p.run("document.hidden=false; cardSound('tear')"))
 })
 
-test('连开不叠加普通卡翻牌声，正常逐张翻牌才为每张普通卡发声', async () => {
+test('金包撕开前的蓄力和稀有卡翻开前的蓄力分别播放', async () => {
+  const p = page(), sounds = []
+  p.ctx.chrome.webview.postMessage = msg => { if (msg.cardSound) sounds.push(msg.cardSound) }
+  p.ctx.setTimeout = setImmediate; p.ctx.clearTimeout = clearImmediate
+  p.ctx.CardsFx.burst = () => {}
+  p.run(`$('pk').getBoundingClientRect = () => ({left:0, top:0, width:100, height:120})
+    $('pkTilt').animate = $('leak').animate = () => ({finished:Promise.resolve()})
+    $('spread').querySelectorAll = () => []
+    deal = revealSSR = revealUR = revealLR = () => {}`)
+  await p.run("tearPack({tear(){},dispose(){}}, [], 'SSR')")
+  assert.deepEqual(sounds, ['packRise', 'tear'])
+  sounds.length = 0
+  for (const tier of ['SSR', 'UR', 'LR']) await p.ctx.reveal({}, {tier})
+  assert.deepEqual(sounds, ['rise', 'rise', 'rise'])
+})
+
+test('连开省略普通卡翻牌声，全部翻开用短翻牌声，单翻 SR 有闪光声', async () => {
   const p = page(), sounds = []
   p.ctx.chrome.webview.postMessage = msg => { if (msg.cardSound) sounds.push(msg.cardSound) }
   p.ctx.cards = Array.from({length:20}, () => ({ classList:element().classList,card:{tier:'R'} }))
@@ -169,8 +185,17 @@ test('连开不叠加普通卡翻牌声，正常逐张翻牌才为每张普通�
   await p.run('revealAll(true)')
   assert.equal(sounds.length, 0)
   p.ctx.cards = p.ctx.cards.slice(0,3)
+  p.ctx.cards[0].card.tier = 'N'
+  p.ctx.cards[2].card.tier = 'SR'
   await p.run('revealAll(false)')
   assert.deepEqual(sounds,['flip','flip','flip'])
+  sounds.length = 0
+  p.ctx.CardsFx.burst = () => {}
+  for (const f of p.ctx.cards) {
+    f.getBoundingClientRect = () => ({ left: 0, top: 0, width: 10, height: 20 })
+    await p.ctx.reveal(f, f.card)
+  }
+  assert.deepEqual(sounds,['flip','flip','sparkle'])
 })
 
 test('见面礼：有卡包才送，存一次、提示一次；测试模式不送', () => {

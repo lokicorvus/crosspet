@@ -1695,7 +1695,15 @@ function trackAgentState(id, s) {
   if (agentVisibility.enabled) syncAgentVisibility()
 }
 function setSessions(id, map) {
+  const before = sessions[id]
   sessions[id] = Companions.endSessionsByQuit(map || {}, clientQuitAt)
+  // 主状态只保留最后一条，另一个会话可能在两次轮询之间把提问盖掉。只补变化的等待状态。
+  for (const [sid, s] of Object.entries(sessions[id])) {
+    const prev = before?.[sid]
+    if (s && (s.pose === 'asking' || prev?.pose === 'asking' || s.asyncAskTs) &&
+        (s.ts !== prev?.ts || s.event !== prev?.event || s.pose !== prev?.pose))
+      noteTaskSound(id, s, sid)
+  }
   // 主状态的 host（如 gpt）和退出通知的 client（如 codex）可能不同。
   // 正式会话接手后，按客户端清掉先前没有编号的状态，旧会话不能清掉新任务。
   if (untrackedAgents.size) for (const entry of Object.values(sessions[id])) {
@@ -1881,28 +1889,47 @@ function diagnosePets(windows) {
     windows: Array.isArray(windows) ? windows : null,
   }
 }
-// 只主窗口处理原始状态。换角色、从待机恢复、额外桌宠重演以及摸头触发的 happy 都不算。
-const soundPageStart = Date.now(), soundedTurns = new Set()
-let lastDoneSound = -Infinity
-function noteTaskDone(id, s) {
-  if (role !== 'main' || !s || (s.event !== 'Stop' && s.event !== 'AfterAgent') ||
-      (s.pose !== 'happy' && s.pose !== 'proud') || !Number.isFinite(s.ts)) return
-  const now = Date.now(), ms = s.ts * 1000
-  if (ms < soundPageStart || now - ms > 5000 || ms > now + 500) return
-  // 同轮按宿主、会话和轮次去重。没有轮次号时，状态文件重放仍有完全相同的时间戳。
-  const key = JSON.stringify([s.host || id, s.session || '', s.turn || s.ts])
-  if (soundedTurns.has(key)) return
-  soundedTurns.add(key)
-  if (soundedTurns.size > 64) soundedTurns.delete(soundedTurns.values().next().value)
-  // macOS 窗口被别的应用盖住时页面也会休眠，仍要提醒。手动隐藏、锁屏等由外壳判断。
-  if (now - lastDoneSound < 1000) return
-  lastDoneSound = now
-  toShell({ taskDone: true })
+// 只有主窗口接收事件时提示。换角色、从待机恢复、额外桌宠重演以及摸头都不算。
+const soundPageStart = Date.now(), sounded = new Set(), waitingForInput = new Map()
+const lastSound = { taskDone: -Infinity, taskAsk: -Infinity }
+function freshSound(ts) {
+  const now = Date.now(), ms = ts * 1000
+  return Number.isFinite(ts) && ms >= soundPageStart && now - ms <= 5000 && ms <= now + 500
+}
+function notifyTask(kind, key) {
+  if (sounded.has(key)) return
+  sounded.add(key)
+  if (sounded.size > 128) sounded.delete(sounded.values().next().value)
+  // 遮挡时 macOS 也会让页面休眠。隐藏、锁屏和独立开关由外壳判断。两种提示各自合并。
+  const now = Date.now()
+  if (now - lastSound[kind] < 1000) return
+  lastSound[kind] = now
+  toShell({ [kind]: true })
+}
+function noteTaskSound(id, s, session = null) {
+  if (role !== 'main' || !s || !freshSound(s.ts)) return
+  const sid = session ?? s.session ?? '', source = JSON.stringify([id, sid])
+  // 同一个问题可能还会发 Notification。回答后重新计，不按整轮压掉下一次选择。
+  const asking = s.pose === 'asking' && ['PreToolUse', 'BeforeTool', 'Notification', 'PermissionRequest', 'Elicitation'].includes(s.event)
+  const pending = waitingForInput.get(source)
+  if (!asking) {
+    if (pending && s.ts >= pending.ts) waitingForInput.delete(source)
+  } else if (!pending || (s.ts - pending.ts) * 1000 > Companions.stuckAfter(s) || (s.turn && pending.turn && s.turn !== pending.turn)) {
+    waitingForInput.set(source, { ts: s.ts, turn: s.turn })
+    if (waitingForInput.size > 64) waitingForInput.delete(waitingForInput.keys().next().value)
+    notifyTask('taskAsk', JSON.stringify(['ask', source, s.ts]))
+  }
+  // 异步选择工具返回只表示问题已发出。同步工具的 PostToolUse 则表示已经回答，不能补响。
+  if (s.event !== 'SessionEnd' && freshSound(s.asyncAskTs))
+    notifyTask('taskAsk', JSON.stringify(['ask', source, s.asyncAskTs]))
+  // 会话表没有轮次号，完成提示只认主状态。没有轮次号的接入用原始时间戳去重。
+  if (session === null && (s.event === 'Stop' || s.event === 'AfterAgent') && (s.pose === 'happy' || s.pose === 'proud'))
+    notifyTask('taskDone', JSON.stringify(['done', s.host || id, sid, s.turn || s.ts]))
 }
 function applyCharState(id, s) {
   noteNotebookEvent(id === 'current' ? charId : id, s)
   s = Companions.endedByQuit(s, clientQuitAt)
-  noteTaskDone(id, s)
+  noteTaskSound(id, s)
   trackAgentState(id, s)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）

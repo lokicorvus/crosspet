@@ -54,8 +54,9 @@ struct MacWebWindowTests {
         precondition(App.pickedApplication(web) == nil && App.pickedApplication(root.appendingPathComponent("Missing.app")) == nil)
         print("PASS AI apps only and manual bundle validation without launching")
         let clips = URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("app/web/sounds")
-        for name in ["pack", "rise", "tear", "deal", "flip", "sparkle", "ssr", "ur", "lr", "done"] {
-            precondition(PetSounds.Cue(rawValue: name) != nil)
+        for name in ["pack", "packRise", "tear", "deal", "flip", "sparkle", "rise", "ssr", "ur", "lr", "done", "ask"] {
+            let setting = name == "ask" ? "askSound" : name == "done" ? "taskSound" : "cardSounds"
+            precondition(PetSounds.Cue(rawValue: name)?.setting == setting)
             let sound = NSSound(contentsOf: clips.appendingPathComponent(name + ".wav"), byReference: false)
             precondition(sound != nil && sound!.duration > 0 && sound!.duration < 1.6)
         }

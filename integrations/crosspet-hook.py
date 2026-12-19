@@ -870,7 +870,9 @@ ANTIGRAVITY_IGNORE = ("task_boundary", "notify_user", "planner_response", "ask_q
 
 # AI 停下来问你问题、让你选选项的工具：Claude Code 的 AskUserQuestion、Codex 的 request_user_input、
 # DeepSeek Harness 的 ask_user_question 等
-ASKING_TOOLS = ("askuserquestion", "request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify")
+ASYNC_ASKING_TOOLS = ("request_user_input_async", "functions.request_user_input_async")
+ASKING_TOOLS = ("askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question",
+                "ask_user", "ask_question", "clarify") + ASYNC_ASKING_TOOLS
 # Notification 里表示「在等你授权 / 等你填」的类型（Claude Code、Gemini CLI、WorkBuddy；
 # TRAE 另有等你回答、等你看方案文档、等你在浏览器里操作）；idle_prompt 是一轮做完后闲着，不算
 ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermission", "agent_needs_input",
@@ -1081,6 +1083,8 @@ client_state = state_dir / f"{character}@{client}-state.json" if re.fullmatch(r"
 
 state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
          "host": source_host, "session": turn_sid, "turn": effective_turn}
+if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
+    state["asyncAskTs"] = state["ts"]
 # 没有会话号就不会写会话表。主桌宠也要拿到退出通知使用的客户端名，
 # 才能在关闭桌面应用时只清掉它的任务，保留仍在工作的命令行。
 if not turn_sid:
@@ -1098,6 +1102,8 @@ if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
         if (prev.get("event") == "PreToolUse" and time.time() - float(prev.get("ts", 0)) < 3
                 and (prev.get("host"), prev.get("session"), prev.get("turn")) == (source_host, turn_sid, effective_turn)):
             state.update(after=prev.get("pose"), afterTs=prev.get("ts"), tool=prev.get("tool", ""))
+            if prev.get("asyncAskTs"):
+                state["asyncAskTs"] = prev["asyncAskTs"]
         elif arg_event and name == "PreInvocation" and prev.get("host") == source_host:
             # Antigravity 派子代理：子代理是新的会话，一派出去就开始思考，上面按会话比对会把「派小帮手」挡掉。
             # 一次派好几个时接着往下捎（同一个 afterTs，桌宠只演一遍）
@@ -1161,6 +1167,11 @@ def update_sessions(sid: str, entry, who: str = "") -> None:
         if entry is None:
             known.pop(sid, None)
         else:
+            # 异步选择框一弹出工具就返回，下一次轮询可能已经在执行别的工具。
+            # 只短暂保留弹出时刻，供桌宠补一次提示，不延长举牌动作。
+            asked = known.get(sid, {}).get("asyncAskTs")
+            if entry["event"] not in ("Stop", "AfterAgent", "UserPromptSubmit", "BeforeAgent") and isinstance(asked, (int, float)) and 0 <= now - asked < 5:
+                entry.setdefault("asyncAskTs", asked)
             known[sid] = entry
         known = {k: v for k, v in known.items() if now - float(v.get("ts", 0)) < SESSION_KEEP}
         tmp = state_dir / f".{who}-sessions.json"
@@ -1197,9 +1208,11 @@ def retire_session_elsewhere(sid: str) -> None:
 session_id = str(event.get("session_id") or event.get("sessionId") or event.get("conversationId") or "")
 if session_id and (pose or name == "SessionEnd"):
     try:
-        update_sessions(session_id, None if name == "SessionEnd" else
-                        {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose, "event": name, "ts": time.time(),
-                         "client": client})
+        entry = {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose,
+                 "event": name, "ts": state["ts"], "client": client}
+        if "asyncAskTs" in state:
+            entry["asyncAskTs"] = state["asyncAskTs"]
+        update_sessions(session_id, None if name == "SessionEnd" else entry)
     except Exception:
         pass
     if name != "SessionEnd":

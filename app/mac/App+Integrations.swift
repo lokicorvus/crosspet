@@ -197,10 +197,10 @@ extension App {
                 defaults.set(value as? Bool ?? true, forKey: "textLinked"); applySizes()
             case "showName":
                 let on = value as? Bool ?? true; defaults.set(on, forKey: "showName"); js("setShowName(\(on))")
-            case "cardSounds", "taskSound":
+            case "cardSounds", "taskSound", "askSound":
                 if let on = value as? Bool {
                     defaults.set(on, forKey: key)
-                    if !on { sounds.stop(cards: key == "cardSounds") }
+                    if !on { sounds.stop(setting: key) }
                 }
             case "showMinis":
                 let on = value as? Bool ?? true; defaults.set(on, forKey: "showMinis"); js("setShowMinis(\(on))")
@@ -325,8 +325,9 @@ extension App {
         case "action":
             switch msg["name"] as? String {
             case "update": selfUpdate()
-            case "previewCardSound": sounds.play(.ssr, at: root)
-            case "previewTaskSound": sounds.play(.done, at: root)
+            case "previewCardSound": sounds.card(msg["cue"] as? String ?? "ssr", at: root, preview: true)
+            case "previewTaskSound": sounds.play(.done, at: root, preview: true)
+            case "previewAskSound": sounds.play(.ask, at: root, preview: true)
             case "checkUpdate": checkForUpdate(manual: true)
             case "openCharacters": openCharacters()
             case "openCodexResets": NSWorkspace.shared.open(URL(string: "https://codex-resets.com")!)

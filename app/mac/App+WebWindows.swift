@@ -20,7 +20,7 @@ extension App: NSWindowDelegate {
             settingsWindow = nil
             ownWindowChanged()
         } else if window === cardsWindow {
-            sounds.stop(cards: true)
+            sounds.stop(setting: "cardSounds")
             detachPage(cardsWeb, channel: "cards")
             cardsWeb = nil
             cardsWindow = nil

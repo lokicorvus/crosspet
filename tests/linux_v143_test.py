@@ -24,7 +24,7 @@ from app.linux.placement import Rect  # noqa: E402
 
 
 class TaskSoundTests(unittest.TestCase):
-    def test_completion_requires_enabled_visible_pet(self):
+    def test_task_sounds_require_individual_switch_and_visible_pet(self):
         app = types.SimpleNamespace(ready=True, pause_real_events=False, concealed=False, screens_asleep=False,
                                     config=mock.Mock(), play_task_sound=mock.Mock())
         for enabled, hidden, paused, asleep in [(False, False, False, False), (True, True, False, False),
@@ -32,10 +32,15 @@ class TaskSoundTests(unittest.TestCase):
             app.config.get_bool.return_value = enabled
             app.concealed, app.pause_real_events, app.screens_asleep = hidden, paused, asleep
             linux_app.CrossPetApp.handle_pet(app, {"taskDone": True})
+            linux_app.CrossPetApp.handle_pet(app, {"taskAsk": True})
             app.play_task_sound.assert_not_called()
         app.screens_asleep = False
-        linux_app.CrossPetApp.handle_pet(app, {"taskDone": True})
-        app.play_task_sound.assert_called_once_with()
+        for setting, asking in (("askSound", True), ("taskSound", False)):
+            app.config.get_bool.side_effect = lambda key, default: key == setting
+            app.play_task_sound.reset_mock()
+            linux_app.CrossPetApp.handle_pet(app, {"taskDone": True})
+            linux_app.CrossPetApp.handle_pet(app, {"taskAsk": True})
+            app.play_task_sound.assert_called_once_with(asking)
 
 
 class SettingsPreviewTests(unittest.TestCase):

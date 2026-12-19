@@ -383,10 +383,16 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 
 <div class="card" data-tab="general">
   <h2>声音</h2>
-  <div class="item" data-only="cardSounds"><div class="label">抽卡音效<small>撕包、翻牌和稀有卡揭晓时播放</small></div>
-    <div class="ctl"><button data-action="previewCardSound" aria-label="试听抽卡音效">试听</button><label class="switch"><input type="checkbox" aria-label="抽卡音效" data-key="cardSounds"><span></span></label></div></div>
-  <div class="item"><div class="label">任务完成提示音<small>AI 顺利完成一轮时轻响一声</small></div>
+  <div class="item"><div class="label">任务完成提示音<small>AI 顺利完成一轮时，轻响两声</small></div>
     <div class="ctl"><button data-action="previewTaskSound" aria-label="试听任务完成提示音">试听</button><label class="switch"><input type="checkbox" aria-label="任务完成提示音" data-key="taskSound"><span></span></label></div></div>
+  <div class="item"><div class="label">等你选择提示音<small>AI 等你选择、回答或授权时，轻敲两下再上扬</small></div>
+    <div class="ctl"><button data-action="previewAskSound" aria-label="试听等你选择提示音">试听</button><label class="switch"><input type="checkbox" aria-label="等你选择提示音" data-key="askSound"><span></span></label></div></div>
+  <div class="item" data-only="cardSounds"><div class="label">抽卡音效<small>撕包、翻牌和稀有卡揭晓时播放</small></div>
+    <div class="ctl"><select id="cardCue" aria-label="选择要试听的抽卡音效">
+      <option value="pack">出包</option><option value="packRise">开包蓄力</option><option value="tear">撕包</option><option value="deal">发牌</option>
+      <option value="flip">N / R</option><option value="sparkle">SR</option><option value="rise">翻牌蓄力</option>
+      <option value="ssr" selected>SSR</option><option value="ur">UR</option><option value="lr">LR</option>
+    </select><button data-action="previewCardSound" aria-label="试听抽卡音效">试听</button><label class="switch"><input type="checkbox" aria-label="抽卡音效" data-key="cardSounds"><span></span></label></div></div>
 </div>
 
 <div class="card" data-tab="general">
@@ -1068,7 +1074,10 @@ for (const b of $('peakStyle').children) b.onclick = () => post({ cmd: 'set', ke
 for (const b of $('quotaStyle').children) b.onclick = () => post({ cmd: 'set', key: 'quotaStyle', value: b.dataset.v })
 for (const b of $('minisFrom').children) b.onclick = () => post({ cmd: 'set', key: 'minisFrom', value: b.dataset.v })
 for (const b of $('agyQuotaMode').children) b.onclick = () => post({ cmd: 'set', key: 'agyQuotaMode', value: b.dataset.v })
-for (const b of document.querySelectorAll('[data-action]')) b.onclick = () => post({ cmd: 'action', name: b.dataset.action })
+for (const b of document.querySelectorAll('[data-action]')) b.onclick = () => {
+  const name = b.dataset.action
+  post(name === 'previewCardSound' ? { cmd: 'action', name, cue: $('cardCue').value } : { cmd: 'action', name })
+}
 // 锁链图标：锁着 = 两节扣在一起；解开 = 断开
 const LINK_ON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M6.5 9.5l3-3M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1a2.5 2.5 0 01-3.5-3.5l1-1"/></svg>'
 const LINK_OFF = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M7 4.5l1-1a2.5 2.5 0 013.5 3.5l-1 1M9 11.5l-1 1a2.5 2.5 0 01-3.5-3.5l1-1M3 3l1.5 1.5M13 13l-1.5-1.5"/></svg>'

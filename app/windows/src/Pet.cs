@@ -216,9 +216,10 @@ namespace CrossPet
                             if (ready && FollowAgentVisibility) SetAgentStandby(standby);
                             return;
                         }
-                        if (m.TryGetValue("taskDone", out var done) && done is bool success && success)
+                        bool ask = m.TryGetValue("taskAsk", out var input) && input is true;
+                        if (ask || (m.TryGetValue("taskDone", out var done) && done is true))
                         {
-                            if (ready && !Paused && !sessionLocked && !concealed && Store.Flag("taskSound")) PlayCue("done");
+                            if (ready && !Paused && !sessionLocked && !concealed) PlayCue(ask ? "ask" : "done");
                             return;
                         }
                         if (HandlePointer(m)) return;

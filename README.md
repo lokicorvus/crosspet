@@ -20,6 +20,7 @@
 ![思考、读文件、跑命令、吃饭、画画、大成功、查资料、游泳、派子任务等动作](docs/images/actions.webp)
 
 - **跟着 AI 干活**：思考、读文件、写代码、跑命令、上网查资料、画图、派子任务、出错、完成。每个状态都有一张立绘，身边配一个小动画（小终端、浏览器、画板、任务清单……）。一轮里用了 8 次以上工具的大活干完，她会戴上自己的皇冠得意一下；AI 压缩上下文时，她会把一大堆东西往小箱子里硬塞；AI 停下来问你问题、让你选选项或者请求授权时，她会一直看着你等你回答（Claude Code、DeepSeek Harness）。
+- **声音提醒**：在「设置 → 通用 → 声音」里分别开启和试听。AI 顺利完成一轮时，轻响两声。等你选择、回答或授权时，会轻敲两下再上扬。抽卡音效可以单独开关，旁边的下拉框能试听各档翻牌声。
 - **同时干好几件事**：同一个 AI 开着两个以上对话一起干活时，她左右来回转着忙，每个对话一张小卡片演它在做什么；三个以上直接崩溃。干完的打绿勾、出错的变红、等你回答的那张会跳。
 - **几个 AI 各来一只**：在「设置… → 角色」里打开「几个 AI 各显示一只」，同时开着 Claude 桌面、Codex 终端这样的几个 AI 时，各出来一只陪着你；右键「叫她出来」「集合！」还能把角色叫出来排排站。一起待久了她们会处出友谊，偶尔还会聊两句（见下面[「多桌宠」](#多桌宠几个-ai-各来一只)）。
 - **用别家模型也换装**：Claude Code 走 DeepSeek、智谱的兼容接口，Codex 换成别家模型，DeepSeek Harness、WorkBuddy、ZCode、Hermes、Qwen Code 里换模型时，她都换成对应的角色来演（按实际用的模型名判断，认不出的由当前角色来演）。
@@ -74,6 +75,8 @@ CC GUI 在「设置… → 接入 AI」里点击「CC GUI → 接入」，完全
 Grok Build（xAI 的命令行编程工具）运行 `python3 tools/integrate.py install grok` 接入，写的是它自己的 `~/.grok/hooks/crosspet.json`；在一个文件夹里第一次用时，要先在 Grok 里用 `/hooks-trust` 信任这个文件夹，钩子才会跑。Grok Build 也会读 Claude Code 的钩子：只接了 Claude 钩子的话，Grok 干活时由 Grok 来演，不会算到 Claude 头上；两边都接了，Claude 那份会自动跳过，不会演两遍。Grok 和 Cursor 的额度都只能拿登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。
 
 DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型默认由当前角色来演。macOS 和 Windows 用户可在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。「等你回答」目前认 Claude Code、DeepSeek Harness、ZCode、Hermes Agent 和 OpenCode：Codex 提问时不触发钩子，Antigravity 没有提问的信号。
+
+「等你回答」和选择提示音依赖 AI 发来的提问或授权事件。Claude Code、DeepSeek Harness、ZCode、Hermes Agent、OpenCode 等支持。Codex 通过钩子发出选项时也能提醒，异步提问后会继续干活。普通聊天里的问句和没有上报的弹窗不会触发提示。
 
 ## 快速开始
 

@@ -811,7 +811,7 @@ async function tearPack(p, drawn, best) {
     $('tip').style.opacity = 0
     // 好卡的包（有 SSR 以上，UR / LR 也装成金）：撕开前光从缝里先透出来、包抖一下
     if (big) {
-      cardSound('rise')
+      cardSound('packRise')   // 卡包透光用单独的声音，翻稀有卡前仍用 rise
       anim(leak, [{ opacity: 0, transform: 'scaleY(.1)' }, { opacity: .55, transform: 'scaleY(.35)' }], { duration: 500 })
       $('pkTilt').animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-2px,1px) rotate(-1deg)' }, { transform: 'translate(2px,-1px) rotate(1deg)' }], { duration: 70, iterations: 7 })
       await sleep(560)

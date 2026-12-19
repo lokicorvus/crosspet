@@ -33,14 +33,15 @@ namespace CrossPet
 
             try
             {
-                if (!CardSounds || Store.Flag("taskSound")) throw new Exception("声音默认值");
+                if (!CardSounds || Store.Flag("taskSound") || Store.Flag("askSound")) throw new Exception("声音默认值");
                 Store.Settings["cardSounds"] = false;
                 CardSound("ssr");
-                if (lastSoundWasCard != null) throw new Exception("静音时不应播放");
+                if (lastSoundSetting != null) throw new Exception("静音时不应播放");
                 Store.Settings.Remove("cardSounds");
                 CardSound("../file");
                 CardSound("done");
-                if (lastSoundWasCard != null) throw new Exception("卡册发来了未知音效");
+                CardSound("ask", preview: true);
+                if (lastSoundSetting != null) throw new Exception("卡册发来了未知音效");
                 Console.WriteLine("PASS disabled and unknown card sounds");
                 var main = NewHost();
                 web = main.Web;
