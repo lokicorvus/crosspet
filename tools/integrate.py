@@ -580,7 +580,14 @@ def make_link(link: Path, target: Path) -> None:
 def remove_link(link: Path) -> None:
     """只拆链接本身，绝不顺着链接删到插件本体。"""
     if link.is_symlink() or (hasattr(os.path, "isjunction") and os.path.isjunction(link)):
-        os.rmdir(link) if os.name == "nt" and link.is_dir() else link.unlink()
+        if os.name != "nt":
+            link.unlink()
+            return
+        # 不能先问 link.is_dir()：那要穿过联接去看另一头，Setup 安装器带着 RedirectionGuard 时会被 Windows 拦下（WinError 448）
+        try:
+            os.rmdir(link)
+        except NotADirectoryError:   # 指向文件的软链接
+            link.unlink()
     elif link.exists():
         if link.is_dir():
             shutil.rmtree(link)
@@ -1844,9 +1851,16 @@ if __name__ == "__main__":
     elif len(sys.argv) == 2 and sys.argv[1] == "status":
         status()
     elif len(sys.argv) == 2 and sys.argv[1] == "refresh":
+        failed = []
         for t in installed():
             print(f"更新 {t}：")
-            TARGETS[t](True)
+            try:
+                TARGETS[t](True)
+            except Exception as e:   # 一个 AI 出错不能连累后面的
+                failed.append(t)
+                print(f"  更新失败：{type(e).__name__}: {e}")
+        if failed:
+            sys.exit(f"这些没更新成功：{'、'.join(failed)}")
     elif len(sys.argv) == 2 and sys.argv[1] == "heal":   # 给桌宠用：被别的工具冲掉的接回去，输出接回去的目标（JSON 数组）
         print(json.dumps(heal()))
     elif len(sys.argv) == 3 and sys.argv[1] in ("install", "uninstall") and sys.argv[2] in TARGETS:

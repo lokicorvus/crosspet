@@ -31,6 +31,11 @@ SolidCompression=yes
 WizardStyle=modern
 ; 按 Windows 的显示语言选，都不是就英文
 ShowLanguageDialog=auto
+; Inno 6.7 起默认打开 RedirectionGuard，子进程会跟着带上：接入工具拆不掉 DeepSeek 插件的目录联接（WinError 448），
+; 装完直接打开的桌宠、桌宠再打开的 AI 也会带上。它防的是有管理员权限的安装器被普通程序骗，我们不要管理员权限，用不上
+#if Ver >= EncodeVer(6, 7, 0)
+RedirectionGuard=no
+#endif
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
@@ -180,7 +185,8 @@ var
   ExitCode: Integer;
 begin
   if CurUninstallStep = usUninstall then begin
-    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    // 要用 64 位的 PowerShell（sysnative）：卸载器是 32 位的，sys 给的 PowerShell 也是 32 位，看不到 64 位 CrossPet 的路径，关不掉它
+    if not Exec(ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe'),
       '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\uninstall.ps1') +
       '" -Target "' + ExpandConstant('{app}') + '" -CleanupOnly', ExpandConstant('{app}'),
       SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then

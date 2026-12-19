@@ -34,6 +34,11 @@ try {
         if ($processes.Count -gt 0) {
             Wait-Process -Id $processes.Id -Timeout 10 -ErrorAction SilentlyContinue
         }
+        # 查不到路径的也算：宁可停下来说清楚，也不要报「卸载成功」却留下还在跑的程序（Path 为空多半是用了 32 位 PowerShell）
+        # 只看这个登录会话里的：别的 Windows 用户开着的不归这次卸载管
+        $session = (Get-Process -Id $PID).SessionId
+        $left = @(Get-Process CrossPet -ErrorAction SilentlyContinue | Where-Object { $_.SessionId -eq $session -and (!$_.Path -or $_.Path -eq $exe) })
+        if ($left.Count -gt 0) { throw 'CrossPet 还在运行，没能关掉它。请先右键桌宠退出，再卸载。' }
         $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
         if (Test-Path $run) {
             $key = Get-Item $run

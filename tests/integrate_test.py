@@ -711,6 +711,59 @@ class DeepSeekPatchTests(unittest.TestCase):
         self.assertEqual(self.patch.read_text(encoding='utf-8'), DSH_USER + readded + integrate.DSH_BLOCK)
 
 
+class WindowsSetupTests(unittest.TestCase):
+    """1.4.4 Setup 实测发现：安装器的 RedirectionGuard 会传给接入工具；32 位 PowerShell 关不掉 64 位的桌宠"""
+
+    def test_remove_link_never_looks_through_the_junction(self):
+        with tempfile.TemporaryDirectory() as t:
+            target, link = Path(t) / 'plugin', Path(t) / 'link'
+            target.mkdir()
+            (target / 'keep').write_text('x')
+            link.symlink_to(target)
+            blocked = OSError(448, 'untrusted mount point')
+            with mock.patch.object(integrate.os, 'name', 'nt'), mock.patch.object(Path, 'is_dir', side_effect=blocked), \
+                    mock.patch.object(Path, 'exists', side_effect=blocked), \
+                    mock.patch.object(integrate.os, 'rmdir', side_effect=lambda p: p.unlink()) as rmdir:
+                integrate.remove_link(link)
+            rmdir.assert_called_once_with(link)
+            self.assertFalse(link.is_symlink())
+            self.assertTrue((target / 'keep').exists())
+
+    def test_refresh_goes_on_after_one_ai_fails(self):
+        tool = str(Path(integrate.__file__))
+        with tempfile.TemporaryDirectory() as t:
+            home = Path(t)
+            for d in ('.gemini', '.qwen'):
+                (home / d).mkdir()
+                (home / d / 'installation_id').write_text('x')   # 只有设置文件的不算装过
+            (home / '.gemini/settings.json').write_text('{}')
+            (home / '.qwen/settings.json').write_text('{}')
+            env = {'HOME': t, 'XDG_DATA_HOME': t, 'CROSSPET_DATA_DIR': str(home / 'data'), 'PATH': os.environ['PATH']}
+            run = lambda *a: subprocess.run([sys.executable, tool, *a], env=env, capture_output=True, text=True)
+            for ai in ('gemini', 'qwen'):
+                self.assertEqual(run('install', ai).returncode, 0)
+            got = json.loads(run('installed').stdout)
+            self.assertEqual([x for x in got if x in ('gemini', 'qwen')], ['gemini', 'qwen'])
+            # 让排在前面的 gemini 写不进去，后面的 qwen 照样要轮到
+            code = ("import sys, runpy, pathlib; real = pathlib.Path.write_text\n"
+                    "def w(self, *a, **k):\n"
+                    "    if '.gemini' in str(self): raise OSError(448, 'blocked')\n"
+                    "    return real(self, *a, **k)\n"
+                    "pathlib.Path.write_text = w\n"
+                    f"sys.argv = [{tool!r}, 'refresh']; runpy.run_path({tool!r}, run_name='__main__')")
+            r = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn('更新 qwen', r.stdout)
+            self.assertIn('gemini', r.stderr)
+            self.assertNotIn('qwen', r.stderr)
+
+    def test_setup_script_turns_off_guard_and_uses_64bit_powershell(self):
+        iss = (Path(__file__).resolve().parents[1] / 'app/windows/setup.iss').read_text(encoding='utf-8-sig')
+        self.assertIn('\nRedirectionGuard=no\n', iss)
+        self.assertIn(r'{sysnative}\WindowsPowerShell', iss)
+        self.assertNotIn(r'{sys}\WindowsPowerShell', iss)
+
+
 class AntigravityCliIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
