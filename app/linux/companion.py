@@ -176,6 +176,8 @@ class Companion:
             self.app.js(f"friendEvent({_js_quote(self.character)}, 'sleep')")
         if d.get("openApp") is True:
             self.app.open_desktop_app(self.character, self.client, self.js)
+        if d.get("openCards") is True:
+            self.app.open_cards()
         if d.get("gone") is True:
             self.close()
 

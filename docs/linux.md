@@ -18,7 +18,7 @@ CrossPet Linux 版基于 **Python 3 + GTK 3 + WebKit2GTK 4.1 + `gtk-layer-shell`
 2. **Niri / i3 / bspwm / dwm / 传统桌面兼容**
    - 原生支持 **Hyprland**（`.socket.sock` / `.socket2.sock` 事件流）、**Sway / i3**（`SWAYSOCK` / `I3SOCK`）、**Niri**（`NIRI_SOCKET`）和 **X11 EWMH**（`xprop` + `XGrabKey`）。
    - 在 X11 桌面（XFCE / LXQt / Openbox / KDE / i3）上，桌宠窗口使用无边框 RGBA 透明、`NORMAL` 类型 + `SKIP_TASKBAR` / `SKIP_PAGER` / `STICKY` + 输入区域裁剪（避免被 KWin / Openbox 等在失焦时自动隐藏），并支持置顶 / 沉底层级切换。
-   - 设置、换角色、反馈、开发者控制台等辅助窗口均为标准可调大小的 `Gtk.Window`（`WM_CLASS` 分别为 `crosspet-settings`、`crosspet-characters`、`crosspet-feedback`、`crosspet-devconsole`）。
+   - 设置、换角色、反馈、开发者控制台、卡册等辅助窗口均为标准可调大小的 `Gtk.Window`（`WM_CLASS` 分别为 `crosspet-settings`、`crosspet-characters`、`crosspet-feedback`、`crosspet-devconsole`、`crosspet-cards`）。
 
 ## 依赖安装
 
@@ -111,14 +111,19 @@ layerrule = no_anim on, match:namespace crosspet-notebook
 - **左键拖动**：移动位置；拖到屏幕左/右边缘松手即可**贴边**
 - **快速左右甩**：把她甩晕 / 红温赌气
 - **让开（临时点击穿透）**：鼠标停在她身上时按住 **Ctrl** 或 **Alt**，她会变半透明并让鼠标穿透到后面的窗口
-- **右键**：打开菜单（按住 **Shift** 再右键可打开「开发者控制台」）
+- **右键**：打开菜单（包含「卡册」，有可领卡包时显示「卡册 ●」；按住 **Shift** 再右键可打开「开发者控制台」和「卡册（测试模式）」）
 - **托盘图标**：支持 Waybar Tray / StatusNotifierItem，可呼出桌宠或打开完整菜单
+- **卡册与弹包下载**：弹包支持 HTTP `Range` 断点续传与 SHA-256 校验，装入数据目录 `cards/<弹>/`；打开卡册时桌宠临时置顶避免被遮挡。Linux 版随源码 / 压缩包自带 `characters/`，皮肤无需按需下载。
+- **提示音与抽卡音效**：使用系统 `pw-play` / `paplay` / `aplay` 播放，优先级为「等你选择 > 任务完成 > 抽卡音效」；设置 → 通用 → 声音中可开关与试听。
+- **自动收起与 Hermes 兜底角色**：支持「所有 AI 关闭后自动收起」（`followAgentVisibility`，手动隐藏优先级更高）与「Hermes 认不出模型时」（写入 `hermes-fallback.json`）。
 
 ## 数据与配置路径
 
 | 内容 | 路径 |
 |---|---|
 | 配置、日志、自定义角色 | `~/.local/share/crosspet/`（可通过 `CROSSPET_DATA_DIR` 或 `XDG_DATA_HOME` 修改） |
+| 卡册存档 / 弹包 | `~/.local/share/crosspet/cards.json`、`~/.local/share/crosspet/cards/<弹>/` |
+| Hermes 未识别模型兜底角色 | `~/.local/share/crosspet/hermes-fallback.json` |
 | 程序映射表（窗口 class → 角色） | `~/.local/share/crosspet/linux-apps.json` |
 | 运行日志 | `~/.local/share/crosspet/linux.log` |
 | AI 状态目录 | `/tmp/crosspet/`（可通过 `CROSSPET_STATE_DIR` 修改） |
