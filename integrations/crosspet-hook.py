@@ -875,11 +875,11 @@ if character in MULTI_MODEL_HOSTS:
     # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
     if mapped and not installed(mapped):
         mapped = None
-    # Qoder 认不出的模型（促销期把匿名模型 HungerG 放首位等）由千问来演，状态记在千问名下。
-    # 只限 Qoder：ZCode、Qwen Code、Kimi Code 等认不出的模型照旧由当前角色来演（设置页的说明就是这么写的）
-    if not mapped and host == "qoder":
-        default_model = HOST_DEFAULT_MODEL.get(host, None)
-        own = character_for_model(default_model) if default_model else None
+    # 认不出的模型（促销期把匿名模型放首位：Qoder 的 HungerG、TRAE 的匿名豆包系模型等）：
+    # 通用兜底——由该宿主厂商自家角色来演（查 host_fallback_character，共享表 hostFallback 可配）。
+    # 兜底角色没装立绘时仍由当前角色来演（installed 判断），旧装机零回归。
+    if not mapped:
+        own = host_fallback_character(host)
         mapped = own if installed(own) else None
     character = mapped or "current"
     event["model"] = model
