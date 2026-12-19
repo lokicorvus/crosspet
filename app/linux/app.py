@@ -1200,16 +1200,23 @@ class CrossPetApp:
             app_log("桌宠页面的网页进程退出了，重新载入")
         self.surface.reload()
 
+    def _restore_character(self) -> None:
+        saved = self.config.get_str("character")
+        if saved and saved in self.character_ids:
+            self.current_id = saved
+            self.js(f"setCharacter({_js_quote(saved)}, true)")
+        else:
+            # 首次启动或原角色已移除时，网页 init() 已选中按 id 排序的第一个非彩蛋角色。
+            # 不要等打开设置后才同步，否则状态命令、托盘和跟随判断都把当前角色当成空。
+            self.current_id = next(iter(self.character_ids), None)
+
     def _on_main_load_finished(self) -> None:
         self.ready = True
         self.js(f"restoreFriendship({self._saved_friendship_json()})")
         self.js(f"restoreNotebook({self._saved_notebook_json()})")
         self.load_characters()
 
-        saved = self.config.get_str("character")
-        if saved and saved in self.character_ids:
-            self.current_id = saved
-            self.js(f"setCharacter({_js_quote(saved)}, true)")
+        self._restore_character()
 
         self._companions_main_reloaded()
         self.push_multi_pets()
@@ -1581,6 +1588,8 @@ class CrossPetApp:
         self._yield_key_held = (ctrl or alt) and not (shift or sup)
 
     def _timer_click_through(self) -> bool:
+        if not self.ready:
+            return True
         try:
             cursor = self.wm.cursor_pos()
             if self.wm.name == "x11":
@@ -1615,20 +1624,9 @@ class CrossPetApp:
             self.hit_rects_at = now
 
             def on_rects(val: Any) -> None:
-                if isinstance(val, str):
-                    try:
-                        val = json.loads(val)
-                    except ValueError:
-                        return
-                if isinstance(val, list):
-                    rects: list[Rect] = []
-                    for item in val:
-                        if isinstance(item, list) and len(item) == 4:
-                            rects.append(Rect(float(item[0]), float(item[1]), float(item[2]), float(item[3])))
-                    self.hit_rects = rects
-                    self.surface.set_hit_rects(rects)
+                self.hit_rects = self.surface.update_hit_rects(val)
 
-            self.surface.js("hitRects()", on_rects)
+            self.surface.js("hitRects(true)", on_rects)
 
         over = False
         if cursor is not None and self.surface.rect.contains_point(cursor[0], cursor[1]):

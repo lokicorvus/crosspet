@@ -335,20 +335,9 @@ class Companion:
             def on_rects(val: Any) -> None:
                 if self.closed:
                     return
-                if isinstance(val, str):
-                    try:
-                        val = json.loads(val)
-                    except ValueError:
-                        return
-                if isinstance(val, list):
-                    rects: list[Rect] = []
-                    for item in val:
-                        if isinstance(item, list) and len(item) == 4:
-                            rects.append(Rect(float(item[0]), float(item[1]), float(item[2]), float(item[3])))
-                    self.hit_rects = rects
-                    self.surface.set_hit_rects(rects)
+                self.hit_rects = self.surface.update_hit_rects(val)
 
-            self.surface.js("hitRects()", on_rects)
+            self.surface.js("hitRects(true)", on_rects)
 
         over = False
         if cursor is not None and self.surface.rect.contains_point(cursor[0], cursor[1]):
