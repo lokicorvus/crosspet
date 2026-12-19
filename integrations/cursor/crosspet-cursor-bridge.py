@@ -202,8 +202,36 @@ def ledger(result, detail, kind='', tool='', sid='', turn=False):
         pass                       # 账本写不了不能影响桥本身
 
 def character_for_model(model):
-    """和 crosspet-hook.py 的 character_for_model 同一套规则（tests/cursor_bridge_test.py 对拍两边）"""
+    """
+    和 crosspet-hook.py 的 character_for_model 同一套规则（tests/cursor_bridge_test.py 对拍两边）。
+    优先读共享表 model-map.json（数据目录，overrides 最高优先级），读不到回退内置。
+    输入：model。
+    输出：角色 id 或 None。ast 独立提取时无 ROOT 全局，读表异常被捕获 → 走内置，对拍仍成立。"""
     m = str(model).lower()
+    try:
+        table = json.loads((ROOT / 'model-map.json').read_text(encoding='utf-8'))
+        overrides = table.get('overrides')
+        if isinstance(overrides, dict):                 # 用户自定义覆盖，优先级最高
+            for key, cid in overrides.items():
+                if key and isinstance(cid, str) and cid and (key.lower() == m or key.lower() in m):
+                    return cid
+        for rule in table.get('rules') or []:           # 按顺序首条命中生效
+            if not isinstance(rule, dict):
+                continue
+            cid = rule.get('character')
+            if not (isinstance(cid, str) and cid):
+                continue
+            contains = rule.get('contains') or []
+            prefix = rule.get('prefix') or []
+            equals = rule.get('equals') or []
+            contains = contains if isinstance(contains, list) else [contains]
+            prefix = prefix if isinstance(prefix, list) else [prefix]
+            equals = equals if isinstance(equals, list) else [equals]
+            if any(k.lower() in m for k in contains) or any(m.startswith(k.lower()) for k in prefix) or m in [e.lower() for e in equals]:
+                return cid
+    except Exception:
+        pass
+    # ---- 内置回退（与 crosspet-hook.py 同顺序；保留字面量供对拍/character.py 扫描）----
     if 'glm' in m or 'zhipu' in m or 'chatglm' in m or 'z.ai' in m or 'zai-' in m:
         return 'glm'
     if 'qwen' in m or 'dashscope' in m or 'bailian' in m or 'tongyi' in m or m == 'coder-model':
