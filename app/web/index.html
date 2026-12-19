@@ -4,7 +4,8 @@
 @property --aura { syntax: '<color>'; inherits: true; initial-value: #ffd9b0; }
 /* --k：文字区域（气泡、名牌、额度）相对人物再放大多少，外壳调 setSizes 设；锁着时 1 */
 :root { --aura: #ffd9b0; --aura-o: .35; --k: 1; }
-html, body { margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; cursor: default;
+/* refit 放大画布时 transform 不撑开布局，裁剪范围要覆盖实际视口（#98）。 */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; -webkit-user-select: none; cursor: default;
   font-family: -apple-system, "PingFang SC", sans-serif; }
 /* 从下往上排：底栏（名牌 + 额度）固定高度贴着窗口底边，人物在它上面，气泡从人物头顶往上长。
    这样名牌开关、额度有几行、台词有多长，人物都不挪位置，额度也不会被长台词挤出窗口

@@ -8,6 +8,28 @@ namespace CrossPet
     /// 倒是拖滑块时网页还没排完就量了、改错了两次——所以改成只记录：两次量到的一样、又和画布对不上，才写日志，留给下一个排查的人</summary>
     static class ZoomCheck
     {
+        internal static double ScaleForDpi(uint monitorDpi, uint windowDpi) =>
+            (monitorDpi > 0 ? monitorDpi : windowDpi > 0 ? windowDpi : 96u) / 96.0;
+
+        // 系统拖动循环可能在 DPI 切换后再次写回旧尺寸。只在真正跨过缩放边界的拖动结束时补算。
+        internal sealed class MonitorChange
+        {
+            bool moving, changed;
+            public bool ShouldResize(int message)
+            {
+                switch (message)
+                {
+                    case 0x0231: moving = true; changed = false; return false; // WM_ENTERSIZEMOVE
+                    case 0x02E0: changed = moving; return true;                 // WM_DPICHANGED
+                    case 0x0232:                                               // WM_EXITSIZEMOVE
+                        bool retry = changed;
+                        moving = changed = false;
+                        return retry;
+                    default: return false;
+                }
+            }
+        }
+
         /// <summary>w1/h1、w2/h2：隔一会儿量的两次网页大小（innerWidth / innerHeight）。两次差 1 以内且和应有的画布差 2% 以上返回 true</summary>
         public static bool Off(double expectedW, double expectedH, double w1, double h1, double w2, double h2)
         {

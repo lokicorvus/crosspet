@@ -65,6 +65,12 @@ namespace CrossPet
             Undock();
             Store.Settings.Remove("position"); Store.SaveSettings();
             RestorePosition();
+            // 第一次移动让窗口进入主屏，再按主屏缩放计算尺寸、距右下角的偏移。
+            ResizeHost(shownScale > 0 ? shownScale : Scale);
+            RestorePosition();
+            shownFootPx = pageFoot * Host.Width / pageW;
+            lastHitRects = null;
+            dockCut.Clear();
             if (userHidden || agentStandby) SetUserHidden(false);   // 快捷键或待命藏起来的：一起恢复（包括动画）
             fullscreenOverride = true; hiddenForFullscreen = false;   // 你主动叫她：全屏时也出来，前台窗口换了再按规则藏
             SetConcealed(false);

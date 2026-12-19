@@ -142,11 +142,15 @@ namespace CrossPet
             SetLayeredWindowAttributes(Handle, 0, alpha, LWA_ALPHA);
         }
         protected override void OnPaintBackground(Forms.PaintEventArgs e) { }   // 没有重定向画布，画了也看不见
+        // .NET Framework 某些高 DPI 配置不会派发 Form.DpiChanged。用原生消息作为唯一通知来源。
+        readonly ZoomCheck.MonitorChange monitorChange = new ZoomCheck.MonitorChange();
+        public event Action MonitorScaleChanged;
         protected override void WndProc(ref Forms.Message m)
         {
             if (m.Msg == 0x46 /* WM_WINDOWPOSCHANGING */ && m.LParam != IntPtr.Zero) GuardTopmost(m.LParam);
             if (MessageHook != null && MessageHook(m.Msg, m.WParam)) { m.Result = IntPtr.Zero; return; }
             base.WndProc(ref m);
+            if (MonitorScaleChanged != null && monitorChange.ShouldResize(m.Msg)) MonitorScaleChanged();
         }
 
         // ---------------- 守住置顶（主桌宠、额外的都用这一套） ----------------
@@ -304,7 +308,7 @@ namespace CrossPet
             get
             {
                 if (!IsHandleCreated) return 1;
-                try { var d = GetDpiForWindow(Handle); return d > 0 ? d / 96.0 : 1; } catch { return 1; }
+                return Native.MonitorScale(Handle);
             }
         }
 
@@ -321,6 +325,5 @@ namespace CrossPet
         [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
         [DllImport("user32.dll")] static extern bool ReleaseCapture();
         [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
-        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
     }
 }

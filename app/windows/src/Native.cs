@@ -106,6 +106,22 @@ namespace CrossPet
         // 或者某些程序让它一直挂着，副屏上的桌宠也被藏起来、怎么都不出来。现在要求前台窗口真的铺满桌宠这块屏幕
         [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
         [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+        [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
+        // WinForms 隐藏所有者可能令刚显示的窗口报告主屏 DPI。先按实际所在屏取有效 DPI。
+        internal static double MonitorScale(IntPtr hwnd)
+        {
+            try
+            {
+                var screen = MonitorFromWindow(hwnd, 2); // MONITOR_DEFAULTTONEAREST
+                if (screen != IntPtr.Zero && GetDpiForMonitor(screen, 0, out var dpi, out _) == 0 && dpi > 0)
+                    return ZoomCheck.ScaleForDpi(dpi, 0);
+            }
+            catch (DllNotFoundException) { }
+            catch (EntryPointNotFoundException) { }
+            try { return ZoomCheck.ScaleForDpi(0, GetDpiForWindow(hwnd)); }
+            catch (EntryPointNotFoundException) { return 1; }
+        }
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
         [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);

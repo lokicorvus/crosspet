@@ -235,6 +235,13 @@ static class Program
         Check("Gemini CLI：IsProbeProcess 精准识别探针进程且不误伤桌面版", duringProbe && !afterProbe);
 
         // 网页大小核对（只记日志不修正）：量两次、两次一致且和画布差 2% 以上才算对不上——拖滑块时网页还没排完，量到的是半路的数
+        var secondary = ZoomCheck.ScaleForDpi(96, 144);
+        Check("副屏 100% 优先于所有者窗口 150%", secondary == 1 && Math.Round(260 * 1.3 * secondary) == 338 && Math.Round(362 * 1.3 * secondary) == 471);
+        Check("归位到 150% 主屏，读取失败依次回退", ZoomCheck.ScaleForDpi(144, 96) == 1.5 && ZoomCheck.ScaleForDpi(0, 120) == 1.25 && ZoomCheck.ScaleForDpi(0, 0) == 1);
+        var screenChange = new ZoomCheck.MonitorChange();
+        Check("普通拖动不改尺寸", !screenChange.ShouldResize(0x0231) && !screenChange.ShouldResize(0x0232));
+        Check("跨屏时和松手时各校正一次", !screenChange.ShouldResize(0x0231) && screenChange.ShouldResize(0x02E0) && screenChange.ShouldResize(0x0232) && !screenChange.ShouldResize(0x0232));
+        Check("系统缩放变化不影响下次拖动", screenChange.ShouldResize(0x02E0) && !screenChange.ShouldResize(0x0231) && !screenChange.ShouldResize(0x0232));
         Check("网页大小：对得上不记", !ZoomCheck.Off(260, 362, 260, 362, 260, 362));
         Check("网页大小：差 1% 以内不记（取整误差）", !ZoomCheck.Off(260, 362, 258.5, 360, 258.5, 360));
         Check("网页大小：两次都偏小且一致才记", ZoomCheck.Off(260, 362, 208, 289.6, 208, 289.6));

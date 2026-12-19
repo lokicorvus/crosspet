@@ -85,8 +85,9 @@ namespace CrossPet
             // 鼠标只在桌宠本体、气泡、名牌、额度上才接（hitRects），窗口其余地方穿过去，点击直接落到后面的窗口
             Host.WatchPointer(() => _ = UpdateHitRects(), UpdateDockHover);
             // 换了系统缩放（改了缩放、拖到缩放不同的另一块屏幕）：窗口按新缩放重设物理像素大小，脚底不动
-            Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            Host.MonitorScaleChanged += () => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
+                if (Host.IsDisposed || !Host.IsHandleCreated || !ready) return;
                 Store.Log($"系统缩放变了：现在 {Math.Round(Host.DpiScale * 100)}%");
                 lastHitRects = null; dockCut.Clear();
                 ApplyScale(shownScale > 0 ? shownScale : Scale, Anchor.Feet);

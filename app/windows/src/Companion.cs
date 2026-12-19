@@ -82,7 +82,7 @@ namespace CrossPet
                 SyncWithMain();
             };
             Host.WatchPointer(() => _ = UpdateHitRects(), UpdateDockHover);
-            Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { lastHitRects = null; dockCut.Clear(); ApplySizes(Pet.Anchor.Feet); }));
+            Host.MonitorScaleChanged += () => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { lastHitRects = null; dockCut.Clear(); ApplySizes(Pet.Anchor.Feet); }));
             Host.Load += async (_, __) => await InitWeb(env);
             Host.Show();
         }
