@@ -241,6 +241,12 @@ body { background: none; }   /* 不然会盖住 #desk */
     <button class="primary" id="giftOk">知道了</button>
   </div>
 </section>
+<section class="card on hidden" data-tab="packs" id="bonusCard">
+  <div class="body row">
+    <span class="grow"><b>和她们一起挣到的卡包</b><br><span class="muted" id="bonusAll"></span><br class="hidden" id="bonusBr"><span class="muted" id="bonusPets"></span></span>
+    <button class="primary" id="bonusOk">知道了</button>
+  </div>
+</section>
 <section class="card on" data-tab="packs" id="mineCard">
   <div class="head"><h2 id="mineTitle">我的卡包</h2><button class="hidden" id="openAll"></button></div>
   <div class="piles" id="mine"></div>
@@ -271,6 +277,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 <script src="en.js"></script>
 <script src="lang.js"></script>
 <script src="cards-rules.js"></script>
+<script src="rewards.js"></script>
 <script src="cards-download.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
@@ -341,6 +348,28 @@ function welcome() {
 }
 $('giftOk').onclick = () => { giftNote = false; render() }
 
+// 和桌宠一起挣到的包：账在小本子里（主桌宠页面记，rewards.js），这里只把累计数同步进自己的存档。
+// 两边各写各的：卡册开着时每次都整份写回，桌宠页面直接往这份存档里加包会被盖掉。
+// 没装卡图先不收，等有弹了一次收齐；演出进行中不收，免得页面在底下变，点「收下」时补上
+let bonusNote = null   // { all, pets }：还没点「知道了」的，这期间又挣到就加在一起
+function syncBonus() {
+  if (TEST || !current || busy) return
+  let book = null
+  try { book = JSON.parse(localStorage.getItem('crosspet-notebook') || 'null') } catch {}
+  const got = CardsStore.takeBonus(state, Rewards.totals(book?.rewards))
+  if (!got) return
+  const note = bonusNote || { all: 0, pets: {} }, pets = { ...note.pets }
+  for (const [pet, n] of Object.entries(got.gained.pets)) pets[pet] = (pets[pet] || 0) + n
+  bonusNote = { all: note.all + got.gained.all, pets }
+  const who = Object.keys(pets), sum = who.reduce((a, pet) => a + pets[pet], 0)
+  $('bonusAll').textContent = bonusNote.all ? `得到 ${bonusNote.all} 个综合包` : ''
+  $('bonusPets').textContent = sum ? `得到 ${sum} 个专包：${who.map(pet => current.m.names[pet] || pet).join(' · ')}` : ''
+  $('bonusBr').classList.toggle('hidden', !bonusNote.all || !sum)
+  save(got.state)
+  render()
+}
+$('bonusOk').onclick = () => { bonusNote = null; render() }
+
 // ---- 外壳给数据 ----
 function setCards(p) {
   gotCards = true
@@ -365,6 +394,7 @@ function setCards(p) {
   if (current && sets.some(s => s.id === current.m.id)) pick(current.m.id, true)
   else pick(sets.length ? sets[sets.length - 1].id : null)   // 默认最新一弹
   welcome()
+  syncBonus()
 }
 $('testReset').onclick = () => {
   if (!TEST || busy) return
@@ -379,6 +409,11 @@ function pick(id, keepFilter = false) {
   if (s) $('setSel').value = id
   if (!keepFilter) filter = {}
   setBackground(current?.m.bg)
+  // 桌宠头顶那个卡包用的封面（index.html 的 packGift）：桌宠页面不读弹包，从这里拿地址
+  if (current) {
+    const { all, ...pets } = current.m.packArt
+    try { localStorage.setItem('crosspet-card-art', JSON.stringify({ all: BACK, pets })) } catch {}
+  }
   render()
 }
 // 快速切弹时，只接收当前请求的结果。没有专属图或加载失败就显示内置图。
@@ -438,7 +473,7 @@ function face(c, { have = 1, big = false, wide = false } = {}) {
 
 function render() {
   const has = !!current
-  for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST) || (c.id === 'giftCard' && !giftNote))
+  for (const c of document.querySelectorAll('.card[data-tab]')) if (c.id !== 'dlCard') c.classList.toggle('hidden', !has || (c.id === 'testCard' && !TEST) || (c.id === 'giftCard' && !giftNote) || (c.id === 'bonusCard' && !bonusNote))
   for (const id of ['tabs', 'dust']) $(id).classList.toggle('hidden', !has)
   if (!has) showTab('packs')   // 一弹都没有：只剩下载那一栏
   renderDl()
@@ -927,6 +962,7 @@ $('keep').onclick = () => {
   cardSound('stop')
   dismiss($('stage'), $('spread'), clearSpread)
   render()
+  syncBonus()
   guard = { what: 'keep', at: performance.now() }   // 暗幕收起来，底下的按钮就在鼠标下面：双击的第二下别又开一包
 }
 
@@ -1208,8 +1244,11 @@ $('view').onmousemove = e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeView() })
 
 // 到了能领的时间按钮自己亮：每 30 秒、窗口重新可见时刷新
-setInterval(() => { if (current) renderShop() }, 30_000)
-document.addEventListener('visibilitychange', () => { if (!document.hidden && current) renderShop() })
+setInterval(() => { if (current) renderShop(); syncBonus() }, 30_000)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && current) { renderShop(); syncBonus() } })
+// 桌宠那边刚记了账：窗口回到前台、收到存储变化时马上收
+addEventListener('focus', syncBonus)
+addEventListener('storage', e => { if (e.key === 'crosspet-notebook') syncBonus() })
 
 // ---- 启动 ----
 let gotCards = false
