@@ -98,6 +98,13 @@ namespace CrossPet
             var slots = planned.Concat(CompanionPlace.Slots(main, 2 * others.Count + 1, size, wa)).ToArray();
             // 比的是去掉气泡空白的那部分：排不下时格子本来就压着上一排的气泡空白
             bool Clear(CompanionPlace.Rect s, IEnumerable<CompanionPlace.Rect> taken) => !taken.Any(o => CompanionPlace.Core(s, tight).Intersects(CompanionPlace.Core(o, tight), 1));   // 左右也去掉两边的透明边：格子排不下时左右压着这截
+            // 上次贴着边的：一会儿会滑回边上（Companion.Arrived），直接按贴边放。照格子放会和主桌宠同一排，滑过去就整只叠上（#77）
+            var side = EdgeDockEnabled && Store.Settings.TryGetValue("dock-" + key, out var dk) ? dk as string : null;
+            (int, int) Docked(CompanionPlace.Rect want, CompanionPlace.Rect area)
+            {
+                var d = CompanionPlace.DockSpot(want, new[] { main }.Concat(others), side, area);
+                return ((int)Math.Round(d.X), (int)Math.Round(d.Y));
+            }
             if (Store.Settings.TryGetValue("origin-" + key, out var pos) && pos is Dictionary<string, object> p && p.ContainsKey("x") && p.ContainsKey("y"))
             {
                 var r = new CompanionPlace.Rect(Convert.ToDouble(p["x"]), Convert.ToDouble(p["y"]), w, h);
@@ -106,12 +113,14 @@ namespace CrossPet
                 if (scr != null)
                 {
                     r = CompanionPlace.Clamp(r, Box(scr.WorkingArea));
+                    if (side != null) return Docked(r, Box(scr.WorkingArea));
                     var left = CompanionPlace.FreeSlots(planned, others.Concat(new[] { r }), tight).Count;
                     if (Clear(r, new[] { main }.Concat(others)) && left >= total - others.Count - 1) return ((int)r.X, (int)r.Y);
                 }
             }
             var free = slots.Cast<CompanionPlace.Rect?>().FirstOrDefault(s => Clear(s.Value, others));
             var pick = free ?? (slots.Length > 0 ? slots[slots.Length - 1] : main);
+            if (side != null) return Docked(pick, wa);
             return ((int)Math.Round(pick.X), (int)Math.Round(pick.Y));
         }
 

@@ -29,6 +29,7 @@ from .companion import Companion
 from .desktop_apps import ClickCounter, ai_targets, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
 from .paths import (
+    image_uri,
     ConfigStore,
     Ledger,
     app_log,
@@ -42,6 +43,7 @@ from .paths import (
 from .placement import (
     HEAD_ROOM,
     Rect,
+    companion_dock_spot,
     companion_pick,
     dock_busy,
     dock_clamp_y,
@@ -814,7 +816,7 @@ class CrossPetApp:
             for ext in ("webp", "png"):
                 f = d / f"{stem}.{ext}"
                 if f.exists():
-                    out[stem] = f.as_uri()
+                    out[stem] = image_uri(f)
                     break
         return out
 
@@ -844,7 +846,7 @@ class CrossPetApp:
                 stem = f.stem
                 if stem in ("portrait", "portrait-card", "avatar"):
                     continue
-                uri = f.as_uri()
+                uri = image_uri(f)
                 if stem == "idle-blink":
                     blink = uri
                     continue
@@ -1785,6 +1787,12 @@ class CrossPetApp:
         cur_mon = self.surface.current_monitor()
         vf = cur_mon.work_area if cur_mon else self._primary_work_area()
         picked = companion_pick(self.surface.rect, others, saved_rect, self.companion_target, w, h, vf)
+        side = self.config.get_str(f"dock-{key}")
+        if side and self.edge_dock_enabled:
+            # 一会儿会滑回边上（_restore_dock），直接按贴边放，不然和主桌宠同一排，滑过去就叠上（#77）
+            want = saved_rect or picked
+            mon = next((m for m in mons if m.work_area.intersects(want.inset(40, 40))), None)
+            picked = companion_dock_spot(want, [self.surface.rect, *others], side, mon.work_area if mon else vf)
         return picked.x, picked.y
 
     def _cancel_agy_turn_end_timers(self) -> None:

@@ -9,14 +9,24 @@ extension App {
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
     func cardImages(_ id: String) -> [String: String] {
-        let dir = charactersDir.appendingPathComponent(id)
+        let dir = charactersDir.appendingPathComponent(id), pack = PackStore.stampedVersion(dir)
         var d: [String: String] = [:]
         for stem in ["portrait", "portrait-card", "avatar", "idle", "mini"] {   // portrait-card：卡片用的小图；mini：小帮手（外观页的格子）
             if let f = ["webp", "png"].map({ dir.appendingPathComponent("\(stem).\($0)") }).first(where: { FileManager.default.fileExists(atPath: $0.path) }) {
-                d[stem] = f.absoluteString
+                d[stem] = Self.imageURL(f, pack: pack)
             }
         }
         return d
+    }
+
+    /// 图的地址带上版本：皮肤更新、自己换了图以后地址跟着变。地址不变时 WebKit 一直拿内存里的旧图，重启才换（1.4.4-beta.1 更新皮肤后还显示旧立绘）。
+    /// 只看修改时间不够：皮肤包里的文件时间都写死成 1980 年，所以再带上包的版本
+    static func imageURL(_ file: URL, pack: String?) -> String {
+        let a = try? FileManager.default.attributesOfItem(atPath: file.path)
+        let at = Int(((a?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? 0) * 1000), size = (a?[.size] as? NSNumber)?.intValue ?? 0
+        var c = URLComponents(url: file, resolvingAgainstBaseURL: false)
+        c?.queryItems = [URLQueryItem(name: "v", value: "\(pack ?? "")-\(at)-\(size)")]
+        return c?.url?.absoluteString ?? file.absoluteString
     }
 
     /// 扫描 characters/<id>/：character.json + 立绘（.webp / .png）。文件名去掉 -2、-3 后缀是姿态名，idle-blink 是眨眼帧。
@@ -32,6 +42,7 @@ extension App {
             .sorted(by: { $0.lastPathComponent < $1.lastPathComponent })
         // 立绘：<文件名去掉 -2、-3> 是姿态名，idle-blink 是眨眼帧（照着 idle 本身画的）
         func sprites(_ dir: URL) -> (poses: [String: [String]], blink: String?, blinkBase: String?) {
+            let pack = PackStore.stampedVersion(dir)
             let files = ((try? fm.contentsOfDirectory(atPath: dir.path)) ?? [])
                 .filter { $0.hasSuffix(".webp") || $0.hasSuffix(".png") }.sorted()
             var poses: [String: [String]] = [:]
@@ -39,7 +50,7 @@ extension App {
             for f in files {
                 let name = (f as NSString).deletingPathExtension
                 if name == "portrait" || name == "portrait-card" || name == "avatar" { continue }   // 展示立绘、探头头像只给设置页的卡片用，不是姿态
-                let url = dir.appendingPathComponent(f).absoluteString
+                let url = Self.imageURL(dir.appendingPathComponent(f), pack: pack)
                 if name == "idle-blink" { blink = url; continue }
                 if name == "idle" { blinkBase = url }
                 let pose = name.split(separator: "-").first.map(String.init) ?? name

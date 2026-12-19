@@ -144,6 +144,31 @@ def dock_edge_x(side: str, width: float, visible: Rect) -> float:
     return visible.min_x if side == "left" else visible.max_x - width
 
 
+def companion_dock_spot(want: Rect, others: list[Rect], side: str, visible: Rect) -> Rect:
+    """上次贴着 side 那边的重新出现放哪：横向靠边，上下还在原来的地方；和同一边的别只几乎叠在一起
+    （上下差不到四分之一个窗口）才挪到最近的空位，先求身子不重叠，排不下再挤紧一点。同 macOS / Windows（#77）"""
+    h, x = want.h, dock_edge_x(side, want.w, visible)
+    near = [
+        o.y for o in others
+        if o.min_x < x + want.w and o.max_x > x and o.min_y < visible.max_y and o.max_y > visible.min_y
+    ]
+
+    def clear(y: float, gap: float) -> bool:
+        return all(abs(o - y) >= gap - 0.5 for o in near)
+
+    y0 = dock_clamp_y(want, visible).y
+    if clear(y0, h / 4):
+        return Rect(x, y0, want.w, h)
+    for gap in (h * (1 - BUBBLE_SHARE), h / 2, h / 4):
+        free = [
+            y for o in near for y in (o - gap, o + gap)
+            if y >= visible.min_y - 0.5 and y + h <= visible.max_y + 0.5 and clear(y, gap)
+        ]
+        if free:
+            return Rect(x, min(free, key=lambda y: abs(y - y0)), want.w, h)
+    return Rect(x, y0, want.w, h)
+
+
 def tuck_x(side: str, cut: float, zoom: float, visible: Rect) -> float:
     return (visible.min_x if side == "left" else visible.max_x) - cut * zoom
 

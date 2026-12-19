@@ -46,7 +46,7 @@ namespace CrossPet
             using (var sha = SHA256.Create()) return Hex(sha.ComputeHash(Encoding.UTF8.GetBytes(text))).Substring(0, 8);
         }
 
-        static string StampedVersion(string dir)
+        internal static string StampedVersion(string dir)
         {
             try { var m = Regex.Match(File.ReadAllText(Path.Combine(dir, StampName)), "\"version\"\\s*:\\s*\"([^\"]+)\""); return m.Success ? m.Groups[1].Value : null; }
             catch { return null; }

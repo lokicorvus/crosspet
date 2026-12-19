@@ -163,7 +163,7 @@ namespace CrossPet
         // 立绘：<文件名去掉 -2、-3> 是姿态名，idle-blink 是眨眼帧（照着 idle 本身画的）
         static (Dictionary<string, List<string>> poses, string blink, string blinkBase) Sprites(string dir)
         {
-            var id = Path.GetFileName(dir);
+            string id = Path.GetFileName(dir), pack = PackStore.StampedVersion(dir);
             var poses = new Dictionary<string, List<string>>();
             string blink = null, blinkBase = null;
             foreach (var f in Directory.GetFiles(dir).Where(f => f.EndsWith(".webp", StringComparison.OrdinalIgnoreCase) || f.EndsWith(".png", StringComparison.OrdinalIgnoreCase))
@@ -171,7 +171,7 @@ namespace CrossPet
             {
                 var stem = Path.GetFileNameWithoutExtension(f);
                 if (!CardImages.IsSprite(stem)) continue;   // 展示立绘只给设置页的卡片用
-                var url = $"https://{DataHost}/characters/{Uri.EscapeDataString(id)}/{Uri.EscapeDataString(Path.GetFileName(f))}";
+                var url = CardImages.Url(DataHost, id, f, pack);
                 if (stem == "idle-blink") { blink = url; continue; }
                 if (stem == "idle") blinkBase = url;
                 var pose = stem.Split('-')[0];

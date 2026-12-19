@@ -153,6 +153,24 @@ namespace CrossPet
             return output.ToArray();
         }
 
+        /// <summary>重新出现、上次贴着 side 那边的放哪。横向靠边，上下还在原来的地方；和同一边的别只几乎叠在一起（上下差不到四分之一个窗口）
+        /// 才挪，挪到离原处最近的空位，先求身子不重叠，排不下再挤紧一点。规则同 macOS 的 App.companionDockSpot（#77）</summary>
+        public static Rect DockSpot(Rect want, IEnumerable<Rect> others, string side, Rect visible)
+        {
+            double h = want.H, x = side == "left" ? visible.X : visible.Right - want.W;
+            var near = others.Where(o => o.X < x + want.W && o.Right > x && o.Y < visible.Bottom && o.Bottom > visible.Y).Select(o => o.Y).ToList();
+            bool Clear(double y, double gap) => near.All(o => Math.Abs(o - y) >= gap - 0.5);
+            var y0 = Math.Max(visible.Y, Math.Min(want.Y, visible.Bottom - h * 0.85));   // 同 Pet.DockClampY：底下至少露出 85%
+            if (Clear(y0, h / 4)) return new Rect(x, y0, want.W, h);
+            foreach (var gap in new[] { h * (1 - BubbleShare), h / 2, h / 4 })
+            {
+                var free = near.SelectMany(o => new[] { o - gap, o + gap })
+                    .Where(y => y >= visible.Y - 0.5 && y + h <= visible.Bottom + 0.5 && Clear(y, gap)).OrderBy(y => Math.Abs(y - y0)).ToList();
+                if (free.Count > 0) return new Rect(x, free[0], want.W, h);
+            }
+            return new Rect(x, y0, want.W, h);
+        }
+
         /// <summary>把一块夹进可见区（记下的位置所在的屏幕变小了、换了分辨率）</summary>
         public static Rect Clamp(Rect r, Rect visible) =>
             new Rect(Math.Min(Math.Max(r.X, visible.X), Math.Max(visible.X, visible.Right - r.W)),

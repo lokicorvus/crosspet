@@ -9,6 +9,7 @@ import threading
 import time
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
@@ -20,6 +21,21 @@ def data_dir() -> Path:
     xdg = os.environ.get("XDG_DATA_HOME")
     base = Path(xdg) if xdg else (Path.home() / ".local" / "share")
     return base / "crosspet"
+
+
+def image_uri(file: Path) -> str:
+    """图的地址带上版本：皮肤更新、自己换了图以后地址跟着变，WebKit 不会接着用内存里的旧图。
+    皮肤包里的文件时间都写死成 1980 年，所以再带上包的版本。同 macOS 的 App.imageURL"""
+    try:
+        st = file.stat()
+        at, size = st.st_mtime_ns, st.st_size
+    except OSError:
+        at = size = 0
+    try:
+        pack = str(json.loads((file.parent / ".crosspet-pack.json").read_text(encoding="utf-8"))["version"])
+    except (OSError, ValueError, KeyError, TypeError):
+        pack = ""
+    return f"{file.as_uri()}?v={quote(pack)}-{at}-{size}"
 
 
 def state_dir() -> Path:

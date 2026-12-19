@@ -389,7 +389,15 @@ static class Program
         Directory.CreateDirectory(Path.Combine(cardRoot, "mine"));
         File.WriteAllText(Path.Combine(cardRoot, "mine", "default.png"), "");
         var ci = CardImages.Of(cardRoot, "deepseek", "crosspet.data");
-        Check("卡片图：有展示图、头像、待机图和小帮手", ci.Count == 4 && (string)ci["mini"] == "https://crosspet.data/characters/deepseek/mini.webp" && (string)ci["avatar"] == "https://crosspet.data/characters/deepseek/avatar.png" && (string)ci["portrait"] == "https://crosspet.data/characters/deepseek/portrait.webp" && (string)ci["idle"] == "https://crosspet.data/characters/deepseek/idle.webp");
+        string NoV(object u) => ((string)u).Split('?')[0];
+        Check("卡片图：有展示图、头像、待机图和小帮手", ci.Count == 4 && NoV(ci["mini"]) == "https://crosspet.data/characters/deepseek/mini.webp" && NoV(ci["avatar"]) == "https://crosspet.data/characters/deepseek/avatar.png" && NoV(ci["portrait"]) == "https://crosspet.data/characters/deepseek/portrait.webp" && NoV(ci["idle"]) == "https://crosspet.data/characters/deepseek/idle.webp");
+        // 换了图地址要跟着变，不然网页一直用内存里的旧图。皮肤包里的文件时间都是 1980 年：时间、大小都一样时靠包的版本分
+        var cardDir = Path.Combine(cardRoot, "deepseek"); var cardIdle = Path.Combine(cardDir, "idle.webp");
+        string IdleUrl() => (string)CardImages.Of(cardRoot, "deepseek", "crosspet.data")["idle"];
+        void Put(string text, string ver) { File.WriteAllText(cardIdle, text); File.SetLastWriteTimeUtc(cardIdle, new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Utc)); File.WriteAllText(Path.Combine(cardDir, ".crosspet-pack.json"), "{\"id\":\"deepseek\",\"version\":\"" + ver + "\"}"); }
+        Put("aa", "v1"); var iu1 = IdleUrl(); var iuSame = IdleUrl(); Put("bb", "v2"); var iu2 = IdleUrl(); Put("bbb", "v2"); var iu3 = IdleUrl();
+        Check("图的地址：没换图不变，换了包、换了图都变", iu1 == iuSame && iu1 != iu2 && iu2 != iu3);
+        Check("图的地址：带着版本照样找得到文件", SpritePath.TryResolve(cardRoot, new Uri(iu3).AbsolutePath, out var iuFile, out _) && Path.GetFileName(iuFile) == "idle.webp");
         Check("卡片图：只有 default 的自定义角色什么都不给", CardImages.Of(cardRoot, "mine", "crosspet.data").Count == 0);
         Check("卡片图：文件夹不存在也不出错", CardImages.Of(cardRoot, "nobody", "crosspet.data").Count == 0);
         Directory.Delete(cardRoot, true);
@@ -491,6 +499,15 @@ static class Program
             && crowded.All(r => r.X >= -0.01 && r.Y >= -0.01 && r.X + r.W <= 1280.01 && r.Y + r.H <= 680.01));
         // 叠放时要错开：不能有两只左上角完全重合（完全盖住就只看得见一只）
         Check("多桌宠位置：放不下时 12 只左上角两两不重合", crowded.Select(r => (r.X, r.Y)).Distinct().Count() == 12);
+        // #77：两只贴在同一边、上下离得近，重启后第二只被放回主桌宠那一排，再滑到边上就整只叠住
+        var dkVis = R(0, 0, 1920, 1040); var dkMain = R(1582, 469, 338, 471);
+        CompanionPlace.Rect Dk(double y, string side, params CompanionPlace.Rect[] o) => CompanionPlace.DockSpot(R(side == "left" ? -20 : 1600, y, 338, 471), o, side, dkVis);
+        Check("贴边重新出现：错开着的回到原来的高度", Dk(219, "right", dkMain).Y == 219 && Dk(219, "right", dkMain).X == 1582);
+        var dkSame = Dk(469, "right", dkMain);
+        Check("贴边重新出现：已经叠住的挪开，身子不重叠、不出屏幕", Math.Abs(dkSame.Y - 469) >= 471 * (1 - CompanionPlace.BubbleShare) - 1 && dkSame.Y >= 0 && dkSame.Bottom <= 1040);
+        Check("贴边重新出现：另一边的不算", Dk(469, "left", dkMain).Y == 469 && Dk(469, "left", dkMain).X == 0);
+        var dkTwo = Dk(469, "right", dkMain, dkSame);
+        Check("贴边重新出现：第三只也不和前两只叠住", Math.Abs(dkTwo.Y - 469) >= 117 && Math.Abs(dkTwo.Y - dkSame.Y) >= 117);
         Check("多桌宠位置：0 只、空尺寸不出错", CompanionPlace.Slots(mainBR, 0, pet1, vis1080).Length == 0
             && CompanionPlace.Slots(mainBR, 3, new CompanionPlace.Size(0, 0), vis1080).Length == 0);
         // 在跑的程序算哪个客户端：要和钩子写的 client 一致。ChatGPT 桌面版里跑的是 Codex，算 codex（不然 ChatGPT 开着时多一只 gpt@gpt）

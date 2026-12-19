@@ -134,6 +134,17 @@ if let i = CommandLine.arguments.firstIndex(of: "--companion-seq-probe") {
     exit(0)
 }
 
+// 测试用：上次贴着边的重新出现放哪（App.companionDockSpot）。参数：left|right、原来的 x y 宽 高、可见区 x y 宽 高、别只的 x y（一样大）…
+if let i = CommandLine.arguments.firstIndex(of: "--companion-dock-probe") {
+    let a = CommandLine.arguments.dropFirst(i + 1), n = a.dropFirst().compactMap { Double($0) }.map { CGFloat($0) }
+    guard let side = a.first, n.count >= 8 else { print("参数不对"); exit(1) }
+    let others = stride(from: 8, to: n.count - 1, by: 2).map { NSRect(x: n[$0], y: n[$0 + 1], width: n[2], height: n[3]) }
+    let r = App.companionDockSpot(want: NSRect(x: n[0], y: n[1], width: n[2], height: n[3]), others: others, side: side,
+                                  visible: NSRect(x: n[4], y: n[5], width: n[6], height: n[7]))
+    print([r.minX, r.minY].map { String(format: "%g", Double($0)) }.joined(separator: " "))
+    exit(0)
+}
+
 // 测试用：皮肤包（tests/pack_store_probe.sh）。参数：命令 参数…
 if let i = CommandLine.arguments.firstIndex(of: "--pack-probe") {
     let a = Array(CommandLine.arguments.dropFirst(i + 1)), url = { (n: Int) in URL(fileURLWithPath: a[n]) }

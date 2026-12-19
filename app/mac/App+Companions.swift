@@ -166,7 +166,32 @@ extension App {
             }
         }
         let vf = (panel.screen ?? NSScreen.main)?.visibleFrame ?? panel.frame
-        return Self.companionPick(main: panel.frame, others: others, saved: saved, total: companionTarget, size: size, visible: vf).origin
+        let pick = Self.companionPick(main: panel.frame, others: others, saved: saved, total: companionTarget, size: size, visible: vf)
+        // 上次贴着边的：一会儿会滑回边上（Companion 里恢复 dock-<key>），直接按贴边放。照格子放会和主桌宠同一排，滑过去就整只叠上（#77）
+        guard edgeDockEnabled, let side = defaults.string(forKey: "dock-\(key)") else { return pick.origin }
+        let want = saved ?? pick
+        let edge = NSScreen.screens.first(where: { $0.visibleFrame.intersects(want.insetBy(dx: 40, dy: 40)) })?.visibleFrame ?? vf
+        return Self.companionDockSpot(want: want, others: [panel.frame] + others, side: side, visible: edge).origin
+    }
+
+    /// 纯计算（tests/companion_place_probe.sh 的 dock 测）：重新出现、上次贴着 side 那边的放哪。横向靠边，上下还在原来的地方；
+    /// 和同一边的别只几乎叠在一起（上下差不到四分之一个窗口）才挪，挪到离原处最近的空位，先求身子不重叠，排不下再挤紧一点。三端一致（#77）
+    static func companionDockSpot(want: NSRect, others: [NSRect], side: String, visible vf: NSRect) -> NSRect {
+        let h = want.height, x = dockEdgeX(side, width: want.width, vf)
+        let near = others.filter { $0.minX < x + want.width && $0.maxX > x && $0.minY < vf.maxY && $0.maxY > vf.minY }.map(\.minY)
+        let clear = { (y: CGFloat, gap: CGFloat) in near.allSatisfy { abs($0 - y) >= gap - 0.5 } }
+        var out = dockClampY(want, vf)
+        out.origin.x = x
+        if clear(out.minY, h / 4) { return out }
+        for gap in [h * (1 - bubbleShare), h / 2, h / 4] {
+            let spots: [CGFloat] = near.map { $0 - gap } + near.map { $0 + gap }
+            let free = spots.filter { (y: CGFloat) -> Bool in
+                guard y >= vf.minY - 0.5, y + h <= vf.maxY + 0.5 else { return false }
+                return clear(y, gap)
+            }
+            if let y = free.min(by: { abs($0 - out.minY) < abs($1 - out.minY) }) { out.origin.y = y; return out }
+        }
+        return out
     }
 
     /// 纯计算（tests/companion_place_probe.sh 的 seq 测）：others 是已经站着的，saved 是记过、已经夹进屏幕的位置

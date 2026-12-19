@@ -77,6 +77,11 @@ class PlacementTests(unittest.TestCase):
         self.assertIsNone(placement.dock_side(placement.Rect(-60, 400, 260, 362), vf, 78, True, False))
         self.assertEqual(placement.dock_side(placement.Rect(1720, 400, 260, 362), vf, 78, False, False), "right")
 
+        # #77：同一边叠住的挪开，错开着的、另一边的不动
+        right, main = placement.Rect(0, 0, 1920, 1040), placement.Rect(1582, 469, 338, 471)
+        self.assertEqual(placement.companion_dock_spot(placement.Rect(1600, 219, 338, 471), [main], "right", right).y, 219)
+        self.assertEqual(placement.companion_dock_spot(placement.Rect(-20, 469, 338, 471), [main], "left", right).y, 469)
+        self.assertGreaterEqual(abs(placement.companion_dock_spot(main, [main], "right", right).y - 469), 394)
         clamped = placement.dock_clamp_y(placement.Rect(0, -100, 260, 362), vf)
         self.assertEqual(clamped.y, 30)
 
