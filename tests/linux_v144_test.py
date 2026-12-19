@@ -21,7 +21,7 @@ sys.path.insert(0, str(REPO / "tools"))
 
 from app.linux import app as linux_app  # noqa: E402
 from app.linux import companion as linux_companion  # noqa: E402
-from app.linux import lang, packs, paths, sounds  # noqa: E402
+from app.linux import lang, packs, paths, quota, sounds  # noqa: E402
 import packs as tools_packs  # noqa: E402
 
 
@@ -524,6 +524,239 @@ class AppV144IntegrationTests(unittest.TestCase):
                 inst.handle_settings({"cmd": "set", "key": "followAgentVisibility", "value": False})
                 self.assertFalse(inst.agent_standby)
                 self.assertIn("setAgentPresence(false, false)", inst.js_calls)
+
+    def test_agy_cli_disables_auto_update(self):
+        fake_proc = mock.MagicMock()
+        fake_proc.communicate.return_value = (json.dumps({"status": "SUCCESS", "models": []}), "")
+        fake_proc.returncode = 0
+        fake_proc.stdout = None
+        fake_proc.stderr = None
+        with mock.patch("app.linux.quota.subprocess.Popen", return_value=fake_proc) as popen_mock:
+            quota.AntigravityQuota.query_cli("/usr/bin/agy")
+        popen_mock.assert_called_once()
+        passed_env = popen_mock.call_args.kwargs.get("env")
+        self.assertIsInstance(passed_env, dict)
+        self.assertEqual(passed_env["AGY_CLI_DISABLE_AUTO_UPDATE"], "true")
+
+    def test_pack_store_recover_rollback_and_prune_stale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            now = 2_000_000_000.0
+
+            # 1) Rollback downloads/old/cards/cp01 when target is missing
+            old_pack = root / "downloads" / "old" / "cards" / "cp01"
+            old_pack.mkdir(parents=True)
+            (old_pack / "cards.json").write_text("{}", encoding="utf-8")
+
+            # 2) Non-keep temp entry should be removed
+            tmp_part = root / "downloads" / "cards" / "cp02.zip.part"
+            tmp_part.parent.mkdir(parents=True)
+            tmp_part.write_bytes(b"partial")
+
+            # 3) Fresh keep dir (< 7 days) should survive; stale (>= 7 days) should be pruned
+            fresh_dir = root / "downloads" / "keep" / "cards" / "fresh"
+            fresh_dir.mkdir(parents=True)
+            fresh_file = fresh_dir / "part1.zip"
+            fresh_file.write_bytes(b"fresh")
+            os.utime(fresh_file, (now - 3 * 24 * 3600, now - 3 * 24 * 3600))
+
+            stale_dir = root / "downloads" / "keep" / "skin" / "stale"
+            stale_dir.mkdir(parents=True)
+            stale_file = stale_dir / "part1.zip"
+            stale_file.write_bytes(b"stale")
+            os.utime(stale_file, (now - 8 * 24 * 3600, now - 8 * 24 * 3600))
+
+            packs.PackStore.recover(root, now=now)
+
+            self.assertTrue((root / "cards" / "cp01" / "cards.json").is_file())
+            self.assertFalse((root / "downloads" / "old").exists())
+            self.assertFalse((root / "downloads" / "cards").exists())
+            self.assertTrue(fresh_file.is_file())
+            self.assertFalse(stale_dir.exists())
+            self.assertFalse((root / "downloads" / "keep" / "skin").exists())
+
+            # When all keep entries become stale, keep and downloads are also removed
+            os.utime(fresh_file, (now - 8 * 24 * 3600, now - 8 * 24 * 3600))
+            packs.PackStore.recover(root, now=now)
+            self.assertFalse((root / "downloads").exists())
+
+    def test_companion_standby_own_window_and_quota_skip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inst = self._make_stub_app(root)
+            inst.config.set("layer", "normal")
+            inst.user_hidden = False
+            inst.hidden_for_fullscreen = False
+            inst.screens_asleep = False
+            inst.agent_standby = True
+            inst.settings_win = None
+            inst.cards_win = None
+
+            class _FakeWin:
+                def __init__(self, mapped: bool = True, active: bool = True):
+                    self._mapped = mapped
+                    self._active = active
+
+                def get_mapped(self) -> bool:
+                    return self._mapped
+
+                def is_active(self) -> bool:
+                    return self._active
+
+            # Companion follows agent_standby
+            comp = object.__new__(linux_companion.Companion)
+            comp.app = inst
+            comp.closed = False
+            comp.ready = True
+            comp.surface = mock.MagicMock()
+            comp.js_calls = []
+            comp.js = lambda code: comp.js_calls.append(code)
+            comp._set_yield = mock.MagicMock()
+
+            comp.sync_with_main()
+            comp.surface.set_hidden.assert_called_with(True)
+            comp.surface.set_layer.assert_not_called()
+            self.assertIn("setPageHidden(true)", comp.js_calls)
+
+            comp.surface.set_hidden.reset_mock()
+            comp.update_click_through((0.0, 0.0), False)
+            comp.surface.set_hidden.assert_called_with(True)
+            comp._set_yield.assert_called_with(False)
+
+            # Standby pauses tick quota refreshes
+            inst.config.set("gptQuota", True)
+            inst.config.set("agyQuota", True)
+            inst.codex_in_flight = False
+            inst.codex_live_at = 0.0
+            inst.agy_in_flight = False
+            inst.agy_live_at = 0.0
+            with (
+                mock.patch.object(linux_app.CodexQuotaSource, "codex_tick_due") as codex_due,
+                mock.patch.object(linux_app.AntigravityQuota, "antigravity_tick_due") as agy_due,
+            ):
+                inst.refresh_codex_quota("tick")
+                inst.refresh_antigravity_quota("tick")
+                codex_due.assert_not_called()
+                agy_due.assert_not_called()
+
+            # Opening settings temporarily reveals standby pet & overlays it
+            inst.settings_win = _FakeWin(mapped=True)
+            self.assertFalse(inst.concealed)
+            self.assertEqual(inst.effective_layer(), "overlay")
+            inst.settings_win = None
+            self.assertTrue(inst.concealed)
+
+            # Foreground cards window reveals standby pet & overlays; background does not
+            inst.cards_win = _FakeWin(mapped=True, active=True)
+            self.assertFalse(inst.concealed)
+            self.assertEqual(inst.effective_layer(), "overlay")
+            inst.cards_win = _FakeWin(mapped=True, active=False)
+            self.assertTrue(inst.concealed)
+            self.assertEqual(inst.effective_layer(), "bottom")
+
+            # Manual user_hidden overrides own windows
+            inst.user_hidden = True
+            inst.cards_win = _FakeWin(mapped=True, active=True)
+            self.assertTrue(inst.concealed)
+
+            # Feedback diagnostics include 等待 AI
+            inst.user_hidden = False
+            inst.fullscreen_override = False
+            inst.wm = types.SimpleNamespace(name="x11")
+            inst.integrated = []
+            inst.launched_at = 0.0
+            inst.surface = mock.MagicMock()
+            inst.surface.rect = mock.MagicMock()
+            inst.config.set("gptQuota", False)
+            inst.config.set("agyQuota", False)
+            inst.agent_standby = True
+            collected: dict[str, str] = {}
+            inst.collect_feedback(["hidden"], lambda out: collected.update(out))
+            self.assertIn("等待 AI 是", collected["hidden"])
+            inst.agent_standby = False
+            collected.clear()
+            inst.collect_feedback(["hidden"], lambda out: collected.update(out))
+            self.assertIn("等待 AI 否", collected["hidden"])
+
+    def test_fetch_cards_index_bypasses_proxy_and_close_refreshes_badge(self):
+        payload = {"sets": [{"id": "cp01", "version": "12345678"}]}
+
+        class _IndexHandler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                body = json.dumps(payload).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+            def log_message(self, _fmt, *_args):
+                pass
+
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _IndexHandler)
+        port = srv.server_address[1]
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                inst = self._make_stub_app(root)
+                inst.cards_web = object()
+                delivered: list[str] = []
+                done_ev = threading.Event()
+
+                def fake_eval(_wv, code):
+                    delivered.append(code)
+                    done_ev.set()
+
+                def fake_idle_add(fn):
+                    fn()
+                    return 0
+
+                with (
+                    mock.patch.dict(
+                        os.environ,
+                        {
+                            "CROSSPET_PACK_BASE": f"http://127.0.0.1:{port}",
+                            "http_proxy": "http://127.0.0.1:1",
+                            "HTTP_PROXY": "http://127.0.0.1:1",
+                        },
+                        clear=False,
+                    ),
+                    mock.patch.object(linux_app, "eval_js", side_effect=fake_eval),
+                    mock.patch.object(linux_app.GLib, "idle_add", side_effect=fake_idle_add),
+                ):
+                    inst.fetch_cards_index()
+                    self.assertTrue(done_ev.wait(timeout=5.0))
+                self.assertEqual(len(delivered), 1)
+                self.assertIn("setCardsIndex(", delivered[0])
+                self.assertIn('"cp01"', delivered[0])
+
+                # show_cards on_close calls refresh_cards_badge
+                inst.cards_win = None
+                inst.cards_web = None
+                inst.cards_test = False
+                captured_close = {}
+
+                def fake_open_secondary(_title, _cls, _w, _h, _html, _chan, _msg, _on_load, on_close):
+                    captured_close["fn"] = on_close
+                    fake_win = mock.MagicMock()
+                    fake_wv = mock.MagicMock()
+                    return fake_win, fake_wv
+
+                with (
+                    mock.patch.object(inst, "_open_secondary", side_effect=fake_open_secondary),
+                    mock.patch.object(inst, "_fit_height", return_value=700),
+                    mock.patch.object(inst, "apply_hidden_state"),
+                    mock.patch.object(inst, "apply_layer"),
+                    mock.patch.object(inst, "refresh_cards_badge") as refresh_mock,
+                ):
+                    inst.show_cards(test=False)
+                    captured_close["fn"]()
+                    refresh_mock.assert_called_once()
+        finally:
+            srv.shutdown()
+            srv.server_close()
 
 
 if __name__ == "__main__":

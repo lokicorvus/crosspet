@@ -170,6 +170,7 @@ class CrossPetApp:
         self.launched_at = time.time()
 
         sync_bundled_resources(self.root, self.src_root)
+        PackStore.recover(self.root)
         self._mark_launched()
         self.events_dir.mkdir(parents=True, exist_ok=True)
         app_log(f"启动 {self.version}，{_os_summary()}")
@@ -232,7 +233,7 @@ class CrossPetApp:
         self.fullscreen_checked_at = 0.0
         self.screens_asleep = False
         self.was_away = False
-        self.agent_standby = False
+        self.agent_standby = self.follow_agent_visibility
         self.hotkey_failed = False
         self._last_active_sig: tuple[str, ...] | None = None
         self._last_fullscreen_flag: bool | None = None
@@ -340,7 +341,11 @@ class CrossPetApp:
         self.surface.set_zoom(scale)
         self.surface.win.connect("key-press-event", self._on_modifier_event)
         self.surface.webview.connect("motion-notify-event", self._on_pet_motion_modifiers)
+        if self.agent_standby:
+            self.surface.win.set_opacity(0.0)
         self.surface.show()
+        if self.agent_standby:
+            self.surface.set_hidden(True)
 
         self.tray = TrayIcon(
             icon_path=self.src_root / "app" / "icon" / "AppIcon.png",
@@ -1138,12 +1143,33 @@ class CrossPetApp:
                 return True
         return False
 
+    @staticmethod
+    def _is_previewing_settings(obj: Any) -> bool:
+        settings = getattr(obj, "settings_win", None)
+        return settings is not None and bool(settings.get_mapped())
+
+    @staticmethod
+    def _is_playing_cards(obj: Any) -> bool:
+        cards = getattr(obj, "cards_win", None)
+        if cards is None or not cards.get_mapped():
+            return False
+        is_active = getattr(cards, "is_active", None)
+        return bool(is_active()) if callable(is_active) else True
+
+    @property
+    def previewing_settings(self) -> bool:
+        return self._is_previewing_settings(self)
+
+    @property
+    def playing_cards(self) -> bool:
+        return self._is_playing_cards(self)
+
+    @property
+    def using_own_window(self) -> bool:
+        return self._is_previewing_settings(self) or self._is_playing_cards(self)
+
     def effective_layer(self) -> str:
-        settings = getattr(self, "settings_win", None)
-        if settings is not None and settings.get_mapped():
-            return "overlay"
-        cards = getattr(self, "cards_win", None)
-        if cards is not None and cards.get_mapped():
+        if CrossPetApp._is_previewing_settings(self) or CrossPetApp._is_playing_cards(self):
             return "overlay"
         if self.layer_mode == "normal":
             return "bottom"
@@ -1485,6 +1511,10 @@ class CrossPetApp:
                 self.check_fullscreen()
             if self.hidden_for_fullscreen:
                 return
+            if getattr(self, "agent_standby", False) and not (
+                CrossPetApp._is_previewing_settings(self) or CrossPetApp._is_playing_cards(self)
+            ):
+                return
             target = self.effective_layer()
             if self.surface.layer_mode != target:
                 self.surface.set_layer(target)
@@ -1513,7 +1543,9 @@ class CrossPetApp:
 
     @property
     def concealed(self) -> bool:
-        return self.user_hidden or self.hidden_for_fullscreen or getattr(self, "agent_standby", False)
+        using_own = CrossPetApp._is_previewing_settings(self) or CrossPetApp._is_playing_cards(self)
+        waiting = getattr(self, "agent_standby", False) and not using_own
+        return self.user_hidden or self.hidden_for_fullscreen or waiting
 
     def apply_hidden_state(self) -> None:
         hidden = self.concealed
@@ -1571,7 +1603,7 @@ class CrossPetApp:
         return True
 
     def _update_main_click_through(self, cursor: tuple[float, float] | None, yield_key: bool) -> None:
-        if self.user_hidden or self.hidden_for_fullscreen:
+        if self.concealed:
             self._set_yield(False)
             return
         if self.surface.is_dragging:
@@ -2525,7 +2557,7 @@ class CrossPetApp:
     def refresh_codex_quota(self, why: str) -> None:
         if not self.ready or not self.config.get_bool("gptQuota", False) or self.codex_in_flight:
             return
-        if why == "tick" and (self.screens_asleep or self.user_hidden):
+        if why == "tick" and (self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)):
             return
         since = time.monotonic() - self.codex_live_at
         if why == "now":
@@ -2597,7 +2629,7 @@ class CrossPetApp:
     def refresh_antigravity_quota(self, why: str = "now") -> None:
         if not self.ready or not self.config.get_bool("agyQuota", False):
             return
-        if why == "tick" and (self.screens_asleep or self.user_hidden):
+        if why == "tick" and (self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)):
             return
         since = time.monotonic() - self.agy_live_at
         if why in ("now", "daemon"):
@@ -3174,6 +3206,8 @@ class CrossPetApp:
             if tab:
                 eval_js(self.settings_web, f"showTab({_js_quote(tab)})")
             self.settings_win.present()
+            self.apply_hidden_state()
+            self.apply_layer()
             return
         self.pending_settings_tab = tab
 
@@ -3187,6 +3221,7 @@ class CrossPetApp:
         def on_close() -> None:
             self.settings_win = None
             self.settings_web = None
+            self.apply_hidden_state()
             self.apply_layer()
 
         self.settings_win, self.settings_web = self._open_secondary(
@@ -3200,6 +3235,7 @@ class CrossPetApp:
             on_load,
             on_close,
         )
+        self.apply_hidden_state()
         self.apply_layer()
 
     def open_character_page(self) -> None:
@@ -3286,7 +3322,7 @@ class CrossPetApp:
             result_json = "null"
             try:
                 req = urllib.request.Request(url, headers={"User-Agent": "CrossPet-Linux"})
-                with urllib.request.urlopen(req, timeout=15) as resp:
+                with PackDownloader.open_url(req, timeout=15) as resp:
                     if getattr(resp, "status", 200) == 200:
                         obj = json.loads(resp.read().decode("utf-8"))
                         if isinstance(obj, dict):
@@ -3340,17 +3376,21 @@ class CrossPetApp:
         self.cards_test = test
         if win is not None:
             win.present()
+            self.apply_hidden_state()
             self.apply_layer()
             return
 
         def on_load(_wv: WebKit2.WebView) -> None:
+            self.apply_hidden_state()
             self.apply_layer()
 
         def on_close() -> None:
             self.cards_win = None
             self.cards_web = None
             self._get_sounds().stop("cardSounds")
+            self.apply_hidden_state()
             self.apply_layer()
+            self.refresh_cards_badge()
 
         self.cards_win, self.cards_web = self._open_secondary(
             self._cards_window_title(test),
@@ -3368,6 +3408,14 @@ class CrossPetApp:
             self.cards_web.set_background_color(Gdk.RGBA(0x15 / 255.0, 0x13 / 255.0, 0x1A / 255.0, 1.0))
         except Exception:
             pass
+        try:
+            self.cards_win.connect(
+                "notify::is-active",
+                lambda *_a: (self.apply_hidden_state(), self.apply_layer()),
+            )
+        except Exception:
+            pass
+        self.apply_hidden_state()
         self.apply_layer()
 
     def handle_cards(self, body: Any) -> None:
@@ -3962,6 +4010,7 @@ class CrossPetApp:
                 out[sid] = (
                     f"因全屏收着 {'是' if self.hidden_for_fullscreen else '否'}，"
                     f"快捷键藏着 {'是' if self.user_hidden else '否'}，"
+                    f"等待 AI {'是' if getattr(self, 'agent_standby', False) else '否'}，"
                     f"从菜单退出的标记 {'有' if self.user_quit_flag.exists() else '无'}，"
                     f"全屏时被叫出来 {'是' if self.fullscreen_override else '否'}"
                 )

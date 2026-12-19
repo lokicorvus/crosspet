@@ -9,6 +9,7 @@ import os
 import re
 import shutil
 import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -32,6 +33,98 @@ class PackStore:
     """Version hashing, stamp I/O, and atomic install matching tools/packs.py & PackStore.swift."""
 
     STAMP_NAME = ".crosspet-pack.json"
+    STALE_AFTER = 7 * 24 * 3600
+
+    @classmethod
+    def recover(cls, root: Path, now: float | None = None) -> None:
+        downloads = root / "downloads"
+        old = downloads / "old"
+        if old.is_dir():
+            try:
+                folders = list(old.iterdir())
+            except OSError:
+                folders = []
+            for folder_dir in folders:
+                if not folder_dir.is_dir():
+                    continue
+                try:
+                    items = list(folder_dir.iterdir())
+                except OSError:
+                    continue
+                for item in items:
+                    target = root / folder_dir.name / item.name
+                    if target.exists():
+                        continue
+                    try:
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        item.rename(target)
+                    except OSError:
+                        return  # 挪不回来就别清，下次再试
+        if downloads.is_dir():
+            try:
+                entries = list(downloads.iterdir())
+            except OSError:
+                entries = []
+            for entry in entries:
+                if entry.name == "keep":
+                    continue
+                if entry.is_dir() and not entry.is_symlink():
+                    shutil.rmtree(entry, ignore_errors=True)
+                else:
+                    try:
+                        entry.unlink(missing_ok=True)
+                    except OSError:
+                        pass
+            cls._prune_stale(downloads / "keep", time.time() if now is None else now)
+            try:
+                if not any(downloads.iterdir()):
+                    downloads.rmdir()
+            except OSError:
+                pass
+
+    @classmethod
+    def _prune_stale(cls, keep: Path, now: float) -> None:
+        if not keep.is_dir():
+            return
+        cutoff = now - cls.STALE_AFTER
+
+        def _mtime(p: Path) -> float:
+            try:
+                return p.stat().st_mtime
+            except OSError:
+                return 0.0
+
+        try:
+            kind_dirs = list(keep.iterdir())
+        except OSError:
+            return
+        for kind_dir in kind_dirs:
+            if not kind_dir.is_dir():
+                continue
+            try:
+                id_dirs = list(kind_dir.iterdir())
+            except OSError:
+                continue
+            for id_dir in id_dirs:
+                if not id_dir.is_dir():
+                    continue
+                try:
+                    files = list(id_dir.iterdir())
+                except OSError:
+                    files = []
+                latest = max((_mtime(f) for f in files), default=_mtime(id_dir))
+                if latest < cutoff:
+                    shutil.rmtree(id_dir, ignore_errors=True)
+            try:
+                if not any(kind_dir.iterdir()):
+                    kind_dir.rmdir()
+            except OSError:
+                pass
+        try:
+            if not any(keep.iterdir()):
+                keep.rmdir()
+        except OSError:
+            pass
 
     @staticmethod
     def valid_name(name: str) -> bool:
@@ -213,6 +306,16 @@ class PackDownloader:
     @staticmethod
     def cards_index_name(version: str) -> str:
         return "cards-index-test.json" if "-" in version else "cards-index.json"
+
+    @staticmethod
+    def open_url(req: urllib.request.Request, timeout: float):
+        parsed = urllib.parse.urlparse(req.full_url)
+        opener = (
+            urllib.request.build_opener(urllib.request.ProxyHandler({}))
+            if parsed.hostname == "127.0.0.1"
+            else urllib.request.build_opener()
+        )
+        return opener.open(req, timeout=timeout)
 
     @staticmethod
     def _free_space(dir_path: Path) -> int | None:
@@ -482,14 +585,8 @@ class PackDownloader:
             if existing > 0:
                 headers["Range"] = f"bytes={existing}-"
             req = urllib.request.Request(part.url, headers=headers)
-            parsed = urllib.parse.urlparse(part.url)
-            opener = (
-                urllib.request.build_opener(urllib.request.ProxyHandler({}))
-                if parsed.hostname == "127.0.0.1"
-                else urllib.request.build_opener()
-            )
             try:
-                with opener.open(req, timeout=self.timeout) as resp:
+                with self.open_url(req, self.timeout) as resp:
                     status = getattr(resp, "status", 200)
                     if status == 206 and existing > 0:
                         mode = "ab"

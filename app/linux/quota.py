@@ -533,6 +533,8 @@ class AntigravityQuota:
     @classmethod
     def query_cli(cls, binary: str, timeout: float = 20.0) -> tuple[dict[str, Any] | None, str | None, int]:
         started = time.monotonic()
+        env = dict(os.environ)
+        env["AGY_CLI_DISABLE_AUTO_UPDATE"] = "true"
         try:
             proc = subprocess.Popen(
                 [binary, "usage", "--json"],
@@ -542,6 +544,7 @@ class AntigravityQuota:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
+                env=env,
             )
         except Exception as exc:
             cls.cached_cli_binary = None
