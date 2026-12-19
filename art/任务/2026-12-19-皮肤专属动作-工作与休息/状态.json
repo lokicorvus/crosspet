@@ -1,0 +1,423 @@
+{
+ "about": "thinking：thinking · 思考；searching：searching · 搜索；running：running · 跑命令；happy：happy · 完成；proud：proud · 大活完成；sleeping：sleeping · 睡着",
+ "items": [
+  {
+   "char": "gpt-miracle",
+   "pose": "thinking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/thinking.webp",
+     "sha256": "01f866e66e360f01b31bddd2d5ee762796348534417a9a08c5a20ddb0978d795"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "searching",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/searching.webp",
+     "sha256": "a376ee9596cb8a283fe1277ed86eea36e9a3c6bd968a925fc4fe4e7dfc09d495"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "running",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/running.webp",
+     "sha256": "d4593768aae4b178acf39eaddc92b7a65409c94abc8998ce2578c78e1fc6535c"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "happy",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/happy.webp",
+     "sha256": "6f7b41d53faea9c9de7ae28370e35aff30118754c3787779fd5404d7ec2ca3f5"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "proud",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/proud.webp",
+     "sha256": "a3b9e52b42ecbb6d36342a2ddfc5be58c50424396b9341cc3d2fc7eb09abd746"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "sleeping",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/sleeping.webp",
+     "sha256": "05fc3b383695433882770d0b5f45695b03899627e14345a5ec0dbf0061f93bec"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "thinking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/thinking.webp",
+     "sha256": "48cc8fb2a0b151beef025ea0a6ba530784a5b894149659578843efc1c68ba736"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "searching",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/searching.webp",
+     "sha256": "fc970e2b08ba00282b7a6f641c19dedf31ecbfbfd0c899a439ca010f6cd656e6"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "running",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/running.webp",
+     "sha256": "8cc07cfec11b89c12499feecbbb2225699533192e2f1c8fb8d884bb19cd15950"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "happy",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/happy-2.webp",
+     "sha256": "5864d856f4e4ad4d3880be646413300d246dd129c1a07854c59286c5d230d4c4"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "proud",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/proud.webp",
+     "sha256": "adc8d1e823e4c6c92d0cc5513c34d4b90c9142b3a0ca6194d1e906a8eb54cc12"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "sleeping",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/sleeping-2.webp",
+     "sha256": "a85e7147fce85737588775e27c751223c53f02a5a5a85d36c49ef4fc8ab45564"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "thinking",
+   "state": "已导入",
+   "notes": [
+    "倒悬不用了吧，有点太抽象了，稍微改一改"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/thinking.webp",
+     "sha256": "e65d59aad594010da377f461413a6d11b0e55454c6fcb8a42d5bfc7c4cc832b0"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "searching",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/searching.webp",
+     "sha256": "eff8337f073bf88fc5ff5cc9f2c3bf61119ad8c6d219c4859d2041f6dfe3ec8b"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "running",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/running.webp",
+     "sha256": "7ac7e9b86e1b12668ef8f4b2324e6ea258f373f4cd14e2459433aa3b4fc94ed5"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "happy",
+   "state": "已导入",
+   "notes": [
+    "完成那张变成三条腿了，需要修改"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-19-皮肤专属动作-工作与休息/成品/gemini-antigravity__happy__v1.png",
+     "sha256": "5382663d9f0951cdaf1a1d4d4d4962c2ca9ba8a99871051ffd069a2a4ec3d3b0"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "proud",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/proud.webp",
+     "sha256": "88b3367a1f4df49cc474d977e053633e3e7b49baebc4b933a459ad0f0a1136bf"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "sleeping",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/sleeping.webp",
+     "sha256": "977b199b24104e40b1093d862df1bc4b7cf795e7105acc7701e0ce97a128a044"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

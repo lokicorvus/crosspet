@@ -240,6 +240,8 @@ Claude 换上了「圣女」的长袍：白色长裙、带回纹边的黑披风�
 
 DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，DeepSeek 溜进来把价签全改成打折、坐下扒饭，被抓到就被 GLM 拽尾巴；用 DeepSeek 时，GLM 拿着全是对勾的成绩单来炫耀、偷看 DeepSeek 的设计图纸，被抓到就说「只是参考一下！」。
 
+三套冬日新皮肤各有一位访客：GPT 穿「圣诞奇迹」时，豆包来找回头套，里面却多了一条白尾巴；Claude 穿「驯鹿暖冬」时，Kimi 借围巾上的铃铛给小提琴伴奏；Gemini 穿「反重力」时，DeepSeek 戴着她的猫耳耳机上秤，指针居然是零。
+
 等不及的话，右键「召唤彩蛋」。不想被打扰，可以在「设置…」里关掉「随机彩蛋」。
 
 ![DeepSeek 分别 cos 成 Claude、GPT、Gemini；DeepSeek 和 GLM 互相上门捣乱](docs/images/eggs.webp)

@@ -23,6 +23,10 @@ Keep exactly (match the attached reference):
 - Signature prop: a red gift box with gold ribbon and a gold snowflake, held in both hands. A tiny white baby dragon with a red bow and gold bell lives inside it.
 ```
 
+## 颜色
+
+2026-12-19 重画的图比最早那批浅。loki 定：新图不动，没重画的 18 张（idle、idle-2、idle-blink、dizzy、drink、fest_halloween、forgiven、friend_up、hum、oops、pat、reset、reset_check、reset_nope、stretch、swamped_left、swamped_right、tired）在成品上调浅，参数 gamma 0.65、浓淡 0.85。以后从原图重新处理这几张，要再调一次。
+
 ## 动作
 
 每行「- 姿态: 动作」。没写的姿态用 art/姿态/ 里的默认动作；皮肤没写的用「基于」那个角色的。

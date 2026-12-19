@@ -1,0 +1,27 @@
+{
+  "name": "DeepSeek",
+  "caption": "DeepSeek",
+  "egg": true,
+  "host": "gemini",
+  "hostSkin": "gemini-antigravity",
+  "accent": "#3b5bb5",
+  "lines": {
+    "pop": [
+      "反重力猫耳就位！抱秤先摸会儿鱼！"
+    ],
+    "pretend": [
+      "指针是零！失重啦，再来两碗白米饭！",
+      "我才没作弊！是地球引力自己放假了！",
+      "零点零！深海鲸鱼正式变身太空鲸啦！"
+    ],
+    "caught": [
+      "耳机滑啦！引力搞偷袭，指针别乱弹！"
+    ],
+    "bye": [
+      "别看表盘！耳机还你，准是秤没校准！"
+    ],
+    "escape": [
+      "摸鱼大成功！踩着悬浮秤，滑去干饭！"
+    ]
+  }
+}

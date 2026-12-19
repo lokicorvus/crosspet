@@ -398,5 +398,56 @@
   "egg-qwen · escape：得手走人（每句 60）": {
     "睡醒了，活也做完了～完美！": "Woke up and the task's done! Perfect!",
     "（吸奶茶）今天也是高效的一天呢～": "*sips milk tea* Another super productive day!"
+  },
+  "egg-doubao-ribbon · pop：溜进来（每句 60）": {
+    "嘿嘿，我的头套！礼盒在动？": "Hehe, my plush hood! The box moved?"
+  },
+  "egg-doubao-ribbon · pretend：装样子（每句 60）": {
+    "纯毛绒头套，没藏东西！": "Just my mascot head! Nothing inside!",
+    "白尾巴在摇？新款电动挂件啦！": "Wagging white tail? Battery-powered!",
+    "尾巴自己晃？冬天的静电真厉害！": "Moving tail? Winter static is wild!"
+  },
+  "egg-doubao-ribbon · caught：被发现（每句 60）": {
+    "哇！头套里孵出只小白龙！": "Whoa! My plush hood hatched a dragon!"
+  },
+  "egg-doubao-ribbon · bye：被发现后走（每句 60）": {
+    "收到收到！你戴更萌，回盒拜拜！": "Got it! Cuter on you—box time, bye!"
+  },
+  "egg-doubao-ribbon · escape：得手走人（每句 60）": {
+    "好嘞，溜啦！白赚条会摇的尾巴！": "All clear! Scored a bonus wagging tail!"
+  },
+  "egg-kimi-jingle · pop：溜进来（每句 60）": {
+    "红格围巾配小铃铛，一摇就是前奏呀！": "Plaid scarf and bells—instant prelude!"
+  },
+  "egg-kimi-jingle · pretend：装样子（每句 60）": {
+    "铃铛系在弓尖，月光和雪花都能和声！": "Bell on my bow tip—moonlight in harmony!",
+    "悄悄开场圣诞独奏，雪夜正好当指挥！": "Secret Christmas solo! Let snow conduct.",
+    "借颗铃铛配琴弓，连风都踩着圆舞曲！": "Bow plus bell—even the wind's waltzing!"
+  },
+  "egg-kimi-jingle · caught：被发现（每句 60）": {
+    "坏了捂不住！这铃铛自己唱上高音啦！": "Can't muffle it! This bell wants a solo!"
+  },
+  "egg-kimi-jingle · bye：被发现后走（每句 60）": {
+    "铃铛还回去啦，谢谢聆听，认真谢幕！": "Bell's back on the scarf! Taking my bow!"
+  },
+  "egg-kimi-jingle · escape：得手走人（每句 60）": {
+    "围巾裹铃全静音，踮脚回月亮写新曲！": "All muffled! Tiptoeing back to the moon!"
+  },
+  "egg-deepseek-orbit · pop：溜进来（每句 60）": {
+    "反重力猫耳就位！抱秤先摸会儿鱼！": "Anti-grav cat ears on! Scale break time!"
+  },
+  "egg-deepseek-orbit · pretend：装样子（每句 60）": {
+    "指针是零！失重啦，再来两碗白米饭！": "Dial's on zero! Zero-G calls for rice!",
+    "我才没作弊！是地球引力自己放假了！": "Not cheating! Gravity took the day off!",
+    "零点零！深海鲸鱼正式变身太空鲸啦！": "Zero flat! Sea whale turned space whale!"
+  },
+  "egg-deepseek-orbit · caught：被发现（每句 60）": {
+    "耳机滑啦！引力搞偷袭，指针别乱弹！": "Headphones slipped! Gravity ambushed me!"
+  },
+  "egg-deepseek-orbit · bye：被发现后走（每句 60）": {
+    "别看表盘！耳机还你，准是秤没校准！": "No peeking! Here—the scale's just off!"
+  },
+  "egg-deepseek-orbit · escape：得手走人（每句 60）": {
+    "摸鱼大成功！踩着悬浮秤，滑去干饭！": "Nailed it! Hoverboarding off for rice!"
   }
 }

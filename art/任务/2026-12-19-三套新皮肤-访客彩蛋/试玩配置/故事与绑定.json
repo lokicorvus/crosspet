@@ -1,0 +1,47 @@
+[
+  {
+    "id": "egg-doubao-ribbon",
+    "visitor": "doubao",
+    "name": "豆包",
+    "host": "gpt",
+    "skin": "gpt-miracle",
+    "story": "礼盒里的头套",
+    "beats": {
+      "pop": "捧着会动的礼盒进场，头套的棕色头发从盒缝挤出。",
+      "pretend": "把头套捧在脸旁装无辜，底下露出一截小白龙尾巴。",
+      "caught": "头套被顶起来，小龙露出脸和两只爪子，豆包瞪大眼睛。",
+      "bye": "把小龙安顿回礼盒，把头套给它当小帽，挥手道别。",
+      "escape": "没被点破，她夹着头套踮脚离开，尾巴还在外面。"
+    }
+  },
+  {
+    "id": "egg-kimi-jingle",
+    "visitor": "kimi",
+    "name": "Kimi",
+    "host": "claude",
+    "skin": "claude-antlers",
+    "story": "借来的圣诞节拍",
+    "beats": {
+      "pop": "拎起红格围巾，发现上面有铃铛，凑到耳边听。",
+      "pretend": "把铃铛用红格带系在琴弓上，闭眼拉琴，铃铛跟着摆。",
+      "caught": "被点破，赶紧把响个不停的铃铛按住，琴弓还在手中。",
+      "bye": "铃铛系回围巾，双手托起叠好的围巾，认真鞠躬谢幕。",
+      "escape": "没被发现，围巾还好铃铛，夹着琴轻手轻脚退场。"
+    }
+  },
+  {
+    "id": "egg-deepseek-orbit",
+    "visitor": "deepseek",
+    "name": "DeepSeek",
+    "host": "gemini",
+    "skin": "gemini-antigravity",
+    "story": "反重力体重秤",
+    "beats": {
+      "pop": "一手抱着小秤，另一手把借来的猫耳耳机往头上戴。",
+      "pretend": "戴着耳机，脚尖悬在秤面上，鲸尾勾着秤边，指针还在零位。",
+      "caught": "被点到，耳机滑到脖子上，双脚落秤，指针弹过去。",
+      "bye": "害羞地把秤的表盘挡住，另一手把耳机递回来。",
+      "escape": "没被点到，戴着耳机踩着秤，把它当悬浮板滑走。"
+    }
+  }
+]
