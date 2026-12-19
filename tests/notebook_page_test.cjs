@@ -256,7 +256,83 @@ const cases = [
     const ups = (e.run(`noteStore().events`) || []).filter(x => x.kind === 'levelup')
     assert(ups.length === 2 && ups.every(x => x.n === 3), JSON.stringify(ups))
   }],
+  // ---- 干活送卡包（rewards.js）----
+  ['work_hour_gives_pack', async e => {
+    spyGift(e)
+    const T = e.clk.now() / 1000
+    round(e, 'claude', T, 1800)      // 第一轮：顺带达成 round1，得她的专包
+    await e.advance(500)
+    const says = e.says().length
+    round(e, 'claude', T + 1900, 1800)
+    await e.advance(500)
+    const r = e.run('noteStore().rewards')
+    assert(r.work.got === 1 && r.work.ms === 0, JSON.stringify(r))
+    assert(JSON.stringify(gifts(e)) === '[["claude","claude"],["claude","all"]]', JSON.stringify(gifts(e)))
+    assert(!e.says().slice(says).some(s => /包|小时/.test(s.line)), '满一小时不该另说话')
+  }],
+  ['old_milestones_give_one_pack', async () => {
+    const e = await page('main', { v: 1, installedAt: 0, liveSince: 1, backfilled: true, chars: { claude: { rounds: 5, firstMet: 1, milestones: { round1: '2026-01-01', days7: '2026-01-08' } } } })
+    assert(packs(e).claude === 1, JSON.stringify(packs(e)))
+    assert(e.msgs().filter(m => m.notebookStore).slice(-1)[0]?.notebookStore.rewards?.pets.claude.length === 2, '补的账没交给外壳')
+  }],
+  ['old_milestones_not_regranted', async () => {
+    const e = await page('main', { v: 1, installedAt: 0, liveSince: 1, backfilled: true, chars: { claude: { rounds: 5, firstMet: Date.UTC(2026, 9, 18), milestones: { round1: '2026-10-18' } } } })
+    round(e, 'claude', e.clk.now() / 1000, 60)
+    assert(packs(e).claude === 1, JSON.stringify(packs(e)))
+  }],
+  ['new_milestone_gives_pet_pack', async e => {
+    spyGift(e)
+    round(e, 'gpt', e.clk.now() / 1000, 60)
+    assert(packs(e).gpt === 1, JSON.stringify(packs(e)))
+    assert(JSON.stringify(gifts(e)) === '[["gpt","gpt"]]', JSON.stringify(gifts(e)))
+  }],
+  ['custom_character_gives_mixed_pack', async e => {
+    spyGift(e)
+    round(e, 'my-cat', e.clk.now() / 1000, 60)
+    assert(e.run('Rewards.totals(noteStore().rewards).all') === 1, JSON.stringify(e.run('noteStore().rewards')))
+    assert(JSON.stringify(gifts(e)) === '[["my-cat","all"]]', JSON.stringify(gifts(e)))
+  }, ['my-cat']],
+  ['quiet_companion_milestone_gives_pack', async e => {
+    // 额外那只「认识 N 天」是每分钟悄悄补上的，不走 noteCommit
+    e.run('gather()')
+    await e.advance(1500)
+    e.run(`noteStoreWrite({ ...noteStore(), chars: { gpt: { ...Notebook.empty(0).chars.gpt, rounds: 0, firstMet: Date.now() - 7 * 86400000 } } }); pageHidden = false`)
+    spyGift(e)
+    await e.advance(61000)
+    assert(packs(e).gpt === 1, JSON.stringify(e.run('noteStore().rewards')))
+    assert(gifts(e).some(g => g[0] === 'gpt' && g[1] === 'gpt'), JSON.stringify(gifts(e)))
+  }],
+  ['backfill_counts_as_old', async e => {
+    spyGift(e)
+    const T = e.clk.now(), ev = i => `{ t: ${T - 40 * 86400000 + i * 600000}, k: 'r', m: 'gpt-5', end: ${T - 40 * 86400000 + i * 600000 + 60000} }`
+    e.run(`applyNotebookBackfill({ installedAt: ${T - 50 * 86400000}, files: [{ source: 'codex', events: [${Array.from({ length: 101 }, (_, i) => ev(i))}] }] })`)
+    const got = Object.keys(e.run('noteStore().chars.gpt.milestones')).length
+    assert(got >= 2, `补算出 ${got} 个成就`)
+    assert(packs(e).gpt === 1, JSON.stringify(packs(e)))
+    assert(gifts(e).length === 0, JSON.stringify(gifts(e)))
+  }],
+  ['stop_replay_gives_nothing', async e => {
+    const T = e.clk.now() / 1000
+    round(e, 'claude', T, 1800); round(e, 'claude', T, 1800)
+    assert(e.run('noteStore().rewards.work.ms') === 1800000, JSON.stringify(e.run('noteStore().rewards')))
+  }],
+  ['round_before_install_gives_nothing', async e => {
+    const T = e.clk.now()
+    e.run(`noteStoreWrite({ ...noteStore(), installedAt: ${T + 3600000} })`)
+    round(e, 'claude', T / 1000, 1800)
+    assert(e.run('noteStore().rewards.work.ms') === 0, JSON.stringify(e.run('noteStore().rewards')))
+  }],
+  ['badge_lights_for_unseen_packs', async e => {
+    e.run(`localStorage.setItem('crosspet-cards', JSON.stringify(CardsStore.claim(CardsStore.empty(), Date.now())))`)
+    assert(e.run('cardsBadge()') === false, '刚领过包不该亮')
+    round(e, 'gpt', e.clk.now() / 1000, 60)
+    assert(e.run('cardsBadge()') === true, '有没收下的包该亮')
+  }],
 ]
+const round = (e, ch, t, sec) => { hookAt(e, ch, 'listening', 'UserPromptSubmit', t); hookAt(e, ch, 'happy', 'Stop', t + sec) }
+const packs = e => e.run('Rewards.totals(noteStore().rewards).pets')
+const spyGift = e => e.run('var __gifts = []; packGift = (ch, kind) => { __gifts.push([ch, kind]) }')
+const gifts = e => e.run('__gifts')
 
 function assert(ok, msg) { if (!ok) throw Error(msg) }
 ;(async () => {

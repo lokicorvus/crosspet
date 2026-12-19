@@ -257,6 +257,7 @@ addEventListener('error', e => {
 <script src="pair-chat.js"></script>
 <script src="pet-talk.js"></script>
 <script src="notebook-diary.js"></script>
+<script src="rewards.js"></script>
 <script src="notebook.js"></script>
 <script src="notebook-lines.js"></script>
 <script src="notebook-friends.js"></script>
@@ -2319,10 +2320,12 @@ function noteStoreRead() {
   return null
 }
 // 读不到就从现在开始记（liveSince = 现在）。只有主桌宠存
+// 第一次有送包的账（rewards）时，已经达成的小成就都算老的，每个角色一共补 1 个包
+const withRewards = store => (store.rewards ? store : { ...store, rewards: Rewards.settle(store.chars) })
 function noteStore() {
   const v = noteStoreRead()
-  if (v) return v
-  const s = Notebook.empty(Date.now())
+  if (v?.rewards) return v
+  const s = withRewards(v || Notebook.empty(Date.now()))
   if (role === 'main') noteStoreWrite(s)
   return s
 }
@@ -2334,8 +2337,9 @@ function noteStoreWrite(store) {
 // 外壳载入完、init 之前调：saved 是 notebook.json（没有就是 null）。每个角色留多的那份；网页这边多的回写给外壳
 function restoreNotebook(saved) {
   if (role !== 'main') return
-  const local = noteStoreRead(), merged = Notebook.merge(local, saved)
-  if (!merged) return
+  const local = noteStoreRead(), both = Notebook.merge(local, saved)
+  if (!both) return
+  const merged = withRewards(both)
   const json = JSON.stringify(merged)
   if (json !== JSON.stringify(local)) { try { localStorage.setItem(NOTE_KEY, json) } catch {} }
   if (json !== JSON.stringify(saved)) toShell({ notebookStore: merged })
@@ -2350,7 +2354,11 @@ function applyNotebookBackfill(payload) {
   if (role !== 'main') return
   const before = noteStore()
   const installed = Object.keys(manifest.characters || {}).filter(id => !manifest.characters[id].egg)
-  const after = NotebookBackfill.apply(before, payload, installed)
+  let after = NotebookBackfill.apply(before, payload, installed)
+  // 补算里达成的小成就是以前的事：记成老的，不逐个送包
+  let rewards = after.rewards
+  for (const [ch, rec] of Object.entries(after.chars)) rewards = Rewards.addOld(rewards, ch, Object.keys(rec.milestones || {}))
+  if (rewards !== after.rewards) after = { ...after, rewards }
   if (after !== before) noteStoreWrite(after)   // 补算里达成的小成就不说（是以前的事）
 }
 // 她和谁关系最好（友谊记录里的最高一档），算「第一次有了好朋友」用
@@ -2360,10 +2368,19 @@ function noteFriendLevel(ch) {
   for (const [key, r] of Object.entries(store)) if (key.split('+').includes(ch) && r) best = Math.max(best, Friendship.level(r.points || 0))
   return best
 }
-// 写进去，顺手看小成就；新达成的她说一句（台词：character.json 的 milestones 优先，没有用通用的）
-function noteCommit(store, ch, nowMs) {
+// 看小成就，新达成的每个送一个她的专包（没有专包的角色送综合包）。gift：头顶冒哪种包，没得包是 null
+function noteReach(store, ch, nowMs) {
   const r = Notebook.checkMilestones(store, ch, nowMs, { friendLevel: noteFriendLevel(ch) })
+  let rewards = r.store.rewards, packs = 0
+  for (const id of r.reached) { const g = Rewards.grant(rewards, ch, id); rewards = g.rewards; packs += g.packs }
+  return { store: packs ? { ...r.store, rewards } : r.store, reached: r.reached, gift: !packs ? null : CardsRules.PETS.includes(ch) ? ch : 'all' }
+}
+// 写进去，顺手看小成就；新达成的她说一句（台词：character.json 的 milestones 优先，没有用通用的）。
+// gift：这次还因为别的得了包（干活满 1 小时），一起只冒一个
+function noteCommit(store, ch, nowMs, gift = null) {
+  const r = noteReach(store, ch, nowMs)
   noteStoreWrite(r.store)
+  if (r.gift || gift) packGift(ch, r.gift || gift)
   for (const id of r.reached) {
     const rec = r.store.chars[ch]
     const line = String(manifest.characters?.[ch]?.milestones?.[id] ?? Notebook.MILESTONES[id].line).replace('{h}', rec.nightHour ?? '')
@@ -2388,7 +2405,9 @@ function noteNotebookEvent(ch, s) {
     if (rec && s.ts <= (rec.lastTs || 0)) return
     let next = Notebook.recordRound(store, ch, start, ms)
     next = { ...next, chars: { ...next.chars, [ch]: { ...next.chars[ch], lastTs: s.ts } } }
-    noteCommit(next, ch, ms)
+    // 装 CrossPet 之前的那轮 recordRound 不算进轮数，干活时间也不算
+    const worked = next.chars[ch].rounds > (rec?.rounds || 0) ? Rewards.addWork(next.rewards, start, ms) : { rewards: next.rewards, packs: 0 }
+    noteCommit({ ...next, rewards: worked.rewards }, ch, ms, worked.packs ? 'all' : null)
     // 刚干完一轮大活（≥ 2 分钟；重放的旧状态不算）：朋友夸一句
     if (ms - start >= BIG_ROUND_MS && Date.now() - ms < FRESH_MS) friendEvent(ch, 'done')
     return
@@ -2421,12 +2440,16 @@ setInterval(() => {
   let store = NotebookDiary.tick(noteStore(), { nowMs, present, friendship: friendStoreRead(), fest: festivalOf(new Date(nowMs)), installed: noteInstalled() })
   store = Notebook.addMinute(store, present, nowMs)
   // 「认识 N 天」这类按日子到的：顺手在这里看（不说话的那几个也在这里补上）
-  for (const ch of present.slice(1)) store = Notebook.checkMilestones(store, ch, nowMs, { friendLevel: noteFriendLevel(ch) }).store
+  const quiet = []
+  for (const ch of present.slice(1)) { const r = noteReach(store, ch, nowMs); store = r.store; if (r.gift) quiet.push([ch, r.gift]) }
   noteCommit(store, present[0], nowMs)
+  for (const [ch, gift] of quiet) packGift(ch, gift)
 }, NOTE_TICK)
-// 外壳建右键菜单时问：卡册现在能领包吗（「卡册 ●」）。存档在卡册页的 localStorage，同一个来源读得到
+// 得了包：她头顶冒一个小卡包
+function packGift(ch, kind) {}
+// 外壳建右键菜单时问：卡册现在能领包吗、有没有一起挣到还没收下的包（「卡册 ●」）。存档在卡册页的 localStorage，同一个来源读得到
 function cardsBadge() {
-  try { return CardsView.badge(CardsStore.merge(JSON.parse(localStorage.getItem('crosspet-cards') || 'null'), null) || CardsStore.empty(), Date.now()) } catch { return false }
+  try { return CardsView.badge(CardsStore.merge(JSON.parse(localStorage.getItem('crosspet-cards') || 'null'), null) || CardsStore.empty(), Date.now(), Rewards.totals(noteStoreRead()?.rewards)) } catch { return false }
 }
 // 外壳打开小本子时取：面板要的数据 + 她的批注 / 落款（character.json 的 notebook，没写就是 null，用主题里的）
 function notebookFor(ch) {
