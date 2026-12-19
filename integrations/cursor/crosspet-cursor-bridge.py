@@ -8,6 +8,18 @@ from pathlib import Path
 import sys
 import time
 
+# CPE 共享模块：装机时 cpe.py 与本桥同目录（数据目录）；仓库里在上级 integrations/，补一次搜索路径。
+# 先置 None：下面任何一步失败都保持 None，追加处据此跳过（导入失败只放弃事件流，不拖垮桥）。
+cpe = None
+try:
+    try:
+        import cpe                       # 装机形态：同目录直接命中
+    except ImportError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 仓库形态：补上级 integrations/ 路径
+        import cpe                       # 第二次导入也在保护区内，失败不会带崩加载期
+except Exception:
+    cpe = None                           # 缺失/损坏一律置空，main 的 continue 契约不受影响
+
 if os.name == 'nt':
     import msvcrt
 else:
@@ -253,6 +265,10 @@ def handle(event):
         activity.update(pose='thinking', event='SubagentStop')
     elif kind == 'preCompact':
         activity.update(pose='compact', event='PreCompact')
+
+    # 快照当前事件的姿态/工具（下面 :313 会把 activity 换成聚合后的显示态，CPE 记当前事件本身）
+    cpe_activity = dict(activity)
+
     with locked():
         path = STATE / 'cursor-bridge-sessions.json'
         all_sessions = _load_dict(path)
@@ -291,6 +307,7 @@ def handle(event):
         # Tools used in this turn. postToolUse / postToolUseFailure fire for every tool,
         # so the after* hooks that repeat the same call are not counted again.
         tools = 0 if entry.get('terminal') else int(entry.get('tools', 0) or 0)
+        cpe_turn_tools = tools        # stop 分支下面清零，先记下来供 turnEnd 的 data 用
         if kind == 'stop':
             if activity['pose'] == 'happy' and tools >= BIG_JOB_TOOLS:
                 activity['pose'] = 'proud'
@@ -324,6 +341,36 @@ def handle(event):
         atomic(STATE / 'cursor-host.json', {'character': None if character == 'current' else character,
                                             'model': model, 'source': 'cursor', 'ts': now})
         atomic(STATE / f'{character}-state.json', activity)
+        # 统一事件流：主状态写成功后追加（generation_id 丢弃的事件上面已 return，不会到这里）
+        try:
+            _name, _ok, _data, _tool = None, None, None, ''
+            if kind == 'stop':                       # stop 按 status 覆写统一名
+                status = event.get('status')
+                if status == 'error':
+                    _name, _ok = 'session.turnError', False
+                elif status in ('aborted', 'interrupted'):
+                    _name = 'session.interrupt'
+                else:
+                    _name, _ok = 'session.turnEnd', True
+                    _data = {'tools': cpe_turn_tools, 'big': cpe_turn_tools >= BIG_JOB_TOOLS}
+            elif kind == 'postToolUse':
+                _ok, _tool = True, str(event.get('tool_name', ''))
+            elif kind == 'postToolUseFailure':
+                _name, _ok, _tool = 'tool.fail', False, str(event.get('tool_name', ''))
+            elif kind in ('afterShellExecution', 'afterMCPExecution', 'afterFileEdit'):
+                _ok = True                          # after* 都是 tool.post，data.via 标注来源
+                _data = {'via': {'afterShellExecution': 'shell', 'afterMCPExecution': 'mcp', 'afterFileEdit': 'fileEdit'}[kind]}
+                _tool = 'shell' if kind == 'afterShellExecution' else 'write' if kind == 'afterFileEdit' else str(event.get('tool_name', ''))
+            # afterAgentThought / afterAgentResponse 不在映射表 → cpe_name 返回 None → 不进流
+            if cpe is not None:            # 模块导入失败（cpe=None）时整段跳过，绝不影响 Cursor
+                cpe.append_cpe(STATE, raw=kind, host='cursor', client=CLIENT, character=character,
+                               pose=cpe_activity.get('after') or cpe_activity.get('pose') or '',
+                               tool=_tool, session=str(identity), turn=generation, model=model,
+                               ok=_ok, data=_data, name=_name)
+                ledger('shown', f'{character} {cpe_activity.get("pose")}', kind=kind, tool=_tool,
+                       sid=cpe.short_sid(identity), turn=bool(generation))   # 新增账本（见 3B）；sid 用到 cpe，一并守卫
+        except Exception:
+            pass                       # 事件流/账本写不了不能影响 Cursor
         # 多桌宠：另外按客户端写一份 <角色>@cursor-state.json（同 crosspet-hook.py，不管开关开没开都写）。
         # 主文件先写好；这份是附加的，写不了就算了，不能影响主文件和 Cursor
         try:
