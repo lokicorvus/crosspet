@@ -125,6 +125,6 @@ live "连接：2.42 只开 HTTP 也问得到，一次就中" http 'q["quota"]["t
 live "连接：旧版自签名 HTTPS 照旧" https 'q["quota"]["text"].startswith("Gemini") and q["route"].startswith("https ") and q["tried"] == []'
 live "连接：文件里的端口不对，查它实际在听的端口" moved 'q["quota"]["text"].startswith("Gemini") and q["route"].startswith("http ") and len(q["tried"]) >= 2'
 live "连接：文件里没写端口也找得到" nofields 'q["quota"]["text"].startswith("Gemini")'
-live "连接：都不行时写清楚每种连法的结果" denied 'q["quota"] is None and any("HTTP 401" in t for t in q["tried"]) and "tok-fake" not in json.dumps(q)' 
+live "连接：都不行时写清楚每种连法的结果" denied 'q["quota"] is None and any("HTTP 401" in t for t in q["tried"]) and "tok-fake" not in json.dumps(q)'
 live "连接：不跟着跳转走，令牌不会被带到别处" redirect 'q["quota"] is None and not leaked and any("HTTP 302" in t for t in q["tried"])'
 exit $fail

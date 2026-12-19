@@ -252,4 +252,4 @@ chmod +x "$OUT/uninstall.sh"
 
 rm -f "$ARCHIVE"
 tar -czf "$ARCHIVE" -C "$ROOT/build/linux" CrossPet
-echo "Linux 发布包：$ARCHIVE（$(du -h "$ARCHIVE" | cut -f1)）"
+echo "Linux 发布包：${ARCHIVE}（$(du -h "$ARCHIVE" | cut -f1)）"
