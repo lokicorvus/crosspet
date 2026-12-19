@@ -150,6 +150,57 @@ def locked(name='.cursor-bridge.lock'):
                 fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+LEDGER_KEEP, LEDGER_MAX = 200, 240   # 账本滚动：留最近 200 行，超 240 截（同 hook.py）
+
+def _file_lock(f, timeout=.15):
+    """
+    数据目录账本的排队锁（同 hook.py _lock）。超时抛 TimeoutError，调用方跳过。
+    输入：文件对象。无返回值。
+    """
+    until = time.monotonic() + timeout
+    while True:
+        f.seek(0)
+        try:
+            if os.name == 'nt':
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except OSError:
+            if time.monotonic() >= until:
+                raise TimeoutError('ledger lock busy')
+            time.sleep(.005)
+
+
+def ledger(result, detail, kind='', tool='', sid='', turn=False):
+    """新增账本：数据目录 events/cursor.jsonl，只记元数据不记内容，200 行滚动，写失败静默。
+    输入：result（shown/dropped/error）、detail、kind 事件名、tool、sid 哈希短码、turn 布尔。输出：None。
+    副作用：追加一行 JSONL；超 240 截回 200。格式与 crosspet-hook.py 账本一致。"""
+    try:
+        d = ROOT / 'events'
+        d.mkdir(parents=True, exist_ok=True)
+        line = json.dumps({'t': round(time.time(), 2), 'ev': kind, 'tool': str(tool).lower()[:60],
+                           'sid': sid, 'turn': bool(turn), 'client': CLIENT,
+                           'result': result, 'detail': detail}, ensure_ascii=False)
+        path = d / 'cursor.jsonl'
+        with open(d / '.cursor.lock', 'a+') as lock:   # 独立账本锁（数据目录）
+            _file_lock(lock)
+            with open(path, 'a', encoding='utf-8') as f:
+                f.write(line + '\n')
+            rows = path.read_text(encoding='utf-8').splitlines()
+            if len(rows) > LEDGER_MAX:
+                tmp = d / f'.cursor.{os.getpid()}.tmp'
+                tmp.write_text('\n'.join(rows[-LEDGER_KEEP:]) + '\n', encoding='utf-8')
+                tmp.replace(path)
+            if os.name == 'nt':
+                try:
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                except Exception:
+                    pass
+    except Exception:
+        pass                       # 账本写不了不能影响桥本身
+
 def character_for_model(model):
     """和 crosspet-hook.py 的 character_for_model 同一套规则（tests/cursor_bridge_test.py 对拍两边）"""
     m = str(model).lower()
@@ -231,10 +282,12 @@ def _cursor_order(entry, kind, generation):
 
 def handle(event):
     if not isinstance(event, dict) or event.get('hook_event_name') not in OBSERVERS:
+        ledger('dropped', 'unknown-event')      # 扔之前记一笔，方便调试
         return
     kind = event['hook_event_name']
     identity = event.get('conversation_id') or event.get('session_id')
     if not identity:
+        ledger('dropped', 'no-identity')        # 扔之前记一笔，方便调试
         return  # Never conflate unrelated unidentified conversations.
     sid = 'cursor_' + hashlib.sha256(str(identity).encode()).hexdigest()[:20]
     model = str(event.get('model_id') or event.get('model') or '')
@@ -298,6 +351,7 @@ def handle(event):
                 migrated = True
         updated = _cursor_order(entry, kind, generation)
         if updated is None:
+            ledger('dropped', 'late-event', kind=kind, sid=cpe.short_sid(identity) if cpe is not None else '', turn=bool(generation))   # cpe 缺失时 sid 留空，账本照记
             if migrated:
                 # Preserve the old completed generation before display TTL expiry;
                 # the rejected event must not refresh any visible work state.
