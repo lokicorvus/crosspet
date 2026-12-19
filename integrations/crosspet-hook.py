@@ -656,19 +656,52 @@ QODER_MODEL_KEYS = {"gmodel": "glm", "gfmodel": "glm", "gm51model": "glm", "kmod
 
 
 def character_for_model(model: str):
+    """
+    模型名 → 角色 id；认不出返回 None。
+    优先读共享表 model-map.json（overrides 最高优先级），
+    读不到回退内置规则。
+    :param model: 模型名字符串。
+    :return: 角色 id 或 None。
+    :副作用: 可能读一次数据目录小 JSON。
+    :注意: 内置回退保留 return "glm" 等字面量（character.py 扫描 / cursor_bridge_test ast 独立提取都依赖）。
+    """
     m = model.lower()
+    # 先试共享表；任何异常（含表缺失、独立提取时无 app_data 全局）都落到内置回退
+    try:
+        table = json.loads((app_data / "model-map.json").read_text(encoding="utf-8"))
+        overrides = table.get("overrides")
+        if isinstance(overrides, dict):                 # 用户自定义覆盖，优先级最高
+            for key, cid in overrides.items():
+                if key and isinstance(cid, str) and cid and (key.lower() == m or key.lower() in m):
+                    return cid
+        for rule in table.get("rules") or []:           # 按顺序首条命中生效
+            if not isinstance(rule, dict):
+                continue
+            cid = rule.get("character")
+            if not (isinstance(cid, str) and cid):
+                continue
+            contains = rule.get("contains") or []
+            prefix = rule.get("prefix") or []
+            equals = rule.get("equals") or []
+            contains = contains if isinstance(contains, list) else [contains]
+            prefix = prefix if isinstance(prefix, list) else [prefix]
+            equals = equals if isinstance(equals, list) else [equals]
+            if any(k.lower() in m for k in contains) or any(m.startswith(k.lower()) for k in prefix) or m in [e.lower() for e in equals]:
+                return cid
+    except Exception:
+        pass
+    # ---- 内置回退（v1.4.3 原规则，顺序不变）----
     if "glm" in m or "zhipu" in m or "chatglm" in m or "z.ai" in m or "zai-" in m:
         return "glm"
-    # coder-model：Qwen Code 用千问账号登录时报的模型别名（实为 Qwen 3.7 Max）
     if "qwen" in m or "dashscope" in m or "bailian" in m or "tongyi" in m or m == "coder-model":
         return "qwen"
     if "kimi" in m or "moonshot" in m:
         return "kimi"
-    if "doubao" in m:   # 火山方舟的 doubao-seed-…、doubao-1.5-pro-…
+    if "doubao" in m:
         return "doubao"
-    if "minimax" in m or m.startswith("abab"):   # MiniMax-M2.5、minimax/minimax-m2（OpenRouter）；abab6.5s-chat 是它的老模型
+    if "minimax" in m or m.startswith("abab"):
         return "minimax"
-    if "grok" in m:   # xAI 的 grok-4.7、OpenRouter 的 x-ai/grok-…
+    if "grok" in m:
         return "grok"
     if "deepseek" in m:
         return "deepseek"
