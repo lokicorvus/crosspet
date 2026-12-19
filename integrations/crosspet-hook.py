@@ -934,6 +934,10 @@ def set_turn_tools(n: int) -> None:
 
 state_dir.mkdir(parents=True, exist_ok=True)
 
+# 事件流预备：在 pose 归一化改写 name / 清零工具计数之前，先记下原始事件名和本轮工具数。
+cpe_raw = name                  # raw 用改写前的名字（StopFailure/Interrupt/PostCompact 等不被改写成 Stop）
+cpe_turn_tools = turn_tools()   # Stop 分支下面会 set_turn_tools(0)，先记下来供 turnEnd 的 data 用
+
 pose = None
 if arg_event and name == "PostToolUse":
     # Antigravity：不挂 PreToolUse（它要求钩子回答「放行 / 拦截」，会干扰正常的权限确认），
