@@ -636,5 +636,26 @@
   "穿「反重力」：float（每句 45）": {
     "离地三尺，反重力模式启动！": "Feet off the ground! Anti-gravity mode!",
     "飘在半空看风景最棒啦喵～": "Best view is floating up here~"
+  },
+  "reset（每句 45）": {
+    "额度回满啦！星星糖管够喵！": "Quota's full! Plenty of star candy, nya!",
+    "额度又满啦，这堆糖全给你 :3": "Quota's full again! Candy's all yours :3",
+    "额度满格啦！继续陪你写代码！": "Full quota! Let's keep coding together!"
+  },
+  "resetRecent（每句 80）": {
+    "官方 {ago}重置过一次，快看看你的额度喵！": "Official reset {ago}! Go check your quota!",
+    "{ago}官方重置过啦，快去瞧瞧发糖了没 :3": "Official reset went out {ago}! See if you got candy :3"
+  },
+  "resetRecentUnsure（每句 80）": {
+    "{ago}好像重置过，还没核实，你自己看一眼额度喵": "Looks like a reset {ago}, unconfirmed though. Check your quota, nya!",
+    "听说 {ago}重置了，消息还没准，先瞄一眼额度吧": "Heard of a reset {ago}, not sure yet - peek at your quota!"
+  },
+  "resetNone（每句 80）": {
+    "最近没重置，上次{since}天前，平均{avg}天一次喵": "No reset lately. Last one was {since}d ago, avg every {avg}d.",
+    "没动静，上次{since}天前，平均{avg}天一次…抱歉": "All quiet... last reset {since}d ago, every {avg}d on avg. Sorry!"
+  },
+  "resetOffline（每句 80）": {
+    "网站连不上，这会儿查不到喵…": "Can't reach the site to check right now, nya...",
+    "网站暂时连不上，查不到消息啦": "Site won't load right now, so I can't check!"
   }
 }
