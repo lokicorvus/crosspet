@@ -763,6 +763,14 @@ class WindowsSetupTests(unittest.TestCase):
         self.assertIn(r'{sysnative}\WindowsPowerShell', iss)
         self.assertNotIn(r'{sys}\WindowsPowerShell', iss)
 
+    def test_uninstall_waits_for_the_pet_to_exit_before_giving_up(self):
+        # 正在退出的进程会短暂读不到路径：要在循环里反复查，到时间才报失败
+        ps = (Path(__file__).resolve().parents[1] / 'app/windows/uninstall.ps1').read_text(encoding='utf-8')
+        loop = ps[ps.index('while ($true)'):ps.index("$run = 'HKCU:")]
+        self.assertEqual(ps.count('Get-Process CrossPet'), loop.count('Get-Process CrossPet'))
+        order = [loop.index(x) for x in ('Get-Process CrossPet', '!$_.HasExited', 'if ($left.Count -eq 0) { break }', '-ge $deadline', 'throw ', 'Stop-Process', 'Start-Sleep')]
+        self.assertEqual(order, sorted(order))
+
 
 class AntigravityCliIntegrationTests(unittest.TestCase):
     def setUp(self):

@@ -59,9 +59,9 @@ tw.NeedEmpty=第一次安裝請選一個空資料夾。
 en.NoRecord=Could not record where CrossPet is installed.
 zh.NoRecord=没能记下 CrossPet 的安装位置。
 tw.NoRecord=沒能記下 CrossPet 的安裝位置。
-en.NoDisconnect=Could not disconnect CrossPet from your AI tools, so it was not uninstalled. See %LOCALAPPDATA%\CrossPet\uninstall.log.
-zh.NoDisconnect=没能撤销 AI 的接入，卸载已停止。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。
-tw.NoDisconnect=沒能撤銷 AI 的接入，解除安裝已停止。詳情見 %LOCALAPPDATA%\CrossPet\uninstall.log。
+en.UninstallStopped=CrossPet was not uninstalled. If it is still running, quit it from its right-click menu and try again. Details: %LOCALAPPDATA%\CrossPet\uninstall.log.
+zh.UninstallStopped=卸载没有完成。CrossPet 还开着的话，请先右键退出再试。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。
+tw.UninstallStopped=解除安裝沒有完成。CrossPet 還開著的話，請先按右鍵退出再試。詳情見 %LOCALAPPDATA%\CrossPet\uninstall.log。
 
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Excludes: "install.cmd,install.ps1,uninstall.cmd"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -190,7 +190,7 @@ begin
       '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\uninstall.ps1') +
       '" -Target "' + ExpandConstant('{app}') + '" -CleanupOnly', ExpandConstant('{app}'),
       SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
-      RaiseException(CustomMessage('NoDisconnect'));
+      RaiseException(CustomMessage('UninstallStopped'));
   end;
   if (CurUninstallStep = usPostUninstall) and
      (CompareText(RecordedExe(), ExpandConstant('{app}\CrossPet.exe')) = 0) then
