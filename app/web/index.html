@@ -2144,6 +2144,7 @@ function noteCommit(store, ch, nowMs) {
   const r = Notebook.checkMilestones(store, ch, nowMs, { friendLevel: noteFriendLevel(ch) })
   noteStoreWrite(r.store)
   for (const id of r.reached) {
+    try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.notebook', data: { milestone: id }, character: ch }) } catch {}   // 小成就达成广播；补算 applyNotebookBackfill 不经此循环，与「补算里达成的小成就不说」现状一致
     const rec = r.store.chars[ch]
     const line = String(manifest.characters?.[ch]?.milestones?.[id] ?? Notebook.MILESTONES[id].line).replace('{h}', rec.nightHour ?? '')
     if (ch === mainCharacter()) { if (!egg) say(line) }
