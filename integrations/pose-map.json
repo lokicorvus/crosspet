@@ -1,0 +1,20 @@
+{
+  "rules": [
+    {"match": "equals", "value": ["askuserquestion", "request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify"], "pose": "asking"},
+    {"match": "substring", "value": ["image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint"], "pose": "drawing"},
+    {"match": "input_substring", "value": "image_gen", "pose": "drawing"},
+    {"match": "equals", "value": ["image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"], "pose": "drawing"},
+    {"match": "regex", "value": "_understand$", "pose": "reading"},
+    {"match": "equals", "value": ["workspace_semantic_search", "code_review"], "pose": "reading"},
+    {"match": "prefix", "value": "assignment_", "pose": "delegating"},
+    {"match": "equals", "value": ["search_files", "session_search", "read_terminal", "vision_analyze"], "pose": "reading"},
+    {"match": "substring", "value": "view_image", "pose": "reading"},
+    {"match": "equals", "value": ["find_by_name", "zoom_image", "ls"], "pose": "reading"},
+    {"match": "equals", "value": "read_url_content", "pose": "searching"},
+    {"match": "prefix", "value": "browser", "pose": "searching"},
+    {"match": "substring", "value": ["read", "grep", "glob", "list", "view", "cat"], "pose": "reading"},
+    {"match": "substring", "value": ["write", "edit", "patch", "replace", "create"], "pose": "writing"},
+    {"match": "substring", "value": ["web", "fetch", "browse", "search", "http"], "pose": "searching"},
+    {"match": "substring", "value": ["agent", "task", "subagent", "delegate"], "pose": "delegating"}
+  ]
+}

@@ -88,6 +88,7 @@ textarea { min-height: 300px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
       <button data-tab="poses" class="sel">姿态</button>
       <button data-tab="scenes">场景演练</button>
       <button data-tab="events">实时事件</button>
+      <button data-tab="plugins">插件</button>
       <button data-tab="feedback">反馈 <span class="pill" id="badCount">0</span></button>
     </nav>
   </header>
@@ -108,6 +109,28 @@ textarea { min-height: 300px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
   <section id="events">
     <p class="hint">真实 AI 写给桌宠的状态（/tmp/crosspet/）。暂停时这里照常记录，但不会交给桌宠。用来排查「AI 在干活、桌宠却没反应」。</p>
     <table><thead><tr><th style="width:70px">时间</th><th style="width:80px">角色</th><th style="width:50px">类型</th><th>内容</th><th style="width:60px"></th></tr></thead><tbody id="log"></tbody></table>
+  </section>
+
+  <section id="plugins">
+    <p class="hint">插件运行间的统一广播（CPE）、每插件调用计数与日志。运行间在主桌宠页面里，外壳把 plugin:state 转发到本页（plugin:log 镜像转发留 phase2，本期日志在主页面 PluginRuntime.logs() 查）。模拟注入会先暂停真实 AI 事件（同场景演练）。</p>
+    <div class="row" style="margin-bottom:10px">
+      <select id="plFilterPlugin"><option value="">全部插件</option></select>
+      <input id="plFilterName" placeholder="按事件名过滤，如 pet.pat / tool.*" style="width:220px">
+      <select id="plInjectName">
+        <option value="pet.pat">pet.pat（摸头）</option>
+        <option value="pet.poseChanged">pet.poseChanged（idle→happy）</option>
+        <option value="pet.poke">pet.poke（戳）</option>
+        <option value="pet.quotaChanged">pet.quotaChanged（额度）</option>
+        <option value="tool.pre">tool.pre（宿主路样例）</option>
+        <option value="session.turnEnd">session.turnEnd（宿主路样例）</option>
+      </select>
+      <button id="plInject" class="primary">⚡ 注入一条模拟事件</button>
+      <button id="plRefresh">⟳ 刷新计数</button>
+    </div>
+    <table style="margin-bottom:10px"><thead><tr><th>插件</th><th>状态</th><th>收事件</th><th>RPC 调用</th><th>姿态 成/丢</th><th>气泡 成/丢</th><th>定时器</th><th>崩溃</th></tr></thead><tbody id="plCounts"></tbody></table>
+    <table style="margin-bottom:10px"><thead><tr><th style="width:70px">时间</th><th style="width:110px">插件</th><th style="width:150px">事件</th><th>内容</th></tr></thead><tbody id="plLog"></tbody></table>
+    <h3>插件日志</h3>
+    <table><thead><tr><th style="width:70px">时间</th><th style="width:110px">插件</th><th style="width:50px">级别</th><th>内容</th></tr></thead><tbody id="plLogs"></tbody></table>
   </section>
 
   <section id="feedback">
@@ -399,6 +422,67 @@ function logEvent(id, kind, data, paused) {
   $('log').prepend(tr)
   while ($('log').children.length > 300) $('log').lastChild.remove()
 }
+
+// ---- 插件 tab ----
+// 运行间在主桌宠页面；外壳把 plugin:state 消息转发到本页全局 pluginDevPush（薄转发，见 01 草稿）。plugin:log 分支为 phase2 预留（运行间本期不上行日志，环形缓冲在主页面可查）。
+// 模拟注入复用 st() 的构造方式（J/nextTs），经现有 pet(code) 通道在主页面执行 PluginRuntime.dispatch。
+const plRows = []
+let plState = []
+window.pluginDevPush = function (msg) {
+  if (!msg) return
+  if (msg.type === 'plugin:log') {
+    plRows.unshift(msg.entry); if (plRows.length > 300) plRows.pop()
+    renderPlLog()
+  } else if (msg.type === 'plugin:state') {
+    plState = msg.list || []
+    renderPlCounts(); fillPlFilter()
+  }
+}
+const plMatch = (pat, name) => pat === '*' || new RegExp('^' + pat.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*') + '$').test(name)
+const plTime = ts => { const d = new Date(ts * 1000), p = n => String(n).padStart(2, '0'); return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}` }
+function renderPlLog() {
+  const fp = $('plFilterPlugin').value, fn = $('plFilterName').value.trim()
+  const evs = plRows.filter(r => r.kind === 'event' && (!fp || r.plugin === fp || r.plugin === null) && (!fn || plMatch(fn, r.name)))
+  $('plLog').replaceChildren(...evs.slice(0, 200).map(r => {
+    const tr = document.createElement('tr')
+    tr.innerHTML = `<td>${plTime(r.ts)}</td><td>${r.plugin || '（广播）'}</td><td><code>${r.name}</code></td><td><code>${r.character || ''}${r.host ? ' · ' + r.host : ''} ${r.data || ''}</code></td>`
+    return tr
+  }))
+  const logs = plRows.filter(r => (r.kind === 'log' || r.kind === 'sys') && (!fp || r.plugin === fp))
+  $('plLogs').replaceChildren(...logs.slice(0, 100).map(r => {
+    const tr = document.createElement('tr')
+    tr.innerHTML = `<td>${plTime(r.ts)}</td><td>${r.plugin || '—'}</td><td>${r.level || 'sys'}</td><td><code>${r.msg || ''}</code></td>`
+    return tr
+  }))
+}
+function renderPlCounts() {
+  $('plCounts').replaceChildren(...plState.map(p => {
+    const c = p.counters || {}, tr = document.createElement('tr')
+    tr.innerHTML = `<td><b>${p.name || p.id}</b><br><code>${p.id}</code></td><td>${p.state}${p.error ? `<br><span class="pill fb">${p.error}</span>` : ''}</td>
+      <td>${c.events || 0}</td><td>${c.calls || 0}</td><td>${c.poseOk || 0}/${c.poseDrop || 0}</td><td>${c.bubbleOk || 0}/${c.bubbleDrop || 0}</td><td>${p.timerCount || 0}</td><td>${c.crashes || 0}</td>`
+    return tr
+  }))
+}
+function fillPlFilter() {
+  const sel = $('plFilterPlugin'), keep = sel.value
+  sel.replaceChildren(new Option('全部插件', ''), ...plState.map(p => new Option(p.name || p.id, p.id)))
+  sel.value = plState.some(p => p.id === keep) ? keep : ''
+}
+$('plFilterPlugin').onchange = renderPlLog
+$('plFilterName').oninput = renderPlLog
+$('plRefresh').onclick = () => pet(`window.PluginRuntime && toShell({ type: 'plugin:state', list: PluginRuntime.snapshot() })`)
+$('plInject').onclick = () => {
+  const name = $('plInjectName').value
+  // 构造一条 CPE（信封字段与 st() 构造状态同一套路：J() 序列化、nextTs() 单调时间戳）
+  const data = name === 'pet.poseChanged' ? { from: 'idle', to: 'happy', character: sel, skin: '' }
+    : (name === 'pet.pat' || name === 'pet.poke') ? { count: 1 }
+    : name === 'pet.quotaChanged' ? { provider: 'deepseek', text: '测试 余额 ¥6.00', low: false }
+    : name === 'session.turnEnd' ? { tools: 3, big: false } : {}
+  const cpe = { v: 1, ts: nextTs(), name, raw: name, host: name.startsWith('pet.') ? null : 'claude-hooks', character: sel || 'current', tool: name === 'tool.pre' ? 'read' : null, pose: name === 'tool.pre' ? 'reading' : null, data }
+  pet(`window.PluginRuntime && PluginRuntime.dispatch(${J(cpe)})`)   // pet() 会先暂停真实 AI 事件，免得被真实状态盖掉
+}
+// 宿主路全链路（钩子写 events.jsonl → 外壳透传 pluginInjectEvents）由 01 草稿落地后，
+// 用「场景演练」的 st()（走 applyCharState）即可自然进流；这里直接 dispatch 等价于桌宠路注入。
 
 // ---- 桌宠状态 ----
 function onPetStatus(s) {

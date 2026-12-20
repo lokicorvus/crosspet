@@ -127,13 +127,13 @@ namespace CrossPet
             ("antigravity", "Antigravity", "桌面版和命令行都有效"),
             ("gemini", "Gemini CLI", null),
             ("workbuddy", "WorkBuddy", "按当前模型换角色，没有对应角色的模型由当前角色来演"),
-            ("zcode", "ZCode（智谱）", "按会话的模型换角色，GLM 角色没装时由当前角色来演"),
-            ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
+            ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演（没装时由当前角色来演）"),
+            ("hermes", "Hermes Agent", "按当前模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效"),
             ("cursor", "Cursor", "按当前模型换角色，认不出的模型由当前角色来演；新开的对话生效"),
             ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
-            ("qwen", "Qwen Code（阿里）", "按当前模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效"),
+            ("qwen", "Qwen Code（阿里）", "按当前模型换角色，认不出的模型由千问来演（没装时由当前角色来演）；新开的会话生效"),
             ("qoder", "Qoder（阿里）", "桌面版和命令行都有效；按当前模型换角色，认不出的模型由千问来演；新开的对话生效"),
-            ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色，没有对应角色的模型由当前角色来演；新开的会话生效。Kimi 客户端没有接口"),
+            ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色，认不出的模型由 Kimi 来演（没装时由当前角色来演）；新开的会话生效"),
             ("grok", "Grok Build（xAI）", "新开的会话生效；新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次"),
             ("opencode", "OpenCode V2", "按当前模型换角色，没有对应角色的模型由当前角色来演"),
             ("minimax", "MiniMax Code", "按当前模型换角色，默认由 MiniMax 来演；新开的对话生效"),
@@ -201,6 +201,10 @@ namespace CrossPet
         public void HandleSettings(Dictionary<string, object> msg)
         {
             var cmd = msg.TryGetValue("cmd", out var c) ? c as string : null;
+            // 社区插件（P03）：设置页的 plugin:setEnabled 没有 cmd 字段，必须在 cmd switch 之前接住。
+            // 设置窗口由外壳创建、固定导航在 Store.PageUrl("settings.html")（crosspet.app 域），
+            // 这里没有 a.Source 可传，用该固定地址作来源参数——与主页面同域，来源校验照常通过；插件 iframe 在 crosspet.data，进不了这条通道。
+            if (HandlePluginMessage(msg, Store.PageUrl("settings.html"))) return;
             switch (cmd)
             {
                 case "get":

@@ -184,6 +184,10 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var quotaCode: [String: (seq: Int, code: String)] = [:]   // 「角色|函数名」→ 最后一次给主桌宠的额度调用和它的先后序号（显示额度的那只照样来一遍）
     var quotaSeq = 0
     var sentRunning: String?
+    // 社区插件（App+Plugins.swift）：目录扫描、事件流透传、storage 代办
+    var pluginsTimer: Timer?                 // 2 秒扫描计时器（独立于 0.3s 状态轮询）
+    var pluginScanSig = ""                   // 上次报给网页的整份目录指纹：没变就不打扰网页
+    var pluginEventsOffset: UInt64 = 0       // events.jsonl 已读到的字节偏移（hello 时归零）
 
     // 反馈问题 用的
     let launchedAt = Date()
@@ -271,6 +275,13 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         }
         timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in self?.pollStates() }
         updatePointerPolling()
+        // 社区插件：每 2 秒扫一遍 plugins/ 目录指纹（启动全扫由网页 hello 触发，见 App+Plugins）
+        pluginsTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.scanPlugins() }
+        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+        Timer.scheduledTimer(withTimeInterval: 0.05, repeats: true) { [weak self] _ in
+            self?.updateClickThrough()
+            self?.companions.values.forEach { $0.updateClickThrough() }
+        }
         // 多桌宠：每 5 秒告诉主桌宠页面哪些有窗口的 AI 程序在跑（开关打开或正集合时才做）
         Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in self?.pushRunning() }
         quotaTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in self?.refreshCodexQuota(.tick); self?.refreshAntigravityQuota(.tick) }

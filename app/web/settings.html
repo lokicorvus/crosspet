@@ -228,7 +228,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 </div>
 
 <nav class="tabs" id="tabs">
-  <button data-tab="look">外观</button><button data-tab="character">角色</button><button data-tab="quota">额度</button><button data-tab="ai">接入 AI</button><button data-tab="general">通用</button><button data-tab="news">新功能</button><button data-tab="feedback">反馈</button>
+  <button data-tab="look">外观</button><button data-tab="character">角色</button><button data-tab="quota">额度</button><button data-tab="ai">接入 AI</button><button data-tab="general">通用</button><button data-tab="plugins">插件</button><button data-tab="news">新功能</button><button data-tab="feedback">反馈</button>
 </nav>
 
 
@@ -415,6 +415,14 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><button data-action="openCharacters">角色</button><button data-action="openData">数据和状态</button></div></div>
   <div class="item"><div class="label">开发者控制台<small>逐个检查姿态、跑场景演练</small></div>
     <div class="ctl"><button data-action="devConsole">打开</button></div></div>
+</div>
+
+<div class="card" data-tab="plugins" id="pluginsCard">
+  <h2>社区插件</h2>
+  <p class="hint">把插件文件夹放进数据目录的 plugins 里，点「刷新」就能看到。启用前请看权限。</p>
+  <div class="item"><div class="label">插件列表<small>启用后才运行；最多同时启用 8 个</small></div>
+    <div class="ctl"><button id="pluginRescan">刷新</button></div></div>
+  <div id="pluginList"></div>
 </div>
 
 <div class="card" data-tab="feedback" id="fbForm">
@@ -683,6 +691,7 @@ function setState(s) {
   }
   renderIntegrations(s.integrations)
   renderMultiPets(s)
+  renderPlugins(s.extensions)   // 插件页：外壳把运行间快照（plugin:state）镜像进 extensions 段推来
 }
 
 // ---- 小帮手的格子（外观页）：六格对应桌面上的六个站位，下标是 mini-helper.js 的 SPOTS 顺序。没自己摆过的，显示自动排出来的样子 ----
@@ -1119,6 +1128,47 @@ for (const r of document.querySelectorAll('input[name=soloPet]')) r.onchange = (
 $('soloPetSelect').onchange = () => post({ cmd: 'set', key: 'soloPet', value: $('soloPetSelect').value })
 for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = () => post({ cmd: 'set', key: 'petsRest', value: r.value })
 
+// ---- 社区插件页 ----
+// 列表数据 = 外壳推来的 s.extensions.list（主页面 PluginRuntime.snapshot() 的镜像）。
+// 开关/刷新经外壳薄转发：type:'plugin:setEnabled' → 外壳在主桌宠页面调 pluginSetEnabled(id,on)；
+// type:'plugin:rescan' → 外壳重扫 plugins 目录后调主页面 pluginHostScan(list)。
+const PLUGIN_STATE_TEXT = { validated: '已禁用', disabled: '已禁用', enabled: '已启用', mounting: '启动中', unmounting: '停止中', error: '出错', discovered: '校验失败', removed: '目录已移除' }
+function renderPlugins(ext) {
+  const box = $('pluginList'); if (!box) return
+  const list = ext?.list || []
+  box.replaceChildren()
+  if (!list.length) {
+    const p = document.createElement('p'); p.className = 'hint'
+    p.textContent = '还没有插件。把插件文件夹放进数据目录的 plugins 里，再点「刷新」。'
+    box.append(p); return
+  }
+  for (const p of list) {
+    const row = document.createElement('div'); row.className = 'item'
+    const label = document.createElement('div'); label.className = 'label'
+    const b = document.createElement('b'); b.textContent = `${p.name || p.id} · v${p.version || '?'}`
+    const small = document.createElement('small')
+    small.textContent = `${PLUGIN_STATE_TEXT[p.state] || p.state} · 权限：${(p.permissions || []).join('、') || '无'}`
+    label.append(b, small)
+    if (p.error) { const e = document.createElement('small'); e.className = 'warn'; e.textContent = p.error; label.append(e) }
+    // contributes.settings（range/select/text）：本期只读展示。
+    // TODO phase3：按 type 自动生成控件，写回经 storage.set 落 plugins/<id>/data.json，并通知插件 onSettingsChanged。
+    if (p.settings?.length) {
+      const s = document.createElement('small')
+      s.textContent = '设置项（本期只读）：' + p.settings.map(x => `${x.label || x.key}（${x.type}）`).join('、')
+      label.append(s)
+    }
+    const ctl = document.createElement('div'); ctl.className = 'ctl'
+    const sw = document.createElement('label'); sw.className = 'switch'
+    const cb = document.createElement('input'); cb.type = 'checkbox'
+    cb.checked = p.state === 'enabled' || p.state === 'mounting'
+    cb.disabled = p.state === 'discovered'   // 清单都没读出来的不给开关
+    cb.onchange = () => post({ type: 'plugin:setEnabled', id: p.id, on: cb.checked })   // 结果以下一次 setState 为准（被拒时开关会弹回）
+    sw.append(cb, document.createElement('span')); ctl.append(sw)
+    row.append(label, ctl); box.append(row)
+  }
+}
+$('pluginRescan').onclick = () => post({ type: 'plugin:rescan' })
+
 // 标签页：记住上次看的是哪一页（每个人自己的小习惯，存不下也没关系）
 function showTab(tab) {
   if (!document.querySelector(`.card[data-tab="${tab}"]`)) tab = 'look'
@@ -1129,6 +1179,8 @@ function showTab(tab) {
   showRename(false); stopPeek(); closeMiniPick(); if (state) renderStage()
   if (tab === 'feedback') feedback.open()
   if (tab === 'character') post({ cmd: 'listApps' })   // 「打开哪个应用」的列表：每次打开都重扫，刚装的也在
+  if (tab === 'plugins') post({ type: 'plugin:rescan' })   // 打开插件页就请外壳重扫一次 plugins 目录
+
   // 滚下去之后换页，从新页的开头看起（外观、角色页要露出上面的大图）
   if (window.scrollY > 124) window.scrollTo(0, tab === 'look' || tab === 'character' ? 0 : 124)
   try { localStorage.setItem('crosspet-settings-tab', tab) } catch {}

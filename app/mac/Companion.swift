@@ -158,6 +158,9 @@ final class Companion: NSObject, WKNavigationDelegate {
         if d["openCards"] as? Bool == true { app.openCards() }   // 点了她头顶的卡包
         if d["gone"] as? Bool == true { close() }
         if d["openApp"] as? Bool == true { app.openDesktopApp(character: character, client: client) { [weak self] in self?.js($0) } }   // 点她打开对应应用（App+AppClick）
+        // 社区插件（U7 最小转发）：她页面里产生的桌宠事件经主桌宠页面汇总给插件运行时。
+        // 来源已由 Bridges.swift 的 isMainFrame 闸保证（插件 iframe 发不进来）。
+        if d["type"] as? String == "plugin:companionEvent" { app.forwardCompanionEvent(d["cpe"]) }
     }
 
     /// 列表里同一个 id 的新内容：收编了客户端（key / client 变了）、小字变了、额度归不归她、对调成了别的角色

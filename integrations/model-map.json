@@ -1,0 +1,26 @@
+{
+  "rules": [
+    {"contains": ["glm", "zhipu", "chatglm", "z.ai", "zai-"], "character": "glm"},
+    {"contains": ["qwen", "dashscope", "bailian", "tongyi"], "equals": "coder-model", "character": "qwen"},
+    {"contains": ["kimi", "moonshot"], "character": "kimi"},
+    {"contains": ["doubao"], "character": "doubao"},
+    {"contains": ["minimax"], "prefix": "abab", "character": "minimax"},
+    {"contains": ["grok"], "character": "grok"},
+    {"contains": ["deepseek"], "character": "deepseek"},
+    {"contains": ["claude", "anthropic"], "character": "claude"},
+    {"contains": ["gemini"], "character": "gemini"},
+    {"prefix": ["gpt", "o1", "o3", "o4", "codex", "chatgpt"], "contains": ["openai"], "character": "gpt"}
+  ],
+  "_comment1_": "这是一条说明：以下写宿主(Host)内部代号表，例如Qoder：'qoderKeys'",
+  "qoderKeys": {
+    "gmodel": "glm", "gfmodel": "glm", "gm51model": "glm", "kmodel": "kimi",
+    "dmodel": "deepseek", "dfmodel": "deepseek", "mmodel": "minimax",
+    "qmodel": "qwen", "qfmodel": "qwen", "q37fmodel": "qwen",
+    "auto": "qwen", "lite": "qwen", "fast": "qwen", "efficient": "qwen", "performance": "qwen", "ultimate": "qwen"
+  },
+  "_comment2_": "这是一条说明：以下写宿主(Host) 默认角色表，例如Qoder默认Qwen来演",
+  "hostFallback": {
+    "qoder": "qwen", "trae": "doubao", "zcode": "glm", "qwen": "qwen", "kimi": "kimi", "minimax": "minimax"
+  },
+  "overrides": {}
+}

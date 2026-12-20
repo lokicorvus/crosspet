@@ -36,6 +36,19 @@ else:
     SUPPORT = HOME / "Library/Application Support/CrossPet"
 MARK = "crosspet-hook.py"
 
+# 共享表 + CPE 模块：装机/刷新时随钩子/桥一并复制到数据目录（Cursor 桥 import cpe.py；钩子/dsh 读两张表）
+SUPPORT_FILES = ("pose-map.json", "model-map.json", "cpe.py")
+
+
+def copy_support_files() -> None:
+    """把 integrations/ 下的共享表与 cpe.py 复制到数据目录 SUPPORT（钩子/桥副本旁边）。
+    输入：无。输出：无。副作用：覆盖数据目录同名副本；源缺失则跳过该项（回退内置，不报错）。"""
+    SUPPORT.mkdir(parents=True, exist_ok=True)
+    for name in SUPPORT_FILES:
+        src = REPO / "integrations" / name
+        if src.exists():
+            shutil.copy2(src, SUPPORT / name)
+
 
 QUIET = False   # 自动接回去（heal）时不备份：只补 CrossPet 自己的一项，备份多了会把之前真正有用的备份挤掉
 
@@ -113,6 +126,7 @@ def load_template(template: Path, via_cmd: bool = False) -> dict:
         return data
     SUPPORT.mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / "integrations/crosspet-hook.py", SUPPORT / MARK)
+    copy_support_files()   # 随钩子一并刷新共享表 + cpe.py
     original = 'python3 "$HOME/Library/Application Support/CrossPet/crosspet-hook.py"'
 
     if os.name != "nt":
@@ -621,6 +635,7 @@ def deepseek(install: bool) -> None:
         if DSH_PLUGIN_DIR.exists():
             shutil.rmtree(DSH_PLUGIN_DIR)
         shutil.copytree(REPO / "integrations/deepseek/dsh-plugin-crosspet", DSH_PLUGIN_DIR)
+        copy_support_files()   # dsh 读数据目录的两张表；只装 dsh 时也要到位
         # Harness 的插件列表显示 package.json 里的版本：跟插件代码里的 PLUGIN_VERSION 保持一致
         try:
             ver = re.search(r'PLUGIN_VERSION = "([^"]+)"', (DSH_PLUGIN_DIR / "lib/index.js").read_text(encoding="utf-8")).group(1)
@@ -712,6 +727,7 @@ def zcode(install: bool) -> None:
         if os.name == "nt":
             SUPPORT.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / "integrations/crosspet-hook.py", SUPPORT / MARK)
+            copy_support_files()   # 随钩子一并刷新共享表 + cpe.py
             command = sys.executable
         else:
             command = "python3"
@@ -925,6 +941,7 @@ def kimi_command() -> str:
         return 'python3 "$HOME/Library/Application Support/CrossPet/crosspet-hook.py" kimi'
     SUPPORT.mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / "integrations/crosspet-hook.py", SUPPORT / MARK)
+    copy_support_files()   # 随钩子一并刷新共享表 + cpe.py
     if os.name != "nt":
         return f"{shlex.quote(sys.executable)} {shlex.quote(str(SUPPORT / MARK))} kimi"
     return f"{win_arg(Path(sys.executable))} {win_arg(SUPPORT / MARK)} kimi"
@@ -1142,6 +1159,7 @@ def hermes(install: bool) -> None:
         if os.name == "nt":
             SUPPORT.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / "integrations/crosspet-hook.py", SUPPORT / MARK)
+            copy_support_files()   # 随钩子一并刷新共享表 + cpe.py
         if HERMES_PLUGIN.exists():
             shutil.rmtree(HERMES_PLUGIN)
         shutil.copytree(REPO / "integrations/hermes/crosspet", HERMES_PLUGIN, ignore=shutil.ignore_patterns("__pycache__"))
@@ -1210,6 +1228,7 @@ def load_cursor_template() -> dict:
     data = load_json(REPO / "integrations/cursor/hooks.json")
     SUPPORT.mkdir(parents=True, exist_ok=True)
     shutil.copy2(REPO / "integrations/cursor/crosspet-cursor-bridge.py", SUPPORT / "crosspet-cursor-bridge.py")
+    copy_support_files()   # Cursor 桥 import 同目录 cpe.py；两张表也一并到位
     if os.name != "nt" and not sys.platform.startswith("linux"):
         return data
     original = 'python3 "$HOME/Library/Application Support/CrossPet/crosspet-cursor-bridge.py"'
@@ -1410,6 +1429,7 @@ def ccgui(install: bool) -> None:
             manifest["permissions"][-1] = "exec:powershell" if os.name == "nt" else "exec:python3"
             SUPPORT.mkdir(parents=True, exist_ok=True)
             shutil.copy2(REPO / "integrations/crosspet-hook.py", SUPPORT / MARK)
+            copy_support_files()   # 随钩子一并刷新共享表 + cpe.py
             config = {"windows": os.name == "nt", "python": sys.executable,
                       "hook": str(SUPPORT / MARK), "data": str(SUPPORT), "state": str(STATE_DIR),
                       "token": existing_ccgui_token(marker) or uuid.uuid4().hex}

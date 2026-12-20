@@ -118,6 +118,8 @@ extension App {
             if ready && followAgentVisibility { setAgentStandby(standby) }
             return
         }
+        // 社区插件：plugin:* 消息统一交给薄层处理（hello/rescan/storage/companionEvent/setEnabled）
+        if let d = body as? [String: Any], handlePluginMessage(d) { return }
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
         if let d = body as? [String: Any], d["openCards"] as? Bool == true { openCards() }   // 点了头顶的卡包

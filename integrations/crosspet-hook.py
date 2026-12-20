@@ -656,19 +656,52 @@ QODER_MODEL_KEYS = {"gmodel": "glm", "gfmodel": "glm", "gm51model": "glm", "kmod
 
 
 def character_for_model(model: str):
+    """
+    模型名 → 角色 id；认不出返回 None。
+    优先读共享表 model-map.json（overrides 最高优先级），
+    读不到回退内置规则。
+    :param model: 模型名字符串。
+    :return: 角色 id 或 None。
+    :副作用: 可能读一次数据目录小 JSON。
+    :注意: 内置回退保留 return "glm" 等字面量（character.py 扫描 / cursor_bridge_test ast 独立提取都依赖）。
+    """
     m = model.lower()
+    # 先试共享表；任何异常（含表缺失、独立提取时无 app_data 全局）都落到内置回退
+    try:
+        table = json.loads((app_data / "model-map.json").read_text(encoding="utf-8"))
+        overrides = table.get("overrides")
+        if isinstance(overrides, dict):                 # 用户自定义覆盖，优先级最高
+            for key, cid in overrides.items():
+                if key and isinstance(cid, str) and cid and (key.lower() == m or key.lower() in m):
+                    return cid
+        for rule in table.get("rules") or []:           # 按顺序首条命中生效
+            if not isinstance(rule, dict):
+                continue
+            cid = rule.get("character")
+            if not (isinstance(cid, str) and cid):
+                continue
+            contains = rule.get("contains") or []
+            prefix = rule.get("prefix") or []
+            equals = rule.get("equals") or []
+            contains = contains if isinstance(contains, list) else [contains]
+            prefix = prefix if isinstance(prefix, list) else [prefix]
+            equals = equals if isinstance(equals, list) else [equals]
+            if any(k.lower() in m for k in contains) or any(m.startswith(k.lower()) for k in prefix) or m in [e.lower() for e in equals]:
+                return cid
+    except Exception:
+        pass
+    # ---- 内置回退（v1.4.3 原规则，顺序不变）----
     if "glm" in m or "zhipu" in m or "chatglm" in m or "z.ai" in m or "zai-" in m:
         return "glm"
-    # coder-model：Qwen Code 用千问账号登录时报的模型别名（实为 Qwen 3.7 Max）
     if "qwen" in m or "dashscope" in m or "bailian" in m or "tongyi" in m or m == "coder-model":
         return "qwen"
     if "kimi" in m or "moonshot" in m:
         return "kimi"
-    if "doubao" in m:   # 火山方舟的 doubao-seed-…、doubao-1.5-pro-…
+    if "doubao" in m:
         return "doubao"
-    if "minimax" in m or m.startswith("abab"):   # MiniMax-M2.5、minimax/minimax-m2（OpenRouter）；abab6.5s-chat 是它的老模型
+    if "minimax" in m or m.startswith("abab"):
         return "minimax"
-    if "grok" in m:   # xAI 的 grok-4.7、OpenRouter 的 x-ai/grok-…
+    if "grok" in m:
         return "grok"
     if "deepseek" in m:
         return "deepseek"
@@ -682,8 +715,43 @@ def character_for_model(model: str):
 
 
 def qoder_character(model: str):
-    """Qoder 的模型名或内部代号（后面可能带 _latest、_38max……）是谁的；认不出是 None"""
-    return character_for_model(model) or QODER_MODEL_KEYS.get(re.sub(r"_.*$", "", model.lower()))
+    """
+    Qoder 的模型名或内部代号（后面可能带 _latest、_38max……）是谁的；认不出是 None。
+    代号表优先读 model-map.json 的 qoderKeys，读不到回退内置 QODER_MODEL_KEYS。
+    :param model: 模型名字符串。
+    :return: 角色 id 或 None。
+    """
+    keys = QODER_MODEL_KEYS                       # 内置回退（:651-655 保留）
+    try:
+        table = json.loads((app_data / "model-map.json").read_text(encoding="utf-8"))
+        tk = table.get("qoderKeys")
+        if isinstance(tk, dict) and tk:
+            keys = tk                             # 读到共享表就用表
+    except Exception:
+        pass
+    return character_for_model(model) or keys.get(re.sub(r"_.*$", "", model.lower()))
+
+
+def host_fallback_character(host: str):
+    """
+    宿主 → 自家兜底角色 id；表里没登记这个宿主则 None。通用处理「多模型宿主认不出的模型」：
+    促销期匿名模型（Qoder 的 HungerG、TRAE 可能出现的匿名豆包系模型等）不该丢给主桌宠代演，
+    应由该宿主厂商自家模型的角色来演。优先读共享表 model-map.json 的 hostFallback，
+    读不到回退内置 HOST_DEFAULT_MODEL（:646，模型名经 character_for_model 翻译成角色）。
+    :param host: 宿主 id 字符串。
+    :return: 角色 id 或 None（是否已装立绘由调用方 installed 判断）。
+    """
+    try:
+        table = json.loads((app_data / "model-map.json").read_text(encoding="utf-8"))
+        hf = table.get("hostFallback")
+        if isinstance(hf, dict):
+            cid = hf.get(host)
+            if isinstance(cid, str) and cid:
+                return cid                        # 表里直接登记角色 id，新宿主改表即生效、不改代码
+    except Exception:
+        pass                                      # 表缺失/损坏/独立提取时无 app_data 全局 → 内置回退
+    dm = HOST_DEFAULT_MODEL.get(host)             # 内置回退：存的是默认模型名，翻译成角色
+    return character_for_model(dm) if dm else None
 
 
 def qoder_transcript_model() -> str:
@@ -828,11 +896,11 @@ if character in MULTI_MODEL_HOSTS:
         mapped = hermes_fallback()
     elif mapped and not installed(mapped):
         mapped = None
-    # Qoder 认不出的模型（促销期把匿名模型 HungerG 放首位等）由千问来演，状态记在千问名下。
-    # 只限 Qoder：ZCode、Qwen Code、Kimi Code 等认不出的模型照旧由当前角色来演（设置页的说明就是这么写的）
-    if not mapped and host == "qoder":
-        default_model = HOST_DEFAULT_MODEL.get(host, None)
-        own = character_for_model(default_model) if default_model else None
+    # 认不出的模型（促销期把匿名模型放首位：Qoder 的 HungerG、TRAE 的匿名豆包系模型等）：
+    # 通用兜底——由该宿主厂商自家角色来演（查 host_fallback_character，共享表 hostFallback 可配）。
+    # 兜底角色没装立绘时仍由当前角色来演（installed 判断），旧装机零回归。
+    if not mapped:
+        own = host_fallback_character(host)
         mapped = own if installed(own) else None
     character = mapped or "current"
     event["model"] = model
@@ -918,28 +986,66 @@ def antigravity_compacting() -> bool:
         limit = 512000 if "gemini-4" in model else 256000
         used = sum(int(row.get(k) or 0) for k in ("input_tokens", "cache_read_tokens", "output_tokens"))
         return used + added / 4 >= limit * AGY_COMPACT_AT
+      
+      
+def _pose_rule_match(rule, t):
+    """
+    判断一条 pose 规则是否命中工具名 t。
+    :param rule: 规则字典。
+    :param t: 小写工具名。
+    :return: bool。无副作用。
+    支持 substring/prefix/regex/equals 与 input_substring（查 tool_input，钩子全局）。
+    """
+    value = rule.get("value")
+    values = value if isinstance(value, list) else [value]   # value 统一成数组
+    match = rule.get("match")
+    if match == "equals":
+        return t in values
+    if match == "prefix":
+        return any(t.startswith(v) for v in values)
+    if match == "substring":
+        return any(v in t for v in values)
+    if match == "regex":
+        return any(re.search(v, t) for v in values)
+    if match == "input_substring":          # 特例：工具参数里带 image_gen（用脚本生图）
+        try:
+            return any(v in tool_input for v in values)   # tool_input 是钩子全局（:829）
+        except Exception:
+            return False
     return False
 
 
 def pose_for_tool(t: str) -> str:
+    """
+    工具名 → 姿态。优先读共享表 pose-map.json（数据目录，装机时复制）；读不到回退内置规则（旧装机不坏）。
+    :param t: 小写工具名。
+    :return: 姿态名字符串。副作用：可能读一次数据目录的小 JSON 表。
+    """
+    # 先试共享表（单一事实源）；表缺失/损坏/为空都落到下面的内置回退
+    try:
+        table = json.loads((app_data / "pose-map.json").read_text(encoding="utf-8"))
+        rules = table.get("rules")
+        if isinstance(rules, list) and rules:
+            for rule in rules:
+                if isinstance(rule, dict) and _pose_rule_match(rule, t):
+                    return str(rule.get("pose") or "running")
+            return "running"                 # 表内无命中 → 兜底 running
+    except Exception:
+        pass
+    # ---- 内置回退（v1.4.3 原规则，顺序与特例不变；对拍/旧装机用）----
     if t in ASKING_TOOLS:
         return "asking"
-    # 画图：Codex 内置 image_gen 工具，或用脚本 image_gen.py 生成
     if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or "image_gen" in tool_input:
         return "drawing"
-    # MiniMax Code 自带的生图、生视频（image_synthesize、gen_videos、batch_text_to_video……）
     if t in ("image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"):
         return "drawing"
-    # MiniMax Code：看图 / 看视频 / 听音频（images_understand……）、在本地代码里语义搜索、代码审查，都算看资料；
-    # 派给别的智能体的活（assignment_create……）算派小帮手（名字里的 create 别当成写文件）
     if t.endswith("_understand") or t in ("workspace_semantic_search", "code_review"):
         return "reading"
     if t.startswith("assignment_"):
         return "delegating"
-    # Hermes Agent：在本地找文件 / 翻历史会话 / 看终端输出 / 看图，都算看资料（名字里带 search，别当成上网搜）
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"
-    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):   # zoom_image：Qwen Code 放大看图；LS：TRAE 列目录
+    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):
         return "reading"
     if t in ("read_url_content",) or t.startswith("browser"):
         return "searching"
@@ -1000,6 +1106,10 @@ def set_turn_tools(n: int) -> None:
 
 
 state_dir.mkdir(parents=True, exist_ok=True)
+
+# 事件流预备：在 pose 归一化改写 name / 清零工具计数之前，先记下原始事件名和本轮工具数。
+cpe_raw = name                  # raw 用改写前的名字（StopFailure/Interrupt/PostCompact 等不被改写成 Stop）
+cpe_turn_tools = turn_tools()   # Stop 分支下面会 set_turn_tools(0)，先记下来供 turnEnd 的 data 用
 
 pose = None
 if arg_event and name == "PostToolUse":
@@ -1120,6 +1230,85 @@ if name == "SessionStart" and str(event.get("source", "")).lower() in ("compact"
     ledger("dropped", "session-restart")
     sys.exit(0)
 
+# 统一事件流（CPE）内联实现
+# 为什么内联：钩子装机是单文件复制，运行时旁边没有 cpe.py 可 import；逻辑与 integrations/cpe.py 保持一致。
+CPE_KEEP, CPE_MAX = 400, 480   # 滚动保留最近 400 行，超 480 截（仿账本 200/240）
+_CPE_MAP = {
+    "SessionStart": "session.start", "SessionEnd": "session.end",
+    "UserPromptSubmit": "session.prompt", "BeforeAgent": "session.prompt",
+    "PreToolUse": "tool.pre", "BeforeTool": "tool.pre",
+    "PostToolUse": "tool.post", "AfterTool": "tool.post",
+    "PostToolUseFailure": "tool.fail",
+    "Stop": "session.turnEnd", "AfterAgent": "session.turnEnd",
+    "StopFailure": "session.turnError",
+    "Interrupt": "session.interrupt", "StopCancelled": "session.interrupt",
+    "PreCompact": "session.compactStart", "PreCompress": "session.compactStart",
+    "PostCompact": "session.compactEnd",
+    "ModelChanged": "session.modelChanged", "BeforeModel": "session.modelChanged",
+    "PreInvocation": "session.modelChanged",
+    "PermissionRequest": "session.waitUser", "Elicitation": "session.waitUser",
+    "Notification": "session.waitUser",
+    "PermissionResult": "session.userReplied", "ElicitationResult": "session.userReplied",
+    "SubagentStart": "subagent.start", "SubagentStop": "subagent.stop",
+}
+_CPE_DATA_WHITELIST = {"tools", "big", "via", "source", "model", "reason"}  # data 只许这些键落盘
+_cpe_seq = 0  # 进程内自增序号
+
+
+def _append_cpe(raw, host, client, character, pose="", tool="", session="", turn="", model="", ok=None, data=None):
+    """
+    内联版 CPE 追加（同 integrations/cpe.py）。写 <state_dir>/events.jsonl，加锁、滚动 400、异常静默。
+    :param raw: 原始事件名。
+    :param host: 接入名。
+    :param client: 客户端。
+    :param character: 角色 id。
+    :param pose: pose 元数据（可空）。
+    :param tool: tool 元数据（可空）。
+    :param session: session 元数据（可空）。
+    :param turn: turn 元数据（可空）。
+    :param model: model 元数据（可空）。
+    :param ok: 成败（None=省略）。
+    :param data: 附加字段 dict。
+    :return: bool——成功追加 True；未知事件 / 锁超时 / 任何写入异常 False（绝不抛错）。
+    :side_effect: 追加一行 JSONL；session 哈希化；data 按白名单过滤。"""
+    global _cpe_seq
+    cname = _CPE_MAP.get(raw)          # 未知事件名不进流
+    if not cname:
+        return False
+    try:
+        _cpe_seq += 1
+        now = time.time()
+        sid = hashlib.sha1(session.encode("utf-8")).hexdigest()[:6] if session else ""  # 会话哈希短码
+        safe = {k: v for k, v in (data or {}).items() if k in _CPE_DATA_WHITELIST} if isinstance(data, dict) else {}
+        env = {"v": 1, "id": f"{int(now * 1000)}-{os.getpid()}-{_cpe_seq}", "ts": now,
+               "name": cname, "raw": raw, "host": host, "client": client, "character": character,
+               "model": model or "", "session": sid, "turn": turn or "",
+               "tool": str(tool or "").lower(), "pose": pose or ""}
+        if ok is not None:
+            env["ok"] = bool(ok)
+        env["data"] = safe
+        line = json.dumps(env, ensure_ascii=False)
+        path = state_dir / "events.jsonl"
+        with open(state_dir / ".events-stream.lock", "a+") as lock:   # 独立锁文件
+            _lock(lock)                                              # 0.15s 超时抛 TimeoutError → except 兜住
+            with open(path, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+            rows = path.read_text(encoding="utf-8").splitlines()
+            if len(rows) > CPE_MAX:                                  # 超 480 截回最近 400
+                tmp = state_dir / f".events-stream.{os.getpid()}.tmp"
+                tmp.write_text("\n".join(rows[-CPE_KEEP:]) + "\n", encoding="utf-8")
+                tmp.replace(path)
+            if os.name == "nt":
+                try:
+                    import msvcrt          # 局部导入（同 ledger():112-118；钩子无顶层 msvcrt）
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                except Exception:
+                    pass
+        return True
+    except Exception:
+        return False                       # 写不了静默跳过：绝不让钩子报错退出    
+
 def write_state(path: Path, data: dict) -> None:
     # 临时文件名带进程号：同一个角色的几个钩子同时写（好几个对话一起干活）时不会抢同一个临时文件
     tmp = state_dir / f".{path.stem}.{os.getpid()}.json"
@@ -1137,6 +1326,24 @@ def write_state(path: Path, data: dict) -> None:
 
 if pose:
     write_state(state_dir / f"{character}-state.json", state)
+    # 统一事件流：主状态写成功、且上面所有丢弃检查（turn_gate/session-restart）都通过后才追加
+    # state 字典（:1014）已有 pose/event/tool/ts/host/session/turn，直接取用；session 哈希化在 _append_cpe 内做。
+    try:
+        _ok, _data = None, None
+        if cpe_raw in ("PostToolUse", "AfterTool"):         # 工具结束：成败按 tool_failed() 取反
+            _ok = not tool_failed()
+        elif cpe_raw in ("PostToolUseFailure", "StopFailure"):
+            _ok = False                                     # 工具/轮次失败
+        elif cpe_raw in ("Stop", "AfterAgent"):
+            _ok = True                                      # 正常收尾
+        if cpe_raw in ("Stop", "AfterAgent"):               # turnEnd 带本轮工具数与「大活」标记
+            _data = {"tools": cpe_turn_tools, "big": cpe_turn_tools >= BIG_JOB_TOOLS}
+        _append_cpe(cpe_raw, host=state.get("host", ""), client=client, character=character,
+                    pose=state.get("pose") or "", tool=state.get("tool") or "",
+                    session=state.get("session") or "", turn=state.get("turn") or "",
+                    model=str(event.get("model") or ""), ok=_ok, data=_data)
+    except Exception:
+        pass                                                # 事件流写不了不能影响状态文件与钩子本身
     # 另外按客户端写一份（多桌宠时额外那只读它）：不管桌宠开没开多桌宠都写，钩子不知道设置。
     # 这份是附加的，写不了只记一笔，主文件已经写好了，不能因为它让钩子报错
     if client_state:

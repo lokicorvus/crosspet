@@ -8,6 +8,18 @@ from pathlib import Path
 import sys
 import time
 
+# CPE 共享模块：装机时 cpe.py 与本桥同目录（数据目录）；仓库里在上级 integrations/，补一次搜索路径。
+# 先置 None：下面任何一步失败都保持 None，追加处据此跳过（导入失败只放弃事件流，不拖垮桥）。
+cpe = None
+try:
+    try:
+        import cpe                       # 装机形态：同目录直接命中
+    except ImportError:
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # 仓库形态：补上级 integrations/ 路径
+        import cpe                       # 第二次导入也在保护区内，失败不会带崩加载期
+except Exception:
+    cpe = None                           # 缺失/损坏一律置空，main 的 continue 契约不受影响
+
 if os.name == 'nt':
     import msvcrt
 else:
@@ -138,9 +150,88 @@ def locked(name='.cursor-bridge.lock'):
                 fcntl.flock(lock, fcntl.LOCK_UN)
 
 
+LEDGER_KEEP, LEDGER_MAX = 200, 240   # 账本滚动：留最近 200 行，超 240 截（同 hook.py）
+
+def _file_lock(f, timeout=.15):
+    """
+    数据目录账本的排队锁（同 hook.py _lock）。超时抛 TimeoutError，调用方跳过。
+    输入：文件对象。无返回值。
+    """
+    until = time.monotonic() + timeout
+    while True:
+        f.seek(0)
+        try:
+            if os.name == 'nt':
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            return
+        except OSError:
+            if time.monotonic() >= until:
+                raise TimeoutError('ledger lock busy')
+            time.sleep(.005)
+
+
+def ledger(result, detail, kind='', tool='', sid='', turn=False):
+    """新增账本：数据目录 events/cursor.jsonl，只记元数据不记内容，200 行滚动，写失败静默。
+    输入：result（shown/dropped/error）、detail、kind 事件名、tool、sid 哈希短码、turn 布尔。输出：None。
+    副作用：追加一行 JSONL；超 240 截回 200。格式与 crosspet-hook.py 账本一致。"""
+    try:
+        d = ROOT / 'events'
+        d.mkdir(parents=True, exist_ok=True)
+        line = json.dumps({'t': round(time.time(), 2), 'ev': kind, 'tool': str(tool).lower()[:60],
+                           'sid': sid, 'turn': bool(turn), 'client': CLIENT,
+                           'result': result, 'detail': detail}, ensure_ascii=False)
+        path = d / 'cursor.jsonl'
+        with open(d / '.cursor.lock', 'a+') as lock:   # 独立账本锁（数据目录）
+            _file_lock(lock)
+            with open(path, 'a', encoding='utf-8') as f:
+                f.write(line + '\n')
+            rows = path.read_text(encoding='utf-8').splitlines()
+            if len(rows) > LEDGER_MAX:
+                tmp = d / f'.cursor.{os.getpid()}.tmp'
+                tmp.write_text('\n'.join(rows[-LEDGER_KEEP:]) + '\n', encoding='utf-8')
+                tmp.replace(path)
+            if os.name == 'nt':
+                try:
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_UNLCK, 1)
+                except Exception:
+                    pass
+    except Exception:
+        pass                       # 账本写不了不能影响桥本身
+
 def character_for_model(model):
-    """和 crosspet-hook.py 的 character_for_model 同一套规则（tests/cursor_bridge_test.py 对拍两边）"""
+    """
+    和 crosspet-hook.py 的 character_for_model 同一套规则（tests/cursor_bridge_test.py 对拍两边）。
+    优先读共享表 model-map.json（数据目录，overrides 最高优先级），读不到回退内置。
+    输入：model。
+    输出：角色 id 或 None。ast 独立提取时无 ROOT 全局，读表异常被捕获 → 走内置，对拍仍成立。"""
     m = str(model).lower()
+    try:
+        table = json.loads((ROOT / 'model-map.json').read_text(encoding='utf-8'))
+        overrides = table.get('overrides')
+        if isinstance(overrides, dict):                 # 用户自定义覆盖，优先级最高
+            for key, cid in overrides.items():
+                if key and isinstance(cid, str) and cid and (key.lower() == m or key.lower() in m):
+                    return cid
+        for rule in table.get('rules') or []:           # 按顺序首条命中生效
+            if not isinstance(rule, dict):
+                continue
+            cid = rule.get('character')
+            if not (isinstance(cid, str) and cid):
+                continue
+            contains = rule.get('contains') or []
+            prefix = rule.get('prefix') or []
+            equals = rule.get('equals') or []
+            contains = contains if isinstance(contains, list) else [contains]
+            prefix = prefix if isinstance(prefix, list) else [prefix]
+            equals = equals if isinstance(equals, list) else [equals]
+            if any(k.lower() in m for k in contains) or any(m.startswith(k.lower()) for k in prefix) or m in [e.lower() for e in equals]:
+                return cid
+    except Exception:
+        pass
+    # ---- 内置回退（与 crosspet-hook.py 同顺序；保留字面量供对拍/character.py 扫描）----
     if 'glm' in m or 'zhipu' in m or 'chatglm' in m or 'z.ai' in m or 'zai-' in m:
         return 'glm'
     if 'qwen' in m or 'dashscope' in m or 'bailian' in m or 'tongyi' in m or m == 'coder-model':
@@ -219,10 +310,12 @@ def _cursor_order(entry, kind, generation):
 
 def handle(event):
     if not isinstance(event, dict) or event.get('hook_event_name') not in OBSERVERS:
+        ledger('dropped', 'unknown-event')      # 扔之前记一笔，方便调试
         return
     kind = event['hook_event_name']
     identity = event.get('conversation_id') or event.get('session_id')
     if not identity:
+        ledger('dropped', 'no-identity')        # 扔之前记一笔，方便调试
         return  # Never conflate unrelated unidentified conversations.
     sid = 'cursor_' + hashlib.sha256(str(identity).encode()).hexdigest()[:20]
     model = str(event.get('model_id') or event.get('model') or '')
@@ -253,6 +346,10 @@ def handle(event):
         activity.update(pose='thinking', event='SubagentStop')
     elif kind == 'preCompact':
         activity.update(pose='compact', event='PreCompact')
+
+    # 快照当前事件的姿态/工具（下面 :313 会把 activity 换成聚合后的显示态，CPE 记当前事件本身）
+    cpe_activity = dict(activity)
+
     with locked():
         path = STATE / 'cursor-bridge-sessions.json'
         all_sessions = _load_dict(path)
@@ -282,6 +379,7 @@ def handle(event):
                 migrated = True
         updated = _cursor_order(entry, kind, generation)
         if updated is None:
+            ledger('dropped', 'late-event', kind=kind, sid=cpe.short_sid(identity) if cpe is not None else '', turn=bool(generation))   # cpe 缺失时 sid 留空，账本照记
             if migrated:
                 # Preserve the old completed generation before display TTL expiry;
                 # the rejected event must not refresh any visible work state.
@@ -291,6 +389,7 @@ def handle(event):
         # Tools used in this turn. postToolUse / postToolUseFailure fire for every tool,
         # so the after* hooks that repeat the same call are not counted again.
         tools = 0 if entry.get('terminal') else int(entry.get('tools', 0) or 0)
+        cpe_turn_tools = tools        # stop 分支下面清零，先记下来供 turnEnd 的 data 用
         if kind == 'stop':
             if activity['pose'] == 'happy' and tools >= BIG_JOB_TOOLS:
                 activity['pose'] = 'proud'
@@ -324,6 +423,36 @@ def handle(event):
         atomic(STATE / 'cursor-host.json', {'character': None if character == 'current' else character,
                                             'model': model, 'source': 'cursor', 'ts': now})
         atomic(STATE / f'{character}-state.json', activity)
+        # 统一事件流：主状态写成功后追加（generation_id 丢弃的事件上面已 return，不会到这里）
+        try:
+            _name, _ok, _data, _tool = None, None, None, ''
+            if kind == 'stop':                       # stop 按 status 覆写统一名
+                status = event.get('status')
+                if status == 'error':
+                    _name, _ok = 'session.turnError', False
+                elif status in ('aborted', 'interrupted'):
+                    _name = 'session.interrupt'
+                else:
+                    _name, _ok = 'session.turnEnd', True
+                    _data = {'tools': cpe_turn_tools, 'big': cpe_turn_tools >= BIG_JOB_TOOLS}
+            elif kind == 'postToolUse':
+                _ok, _tool = True, str(event.get('tool_name', ''))
+            elif kind == 'postToolUseFailure':
+                _name, _ok, _tool = 'tool.fail', False, str(event.get('tool_name', ''))
+            elif kind in ('afterShellExecution', 'afterMCPExecution', 'afterFileEdit'):
+                _ok = True                          # after* 都是 tool.post，data.via 标注来源
+                _data = {'via': {'afterShellExecution': 'shell', 'afterMCPExecution': 'mcp', 'afterFileEdit': 'fileEdit'}[kind]}
+                _tool = 'shell' if kind == 'afterShellExecution' else 'write' if kind == 'afterFileEdit' else str(event.get('tool_name', ''))
+            # afterAgentThought / afterAgentResponse 不在映射表 → cpe_name 返回 None → 不进流
+            if cpe is not None:            # 模块导入失败（cpe=None）时整段跳过，绝不影响 Cursor
+                cpe.append_cpe(STATE, raw=kind, host='cursor', client=CLIENT, character=character,
+                               pose=cpe_activity.get('after') or cpe_activity.get('pose') or '',
+                               tool=_tool, session=str(identity), turn=generation, model=model,
+                               ok=_ok, data=_data, name=_name)
+                ledger('shown', f'{character} {cpe_activity.get("pose")}', kind=kind, tool=_tool,
+                       sid=cpe.short_sid(identity), turn=bool(generation))   # 新增账本（见 3B）；sid 用到 cpe，一并守卫
+        except Exception:
+            pass                       # 事件流/账本写不了不能影响 Cursor
         # 多桌宠：另外按客户端写一份 <角色>@cursor-state.json（同 crosspet-hook.py，不管开关开没开都写）。
         # 主文件先写好；这份是附加的，写不了就算了，不能影响主文件和 Cursor
         try:

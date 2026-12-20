@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  CrossPet 插件承载入口页（三端共用模板）。
+  外壳扫描 plugins/ 时把本文件复制到每个 plugins/<id>/plugins-entry.html；
+  网页运行时创建 iframe 时指向它，并设置 sandbox 属性：
+      iframe.sandbox = "allow-scripts"
+  不给 allow-same-origin → 浏览器强制本页面进入 opaque origin（不透明来源），
+  与主页面隔离：读不到主页面 DOM / localStorage / 外壳桥对象，只能经 postMessage 喊话。
+  隔离由 sandbox 属性保证，所以三端都不需要新写 scheme handler。
+
+  加载顺序：先 ../_sdk.js（经典脚本，同步执行，装好 RPC 与 ctx 代理），
+  再 ./main.js（ESM 模块，天然 defer，执行时 SDK 已就绪）。
+  _sdk.js 由外壳从 app/web/plugin-sdk.js 复制到 plugins/_sdk.js（扫描时顺带更新）；
+  本页面在 plugins/<id>/ 内，向上一级即 plugins/ 根，故为 ../（不是 ../../）。
+
+  CSP 说明：意图是「只许自己（本地）的资源，禁一切外部网络」。
+  注意 sandbox 不带 allow-same-origin 时文档 origin 是 opaque，部分引擎里
+  'self' 匹配不到任何 URL，因此补上本地 scheme 令牌：mac/Linux 的 file:、
+  Win 的 https://crosspet.data。两者都只覆盖本机资源，不含任何外部网络来源，
+  插件默认无网的红线不变。style 的 'unsafe-inline' 供插件注入内联样式用。
+-->
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'self' file: https://crosspet.data; script-src 'self' file: https://crosspet.data; style-src 'self' 'unsafe-inline' file: https://crosspet.data; img-src 'self' data: file: https://crosspet.data; connect-src 'self' file: https://crosspet.data">
+<title>CrossPet Plugin</title>
+</head>
+<body>
+<!-- 先 SDK（经典脚本，同步）；再插件入口（ESM，defer）。顺序不可颠倒。 -->
+<script src="../_sdk.js"></script>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

@@ -26,7 +26,9 @@ from gi.repository import Gdk, GLib, Gtk, WebKit2
 
 from . import lang
 from .companion import Companion
+
 from .desktop_apps import ClickCounter, ai_targets, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
+from .plugins import PluginHost
 from .notebook_scan import scan_all as scan_notebook_history
 from .packs import PackDownloader, PackStore
 from .paths import (
@@ -128,13 +130,13 @@ class CrossPetApp:
         ("antigravity", "Antigravity", "桌面版和命令行都有效"),
         ("gemini", "Gemini CLI", "Gemini 桌面 App 没有接口"),
         ("workbuddy", "WorkBuddy", "按当前模型换角色"),
-        ("zcode", "ZCode（智谱）", "按会话的模型换角色"),
+        ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演（没装时由当前角色来演）"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),
         ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
-        ("qwen", "Qwen Code（阿里）", "按当前模型换角色；新开的会话生效"),
+        ("qwen", "Qwen Code（阿里）", "按当前模型换角色，认不出的模型由千问来演（没装时由当前角色来演）；新开的会话生效"),
         ("qoder", "Qoder（阿里）", "桌面版和命令行都有效；按当前模型换角色，认不出的模型由千问来演；新开的对话生效"),
-        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
+        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色，认不出的模型由 Kimi 来演（没装时由当前角色来演）；新开的会话生效"),
         ("grok", "Grok Build（xAI）", "新开的会话生效；新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次"),
         ("opencode", "OpenCode V2", "按当前模型换角色；重开或重载插件后生效"),
         ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」"),
@@ -370,6 +372,9 @@ class CrossPetApp:
         GLib.timeout_add(3000, self._timer_watch_client_quit)
         GLib.timeout_add(3 * 3600 * 1000, self._timer_update_check)
         GLib.timeout_add(20000, lambda: (self.check_for_update(manual=False), False)[1])
+        # 社区插件：2 秒目录扫描（独立计时器，不占 0.3s 状态轮询的预算；启动全扫由网页 hello 触发）
+        self.plugin_host = PluginHost(self)
+        self.plugin_host.start()
 
     # ---- Paths & Config Properties ----
 
@@ -1451,6 +1456,9 @@ class CrossPetApp:
                     via=host,
                     still=lambda i=ident: self._map_window_to_target(self.wm.active_window())[1] == i,
                 )
+        # 社区插件：事件流增量透传（薄 IO）。耗时预算：正常每轮几行（<1ms）；单轮 ≤256KB（几 ms），
+        # 读不完下轮 0.3s 后接着读，不拖慢上面的状态轮询；失败静默。
+        self.plugin_host.poll_events()    
 
     def follow_event(self, cid: str) -> None:
         self.follow_event_gen += 1
@@ -1942,11 +1950,15 @@ class CrossPetApp:
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
             return
+
         asking = body.get("taskAsk") is True
         if asking or body.get("taskDone") is True:
             if (self.ready and not self.pause_real_events and not self.screens_asleep
                     and not self.concealed and self.config.get_bool("askSound" if asking else "taskSound", False)):
                 self.play_task_sound(asking)
+
+        # 社区插件：plugin:* 消息统一交给薄层（hello/rescan/storage/companionEvent/setEnabled）
+        if self.plugin_host.handle(body):
             return
         self.handle_companion_message(body)
         if isinstance(body.get("agentStandby"), bool):
@@ -3640,6 +3652,10 @@ class CrossPetApp:
         self.js("charId", on_char_id)
 
     def handle_settings(self, msg: Any) -> None:
+        # 社区插件（P03）：设置页的 plugin:setEnabled 没有 cmd 字段，必须在 cmd 守卫之前接住，
+        # 交给同一个薄层转发到主 webview 执行 pluginSetEnabled(id,on)；其余 plugin:* 也照收（行为与主页面一致）
+        if self.plugin_host.handle(msg):
+            return
         if not isinstance(msg, dict) or not isinstance(msg.get("cmd"), str):
             return
         cmd = msg["cmd"]

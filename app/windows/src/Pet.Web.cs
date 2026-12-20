@@ -144,6 +144,9 @@ namespace CrossPet
             ApplyLayer();
             UpdateDock();
             foreach (var c in companions.Values) c.UpdateDock();
+            // 社区插件：事件流增量透传（薄 IO）。耗时预算：正常每轮几行（<1ms）；单轮 ≤256KB（几 ms），
+            // 读不完下轮 0.3s 后接着读；FileShare.ReadWrite 打开，钩子正在写也不抢锁，失败静默下轮再试。
+            PollPluginEvents();
         }
 
         static bool IsAntigravityEvent(Dictionary<string, object> value)

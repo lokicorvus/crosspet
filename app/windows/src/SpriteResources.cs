@@ -28,12 +28,25 @@ namespace CrossPet
                     string file, mime;
                     if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime)
                         && !CardPath.TryResolve(Store.Data, uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
+                    string file, mime;
+                    var isPlugin = false;
+                    if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime))
+                    {
+                        // 社区插件：/plugins/… 交给 PluginPath 解析（数据目录\plugins；拒 data.json、防穿越，见 Pet.Plugins.cs）
+                        if (!PluginPath.TryResolve(Path.Combine(Store.Data, "plugins"), uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
+                        isPlugin = true;
+                    }
                     if (!File.Exists(file)) { e.Response = Reply(core, 404, "Not Found"); return; }
                     // 整个文件读进内存再交出去：WebView2 在这个回调结束后才异步读流，不能交一个马上要关掉的文件流
                     var bytes = await Task.Run(() => File.ReadAllBytes(file));
                     var body = e.Request.Method == "HEAD" ? new byte[0] : bytes;
+                    // 插件页在 sandbox iframe 里是 opaque origin：ESM 模块按 CORS 取、Origin 是 null，必须回 *
+                    // （内容全是本机插件文件，无凭据）；立绘照旧只给 crosspet.app
+                    var headers = isPlugin
+                        ? "Access-Control-Allow-Origin: *\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
+                        : Headers;
                     e.Response = core.Environment.CreateWebResourceResponse(new MemoryStream(body, false), 200, "OK",
-                        Headers + $"Content-Type: {mime}\r\nContent-Length: {bytes.Length}\r\n");
+                        headers + $"Content-Type: {mime}\r\nContent-Length: {bytes.Length}\r\n");
                 }
                 catch (Exception ex)
                 {
