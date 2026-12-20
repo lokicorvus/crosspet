@@ -134,7 +134,8 @@ namespace CrossPet
                 };
                 core.WebMessageReceived += (_, a) =>
                 {
-                    try { if (Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m) HandleMessage(m); }
+                    // a.Source 一并传入：插件消息要按来源校验（主文档在 crosspet.app，插件 iframe 在 crosspet.data）
+                    try { if (Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m) HandleMessage(m, a.Source); }
                     catch { }
                 };
                 core.Navigate(Store.PageUrl("index.html"));
@@ -206,7 +207,7 @@ namespace CrossPet
         }
 
         /// <summary>她的页面发来的消息：鼠标（pointer，见 index.html 的 setPointerBridge）；摸头记给主桌宠页面（友谊记账只在那里做）；道别演完了关窗口</summary>
-        void HandleMessage(Dictionary<string, object> m)
+        void HandleMessage(Dictionary<string, object> m, string source)
         {
             if (m.TryGetValue("pointer", out var pv) && pv is string pointer)
             {
@@ -220,6 +221,11 @@ namespace CrossPet
                 else if (pointer == "menu") ui.BeginInvoke(new Action(ShowMenu));
                 return;
             }
+            // 社区插件（U7 最小转发）：她页面里产生的桌宠事件经主桌宠页面汇总给插件运行时。
+            // 只认主文档来源：companion 里的插件沙箱 iframe 也够得到 chrome.webview，不能让它冒充。
+            if (m.TryGetValue("type", out var pt) && pt as string == "plugin:companionEvent"
+                && source.StartsWith($"https://{Store.AppHost}/", StringComparison.OrdinalIgnoreCase))
+            { pet.ForwardCompanionEvent(m.TryGetValue("cpe", out var cpe) ? cpe : null); return; }
             if (m.TryGetValue("patted", out var p) && p is bool pb && pb) pet.Js($"notePat({Pet.Q(Character)})");
             // 戳一下、惹她生气：记进小本子（同摸头，只在主桌宠页面记）
             if (m.TryGetValue("poked", out var pk) && pk is bool pkb && pkb) pet.Js($"notePoke({Pet.Q(Character)})");
