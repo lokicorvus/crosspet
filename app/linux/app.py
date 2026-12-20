@@ -26,6 +26,7 @@ from gi.repository import Gdk, GLib, Gtk, WebKit2
 
 from . import lang
 from .companion import Companion
+from .plugins import PluginHost
 from .notebook_scan import scan_all as scan_notebook_history
 from .paths import (
     ConfigStore,
@@ -344,6 +345,9 @@ class CrossPetApp:
         GLib.timeout_add(3000, self._timer_watch_client_quit)
         GLib.timeout_add(3 * 3600 * 1000, self._timer_update_check)
         GLib.timeout_add(20000, lambda: (self.check_for_update(manual=False), False)[1])
+        # 社区插件：2 秒目录扫描（独立计时器，不占 0.3s 状态轮询的预算；启动全扫由网页 hello 触发）
+        self.plugin_host = PluginHost(self)
+        self.plugin_host.start()
 
     # ---- Paths & Config Properties ----
 
@@ -1181,6 +1185,9 @@ class CrossPetApp:
                     via=host,
                     still=lambda i=ident: self._map_window_to_target(self.wm.active_window())[1] == i,
                 )
+        # 社区插件：事件流增量透传（薄 IO）。耗时预算：正常每轮几行（<1ms）；单轮 ≤256KB（几 ms），
+        # 读不完下轮 0.3s 后接着读，不拖慢上面的状态轮询；失败静默。
+        self.plugin_host.poll_events()    
 
     def follow_event(self, cid: str) -> None:
         self.follow_event_gen += 1
@@ -1623,6 +1630,9 @@ class CrossPetApp:
 
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
+            return
+        # 社区插件：plugin:* 消息统一交给薄层（hello/rescan/storage/companionEvent/setEnabled）
+        if self.plugin_host.handle(body):
             return
         self.handle_companion_message(body)
         tab = body.get("openSettings")
@@ -3049,6 +3059,10 @@ class CrossPetApp:
         self.js("charId", on_char_id)
 
     def handle_settings(self, msg: Any) -> None:
+        # 社区插件（P03）：设置页的 plugin:setEnabled 没有 cmd 字段，必须在 cmd 守卫之前接住，
+        # 交给同一个薄层转发到主 webview 执行 pluginSetEnabled(id,on)；其余 plugin:* 也照收（行为与主页面一致）
+        if self.plugin_host.handle(msg):
+            return
         if not isinstance(msg, dict) or not isinstance(msg.get("cmd"), str):
             return
         cmd = msg["cmd"]
