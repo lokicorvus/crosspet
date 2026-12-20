@@ -113,6 +113,8 @@ namespace CrossPet
             });
 
             Every(TimeSpan.FromMilliseconds(300), Poll);
+            // 社区插件：每 2 秒扫一遍 plugins/ 目录指纹（独立计时器；启动全扫由网页 hello 触发）
+            Every(TimeSpan.FromSeconds(2), () => ScanPlugins());
             Every(TimeSpan.FromSeconds(60), () => { RefreshQuota(AgyWhy.Tick); RefreshCodexQuota(CodexWhy.Tick); });
             Every(TimeSpan.FromSeconds(3), WatchClaudeConfig);
             Every(TimeSpan.FromSeconds(3), WatchClientQuit);   // 桌面 AI 程序整个关掉了：还在干活的状态当作结束（#60）
@@ -208,6 +210,8 @@ namespace CrossPet
                         if (!(Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m)) return;
                         if (HandlePointer(m)) return;
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
+                        // 社区插件：plugin:* 消息（hello/rescan/storage/companionEvent/setEnabled）；a.Source 用于来源校验
+                        if (HandlePluginMessage(m, a.Source)) return;
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页
                         if (m.TryGetValue("openSettings", out var tab) && tab is string t) { OpenSettings(t); return; }
                         // 按时段换衣服（网页层判断好了时段）：只换这个角色已有的衣服，不切换当前角色（和 macOS 的 handlePet 一致）

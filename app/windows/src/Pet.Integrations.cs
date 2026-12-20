@@ -187,6 +187,10 @@ namespace CrossPet
         public void HandleSettings(Dictionary<string, object> msg)
         {
             var cmd = msg.TryGetValue("cmd", out var c) ? c as string : null;
+            // 社区插件（P03）：设置页的 plugin:setEnabled 没有 cmd 字段，必须在 cmd switch 之前接住。
+            // 设置窗口由外壳创建、固定导航在 Store.PageUrl("settings.html")（crosspet.app 域），
+            // 这里没有 a.Source 可传，用该固定地址作来源参数——与主页面同域，来源校验照常通过；插件 iframe 在 crosspet.data，进不了这条通道。
+            if (HandlePluginMessage(msg, Store.PageUrl("settings.html"))) return;
             switch (cmd)
             {
                 case "get":
