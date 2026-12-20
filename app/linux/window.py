@@ -104,6 +104,16 @@ def create_webview(
         except Exception:
             obj = None
         if obj is not None:
+            # 来源校验（规范 P2-1）：插件沙箱 iframe 与主页面共用这条消息通道，
+            # plugin:* 只认主文档（top frame），防止插件页冒充主页面调 storage/扫描。
+            if isinstance(obj, dict) and isinstance(obj.get("type"), str) and obj["type"].startswith("plugin:"):
+                try:
+                    ctx = js_result.get_global_context()
+                    top = ctx.evaluate("window === window.top", -1)
+                    if not (top is not None and top.is_boolean() and top.to_boolean()):
+                        return
+                except Exception:
+                    return   # 判不了来源就拒绝（fail-closed）
             on_message(obj)
 
     ucm.connect(f"script-message-received::{handler_name}", _on_msg)
