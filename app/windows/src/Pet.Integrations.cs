@@ -244,7 +244,7 @@ namespace CrossPet
                         case "whatsNewSeen": if (value is string seen) { Store.Settings["whatsNewSeen"] = seen; Store.SaveSettings(); } break;   // 打开了「新功能」页：小红点消失
                         case "codexResets": Store.Settings["codexResets"] = on; Store.SaveSettings(); Js($"setCodexResets({(on ? "true" : "false")})"); break;
                         case "geminiResets": Store.Settings["geminiResets"] = on; Store.SaveSettings(); Js($"setGeminiResets({(on ? "true" : "false")})"); break;
-                        case "randomOutfit": Store.Settings["randomOutfit"] = on; Store.SaveSettings(); Js($"setRandomOutfit({(on ? "true" : "false")})"); break;
+                        case "randomOutfit": SetRandomOutfit(on); break;
                         case "miniSkip": Store.Settings["miniSkip"] = CleanMiniSkip(value); Store.SaveSettings(); Js($"setMiniSkip({Store.Json.Serialize(MiniSkip)})"); break;
                         case "miniSlots": Store.Settings["miniSlots"] = CleanMiniSlots(value); Store.SaveSettings(); Js($"setMiniSlots({Store.Json.Serialize(MiniSlots)})"); break;
                         case "peakSkins": Store.Settings["peakSkins"] = CleanPeakSkins(value); Store.SaveSettings(); Js($"setPeakSkins({Store.Json.Serialize(PeakSkins)})"); break;
@@ -357,6 +357,8 @@ namespace CrossPet
             }
             PushSettings();
         }
+
+        void SetRandomOutfit(bool on) { Store.Settings["randomOutfit"] = on; Store.SaveSettings(); Js($"setRandomOutfit({(on ? "true" : "false")})"); }
 
         /// <summary>背景光晕：auto（跟着系统深浅色，深色模式下关）/ on / off</summary>
         static string AuraMode => Store.Settings.TryGetValue("auraMode", out var v) && v is string s && (s == "on" || s == "off") ? s : "auto";

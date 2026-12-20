@@ -88,6 +88,8 @@ namespace CrossPet
                     else switchTo.DropDownItems.Add(Item(name, () => { PickedByHand(); SwitchTo(cid, "manual", "menu"); }, cid == current));
                 }
                 switchTo.DropDownItems.Add(new Forms.ToolStripSeparator());
+                switchTo.DropDownItems.Add(Item("随机换衣服", () => { SetRandomOutfit(!RandomOutfit); PushSettings(); }, RandomOutfit));
+                switchTo.DropDownItems.Add(new Forms.ToolStripSeparator());
                 switchTo.DropDownItems.Add(Item("看图选…", OpenCharacterWindow));
                 menu.Items.Add(switchTo);
                 Sep();

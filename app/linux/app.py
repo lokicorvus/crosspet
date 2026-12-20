@@ -3047,6 +3047,11 @@ class CrossPetApp:
                     it.connect("activate", lambda _i, c=cid: self._menu_switch_character(c, ""))
                     sub.append(it)
             sub.append(Gtk.SeparatorMenuItem())
+            rnd_item = Gtk.CheckMenuItem(label="随机换衣服")
+            rnd_item.set_active(self.random_outfit)
+            rnd_item.connect("activate", lambda _i: self._toggle_random_outfit())
+            sub.append(rnd_item)
+            sub.append(Gtk.SeparatorMenuItem())
             cards_item = Gtk.MenuItem(label="看图选…")
             cards_item.connect("activate", lambda _i: self.open_character_page())
             sub.append(cards_item)
@@ -3112,6 +3117,14 @@ class CrossPetApp:
         else:
             self.switch_to(cid, why="manual", via="menu")
         self.push_settings()
+
+    def _toggle_random_outfit(self) -> None:
+        on = not self.random_outfit
+        self.config.set("randomOutfit", on)
+        self.js(f"setRandomOutfit({str(on).lower()})")
+        self.push_settings()
+        if self.tray:
+            self.tray.refresh_menu()
 
     def _set_layer_mode(self, mode: str) -> None:
         self.config.set("layer", mode)

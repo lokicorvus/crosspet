@@ -80,6 +80,11 @@ extension App {
                 }
             }
             sub.addItem(.separator())
+            let randomItem = NSMenuItem(title: "随机换衣服", action: #selector(toggleRandomOutfit), keyEquivalent: "")
+            randomItem.target = self
+            randomItem.state = randomOutfit ? .on : .off
+            sub.addItem(randomItem)
+            sub.addItem(.separator())
             add(sub, "看图选…", #selector(openCharacterPage))
             switchItem.submenu = sub
             menu.addItem(switchItem)
@@ -112,6 +117,13 @@ extension App {
         menu.addItem(.separator())
         add(menu, "退出 CrossPet", #selector(quit))
         return menu.inLanguage()
+    }
+
+    @objc func toggleRandomOutfit() {
+        let next = !randomOutfit
+        defaults.set(next, forKey: "randomOutfit")
+        js("setRandomOutfit(\(next))")
+        pushSettings()
     }
 
 }

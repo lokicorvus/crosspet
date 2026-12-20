@@ -1459,6 +1459,20 @@ class V142SyncTests(unittest.TestCase):
         self.assertTrue(ds_item.active)
         self.assertEqual([i.label for i in ds_item.submenu.items], ["女仆装", "卫衣"])
         self.assertEqual([i.active for i in ds_item.submenu.items], [False, True])
+        self.assertTrue(ds_item.sensitive)
+        self.assertTrue(all(i.sensitive for i in ds_item.submenu.items))
+        rnd_idx = next(idx for idx, i in enumerate(entries) if i.label == "随机换衣服")
+        self.assertEqual(entries[rnd_idx - 1].label, "---")
+        self.assertEqual(entries[rnd_idx + 1].label, "---")
+        self.assertFalse(entries[rnd_idx].active)
+        js_calls = []
+        pushed = []
+        inst.js = lambda code, _cb=None: js_calls.append(code)
+        inst.push_settings = lambda: pushed.append(True)
+        entries[rnd_idx].callbacks[0](entries[rnd_idx])
+        inst.config.set.assert_called_with("randomOutfit", True)
+        self.assertEqual(js_calls, ["setRandomOutfit(true)"])
+        self.assertEqual(pushed, [True])
 
     def test_companion_swap_passes_quiet_true(self):
         from app.linux import companion as linux_companion
