@@ -108,6 +108,8 @@ extension App {
 
     /// 桌宠页面发来的消息：「新功能」卡片点了「去看看」→ 打开设置停在「新功能」页
     func handlePet(_ body: Any) {
+        // 社区插件：plugin:* 消息统一交给薄层处理（hello/rescan/storage/companionEvent/setEnabled）
+        if let d = body as? [String: Any], handlePluginMessage(d) { return }
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
         // 点她打开对应应用（App+AppClick）：client 是网页算的她占着的客户端（Companions.clickClient），没有就按角色找

@@ -168,6 +168,9 @@ extension App {
     }
 
     func handleSettings(_ body: Any) {
+        // 社区插件（P03）：设置页的 plugin:setEnabled 没有 cmd 字段，必须在 cmd 守卫之前接住，
+        // 交给同一个薄层转发到主 webview 执行 pluginSetEnabled(id,on)；其余 plugin:* 也照收（行为与主页面一致）
+        if let d = body as? [String: Any], handlePluginMessage(d) { return }
         guard let msg = body as? [String: Any], let cmd = msg["cmd"] as? String else { return }
         switch cmd {
         case "set":
