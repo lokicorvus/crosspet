@@ -158,10 +158,11 @@ class HookModelHostTests(unittest.TestCase):
                                   ('PreToolUse', 'Kimi-K3.1-Pro', 'kimi'), ('Stop', 'Kimi-K3.1-Pro', 'kimi'), ('UserPromptSubmit', None, 'kimi')):
             self.fire('qoder', {'hook_event_name': event, 'session_id': 's1', 'tool_name': 'Read', **({'model': model} if model else {})})
             self.assertEqual(self.read('qoder-host.json')['character'], who, event)
-    def test_unknown_model_in_zcode_still_goes_to_current(self):
+    def test_unknown_model_in_zcode_goes_to_glm(self):
+        # 第三轮宿主兜底通用化：ZCode 认不出的模型由自家 GLM 来演（已装）；没装时仍由当前角色来演
         self.add_character('glm')
         self.fire('zcode', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
-        self.assertIsNone(self.read('zcode-host.json')['character'])
+        self.assertEqual(self.read('zcode-host.json')['character'], 'glm')
         self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
     # MiniMax Code：宿主名就是角色名（同 qwen），按模型选角色；角色没装（立绘还没导入）时由当前角色来演
     def test_minimax_code_plays_minimax_and_keeps_models_apart(self):
