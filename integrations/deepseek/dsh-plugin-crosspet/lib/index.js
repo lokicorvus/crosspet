@@ -62,15 +62,14 @@ function modelRuleMatch(r, s) {
 function poseForTool(name, args) {
   const t = String(name ?? "").toLowerCase();
   const input = (() => { try { return JSON.stringify(args ?? "").toLowerCase(); } catch { return ""; } })();
-  if (t === "ask_user_question" || t === "ask_user") return "asking";  // 停下来问你问题、让你选选项
-  if (t === "exit_plan_mode") return "asking";  // 交了计划，等你点「批准 / 继续规划」（#78）；你点完工具才返回，post-execute 会换回思考
   const table = loadTable("pose-map.json");
   if (table && Array.isArray(table.rules)) {
     for (const r of table.rules) if (poseRuleMatch(r, t, input)) return String(r.pose || "running");
     return "running";
   }
-  // ---- 内置回退（v1.4.3 原规则）----
+  // ---- 内置回退（表读不到时；含 #78 的 exit_plan_mode，旧装机不坏）----
   if (t === "ask_user_question" || t === "ask_user") return "asking";
+  if (t === "exit_plan_mode") return "asking";  // 交了计划，等你点「批准 / 继续规划」（#78）
   if (/image_gen|imagegen|generate_image|draw|paint/.test(t) || input.includes("image_gen")) return "drawing";
   if (/read|grep|glob|list|view|cat/.test(t)) return "reading";
   if (/write|edit|patch|replace|create/.test(t)) return "writing";

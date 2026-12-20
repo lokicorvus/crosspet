@@ -2,7 +2,7 @@
 // 假的 Harness 只记事件处理函数；状态目录、数据目录都指到临时目录。等预期的最后一条写出来再断言，不用固定的毫秒数
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, copyFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../integrations/deepseek/dsh-plugin-crosspet/lib/index.js'
@@ -29,7 +29,7 @@ function harness() {
       await new Promise((r) => setTimeout(r, 10))
     }
   }
-  return { fire, until, read }
+  return { fire, until, read, dataDir }
 }
 
 test('一轮事件后：会话条目带 client: deepseek，另写 deepseek@deepseek-state.json，主文件不带 client', async () => {
@@ -115,3 +115,12 @@ test('交计划等你批准（exit_plan_mode）：等你回答；点完回去思
   await h.fire('tools/post-execute', { name: 'exit_plan_mode' }, { isError: false })
   await h.until('deepseek-state.json', (v) => v?.pose === 'thinking')
 })
+
+test('共享表在时：exit_plan_mode 仍演 asking（表优先，#78 不丢）', async () => {
+  const h = harness()
+  copyFileSync(new URL('../integrations/pose-map.json', import.meta.url), join(h.dataDir, 'pose-map.json'))
+  const session = { id: 'ds-plan-t', header: {}, requestContext: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }) }
+  await h.fire('session/event', session, { type: 'tool/call', data: { name: 'exit_plan_mode', arguments: {} } })
+  await h.until('deepseek-state.json', (v) => v?.pose === 'asking')
+})
+

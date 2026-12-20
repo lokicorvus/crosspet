@@ -1,6 +1,6 @@
 {
   "rules": [
-    {"match": "equals", "value": ["askuserquestion", "request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify"], "pose": "asking"},
+    {"match": "equals", "value": ["askuserquestion", "request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify", "exit_plan_mode"], "pose": "asking"},
     {"match": "substring", "value": ["image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint"], "pose": "drawing"},
     {"match": "input_substring", "value": "image_gen", "pose": "drawing"},
     {"match": "equals", "value": ["image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"], "pose": "drawing"},
