@@ -163,7 +163,7 @@ class HookModelHostTests(unittest.TestCase):
         self.add_character('glm')
         self.fire('zcode', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
         self.assertEqual(self.read('zcode-host.json')['character'], 'glm')
-        self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
+        self.assertEqual(self.read('glm-state.json')['event'], 'SessionStart')
     # MiniMax Code：宿主名就是角色名（同 qwen），按模型选角色；角色没装（立绘还没导入）时由当前角色来演
     def test_minimax_code_plays_minimax_and_keeps_models_apart(self):
         self.add_character('minimax')
