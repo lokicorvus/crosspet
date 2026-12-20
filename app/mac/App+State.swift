@@ -90,6 +90,9 @@ extension App {
                 followForeground(id, why: "host", via: host) { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front }
             }
         }
+        // 社区插件：事件流增量透传（薄 IO，不做判断）。耗时预算：正常每轮只有几行新事件（<1ms）；
+        // 单轮最多读 256KB（约几 ms），读不完的下一轮 0.3s 后接着读，不拖慢上面的状态轮询。
+        pollPluginEvents()
     }
 
     /// 两端使用网页层同一份优先级；这里只采集前台程序及设置并执行结果。
