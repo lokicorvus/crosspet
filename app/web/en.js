@@ -704,7 +704,7 @@ globalThis.EN =
 "下坏了": "The download was corrupted",
 "硬盘空间不够，还差约 {0#} MB": "Not enough disk space. About {0} MB more is needed",
 "没装上": "Couldn't install it",
-"更新 CrossPet 后才能下{0}": "Update CrossPet to download {0}"
+"更新 CrossPet 后才能下{0}": "Update CrossPet to download {0}",
 "插件": "Plugins",
 "社区插件": "Community plugins",
 "把插件文件夹放进数据目录的 plugins 里，点「刷新」就能看到。启用前请看权限。": "Drop a plugin folder into plugins in the data directory, then hit Refresh. Check its permissions before enabling.",
