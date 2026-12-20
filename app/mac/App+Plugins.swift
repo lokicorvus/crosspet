@@ -145,10 +145,26 @@ extension App {
             forwardCompanionEvent(d["cpe"])   // 主页面自己发的也照转（行为三端一致）
         case "plugin:setEnabled":
             forwardSetEnabled(d["id"], d["on"])   // 设置页开关：转给主 webview（P03）
+        case "plugin:state":
+            storePluginState(d["list"])
         default:
             break   // 未知 plugin:* 子类型：静默忽略（向前兼容）
         }
         return true
+    }
+
+    /// 运行间快照镜像（P1-5）：存内存 + 推设置页 + 薄转发控制台。
+    /// 输入：list —— plugin:state 消息里的快照数组（非数组静默丢弃）。输出：无。
+    /// 副作用：更新 pluginSnapshot；设置页开着则 pushSettings；控制台开着则 devJS 调 pluginDevPush。
+    func storePluginState(_ list: Any?) {
+        guard let rows = list as? [Any] else { return }   // 非数组静默丢弃
+        pluginSnapshot = rows
+        if settingsWeb != nil { pushSettings() }          // 设置页开着：extensions 随设置态带出（pushSettings 见 App+Integrations.swift:166）
+        if devWeb != nil,
+            let data = try? JSONSerialization.data(withJSONObject: ["type": "plugin:state", "list": rows]),
+            let json = String(data: data, encoding: .utf8) {
+             devJS("pluginDevPush(\(json))")               // 控制台开着：薄转发（devJS 见 App+DevConsole.swift:11）
+        }
     }
 
     /// 把旁边桌宠页面产生的事件转给主 webview（U7 最小转发）。

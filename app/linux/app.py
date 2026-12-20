@@ -3616,6 +3616,7 @@ class CrossPetApp:
             "characters": chars_list,
             "updating": self.updating,
             "plugins": plugins_obj,
+            "extensions": {"list": self.plugin_host.snapshot},
         }
         if hotkey_note:
             state["hotkeyNote"] = hotkey_note

@@ -43,6 +43,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var devWeb: WKWebView?
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
+    var pluginSnapshot: [Any] = []   // 社区插件运行间快照镜像（App+Plugins.storePluginState 写，settingsState 读）；主页面是事实源，内存即可
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）
     var defaultNames: [String: String] = [:]   // id → character.json 里的原名（设置页显示占位用）
     var accents: [String: String] = [:]   // id → character.json 的 accent（设置页角色卡底色）

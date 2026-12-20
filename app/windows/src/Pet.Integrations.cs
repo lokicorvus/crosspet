@@ -189,6 +189,7 @@ namespace CrossPet
                     return d;
                 }).ToList(),
                 ["plugins"] = Store.Json.DeserializeObject(pluginStatus),
+                ["extensions"] = new Dictionary<string, object> { ["list"] = pluginSnapshot },
                 ["integrations"] = integrated == null ? null : IntegrationTargets.Select(t => new Dictionary<string, object>
                     { ["id"] = t.id, ["label"] = t.label, ["note"] = t.note, ["installed"] = integrated.Contains(t.id),
                       ["lastSeen"] = SeenAt(SeenKeys.TryGetValue(t.id, out var sk) ? sk : "") is double ts ? (object)(Now - ts) : null }).ToList(),

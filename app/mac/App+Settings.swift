@@ -197,6 +197,7 @@ extension App {
             "skinPacks": skinPacks ?? NSNull(), "skinRows": skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
             "updating": updating,
             "plugins": (try? JSONSerialization.jsonObject(with: Data(pluginStatus.utf8))) ?? [],
+            "extensions": ["list": pluginSnapshot],   // 社区插件运行间快照（settings.html renderPlugins 消费）；与上面的接入清单 plugins 键无关
         ]
         if let r = latestRelease, canSelfUpdate { state["update"] = r.tag }
         if let list = integrated, integrateScript != nil {

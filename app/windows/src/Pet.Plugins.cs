@@ -12,6 +12,7 @@ namespace CrossPet
         // ---------------- 社区插件（阶段 2 最小薄层：只搬数据，不做判断） ----------------
         string pluginScanSig = "";          // 上次报给网页的整份目录指纹：没变就不打扰
         long pluginEventsOffset;            // events.jsonl 已读到的字节偏移（hello 时归零）
+        List<object> pluginSnapshot = new List<object>();   // 运行间快照镜像（StorePluginState 写，Pet.Integrations.SettingsState 读）；主页面是事实源，内存即可
         static string PluginsDir => Path.Combine(Store.Data, "plugins");   // 数据目录常量复用 Store.Data
 
         /// <summary>全量扫描 plugins/ 目录，指纹有变化（或 force）时把整份清单报给网页 pluginHostScan(list)。</summary>
@@ -172,6 +173,9 @@ namespace CrossPet
                     ForwardSetEnabled(m.TryGetValue("id", out var sid) ? sid : null,
                                       m.TryGetValue("on", out var son) ? son : null);
                     break;
+                case "plugin:state":
+                    StorePluginState(m.TryGetValue("list", out var pl) ? pl : null);
+                    break;
                 // 未知 plugin:* 子类型：静默忽略（向前兼容）
             }
             return true;
@@ -195,6 +199,17 @@ namespace CrossPet
             if (!(id is string s && PluginIdOk(s) && on is bool b)) return;   // id 白名单校验（复用 storage 同款正则）；on 必须布尔
             // 传参照现有 Js 桥写法：字符串经 Store.Json.Serialize 转义成带引号的 JSON 字面量，布尔直接内嵌 true/false
             Js($"pluginSetEnabled({Store.Json.Serialize(s)},{(b ? "true" : "false")})");
+        }
+
+        /// <summary>运行间快照镜像（P1-5）：存内存 + 推设置页 + 薄转发控制台。</summary>
+        /// <param name="list">plugin:state 消息里的快照数组；非数组静默丢弃（Json.DeserializeObject 的数组是 List&lt;object&gt;）。</param>
+        /// <returns>无。副作用：更新 pluginSnapshot；PushSettings 内部有窗口守卫（Pet.Settings.cs:192 → settings?.Push()）；dev?.Js 控制台没开时空转。</returns>
+        void StorePluginState(object list)
+        {
+            if (!(list is List<object> rows)) return;   // 非数组静默丢弃
+            pluginSnapshot = rows;
+            PushSettings();                              // 设置页开着才真正推（Pet.Settings.cs:192 → settings?.Push()）
+            dev?.Js($"pluginDevPush({Store.Json.Serialize(new Dictionary<string, object> { ["type"] = "plugin:state", ["list"] = rows })})");
         }
 
         /// <summary>插件 id 合法性（只做路径安全校验）：规范 §3.1 的 [a-z0-9][a-z0-9-]{1,63}，天然排除路径穿越。</summary>

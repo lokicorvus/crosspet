@@ -35,6 +35,7 @@ class PluginHost:
         self.dir = app.root / "plugins"
         self.scan_sig = ""          # 上次报给网页的整份目录指纹：没变就不打扰
         self.events_offset = 0      # events.jsonl 已读到的字节偏移（hello 时归零）
+        self.snapshot: list[Any] = []   # 运行间快照镜像（store_state 写，app.settings_state 读）；主页面是事实源，内存即可
         self._timer: int | None = None
 
     def start(self) -> None:
@@ -200,6 +201,8 @@ class PluginHost:
             self.forward_companion_event(d.get("cpe"))   # 主页面自己发的也照转（行为三端一致）
         elif t == "plugin:setEnabled":
             self.forward_set_enabled(d.get("id"), d.get("on"))   # 设置页开关：转给主 webview（P03）
+        elif t == "plugin:state":
+            self.store_state(d.get("list"))
         # 未知 plugin:* 子类型：静默忽略（向前兼容）
         return True
 
@@ -224,6 +227,19 @@ class PluginHost:
             return   # on 必须布尔，其余类型静默丢弃
         # 传参照现有 js 桥写法：字符串经 json.dumps 转义成带引号的 JSON 字面量，布尔直接内嵌 true/false
         self.app.js(f"pluginSetEnabled({json.dumps(pid)},{'true' if on else 'false'})")
+
+    def store_state(self, rows: Any) -> None:
+        """运行间快照镜像（P1-5）：存内存 + 推设置页 + 薄转发控制台。
+
+        输入：rows —— plugin:state 消息里的快照数组（非数组静默丢弃）。输出：无。
+        副作用：更新 self.snapshot；push_settings 自带窗口守卫；控制台开着才 dev_js。
+        """
+        if not isinstance(rows, list):
+            return   # 非数组静默丢弃
+        self.snapshot = rows
+        self.app.push_settings()   # 设置页没开时 push_settings 自己会 return（app.py:3642-3643）
+        if self.app.dev_web is not None:
+            self.app.dev_js(f"pluginDevPush({json.dumps({'type': 'plugin:state', 'list': rows}, ensure_ascii=False)})")
 
     # ---- storage 代办（运行时必需：沙箱 iframe 没有 localStorage） ----
 
