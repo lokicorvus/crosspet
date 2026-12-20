@@ -1458,7 +1458,7 @@ class CrossPetApp:
                 )
         # 社区插件：事件流增量透传（薄 IO）。耗时预算：正常每轮几行（<1ms）；单轮 ≤256KB（几 ms），
         # 读不完下轮 0.3s 后接着读，不拖慢上面的状态轮询；失败静默。
-        self.plugin_host.poll_events()    
+        self.plugin_host.poll_events()
 
     def follow_event(self, cid: str) -> None:
         self.follow_event_gen += 1

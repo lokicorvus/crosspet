@@ -986,8 +986,8 @@ def antigravity_compacting() -> bool:
         limit = 512000 if "gemini-4" in model else 256000
         used = sum(int(row.get(k) or 0) for k in ("input_tokens", "cache_read_tokens", "output_tokens"))
         return used + added / 4 >= limit * AGY_COMPACT_AT
-      
-      
+
+
 def _pose_rule_match(rule, t):
     """
     判断一条 pose 规则是否命中工具名 t。

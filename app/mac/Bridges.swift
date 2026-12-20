@@ -28,7 +28,7 @@ final class DevBridge: NSObject, WKScriptMessageHandler {
         switch kind {
         case .dev: app?.handleDev(message.body)
         case .settings: app?.handleSettings(message.body)
-                case .pet:
+            case .pet:
             // 来源校验：插件沙箱 iframe 也够得到这个通道，只认主文档（规范 P2-1）
             guard message.frameInfo.isMainFrame else { return }
             app?.handlePet(message.body)
