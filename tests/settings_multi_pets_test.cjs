@@ -477,6 +477,30 @@ const cases = [
     p.push({})
     assert(p.$('sitEvery').value === '45' && p.$('waterEvery').value === '60', '默认值不对：' + p.$('sitEvery').value + ' ' + p.$('waterEvery').value)
   }],
+  ['随机换衣服：模式切换与自定义间隔显示及夹值', p => {
+    const chars = [{ id: 'claude', name: 'Claude', skins: [{ id: 'hoodie', name: '卫衣' }] }, { id: 'gpt', name: 'GPT' }]
+    p.push({ characters: chars, randomOutfit: false })
+    assert(hidden(p.$('randomOutfitModeRow')), '关着时应隐藏时机行')
+    assert(hidden(p.$('randomOutfitMinutesRow')), '关着时应隐藏间隔行')
+    p.push({ characters: chars, randomOutfit: true, randomOutfitMode: 'switch', randomOutfitMinutes: 30 })
+    assert(!hidden(p.$('randomOutfitModeRow')), '开启时应显示时机行')
+    assert(hidden(p.$('randomOutfitMinutesRow')), 'switch 模式应隐藏间隔行')
+    p.$('randomOutfitMode').children[1].onclick()
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'randomOutfitMode', value: 'interval' }), '应发 interval 模式')
+    p.push({ characters: chars, randomOutfit: true, randomOutfitMode: 'interval', randomOutfitMinutes: 20 })
+    assert(!hidden(p.$('randomOutfitMinutesRow')), 'interval 模式应显示间隔行')
+    assert(p.$('randomOutfitMinutes').value === '20', '间隔应按 state 显示 20')
+    p.$('randomOutfitMinutes').value = '2'; p.$('randomOutfitMinutes').onchange()
+    assert(p.$('randomOutfitMinutes').value === '5', '下限应夹为 5')
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'randomOutfitMinutes', value: 5 }), '应发归一化后的 5')
+    p.$('randomOutfitMinutes').value = '9999'; p.$('randomOutfitMinutes').onchange()
+    assert(p.$('randomOutfitMinutes').value === '1440', '上限应夹为 1440')
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'randomOutfitMinutes', value: 1440 }), '应发归一化后的 1440')
+    p.$('randomOutfitMinutes').value = 'abc'; p.$('randomOutfitMinutes').onchange()
+    assert(p.$('randomOutfitMinutes').value === '30', '非法值应回退 30')
+    p.ctx.goSetting({ tab: 'character', key: 'randomOutfitMinutes' })
+    assert(p.$('randomOutfitMinutesRow').classList.contains('flash'), 'goSetting 应高亮间隔行')
+  }],
 ]
 
 if (require.main !== module) module.exports = { makePage, click, hidden }   // skin_packs_page_test.cjs 也用这套假页面

@@ -220,6 +220,18 @@ const cases = [
     e.run(`peakSkins = {}; setRandomOutfit(false); setCharacter('gemini')`); await e.advance(30000)
     assert(wears().length === 2, 'changed with the switch off')
   }],
+  ['random_outfit_interval_mode_changes_on_timer', async e => {
+    e.run(`init(${JSON.stringify(withGemini())})`)
+    e.run(`setCharacter('gpt', true)`); await e.advance(1000)
+    e.run(`manifest.characters.gpt.skinIds = ['x-gpt']; delete manifest.characters.gpt.skin; setRandomOutfit(true, 'interval', 5)`)
+    const wears = () => e.msgs().filter(m => m.wear).map(m => m.wear)
+    await e.advance(4000)
+    assert(wears().length === 0, 'interval mode rolled on startup: ' + JSON.stringify(wears()))
+    await e.advance(4 * 60000)
+    assert(wears().length === 0, 'interval mode rolled too early: ' + JSON.stringify(wears()))
+    await e.advance(70000)
+    assert(wears().length === 1 && wears()[0].id === 'gpt' && wears()[0].skin === 'x-gpt', 'interval mode did not roll at 5 min: ' + JSON.stringify(wears()))
+  }],
   ['reset_notice_is_not_used_up_on_the_fading_stage', async e => {
     e.run(`resets.gpt.on = true; resets.gpt.data = CodexResets.parse({data:{scheduled_reset:{id:'r1', announced_at:new Date(Date.now()-60000).toISOString(), scheduled_for:new Date(Date.now()+3600000).toISOString()}}}); announceReset()`)
     await e.advance(2800)

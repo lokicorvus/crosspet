@@ -165,6 +165,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 .hidden { display: none !important; }
 /* 多桌宠（角色页）：开关下面的两个选项缩进一点；单选按钮 */
 .item.indent { padding-left: 28px; }
+#randomOutfitMinutes { width: 72px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); color: var(--ink); font: inherit; }
 #appTargetRow { flex-wrap: wrap; }
 #appTargetRow .label { flex: 1 1 172px; }
 #appTargetRow .choices { margin-left: auto; max-width: 100%; flex-wrap: nowrap; color: var(--muted); }
@@ -268,6 +269,10 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
   <h2>自动换衣服</h2>
   <div class="item" id="randomOutfitRow"><div class="label">随机换衣服<small>她退场后换一套，下次出来就是新的<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">对所有角色生效，只从已经下载的衣服里挑。你手动换的会一直穿到她退场；设了峰谷换装的角色按峰谷换</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="randomOutfit"><span></span></label></div></div>
+  <div class="item indent" id="randomOutfitModeRow"><div class="label">随机时机<small>定时随机按自定义间隔自动换装；设了峰谷换装的角色仍按峰谷换</small></div>
+    <div class="ctl"><div class="seg" id="randomOutfitMode" data-key="randomOutfitMode"><button data-v="switch">启动与切换时</button><button data-v="interval">定时随机</button></div></div></div>
+  <div class="item indent" id="randomOutfitMinutesRow"><div class="label">换装间隔<small>每过这么多分钟随机换一套（5–1440 分钟）</small></div>
+    <div class="ctl"><input type="number" id="randomOutfitMinutes" data-key="randomOutfitMinutes" min="5" max="1440" step="5" aria-label="换装间隔"><span>分钟</span></div></div>
   <div id="peakOutfits"></div>
 </div>
 
@@ -451,6 +456,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="whats-new.js"></script>
 <script src="qq-group.js"></script>
 <script src="peak-hours.js"></script>
+<script src="random-outfit.js"></script>
 <script src="character-cards.js"></script>
 <script src="skin-packs.js"></script>
 <script src="friendship.js"></script>
@@ -654,7 +660,12 @@ function setState(s) {
   renderHero(s); preview(s.size, text)
   for (const b of $('appClick').children) b.classList.toggle('on', b.dataset.v === (s.appClick || 'double'))
   renderAppTarget()
-  for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
+  for (const el of document.querySelectorAll('input[type="checkbox"][data-key]')) el.checked = !!s[el.dataset.key]
+  const roMode = RandomOutfit.normalizeMode(s.randomOutfitMode)
+  for (const b of $('randomOutfitMode').children) b.classList.toggle('on', b.dataset.v === roMode)
+  if (document.activeElement !== $('randomOutfitMinutes')) $('randomOutfitMinutes').value = String(RandomOutfit.normalizeMinutes(s.randomOutfitMinutes))
+  $('randomOutfitModeRow').classList.toggle('hidden', !s.randomOutfit)
+  $('randomOutfitMinutesRow').classList.toggle('hidden', !s.randomOutfit || roMode !== 'interval')
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
   for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
   for (const b of $('peakStyle').children) b.classList.toggle('on', b.dataset.v === s.peakStyle)
@@ -1068,7 +1079,13 @@ $('appTarget').onchange = () => {
 }
 for (const b of $('appClick').children) b.onclick = () => post({ cmd: 'set', key: 'appClick', value: b.dataset.v })
 $('hermesFallback').onchange = () => post({ cmd: 'set', key: 'hermesFallback', value: $('hermesFallback').value })
-for (const el of document.querySelectorAll('input[data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
+for (const el of document.querySelectorAll('input[type="checkbox"][data-key]')) el.onchange = () => post({ cmd: 'set', key: el.dataset.key, value: el.checked })
+for (const b of $('randomOutfitMode').children) b.onclick = () => post({ cmd: 'set', key: 'randomOutfitMode', value: b.dataset.v })
+$('randomOutfitMinutes').onchange = () => {
+  const v = RandomOutfit.normalizeMinutes($('randomOutfitMinutes').value)
+  $('randomOutfitMinutes').value = String(v)
+  post({ cmd: 'set', key: 'randomOutfitMinutes', value: v })
+}
 for (const b of $('aura').children) b.onclick = () => post({ cmd: 'set', key: 'aura', value: b.dataset.v })
 for (const b of $('peakStyle').children) b.onclick = () => post({ cmd: 'set', key: 'peakStyle', value: b.dataset.v })
 for (const b of $('quotaStyle').children) b.onclick = () => post({ cmd: 'set', key: 'quotaStyle', value: b.dataset.v })

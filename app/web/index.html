@@ -924,13 +924,18 @@ peakTick()
 // ---- 随机换衣服（设置里「随机换衣服」，默认关；判断在 random-outfit.js）----
 // 趁她不在桌面上时悄悄换好，下次出来就是新的一套：不会当着你的面换来换去，你手动挑的也能一直穿到她退场。
 // 启动时正站着的那只换一次（上次退出时来不及换）。只从已经下载的里面挑；设了峰谷换装的角色归峰谷管
-let randomOutfit = false, outfitStage = RandomOutfit.fresh()
-function setRandomOutfit(on) {
+let randomOutfit = false, randomOutfitMode = RandomOutfit.DEFAULT_MODE, randomOutfitMinutes = RandomOutfit.DEFAULT_MINUTES
+let outfitStage = RandomOutfit.fresh(), outfitIntervalAt = Date.now()
+function setRandomOutfit(on, mode, minutes) {
   if (role !== 'main') return
   const startup = setRandomOutfit.called !== true
   setRandomOutfit.called = true
-  randomOutfit = !!on; outfitStage = RandomOutfit.fresh()
-  if (startup && randomOutfit) setTimeout(() => { if (randomOutfit && !peakBusy()) rollOutfit(mainCharacter()) }, 1800)   // 同峰谷换装：等角色恢复好
+  randomOutfit = !!on
+  if (mode !== undefined) randomOutfitMode = RandomOutfit.normalizeMode(mode)
+  if (minutes !== undefined) randomOutfitMinutes = RandomOutfit.normalizeMinutes(minutes)
+  outfitStage = RandomOutfit.fresh()
+  outfitIntervalAt = Date.now()
+  if (startup && randomOutfit && randomOutfitMode === 'switch') setTimeout(() => { if (randomOutfit && randomOutfitMode === 'switch' && !peakBusy()) rollOutfit(mainCharacter()) }, 1800)   // 同峰谷换装：等角色恢复好
 }
 function rollOutfit(id) {
   if (peakSkins?.[id] && Object.keys(peakSkins[id]).length) return
@@ -939,6 +944,14 @@ function rollOutfit(id) {
 }
 setInterval(() => {
   if (role !== 'main' || !randomOutfit || !manifest || egg || characterTimer || devActive) return
+  if (randomOutfitMode === 'interval') {
+    const now = Date.now()
+    if (RandomOutfit.intervalDue(outfitIntervalAt, now, randomOutfitMinutes)) {
+      outfitIntervalAt = now
+      if (!peakBusy()) rollOutfit(mainCharacter())
+    }
+    return
+  }
   const onStage = [charId, mainCharacter(), ...(companionsState?.pets || []).map(p => p.character)].filter(Boolean)
   const r = RandomOutfit.step(outfitStage, onStage, Date.now())
   outfitStage = r.state
