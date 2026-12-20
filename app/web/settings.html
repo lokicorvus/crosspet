@@ -101,7 +101,10 @@
 .fb-done b { font-size: 16px; }
 .fb-done p { margin: 3px 0 14px; color: var(--muted); }
 .item { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 46px; }
-.item + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+/* 改为：选择器末尾追加 #pluginsCard > .item:first-of-type::before */
+.item + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before, #pluginsCard > .item:first-of-type::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+/* 插件页空状态：居中、小字、灰色 */
+.plugin-empty { text-align: center; color: var(--muted); font-size: 12px; margin: 0; padding: 18px 16px; }
 /* 行收起时先留着，脚本播完再藏 */
 .item.hidden.leaving { display: flex !important; }
 .more.hidden.leaving { display: block !important; }
@@ -419,7 +422,6 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 
 <div class="card" data-tab="plugins" id="pluginsCard">
   <h2>社区插件</h2>
-  <p class="hint">把插件文件夹放进数据目录的 plugins 里，点「刷新」就能看到。启用前请看权限。</p>
   <div class="item"><div class="label">插件列表<small>启用后才运行；最多同时启用 8 个</small></div>
     <div class="ctl"><button id="pluginRescan">刷新</button></div></div>
   <div id="pluginList"></div>
