@@ -3029,11 +3029,22 @@ class CrossPetApp:
             for cid in self.character_ids:
                 cname = self.display_names.get(cid, cid)
                 skins = self.skin_choices.get(cid) or []
-                outfits = [("", f"{cname} · {self.base_outfit.get(cid) or '原版'}")] + [(s[0], f"{cname} · {s[1]}") for s in skins] if skins else [("", cname)]
-                for sid, title in outfits:
-                    it = Gtk.CheckMenuItem(label=title)
-                    it.set_active(cid == self.current_id and worn.get(cid, "") == sid)
-                    it.connect("activate", lambda _i, c=cid, s=sid: self._menu_switch_character(c, s))
+                if skins:
+                    char_item = Gtk.CheckMenuItem(label=cname)
+                    char_item.set_active(cid == self.current_id)
+                    outfit_sub = Gtk.Menu()
+                    outfits = [("", self.base_outfit.get(cid) or "原版")] + skins
+                    for sid, title in outfits:
+                        it = Gtk.CheckMenuItem(label=title)
+                        it.set_active(cid == self.current_id and worn.get(cid, "") == sid)
+                        it.connect("activate", lambda _i, c=cid, s=sid: self._menu_switch_character(c, s))
+                        outfit_sub.append(it)
+                    char_item.set_submenu(outfit_sub)
+                    sub.append(char_item)
+                else:
+                    it = Gtk.CheckMenuItem(label=cname)
+                    it.set_active(cid == self.current_id)
+                    it.connect("activate", lambda _i, c=cid: self._menu_switch_character(c, ""))
                     sub.append(it)
             sub.append(Gtk.SeparatorMenuItem())
             cards_item = Gtk.MenuItem(label="看图选…")
