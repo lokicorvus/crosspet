@@ -1255,7 +1255,9 @@ _CPE_DATA_WHITELIST = {"tools", "big", "via", "source", "model", "reason"}  # da
 _cpe_seq = 0  # 进程内自增序号
 
 
-def _append_cpe(raw, host, client, character, pose="", tool="", session="", turn="", model="", ok=None, data=None):
+def _append_cpe(raw, host, client, character, 
+                pose="", tool="", session="", turn="",
+                model="", ok=None, data=None, name=None):
     """
     内联版 CPE 追加（同 integrations/cpe.py）。写 <state_dir>/events.jsonl，加锁、滚动 400、异常静默。
     :param raw: 原始事件名。
@@ -1269,10 +1271,11 @@ def _append_cpe(raw, host, client, character, pose="", tool="", session="", turn
     :param model: model 元数据（可空）。
     :param ok: 成败（None=省略）。
     :param data: 附加字段 dict。
+    :param name: 事件流里 name 字段（可空，默认取 raw）。
     :return: bool——成功追加 True；未知事件 / 锁超时 / 任何写入异常 False（绝不抛错）。
     :side_effect: 追加一行 JSONL；session 哈希化；data 按白名单过滤。"""
     global _cpe_seq
-    cname = _CPE_MAP.get(raw)          # 未知事件名不进流
+    cname = name or _CPE_MAP.get(raw)          # 未知事件名不进流
     if not cname:
         return False
     try:
@@ -1327,23 +1330,35 @@ def write_state(path: Path, data: dict) -> None:
 if pose:
     write_state(state_dir / f"{character}-state.json", state)
     # 统一事件流：主状态写成功、且上面所有丢弃检查（turn_gate/session-restart）都通过后才追加
-    # state 字典（:1014）已有 pose/event/tool/ts/host/session/turn，直接取用；session 哈希化在 _append_cpe 内做。
+    # state 字典（:1194）已有 pose/event/tool/ts/host/session/turn，直接取用；session 哈希化在 _append_cpe 内做。
     try:
+        # CPE 统一名在这里集中决定，pose 分支只管显示、不碰事件流。
+        # 默认按原始事件查词表（StopFailure/Interrupt→Stop 这类显示改写不改语义）；
+        # 只有两处语义例外：
+        #   Antigravity 无压缩钩子，PreInvocation 被推断成压缩 → compactStart
+        #   手动 /compact 收尾（PostCompact→Stop）= 本轮结束 → turnEnd（与 claude-code mod、cursor 桥一致）
+        _name = None
+        if cpe_raw == "PreInvocation" and name == "PreCompact":
+            _name = "session.compactStart"
+        elif cpe_raw == "PostCompact" and name == "Stop":
+            _name = "session.turnEnd"
+
         _ok, _data = None, None
-        if cpe_raw in ("PostToolUse", "AfterTool"):         # 工具结束：成败按 tool_failed() 取反
+        if cpe_raw in ("PostToolUse", "AfterTool"):
             _ok = not tool_failed()
         elif cpe_raw in ("PostToolUseFailure", "StopFailure"):
-            _ok = False                                     # 工具/轮次失败
-        elif cpe_raw in ("Stop", "AfterAgent"):
-            _ok = True                                      # 正常收尾
-        if cpe_raw in ("Stop", "AfterAgent"):               # turnEnd 带本轮工具数与「大活」标记
+            _ok = False
+        elif cpe_raw in ("Stop", "AfterAgent") or _name == "session.turnEnd":
+            _ok = True
+        if cpe_raw in ("Stop", "AfterAgent") or _name == "session.turnEnd":
             _data = {"tools": cpe_turn_tools, "big": cpe_turn_tools >= BIG_JOB_TOOLS}
+
         _append_cpe(cpe_raw, host=state.get("host", ""), client=client, character=character,
                     pose=state.get("pose") or "", tool=state.get("tool") or "",
                     session=state.get("session") or "", turn=state.get("turn") or "",
-                    model=str(event.get("model") or ""), ok=_ok, data=_data)
+                    model=str(event.get("model") or ""), name=_name, ok=_ok, data=_data)
     except Exception:
-        pass                                                # 事件流写不了不能影响状态文件与钩子本身
+        pass
     # 另外按客户端写一份（多桌宠时额外那只读它）：不管桌宠开没开多桌宠都写，钩子不知道设置。
     # 这份是附加的，写不了只记一笔，主文件已经写好了，不能因为它让钩子报错
     if client_state:
