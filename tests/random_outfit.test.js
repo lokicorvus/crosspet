@@ -39,3 +39,29 @@ test('step：一起解散时一次换一个；同一个角色站着两只只算�
   for (const t of [20000, 25000, 30000]) { r = R.step(r.state, ['gpt'], t); got.push(r.roll) }
   assert.deepStrictEqual(got, ['glm', 'kimi', null])
 })
+
+test('normalizeMode：仅接受 interval，其余回退 switch', () => {
+  assert.strictEqual(R.normalizeMode('interval'), 'interval')
+  assert.strictEqual(R.normalizeMode('switch'), 'switch')
+  assert.strictEqual(R.normalizeMode(undefined), 'switch')
+  assert.strictEqual(R.normalizeMode('unknown'), 'switch')
+})
+
+test('normalizeMinutes：夹在 5–1440 分钟，非法值回退 30', () => {
+  assert.strictEqual(R.normalizeMinutes(undefined), 30)
+  assert.strictEqual(R.normalizeMinutes('abc'), 30)
+  assert.strictEqual(R.normalizeMinutes(NaN), 30)
+  assert.strictEqual(R.normalizeMinutes(0), 5)
+  assert.strictEqual(R.normalizeMinutes(2), 5)
+  assert.strictEqual(R.normalizeMinutes(45.4), 45)
+  assert.strictEqual(R.normalizeMinutes('60'), 60)
+  assert.strictEqual(R.normalizeMinutes(5000), 1440)
+})
+
+test('intervalDue：达到归一化后的间隔才触发', () => {
+  assert.strictEqual(R.intervalDue(0, 29 * 60000, 30), false)
+  assert.strictEqual(R.intervalDue(0, 30 * 60000, 30), true)
+  assert.strictEqual(R.intervalDue(1000, 1000 + 5 * 60000 - 1, 1), false)
+  assert.strictEqual(R.intervalDue(1000, 1000 + 5 * 60000, 1), true)
+  assert.strictEqual(R.intervalDue(0, 30 * 60000, 'invalid'), true)
+})
