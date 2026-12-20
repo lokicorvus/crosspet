@@ -105,7 +105,7 @@ namespace CrossPet
             var run = Task.Run(async () =>
             {
                 try { await before.ConfigureAwait(false); } catch { }
-                return await PackStore.DownloadAsync(packHttp, PackBase(Repo), req, Store.Data,
+                return await PackStore.DownloadAsync(packHttp, PackBase(Repo), req, req.Kind == "cards" ? Store.CardsRoot : Store.Data,
                     (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item2.Token, short_: n => need = n).ConfigureAwait(false);
             });
             packTasks[kind] = run;

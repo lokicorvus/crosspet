@@ -16,6 +16,8 @@ namespace CrossPet
         public static readonly string State = Env("CROSSPET_STATE_DIR") ?? Path.Combine(Data, "state");
         public static readonly string Codex = Env("CODEX_HOME") ??
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
+        /// <summary>卡册卡图的根目录（下面是 cards\&lt;弹&gt;\）：默认跟着程序走，放在安装目录，不占 C 盘的用户目录。</summary>
+        public static readonly string CardsRoot = Env("CROSSPET_CARDS_DIR") ?? Install;
         public static string Characters => Path.Combine(Data, "characters");
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
         public static string AppMap => Path.Combine(Data, "windows-apps.json");
