@@ -24,13 +24,11 @@ namespace CrossPet
                 try
                 {
                     if (e.Request.Method != "GET" && e.Request.Method != "HEAD") { e.Response = Reply(core, 405, "Method Not Allowed"); return; }
-                    // /characters/… 是立绘，/cards/… 是卡册的卡图（CardPath）；别的一律不给
-                    string file, mime;
-                    if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime)
-                        && !CardPath.TryResolve(Store.Data, uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
+                    // /characters/… 是立绘，/cards/… 是卡册的卡图（CardPath），/plugins/… 是社区插件（PluginPath）；别的一律不给
                     string file, mime;
                     var isPlugin = false;
-                    if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime))
+                    if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime)
+                        && !CardPath.TryResolve(Store.Data, uri.AbsolutePath, out file, out mime))
                     {
                         // 社区插件：/plugins/… 交给 PluginPath 解析（数据目录\plugins；拒 data.json、防穿越，见 Pet.Plugins.cs）
                         if (!PluginPath.TryResolve(Path.Combine(Store.Data, "plugins"), uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
