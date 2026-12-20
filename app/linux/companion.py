@@ -174,6 +174,10 @@ class Companion:
             self.app.js(f"friendEvent({_js_quote(self.character)}, 'sleep')")
         if d.get("gone") is True:
             self.close()
+        # 社区插件（U7 最小转发）：她页面里产生的桌宠事件经主桌宠页面汇总给插件运行时。
+        # 来源已由 window.py 的主文档闸保证（插件 iframe 发不进来）。
+        if d.get("type") == "plugin:companionEvent":
+            self.app.plugin_host.forward_companion_event(d.get("cpe"))
 
     def update(self, pet: dict[str, Any]) -> None:
         new_key = str(pet.get("key") or self.key)
