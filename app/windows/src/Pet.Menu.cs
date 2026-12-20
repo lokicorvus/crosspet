@@ -43,6 +43,8 @@ namespace CrossPet
             menu.Items.Add(Item("摸摸头", () => Js("handleClick('pat')")));
             menu.Items.Add(Item("戳一下", () => Js("handleClick('poke')")));
             menu.Items.Add(Item("我们的小本子", OpenOwnNotebook));
+            menu.Items.Add(Item(cardsBadge ? "卡册 ●" : "卡册", () => OpenCards(false)));
+            _ = RefreshCardsBadge();
             var eggItem = Item("召唤彩蛋", () => Js("playEgg(true)"));
             eggItem.Enabled = eggAllowed;   // 有别的桌宠在场时不演彩蛋（页面发 eggAllowed:false）
             menu.Items.Add(eggItem);
@@ -64,7 +66,7 @@ namespace CrossPet
                 }
                 menu.Items.Add(call);
             }
-            if (CodexResets && current == "gpt") menu.Items.Add(Item("会重置吗？", () => Js("askReset()")));   // 只有 GPT 有这个需求
+            if ((CodexResets && current == "gpt") || (GeminiResets && current == "gemini")) menu.Items.Add(Item("会重置吗？", () => Js("askReset()")));
             Sep();
             // 右键直接换（用户要回来的）：一项一套，有别的衣服（皮肤）的角色展开成几项：「DeepSeek · 女仆装」「DeepSeek · Claude 卫衣」。
             // 最下面「看图选…」打开角色窗口（卡片墙）
@@ -78,10 +80,10 @@ namespace CrossPet
                     {
                         var worn = Store.Skins != null && Store.Skins.TryGetValue(id, out var w) ? w as string ?? "" : "";
                         var baseName = Store.BaseOutfit.TryGetValue(id, out var bo) && bo != null ? bo : "原版";
-                        switchTo.DropDownItems.Add(Item($"{name} · {baseName}", () => { Wear(cid, ""); SwitchTo(cid, "skin", ""); }, cid == current && worn == ""));
-                        foreach (var (sid, sname) in skins) { var k = sid; switchTo.DropDownItems.Add(Item($"{name} · {sname}", () => { Wear(cid, k); SwitchTo(cid, "skin", k); }, cid == current && worn == k)); }
+                        switchTo.DropDownItems.Add(Item($"{name} · {baseName}", () => { PickedByHand(); Wear(cid, ""); SwitchTo(cid, "skin", ""); }, cid == current && worn == ""));
+                        foreach (var (sid, sname) in skins) { var k = sid; switchTo.DropDownItems.Add(Item($"{name} · {sname}", () => { PickedByHand(); Wear(cid, k); SwitchTo(cid, "skin", k); }, cid == current && worn == k)); }
                     }
-                    else switchTo.DropDownItems.Add(Item(name, () => SwitchTo(cid, "manual", "menu"), cid == current));
+                    else switchTo.DropDownItems.Add(Item(name, () => { PickedByHand(); SwitchTo(cid, "manual", "menu"); }, cid == current));
                 }
                 switchTo.DropDownItems.Add(new Forms.ToolStripSeparator());
                 switchTo.DropDownItems.Add(Item("看图选…", OpenCharacterWindow));
@@ -100,6 +102,7 @@ namespace CrossPet
             if (developer)
             {
                 menu.Items.Add(Item("开发者控制台…", OpenDev));
+                menu.Items.Add(Item("卡册（测试模式）", () => OpenCards(true)));   // 包和星屑不限、另存测试存档
                 menu.Items.Add(Item("测试渲染失败并重启…", () =>
                 {
                     if (MessageBox.Show("这会主动触发渲染失败的恢复流程，桌宠及设置窗口会关闭，然后尝试自动重开。是否继续？",

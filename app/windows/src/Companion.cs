@@ -31,11 +31,11 @@ namespace CrossPet
         readonly Dispatcher ui = Dispatcher.CurrentDispatcher;
         IntPtr hwnd;
         bool ready, leaving, closed;
+        internal CoreWebView2 OpenPage => ready && !closed && !leaving && !parked ? web?.CoreWebView2 : null;
         bool parked;     // 屏幕外先备着（Pet.PrepareCompanions）：页面藏着，Adopt 时才挪到位置、噗一下出来
         public bool Warm { get; private set; }   // 备好了：页面加载完、第一下画面也画过了（那一下会卡住界面）
         int crashes;   // 网页进程崩了几次
         public (string pose, DateTime at)? LastPose;   // 她最近一次状态（贴边时判断跑不跑出来）
-        readonly List<DispatcherTimer> timers = new List<DispatcherTimer>();
 
         // 尺寸：画布（网页 CSS 尺寸）× 人物大小，和主桌宠一样由网页 setSizes 算
         double pageW, pageH, pageFoot, shownFootPx;
@@ -81,22 +81,13 @@ namespace CrossPet
                 SaveOrigin();   // 走了以后这个客户端又干活：回到这里出现
                 SyncWithMain();
             };
-            Every(250, () => _ = UpdateHitRects());
-            Every(80, UpdateDockHover);
-            Host.DpiChanged += (_, __) => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { lastHitRects = null; dockCut.Clear(); ApplySizes(Pet.Anchor.Feet); }));
+            Host.WatchPointer(() => _ = UpdateHitRects(), UpdateDockHover);
+            Host.MonitorScaleChanged += () => ui.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { lastHitRects = null; dockCut.Clear(); ApplySizes(Pet.Anchor.Feet); }));
             Host.Load += async (_, __) => await InitWeb(env);
             Host.Show();
         }
 
         static string Str(IDictionary<string, object> d, string k) => d.TryGetValue(k, out var v) ? v as string : null;
-
-        void Every(int ms, Action a)
-        {
-            var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
-            t.Tick += (_, __) => { if (closed) return; try { a(); } catch (Exception e) { Store.Log("额外桌宠定时任务出错: " + e.Message); } };
-            t.Start();
-            timers.Add(t);
-        }
 
         // ---------------- 网页 ----------------
 
@@ -107,7 +98,6 @@ namespace CrossPet
                 await web.EnsureCoreWebView2Async(env);
                 if (closed) return;
                 var core = web.CoreWebView2;
-                Pet.Map(core);
                 core.NavigationStarting += (_, a) => { if (!a.Cancel) ready = false; };
                 core.Settings.AreDefaultContextMenusEnabled = false;
                 core.Settings.AreDevToolsEnabled = false;
@@ -124,7 +114,7 @@ namespace CrossPet
                     // 一定先 setRole 再 init / setCharacter（同一段脚本里按顺序跑）：不然页面按主桌宠演登场招呼，会写共用的 crosspet-greeted
                     // setCharacter 不 quiet：「噗」一下出现，说一句登场招呼
                     // 备着的：init 按 roleInfo.parked 悄悄换上、整页藏着（不发 setCharacter，不然会噗一下说话）
-                    Js($"setPointerBridge(true); setRole('companion', {RoleInfoJson}); init({pet.ManifestJson}); {pet.CompanionLookJs}" + (parked ? "" : $"; setCharacter({Pet.Q(Character)})"));
+                    Js($"window.opener = null; setPointerBridge(true); setRole('companion', {RoleInfoJson}); init({pet.ManifestJson}); {pet.CompanionLookJs}" + (parked ? "" : $"; setCharacter({Pet.Q(Character)})"));
                     ApplySizes(Pet.Anchor.Corner);
                     if (parked) { Pet.After(WarmMs, () => Warm = true); return; }
                     UpdatePageHidden();
@@ -138,7 +128,7 @@ namespace CrossPet
                     try { if (Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m) HandleMessage(m, a.Source); }
                     catch { }
                 };
-                core.Navigate(Store.PageUrl("index.html"));
+                await pet.OpenCompanionPage(core, () => closed, pet.CompanionOpener());
             }
             catch (Exception e) { Store.Log("额外桌宠网页初始化失败: " + e.Message); Close(); }
         }
@@ -149,6 +139,7 @@ namespace CrossPet
         {
             if (closed || kind == CoreWebView2ProcessFailedKind.GpuProcessExited) return;
             ready = false;
+            if (kind == CoreWebView2ProcessFailedKind.RenderProcessExited) pet.UseSeparatePages();
             if (kind == CoreWebView2ProcessFailedKind.BrowserProcessExited || ++crashes > 3) { Close(); return; }
             try { web.CoreWebView2?.Reload(); } catch { Close(); }
         }
@@ -221,6 +212,8 @@ namespace CrossPet
                 else if (pointer == "menu") ui.BeginInvoke(new Action(ShowMenu));
                 return;
             }
+
+            if (m.TryGetValue("openCards", out var oc) && oc is bool ocb && ocb) { pet.OpenCards(false); return; }   // 点了她头顶的卡包
             // 社区插件（U7 最小转发）：她页面里产生的桌宠事件经主桌宠页面汇总给插件运行时。
             // 只认主文档来源：companion 里的插件沙箱 iframe 也够得到 chrome.webview，不能让它冒充。
             if (m.TryGetValue("type", out var pt) && pt as string == "plugin:companionEvent"
@@ -280,8 +273,6 @@ namespace CrossPet
             if (closed) return;
             closed = true;
             ready = false;
-            foreach (var t in timers) t.Stop();
-            timers.Clear();
             slideTimer?.Stop();
             openMenu?.Close();
             if (pet.NotebookOwner == Id) pet.CloseNotebook();   // 她的小本子跟着收起
@@ -312,16 +303,16 @@ namespace CrossPet
             if (hwnd == IntPtr.Zero || closed || (!force && Key.EndsWith("@gather"))) return;
             Native.GetWindowRect(hwnd, out var r);
             Store.Settings[OriginKey] = new Dictionary<string, object> { ["x"] = r.Left, ["y"] = r.Top };
-            Store.SaveSettings();
+            Store.ScheduleSettingsSave();
         }
 
         // ---------------- 能点到的区域（和主桌宠的 UpdateHitRects 一样） ----------------
         string lastHitRects;
         async Task UpdateHitRects()
         {
-            if (!ready || closed || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
+            if (!ready || closed || Host.ForcePassThrough || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
             var json = await Eval("hitRects()");
-            if (closed || json == lastHitRects || json == "null") return;
+            if (closed || !ready || Host.ForcePassThrough || json == lastHitRects || json == "null") return;
             lastHitRects = json;
             if (!(Store.Json.DeserializeObject(Store.Json.Deserialize<string>(json)) is object[] list)) return;
             var zoom = (double)Host.Width / pageW;   // 画布坐标 → 窗口里的物理像素
@@ -375,6 +366,7 @@ namespace CrossPet
             Add("我们的小本子", () => pet.OpenNotebook(Character, Host.Bounds, Host.DpiScale, Id));   // 这只的角色的
             // 让她先回去：交给主桌宠页面判（她这个客户端开始新的一轮活之前不再出现），页面再发 companionLeave 让她走
             Add("让她先回去", () => pet.Js($"sendHome({Pet.Q(Id)})"));
+            if (Quota && ((Pet.CodexResets && Character == "gpt") || (Pet.GeminiResets && Character == "gemini"))) Add("会重置吗？", () => Js("askReset()"));
             // 换衣服：这个角色有别的衣服（皮肤）时列出来，原版排第一。衣服按角色记，同一个角色的几只一起换（Pet.Wear）
             if (Store.SkinChoices.TryGetValue(Character, out var skins) && skins.Count > 0)
             {
@@ -386,7 +378,7 @@ namespace CrossPet
                 {
                     var k = sid;
                     var i = new Forms.ToolStripMenuItem(sname) { Checked = worn == k };
-                    i.Click += (_, __) => { try { pet.Wear(ch, k); } catch (Exception e) { Store.Log("菜单出错: " + e); } };
+                    i.Click += (_, __) => { try { pet.PickedByHand(); pet.Wear(ch, k); } catch (Exception e) { Store.Log("菜单出错: " + e); } };
                     outfit.DropDownItems.Add(i);
                 }
                 menu.Items.Add(outfit);
@@ -455,7 +447,14 @@ namespace CrossPet
         static bool MenuCovers(Forms.ToolStripDropDown d, System.Drawing.Point p) =>
             d.Visible && (d.Bounds.Contains(p) || d.Items.OfType<Forms.ToolStripDropDownItem>().Any(i => i.HasDropDownItems && MenuCovers(i.DropDown, p)));
 
-        public void UpdatePageHidden() => Js($"setPageHidden({(pet.Concealed || pet.SessionLocked ? "true" : "false")})");
+        public void UpdatePageHidden()
+        {
+            if (closed) return;
+            bool hidden = parked || pet.Concealed || pet.SessionLocked;
+            Host.ForcePassThrough = hidden;
+            Js($"setPageHidden({(hidden ? "true" : "false")})");
+            if (!hidden && !concealedShown) _ = UpdateHitRects();   // 正在恢复时由 SyncWithMain 露出窗口后量
+        }
 
         /// <summary>重新放到最顶层（主桌宠 Raise 时一起）</summary>
         public void Raise() { if (!closed && !concealedShown && Host.Topmost && hwnd != IntPtr.Zero) Native.BringToTop(hwnd); }
@@ -486,7 +485,7 @@ namespace CrossPet
             if (hidden != concealedShown)
             {
                 concealedShown = hidden;
-                Host.ForcePassThrough = hidden;
+                Host.ForcePassThrough = hidden || pet.SessionLocked;
                 if (hidden) { openMenu?.Close(); Host.SetVisible(false); Native.DropFromTop(hwnd); }
                 else { Host.SetVisible(true); Raise(); }
                 UpdatePageHidden();

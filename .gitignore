@@ -15,4 +15,9 @@ art/任务/*/成品/
 art/任务/*/对比.html
 art/任务/*/缩略图/
 art/原图/
+# 本机 Claude 接手材料和对话分工，不上传
+/本地交接/
+# 抽卡卡图成品不进 git（art/README.md「抽卡卡图」）
+art/抽卡/*/成品/
 .vscode
+

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -14,7 +15,7 @@ import urllib.error
 import urllib.request
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Sequence
+from typing import Any, Callable, NamedTuple, Sequence
 
 
 def _round_half_away_from_zero(val: float) -> int:
@@ -226,6 +227,27 @@ class CodexQuotaSource:
         return p
 
 
+class AgyService(NamedTuple):
+    """Antigravity 的本机服务。端口 None = 文件里没写、或者写的 0（没开）；token 空 = 进程在，但找不到令牌。"""
+
+    pid: int
+    token: str
+    https: int | None = None
+    http: int | None = None
+    version: str = ""
+    source: str = "daemon 文件"
+
+    @property
+    def note(self) -> str:
+        ver = f"，Antigravity {self.version}" if self.version else ""
+        return f"找到服务进程（令牌来自{self.source}{ver}）" if self.token else "找到服务进程，但 daemon/hub_*.json 和启动参数里都没有令牌"
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *_args: Any, **_kwargs: Any) -> None:
+        return None
+
+
 class AntigravityQuota:
     """Query local Antigravity daemon quota without touching Google credentials."""
 
@@ -316,10 +338,14 @@ class AntigravityQuota:
         cls,
         dir_path: Path | Sequence[Path],
         alive: Callable[[int], bool] | None = None,
-    ) -> tuple[int, str, int | None] | None:
+    ) -> AgyService | None:
         is_alive = alive or cls.pid_alive
         dirs = [dir_path] if isinstance(dir_path, Path) else list(dir_path)
-        found: list[tuple[int, str, int | None, float]] = []
+        found: list[tuple[float, AgyService]] = []
+
+        def port_of(v: Any) -> int | None:   # 2.42 起 httpsPort 写 0，意思是没开
+            return int(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 < v < 65536 else None
+
         for dp in dirs:
             if not dp.is_dir():
                 continue
@@ -340,20 +366,22 @@ class AntigravityQuota:
                     token = obj.get("csrfToken")
                     if not isinstance(token, str) or not token:
                         continue
-                    port_raw = obj.get("httpsPort")
-                    port = int(port_raw) if isinstance(port_raw, (int, float)) and not isinstance(port_raw, bool) else None
-                    mtime = entry.stat().st_mtime
-                    found.append((pid, token, port, mtime))
+                    version = obj.get("lsVersion")
+                    found.append((entry.stat().st_mtime, AgyService(
+                        pid, token, port_of(obj.get("httpsPort")), port_of(obj.get("httpPort")),
+                        version if isinstance(version, str) else "")))
                 except (OSError, ValueError):
                     continue
         if not found:
             return None
-        best = max(found, key=lambda x: x[3])
-        return best[0], best[1], best[2]
+        return max(found, key=lambda x: x[0])[1]
 
     @staticmethod
-    def antigravity_server() -> tuple[int, str] | None:
-        """Fallback for older Antigravity versions passing --csrf_token in cmdline."""
+    def antigravity_server() -> AgyService | None:
+        """Fallback for older Antigravity versions passing --csrf_token in cmdline.
+
+        进程在、但哪儿都没有令牌（以后又换了地方）：也返回，token 是空的，好告诉用户「读不到」。"""
+        bare: AgyService | None = None
         try:
             for entry in os.scandir("/proc"):
                 if not entry.name.isdigit():
@@ -371,12 +399,14 @@ class AntigravityQuota:
                     continue
                 for i, arg in enumerate(args):
                     if arg.startswith("--csrf_token="):
-                        return pid, arg[len("--csrf_token="):]
+                        return AgyService(pid, arg[len("--csrf_token="):], source="启动参数")
                     if arg == "--csrf_token" and i + 1 < len(args):
-                        return pid, args[i + 1]
+                        return AgyService(pid, args[i + 1], source="启动参数")
+                if bare is None and os.path.basename(args[0]).startswith("language_server"):
+                    bare = AgyService(pid, "")
         except OSError:
             pass
-        return None
+        return bare
 
     @staticmethod
     def listening_ports(pid: int) -> list[int]:
@@ -398,34 +428,77 @@ class AntigravityQuota:
                 pass
         return ports
 
+    # ---- 怎么连（三端同一套规则：macOS 在 App+Quota.swift，Windows 在 AntigravityQuota.Connect.cs）----
+    # 这是 Antigravity 内部用的接口，端口和协议说换就换（2.42 起从 HTTPS 换成了 HTTP）。所以不认死一种：
+    # 上次通的 → 文件里写的 → 它实际在听的端口，两种协议都试；哪个通就记住哪个，失效了重新找。
+
+    @staticmethod
+    def routes(cached: tuple[str, int] | None, https: int | None, http: int | None, listening: Sequence[int]) -> list[tuple[str, int]]:
+        out: list[tuple[str, int]] = [cached] if cached else []
+        if https:
+            out.append(("https", https))
+        if http:
+            out.append(("http", http))
+        for p in listening:
+            out += [("https", p), ("http", p)]
+        return list(dict.fromkeys(out))
+
     @classmethod
-    def query_ports(cls, pid: int, token: str, ports: list[int]) -> tuple[dict[str, Any] | None, int | None]:
-        """Try each port with RetrieveUserQuotaSummary then GetUserStatus."""
-        ctx = cls._tls_context()
-        body = b'{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en"}}'
-        for port in ports:
-            url_base = f"https://127.0.0.1:{port}/exa.language_server_pb.LanguageServerService"
-            for method in cls.METHODS:
-                req = urllib.request.Request(
-                    f"{url_base}/{method}",
-                    data=body,
-                    method="POST",
-                    headers={
-                        "Content-Type": "application/json",
-                        "X-Codeium-Csrf-Token": token,
-                    },
-                )
-                try:
-                    with urllib.request.urlopen(req, timeout=2.5, context=ctx) as resp:
-                        if resp.status != 200:
-                            continue
-                        obj = json.loads(resp.read().decode("utf-8"))
-                        parsed = cls.antigravity_parse(obj)
-                        if parsed:
-                            return parsed, port
-                except (urllib.error.URLError, OSError, ValueError):
-                    continue
-        return None, None
+    def ask_service(
+        cls, svc: AgyService, cached: tuple[str, int] | None = None
+    ) -> tuple[dict[str, Any] | None, tuple[str, int] | None, list[str]]:
+        """返回（额度，通的那种连法，没通的各是什么结果）。结果里不带令牌，反馈「额度不对」时给人看。"""
+        tried: list[str] = []
+        if not svc.token:
+            return None, None, tried
+        done = cls.routes(cached, svc.https, svc.http, [])
+        for route in done:
+            q = cls._ask_route(svc.token, route, tried)
+            if q:
+                return q, route, tried
+        for route in cls.routes(None, None, None, cls.listening_ports(svc.pid)):
+            if route in done:
+                continue
+            q = cls._ask_route(svc.token, route, tried)
+            if q:
+                return q, route, tried
+        return None, None, tried
+
+    @classmethod
+    def _ask_route(cls, token: str, route: tuple[str, int], tried: list[str]) -> dict[str, Any] | None:
+        """一种连法：先问 RetrieveUserQuotaSummary，接口不在再问 GetUserStatus。只连本机：不走系统代理，也不跟着跳转，令牌不会被带到别处。"""
+        scheme, port = route
+        opener = urllib.request.build_opener(
+            urllib.request.ProxyHandler({}), _NoRedirect(), urllib.request.HTTPSHandler(context=cls._tls_context()))
+        why = ""
+        for method in cls.METHODS:
+            req = urllib.request.Request(
+                f"{scheme}://127.0.0.1:{port}/exa.language_server_pb.LanguageServerService/{method}",
+                data=b'{"metadata":{"ideName":"antigravity","extensionName":"antigravity","locale":"en"}}',
+                method="POST",
+                headers={"Content-Type": "application/json", "X-Codeium-Csrf-Token": token},
+            )
+            try:
+                with opener.open(req, timeout=2.5) as resp:
+                    parsed = cls.antigravity_parse(json.loads(resp.read().decode("utf-8")))
+                if parsed:
+                    return parsed
+                why = why or "回复里没有额度"
+            except urllib.error.HTTPError as exc:
+                exc.close()
+                why = why or f"HTTP {exc.code}"
+            except ValueError:
+                why = why or "回复里没有额度"
+            except (OSError, http.client.HTTPException):   # 连都连不上，换接口也没用
+                why = why or "连不上"
+                break
+        tried.append(f"{scheme} {port} {why}")
+        return None
+
+    @staticmethod
+    def unread_due(since: float | None, now: float) -> bool:
+        """服务开着却一直读不到：满一分钟才说（它刚启动时本来就要等几秒）。"""
+        return since is not None and now - since >= 60.0
 
     @classmethod
     def parse_cli_output(cls, stdout: str) -> tuple[dict[str, Any] | None, str | None]:
@@ -460,6 +533,8 @@ class AntigravityQuota:
     @classmethod
     def query_cli(cls, binary: str, timeout: float = 20.0) -> tuple[dict[str, Any] | None, str | None, int]:
         started = time.monotonic()
+        env = dict(os.environ)
+        env["AGY_CLI_DISABLE_AUTO_UPDATE"] = "true"
         try:
             proc = subprocess.Popen(
                 [binary, "usage", "--json"],
@@ -469,6 +544,7 @@ class AntigravityQuota:
                 text=True,
                 encoding="utf-8",
                 errors="replace",
+                env=env,
             )
         except Exception as exc:
             cls.cached_cli_binary = None

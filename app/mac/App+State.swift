@@ -17,19 +17,19 @@ extension App {
     /// 读 /tmp/crosspet/<id>-state.json 和 <id>-quota.json，有变化就交给画面。
     func pollStates() {
         guard ready else { return }
+        let prefix = stateDir.path + "/"
         var latestActive: (id: String?, ts: Double) = (nil, 0)
         // current：多模型宿主（WorkBuddy）里没有对应角色的模型，由当前角色来演；它只有状态，没有额度
         for id in characterIds + ["current"] {
             // sessions：同一个 AI 好几个对话同时干活时，每个对话各自的状态（演「手忙脚乱」用）
             for kind in ["state", "quota", "sessions"] where !(id == "current" && kind == "quota") && !(id == "deepseek" && kind == "quota" && !dsQuotaEnabled) {
-                let url = stateDir.appendingPathComponent("\(id)-\(kind).json")
                 let key = "\(id)-\(kind)"
-                guard let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
-                      let stamp = attrs[.modificationDate] as? Date, stamp != stamps[key] else { continue }
+                let path = prefix + key + ".json"
+                guard let stamp = stateModified(at: path), stamp != stamps[key] else { continue }
                 stamps[key] = stamp
                 // 状态只认 10 分钟内的，免得开机读到旧状态
                 if kind == "state", Date().timeIntervalSince(stamp) > 600 { notePet(id, nil, "skipped", "stale"); continue }
-                guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8) else { continue }
+                guard let data = try? Data(contentsOf: URL(fileURLWithPath: path, isDirectory: false)), let text = String(data: data, encoding: .utf8) else { continue }
                 if kind == "state", let state = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                    let pose = state["pose"] as? String {
                     lastPose[id] = (pose, stamp)
@@ -79,11 +79,10 @@ extension App {
         // 多模型宿主（DeepSeek Harness、WorkBuddy、ZCode、OpenCode，以及接了别家接口的 Claude Code、Codex）正在前台、
         // 里面换了模型：马上换成那个模型的角色
         for host in ["deepseek", "workbuddy", "zcode", "claude", "gpt", "qwen", "qoder", "kimi", "cursor", "opencode", "trae", "ccgui", "minimax"] {
-            let url = stateDir.appendingPathComponent("\(host)-host.json")
-            guard let stamp = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
+            guard let stamp = stateModified(at: prefix + host + "-host.json"),
                   stamp != stamps["\(host)-host"] else { continue }
             stamps["\(host)-host"] = stamp
-            guard followApps, !pauseRealEvents, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
+            guard followApps, soloPet.isEmpty, !pauseRealEvents, let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier,
                   (appToCharacter[front] ?? hostApp(front)) == host else { continue }
             let id = hostCharacter(host)
             if id != currentId, characterIds.contains(id) {
@@ -99,7 +98,7 @@ extension App {
     func followEvent(_ id: String) {
         followEventGeneration &+= 1
         let generation = followEventGeneration
-        guard ready, !pauseRealEvents, followEvents, id != currentId else { return }
+        guard ready, !pauseRealEvents, followEvents, soloPet.isEmpty, id != currentId else { return }
         let front = NSWorkspace.shared.frontmostApplication?.bundleIdentifier
         let host = front.flatMap { appToCharacter[$0] ?? hostApp($0) }
         let foregroundId = host.map { hostCharacter($0) }
@@ -117,7 +116,7 @@ extension App {
             guard self.followEventGeneration == generation, self.ready, !self.web.isLoading,
                   !self.pauseRealEvents, self.currentId == currentAt,
                   NSWorkspace.shared.frontmostApplication?.bundleIdentifier == front,
-                  self.followApps == apps, self.followEvents == events else { self.notePet(id, nil, "skipped", "answer-stale"); return }
+                  self.followApps == apps, self.followEvents == events, self.soloPet.isEmpty else { self.notePet(id, nil, "skipped", "answer-stale"); return }
             let currentHost = front.flatMap { self.appToCharacter[$0] ?? self.hostApp($0) }
             guard currentHost == host, currentHost.map({ self.hostCharacter($0) }) == foregroundId,
                   self.characterIds.contains(id) else { self.notePet(id, nil, "skipped", "answer-stale"); return }

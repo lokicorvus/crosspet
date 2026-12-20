@@ -1,0 +1,57 @@
+{
+ "about": "reset：reset · 额度重置了；reset_nope：reset_nope · 没有重置的消息",
+ "items": [
+  {
+   "char": "gemini-magician",
+   "pose": "reset",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-magician",
+   "pose": "reset_nope",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "reset",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "reset_nope",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

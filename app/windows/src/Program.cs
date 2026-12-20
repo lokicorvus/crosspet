@@ -106,6 +106,7 @@ namespace CrossPet
                 System.Windows.Forms.Application.EnableVisualStyles();
 
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
+                app.Exit += (_, __) => Store.FlushSettings();
                 app.DispatcherUnhandledException += (_, e) =>
                 {
                     Store.Log("界面异常: " + e.Exception);

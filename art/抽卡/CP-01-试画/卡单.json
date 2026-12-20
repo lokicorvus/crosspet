@@ -1,0 +1,72 @@
+{
+ "批次": "CP-01-试画",
+ "说明": "2026-12-10 第一轮试画留下来的 8 张（loki 2026-12-11 定也进 CP-01）。图是当时画的，成品从 本地交接/抽卡试画/ 拷来存成 v1；提示词按现在的规则重新拼，只当记录，不用重画。",
+ "卡": [
+  {
+   "编号": "R-deepseek-00",
+   "卡种": "R-日常",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "early morning in a small sunny kitchen. She stands on tiptoe at the counter, carefully scooping freshly cooked white rice from a steaming rice cooker into her bowl, ahoge bouncing, tail wagging; a happy, hungry grin. Morning sunlight through a window, a potted plant, a whale-shaped mug."
+  },
+  {
+   "编号": "SR-deepseek-knit-换装-00",
+   "卡种": "SR-换装",
+   "角色": [
+    "deepseek-knit"
+   ],
+   "画面": "a crisp autumn afternoon in a park lined with golden ginkgo trees. She stands on a path covered in yellow leaves, one sweater-paw hand holding a warm roasted sweet potato wrapped in paper, the other tugging the brim of her beret, one foot kicking up a little spray of leaves; a cheeky, delighted grin, tail curled up high. Warm low sunlight, leaves drifting down."
+  },
+  {
+   "编号": "SR-claude-绘本-00",
+   "卡种": "SR-绘本水彩",
+   "角色": [
+    "claude"
+   ],
+   "画面": "a quiet spring afternoon. She sits on a big mossy root under an old blossoming tree, reading her book open on her lap, a little bird perched on the top of the book; a gentle, peaceful smile. Soft pink petals drift down, dappled light, a small stream and wildflowers around her."
+  },
+  {
+   "编号": "SR-claude-贴纸-00",
+   "卡种": "SR-贴纸手账",
+   "角色": [
+    "claude"
+   ],
+   "画面": "the sticker shows her hugging her book to her chest with both arms and giving a shy little smile with a blush, one foot slightly raised. Around her on the scrapbook page: two strips of orange and cream washi tape, a small sticker of her book, a small sticker of her orange hair flower, a steaming teacup sticker, doodled little stars and a tiny heart in pencil. Paper: cream grid paper."
+  },
+  {
+   "编号": "SSR-claude-deepseek-双人-00",
+   "卡种": "SSR-双人",
+   "角色": [
+    "claude",
+    "deepseek"
+   ],
+   "画面": "a cozy library corner on a rainy evening. Claude sits on a window seat calmly reading her book; DeepSeek has climbed up behind her and is leaning over Claude's shoulder with a huge curious grin, pointing at something in the book with one hand and holding a rice ball in the other, her tail wagging so hard it knocks a small stack of books over. Claude glances back at her with a small, patient, slightly exasperated smile. Rain streaks on the window, warm lamp light, stacks of books."
+  },
+  {
+   "编号": "SSR-deepseek-像素-00",
+   "卡种": "SSR-像素",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "a 16-bit pixel art underwater level: she swims happily through a glowing coral reef with schools of tiny pixel fish, rising bubbles, swaying seaweed and shafts of light from the surface; a giant friendly pixel whale swims in the background. She is mid-stroke, arms forward, tail kicking, smiling with her eyes closed in joy."
+  },
+  {
+   "编号": "SSR-deepseek-异画-00",
+   "卡种": "SSR-异画",
+   "角色": [
+    "deepseek"
+   ],
+   "画面": "on a moonlit night she rides on the back of a huge, gentle blue whale breaching out of a calm, glowing sea. Low-angle view from the water looking up at her: one hand holds her headdress against the wind, the other arm flung open in joy, hair and skirt streaming, her own tail flicking; sparkling spray and droplets fly around her, catching the moonlight; a giant full moon and stars behind. Expression: pure delighted laughter."
+  },
+  {
+   "编号": "SSR-claude-画风反转-00",
+   "卡种": "SSR-画风反转",
+   "角色": [
+    "claude"
+   ],
+   "画面": "she stands on a small wooden boat drifting on a misty lake at dawn, holding her open book in one hand, the other hand lifting gently as an orange flower petal floats past; her hair and cape flutter in the breeze. Distant ink-wash mountains fade into mist, a few branches of plum blossoms reach in from one side, ripples spread from the boat. Only her hair, the hair flower and the book's emblem carry soft orange color; everything else is ink.",
+   "风格": "STYLE: Chinese ink-wash painting (guofeng). Expressive black ink brushstrokes with varying wetness, soft ink washes, lots of elegant empty space on rice paper, a few touches of color only on her key colors. She is drawn with slightly taller, graceful proportions (about 4 heads), still clearly the same character and design, rendered in brush and ink instead of anime lineart. A poetic scene with mountains, mist, water or plum blossoms. A single small red seal stamp WITHOUT any readable characters is allowed in a corner, kept inside the 5% safe margin."
+  }
+ ]
+}

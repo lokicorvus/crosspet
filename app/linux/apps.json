@@ -30,6 +30,8 @@
   "kimi": "kimi",
   "kimichat": "kimi",
   "com.moonshot.kimichat": "kimi",
+  "kimi-code": "kimi",
+  "com.kimi.code.desktop": "kimi",
   "qwen": "qwen",
   "qwen-chat": "qwen",
   "qoder": "qoder",
@@ -42,6 +44,9 @@
   "minimax": "minimax",
   "minimax-code": "minimax",
   "minimax code": "minimax",
+  "minimax-code-cn": "minimax",
+  "minimax code cn": "minimax",
   "com.minimax.agent": "minimax",
+  "com.minimax.agent.cn": "minimax",
   "doubao": "doubao"
 }

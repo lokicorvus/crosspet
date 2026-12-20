@@ -1,7 +1,16 @@
 #!/bin/sh
 # CrossPet 一键安装：编译 → 装进「应用程序」→ 逐个询问要接入哪些 AI
 set -e
-cd "$(dirname "$0")"
+SELF="$0"
+while [ -L "$SELF" ]; do
+  DIR="$(cd -P "$(dirname "$SELF")" && pwd)"
+  TARGET="$(readlink "$SELF")"
+  case "$TARGET" in
+    /*) SELF="$TARGET" ;;
+    *) SELF="$DIR/$TARGET" ;;
+  esac
+done
+cd "$(cd -P "$(dirname "$SELF")" && pwd)"
 
 if [ "$(uname -s)" = "Linux" ]; then
   exec "$(pwd)/app/linux/install.sh" "$@"

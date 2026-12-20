@@ -108,15 +108,27 @@ extension App {
 
     /// 桌宠页面发来的消息：「新功能」卡片点了「去看看」→ 打开设置停在「新功能」页
     func handlePet(_ body: Any) {
+        if let d = body as? [String: Any], d["taskAsk"] as? Bool == true || d["taskDone"] as? Bool == true {
+            if ready && !pauseRealEvents && !screensAsleep && !userHidden && !hiddenForFullscreen {
+                sounds.play(d["taskAsk"] as? Bool == true ? .ask : .done, at: root)
+            }
+            return
+        }
+        if let d = body as? [String: Any], let standby = d["agentStandby"] as? Bool {
+            if ready && followAgentVisibility { setAgentStandby(standby) }
+            return
+        }
         // 社区插件：plugin:* 消息统一交给薄层处理（hello/rescan/storage/companionEvent/setEnabled）
         if let d = body as? [String: Any], handlePluginMessage(d) { return }
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
+        if let d = body as? [String: Any], d["openCards"] as? Bool == true { openCards() }   // 点了头顶的卡包
         // 点她打开对应应用（App+AppClick）：client 是网页算的她占着的客户端（Companions.clickClient），没有就按角色找
         if let d = body as? [String: Any], d["openApp"] as? Bool == true, let id = currentId {
             openDesktopApp(character: id, client: d["client"] as? String) { [weak self] in self?.js($0) }
         }
-        // 按时段换衣服（网页层判断好了时段）：只换这个角色已有的衣服，不切换当前角色
+        if let d = body as? [String: Any] { handlePackMessage(d) }   // 皮肤下载：packGet / packCancel / skinRows
+        // 按时段换衣服、皮肤下完换上（网页层判断好了）：只换这个角色已有的衣服，不切换当前角色
         if let d = body as? [String: Any], let w = d["wear"] as? [String: Any], let id = w["id"] as? String, let skin = w["skin"] as? String,
            characterIds.contains(id), skin.isEmpty || skinChoices[id]?.contains(where: { $0.id == skin }) == true {
             wear(id, skin)
@@ -128,7 +140,9 @@ extension App {
         if let w = settingsWindow {
             if let tab { settingsWeb?.evaluateJavaScript("showTab(\(quote(tab)))", completionHandler: nil) }
             NSApp.activate(ignoringOtherApps: true)
+            if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
+            ownWindowChanged()
             return
         }
         pendingSettingsTab = tab
@@ -147,31 +161,32 @@ extension App {
         w.contentView!.addSubview(v)
         settingsWindow = w
         settingsWeb = v
-        NotificationCenter.default.addObserver(forName: NSWindow.willCloseNotification, object: w, queue: .main) { [weak self] _ in
-            self?.settingsWeb = nil
-            self?.settingsWindow = nil
-        }
+        w.delegate = self
         NSApp.activate(ignoringOtherApps: true)
         w.makeKeyAndOrderFront(nil)
+        ownWindowChanged()
     }
 
     func settingsState() -> [String: Any] {
         let names = defaults.dictionary(forKey: "names") as? [String: String] ?? [:]
         var state: [String: Any] = [
             "version": currentVersion, "appVersion": currentVersion, "whatsNewSeen": defaults.string(forKey: "whatsNewSeen") ?? currentVersion, "platform": "mac",
-            "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents, "appClick": appClickMode,
+            "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "miniSlots": miniSlots, "miniSkip": miniSkip, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents, "appClick": appClickMode, "appTargets": appTargets.mapValues { $0.filter { $0.key != "path" } },
             "gptQuota": defaults.bool(forKey: "gptQuota"), "agyQuota": defaults.bool(forKey: "agyQuota"), "agyQuotaMode": agyQuotaMode, "gptQuotaNote": codexNote,
             "login": SMAppService.mainApp.status == .enabled,
-            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
+            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "geminiResets": geminiResets, "randomOutfit": randomOutfit, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
+            "cardSounds": sounds.cardSounds, "taskSound": defaults.bool(forKey: "taskSound"), "askSound": defaults.bool(forKey: "askSound"),
             "sitRemind": defaults.bool(forKey: "sitRemind"), "sitEvery": breakEvery("sitEvery", 45), "waterRemind": defaults.bool(forKey: "waterRemind"), "waterEvery": breakEvery("waterEvery", 60),
             "hideHotkey": hideHotkey, "hotkeyFailed": hotkeyFailed, "hotkeys": [["id": "off", "label": "不用快捷键"]] + Self.hotkeyChoices.map { ["id": $0.id, "label": $0.label] },
+            "followAgentVisibility": followAgentVisibility, "hermesFallback": hermesFallback,
             "aiAutostart": aiAutostart,
-            "multiPets": multiPetsOn, "petsRest": petsRest, "mainPet": mainPet, "friendship": friendshipRows,
+            "multiPets": multiPetsOn, "petsRest": petsRest, "mainPet": mainPet, "soloPet": soloPet, "friendship": friendshipRows,
             "character": currentId ?? characterIds.first ?? "",
             "characters": characterIds.map { id -> [String: Any] in
                 var c: [String: Any] = ["id": id, "name": displayNames[id] ?? id, "defaultName": defaultNames[id] ?? id, "custom": names[id] ?? "",
                                         "images": cardImages(id)]   // 角色页卡片图（原版）
                 if let accent = accents[id] { c["accent"] = accent }
+                c["outfit"] = baseOutfit[id] ?? "原版"
                 if let skins = skinChoices[id], !skins.isEmpty {   // 有别的衣服：原版排第一
                     c["skins"] = [["id": "", "name": baseOutfit[id] ?? "原版", "images": cardImages(id)] as [String: Any]]
                         + skins.map { ["id": $0.id, "name": $0.name, "images": cardImages($0.id)] as [String: Any] }
@@ -179,6 +194,7 @@ extension App {
                 }
                 return c
             },
+            "skinPacks": skinPacks ?? NSNull(), "skinRows": skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
             "updating": updating,
             "plugins": (try? JSONSerialization.jsonObject(with: Data(pluginStatus.utf8))) ?? [],
         ]

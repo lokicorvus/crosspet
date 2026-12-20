@@ -1,0 +1,31 @@
+{
+ "about": "reset：reset · 额度重置了；reset_nope：reset_nope · 没有重置的消息",
+ "items": [
+  {
+   "char": "gemini",
+   "pose": "reset",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini",
+   "pose": "reset_nope",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

@@ -19,11 +19,15 @@ namespace CrossPet
             core.WebResourceRequested += async (_, e) =>
             {
                 if (!Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != Store.DataHost || !uri.IsDefaultPort) return;
-                // 启动时网页会预加载全部立绘（几百张）：文件放到后台读，界面线程不卡；读完回到界面线程再答复（WebView2 的对象只能在界面线程用）
+                // 网页按需请求立绘。后台读文件，回到界面线程再答复（WebView2 的对象只能在界面线程用）。
                 var deferral = e.GetDeferral();
                 try
                 {
                     if (e.Request.Method != "GET" && e.Request.Method != "HEAD") { e.Response = Reply(core, 405, "Method Not Allowed"); return; }
+                    // /characters/… 是立绘，/cards/… 是卡册的卡图（CardPath）；别的一律不给
+                    string file, mime;
+                    if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime)
+                        && !CardPath.TryResolve(Store.Data, uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
                     string file, mime;
                     var isPlugin = false;
                     if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime))

@@ -1,0 +1,57 @@
+Claude
+Claude Desktop
+Claude Code
+Codex
+ChatGPT
+ChatGPT Classic
+Gemini
+Google Gemini
+Antigravity
+Antigravity IDE
+Google Antigravity
+DeepSeek
+DeepSeek Harness
+WorkBuddy
+WorkBuddy AI
+ZCode
+Cursor
+CCGUI
+CCGUI-Next
+Trae
+Trae CN
+Qoder
+Qoder CN
+Qoder IDE
+Qoder CN IDE
+Kimi
+Kimi Code
+Kimi 智能助手
+MiniMax
+MiniMax Code
+MiniMax Agent
+Qwen
+Qwen Chat
+千问
+通义千问
+豆包
+Doubao
+Grok
+智谱清言
+Z.ai
+OpenCode
+OpenCode Desktop
+OpenCode-Desktop
+Open Code
+Hermes
+Hermes Agent
+Ollama
+LM Studio
+Chatbox
+Chatbox AI
+Cherry Studio
+ChatWise
+Perplexity
+Microsoft Copilot
+GitHub Copilot
+Windsurf
+Poe

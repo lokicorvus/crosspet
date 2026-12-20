@@ -80,7 +80,7 @@ extension App {
                 out[id] = "前台 \(front?.localizedName ?? "-")（\(front?.bundleIdentifier ?? "-")）\(front?.bundleIdentifier == "com.apple.finder" ? "，可能是桌面" : "")；"
                     + "没被别的窗口挡住 \(panel.occlusionState.contains(.visible) ? "是" : "否")"
             case "hidden":
-                out[id] = "因全屏收着 \(hiddenForFullscreen ? "是" : "否")，快捷键藏着 \(userHidden ? "是" : "否")，从菜单退出的标记 \(fm.fileExists(atPath: userQuitFlag.path) ? "有" : "无")，全屏时被叫出来 \(fullscreenOverride ? "是" : "否")"
+                out[id] = "因全屏收着 \(hiddenForFullscreen ? "是" : "否")，快捷键藏着 \(petVisibility == .manual ? "是" : "否")，等待 AI \(petVisibility == .standby ? "是" : "否")，从菜单退出的标记 \(fm.fileExists(atPath: userQuitFlag.path) ? "有" : "无")，全屏时被叫出来 \(fullscreenOverride ? "是" : "否")"
             case "crashes":
                 let dir = fm.homeDirectoryForCurrentUser.appendingPathComponent("Library/Logs/DiagnosticReports")
                 let items = ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []).filter { $0.lastPathComponent.hasPrefix("CrossPet") }
@@ -100,8 +100,8 @@ extension App {
             case "switches": out[id] = Ledger.tail(switchesURL, 200)
             case "settings":
                 let skins = (defaults.dictionary(forKey: "skins") as? [String: String]) ?? [:]
-                out[id] = "跟随前台 \(followApps ? "开" : "关")，跟随事件 \(followEvents ? "开" : "关")，AI 干活自动出现 \(aiAutostart ? "开" : "关")，衣服 \(skins.isEmpty ? "无" : "\(skins)")，"
-                    + "峰谷换装 \(peakSkins.isEmpty ? "无" : "\(peakSkins)")，省电 \(powerSave ? "开" : "关")，彩蛋 \(eggsEnabled ? "开" : "关")，额度合并 \(quotaAggregate ? "开" : "关")，额度样式 \(quotaStyle)，重置提醒 \(codexResets ? "开" : "关")"
+                out[id] = "跟随前台 \(followApps ? "开" : "关")，跟随事件 \(followEvents ? "开" : "关")，固定一个角色 \(soloPet.isEmpty ? "无" : soloPet)，AI 干活自动出现 \(aiAutostart ? "开" : "关")，衣服 \(skins.isEmpty ? "无" : "\(skins)")，"
+                    + "峰谷换装 \(peakSkins.isEmpty ? "无" : "\(peakSkins)")，省电 \(powerSave ? "开" : "关")，彩蛋 \(eggsEnabled ? "开" : "关")，额度合并 \(quotaAggregate ? "开" : "关")，额度样式 \(quotaStyle)，重置提醒 Codex \(codexResets ? "开" : "关") Gemini \(geminiResets ? "开" : "关")，随机换衣服 \(randomOutfit ? "开" : "关")"
             case "characters": out[id] = characterFolders()
             case "quota:gpt": out[id] = "最近一次 \(lastGptQuota)\(codexNote.isEmpty ? "" : "；" + codexNote)\n额度文件 \(file(stateDir.appendingPathComponent("gpt-quota.json")))"
             case "quota:gemini": out[id] = "找服务 \(lastAgyNote)\n额度文件 \(file(stateDir.appendingPathComponent("gemini-quota.json")))"

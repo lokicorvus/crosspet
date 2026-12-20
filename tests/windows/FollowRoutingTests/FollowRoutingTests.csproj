@@ -13,7 +13,11 @@
     <!-- Compile the actual native routing, polling, SwitchTo and Eval methods. Only
          OS foreground discovery, storage and WebView transport are test doubles. -->
     <Compile Include="../../../app/windows/src/Pet.Foreground.cs" />
+    <Compile Include="../../../app/windows/src/StateFiles.cs" />
     <Compile Include="../../../app/windows/src/Pet.Web.cs" />
+    <Compile Include="../../../app/windows/src/PackagedState.cs" />
+    <Compile Include="../../../app/windows/src/DesktopApps.cs" />
+    <Compile Include="../../../app/windows/src/RunningClient.cs" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Net.Http" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />

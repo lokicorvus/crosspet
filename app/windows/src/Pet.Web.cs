@@ -58,22 +58,32 @@ namespace CrossPet
             if (id != current && NotebookOwner == "main") CloseNotebook();   // 她换成别人了：她的小本子收起
             current = id;
             if (dock != null && !dockOut) After(800, ApplyDock);   // 换了角色，切口位置跟着变
+            // 固定了一个角色时自己换人：改成固定新选的这只
+            var solo = SoloPet != "" && SoloPet != id && (why == "manual" || why == "skin");
+            if (solo) Store.Settings["soloPet"] = id;
             Store.Settings["character"] = id; Store.SaveSettings();
+            if (solo) PushMultiPets();
             Js($"setCharacter({Q(id)})");
             PushSettings();
         }
+
+        /// <summary>商店版 AI 写的状态会被 Windows 转走，先抄回来。自己指定了状态目录（CROSSPET_STATE_DIR）就不管</summary>
+        readonly PackagedState packagedState = Environment.GetEnvironmentVariable("CROSSPET_STATE_DIR") == null
+            ? new PackagedState(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), Store.State, Store.Log) : null;
 
         /// <summary>读 AI 写来的状态 / 额度文件（state 目录），有变化就交给网页。和 macOS 版 pollStates 一样</summary>
         void Poll()
         {
             if (!ready) return;
+            packagedState?.Tick(DateTime.UtcNow);
             // 前台换成 / 离开桌面：Win+D「显示桌面」不一定发前台切换事件，这里兜一下（见 ZOrderRule.Top）
             var shell = Native.ForegroundIsShell();
             if (shell != frontIsShell) { frontIsShell = shell; ApplyLayer(); }
             KeepTopmost();   // 真实置顶位被清掉了的补回来（1.4.1 用户反馈：总有一只浮不上来）
             // 多模型宿主（DeepSeek Harness、WorkBuddy、ZCode，以及接了别家接口的 Claude Code、Codex）里换了模型：
             // 它正在前台的话马上换成那个模型的角色
-            if (HostRoutesChanged()) FollowForeground("host");
+            var files = new StateFiles(Store.State);
+            if (HostRoutesChanged(files)) FollowForeground("host");
             var latestActive = (id: (string)null, ts: 0.0);
             // current：多模型宿主（WorkBuddy）里没有对应角色的模型，由当前角色来演；它只有状态，没有额度
             foreach (var id in Characters().Select(c => c.id).Concat(new[] { "current" }))
@@ -81,14 +91,13 @@ namespace CrossPet
                 {
                     if (id == "current" && kind == "quota") continue;
                     if (id == "deepseek" && kind == "quota" && !DsQuotaEnabled) continue;
-                    var file = Path.Combine(Store.State, $"{id}-{kind}.json");
-                    FileInfo fi;
-                    try { fi = new FileInfo(file); if (!fi.Exists || fi.Length > 1_000_000) continue; } catch { continue; }
-                    var stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
                     var key = id + "-" + kind;
+                    FileInfo fi;
+                    try { fi = files.Find(key + ".json"); if (fi == null || fi.Length > 1_000_000) continue; } catch { continue; }
+                    var stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
                     if (stamps.TryGetValue(key, out var old) && old == stamp) continue;
                     if (kind == "state" && (DateTime.UtcNow - fi.LastWriteTimeUtc).TotalMinutes > 10) { stamps[key] = stamp; NotePet(id, null, "skipped", "stale"); continue; }  // 只认 10 分钟内的
-                    var value = Store.ReadJson(file);
+                    var value = Store.ReadJson(fi.FullName);
                     if (value == null) continue;   // 可能正被另一边写一半，下次再读
                     stamps[key] = stamp;
                     var json = Store.Json.Serialize(value);
@@ -131,7 +140,7 @@ namespace CrossPet
                     else QuotaJS(id, $"setQuota({Q(id)}, {json})");   // 额外那只是这个角色、显示额度：也拿一份
                 }
             if (latestActive.id != null) _ = FollowEvent(latestActive.id);
-            PollClientStates();   // 多桌宠：按客户端的状态（开关关着、没在集合时直接返回，不读 @ 文件）
+            PollClientStates(files);   // 多桌宠：按客户端的状态（开关关着、没在集合时直接返回，不读 @ 文件）
             ApplyLayer();
             UpdateDock();
             foreach (var c in companions.Values) c.UpdateDock();

@@ -1,0 +1,386 @@
+{
+ "批次": "CP-01-N卡",
+ "说明": "CP-01 的 N 卡：不画图，用桌宠现成立绘放在铅笔背景（art/抽卡/N卡背景/成品/N卡背景__v1.png）上由程序拼。每个 pet 本体挑 6 张有特色的（专属动作、大表情、好认的姿态），8 套皮肤各 2 张，共 76 张。节日立绘留给对应季节的弹，彩蛋立绘不做 N 卡。Claude 挑的，loki 可增删。",
+ "卡": [
+  {
+   "编号": "N-claude-clawd",
+   "角色": "claude",
+   "立绘": "characters/claude/clawd.webp"
+  },
+  {
+   "编号": "N-claude-sorry",
+   "角色": "claude",
+   "立绘": "characters/claude/sorry.webp"
+  },
+  {
+   "编号": "N-claude-redhot",
+   "角色": "claude",
+   "立绘": "characters/claude/redhot.webp"
+  },
+  {
+   "编号": "N-claude-stretch",
+   "角色": "claude",
+   "立绘": "characters/claude/stretch.webp"
+  },
+  {
+   "编号": "N-claude-swamped_left",
+   "角色": "claude",
+   "立绘": "characters/claude/swamped_left.webp"
+  },
+  {
+   "编号": "N-claude-compact",
+   "角色": "claude",
+   "立绘": "characters/claude/compact.webp"
+  },
+  {
+   "编号": "N-deepseek-feast",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/feast.webp"
+  },
+  {
+   "编号": "N-deepseek-swim",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/swim.webp"
+  },
+  {
+   "编号": "N-deepseek-redhot",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/redhot.webp"
+  },
+  {
+   "编号": "N-deepseek-sulk",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/sulk.webp"
+  },
+  {
+   "编号": "N-deepseek-proud",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/proud.webp"
+  },
+  {
+   "编号": "N-deepseek-compact",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/compact.webp"
+  },
+  {
+   "编号": "N-doubao-starspin",
+   "角色": "doubao",
+   "立绘": "characters/doubao/starspin.webp"
+  },
+  {
+   "编号": "N-doubao-sulk",
+   "角色": "doubao",
+   "立绘": "characters/doubao/sulk.webp"
+  },
+  {
+   "编号": "N-doubao-coaxed",
+   "角色": "doubao",
+   "立绘": "characters/doubao/coaxed.webp"
+  },
+  {
+   "编号": "N-doubao-tired",
+   "角色": "doubao",
+   "立绘": "characters/doubao/tired.webp"
+  },
+  {
+   "编号": "N-doubao-dizzy",
+   "角色": "doubao",
+   "立绘": "characters/doubao/dizzy.webp"
+  },
+  {
+   "编号": "N-doubao-redhot",
+   "角色": "doubao",
+   "立绘": "characters/doubao/redhot.webp"
+  },
+  {
+   "编号": "N-gemini-float",
+   "角色": "gemini",
+   "立绘": "characters/gemini/float.webp"
+  },
+  {
+   "编号": "N-gemini-drawing",
+   "角色": "gemini",
+   "立绘": "characters/gemini/drawing.webp"
+  },
+  {
+   "编号": "N-gemini-redhot",
+   "角色": "gemini",
+   "立绘": "characters/gemini/redhot.webp"
+  },
+  {
+   "编号": "N-gemini-sulk",
+   "角色": "gemini",
+   "立绘": "characters/gemini/sulk.webp"
+  },
+  {
+   "编号": "N-gemini-update",
+   "角色": "gemini",
+   "立绘": "characters/gemini/update.webp"
+  },
+  {
+   "编号": "N-gemini-compact",
+   "角色": "gemini",
+   "立绘": "characters/gemini/compact.webp"
+  },
+  {
+   "编号": "N-glm-pricetag",
+   "角色": "glm",
+   "立绘": "characters/glm/pricetag.webp"
+  },
+  {
+   "编号": "N-glm-soldout",
+   "角色": "glm",
+   "立绘": "characters/glm/soldout.webp"
+  },
+  {
+   "编号": "N-glm-masked",
+   "角色": "glm",
+   "立绘": "characters/glm/masked.webp"
+  },
+  {
+   "编号": "N-glm-proud",
+   "角色": "glm",
+   "立绘": "characters/glm/proud.webp"
+  },
+  {
+   "编号": "N-glm-redhot",
+   "角色": "glm",
+   "立绘": "characters/glm/redhot.webp"
+  },
+  {
+   "编号": "N-glm-compact",
+   "角色": "glm",
+   "立绘": "characters/glm/compact.webp"
+  },
+  {
+   "编号": "N-gpt-reset",
+   "角色": "gpt",
+   "立绘": "characters/gpt/reset.webp"
+  },
+  {
+   "编号": "N-gpt-reset_bell",
+   "角色": "gpt",
+   "立绘": "characters/gpt/reset_bell.webp"
+  },
+  {
+   "编号": "N-gpt-proud",
+   "角色": "gpt",
+   "立绘": "characters/gpt/proud.webp"
+  },
+  {
+   "编号": "N-gpt-redhot",
+   "角色": "gpt",
+   "立绘": "characters/gpt/redhot.webp"
+  },
+  {
+   "编号": "N-gpt-delegating",
+   "角色": "gpt",
+   "立绘": "characters/gpt/delegating.webp"
+  },
+  {
+   "编号": "N-gpt-compact",
+   "角色": "gpt",
+   "立绘": "characters/gpt/compact.webp"
+  },
+  {
+   "编号": "N-grok-factcheck",
+   "角色": "grok",
+   "立绘": "characters/grok/factcheck.webp"
+  },
+  {
+   "编号": "N-grok-sass",
+   "角色": "grok",
+   "立绘": "characters/grok/sass.webp"
+  },
+  {
+   "编号": "N-grok-dizzy",
+   "角色": "grok",
+   "立绘": "characters/grok/dizzy.webp"
+  },
+  {
+   "编号": "N-grok-oops",
+   "角色": "grok",
+   "立绘": "characters/grok/oops.webp"
+  },
+  {
+   "编号": "N-grok-proud",
+   "角色": "grok",
+   "立绘": "characters/grok/proud.webp"
+  },
+  {
+   "编号": "N-grok-compact",
+   "角色": "grok",
+   "立绘": "characters/grok/compact.webp"
+  },
+  {
+   "编号": "N-kimi-conduct",
+   "角色": "kimi",
+   "立绘": "characters/kimi/conduct.webp"
+  },
+  {
+   "编号": "N-kimi-hum",
+   "角色": "kimi",
+   "立绘": "characters/kimi/hum.webp"
+  },
+  {
+   "编号": "N-kimi-swamped_left",
+   "角色": "kimi",
+   "立绘": "characters/kimi/swamped_left.webp"
+  },
+  {
+   "编号": "N-kimi-sleeping",
+   "角色": "kimi",
+   "立绘": "characters/kimi/sleeping.webp"
+  },
+  {
+   "编号": "N-kimi-bye",
+   "角色": "kimi",
+   "立绘": "characters/kimi/bye.webp"
+  },
+  {
+   "编号": "N-kimi-delegating",
+   "角色": "kimi",
+   "立绘": "characters/kimi/delegating.webp"
+  },
+  {
+   "编号": "N-minimax-filming",
+   "角色": "minimax",
+   "立绘": "characters/minimax/filming.webp"
+  },
+  {
+   "编号": "N-minimax-redhot",
+   "角色": "minimax",
+   "立绘": "characters/minimax/redhot.webp"
+  },
+  {
+   "编号": "N-minimax-oops",
+   "角色": "minimax",
+   "立绘": "characters/minimax/oops.webp"
+  },
+  {
+   "编号": "N-minimax-sulk",
+   "角色": "minimax",
+   "立绘": "characters/minimax/sulk.webp"
+  },
+  {
+   "编号": "N-minimax-hum",
+   "角色": "minimax",
+   "立绘": "characters/minimax/hum.webp"
+  },
+  {
+   "编号": "N-minimax-swamped_left",
+   "角色": "minimax",
+   "立绘": "characters/minimax/swamped_left.webp"
+  },
+  {
+   "编号": "N-qwen-gift",
+   "角色": "qwen",
+   "立绘": "characters/qwen/gift.webp"
+  },
+  {
+   "编号": "N-qwen-proud",
+   "角色": "qwen",
+   "立绘": "characters/qwen/proud.webp"
+  },
+  {
+   "编号": "N-qwen-dizzy",
+   "角色": "qwen",
+   "立绘": "characters/qwen/dizzy.webp"
+  },
+  {
+   "编号": "N-qwen-swamped_left",
+   "角色": "qwen",
+   "立绘": "characters/qwen/swamped_left.webp"
+  },
+  {
+   "编号": "N-qwen-bye",
+   "角色": "qwen",
+   "立绘": "characters/qwen/bye.webp"
+  },
+  {
+   "编号": "N-qwen-coaxed",
+   "角色": "qwen",
+   "立绘": "characters/qwen/coaxed.webp"
+  },
+  {
+   "编号": "N-claude-saint-clawd",
+   "角色": "claude-saint",
+   "立绘": "characters/claude-saint/clawd.webp"
+  },
+  {
+   "编号": "N-claude-saint-reading",
+   "角色": "claude-saint",
+   "立绘": "characters/claude-saint/reading.webp"
+  },
+  {
+   "编号": "N-deepseek-hoodie-feast",
+   "角色": "deepseek-hoodie",
+   "立绘": "characters/deepseek-hoodie/feast.webp"
+  },
+  {
+   "编号": "N-deepseek-hoodie-sulk",
+   "角色": "deepseek-hoodie",
+   "立绘": "characters/deepseek-hoodie/sulk.webp"
+  },
+  {
+   "编号": "N-deepseek-knit-swamped_left",
+   "角色": "deepseek-knit",
+   "立绘": "characters/deepseek-knit/swamped_left.webp"
+  },
+  {
+   "编号": "N-deepseek-knit-redhot",
+   "角色": "deepseek-knit",
+   "立绘": "characters/deepseek-knit/redhot.webp"
+  },
+  {
+   "编号": "N-deepseek-pajamas-sleeping",
+   "角色": "deepseek-pajamas",
+   "立绘": "characters/deepseek-pajamas/sleeping.webp"
+  },
+  {
+   "编号": "N-deepseek-pajamas-redhot",
+   "角色": "deepseek-pajamas",
+   "立绘": "characters/deepseek-pajamas/redhot.webp"
+  },
+  {
+   "编号": "N-deepseek-winter-redhot",
+   "角色": "deepseek-winter",
+   "立绘": "characters/deepseek-winter/redhot.webp"
+  },
+  {
+   "编号": "N-deepseek-winter-swim",
+   "角色": "deepseek-winter",
+   "立绘": "characters/deepseek-winter/swim.webp"
+  },
+  {
+   "编号": "N-gemini-magician-float",
+   "角色": "gemini-magician",
+   "立绘": "characters/gemini-magician/float.webp"
+  },
+  {
+   "编号": "N-gemini-magician-sulk",
+   "角色": "gemini-magician",
+   "立绘": "characters/gemini-magician/sulk.webp"
+  },
+  {
+   "编号": "N-gpt-astra-sleeping",
+   "角色": "gpt-astra",
+   "立绘": "characters/gpt-astra/sleeping.webp"
+  },
+  {
+   "编号": "N-gpt-astra-reading",
+   "角色": "gpt-astra",
+   "立绘": "characters/gpt-astra/reading.webp"
+  },
+  {
+   "编号": "N-gpt-onesie-redhot",
+   "角色": "gpt-onesie",
+   "立绘": "characters/gpt-onesie/redhot.webp"
+  },
+  {
+   "编号": "N-gpt-onesie-reset_bell",
+   "角色": "gpt-onesie",
+   "立绘": "characters/gpt-onesie/reset_bell.webp"
+  }
+ ]
+}

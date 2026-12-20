@@ -1,0 +1,5 @@
+LANDSCAPE FORMAT (this replaces the portrait size and the margin rules above): this card is a WIDE landscape image, 1536x1024 (3:2), and the same picture will also be used as a 16:9 desktop wallpaper.
+- Full-bleed edge to edge: no frame, no border, no rounded corners.
+- The top 7% and bottom 7% may be cropped off for the wallpaper: keep every face, hand and key prop inside the middle 86% of the height. Keep the outer 4% on the left and right free of anything important.
+- The bottom-right corner (the right 30% of the width, the bottom 14% of the height) will be partly covered by the card name: no face or key prop there.
+- Use the full width: spread the composition across the wide picture instead of crowding the center.

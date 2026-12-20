@@ -45,7 +45,9 @@ namespace CrossPet
         static bool QuotaAggregate => Store.Flag("quotaAggregate");
         static string QuotaStyle => Store.Settings.TryGetValue("quotaStyle", out var v) && v is string s && s == "bars" ? "bars" : "text";   // 额度怎么显示：text 文字（默认）/ bars 额度条（网页层 quota-bars.js）
         static string PeakStyle => Store.Settings.TryGetValue("peakStyle", out var v) && v is string s && (s == "text" || s == "off") ? s : "bar";   // 额度栏怎么显示峰谷时段：bar 时间条（默认）/ text 一行文字 / off（规则在网页层 peak-hours.js）
-        static bool CodexResets => Store.Flag("codexResets");   // Codex 重置提醒（默认关，数据来自 codex-resets.com）
+        internal static bool CodexResets => Store.Flag("codexResets");   // Codex 重置提醒（默认关，数据来自 codex-resets.com）
+        internal static bool GeminiResets => Store.Flag("geminiResets");   // Gemini 重置提醒（默认关，数据来自 gemini-resets.com）
+        static bool RandomOutfit => Store.Flag("randomOutfit");   // 随机换衣服（默认关，判断在网页层 random-outfit.js）
         /// <summary>按时段换衣服：{ 角色: { peak: 皮肤, valley: 皮肤 } }（"" = 原版，没写 = 不换）。判断在网页层（peak-hours.js），这里只存（和 macOS 的 cleanPeakSkins 一致）</summary>
         static Dictionary<string, object> CleanPeakSkins(object v)
         {
@@ -61,6 +63,34 @@ namespace CrossPet
             return output;
         }
         static Dictionary<string, object> PeakSkins => CleanPeakSkins(Store.Settings.TryGetValue("peakSkins", out var v) ? v : null);
+        /// <summary>小帮手的格子（设置「外观」页）：{ 角色 id: 六个小帮手 id，空着是 "" }。自己摆过的角色才有；下标的意思见 mini-helper.js 的 SPOTS</summary>
+        static Dictionary<string, object> CleanMiniSlots(object v)
+        {
+            var output = new Dictionary<string, object>();
+            if (!(v is Dictionary<string, object> all)) return output;
+            foreach (var kv in all)
+            {
+                if (kv.Value is string || !(kv.Value is System.Collections.IEnumerable list)) continue;
+                var ids = list.Cast<object>().ToList();
+                if (ids.Count == 6 && ids.All(x => x is string)) output[kv.Key] = ids.Cast<string>().ToArray();
+            }
+            return output;
+        }
+        static Dictionary<string, object> MiniSlots => CleanMiniSlots(Store.Settings.TryGetValue("miniSlots", out var v) ? v : null);
+        /// <summary>自动排小帮手时不带谁（设置「外观」页）：{ 角色 id: [小帮手 id] }</summary>
+        static Dictionary<string, object> CleanMiniSkip(object v)
+        {
+            var output = new Dictionary<string, object>();
+            if (!(v is Dictionary<string, object> all)) return output;
+            foreach (var kv in all)
+            {
+                if (kv.Value is string || !(kv.Value is System.Collections.IEnumerable list)) continue;
+                var ids = list.Cast<object>().ToList();
+                if (ids.Count > 0 && ids.All(x => x is string)) output[kv.Key] = ids.Cast<string>().ToArray();
+            }
+            return output;
+        }
+        static Dictionary<string, object> MiniSkip => CleanMiniSkip(Store.Settings.TryGetValue("miniSkip", out var v) ? v : null);
         static bool DsQuotaEnabled => !(Store.Settings.TryGetValue("dsQuota", out var v) && v is bool b && !b);
         internal static bool EdgeDockEnabled => !(Store.Settings.TryGetValue("edgeDock", out var v) && v is bool b && !b);
         internal static void After(int ms, Action a)
@@ -134,7 +164,7 @@ namespace CrossPet
             ApplyDock();
         }
         /// <summary>AI 在干活 / 等你回答 / 刚干完（10 秒内）：跑出来</summary>
-        bool DockBusy() => DockBusy(lastPose.Where(kv => DockRule.Counts(kv.Key, current, CompanionsForwarding, ReactTo(current))).Select(kv => kv.Value), dockedAt, DateTime.UtcNow);
+        bool DockBusy() => DockBusy(lastPose.Where(kv => DockRule.Counts(kv.Key, current, CompanionsForwarding, SoloPet != "" ? "*" : ReactTo(current))).Select(kv => kv.Value), dockedAt, DateTime.UtcNow);
         void UpdateDock()
         {
             if (dock == null) return;

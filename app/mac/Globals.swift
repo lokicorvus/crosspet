@@ -16,3 +16,12 @@ import WebKit
 
 let defaults = UserDefaults.standard
 let stateDir = URL(fileURLWithPath: "/tmp/crosspet", isDirectory: true)
+
+// 每 0.3 秒要查几十个文件，多数还不存在。这里只取修改时间，避免为每个缺失的文件创建 NSError，
+// 也不为未变化的文件构造整份属性字典。保留亚秒精度，否则同一秒的连续动作会漏掉。
+func stateModified(at path: String) -> Date? {
+    var info = stat()
+    guard lstat(path, &info) == 0 else { return nil }
+    let time = info.st_mtimespec
+    return Date(timeIntervalSince1970: Double(time.tv_sec) + Double(time.tv_nsec) / 1_000_000_000)
+}

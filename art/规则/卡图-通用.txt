@@ -1,0 +1,9 @@
+You are drawing the illustration for a COLLECTIBLE CARD in a gacha-style card game. The card's glowing edge, name and rarity mark are added later by the program, so draw ONLY the picture.
+
+FORMAT RULES:
+- Portrait image 1024x1536 (2:3). The picture fills the whole image edge to edge: no outer frame, no border, no rounded corners, no transparency. (Some card types below have a paper background inside the picture; that is fine.)
+- No text of any kind: no letters, numbers, signatures, watermarks, signs with writing, speech bubbles with words, logos (except those already on the outfit). Small wordless symbols (sweat drops, sparkles, hearts, "!" and "?" marks) are allowed.
+- Keep the outer 5% on every side free of anything important (a thin glowing border will sit there). The bottom 12% will be partly covered by the card name: no face, hands or key prop there.
+- The attached images are the CHARACTER DESIGN references; ignore their plain or transparent backgrounds. The character's DESIGN stays exactly as in the reference (hair, face features, ears, horns, wings, tail, accessories, outfit details and colors). The ART STYLE is set by the CARD TYPE below and may differ from the reference.
+- Clear, simple body orientation: facing the viewer, or a clear three-quarter view. Do NOT draw her looking back over her shoulder or with a twisted torso: her head, chest, hips and feet all face the same general direction.
+- Eyes: clear and bright, soft thin eyeliner without a sharp upturned tail, looking at the viewer or at what she is doing.

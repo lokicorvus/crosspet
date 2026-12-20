@@ -1,8 +1,8 @@
 // 迷你小帮手：陪在桌宠脚边的一组小人（她自己的 + 好朋友送的，最多 6 个，见 crew）。
 // 素材是一张横条 characters/<角色>/mini.webp（tools/mini_sheet.py 拼的），FRAMES 是格子顺序；
 // 外壳把它当「姿态 mini」扫进清单，网页从 char().poses.mini 拿地址。
-// 动作全交给代码：主桌宠换姿态时 moodOf(姿态) 决定小帮手在干嘛；绕圈跑、换帧、上下浮动都是 CSS 动画，
-// 她干活一干几个小时时也不用 JS 每帧算位置。
+// 动作全交给代码：主桌宠换姿态时 moodOf(姿态) 决定小帮手在干嘛；CSS 负责连续移动，
+// 换精灵图和前后遮挡共用一个定时器，不必每帧重画。
 // moodOf、crew、spotsFor 是纯函数，网页和测试（tests/mini_helper.test.js）共用；attach 只在网页里用。
 ;(function (root) {
   const FRAMES = ['idle', 'happy', 'sleep', 'run-a', 'run-b', 'run-c', 'wave', 'read', 'worried',
@@ -43,15 +43,29 @@
     const k = Math.max(0, Math.min(n, SPOTS.length))
     return (k <= FEW.length ? FEW : SPOTS).slice(0, k).map(([x, y]) => ({ x, y }))
   }
-
-  // 帧序列 → background-position 的关键帧（配 steps(1) 用）
-  const pos = name => `${(FRAMES.indexOf(name) / (FRAMES.length - 1) * 100).toFixed(4)}% 0`
-  function cycle(id, names) {
-    const step = 100 / names.length
-    return `@keyframes ${id} {` + names.map((n, i) => `${(i * step).toFixed(2)}% { background-position: ${pos(n)} }`).join(' ') +
-      ` 100% { background-position: ${pos(names[0])} } }`
+  // 六个格子（设置「外观」页的装备栏，下标就是 SPOTS 的）。自动排的放进格子：3 个以内都在右边三格，再多就按顺序
+  const autoSlots = ids => {
+    const out = SPOTS.map(() => '')
+    ids.slice(0, SPOTS.length).forEach((id, i) => { out[ids.length <= FEW.length ? i * 2 : i] = id })
+    return out
   }
-  const HOP = LAP / 6   // 扑跳：一圈 6 跳
+
+  // 横条上每格的背景位置
+  const pos = name => `${(FRAMES.indexOf(name) / (FRAMES.length - 1) * 100).toFixed(4)}% 0`
+  const HOP = Math.round(LAP * 1000 / 6)   // 扑跳：一圈 6 跳，与 mini-leap 共用毫秒数
+  const STEP_MS = { run: 110, carry: 110, fly: 90, swim: 150 }
+  // 用本圈经过的时间直接算当前格。定时器晚到也不补播旧帧，避免越跑越慢。
+  function spriteStep(kind, elapsed) {
+    if (kind === 'pounce') {
+      const t = elapsed % HOP
+      if (t < HOP * .12) return ['move-a', HOP * .12 - t]
+      if (t < HOP * .70) return ['move-b', HOP * .70 - t]
+      return ['move-c', HOP - t]
+    }
+    const step = STEP_MS[kind]
+    const prefix = kind === 'run' || kind === 'carry' ? kind : 'move'
+    return [prefix + '-' + 'abcb'[Math.floor(elapsed / step) % 4], step - elapsed % step]
+  }
   // 绕圈的前后起伏，lift = 离地多高（飞 25、游 10）
   const at = (y, s) => `transform: translateY(calc(${y}px + var(--dy, 0px))) scale(calc(${s} * var(--ds, 1)))`
   const lapY = (id, lift) => `@keyframes ${id} { 0% { ${at(-lift, 1)}; animation-timing-function: ease-out }
@@ -71,7 +85,6 @@ ${FRAMES.map(f).join('\n')}
    错开、从自己的位置起跑都靠行内的 animation-delay / animation-iteration-count */
 /* 身后两侧那两只（三只时是右后方那只）：站在跑道外，跑一条宽一点、靠后一点的圈，起点终点就是她站的地方 */
 .mini.tail { --rx: ${FEW[2][0]}px; --dy: ${FEW[2][1]}px; --ds: ${1 + FEW[2][1] / 100}; }
-.mini.lap { animation: mini-z ${LAP}s infinite; }
 .mini.lap .mx { animation: mini-x ${LAP}s infinite; }
 .mini.lap .my { animation: mini-y ${LAP}s infinite; }
 .mini.lap .mf { animation: mini-f ${LAP}s infinite; }
@@ -80,8 +93,7 @@ ${FRAMES.map(f).join('\n')}
 .mini.lap.m-swim .my { animation-name: mini-y-swim; }
 .mini.lap.m-fly .mh { animation: mini-hover 1.3s ease-in-out infinite; }
 .mini.lap.m-swim .mh { animation: mini-paddle 2.2s ease-in-out infinite; }
-.mini.lap.m-pounce .mh { animation: mini-leap ${HOP.toFixed(3)}s infinite; }
-@keyframes mini-z { 0%, 49.9% { z-index: 1 } 50%, 100% { z-index: -1 } }
+.mini.lap.m-pounce .mh { animation: mini-leap ${HOP}ms infinite; }
 @keyframes mini-x { 0%, 100% { transform: translateX(var(--rx, ${RX}px)); animation-timing-function: ease-in-out } 50% { transform: translateX(calc(-1 * var(--rx, ${RX}px))); animation-timing-function: ease-in-out } }
 ${lapY('mini-y', 0)}
 ${lapY('mini-y-fly', 25)}
@@ -90,15 +102,6 @@ ${lapY('mini-y-swim', 10)}
 @keyframes mini-hover { 50% { transform: translateY(-6px) } }
 @keyframes mini-paddle { 50% { transform: translateY(-8px) } }
 @keyframes mini-leap { 0% { transform: none; animation-timing-function: ease-out } 35% { transform: translateY(-14px); animation-timing-function: ease-in } 70%, 100% { transform: none } }
-${cycle('mini-run', ['run-a', 'run-b', 'run-c', 'run-b'])}
-${cycle('mini-carry', ['carry-a', 'carry-b', 'carry-c', 'carry-b'])}
-${cycle('mini-move', ['move-a', 'move-b', 'move-c', 'move-b'])}
-@keyframes mini-pf { 0% { background-position: ${pos('move-a')} } 12% { background-position: ${pos('move-b')} } 70%, 100% { background-position: ${pos('move-c')} } }
-.mini .spr.run { animation: mini-run .44s steps(1) infinite; }
-.mini .spr.carry { animation: mini-carry .44s steps(1) infinite; }
-.mini .spr.fly { animation: mini-move .36s steps(1) infinite; }
-.mini .spr.swim { animation: mini-move .6s steps(1) infinite; }
-.mini .spr.pounce { animation: mini-pf ${HOP.toFixed(3)}s steps(1) infinite; }
 .mini .spr.bob { animation: mini-bob 2.4s ease-in-out infinite; }
 .mini .spr.hop { animation: mini-hop 1.1s ease-out infinite; }
 .mini .spr.breathe { animation: mini-breathe 3s ease-in-out infinite; }
@@ -143,14 +146,49 @@ html.tucked .mini { visibility: hidden; }`
       stage.appendChild(m.el)
       return m
     }
-    // 先清空再换：同一个 class 也会从头播（扑跳的帧要和 .mh 的跳一起重来）
+    // 先清空再换，让同一个 class 也会从头播（例如连续挥手）。
     const frame = (m, name, anim) => { m.spr.className = 'spr'; void m.spr.offsetWidth; m.spr.className = 'spr' + (name ? ' f-' + name : '') + (anim ? ' ' + anim : '') }
-    const runAnim = (m, busy) => m.move === 'run' ? (busy ? 'carry' : 'run') : m.move   // 飞 / 游 / 扑的干活时也用自己的移动帧
+    const runAnim = (m, busy) => ['fly', 'swim', 'pounce'].includes(m.move) ? m.move : busy ? 'carry' : 'run'   // 飞 / 游 / 扑的干活时也用自己的移动帧
+    // 只在下一次有人换格或跨过半圈时唤醒。每个人的步子从自己出发时起算，
+    // 绕圈位置另加 CSS 的负延迟，送礼后重新入队仍在原来的位置。
+    const moving = new Map()
+    let stepTimer = null, pausedAt = null, pausedMs = 0
+    const now = () => (pausedAt ?? performance.now()) - pausedMs
+    function paintSteps() {
+      clearTimeout(stepTimer); stepTimer = null
+      if (pausedAt !== null || !moving.size) return
+      const time = now(), half = LAP * 1000 / 2
+      let next = Infinity
+      for (const [m, run] of moving) {
+        const elapsed = time - run.start
+        const phase = (elapsed + run.offset) % (half * 2)
+        const z = phase < half ? '1' : '-1'
+        if (m.el.style.zIndex !== z) m.el.style.zIndex = z
+        const [name, wait] = spriteStep(run.kind, elapsed)
+        if (run.name !== name) {
+          m.spr.className = 'spr f-' + name
+          run.name = name
+        }
+        next = Math.min(next, wait, half - phase % half)
+      }
+      stepTimer = setTimeout(paintSteps, Math.max(1, Math.ceil(next)))
+    }
+    function setPaused(paused) {
+      if (paused === (pausedAt !== null)) return
+      if (paused) pausedAt = performance.now()
+      else { pausedMs += performance.now() - pausedAt; pausedAt = null }
+      paintSteps()
+    }
     function lap(m, yes, delay, count) {
       const parts = [m.el, m.mx, m.my, m.mf]
       if (yes) { m.el.classList.remove('lap'); void m.el.offsetWidth }   // 重新起跑
       m.el.classList.toggle('lap', yes)
       for (const p of parts) { p.style.animationDelay = yes ? delay + 's' : ''; p.style.animationIterationCount = yes ? count : '' }
+      if (yes) {
+        const busy = count === 'infinite'
+        moving.set(m, { start: now(), offset: -delay * 1000, busy, kind: runAnim(m, busy) })
+        paintSteps()
+      }
     }
     function place(m) {   // 站到自己的位置：靠前的大一点、盖住靠后的；身后的沉到她后面
       const { x, y } = m.spot
@@ -160,6 +198,10 @@ html.tucked .mini { visibility: hidden; }`
     }
     function stop(m) {
       clearTimeout(m.timer); m.timer = null; m.el.onanimationend = null
+      if (moving.delete(m)) {
+        place(m)
+        if (!moving.size) { clearTimeout(stepTimer); stepTimer = null }
+      }
       laps.delete(m)
       m.el.classList.remove('f-gift', 'tail')
     }
@@ -178,8 +220,8 @@ html.tucked .mini { visibility: hidden; }`
             const tail = !onTrack(o), p = tail ? (o.spot.x > 0 ? 0 : .5) : phaseOf(o.spot)
             const go = () => {
               o.el.classList.toggle('tail', tail)
-              lap(o, true, (-p * LAP).toFixed(3), (1 + p).toFixed(3)); frame(o, null, runAnim(o, false))
-              o.el.onanimationend = e => { if (e.target === o.el) idle(o) }
+              lap(o, true, (-p * LAP).toFixed(3), (1 + p).toFixed(3))
+              o.el.onanimationend = e => { if (e.target === o.mx) idle(o) }
               o.timer = setTimeout(() => idle(o), LAP * 1000 + 500)   // 兜底：animationend 丢了也会回来；先到的那个调 idle，idle 里 stop 掉另一个
             }
             if (tail) { frame(o, 'idle', 'bob'); o.timer = setTimeout(go, o.spot.x > 0 ? TAIL_R : TAIL_L) } else go()
@@ -195,7 +237,7 @@ html.tucked .mini { visibility: hidden; }`
     // 干活：大家一起绕圈，在圈上均匀错开（两只差半圈）。不留人站着：待机站位就在跑道上（左右两只正好在两端），
     // 站着的会挡住跑过来的那只。都按同一个起点算，中途重跑的（送完礼）也落在自己该在的位置
     function busy(m) {
-      lap(m, true, (-((Date.now() - lapEpoch) / 1000 % LAP) - LAP * m.i / order.length).toFixed(3), 'infinite'); frame(m, null, runAnim(m, true))
+      lap(m, true, (-((now() - lapEpoch) / 1000 % LAP) - LAP * m.i / order.length).toFixed(3), 'infinite')
     }
     function act(m) {   // 按现在的 mood 做事（不含错开的等待）
       stop(m); place(m)
@@ -212,7 +254,7 @@ html.tucked .mini { visibility: hidden; }`
     }
     function render() {
       const show = visible()
-      if (show && mood === 'busy') lapEpoch = Date.now()
+      if (show && mood === 'busy') lapEpoch = now()
       order.forEach((m, i) => {
         stop(m); m.i = i
         m.el.classList.toggle('off', !show)
@@ -224,19 +266,32 @@ html.tucked .mini { visibility: hidden; }`
       })
     }
     return {
+      setPaused,
       setCrew(list) {
         const next = (list || []).filter(c => c && c.id && c.sheet).slice(0, MAX_CREW)
-        const same = next.length === order.length && next.every((c, i) => order[i].id === c.id)
+        const spots = spotsFor(next.length)
+        const spotOf = (c, i) => c.spot || spots[i]
+        const same = next.length === order.length && next.every((c, i) => order[i].id === c.id && order[i].spot.x === spotOf(c, i).x && order[i].spot.y === spotOf(c, i).y)
         const keep = new Set(next.map(c => c.id))
         for (const [id, m] of members) if (!keep.has(id)) { stop(m); m.el.remove(); members.delete(id) }
         order = next.map(c => members.get(c.id) || members.set(c.id, make(c)).get(c.id))
-        const spots = spotsFor(order.length)
-        next.forEach((c, i) => {   // 换衣服只换图，不重建、不打断动画
+        let refreshSteps = false
+        next.forEach((c, i) => {   // 换衣服不重建，也不打断其他小帮手的动画
           const m = order[i]
           if (m.sheet !== c.sheet) { m.sheet = c.sheet; m.spr.style.backgroundImage = `url("${c.sheet.replace(/"/g, '%22')}")` }
-          m.spot = spots[i]
+          const move = c.move || 'run'
+          if (m.move !== move) {
+            m.el.classList.remove('m-' + m.move)
+            m.el.classList.add('m-' + move)
+            m.move = move
+            // 绕圈途中换装，保留起点和前后遮挡，只换走法与精灵格。
+            const run = moving.get(m)
+            if (run) { run.kind = runAnim(m, run.busy); refreshSteps = true }
+          }
+          m.spot = spotOf(c, i)
         })
         if (!same) render()
+        else if (refreshSteps) paintSteps()
       },
       setMood(m) { if (m === mood) return; mood = m; render() },
       setOn(v) { if (!!v === on) return; on = !!v; render() },
@@ -251,10 +306,10 @@ html.tucked .mini { visibility: hidden; }`
   }
 
   // 移动方式按原版：gpt 飞，gemini、glm 扑，其他跑（deepseek 试过游，loki 觉得还是跑步好看）。
-  // 皮肤另说的（MOVE_SKIN）：穿着它、用的又是它自己那套图时按皮肤的。连体衣的翅膀只是衣服上的装饰，跑着走不飞；
+  // 皮肤另说的（MOVE_SKIN）：穿着它、用的又是它自己那套图时按皮肤的。连体衣的翅膀是装饰；反重力这套画的是直立跑步和抱书跑，没有扑跳帧。
   // 皮肤没有自己的图、借原版那套时，帧是原版画的，照原版的走
   const MOVE = { gpt: 'fly', gemini: 'pounce', glm: 'pounce' }
-  const MOVE_SKIN = { 'gpt-onesie': 'run' }
+  const MOVE_SKIN = { 'gpt-onesie': 'run', 'gemini-antigravity': 'run' }
   const moveOf = (id, c) => (c && c.skin && MOVE_SKIN[c.skin] && c.poses && c.poses.mini && c.poses.mini[0] ? MOVE_SKIN[c.skin] : MOVE[id] || 'run')
 
   // 小帮手的图：先看姿态 mini；没有且穿着皮肤，就把皮肤目录的 idle 路径换成原角色的 mini.webp；都没有就是没有
@@ -276,12 +331,26 @@ html.tucked .mini { visibility: hidden; }`
 
   // 该显示哪几个：她自己（有图的话）排第一，后面是好感度到 2 级的好友，按分数从高到低；
   // 好友多了按「今天 + 她的 id」每天轮换，同一天不变。friends: false（设置「只有她自己的」）就只要她自己
+  // skip：自动排时不带谁（设置「外观」页点格子选「不带她」），先去掉再抽；只要她自己、自己摆过位置时都不看
+  // slots：自己摆过位置（六个 id，空着是 ''），按摆的来，不轮换、不看 friends；已经没有的那格空着。
+  // guest：刚送来、还没放进格子的那个，送礼那一幕先站到第一个空格（没有空格就顶掉最后一格）
   const MAX_CREW = 6
-  function crew(receiver, { store = {}, manifest = {}, today = '', levelOf = () => 0, friends: withFriends = true } = {}) {
+  function crew(receiver, opts = {}) {
+    if (!Array.isArray(opts.slots)) return autoCrew(receiver, opts)
+    const all = pool(receiver, opts), find = id => id && all.find(e => e.id === id)
+    const at = SPOTS.map((_, i) => find(opts.slots[i]) || null)
+    const guest = find(opts.guest)
+    if (guest && !at.includes(guest)) at[at.includes(null) ? at.indexOf(null) : at.length - 1] = guest
+    return at.flatMap((e, i) => e && at.indexOf(e) === i ? [{ ...e, spot: { x: SPOTS[i][0], y: SPOTS[i][1] } }] : [])
+  }
+  // 能选的全部：她自己 + 已经送过的好友，不限个数
+  const pool = (receiver, opts = {}) => autoCrew(receiver, { ...opts, friends: true, skip: [], max: Infinity })
+  function autoCrew(receiver, { store = {}, manifest = {}, today = '', levelOf = () => 0, friends: withFriends = true, skip = [], max = MAX_CREW } = {}) {
+    const left = id => withFriends && Array.isArray(skip) && skip.includes(id)
     const chars = (manifest && manifest.characters) || {}
     const entry = id => ({ id, sheet: sheetOf(id, chars[id]), move: moveOf(id, chars[id]) })
     const self = chars[receiver] && !chars[receiver].egg ? entry(receiver) : null
-    const mine = self && self.sheet ? [self] : []
+    const mine = self && self.sheet && !left(receiver) ? [self] : []
     const friends = []
     for (const key of withFriends ? Object.keys(store || {}) : []) {
       const pair = key.split('+')
@@ -291,12 +360,12 @@ html.tucked .mini { visibility: hidden; }`
       const points = Number(rec.points) || 0
       if (id === receiver || levelOf(points) < 2) continue
       if (rec.giftShown !== true && (Number(rec.shown) || 0) < 2) continue   // 刚到好朋友、升级那段对话还没演：先不出来，等送礼那一幕
-      if (!chars[id] || chars[id].egg) continue
+      if (!chars[id] || chars[id].egg || left(id)) continue
       const e = entry(id)
       if (e.sheet) friends.push({ e, points })
     }
     friends.sort((a, b) => b.points - a.points)
-    const room = MAX_CREW - mine.length
+    const room = max - mine.length
     let pick = friends
     if (friends.length > room) {
       const rnd = seeded(`${today}|${receiver}`)
@@ -307,7 +376,7 @@ html.tucked .mini { visibility: hidden; }`
     return mine.concat(pick.map(f => f.e))
   }
 
-  const api = { FRAMES, moodOf, moveOf, crew, MAX_CREW, spotsFor }
+  const api = { FRAMES, moodOf, moveOf, crew, pool, autoSlots, MAX_CREW, spotsFor }
   root.MiniHelper = Object.assign({ attach }, api)
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

@@ -1,0 +1,92 @@
+{
+ "about": "idle-2：idle-2 · 待机第二张；reading：reading · 读文件；fest_dragonboat：fest_dragonboat · 端午节；proud：proud · 大活完成；compact：compact · 压缩上下文；bye：bye · 道别",
+ "items": [
+  {
+   "char": "gemini-antigravity",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [
+    "眼皮压得太平，像没睡醒、嫌弃。不要垂眼，改成从手里的东西上抬头看向观众，眼睛和定妆图一样正常睁开。"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "fest_dragonboat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "proud",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "compact",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "bye",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  }
+ ]
+}

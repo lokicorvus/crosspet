@@ -58,8 +58,8 @@ function makeEnv(html) {
     const standsIn=id=>id!==charId && (char()?.reactTo||[]).includes(id)
     function setPose(p){if(p===pose)return;pose=p;poseSince=Date.now();history.push({at:Date.now(),charId,pose});setFx(p)}
     function say(line){$('bubble').textContent=line||'';if(line)$('bubble').classList.remove('hide');else $('bubble').classList.add('hide')}
-    function applyLook(){} function renderQuota(){} function preloadEdges(){} function clearEggTimers(){} function companionsRunning(){return false} function updateCompanions(){}
-    function timeGreet(){return false}function greetDue(){return true}function announceReset(){}
+    function applyLook(){} function renderQuota(){} function preloadEdges(){} function preloadArrival(){} function clearEggTimers(){} function companionsRunning(){return false} function updateCompanions(){}
+    function timeGreet(){return false}function greetDue(){return true}function announceReset(){}const resets={};
     const role='main',roleInfo=null
     function angerLevel(){return null}function angerNow(){return 0}function react(){}
     function celebrate(id){if(id===charId)show('happy',true)}
@@ -67,9 +67,10 @@ function makeEnv(html) {
     function currentSessions(){const out={...(sessions[charId]||{})};for(const [host,map]of Object.entries(sessions))if(standsIn(host))Object.assign(out,map);return out}
     function capture(){return {charId,pose,bubble:$('bubble').textContent,fx:$('fx').innerHTML,fxHidden:$('fx').classList.contains('hide'),charState:JSON.parse(JSON.stringify(charState)),history:[...history],effectHistory:[...effectHistory],generation:characterGeneration}}
     function hook(id,p,event,extra={}){applyCharState(id,{pose:p,event,ts:Date.now()/1000,...extra})}
-    function playsByClient(){return false}function updateCompanions(){}function noteNotebookEvent(){}
+    const agentVisibility = { enabled: false }, untrackedAgents = new Map(); function trackAgentState(){}
+    function playsByClient(){return false}function updateCompanions(){}function noteNotebookEvent(){}function noteTaskSound(){}
   `
-  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','show','arrivalGreeting','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
+  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','show','arrivalGreeting','busyNow','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
   vm.runInContext(setup + '\n' + funcs, context)
   const run = code => vm.runInContext(code, context)
   run(`hook('grok','idle','SessionStart');hook('claude','idle','SessionStart')`)

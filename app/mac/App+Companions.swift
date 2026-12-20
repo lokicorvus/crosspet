@@ -16,6 +16,11 @@ extension App {
         let v = defaults.string(forKey: "mainPet") ?? ""
         return characterIds.contains(v) ? v : ""
     }
+    /// 固定一个角色演所有 AI（设置「谁来演」）：""= 跟着 AI 换人；几个 AI 各显示一只时不生效，角色不在了当没固定
+    var soloPet: String {
+        let v = defaults.string(forKey: "soloPet") ?? ""
+        return !multiPetsOn && characterIds.contains(v) ? v : ""
+    }
     /// 要不要转发：开关开着，或者正集合着（集合不受开关限制）
     var companionsForwarding: Bool { multiPetsOn || pageGathering }
 
@@ -38,8 +43,19 @@ extension App {
     /// 人多、屏幕放不下时再紧两档（#59：2560×1600、150%、9 只时每排要放 5 只）。画布里人物左右各空 15%–19%，最紧那档两只的空白边差不多刚好挨上；
     /// 带道具的（Grok 的斧头）会压到旁边那只一点，比整只叠上去好
     static let sideShares: [CGFloat] = [0, sideShare, 0.12, 0.16, 0.19]
-    /// 比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）
-    static func core(_ r: NSRect) -> NSRect { body(r).insetBy(dx: r.width * sideShares.last!, dy: 0) }
+    /// 再往下，头顶到气泡之间还有一截空白（立绘框在舞台里从 21% 高处开始：59 + 51，只有冒出来的小特效会用到）。
+    /// 上面几档都放不下时，上下两排再压着这截（#85：10 只、2560×1600、150%）
+    static let headShare: CGFloat = 109.0 / 362.0
+    /// 最后两档：两边比空白还多挤一点，人物边上会互相挨着一点，比整只叠上去好
+    static let lastSideShares: [CGFloat] = [0.22, 0.24]
+    /// 比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）。
+    /// tight：格子排到了压头顶空白那几档（见 isTight），比的时候也按那几档算
+    static func core(_ r: NSRect, tight: Bool = false) -> NSRect {
+        tight ? body(r, tuck: r.height * headShare).insetBy(dx: r.width * lastSideShares.last!, dy: 0)
+              : body(r).insetBy(dx: r.width * sideShares.last!, dy: 0)
+    }
+    /// 这批格子是不是排到了压头顶空白那几档：按平时的比法互相叠着
+    static func isTight(_ slots: [NSRect], main: NSRect) -> Bool { freeSlots(slots, taken: [main]).count < slots.count }
 
     /// 纯计算（tests/companion_place_probe.sh 测），屏幕点、y 向上：count 只额外桌宠各放哪。
     /// 先排主桌宠左边（由近到远），左边放不下放右边，再放不下往上一排（上面的排里主桌宠正上方先放），还不够往下一排；
@@ -57,6 +73,8 @@ extension App {
         // tuck：上下排可以压着的那截（0 = 整窗口不重叠）。往上一排压着第一排和主桌宠的气泡空白，主桌宠正上方那格才不压着她
         // side：左右相邻压着的那截（0 = 不压）
         var side: CGFloat = 0
+        // 上下排压着的那截占窗口多高（tuck > 0 时主桌宠也让出同样比例）
+        var share = bubbleShare
         // edge：0 和主桌宠对齐；1 贴屏幕左边、2 贴屏幕右边一格一格排（压着主桌宠的格子由 keep 去掉）
         var edge = 0
         func row(_ y: CGFloat, center: Bool) -> [NSRect] {
@@ -78,12 +96,12 @@ extension App {
             return out
         }
         func keep(_ cands: [NSRect], tuck: CGFloat) -> [NSRect] {
-            let mainBody = body(main, tuck: tuck > 0 ? main.height * bubbleShare : 0).insetBy(dx: side / 2, dy: 0)
+            let mainBody = body(main, tuck: tuck > 0 ? main.height * share : 0).insetBy(dx: side / 2, dy: 0)
             return cands.filter { fits($0) && !body($0, tuck: tuck).insetBy(dx: 0.5 + side / 2, dy: 0.5).intersects(mainBody) }
         }
         // 第一排和主桌宠底边对齐，往上、往下各排几排
         func layout(tuck: CGFloat) -> [NSRect] {
-            let mainTuck = tuck > 0 ? main.height * bubbleShare : 0, pitch = h - tuck
+            let mainTuck = tuck > 0 ? main.height * share : 0, pitch = h - tuck
             var cands = row(y0, center: false)
             var y = max(y0 + pitch, main.minY + main.height - mainTuck)
             while y + h <= vf.maxY + 0.01 { cands += row(y, center: true); y += pitch }
@@ -102,10 +120,12 @@ extension App {
             }
             return keep(cands, tuck: tuck)
         }
-        let tight = h * bubbleShare
         var cands = layout(tuck: 0)
-        for (s, e) in sideShares.flatMap({ s in [0, 1, 2].map { (s, $0) } }) {
-            side = w * 2 * s; edge = e
+        // 先只压气泡空白、左右一档一档挤；再压头顶空白重来一遍；最后左右再多挤一点
+        let tiers = sideShares.map { ($0, bubbleShare) } + (sideShares + lastSideShares).map { ($0, headShare) }
+        for ((s, t), e) in tiers.flatMap({ tier in [0, 1, 2].map { (tier, $0) } }) {
+            side = w * 2 * s; edge = e; share = t
+            let tight = h * t
             for next in [{ layout(tuck: 0) }, { layout(tuck: tight) }, { grid(tuck: 0, fromTop: false) }, { grid(tuck: tight, fromTop: false) },
                          { grid(tuck: 0, fromTop: true) }, { grid(tuck: tight, fromTop: true) }] where cands.count < count {
                 let more = next()
@@ -146,7 +166,32 @@ extension App {
             }
         }
         let vf = (panel.screen ?? NSScreen.main)?.visibleFrame ?? panel.frame
-        return Self.companionPick(main: panel.frame, others: others, saved: saved, total: companionTarget, size: size, visible: vf).origin
+        let pick = Self.companionPick(main: panel.frame, others: others, saved: saved, total: companionTarget, size: size, visible: vf)
+        // 上次贴着边的：一会儿会滑回边上（Companion 里恢复 dock-<key>），直接按贴边放。照格子放会和主桌宠同一排，滑过去就整只叠上（#77）
+        guard edgeDockEnabled, let side = defaults.string(forKey: "dock-\(key)") else { return pick.origin }
+        let want = saved ?? pick
+        let edge = NSScreen.screens.first(where: { $0.visibleFrame.intersects(want.insetBy(dx: 40, dy: 40)) })?.visibleFrame ?? vf
+        return Self.companionDockSpot(want: want, others: [panel.frame] + others, side: side, visible: edge).origin
+    }
+
+    /// 纯计算（tests/companion_place_probe.sh 的 dock 测）：重新出现、上次贴着 side 那边的放哪。横向靠边，上下还在原来的地方；
+    /// 和同一边的别只几乎叠在一起（上下差不到四分之一个窗口）才挪，挪到离原处最近的空位，先求身子不重叠，排不下再挤紧一点。三端一致（#77）
+    static func companionDockSpot(want: NSRect, others: [NSRect], side: String, visible vf: NSRect) -> NSRect {
+        let h = want.height, x = dockEdgeX(side, width: want.width, vf)
+        let near = others.filter { $0.minX < x + want.width && $0.maxX > x && $0.minY < vf.maxY && $0.maxY > vf.minY }.map(\.minY)
+        let clear = { (y: CGFloat, gap: CGFloat) in near.allSatisfy { abs($0 - y) >= gap - 0.5 } }
+        var out = dockClampY(want, vf)
+        out.origin.x = x
+        if clear(out.minY, h / 4) { return out }
+        for gap in [h * (1 - bubbleShare), h / 2, h / 4] {
+            let spots: [CGFloat] = near.map { $0 - gap } + near.map { $0 + gap }
+            let free = spots.filter { (y: CGFloat) -> Bool in
+                guard y >= vf.minY - 0.5, y + h <= vf.maxY + 0.5 else { return false }
+                return clear(y, gap)
+            }
+            if let y = free.min(by: { abs($0 - out.minY) < abs($1 - out.minY) }) { out.origin.y = y; return out }
+        }
+        return out
     }
 
     /// 纯计算（tests/companion_place_probe.sh 的 seq 测）：others 是已经站着的，saved 是记过、已经夹进屏幕的位置
@@ -156,15 +201,16 @@ extension App {
         let slots = planned + companionSlots(main: main, count: 2 * others.count + 1, size: size, visible: vf)
         // 比的是去掉气泡空白的那部分：排不下时格子本来就压着上一排的气泡空白
         // 左右再去掉两边的透明边：格子排不下时左右也压着这截
-        let clear = { (s: NSRect, taken: [NSRect]) in !taken.contains { core($0).intersects(core(s).insetBy(dx: 1, dy: 1)) } }
-        if let r = saved, clear(r, [main] + others), freeSlots(planned, taken: others + [r]).count >= total - others.count - 1 { return r }
+        let tight = isTight(planned, main: main)
+        let clear = { (s: NSRect, taken: [NSRect]) in !taken.contains { core($0, tight: tight).intersects(core(s, tight: tight).insetBy(dx: 1, dy: 1)) } }
+        if let r = saved, clear(r, [main] + others), freeSlots(planned, taken: others + [r], tight: tight).count >= total - others.count - 1 { return r }
         return slots.first { clear($0, others) } ?? slots.last ?? main
     }
 
     /// 还空着的格子（互相之间也不重叠，后面一只一只放进去不会叠）
-    static func freeSlots(_ slots: [NSRect], taken: [NSRect]) -> [NSRect] {
+    static func freeSlots(_ slots: [NSRect], taken: [NSRect], tight: Bool = false) -> [NSRect] {
         var used = taken, out: [NSRect] = []
-        for s in slots where !used.contains(where: { core($0).intersects(core(s).insetBy(dx: 1, dy: 1)) }) { out.append(s); used.append(s) }
+        for s in slots where !used.contains(where: { core($0, tight: tight).intersects(core(s, tight: tight).insetBy(dx: 1, dy: 1)) }) { out.append(s); used.append(s) }
         return out
     }
 
@@ -229,10 +275,10 @@ extension App {
         c.leave()
     }
 
-    /// 主桌宠页面让某只额外的桌宠做的事：额度庆祝（celebrate）、每对台词里她那句（chat）、集合时答到（answerRoll）、送礼那一幕（miniGift）；别的不认。
+    /// 主桌宠页面让某只额外的桌宠做的事：额度庆祝（celebrate）、每对台词里她那句（chat）、集合时答到（answerRoll）、送礼那一幕（miniGift）、头顶冒卡包（showPackGift）；别的不认。
     /// 名单要和页面（index.html 里 companionCall 那几处，送礼在 playGift）、Windows（CompanionCallRule.cs）对齐：页面新加一种，两边都要加
     func companionCall(_ call: [String: Any]) {
-        guard let id = call["id"] as? String, let fn = call["fn"] as? String, ["celebrate", "chat", "answerRoll", "miniGift"].contains(fn), let args = call["args"] as? [Any],
+        guard let id = call["id"] as? String, let fn = call["fn"] as? String, ["celebrate", "chat", "answerRoll", "miniGift", "showPackGift"].contains(fn), let args = call["args"] as? [Any],
               let c = companions[id], let data = try? JSONSerialization.data(withJSONObject: args),
               let json = String(data: data, encoding: .utf8) else { return }
         c.js("\(fn).apply(null, \(json))")
@@ -303,7 +349,7 @@ extension App {
 
     /// 三个设置一起推给主桌宠页面（启动、页面重载、设置改变时）
     func pushMultiPets() {
-        let o: [String: Any] = ["on": multiPetsOn, "rest": petsRest, "mainPet": mainPet]
+        let o: [String: Any] = ["on": multiPetsOn, "rest": petsRest, "mainPet": mainPet, "soloPet": soloPet]
         guard let data = try? JSONSerialization.data(withJSONObject: o), let json = String(data: data, encoding: .utf8) else { return }
         js("setMultiPets(\(json))")
     }
@@ -326,16 +372,21 @@ extension App {
             defaults.set(s, forKey: "mainPet")
             pushMultiPets()
             applyMainPet()
+        case "soloPet":
+            guard let s = value as? String, s.isEmpty || characterIds.contains(s) else { return true }
+            defaults.set(s, forKey: "soloPet")
+            pushMultiPets()
+            applyMainPet()
         default: return false
         }
         return true
     }
 
-    /// 固定主桌宠由外壳自己生效（页面只记着）：开关开着、固定了某个角色，就把主桌宠换成她
+    /// 固定由外壳自己生效（页面只记着）：几个 AI 各显示一只时看「主桌宠固定为」，平时看「谁来演」
     func applyMainPet() {
-        let id = mainPet
-        guard multiPetsOn, !id.isEmpty, id != currentId else { return }
-        switchTo(id, why: "manual", via: "mainPet")
+        let id = multiPetsOn ? mainPet : soloPet
+        guard !id.isEmpty, id != currentId else { return }
+        switchTo(id, why: "manual", via: multiPetsOn ? "mainPet" : "soloPet")
     }
 
     /// 共用的设置变了，额外那几只跟着（handleSettings 里调）
@@ -344,7 +395,7 @@ extension App {
         switch key {
         case "size": companions.values.forEach { $0.applySizes(anchor: .bottom) }
         case "textSize", "textLinked": companions.values.forEach { $0.applySizes(anchor: .feet) }
-        case "showName", "showMinis", "minisFrom", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle": companionsJS(companionLookJS)
+        case "showName", "showMinis", "minisFrom", "miniSlots", "miniSkip", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle": companionsJS(companionLookJS)
         case "edgeDock": if !edgeDockEnabled { companions.values.forEach { $0.undock() } }
         default: break
         }
@@ -352,7 +403,7 @@ extension App {
 
     /// 额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着
     var companionLookJS: String {
-        "setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setAgyQuotaMode(\(quote(agyQuotaMode))); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(false); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle)))"
+        "setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(false); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle)))"
     }
 
     func companionsJS(_ code: String) { (Array(companions.values) + leavingCompanions).forEach { $0.js(code) } }
@@ -372,18 +423,19 @@ extension App {
     /// 每次轮询（pollStates）：stateDir 里文件名带 @ 的 -state.json，有变化就交给主桌宠页面（applyClientState）和 key 对得上的那只
     func pollClientStates() {
         guard companionsForwarding else { return }
-        let names = (try? FileManager.default.contentsOfDirectory(atPath: stateDir.path)) ?? []
+        let dir = stateDir.path
+        let names = (try? FileManager.default.contentsOfDirectory(atPath: dir)) ?? []
         for name in names where name.hasSuffix("-state.json") && name.contains("@") {
             let key = String(name.dropLast("-state.json".count))
             guard let at = key.firstIndex(of: "@") else { continue }
             let character = String(key[..<at]), client = String(key[key.index(after: at)...])
             guard characterIds.contains(character), !client.isEmpty else { continue }
-            let url = stateDir.appendingPathComponent(name)
-            guard let stamp = (try? FileManager.default.attributesOfItem(atPath: url.path))?[.modificationDate] as? Date,
+            let path = dir + "/" + name
+            guard let stamp = stateModified(at: path),
                   stamp != stamps[key + "-state"] else { continue }
             stamps[key + "-state"] = stamp
             if Date().timeIntervalSince(stamp) > 600 { continue }   // 和按角色的一样：只认 10 分钟内的
-            guard let data = try? Data(contentsOf: url), let text = String(data: data, encoding: .utf8),
+            guard let data = try? Data(contentsOf: URL(fileURLWithPath: path, isDirectory: false)), let text = String(data: data, encoding: .utf8),
                   (try? JSONSerialization.jsonObject(with: data)) is [String: Any] else { continue }
             clientStateSeen.insert(character)
             clientStates[key] = (text, stamp)
@@ -476,6 +528,21 @@ extension App {
         Set(NSWorkspace.shared.runningApplications.filter { !$0.isTerminated }.compactMap { $0.bundleIdentifier.flatMap(clientOf) })
     }
 
+    var followAgentVisibility: Bool { defaults.bool(forKey: "followAgentVisibility") }
+
+    // 和 Windows 一样，外壳只报告仍在运行的桌面程序，主页面合并命令行会话并决定是否待命。
+    func pushAgentPresence() {
+        guard ready else { return }
+        let enabled = followAgentVisibility
+        js("setAgentPresence(\(enabled), \(enabled && !runningClients().isEmpty))")
+    }
+
+    func setAgentStandby(_ standby: Bool) {
+        guard petVisibility != .manual else { return }
+        if standby { closeNotebook() }
+        petVisibility = standby ? .standby : .visible
+    }
+
     func clientOf(_ b: String) -> String? {
         if b == Self.claudeDesktopBundle { return "claude-desktop" }
         // 新的「ChatGPT」就是改了名的 Codex 程序（包名还是 com.openai.codex）；旧的聊天版改叫 ChatGPT Classic（com.openai.chat），里面没有 Codex、
@@ -494,6 +561,7 @@ extension App {
         let code = "clientQuit(\(quote(client)))"
         js(code)
         for c in companions.values { c.js(code) }
+        if followAgentVisibility { pushAgentPresence() }
     }
 
     func pushRunning(force: Bool = false) {

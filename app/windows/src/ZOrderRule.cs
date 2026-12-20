@@ -23,8 +23,8 @@ namespace CrossPet
         /// <summary>该不该置顶。mode：always / ai / normal；aiActive：AI 程序在前台，或刚干完活、在等你回答。
         /// 「跟着 AI」时前台是桌面、任务栏也置顶：你没在用任何程序，她挡不着谁；不然按 Win+D 回到桌面时，
         /// 桌面会把不置顶的她和别的窗口一起盖住，一直不出来（loki 实测：开 Chrome 再 Win+D 她就没了）</summary>
-        public static bool Top(string mode, bool aiActive, bool frontIsShell) =>
-            mode == "always" || (mode == "ai" && (aiActive || frontIsShell));
+        public static bool Top(string mode, bool aiActive, bool frontIsShell, bool previewing = false) =>
+            previewing || mode == "always" || (mode == "ai" && (aiActive || frontIsShell));
 
         /// <summary>该置顶、没藏着，系统里的真实置顶位（WS_EX_TOPMOST）却没了：要重新置顶。
         /// 层级逻辑只比较记下来的 Topmost，真实位被清掉以后没人补，那一只就一直沉在别的窗口后面

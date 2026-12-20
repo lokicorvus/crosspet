@@ -31,8 +31,6 @@ try {
     Copy-Item -LiteralPath (Join-Path $repo 'tools\integrate.py') -Destination (Join-Path $payload 'tools')
     $uninstall = [IO.File]::ReadAllText((Join-Path $repo 'app\windows\uninstall.ps1'))
     [IO.File]::WriteAllText((Join-Path $payload 'uninstall.ps1'), $uninstall, [Text.UTF8Encoding]::new($true))
-    & robocopy.exe (Join-Path $repo 'characters') (Join-Path $payload 'characters') /E /XD raw /XF .DS_Store /NFL /NDL /NJH /NJS /NP
-    if ($LASTEXITCODE -ge 8) { throw 'Could not stage character resources' }
 
     $zip = Join-Path $work 'python.zip'
     $python = Join-Path $payload 'python'
@@ -41,6 +39,8 @@ try {
         throw 'Embedded Python checksum mismatch'
     }
     Expand-Archive -LiteralPath $zip -DestinationPath $python
+    & (Join-Path $python 'python.exe') -X utf8 (Join-Path $repo 'tools\packs.py') stage $payload
+    if ($LASTEXITCODE -ne 0) { throw 'Could not stage character resources' }
     & $isccExe "/DPayload=$payload" "/DOutputFolder=$outputDir" "/DAppVersion=$version" (Join-Path $repo 'app\windows\setup.iss')
     if ($LASTEXITCODE -ne 0) { throw 'Setup compilation failed' }
     Get-Item -LiteralPath (Join-Path $outputDir 'CrossPet-Windows-Setup.exe')

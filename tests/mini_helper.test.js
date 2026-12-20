@@ -71,6 +71,21 @@ test('crew_caps_at_six_and_rotates_daily', () => {
   const week = new Set(['21', '22', '23', '24', '25', '26', '27', '28', '29', '30'].flatMap(d => M.crew('claude', { store, manifest: m, today: `2026-11-${d}`, levelOf: lv }).map(x => x.id)))
   assert.equal(week.size, 8)   // 十天下来 7 个好友都轮到过（种子固定，结果是确定的）
 })
+test('crew_skip：自动排时不带的不出来，人多时从剩下的里面抽；只要她自己、自己摆过的不看，能选的仍是全部', () => {
+  const ids = ['gpt', 'gemini', 'glm', 'grok', 'qwen', 'kimi', 'doubao']
+  const m = { characters: Object.fromEntries(['claude', ...ids].map(id => [id, { name: id, poses: { mini: [`/${id}/mini.webp`] } }])) }
+  const store = Object.fromEntries(ids.map(id => [['claude', id].sort().join('+'), S(200)]))
+  const at = more => M.crew('claude', { store, manifest: m, today: '2026-11-20', levelOf: lv, ...more }).map(x => x.id)
+  for (let d = 10; d < 30; d++) {
+    const got = at({ today: `2026-11-${d}`, skip: ['gpt'] })
+    assert.equal(got.length, 6); assert.ok(!got.includes('gpt'))
+  }
+  assert.deepEqual(at({ skip: ['claude', 'gpt'] }).sort(), ids.filter(x => x !== 'gpt').sort())   // 不带她自己：位置让给朋友
+  assert.deepEqual(at({ skip: ['claude'], friends: false }), ['claude'])
+  assert.deepEqual(at({ skip: ['gpt'], slots: ['gpt', '', '', '', '', ''] }), ['gpt'])
+  assert.deepEqual(at({ skip: undefined }), at({ skip: [] }))
+  assert.equal(M.pool('claude', { store, manifest: m, levelOf: lv, skip: ['gpt'] }).length, 8)
+})
 // 刚升到好朋友、升级那段对话还没演（shown < 2、没 giftShown）：小帮手先不出来，等送礼那一幕
 test('crew_waits_for_level_up_chat_before_showing_friend', () => {
   const at = rec => M.crew('claude', { store: { 'claude+gemini': rec }, manifest, today: '2026-11-20', levelOf: lv }).map(x => x.id)
@@ -111,4 +126,39 @@ test('spots_stay_inside_canvas_and_apart', () => {
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)   // 不叠成一团：左右至少差 16，或者前后至少差 10
       assert.ok(Math.abs(s[i].x - s[j].x) >= 16 || Math.abs(s[i].y - s[j].y) >= 10, `n=${n} ${i}/${j}`)
   }
+})
+
+// ---- 自己摆的格子（设置「外观」页）----
+test('crew：自己摆过格子就按摆的来，站位跟着格子；没送过的、没有的那格空着', () => {
+  const m = { characters: Object.fromEntries(['claude', 'gemini', 'kimi', 'qwen'].map(id => [id, { poses: { mini: [`file:///${id}/mini.webp`] } }])) }
+  const rec = { points: 200, shown: 2 }
+  const opts = { manifest: m, levelOf: p => p >= 100 ? 2 : 0, store: { 'claude+gemini': rec, 'claude+kimi': rec, 'claude+qwen': { points: 200, shown: 1 } } }
+  const at = (slots, more) => M.crew('claude', { ...opts, slots, ...more }).map(e => [e.id, e.spot.x])
+  assert.deepEqual(at(['', 'kimi', '', '', 'claude', '']), [['kimi', -88], ['claude', 104]])
+  assert.deepEqual(at(['', 'kimi', '', '', '', ''], { friends: false }), [['kimi', -88]])   // 「只有她自己的」只管自动排
+  assert.deepEqual(at(['qwen', 'nobody', 'kimi', 'kimi', '', '']), [['kimi', 42]])   // 还没送的、删了的空着；重复的只留一个
+  assert.deepEqual(at(['', '', '', '', '', '']), [])
+  // 刚送来的先站第一个空格；满了顶掉最后一格；已经在格子里的不多站一个
+  assert.deepEqual(at(['claude', '', '', '', '', ''], { guest: 'gemini' }), [['claude', 88], ['gemini', -88]])
+  assert.deepEqual(at(['gemini', '', '', '', '', ''], { guest: 'gemini' }), [['gemini', 88]])
+})
+test('autoSlots：自动排的放进格子，位置和桌面上的左右、前后一致', () => {
+  for (let n = 0; n <= 6; n++) {
+    const ids = [...'abcdef'].slice(0, n), slots = M.autoSlots(ids), spots = M.spotsFor(n), six = M.spotsFor(6)
+    assert.equal(slots.length, 6)
+    ids.forEach((id, i) => {
+      const s = six[slots.indexOf(id)]
+      assert.deepEqual([Math.sign(s.x), s.y], [Math.sign(spots[i].x), spots[i].y], `n=${n} ${id}`)
+    })
+  }
+})
+
+test('反重力自己的小帮手走跑步，其他皮肤和借原版图的仍然扑跳', () => {
+  const skin = {skin: 'gemini-antigravity', poses: { mini: ['antigravity/mini.webp'] }}
+  assert.equal(M.moveOf('gemini', skin), 'run')
+  assert.equal(M.moveOf('gemini', {...skin, poses: {}}), 'pounce')
+  assert.equal(M.moveOf('gemini', {...skin, skin:'gemini-magician'}), 'pounce')
+  const opts = {manifest: {characters: {gemini:skin}}}
+  assert.equal(M.crew('gemini', opts)[0].move, 'run')
+  assert.equal(M.crew('gemini', {...opts, slots: ['', 'gemini']})[0].move, 'run')
 })

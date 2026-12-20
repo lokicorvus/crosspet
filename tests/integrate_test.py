@@ -1,3 +1,4 @@
+import ast
 import contextlib
 import os
 import importlib.util
@@ -626,6 +627,49 @@ class DeepSeekPatchTests(unittest.TestCase):
         text = DSH_USER + integrate.DSH_BLOCK.replace(DSH_OURS_ONLY, DSH_PROVIDER.split('\n', 1)[1] + DSH_OURS_ONLY)
         self.assertEqual(integrate.dsh_strip(text), DSH_USER + DSH_PROVIDER)
 
+    def test_refresh_keeps_user_config_on_our_item(self):
+        # #55：用户在我们这一项下面加了 config（officialProviders 是个列表），点「更新插件」不能清掉
+        config = "      config:\n        officialProviders:\n          - magpie\n        lowBalance: 5\n"
+        self.patch.write_text(DSH_USER, encoding='utf-8')
+        self.run_dsh(True)
+        installed = self.patch.read_text(encoding='utf-8')
+        self.patch.write_text(installed.replace(DSH_OURS_ONLY, DSH_OURS_ONLY + config) + DSH_PROVIDER, encoding='utf-8')
+        out = self.run_dsh(True)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertIn(DSH_OURS_ONLY + config + integrate.DSH_BLOCK_END, text)
+        self.assertEqual(text.count('- magpie'), 1)
+        self.assertIn('provider-siliconflow', text)
+        self.assertIn('保留了插件配置', out)
+        self.run_dsh(True)   # 再更新一次也不重复、不丢
+        self.assertEqual(self.patch.read_text(encoding='utf-8'), text)
+        # 卸载时连同配置一起去掉，别人的不动
+        self.run_dsh(False)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertNotIn('magpie', text)
+        self.assertNotIn('crosspet', text)
+        self.assertIn('provider-siliconflow', text)
+
+    def test_refresh_keeps_config_with_blank_lines(self):
+        # #55：手改 config 时中间空了行（也可能只有空格），空行后面的也是我们这一项的：不丢、不留残行，别人的不动
+        config = "      config:\n        officialProviders: [ magpie ]\n\n   \n        lowBalance: 10\n"
+        other = "    - id: someone-else\n      name: 'x'\n"
+        self.patch.write_text(DSH_USER, encoding='utf-8')
+        self.run_dsh(True)
+        installed = self.patch.read_text(encoding='utf-8')
+        self.patch.write_text(installed.replace(DSH_OURS_ONLY, DSH_OURS_ONLY + config + "\n" + other) + "\n" + DSH_PROVIDER, encoding='utf-8')
+        self.run_dsh(True)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertIn(DSH_OURS_ONLY + config.replace("   \n ", "\n ") + integrate.DSH_BLOCK_END, text)
+        self.assertEqual((text.count('lowBalance'), text.count('magpie'), text.count('someone-else')), (1, 1, 1))
+        self.run_dsh(True)
+        self.assertEqual(self.patch.read_text(encoding='utf-8'), text)
+        self.run_dsh(False)
+        text = self.patch.read_text(encoding='utf-8')
+        self.assertNotIn('lowBalance', text)
+        self.assertNotIn('crosspet', text)
+        self.assertIn('someone-else', text)
+        self.assertIn('provider-siliconflow', text)
+
     def test_strip_plain_block_restores_original(self):
         self.assertEqual(integrate.dsh_strip(DSH_USER + integrate.DSH_BLOCK), DSH_USER)
         self.assertEqual(integrate.dsh_strip(integrate.DSH_BLOCK), '')
@@ -665,6 +709,67 @@ class DeepSeekPatchTests(unittest.TestCase):
         out = self.run_dsh(True)
         self.assertNotIn('找回', out)
         self.assertEqual(self.patch.read_text(encoding='utf-8'), DSH_USER + readded + integrate.DSH_BLOCK)
+
+
+class WindowsSetupTests(unittest.TestCase):
+    """1.4.4 Setup 实测发现：安装器的 RedirectionGuard 会传给接入工具；32 位 PowerShell 关不掉 64 位的桌宠"""
+
+    def test_remove_link_never_looks_through_the_junction(self):
+        with tempfile.TemporaryDirectory() as t:
+            target, link = Path(t) / 'plugin', Path(t) / 'link'
+            target.mkdir()
+            (target / 'keep').write_text('x')
+            link.symlink_to(target)
+            blocked = OSError(448, 'untrusted mount point')
+            with mock.patch.object(integrate.os, 'name', 'nt'), mock.patch.object(Path, 'is_dir', side_effect=blocked), \
+                    mock.patch.object(Path, 'exists', side_effect=blocked), \
+                    mock.patch.object(integrate.os, 'rmdir', side_effect=lambda p: p.unlink()) as rmdir:
+                integrate.remove_link(link)
+            rmdir.assert_called_once_with(link)
+            self.assertFalse(link.is_symlink())
+            self.assertTrue((target / 'keep').exists())
+
+    def test_refresh_goes_on_after_one_ai_fails(self):
+        tool = str(Path(integrate.__file__))
+        with tempfile.TemporaryDirectory() as t:
+            home = Path(t)
+            for d in ('.gemini', '.qwen'):
+                (home / d).mkdir()
+                (home / d / 'installation_id').write_text('x')   # 只有设置文件的不算装过
+            (home / '.gemini/settings.json').write_text('{}')
+            (home / '.qwen/settings.json').write_text('{}')
+            env = {'HOME': t, 'XDG_DATA_HOME': t, 'CROSSPET_DATA_DIR': str(home / 'data'), 'PATH': os.environ['PATH']}
+            run = lambda *a: subprocess.run([sys.executable, tool, *a], env=env, capture_output=True, text=True)
+            for ai in ('gemini', 'qwen'):
+                self.assertEqual(run('install', ai).returncode, 0)
+            got = json.loads(run('installed').stdout)
+            self.assertEqual([x for x in got if x in ('gemini', 'qwen')], ['gemini', 'qwen'])
+            # 让排在前面的 gemini 写不进去，后面的 qwen 照样要轮到
+            code = ("import sys, runpy, pathlib; real = pathlib.Path.write_text\n"
+                    "def w(self, *a, **k):\n"
+                    "    if '.gemini' in str(self): raise OSError(448, 'blocked')\n"
+                    "    return real(self, *a, **k)\n"
+                    "pathlib.Path.write_text = w\n"
+                    f"sys.argv = [{tool!r}, 'refresh']; runpy.run_path({tool!r}, run_name='__main__')")
+            r = subprocess.run([sys.executable, '-c', code], env=env, capture_output=True, text=True)
+            self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+            self.assertIn('更新 qwen', r.stdout)
+            self.assertIn('gemini', r.stderr)
+            self.assertNotIn('qwen', r.stderr)
+
+    def test_setup_script_turns_off_guard_and_uses_64bit_powershell(self):
+        iss = (Path(__file__).resolve().parents[1] / 'app/windows/setup.iss').read_text(encoding='utf-8-sig')
+        self.assertIn('\nRedirectionGuard=no\n', iss)
+        self.assertIn(r'{sysnative}\WindowsPowerShell', iss)
+        self.assertNotIn(r'{sys}\WindowsPowerShell', iss)
+
+    def test_uninstall_waits_for_the_pet_to_exit_before_giving_up(self):
+        # 正在退出的进程会短暂读不到路径：要在循环里反复查，到时间才报失败
+        ps = (Path(__file__).resolve().parents[1] / 'app/windows/uninstall.ps1').read_text(encoding='utf-8')
+        loop = ps[ps.index('while ($true)'):ps.index("$run = 'HKCU:")]
+        self.assertEqual(ps.count('Get-Process CrossPet'), loop.count('Get-Process CrossPet'))
+        order = [loop.index(x) for x in ('Get-Process CrossPet', '!$_.HasExited', 'if ($left.Count -eq 0) { break }', '-ge $deadline', 'throw ', 'Stop-Process', 'Start-Sleep')]
+        self.assertEqual(order, sorted(order))
 
 
 class AntigravityCliIntegrationTests(unittest.TestCase):
@@ -711,6 +816,81 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
         with mock.patch.object(integrate.shutil, 'which', return_value=None), \
                 mock.patch.dict(integrate.os.environ, {'LOCALAPPDATA': str(self.home)}, clear=False):
             self.assertEqual(integrate.agy_cli_path(is_win=True), str(exe))
+
+
+class Python39CompatibilityTests(unittest.TestCase):
+    BUNDLED_SCRIPTS = (
+        'tools/integrate.py',
+        'integrations/crosspet-hook.py',
+        'integrations/cursor/crosspet-cursor-bridge.py',
+        'integrations/hermes/crosspet/__init__.py',
+    )
+
+    @staticmethod
+    def _has_bitor(node):
+        return any(isinstance(sub, ast.BinOp) and isinstance(sub.op, ast.BitOr) for sub in ast.walk(node))
+
+    def test_bundled_python_scripts_are_py39_safe(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        for rel in self.BUNDLED_SCRIPTS:
+            src = (repo_root / rel).read_text(encoding='utf-8')
+            tree = ast.parse(src, filename=rel)
+            has_future = any(
+                isinstance(n, ast.ImportFrom)
+                and n.module == '__future__'
+                and any(alias.name == 'annotations' for alias in n.names)
+                for n in tree.body
+            )
+            for node in ast.walk(tree):
+                if not has_future:
+                    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                        args = node.args.posonlyargs + node.args.args + node.args.kwonlyargs
+                        annots = [a.annotation for a in args if a.annotation]
+                        if node.args.vararg and node.args.vararg.annotation:
+                            annots.append(node.args.vararg.annotation)
+                        if node.args.kwarg and node.args.kwarg.annotation:
+                            annots.append(node.args.kwarg.annotation)
+                        if node.returns:
+                            annots.append(node.returns)
+                        for ann in annots:
+                            self.assertFalse(
+                                self._has_bitor(ann),
+                                f'{rel}:{node.lineno} uses PEP 604 union annotation without from __future__ import annotations',
+                            )
+                    elif isinstance(node, ast.AnnAssign) and node.annotation:
+                        self.assertFalse(
+                            self._has_bitor(node.annotation),
+                            f'{rel}:{node.lineno} uses PEP 604 union annotation without from __future__ import annotations',
+                        )
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ('isinstance', 'issubclass'):
+                    if len(node.args) >= 2:
+                        self.assertFalse(
+                            self._has_bitor(node.args[1]),
+                            f'{rel}:{node.lineno} uses runtime A | B in {node.func.id}()',
+                        )
+
+    def test_macos_system_python_runs_integrate_installed(self):
+        sys_py = Path('/usr/bin/python3')
+        if sys.platform != 'darwin' or not sys_py.exists():
+            self.skipTest('macOS /usr/bin/python3 not available')
+        repo_root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as tmp:
+            proc = subprocess.run(
+                [str(sys_py), '-B', str(repo_root / 'tools/integrate.py'), 'installed'],
+                env={
+                    'HOME': tmp,
+                    'CROSSPET_DATA_DIR': tmp,
+                    'PATH': '/usr/bin:/bin',
+                    'PYTHONDONTWRITEBYTECODE': '1',
+                },
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+        self.assertEqual(proc.returncode, 0, f'stderr:\n{proc.stderr}\nstdout:\n{proc.stdout}')
+        lines = [line for line in proc.stdout.splitlines() if line.strip()]
+        self.assertTrue(lines, 'expected JSON list on stdout')
+        self.assertIsInstance(json.loads(lines[-1]), list)
 
 
 if __name__ == '__main__':

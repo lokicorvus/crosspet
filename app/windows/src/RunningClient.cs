@@ -25,6 +25,11 @@ namespace CrossPet
             }
         }
 
+        // 已按程序对照表筛选。与命令行同名的桌面程序至少见过一次窗口才算，
+        // 避免查额度临时拉起的 codex app-server 等唤醒桌宠。缩到托盘后同一进程仍算开着。
+        public static bool DesktopAgent(string exe, bool hasWindow, bool seenWindow) =>
+            hasWindow || seenWindow || (exe != "codex.exe" && exe != "claude.exe" && exe != "agy.exe");
+
         /// <summary>上次在、这次不在了的客户端（整个程序关掉了，#60）。第一次扫（before 为 null）不算谁关掉了</summary>
         public static List<string> Quit(HashSet<string> before, HashSet<string> now)
         {

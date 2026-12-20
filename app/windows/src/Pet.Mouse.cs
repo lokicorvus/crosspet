@@ -25,9 +25,9 @@ namespace CrossPet
         string lastHitRects;
         async Task UpdateHitRects()
         {
-            if (Host == null || !ready || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
+            if (Host == null || !ready || Host.ForcePassThrough || (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
             var json = await Eval("hitRects()");
-            if (json == lastHitRects || json == "null") return;
+            if (!ready || Host.ForcePassThrough || json == lastHitRects || json == "null") return;
             lastHitRects = json;
             if (!(Store.Json.DeserializeObject(Store.Json.Deserialize<string>(json)) is object[] list)) return;
             var zoom = (double)Host.Width / pageW;   // 网页像素 → 窗口里的物理像素（画布可能因为文字大小比 260 宽）
@@ -60,14 +60,34 @@ namespace CrossPet
             if (!pendingDesktopApps.Add(key)) return;
             try
             {
-                var candidates = DesktopApps.Candidates(character, client, Store.ReadJson(Store.AppMap));
-                if (candidates.Count > 0)
+                // 给她选过应用（设置「打开哪个应用」）：一律开那个，删了也不改开别的
+                var chosen = AppTarget(character);
+                if (chosen != null && chosen.TryGetValue("path", out var file))
+                {
+                    var path = file as string;
+                    if (!DesktopApps.LocalExecutable(path) || !File.Exists(path))
+                    {
+                        notify("say('没找到对应的桌面应用')");
+                        return;
+                    }
+                    var exact = Native.FindDesktopWindow(null, path);
+                    if (exact != IntPtr.Zero)
+                    {
+                        if (!Native.FocusDesktopWindow(exact)) notify("say('找到了窗口，但没能切到前台')");
+                    }
+                    else Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) });
+                    return;
+                }
+                var candidates = chosen == null ? DesktopApps.Candidates(character, client, Store.ReadJson(Store.AppMap))
+                    : new List<string> { chosen.TryGetValue("exe", out var ce) ? ce as string ?? "" : "" }.Where(x => x != "").ToList();
+                if (chosen != null || candidates.Count > 0)
                 {
                     var window = Native.FindDesktopWindow(candidates);
                     string appId = null;
                     if (window == IntPtr.Zero)
                     {
-                        appId = await Task.Run(() => FindInstalledDesktopApp(candidates));
+                        var chosenId = chosen?["id"] as string;
+                        appId = await Task.Run(() => chosen == null ? FindInstalledDesktopApp(candidates) : InstalledApps().Any(x => (string)x["id"] == chosenId) ? chosenId : null);
                         window = Native.FindDesktopWindow(candidates);
                     }
                     if (window != IntPtr.Zero)
@@ -89,6 +109,106 @@ namespace CrossPet
                 notify("say('桌面应用没能打开')");
             }
             finally { pendingDesktopApps.Remove(key); }
+        }
+
+        // ---------------- 打开哪个应用（设置页，每个角色各记各的） ----------------
+
+        /// <summary>{ 角色 id: { id: AppUserModelID, name, exe } }，没选过的不在里面</summary>
+        static Dictionary<string, object> AppTargets => Store.Settings.TryGetValue("appTargets", out var v) && v is Dictionary<string, object> d ? d : new Dictionary<string, object>();
+        static Dictionary<string, object> AppTarget(string character) =>
+            character != null && AppTargets.TryGetValue(character, out var v) && v is Dictionary<string, object> d && d.TryGetValue("id", out var id) && id is string s && s != "" ? d : null;
+        List<Dictionary<string, object>> offeredApps = new List<Dictionary<string, object>>();   // 最近一次交给设置页的程序列表
+
+        /// <summary>这台电脑上装的程序（开始菜单里的，含商店应用），按名字排</summary>
+        static List<Dictionary<string, object>> InstalledApps(bool aiOnly = false)
+        {
+            // 已经保存的旧绑定仍可以按原 id 启动，只有设置候选列表需要过滤。
+            var mapped = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (aiOnly)
+            {
+                var map = Store.ReadJson(Store.AppMap) ?? Store.ReadJson(Path.Combine(Store.Install, "apps.json"));
+                if (map != null) foreach (var kv in map)
+                    if (kv.Value is string role && !string.IsNullOrWhiteSpace(role)) mapped.Add(kv.Key);
+                var text = Store.ReadText(Path.Combine(Store.Install, "web", "ai-apps.txt")) ?? "";
+                names.UnionWith(text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries));
+            }
+            var list = new List<Dictionary<string, object>>();
+            var seen = new HashSet<string>();
+            dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true));
+            foreach (dynamic item in shell.NameSpace("shell:AppsFolder").Items())
+            {
+                try
+                {
+                    string id = item.ExtendedProperty("System.AppUserModel.ID") as string, name = (string)item.Name;
+                    if (!DesktopApps.Listable(name, item.ExtendedProperty("System.Link.TargetParsingPath") as string,
+                        item.ExtendedProperty("System.Link.Arguments") as string, id, out string exe)) continue;
+                    if (aiOnly && !DesktopApps.IsAITarget(name, exe, mapped, names)) continue;
+                    if (!seen.Add(id)) continue;
+                    list.Add(new Dictionary<string, object> { ["id"] = id, ["name"] = name, ["exe"] = exe });
+                }
+                catch (System.Runtime.InteropServices.COMException) { }
+            }
+            return list.OrderBy(x => (string)x["name"], StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+
+        /// <summary>设置页要程序列表：后台扫，扫完交回去</summary>
+        async void SendInstalledApps()
+        {
+            try
+            {
+                var apps = await Task.Run(() => InstalledApps(aiOnly: true));
+                offeredApps = apps;
+                settings?.Run($"setApps({Store.Json.Serialize(apps)}, true)");
+            }
+            catch (Exception e)
+            {
+                Store.Log("列出装了的程序失败: " + e.Message);
+                offeredApps.Clear();
+                settings?.Run("setApps([], true)");
+            }
+        }
+
+        // 手动选择后只把名称、标识交给网页。网页无法指定程序路径或参数。
+        static Dictionary<string, object> VisibleAppTargets() => AppTargets.ToDictionary(pair => pair.Key, pair =>
+            pair.Value is Dictionary<string, object> target && target.ContainsKey("path")
+                ? (object)target.Where(x => x.Key != "path").ToDictionary(x => x.Key, x => x.Value) : pair.Value);
+
+        void PickApp(string character)
+        {
+            if (settings == null || !Characters().Any(c => c.id == character)) return;
+            try
+            {
+                string path = settings.ChooseExecutable();
+                if (path == null) return;
+                if (!DesktopApps.LocalExecutable(path) || !File.Exists(path)) { settings?.Run("appPickFailed()"); return; }
+                var all = new Dictionary<string, object>(AppTargets);
+                all[character] = new Dictionary<string, object>
+                {
+                    ["id"] = "local:" + Guid.NewGuid().ToString("N"), ["name"] = Path.GetFileNameWithoutExtension(path),
+                    ["path"] = path, ["manual"] = true
+                };
+                Store.Settings["appTargets"] = all;
+                Store.SaveSettings();
+                PushSettings();
+            }
+            catch (Exception e) { Store.Log("选择桌面应用失败: " + e.Message); settings?.Run("appPickFailed()"); }
+        }
+
+        /// <summary>设置页选了（app 为空 = 改回自动）。只认刚才列出去的程序</summary>
+        void SetAppTarget(string character, Dictionary<string, object> app)
+        {
+            if (!Characters().Any(c => c.id == character)) return;
+            var all = new Dictionary<string, object>(AppTargets);
+            if (app == null) all.Remove(character);
+            else
+            {
+                var id = app.TryGetValue("id", out var v) ? v as string : null;
+                var hit = offeredApps.FirstOrDefault(x => (string)x["id"] == id);
+                if (hit == null) return;
+                all[character] = hit;
+            }
+            Store.Settings["appTargets"] = all; Store.SaveSettings();
         }
 
         static string FindInstalledDesktopApp(List<string> candidates)

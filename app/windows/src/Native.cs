@@ -106,6 +106,22 @@ namespace CrossPet
         // 或者某些程序让它一直挂着，副屏上的桌宠也被藏起来、怎么都不出来。现在要求前台窗口真的铺满桌宠这块屏幕
         [DllImport("shell32.dll")] static extern int SHQueryUserNotificationState(out int state);
         [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+        [DllImport("shcore.dll")] static extern int GetDpiForMonitor(IntPtr monitor, int type, out uint dpiX, out uint dpiY);
+        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr hwnd);
+        // WinForms 隐藏所有者可能令刚显示的窗口报告主屏 DPI。先按实际所在屏取有效 DPI。
+        internal static double MonitorScale(IntPtr hwnd)
+        {
+            try
+            {
+                var screen = MonitorFromWindow(hwnd, 2); // MONITOR_DEFAULTTONEAREST
+                if (screen != IntPtr.Zero && GetDpiForMonitor(screen, 0, out var dpi, out _) == 0 && dpi > 0)
+                    return ZoomCheck.ScaleForDpi(dpi, 0);
+            }
+            catch (DllNotFoundException) { }
+            catch (EntryPointNotFoundException) { }
+            try { return ZoomCheck.ScaleForDpi(0, GetDpiForWindow(hwnd)); }
+            catch (EntryPointNotFoundException) { return 1; }
+        }
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool GetMonitorInfo(IntPtr monitor, ref MONITORINFO info);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder name, int max);
         [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr hwnd, uint flags);
@@ -152,7 +168,15 @@ namespace CrossPet
         /// <summary>前台窗口所属程序的文件名（小写，如 codex.exe）；取不到返回空串。只看程序名，不读窗口标题和内容</summary>
         public static string ForegroundExe() => WindowExe(GetForegroundWindow());
 
-        static string WindowExe(IntPtr hwnd)
+        static readonly uint OwnPid = (uint)System.Diagnostics.Process.GetCurrentProcess().Id;
+        /// <summary>前台是不是 CrossPet 自己的窗口（设置、卡册、右键菜单）</summary>
+        public static bool ForegroundIsOurs()
+        {
+            GetWindowThreadProcessId(GetForegroundWindow(), out var pid);
+            return pid == OwnPid;
+        }
+
+        static string WindowExe(IntPtr hwnd, bool fullPath = false)
         {
             if (hwnd == IntPtr.Zero) return "";
             GetWindowThreadProcessId(hwnd, out var pid);
@@ -162,7 +186,8 @@ namespace CrossPet
             try
             {
                 var sb = new StringBuilder(1024); int size = sb.Capacity;
-                return QueryFullProcessImageName(h, 0, sb, ref size) ? Path.GetFileName(sb.ToString()).ToLowerInvariant() : "";
+                if (!QueryFullProcessImageName(h, 0, sb, ref size)) return "";
+                return fullPath ? sb.ToString() : Path.GetFileName(sb.ToString()).ToLowerInvariant();
             }
             finally { CloseHandle(h); }
         }
@@ -177,7 +202,7 @@ namespace CrossPet
             return SetForegroundWindow(target);
         }
 
-        internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables)
+        internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables, string exactPath = null)
         {
             // EnumWindows visits the most recently foregrounded ordinary window first.
             // Electron also creates hidden helper windows with the same executable name.
@@ -188,7 +213,8 @@ namespace CrossPet
                 if (!IsWindowVisible(hwnd) || (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0
                     || GetWindowTextLength(hwnd) == 0) return true;
                 if (DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return true;
-                int rank = executables.IndexOf(WindowExe(hwnd));
+                int rank = exactPath == null ? executables.IndexOf(WindowExe(hwnd))
+                    : string.Equals(WindowExe(hwnd, true), exactPath, StringComparison.OrdinalIgnoreCase) ? 0 : -1;
                 if (rank < 0 || rank >= best) return true;
                 best = rank;
                 target = hwnd;

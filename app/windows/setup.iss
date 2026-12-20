@@ -31,6 +31,11 @@ SolidCompression=yes
 WizardStyle=modern
 ; 按 Windows 的显示语言选，都不是就英文
 ShowLanguageDialog=auto
+; Inno 6.7 起默认打开 RedirectionGuard，子进程会跟着带上：接入工具拆不掉 DeepSeek 插件的目录联接（WinError 448），
+; 装完直接打开的桌宠、桌宠再打开的 AI 也会带上。它防的是有管理员权限的安装器被普通程序骗，我们不要管理员权限，用不上
+#if Ver >= EncodeVer(6, 7, 0)
+RedirectionGuard=no
+#endif
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
@@ -54,9 +59,9 @@ tw.NeedEmpty=第一次安裝請選一個空資料夾。
 en.NoRecord=Could not record where CrossPet is installed.
 zh.NoRecord=没能记下 CrossPet 的安装位置。
 tw.NoRecord=沒能記下 CrossPet 的安裝位置。
-en.NoDisconnect=Could not disconnect CrossPet from your AI tools, so it was not uninstalled. See %LOCALAPPDATA%\CrossPet\uninstall.log.
-zh.NoDisconnect=没能撤销 AI 的接入，卸载已停止。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。
-tw.NoDisconnect=沒能撤銷 AI 的接入，解除安裝已停止。詳情見 %LOCALAPPDATA%\CrossPet\uninstall.log。
+en.UninstallStopped=CrossPet was not uninstalled. If it is still running, quit it from its right-click menu and try again. Details: %LOCALAPPDATA%\CrossPet\uninstall.log.
+zh.UninstallStopped=卸载没有完成。CrossPet 还开着的话，请先右键退出再试。详情见 %LOCALAPPDATA%\CrossPet\uninstall.log。
+tw.UninstallStopped=解除安裝沒有完成。CrossPet 還開著的話，請先按右鍵退出再試。詳情見 %LOCALAPPDATA%\CrossPet\uninstall.log。
 
 [Files]
 Source: "{#Payload}\*"; DestDir: "{app}"; Excludes: "install.cmd,install.ps1,uninstall.cmd"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -138,11 +143,35 @@ begin
   Result := DestinationProblem();
 end;
 
+{ 1.4.3 以前的版本把皮肤装进了安装目录，更新时安装程序不会删旧文件。数据目录里有一份，这里的用不上了，删掉。
+  删不掉也没关系：程序启动时不会再用它（PackStore.ShouldSync） }
+procedure RemoveBundledSkins();
+var
+  Root, Dir: String;
+  Info: AnsiString;
+  FindRec: TFindRec;
+begin
+  Root := ExpandConstant('{app}\characters\');
+  if not FindFirst(Root + '*', FindRec) then Exit;
+  try
+    repeat
+      Dir := Root + FindRec.Name;
+      if (FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0) and (FindRec.Name <> '.') and (FindRec.Name <> '..') and
+         not FileExists(Dir + '\.crosspet-pack.json') and
+         LoadStringFromFile(Dir + '\character.json', Info) and (Pos('"skinOf"', String(Info)) > 0) then
+        DelTree(Dir, True, True, True);
+    until not FindNext(FindRec);
+  finally
+    FindClose(FindRec);
+  end;
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 var
   Exe, Old: String;
 begin
   if CurStep <> ssPostInstall then Exit;
+  RemoveBundledSkins();
   Exe := ExpandConstant('{app}\CrossPet.exe');
   if not ForceDirectories(ExtractFileDir(InstallLocationFile())) or
      not SaveStringToFile(InstallLocationFile(), UTF8Encode(Exe), False) then
@@ -156,11 +185,12 @@ var
   ExitCode: Integer;
 begin
   if CurUninstallStep = usUninstall then begin
-    if not Exec(ExpandConstant('{sys}\WindowsPowerShell\v1.0\powershell.exe'),
+    // 要用 64 位的 PowerShell（sysnative）：卸载器是 32 位的，sys 给的 PowerShell 也是 32 位，看不到 64 位 CrossPet 的路径，关不掉它
+    if not Exec(ExpandConstant('{sysnative}\WindowsPowerShell\v1.0\powershell.exe'),
       '-NoProfile -ExecutionPolicy Bypass -File "' + ExpandConstant('{app}\uninstall.ps1') +
       '" -Target "' + ExpandConstant('{app}') + '" -CleanupOnly', ExpandConstant('{app}'),
       SW_HIDE, ewWaitUntilTerminated, ExitCode) or (ExitCode <> 0) then
-      RaiseException(CustomMessage('NoDisconnect'));
+      RaiseException(CustomMessage('UninstallStopped'));
   end;
   if (CurUninstallStep = usPostUninstall) and
      (CompareText(RecordedExe(), ExpandConstant('{app}\CrossPet.exe')) = 0) then

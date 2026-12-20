@@ -93,11 +93,14 @@ test('rows：只列 points > 0，按点数从高到低，label 用名字（没�
   }
   const names = { claude: 'Claude', gpt: 'GPT', deepseek: 'DeepSeek' }
   assert.deepEqual(F.rows(store, names), [
-    { a: 'deepseek', b: 'gpt', label: 'DeepSeek ♥ GPT', hearts: 2, partial: 0 },
-    { a: 'claude', b: 'gpt', label: 'Claude ♥ GPT', hearts: 1, partial: 0.25 },
-    { a: 'claude', b: 'qwen', label: 'Claude ♥ qwen', hearts: 0, partial: 0 },
+    { a: 'deepseek', b: 'gpt', label: 'DeepSeek ♥ GPT', hearts: 2, partial: 0, gifted: false },
+    { a: 'claude', b: 'gpt', label: 'Claude ♥ GPT', hearts: 1, partial: 0.25, gifted: false },
+    { a: 'claude', b: 'qwen', label: 'Claude ♥ qwen', hearts: 0, partial: 0, gifted: false },
   ])
   assert.deepEqual(F.rows({}, names), [])
+  // gifted：到了好朋友、而且演过升级或送礼，才算互送过小帮手
+  const g = rec => F.rows({ 'claude+gpt': rec }, names)[0].gifted
+  assert.deepEqual([g({ points: 200 }), g({ points: 200, shown: 2 }), g({ points: 200, giftShown: true }), g({ points: 20, giftShown: true })], [false, true, true, false])
 })
 
 test('merge：每对取分数高的；同分留网页的；坏记录和坏 key 不要；不是对象就原样返回', () => {

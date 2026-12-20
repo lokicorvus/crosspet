@@ -77,6 +77,11 @@ class PlacementTests(unittest.TestCase):
         self.assertIsNone(placement.dock_side(placement.Rect(-60, 400, 260, 362), vf, 78, True, False))
         self.assertEqual(placement.dock_side(placement.Rect(1720, 400, 260, 362), vf, 78, False, False), "right")
 
+        # #77：同一边叠住的挪开，错开着的、另一边的不动
+        right, main = placement.Rect(0, 0, 1920, 1040), placement.Rect(1582, 469, 338, 471)
+        self.assertEqual(placement.companion_dock_spot(placement.Rect(1600, 219, 338, 471), [main], "right", right).y, 219)
+        self.assertEqual(placement.companion_dock_spot(placement.Rect(-20, 469, 338, 471), [main], "left", right).y, 469)
+        self.assertGreaterEqual(abs(placement.companion_dock_spot(main, [main], "right", right).y - 469), 394)
         clamped = placement.dock_clamp_y(placement.Rect(0, -100, 260, 362), vf)
         self.assertEqual(clamped.y, 30)
 
@@ -169,7 +174,7 @@ class QuotaAndNotebookTests(unittest.TestCase):
                 encoding="utf-8",
             )
             res = quota.AntigravityQuota.antigravity_hub([d, d2])
-            self.assertEqual(res, (pid, "tok-live", 51880))
+            self.assertEqual((res.pid, res.token, res.https, res.http), (pid, "tok-live", 51880, None))
 
             (d2 / "hub_61881.json").write_text(
                 json.dumps({"pid": pid, "httpsPort": 61880, "csrfToken": "tok-cli"}),
@@ -177,7 +182,62 @@ class QuotaAndNotebookTests(unittest.TestCase):
             )
             os.utime(d2 / "hub_61881.json", (time.time() + 10, time.time() + 10))
             res2 = quota.AntigravityQuota.antigravity_hub([d, d2])
-            self.assertEqual(res2, (pid, "tok-cli", 61880))
+            self.assertEqual((res2.pid, res2.token, res2.https), (pid, "tok-cli", 61880))
+
+            # 2.42 起：httpsPort 写 0 = 没开
+            (d / "hub_60808.json").write_text(
+                json.dumps({"pid": pid, "httpsPort": 0, "httpPort": 60808, "lsVersion": "2.42.0", "csrfToken": "tok-http"}),
+                encoding="utf-8",
+            )
+            os.utime(d / "hub_60808.json", (time.time() + 20, time.time() + 20))
+            res3 = quota.AntigravityQuota.antigravity_hub([d, d2])
+            self.assertEqual((res3.https, res3.http, res3.version), (None, 60808, "2.42.0"))
+
+    def test_antigravity_routes_order(self):
+        r = quota.AntigravityQuota.routes
+        self.assertEqual(r(None, 51880, 51881, []), [("https", 51880), ("http", 51881)])
+        self.assertEqual(r(("http", 7), None, 7, []), [("http", 7)])
+        self.assertEqual(r(None, None, 8, [8, 9]), [("http", 8), ("https", 8), ("https", 9), ("http", 9)])
+
+    def test_antigravity_live_connection(self):
+        def ask(mode, cached=None):
+            with tempfile.TemporaryDirectory() as tmp:
+                srv = subprocess.Popen([sys.executable, str(REPO / "tests/fake_antigravity.py"), mode, tmp],
+                                       stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                try:
+                    ports = json.loads(srv.stdout.readline())["ports"]
+                    svc = quota.AntigravityQuota.antigravity_hub(Path(tmp))
+                    with mock.patch.object(quota.AntigravityQuota, "listening_ports", return_value=ports) as lp:
+                        res = quota.AntigravityQuota.ask_service(svc, cached)
+                    return (*res, lp.called, (Path(tmp) / "leaked").exists())
+                finally:
+                    srv.communicate("")
+
+        for mode, scheme in (("http", "http"), ("https", "https")):
+            q, route, tried, looked, _ = ask(mode)
+            self.assertTrue(q and q["text"].startswith("Gemini"), mode)
+            self.assertEqual((route[0], tried, looked), (scheme, [], False))
+        for mode in ("moved", "nofields"):
+            q, route, _tried, looked, _ = ask(mode)
+            self.assertTrue(q, mode)
+            self.assertEqual((route[0], looked), ("http", True))
+        q, route, tried, _, _ = ask("http", cached=("https", 1))   # 记住的连法失效了：重新找
+        self.assertTrue(q)
+        self.assertEqual(len(tried), 1)
+        q, route, tried, _, _ = ask("denied")
+        self.assertIsNone(q)
+        self.assertTrue(any("HTTP 401" in t for t in tried), tried)
+        self.assertNotIn("tok-fake", " ".join(tried))
+        q, _, tried, _, leaked = ask("redirect")
+        self.assertIsNone(q)
+        self.assertFalse(leaked)
+        self.assertTrue(any("HTTP 302" in t for t in tried), tried)
+
+    def test_antigravity_unread_after_a_minute(self):
+        f = quota.AntigravityQuota.unread_due
+        self.assertFalse(f(None, 100.0))
+        self.assertFalse(f(100.0, 130.0))
+        self.assertTrue(f(100.0, 160.0))
 
     def test_antigravity_cli_query_and_cooldown(self):
         fake = str(REPO / "tests/fake_agy.py")
@@ -580,7 +640,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
             inst.sessions_text = {}
             inst.quota_code = {}
             inst.quota_seq = 0
-            inst.agy_port = None
+            inst.agy_route = None
+            inst.agy_unread_since = None
             inst.agy_last = None
             inst.agy_live = False
             inst.agy_live_at = 0.0
@@ -717,7 +778,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
             inst.sessions_text = {}
             inst.quota_code = {}
             inst.quota_seq = 0
-            inst.agy_port = None
+            inst.agy_route = None
+            inst.agy_unread_since = None
             inst.agy_last = None
             inst.agy_live = False
             inst.agy_live_at = 0.0
@@ -822,7 +884,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                 self.assertIsNone(inst.agy_busy_at)
 
             # 5. CLI fallback runs on "now" / due ticks and preserves live CLI quota during cooldown
-            inst.agy_port = None
+            inst.agy_route = None
+            inst.agy_unread_since = None
             inst.agy_last = None
             inst.agy_live = False
             inst.agy_source = None
@@ -876,6 +939,27 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                 self.assertEqual(len(quota_calls), 1)
                 self.assertIn('"source": "stale"', quota_calls[0])
                 self.assertIn("没找到 agy 命令", inst.last_agy_note)
+
+            # 6. 服务开着却一直读不到、也从没读到过：满一分钟才说「暂时读不到」；Antigravity 关了就收起
+            inst.agy_last = None
+            inst.agy_unread_since = None
+            svc = quota.AgyService(pid=os.getpid(), token="tok", http=1, version="9.9.9")
+            with (
+                mock.patch.dict(os.environ, {"CROSSPET_AGY_BIN": "/nonexistent/agy"}),
+                mock.patch.object(quota.AntigravityQuota, "antigravity_hub", return_value=svc),
+                mock.patch.object(quota.AntigravityQuota, "ask_service", return_value=(None, None, ["http 1 HTTP 401"])),
+                mock.patch("app.linux.app.threading.Thread", _SyncThread),
+                mock.patch.object(linux_app.GLib, "idle_add", side_effect=lambda fn: fn()),
+                mock.patch.object(linux_app.GLib, "timeout_add"),
+            ):
+                quota_calls.clear()
+                inst.refresh_antigravity_quota("now")
+                self.assertIn("null", quota_calls[-1])
+                self.assertIn("9.9.9", inst.last_agy_note)
+                self.assertIn("http 1 HTTP 401", inst.last_agy_note)
+                inst.agy_unread_since -= 61
+                inst.refresh_antigravity_quota("now")
+                self.assertIn('"unread": true', quota_calls[-1])
 
     def test_secondary_webview_select_stylesheet(self):
         import gi
@@ -1127,6 +1211,7 @@ class V142SyncTests(unittest.TestCase):
         inst.docked_at = now - 60.0
         inst.current_id = "deepseek"
         inst.react_to = {"deepseek": "glm"}
+        inst.character_ids = ["deepseek", "glm", "gpt"]
         inst.companions = {}
         inst.page_gathering = False
         inst.config = mock.Mock()
@@ -1200,6 +1285,7 @@ class V142SyncTests(unittest.TestCase):
         class _StubItem:
             def __init__(self, label=""):
                 self.label = label
+                self.submenu = None
                 self.callbacks = []
 
             def connect(self, _sig, cb):
@@ -1211,8 +1297,17 @@ class V142SyncTests(unittest.TestCase):
             def set_active(self, _v):
                 pass
 
-            def set_submenu(self, _m):
-                pass
+            def get_label(self):
+                return self.label
+
+            def set_label(self, label):
+                self.label = label
+
+            def set_submenu(self, menu):
+                self.submenu = menu
+
+            def get_submenu(self):
+                return self.submenu
 
         class _StubMenu:
             def __init__(self):
@@ -1220,6 +1315,9 @@ class V142SyncTests(unittest.TestCase):
 
             def append(self, item):
                 self.items.append(item)
+
+            def get_children(self):
+                return self.items
 
         class _StubGtk:
             Menu = _StubMenu
@@ -1254,7 +1352,10 @@ class V142SyncTests(unittest.TestCase):
         inst.refresh_codex_quota = lambda _w="tick": None
         inst.refresh_antigravity_quota = lambda _w="wake": None
 
-        with mock.patch.object(linux_app, "Gtk", _StubGtk):
+        with (
+            mock.patch.object(linux_app, "Gtk", _StubGtk),
+            mock.patch.object(linux_app.lang, "current", return_value="zh-Hans"),
+        ):
             menu_hidden = inst.build_menu()
             labels_hidden = [i.label for i in menu_hidden.items]
             self.assertIn("取消隐藏", labels_hidden)
@@ -1398,6 +1499,421 @@ class V142SyncTests(unittest.TestCase):
         linux_update = REPO / "app/linux/update.sh"
         self.assertTrue(linux_update.exists())
         self.assertTrue(os.access(linux_update, os.X_OK))
+
+
+class LayerShellDragTests(unittest.TestCase):
+    def _make_surface(self, monitors, *, spans: bool, on_drag_end=None, top_room=None, use_layer_shell: bool = True):
+        from app.linux import window
+
+        class _StubWin:
+            def __init__(self):
+                self.size_reqs = []
+
+            def set_size_request(self, w, h):
+                self.size_reqs.append((w, h))
+
+            def resize(self, w, h):
+                pass
+
+            def move(self, x, y):
+                pass
+
+            def set_opacity(self, _v):
+                pass
+
+            def input_shape_combine_region(self, _r):
+                pass
+
+            def queue_draw(self):
+                pass
+
+        class _StubWM:
+            def __init__(self):
+                self.name = "kwin" if spans else "sway"
+                self.layer_shell_spans_outputs = spans
+                self._mons = monitors
+                self.cursor = (0.0, 0.0)
+
+            def monitors(self):
+                return list(self._mons)
+
+            def cursor_pos(self):
+                return self.cursor
+
+        class _StubGdkMon:
+            def __init__(self, m):
+                self.mon = m
+
+            def get_geometry(self):
+                return type("G", (), {"x": int(self.mon.x), "y": int(self.mon.y), "width": int(self.mon.w), "height": int(self.mon.h)})()
+
+            def get_workarea(self):
+                return type("WA", (), {"x": int(self.mon.work_x), "y": int(self.mon.work_y), "width": int(self.mon.work_w), "height": int(self.mon.work_h)})()
+
+            def get_model(self):
+                return self.mon.name
+
+            def get_scale_factor(self):
+                return int(self.mon.scale)
+
+            def is_primary(self):
+                return bool(self.mon.focused)
+
+        gdk_mons = [_StubGdkMon(m) for m in monitors]
+
+        class _StubDisplay:
+            def get_n_monitors(self):
+                return len(gdk_mons)
+
+            def get_monitor(self, idx):
+                return gdk_mons[idx]
+
+        surf = object.__new__(window.PetSurface)
+        surf.wm = _StubWM()
+        surf.win = _StubWin()
+        surf.rect = placement.Rect(monitors[0].x + 200.0, monitors[0].y + 200.0, 260.0, 362.0)
+        surf.zoom = 1.0
+        surf.hidden = False
+        surf.yielding = False
+        surf.layer_mode = "overlay"
+        surf.use_layer_shell = use_layer_shell
+        surf._has_hit_rects = False
+        surf._hit_rects = []
+        surf._slide_timer = None
+        surf._current_monitor_name = None
+        surf._current_gdk_monitor = None
+        surf._mon_removed_sig = None
+        surf._drag_monitor = None
+        surf._drag_gdk_monitor = None
+        surf._down_local = None
+        surf._down_global = None
+        surf._origin_at = (surf.rect.x, surf.rect.y)
+        surf._dragged = False
+        surf._shook = False
+        surf._swing_x = 0.0
+        surf._swing_dir = 0.0
+        surf._swings = []
+        surf._shake_said = 0.0
+        surf._last_fallback_drag = 0.0
+        surf._pointer_over = False
+        surf._on_click = None
+        surf._on_menu = None
+        surf._on_drag_start = None
+        surf._on_drag_end = on_drag_end
+        surf._on_shake = None
+        surf._top_room = top_room
+        return surf, _StubDisplay(), gdk_mons
+
+    def test_kwin_backend_detection(self):
+        base_env = {
+            "GDK_BACKEND": "",
+            "HYPRLAND_INSTANCE_SIGNATURE": "",
+            "SWAYSOCK": "",
+            "I3SOCK": "",
+            "NIRI_SOCKET": "",
+            "XDG_SESSION_TYPE": "wayland",
+            "WAYLAND_DISPLAY": "wayland-0",
+            "KDE_FULL_SESSION": "",
+            "XDG_CURRENT_DESKTOP": "",
+        }
+        with mock.patch.dict(os.environ, {**base_env, "XDG_CURRENT_DESKTOP": "KDE"}, clear=False):
+            b = wm.detect_wm_backend()
+            self.assertIsInstance(b, wm.KWinBackend)
+            self.assertTrue(b.layer_shell_spans_outputs)
+
+        with mock.patch.dict(os.environ, {**base_env, "XDG_CURRENT_DESKTOP": "plasma:KDE"}, clear=False):
+            self.assertIsInstance(wm.detect_wm_backend(), wm.KWinBackend)
+
+        with mock.patch.dict(os.environ, {**base_env, "KDE_FULL_SESSION": "true"}, clear=False):
+            self.assertIsInstance(wm.detect_wm_backend(), wm.KWinBackend)
+
+        with mock.patch.dict(os.environ, {**base_env, "KDE_FULL_SESSION": "true", "WAYLAND_DISPLAY": "", "DISPLAY": ":0", "XDG_SESSION_TYPE": "x11"}, clear=False):
+            b = wm.detect_wm_backend()
+            self.assertIsInstance(b, wm.X11Backend)
+            self.assertFalse(b.layer_shell_spans_outputs)
+
+        with mock.patch.dict(os.environ, {**base_env, "XDG_CURRENT_DESKTOP": "labwc:wlroots"}, clear=False):
+            b = wm.detect_wm_backend()
+            self.assertIsInstance(b, wm.GenericBackend)
+            self.assertNotIsInstance(b, wm.KWinBackend)
+            self.assertFalse(b.layer_shell_spans_outputs)
+
+    def test_monitors_disambiguates_identical_gtk3_models(self):
+        class _Mon:
+            def __init__(self, x, model):
+                self.x = x
+                self.model = model
+
+            def get_geometry(self):
+                return type("G", (), {"x": self.x, "y": 0, "width": 1280, "height": 720})()
+
+            def get_workarea(self):
+                return type("WA", (), {"x": self.x, "y": 0, "width": 1280, "height": 720})()
+
+            def get_model(self):
+                return self.model
+
+            def get_scale_factor(self):
+                return 1
+
+            def is_primary(self):
+                return False
+
+        mons = [_Mon(0, "Unknown"), _Mon(1280, "Unknown")]
+        disp = type("D", (), {"get_n_monitors": lambda _s: len(mons), "get_monitor": lambda _s, i: mons[i]})()
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp):
+            res = wm.WMBackend().monitors()
+        self.assertEqual([m.name for m in res], ["Unknown", "Unknown#1"])
+
+    def test_kwin_cross_monitor_drag_freezes_output_and_rebinds_on_release(self):
+        from app.linux import window
+        from gi.repository import Gdk
+
+        m1 = wm.MonitorRect("Virtual-1", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+        m2 = wm.MonitorRect("Virtual-2", 1280, 0, 1280, 720, 1280, 0, 1280, 720, 1.0, False, 1)
+        surf, disp, gdk_mons = self._make_surface([m1, m2], spans=True)
+
+        set_mons = []
+        margins = []
+
+        class _FakeLS:
+            class Edge:
+                LEFT = 0
+                TOP = 1
+
+            @staticmethod
+            def set_monitor(_w, gm):
+                set_mons.append(gm)
+
+            @staticmethod
+            def set_margin(_w, edge, val):
+                margins.append((edge, val))
+
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp), mock.patch.object(window, "GtkLayerShell", _FakeLS):
+            surf.set_geometry(500, 220, 260, 362)
+            self.assertEqual(set_mons, [gdk_mons[0]])
+
+            surf.wm.cursor = (630.0, 420.0)
+            surf._on_button_press(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0, "state": 0})())
+            surf.wm.cursor = (1850.0, 420.0)
+            surf._on_motion(None, type("Ev", (), {"x": 130.0, "y": 200.0, "state": Gdk.ModifierType.BUTTON1_MASK})())
+
+            # Output stayed frozen during drag (no set_monitor on Virtual-2 yet)
+            self.assertEqual(set_mons, [gdk_mons[0]])
+            self.assertEqual(round(surf.rect.x), 1720)
+            self.assertIn((_FakeLS.Edge.LEFT, 1720), margins)
+
+            surf._on_button_release(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0})())
+            self.assertEqual(set_mons, [gdk_mons[0], gdk_mons[1]])
+            self.assertEqual(margins[-2:], [(_FakeLS.Edge.LEFT, 440), (_FakeLS.Edge.TOP, 220)])
+
+            # Drag back R -> L (negative LEFT margin during drag)
+            surf.wm.cursor = (1850.0, 420.0)
+            surf._on_button_press(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0, "state": 0})())
+            surf.wm.cursor = (630.0, 420.0)
+            surf._on_motion(None, type("Ev", (), {"x": 130.0, "y": 200.0, "state": Gdk.ModifierType.BUTTON1_MASK})())
+            self.assertEqual(set_mons, [gdk_mons[0], gdk_mons[1]])
+            self.assertIn((_FakeLS.Edge.LEFT, -780), margins)
+
+            surf._on_button_release(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0})())
+            self.assertEqual(set_mons, [gdk_mons[0], gdk_mons[1], gdk_mons[0]])
+            self.assertEqual(margins[-2:], [(_FakeLS.Edge.LEFT, 500), (_FakeLS.Edge.TOP, 220)])
+
+    def test_kwin_drag_starting_straddling_seam_uses_bound_monitor(self):
+        from app.linux import window
+        from gi.repository import Gdk
+
+        m1 = wm.MonitorRect("Virtual-1", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+        m2 = wm.MonitorRect("Virtual-2", 1280, 0, 1280, 720, 1280, 0, 1280, 720, 1.0, False, 1)
+        surf, disp, gdk_mons = self._make_surface([m1, m2], spans=True)
+        surf._current_gdk_monitor = gdk_mons[0]
+        surf._current_monitor_name = "Virtual-1"
+        # Majority already over m2 while surface is still bound to m1
+        surf.rect = placement.Rect(1160.0, 220.0, 260.0, 362.0)
+
+        margins = []
+
+        class _FakeLS:
+            class Edge:
+                LEFT = 0
+                TOP = 1
+
+            @staticmethod
+            def set_monitor(_w, _gm):
+                raise AssertionError("set_monitor must not run mid-drag")
+
+            @staticmethod
+            def set_margin(_w, edge, val):
+                margins.append((edge, val))
+
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp), mock.patch.object(window, "GtkLayerShell", _FakeLS):
+            surf.wm.cursor = (1290.0, 420.0)
+            surf._on_button_press(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0, "state": 0})())
+            surf.wm.cursor = (1400.0, 420.0)
+            surf._on_motion(None, type("Ev", (), {"x": 130.0, "y": 200.0, "state": Gdk.ModifierType.BUTTON1_MASK})())
+            self.assertIs(surf._drag_gdk_monitor, gdk_mons[0])
+            self.assertEqual(margins[-2], (_FakeLS.Edge.LEFT, 1270))
+
+    def test_vertical_ceil_and_offset_monitor_selection(self):
+        from app.linux import window
+        from gi.repository import Gdk
+
+        top = wm.MonitorRect("Top", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+        bot = wm.MonitorRect("Bot", 0, 720, 1280, 720, 0, 720, 1280, 720, 1.0, False, 1)
+        surf, disp, _ = self._make_surface([top, bot], spans=True)
+        surf.rect = placement.Rect(500.0, 900.0, 260.0, 362.0)
+
+        class _FakeLS:
+            class Edge:
+                LEFT = 0
+                TOP = 1
+
+            @staticmethod
+            def set_monitor(_w, _gm):
+                pass
+
+            @staticmethod
+            def set_margin(_w, _edge, _val):
+                pass
+
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp), mock.patch.object(window, "GtkLayerShell", _FakeLS):
+            surf.wm.cursor = (630.0, 1100.0)
+            surf._on_button_press(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0, "state": 0})())
+            surf.wm.cursor = (630.0, 350.0)
+            surf._on_motion(None, type("Ev", (), {"x": 130.0, "y": 200.0, "state": Gdk.ModifierType.BUTTON1_MASK})())
+            self.assertEqual(surf.rect.y, 150.0)
+
+        # Mismatched offset dead-zone selects nearest / overlapping monitor
+        left_m = wm.MonitorRect("L", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+        right_m = wm.MonitorRect("R", 1280, 150, 1024, 768, 1280, 150, 1024, 768, 1.0, False, 1)
+        picked = window.PetSurface._select_monitor(1320.0, 47.0, 260.0, 362.0, [left_m, right_m])
+        self.assertEqual(picked.name, "R")
+
+    def test_outer_edge_persists_clamped_origin_and_keeps_dock(self):
+        from app.linux import app as linux_app, companion as linux_companion
+
+        m1 = wm.MonitorRect("Virtual-1", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+
+        # edgeDock=False -> clamped BEFORE saving origin
+        saved_cfg = {}
+        app_inst = object.__new__(linux_app.CrossPetApp)
+        app_inst.config = mock.Mock()
+        app_inst.config.set = lambda k, v: saved_cfg.__setitem__(k, v)
+        app_inst.config.get_bool = lambda k, d=False: False if k == "edgeDock" else d
+        app_inst.dock = None
+        surf, disp, _ = self._make_surface([m1], spans=True, on_drag_end=app_inst._on_pet_drag_end, use_layer_shell=False)
+        surf.rect = placement.Rect(-110.0, 220.0, 260.0, 362.0)
+        surf._dragged = True
+        app_inst.surface = surf
+        app_inst.wm = surf.wm
+
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp):
+            surf._end_drag(commit=True)
+        self.assertEqual(surf.rect.x, 0.0)
+        self.assertEqual(saved_cfg["origin"], [0.0, 220.0])
+
+        # Companion._on_drag_end also clamps BEFORE saving origin
+        comp = object.__new__(linux_companion.Companion)
+        comp.key = "gpt@codex"
+        comp.dock = None
+        comp_cfg = {}
+        comp.app = mock.Mock()
+        comp.app.config = mock.Mock()
+        comp.app.config.set = lambda k, v: comp_cfg.__setitem__(k, v)
+        comp.app.edge_dock_enabled = False
+        surf_c, disp_c, _ = self._make_surface([m1], spans=True, on_drag_end=comp._on_drag_end, use_layer_shell=False)
+        surf_c.rect = placement.Rect(-90.0, 220.0, 260.0, 362.0)
+        surf_c._dragged = True
+        comp.surface = surf_c
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp_c):
+            surf_c._end_drag(commit=True)
+        self.assertEqual(surf_c.rect.x, 0.0)
+        self.assertEqual(comp_cfg["origin-gpt@codex"], [0.0, 220.0])
+
+        # edgeDock=True -> check_dock runs before horizontal clamp so docking triggers
+        docked = []
+        app_dock = object.__new__(linux_app.CrossPetApp)
+        app_dock.config = mock.Mock()
+        app_dock.config.set = lambda k, v: saved_cfg.__setitem__(k, v)
+        app_dock.dock = None
+        app_dock.check_dock = lambda: (docked.append(app_dock.surface.rect.x), setattr(app_dock, "dock", "left"))
+        surf_d, disp_d, _ = self._make_surface([m1], spans=True, on_drag_end=app_dock._on_pet_drag_end, use_layer_shell=False)
+        surf_d.rect = placement.Rect(-95.0, 220.0, 260.0, 362.0)
+        surf_d._dragged = True
+        app_dock.surface = surf_d
+        app_dock.wm = surf_d.wm
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp_d):
+            surf_d._end_drag(commit=True)
+        self.assertEqual(docked, [-95.0])
+        self.assertEqual(app_dock.dock, "left")
+
+    def test_bottom_release_respects_hit_rects_bottom_room(self):
+        m1 = wm.MonitorRect("Virtual-1", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+        surf, disp, _ = self._make_surface([m1], spans=True, use_layer_shell=False)
+        # Visual content ends at y=300 within a 362px canvas -> 62px bottom transparent padding
+        surf._hit_rects = [placement.Rect(50.0, 90.0, 160.0, 210.0)]
+        surf.rect = placement.Rect(500.0, 420.0, 260.0, 362.0)
+        surf._dragged = True
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp):
+            surf._end_drag(commit=True)
+        # Should allow 62px overhang so visible bottom (y + 300) sits at 720 -> y = 420, no bounce to 358
+        self.assertEqual(surf.rect.y, 420.0)
+
+    def test_interrupt_paths_and_non_spanning_backend(self):
+        from app.linux import window
+        from gi.repository import Gdk
+
+        m1 = wm.MonitorRect("Virtual-1", 0, 0, 1280, 720, 0, 0, 1280, 720, 1.0, False, 0)
+        m2 = wm.MonitorRect("Virtual-2", 1280, 0, 1280, 720, 1280, 0, 1280, 720, 1.0, False, 1)
+
+        # commit=False (e.g. right-click during drag) must not clamp coordinates
+        surf, disp, _ = self._make_surface([m1, m2], spans=True, use_layer_shell=False)
+        surf.rect = placement.Rect(-80.0, 450.0, 260.0, 362.0)
+        surf._down_local = (100.0, 100.0)
+        surf._dragged = True
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp):
+            surf._on_button_press(None, type("Ev", (), {"button": 3, "state": 0})())
+        self.assertFalse(surf.is_dragging)
+        self.assertEqual((surf.rect.x, surf.rect.y), (-80.0, 450.0))
+
+        # grab-broken & focus-out commit drag
+        surf._down_local = (100.0, 100.0)
+        surf._dragged = True
+        surf.rect = placement.Rect(500.0, 220.0, 260.0, 362.0)
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp):
+            surf._on_grab_broken(None, None)
+        self.assertFalse(surf.is_dragging)
+
+        surf._down_local = (100.0, 100.0)
+        surf._dragged = True
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp):
+            surf._on_focus_out(None, None)
+        self.assertFalse(surf.is_dragging)
+
+        # Non-spanning backend (Sway/Hyprland) still switches monitor mid-drag
+        surf_s, disp_s, gdk_s = self._make_surface([m1, m2], spans=False, use_layer_shell=True)
+        set_mons = []
+
+        class _FakeLS:
+            class Edge:
+                LEFT = 0
+                TOP = 1
+
+            @staticmethod
+            def set_monitor(_w, gm):
+                set_mons.append(gm)
+
+            @staticmethod
+            def set_margin(_w, _e, _v):
+                pass
+
+        with mock.patch("gi.repository.Gdk.Display.get_default", return_value=disp_s), mock.patch.object(window, "GtkLayerShell", _FakeLS):
+            surf_s.set_geometry(500, 220, 260, 362)
+            surf_s.wm.cursor = (630.0, 420.0)
+            surf_s._on_button_press(None, type("Ev", (), {"button": 1, "x": 130.0, "y": 200.0, "state": 0})())
+            surf_s.wm.cursor = (1850.0, 420.0)
+            surf_s._on_motion(None, type("Ev", (), {"x": 130.0, "y": 200.0, "state": Gdk.ModifierType.BUTTON1_MASK})())
+            self.assertEqual(set_mons, [gdk_s[0], gdk_s[1]])
 
 
 if __name__ == "__main__":

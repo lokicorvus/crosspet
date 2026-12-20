@@ -92,6 +92,12 @@ test('双击主桌宠优先用已占用的客户端，单桌宠使用近期会�
   assert.equal(C.clickClient('claude', { key: 'claude@claude-desktop' }, sessions, NOW), 'claude-desktop')
   assert.equal(C.clickClient('claude', { key: 'gpt@codex' }, sessions, NOW), 'cursor')
   assert.equal(C.clickClient('gpt', null, sessions, NOW), null)
+  // 固定一个角色演所有 AI：不分角色，开最近有动静的；太久以前的不算
+  const s = sec => ({ pose: 'happy', event: 'Stop', ts: NOW / 1000 - sec })
+  assert.equal(C.soloClient({ claude: { a: { ...s(90), client: 'claude-desktop' } }, gpt: { b: { ...s(5), client: 'codex' } } }, NOW), 'codex')
+  assert.equal(C.soloClient({ current: { a: { ...s(5), client: 'workbuddy' } } }, NOW), 'workbuddy')
+  assert.equal(C.soloClient({ gpt: { b: { ...s(86400 * 3), client: 'codex' } } }, NOW), null)
+  assert.equal(C.soloClient({}, NOW), null)
 })
 
 const desktopCli = (desktop, cli) => C.clientsOf({ claude: {
@@ -402,8 +408,25 @@ test('主桌宠是 GPT，两只 Claude → 先出现的那只 quota:true', () =>
 })
 
 test('coveredByStandIn 含 gpt → codex 干活不冒', () => {
-  const r = run({ coveredByStandIn: new Set(['gpt']), gathered: ['gpt'], clients: cl(0, desktopBusy(0), codexBusy(0)) })
+  const r = run({ coveredByStandIn: new Set(['gpt']), clients: cl(0, desktopBusy(0), codexBusy(0)) })
   assert.deepEqual(r.pets, [])
+})
+
+test('主桌宠代演 gpt（自定义角色写了 reactTo）：集合、叫她出来照样来，但不收编 codex；解散就走', () => {
+  const covered = { coveredByStandIn: new Set(['gpt', 'grok']) }
+  const a = run({ ...covered, gathered: ['gpt', 'grok'], clients: cl(0, desktopBusy(0), codexBusy(0)) })
+  assert.deepEqual(a.pets.map(p => [p.key, p.client, p.via]), [['gpt@gather', null, 'gather'], ['grok@gather', null, 'gather']])
+  const b = run({ ...covered, t: 1000, gathered: ['gpt', 'grok'], clients: cl(1000, desktopBusy(1000), codexBusy(1000)), prev: a.state })
+  assert.deepEqual([keys(b), b.leaving], [['gpt@gather', 'grok@gather'], []])
+  const c = run({ ...covered, t: 2000, gathered: [], clients: cl(2000, desktopBusy(2000), codexBusy(2000)), prev: b.state })
+  assert.deepEqual([c.pets, c.leaving], [[], ['gpt@gather', 'grok@gather']])
+})
+
+test('集合来的 gpt 正收编着 codex，主桌宠换成代演她的角色 → 她留下，客户端让出来', () => {
+  const a = run({ gathered: ['gpt'], clients: cl(0, desktopBusy(0), codexBusy(0)) })
+  assert.equal(a.pets[0].client, 'codex')
+  const b = run({ t: 1000, gathered: ['gpt'], coveredByStandIn: new Set(['gpt']), clients: cl(1000, desktopBusy(1000), codexBusy(1000)), prev: a.state })
+  assert.deepEqual([b.pets.map(p => [p.key, p.client]), b.leaving], [[['gpt@gather', null]], []])
 })
 
 test('解散时收编的客户端还在干活 → 不走，转成 via:work 留着（不 bye、不重新冒）；没在干活的照常走', () => {

@@ -296,3 +296,12 @@ test('merge_combines_events：两边的事合并去重', () => {
   const saved = { ...N.empty(0), events: [{ ...e }, { day: '2026-11-15', kind: 'anniv', owner: 'claude', friend: 'gpt', n: 30 }] }
   assert.equal(N.merge(local, saved).events.length, 2)
 })
+
+test('merge：送包的账本一起合；两边都没有就不加', () => {
+  const R = require('../app/web/rewards.js')
+  const a = { ...N.empty(1), rewards: R.grant(R.empty(), 'gpt', 'round1').rewards }
+  const b = { ...N.empty(1), rewards: R.grant(R.empty(), 'claude', 'round1').rewards }
+  assert.deepEqual(N.merge(a, b).rewards, R.merge(a.rewards, b.rewards))
+  assert.deepEqual(N.merge(a, N.empty(1)).rewards, a.rewards)
+  assert.equal('rewards' in N.merge(N.empty(1), N.empty(1)), false)
+})

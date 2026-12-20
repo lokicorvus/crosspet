@@ -469,5 +469,26 @@
     "X:猜左手！肯定藏了星星！|M:猜中一半，两只手都有喵！|X:这镜头太梦幻了，一条过！": "X:Left hand! Has to be a star!|M:Half right - both hands have one!|X:Dreamy shot! One-take wrap!",
     "X:咱俩合拍魔术悬疑短片吧！|M:好呀，结尾反转包我身上喵！": "X:Let's shoot a magic thriller short!|M:Deal! Leave the plot twist to me!",
     "X:我的录音笔怎么不见啦？|M:看看你帽子后面喵～|X:哇！魔术师又骗过我镜头！": "X:Where'd my recorder go?!|M:Check behind your hat, nya~|X:Whoa! Fooled my camera again!"
+  },
+  "reset（每句 45）": {
+    "铛铛！额度回满啦，星星糖归你喵": "Ta-da! Full quota! Star candy's yours, nya!",
+    "额度全满啦！不用猜，糖全归你！": "Full quota! No guessing, candy's all yours!",
+    "额度重置满格啦，好戏继续开场喵": "Quota's reset to full! On with the show!"
+  },
+  "resetRecent（每句 80）": {
+    "官方 {ago}重置过啦，不是我的戏法，快看额度喵！": "Official reset {ago} - not my trick! Check your quota, nya!",
+    "{ago}官方重置过，快看看额度，别光盯着我袖子！": "There was an official reset {ago}! Check your quota, not my sleeves!"
+  },
+  "resetRecentUnsure（每句 80）": {
+    "{ago}疑似重置过，还没确认，快看一眼你的额度喵": "Possible reset {ago}, unconfirmed so far. Go check your quota!",
+    "传闻 {ago}重置过，还没核实，快看额度验验真假": "Rumor of a reset {ago}, unverified. Check your quota, see if it's real!"
+  },
+  "resetNone（每句 80）": {
+    "真没重置，上次{since}天前，平均{avg}天一次喵…": "No reset, promise! Last one {since}d ago, avg every {avg}d, nya...",
+    "没动静，上次{since}天前，平均{avg}天一次，没藏糖": "No news - last one {since}d ago, avg every {avg}d. No candy hidden here!"
+  },
+  "resetOffline（每句 80）": {
+    "连不上网站，这回真查不到喵…": "Site's unreachable - I really can't check this time...",
+    "网站打不开查不到，不是卖关子啦": "Site won't load so I can't check - not keeping you in suspense!"
   }
 }

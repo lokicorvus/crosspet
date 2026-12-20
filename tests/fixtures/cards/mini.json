@@ -1,0 +1,17 @@
+{
+ "弹": "CP-T",
+ "总数": 5,
+ "卡": [
+  {"编号": "001", "卡号": "R-claude-01", "稀有度": "R", "角色": ["claude"]},
+  {"编号": "002", "卡号": "R-deepseek-01", "稀有度": "R", "角色": ["deepseek-knit"]},
+  {"编号": "003", "卡号": "SR-claude-01", "稀有度": "SR", "角色": ["claude-saint"]},
+  {"编号": "004", "卡号": "SSR-claude-deepseek-01", "稀有度": "SSR", "角色": ["claude", "deepseek"]},
+  {"编号": "005", "卡号": "UR-deepseek-01", "稀有度": "UR", "角色": ["deepseek"]},
+  {"编号": "006", "卡号": "群像-01", "稀有度": "LR", "角色": ["gpt","claude","gemini","grok","kimi","deepseek","doubao","glm","qwen","minimax"]},
+  {"编号": "007", "卡号": "R-egg-01", "稀有度": "R", "角色": ["egg-deepseek-hat"]}
+ ],
+ "N卡": [
+  {"编号": "N001", "卡号": "N-claude-clawd", "角色": "claude"},
+  {"编号": "N002", "卡号": "N-deepseek-feast", "角色": "deepseek"}
+ ]
+}

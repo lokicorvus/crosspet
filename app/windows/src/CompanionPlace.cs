@@ -46,18 +46,27 @@ namespace CrossPet
         /// <summary>人多、屏幕放不下时再紧两档（#59：2560×1600、150%、9 只时每排要放 5 只）。画布里人物左右各空 15%–19%，最紧那档两只的空白边差不多刚好挨上；
         /// 带道具的（Grok 的斧头）会压到旁边那只一点，比整只叠上去好。和 macOS 的 App.sideShares 一样</summary>
         public static readonly double[] SideShares = { 0, SideShare, 0.12, 0.16, 0.19 };
-        /// <summary>比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）</summary>
-        public static Rect Core(Rect r)
+        /// <summary>再往下，头顶到气泡之间还有一截空白（立绘框在舞台里从 21% 高处开始：59 + 51，只有冒出来的小特效会用到）。
+        /// 上面几档都放不下时，上下两排再压着这截（#85：10 只、2560×1600、150%）</summary>
+        public const double HeadShare = 109.0 / 362.0;
+        /// <summary>最后两档：两边比空白还多挤一点，人物边上会互相挨着一点，比整只叠上去好</summary>
+        public static readonly double[] LastSideShares = { 0.22, 0.24 };
+        /// <summary>比重叠用的部分：去掉气泡空白、再去掉左右两截透明边（按最紧那档算，不然紧排的格子会被当成叠着）。
+        /// tight：格子排到了压头顶空白那几档（见 IsTight），比的时候也按那几档算</summary>
+        public static Rect Core(Rect r, bool tight = false)
         {
-            var b = Body(r); var d = r.W * SideShares[SideShares.Length - 1];
+            var b = Body(r, r.H * (tight ? HeadShare : BubbleShare)); var d = r.W * (tight ? LastSideShares : SideShares).Last();
             return new Rect(b.X + d, b.Y, b.W - 2 * d, b.H);
         }
 
+        /// <summary>这批格子是不是排到了压头顶空白那几档：按平时的比法互相叠着</summary>
+        public static bool IsTight(Rect[] slots, Rect main) => FreeSlots(slots, new[] { main }).Count < slots.Length;
+
         /// <summary>还空着的格子（互相之间也不重叠，后面一只一只放进去不会叠）</summary>
-        public static List<Rect> FreeSlots(IEnumerable<Rect> slots, IEnumerable<Rect> taken)
+        public static List<Rect> FreeSlots(IEnumerable<Rect> slots, IEnumerable<Rect> taken, bool tight = false)
         {
             var used = taken.ToList(); var o = new List<Rect>();
-            foreach (var s in slots) if (!used.Any(t => Core(s).Intersects(Core(t), 1))) { o.Add(s); used.Add(s); }
+            foreach (var s in slots) if (!used.Any(t => Core(s, tight).Intersects(Core(t, tight), 1))) { o.Add(s); used.Add(s); }
             return o;
         }
 
@@ -72,6 +81,8 @@ namespace CrossPet
             // tuck：上下排可以压着的那截（0 = 整窗口不重叠）。往上一排压着第一排和主桌宠的气泡空白，主桌宠正上方那格才不压着她
             // side：左右相邻压着的那截（0 = 不压）
             double side = 0;
+            // 上下排压着的那截占窗口多高（tuck > 0 时主桌宠也让出同样比例）
+            double share = BubbleShare;
             // edge：0 和主桌宠对齐；1 贴屏幕左边、2 贴屏幕右边一格一格排（压着主桌宠的格子由 Keep 去掉）
             int edge = 0;
             List<Rect> Row(double y, bool center)
@@ -95,13 +106,13 @@ namespace CrossPet
             Rect Narrow(Rect r) => new Rect(r.X + side / 2, r.Y, r.W - side, r.H);
             List<Rect> Keep(List<Rect> c, double tuck)
             {
-                var mainBody = Narrow(Body(main, tuck > 0 ? main.H * BubbleShare : 0));
+                var mainBody = Narrow(Body(main, tuck > 0 ? main.H * share : 0));
                 return c.Where(r => Fits(r) && !Narrow(Body(r, tuck)).Intersects(mainBody, 0.5)).ToList();
             }
             // 第一排和主桌宠底边对齐，往上、往下各排几排
             List<Rect> Layout(double tuck)
             {
-                double mainTuck = tuck > 0 ? main.H * BubbleShare : 0, pitch = h - tuck;
+                double mainTuck = tuck > 0 ? main.H * share : 0, pitch = h - tuck;
                 var c = Row(top0, false);
                 for (var y = Math.Min(top0 + tuck, main.Y + mainTuck) - h; y >= vy - 0.01; y -= pitch) c.AddRange(Row(y, true));
                 for (var y = top0 + pitch; y + h <= vb + 0.01; y += pitch) c.AddRange(Row(y, true));
@@ -116,11 +127,13 @@ namespace CrossPet
                 for (var y = fromTop ? vy : vb - h; y >= vy - 0.01 && y + h <= vb + 0.01; y += fromTop ? pitch : -pitch) c.AddRange(Row(y, true));
                 return Keep(c, tuck);
             }
-            var tight = h * BubbleShare;
             var cands = Layout(0);
-            foreach (var s in SideShares) for (var e = 0; e < 3; e++)
+            // 先只压气泡空白、左右一档一档挤；再压头顶空白重来一遍；最后左右再多挤一点
+            var tiers = SideShares.Select(s => (s, t: BubbleShare)).Concat(SideShares.Concat(LastSideShares).Select(s => (s, t: HeadShare)));
+            foreach (var (s, t) in tiers) for (var e = 0; e < 3; e++)
             {
-                side = w * 2 * s; edge = e;
+                side = w * 2 * s; edge = e; share = t;
+                var tight = h * t;
                 foreach (var next in new Func<List<Rect>>[] { () => Layout(0), () => Layout(tight), () => Grid(0, false), () => Grid(tight, false), () => Grid(0, true), () => Grid(tight, true) })
                 {
                     if (cands.Count >= count) break;
@@ -138,6 +151,24 @@ namespace CrossPet
                 output.Add(Clamp(new Rect(b.X - step, b.Y - step, w, h)));
             }
             return output.ToArray();
+        }
+
+        /// <summary>重新出现、上次贴着 side 那边的放哪。横向靠边，上下还在原来的地方；和同一边的别只几乎叠在一起（上下差不到四分之一个窗口）
+        /// 才挪，挪到离原处最近的空位，先求身子不重叠，排不下再挤紧一点。规则同 macOS 的 App.companionDockSpot（#77）</summary>
+        public static Rect DockSpot(Rect want, IEnumerable<Rect> others, string side, Rect visible)
+        {
+            double h = want.H, x = side == "left" ? visible.X : visible.Right - want.W;
+            var near = others.Where(o => o.X < x + want.W && o.Right > x && o.Y < visible.Bottom && o.Bottom > visible.Y).Select(o => o.Y).ToList();
+            bool Clear(double y, double gap) => near.All(o => Math.Abs(o - y) >= gap - 0.5);
+            var y0 = Math.Max(visible.Y, Math.Min(want.Y, visible.Bottom - h * 0.85));   // 同 Pet.DockClampY：底下至少露出 85%
+            if (Clear(y0, h / 4)) return new Rect(x, y0, want.W, h);
+            foreach (var gap in new[] { h * (1 - BubbleShare), h / 2, h / 4 })
+            {
+                var free = near.SelectMany(o => new[] { o - gap, o + gap })
+                    .Where(y => y >= visible.Y - 0.5 && y + h <= visible.Bottom + 0.5 && Clear(y, gap)).OrderBy(y => Math.Abs(y - y0)).ToList();
+                if (free.Count > 0) return new Rect(x, free[0], want.W, h);
+            }
+            return new Rect(x, y0, want.W, h);
         }
 
         /// <summary>把一块夹进可见区（记下的位置所在的屏幕变小了、换了分辨率）</summary>

@@ -48,7 +48,9 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 
 cp -R app/web "$APP/Contents/Resources/web"
-cp -R characters "$APP/Contents/Resources/characters"
+# 基础角色和彩蛋进包；皮肤只带目录和展示图，用户点了再下载。本机编译（不带 --zip）连皮肤一起放，新画的不用上传就能看
+if [ "$1" = "--zip" ]; then SKINS=""; else SKINS="--with-skins"; fi
+python3 tools/packs.py stage "$APP/Contents/Resources" $SKINS
 cp integrations/crosspet-hook.py "$APP/Contents/Resources/crosspet-hook.py"
 # 接入部分也打进包里：App 启动时会把已经装过的 Claude mod / DeepSeek 插件更新到新版；
 # 接入工具也带上，安装 / 更新命令直接用它，不用再下载整份源码
@@ -56,7 +58,6 @@ cp -R integrations "$APP/Contents/Resources/integrations"
 find "$APP/Contents/Resources/integrations" -name .DS_Store -delete
 mkdir -p "$APP/Contents/Resources/tools"
 cp tools/integrate.py "$APP/Contents/Resources/tools/integrate.py"
-find "$APP/Contents/Resources/characters" -name raw -type d -prune -exec rm -rf {} +
 
 xattr -cr "$APP" 2>/dev/null || true   # 去掉文件来源标记之类的扩展属性，免得打进发布包（zip 里会多出一堆 ._ 文件）
 codesign --force --deep -s - "$APP"

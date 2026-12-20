@@ -347,7 +347,9 @@ def check(cid):
     steps = check_look(cid, poses)
 
     lines = c.get("lines", {})
-    want = [p for p in poses if p not in NO_LINES and not p.startswith(("edge_", "busy_", "swamped_"))] + EXTRA_LINES
+    # 编号是同一姿态的轮换图，台词共用姿态名，立绘仍按文件名逐张检查。
+    keys = [re.sub(r"-\d+$", "", p) for p in poses] + EXTRA_LINES
+    want = [k for k in dict.fromkeys(keys) if k not in NO_LINES and not k.startswith(("edge_", "busy_", "swamped_"))]
     miss = [k for k in ("name", "accent", "apps", "greeting") if k not in c] if c else [f"characters/{cid}/character.json"]
     miss += [f"台词 {k}" for k in want if c and not lines.get(k)]
     miss += voice_problems(cid, voices()[0])

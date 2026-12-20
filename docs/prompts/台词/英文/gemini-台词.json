@@ -502,5 +502,160 @@
     "X:海螺借你当猫窝肯定不够大|M:但贴着耳朵睡觉很舒服喵。": "X:My conch is too small for a bed|M:Super cozy against my ear though.",
     "X:今天别飘太高，怕抓不到你|M:你喊Action我就降落喵！": "X:Don't float too high, I can't catch you|M:Yell 'Action' and I'll land nya!",
     "X:咱俩去屋顶拍落日大片吧！|M:好呀，我负责飘着打光喵！|X:完美，带好香蕉出发！": "X:Let's shoot a sunset epic on the roof!|M:Deal! I'll float and hold the light!|X:Perfect, grab your banana, go!"
+  },
+  "穿「反重力」：出场（每句 45）": {
+    "新水手服好轻盈，出发喵！": "This sailor outfit is so light, nya!"
+  },
+  "穿「反重力」：被夸、关系升级（每句 45）": {
+    "嘿嘿，耳机上的猫耳会发光哦！": "Hehe, the cat ears on my headset glow!",
+    "这身水手服超轻盈的 :3": "This sailor outfit is super light :3",
+    "请多关照，一起玩吧喵！": "Nice to meet you! Let's play, nya!",
+    "耳机分你一半，一起听歌 :3": "Share my headset? Let's jam :3",
+    "有你在身边，整颗心都亮晶晶！": "My heart sparkles when you're here!"
+  },
+  "穿「反重力」：闲着（每句 45）": {
+    "在等我找你玩吗 :3": "Waiting for me to come play? :3",
+    "尾巴晃呀晃，随时待命喵！": "Tail swaying, ready anytime, nya!"
+  },
+  "穿「反重力」：用户在打字、她在听（每句 45）": {
+    "把耳罩掀开啦，你说吧喵！": "Headset lifted! Go ahead, I'm listening!",
+    "调小音量了，认真听着呢～": "Turned the music down. All ears~"
+  },
+  "穿「反重力」：在想（每句 45）": {
+    "唔……让我转转小脑瓜 :3": "Hmm... let me think this over :3",
+    "好像有两个好主意呢喵。": "Ooh, I've got two great ideas, nya."
+  },
+  "穿「反重力」：在读资料（每句 45）": {
+    "刚看到精彩的地方，叫我呀？": "Just got to the good part! Need me?",
+    "小书里藏着好多线索喵～": "So many clues hiding in this book~"
+  },
+  "穿「反重力」：在写东西（每句 45）": {
+    "灵感咕嘟咕嘟冒出来啦！": "Ideas are bubbling right up!",
+    "哒哒哒，写得飞快 :3": "Tap tap tap, typing super fast :3"
+  },
+  "穿「反重力」：在跑命令、动手干活（每句 45）": {
+    "收到指令，全速前进喵！": "Roger that! Full speed ahead, nya!",
+    "交给我，马上跑起来！": "Leave it to me, running it now!"
+  },
+  "穿「反重力」：在网上搜（每句 45）": {
+    "让我满世界找找看喵～": "Searching high and low for you~",
+    "小星星雷达启动 :3": "Star radar, online :3"
+  },
+  "穿「反重力」：派小帮手去干活（每句 45）": {
+    "左手一个右手一个，出发喵！": "One in each hand! Go, mini-mes, nya!",
+    "派两个迷你我去帮忙啦 :3": "Sending two mini-mes to help :3"
+  },
+  "穿「反重力」：一件事干完了（每句 45）": {
+    "轻松拿下，是不是超厉害！": "Easy peasy! Aren't I awesome?",
+    "搞定啦，转个圈庆祝喵～": "All done! Time for a victory spin~"
+  },
+  "穿「反重力」：一件大活干完了（每句 45）": {
+    "看我尾巴举起的大星星喵！": "Look at this big star on my tail, nya!",
+    "彩虹奖杯到手，快夸我 :3": "Rainbow trophy won! Praise me :3"
+  },
+  "穿「反重力」：出错了（每句 45）": {
+    "呀，不小心卡壳了喵…": "Oops, hit a little snag, nya...",
+    "咦？怎么跟想的不一样呀…": "Huh? That's not how it should go..."
+  },
+  "穿「反重力」：吓一跳（每句 45）": {
+    "呜哇！尾巴都竖起来了！": "Whoa! My tail shot straight up!",
+    "吓我一跳，差点飘起来喵！": "Yikes! Almost floated away!"
+  },
+  "穿「反重力」：被用户摸头（每句 45）": {
+    "顺顺毛好舒服，别停下 :3": "That feels so good, don't stop :3",
+    "小心别碰歪我的猫耳耳机喵～": "Watch the cat-ear headset, nya~"
+  },
+  "穿「反重力」：睡着了（每句 45）": {
+    "云朵抱枕软绵绵的…Zzz": "Fluffy cloud pillow... Zzz",
+    "（抱着软云朵）呼呼喵…": "*hugs cloud pillow* Zzz... nya..."
+  },
+  "穿「反重力」：额度快用完了（每句 45）": {
+    "耳机快没电，我也快没劲了…": "Headset's low... and so am I...",
+    "额度见底啦，想晒太阳充能喵。": "Out of juice. Need a sunbeam nap..."
+  },
+  "穿「反重力」：闲着哼歌（每句 45）": {
+    "♪ 这首歌节奏好轻快～": "This beat is so bouncy~",
+    "按着耳机哼一哼，啦啦喵♪": "La la la~ Jamming out, nya~"
+  },
+  "穿「反重力」：伸懒腰（每句 45）": {
+    "伸个大懒腰，尾巴也拉直～": "Big stretch... all the way to my tail~",
+    "唔——浑身都轻松啦！": "Ahhh, feels so good!"
+  },
+  "穿「反重力」：打哈欠（每句 45）": {
+    "哈啊……好困呀喵……": "Yaaawn... so sleepy...",
+    "打个哈欠，眼角湿湿的…": "Big yawn... got my eyes watery..."
+  },
+  "穿「反重力」：压缩上下文（每句 45）": {
+    "尾巴快拉把手，我要压下去啦！": "Tail, grab the handle! Pushing down!",
+    "箱子鼓鼓的，再挤一挤喵！": "It's stuffed! Squish it in, nya!"
+  },
+  "穿「反重力」：等用户做选择（每句 45）": {
+    "两张星星卡片，你挑哪张？": "Two star cards! Which one's yours?",
+    "选好告诉我哦，我举着呢 :3": "Tell me your pick! I'll hold 'em :3"
+  },
+  "穿「反重力」：道别（每句 45）": {
+    "挥挥手，下次再一起玩喵！": "Bye-bye! Let's play again soon!",
+    "我先溜达去听歌啦，拜拜～": "Off to listen to tunes. See ya~"
+  },
+  "穿「反重力」：同时干两件事（每句 45）": {
+    "手在打字，尾巴忙着找插座！": "Hands typing, tail plugging it in!",
+    "双线开工中，尾巴也很拼喵！": "Double duty! My tail's working too!"
+  },
+  "穿「反重力」：同时干太多事、手忙脚乱（每句 45）": {
+    "单脚站着记笔记，忙晕啦喵！": "One foot, jotting notes... so busy, nya!",
+    "电脑和铅笔一起上，好忙呀！": "Laptop and pencil at once! Swamped!"
+  },
+  "穿「反重力」：被用户晃，有点不高兴（每句 45）": {
+    "干嘛一直晃呀，很痒的喵。": "Hey, stop shaking me! That tickles.",
+    "耳机都要晃歪啦，住手～": "You're gonna knock my headset off~"
+  },
+  "穿「反重力」：被晃得生气了（每句 45）": {
+    "再晃我就不听你说话了喵！": "Keep shaking and I'll tune you out!",
+    "哼，把耳罩盖紧不理你！": "Hmph! Headset on, ignoring you!"
+  },
+  "穿「反重力」：被晃得很生气（每句 45）": {
+    "气死啦！尾巴全炸毛了喵！": "Hisss! My tail is all puffed up, nya!",
+    "别再晃了！真的要咬你了！": "Stop shaking! I'll bite for real!"
+  },
+  "穿「反重力」：闹别扭（每句 45）": {
+    "转过身去，只留个背影给你。": "Turning away. Talk to my back.",
+    "哼，现在哄我也没用喵。": "Hmph, sweet talk won't work now."
+  },
+  "穿「反重力」：被晃晕了（每句 45）": {
+    "眼前全是小星星在转圈圈…": "Seeing tiny stars spinning around...",
+    "晕乎乎的……别再摇啦喵…": "So dizzy... stop spinning me, nya..."
+  },
+  "穿「反重力」：用户在哄她（每句 45）": {
+    "我才没消气呢！（尾巴翘高）": "I'm still mad! *tail perks right up*",
+    "哼，才不是尾巴自己晃的喵！": "Hmph! My tail's just moving on its own!"
+  },
+  "穿「反重力」：原谅用户了（每句 45）": {
+    "看在你这么诚心，原谅你 :3": "Fine, you seem sorry. Forgiven :3",
+    "好吧，下次记得轻点喵～": "Okay, be gentler next time, nya~"
+  },
+  "穿「反重力」：float（每句 45）": {
+    "离地三尺，反重力模式启动！": "Feet off the ground! Anti-gravity mode!",
+    "飘在半空看风景最棒啦喵～": "Best view is floating up here~"
+  },
+  "reset（每句 45）": {
+    "额度回满啦！星星糖管够喵！": "Quota's full! Plenty of star candy, nya!",
+    "额度又满啦，这堆糖全给你 :3": "Quota's full again! Candy's all yours :3",
+    "额度满格啦！继续陪你写代码！": "Full quota! Let's keep coding together!"
+  },
+  "resetRecent（每句 80）": {
+    "官方 {ago}重置过一次，快看看你的额度喵！": "Official reset {ago}! Go check your quota!",
+    "{ago}官方重置过啦，快去瞧瞧发糖了没 :3": "Official reset went out {ago}! See if you got candy :3"
+  },
+  "resetRecentUnsure（每句 80）": {
+    "{ago}好像重置过，还没核实，你自己看一眼额度喵": "Looks like a reset {ago}, unconfirmed though. Check your quota, nya!",
+    "听说 {ago}重置了，消息还没准，先瞄一眼额度吧": "Heard of a reset {ago}, not sure yet - peek at your quota!"
+  },
+  "resetNone（每句 80）": {
+    "最近没重置，上次{since}天前，平均{avg}天一次喵": "No reset lately. Last one was {since}d ago, avg every {avg}d.",
+    "没动静，上次{since}天前，平均{avg}天一次…抱歉": "All quiet... last reset {since}d ago, every {avg}d on avg. Sorry!"
+  },
+  "resetOffline（每句 80）": {
+    "网站连不上，这会儿查不到喵…": "Can't reach the site to check right now, nya...",
+    "网站暂时连不上，查不到消息啦": "Site won't load right now, so I can't check!"
   }
 }

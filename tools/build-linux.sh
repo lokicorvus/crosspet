@@ -12,7 +12,7 @@ rm -rf "$OUT"
 mkdir -p "$OUT/app/icon" "$OUT/tools"
 
 cp -R "$ROOT/app/linux" "$OUT/app/linux"
-rm -f "$OUT/app/linux/install.sh" "$OUT/app/linux/uninstall.sh"
+rm -f "$OUT/app/linux/install.sh" "$OUT/app/linux/uninstall.sh" "$OUT/app/linux/update.sh"
 find "$OUT/app/linux" -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 cp -R "$ROOT/app/web" "$OUT/app/web"
@@ -129,10 +129,35 @@ BUNDLE_DIR="$DATA_DIR/bundle"
 APPS_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
 ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps"
 
-if command -v crosspet >/dev/null 2>&1; then
-  crosspet --quit >/dev/null 2>&1 || true
-fi
-pkill -f "app\.linux\.main" 2>/dev/null || true
+stop_crosspet() {
+  local state_dir="${CROSSPET_STATE_DIR:-/tmp/crosspet}"
+  local pid_file="$state_dir/pet.pid"
+  local pid=""
+  if [ -r "$pid_file" ]; then
+    pid="$(tr -d '[:space:]' < "$pid_file" 2>/dev/null || true)"
+  fi
+  if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+    if [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'app\.linux\.main'; then
+      kill -TERM "$pid" 2>/dev/null || true
+      for _ in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+      done
+      if kill -0 "$pid" 2>/dev/null; then
+        kill -KILL "$pid" 2>/dev/null || true
+      fi
+    fi
+  fi
+  if [ -z "${CROSSPET_STATE_DIR:-}" ]; then
+    pkill -TERM -f 'python3.*-m[[:space:]]+[a]pp\.linux\.main' 2>/dev/null || true
+    for _ in $(seq 1 20); do
+      pgrep -f 'python3.*-m[[:space:]]+[a]pp\.linux\.main' >/dev/null 2>&1 || break
+      sleep 0.1
+    done
+  fi
+}
+
+stop_crosspet
 
 mkdir -p "$BIN_DIR" "$DATA_DIR" "$APPS_DIR" "$ICON_DIR"
 rm -rf "$BUNDLE_DIR"
@@ -161,10 +186,10 @@ echo "已安装桌面入口：$APPS_DIR/crosspet.desktop"
 
 say "3/3 接入 AI（已接入的会自动刷新；也可以跳过，以后在桌宠右键「设置… → 接入 AI」里接）"
 INTEGRATE="$BUNDLE_DIR/tools/integrate.py"
-already=$(cd "$BUNDLE_DIR/tools" && python3 -c 'import integrate; print(" ".join(integrate.installed()))')
+already=$(cd "$BUNDLE_DIR/tools" && python3 -c 'import integrate; print(" ".join(integrate.installed()))' 2>/dev/null || true)
 if [ -n "$already" ]; then
   echo "已经接入：${already}（按新版刷新一遍）"
-  python3 "$INTEGRATE" refresh >/dev/null || true
+  python3 "$INTEGRATE" refresh >/dev/null || echo "！部分 AI 接入刷新失败，稍后可在设置 → 接入 AI 中重试"
 fi
 want() {
   case " $already " in *" $1 "*) return 1 ;; esac
@@ -200,11 +225,20 @@ want cursor "接入 Cursor（写入 ~/.cursor/hooks.json）？" && python3 "$INT
 want ccgui "接入 CC GUI（一次接入所有 CLI）？" && python3 "$INTEGRATE" install ccgui || true
 want minimax "接入 MiniMax Code（写入 ~/.minimax/hooks.json，新开的对话生效）？" && python3 "$INTEGRATE" install minimax || true
 
+HEADLESS_SKIP=0
 if [ -z "${CROSSPET_NO_OPEN:-}" ]; then
-  nohup "$BIN_DIR/crosspet" >/dev/null 2>&1 &
+  if [ -n "${WAYLAND_DISPLAY:-}${DISPLAY:-}" ]; then
+    nohup "$BIN_DIR/crosspet" </dev/null >/dev/null 2>&1 &
+  else
+    HEADLESS_SKIP=1
+  fi
 fi
 
-say "装好了！桌宠在屏幕右下角。"
+if [ "$HEADLESS_SKIP" = "1" ]; then
+  say "装好了！未检测到图形界面（DISPLAY / WAYLAND_DISPLAY），回到桌面后运行 crosspet 即可。"
+else
+  say "装好了！桌宠在屏幕右下角。"
+fi
 echo "· 解压目录现在可以删除；单击摸摸头，拖动换位置，右键打开菜单（换角色、设置、接入 AI……）"
 echo "· Hyprland 推荐配置（~/.config/hypr/hyprland.conf）："
 echo "    exec-once = crosspet"
@@ -221,10 +255,28 @@ set -euo pipefail
 cd "$(dirname "$0")"
 BUNDLE_DIR="$(pwd)"
 
-if command -v crosspet >/dev/null 2>&1; then
+BIN_DIR="$HOME/.local/bin"
+if [ -x "$BIN_DIR/crosspet" ]; then
+  "$BIN_DIR/crosspet" --quit >/dev/null 2>&1 || true
+elif command -v crosspet >/dev/null 2>&1; then
   crosspet --quit >/dev/null 2>&1 || true
 fi
-pkill -f "app\.linux\.main" 2>/dev/null || true
+STATE_DIR="${CROSSPET_STATE_DIR:-/tmp/crosspet}"
+if [ -r "$STATE_DIR/pet.pid" ]; then
+  pid="$(tr -d '[:space:]' < "$STATE_DIR/pet.pid" 2>/dev/null || true)"
+  if [[ "$pid" =~ ^[0-9]+$ ]] && kill -0 "$pid" 2>/dev/null; then
+    if [ -r "/proc/$pid/cmdline" ] && tr '\0' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'app\.linux\.main'; then
+      kill -TERM "$pid" 2>/dev/null || true
+      for _ in $(seq 1 20); do
+        kill -0 "$pid" 2>/dev/null || break
+        sleep 0.1
+      done
+    fi
+  fi
+fi
+if [ -z "${CROSSPET_STATE_DIR:-}" ]; then
+  pkill -TERM -f 'python3.*-m[[:space:]]+[a]pp\.linux\.main' 2>/dev/null || true
+fi
 
 if [ -f "$BUNDLE_DIR/tools/integrate.py" ]; then
   for t in claude-hooks claude-mod codex deepseek gemini antigravity workbuddy zcode hermes qwen qoder kimi cursor grok opencode trae ccgui minimax; do
@@ -252,4 +304,4 @@ chmod +x "$OUT/uninstall.sh"
 
 rm -f "$ARCHIVE"
 tar -czf "$ARCHIVE" -C "$ROOT/build/linux" CrossPet
-echo "Linux 发布包：$ARCHIVE（$(du -h "$ARCHIVE" | cut -f1)）"
+echo "Linux 发布包：${ARCHIVE}（$(du -h "$ARCHIVE" | cut -f1)）"

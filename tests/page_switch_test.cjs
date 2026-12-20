@@ -17,6 +17,11 @@ function manifest() {
       poses: frames('egg-gpt', ['pop', 'pretend', 'caught', 'bye']) },
   } }
 }
+function withGemini() {
+  const m = manifest()
+  m.characters.gemini = { name: 'Gemini', greeting: 'Gemini hello', lines: {}, poses: frames('gemini', POSES) }
+  return m
+}
 // 和外壳一样启动：init（先换上排第一的），再安静地换回上次的 GPT
 async function fresh() {
   const e = makePage()
@@ -38,7 +43,7 @@ const cases = [
     assert(e.state().bubble === '', 'recovery line stuck: ' + e.state().bubble)
   }],
   ['async_reset_answer_is_cancelled_after_switching_away_and_back', async e => {
-    e.run(`resetsOn=true; devResetsSaved={}; var __resetAnswers=0; tellReset=()=>{__resetAnswers++}; void askReset()`)
+    e.run(`resets.gpt.on=true; devResetsSaved={id:'gpt'}; var __resetAnswers=0; tellReset=()=>{__resetAnswers++}; void askReset()`)
     await e.advance(100)
     e.run(`setCharacter('claude',true)`)
     await e.advance(100)
@@ -173,8 +178,50 @@ const cases = [
     await e.advance(12 * 60 * 1000)
     assert(e.state().pose === 'sleeping', `did not sleep after turning it off: ${e.state().pose}`)
   }],
+  ['gemini_reset_is_told_once_and_only_by_gemini', async e => {
+    e.run(`init(${JSON.stringify(withGemini())})`)
+    const data = JSON.stringify({ data: { latest_reset: { id: 'g1', reset_type: 'full', scope: 'all', verification: 'curated', announced_at: new Date(e.clk.now() - 7200e3).toISOString() }, stats: { days_since_last: 0, avg_interval_days: 11 } } })
+    e.run(`resets.gemini.on = true; resets.gemini.data = CodexResets.parse(${data}, 'gemini'); announceReset(); renderQuota()`)
+    await e.advance(5000)
+    assert(!e.says().some(x => /重置过/.test(x.line || '')), 'another character told the Gemini reset')
+    e.run(`setCharacter('gemini')`)
+    await e.advance(1000)
+    e.run(`say('')`)
+    await e.advance(12000)
+    const told = () => e.says().filter(x => x.charId === 'gemini' && /重置过 Gemini 额度/.test(x.line || '')).length
+    assert(told() === 1, 'Gemini told it ' + told() + ' times')
+    assert(e.run(`(() => { const el = $('quota'); appendResetNotice(el); return el.children.at(-1).textContent })()`).includes('2 小时前官方重置过'), 'no line under the quota')
+    e.run(`setCharacter('gpt')`); await e.advance(2000); e.run(`setCharacter('gemini'); `); await e.advance(30000)
+    assert(told() === 1, 'told again')
+  }],
+  ['announced_reset_is_under_the_merged_quota_when_gpt_is_away', async e => {
+    const iso = ms => new Date(e.clk.now() + ms).toISOString()
+    e.run(`setCharacter('claude', true)`); await e.advance(1000)
+    e.run(`resets.gpt.on = true; resets.gpt.data = CodexResets.parse(${JSON.stringify({ data: { scheduled_reset: { id: 'r8', announced_at: iso(-60000) } } })}); setQuota('gpt', { text: '5小时 剩余 80%' })`)
+    const line = cls => e.run(`(() => { const el = $('quota'); el.replaceChildren(); el.className = '${cls}'; appendResetNotice(el); return el.children.map(c => c.textContent).join('|') })()`)
+    assert(line('agg') === 'GPT 🔔 官方已宣布重置，还没生效', 'merged: ' + line('agg'))
+    assert(line('') === '', 'shown under Claude\'s own quota')
+  }],
+  ['random_outfit_changes_only_after_she_left', async e => {
+    e.run(`init(${JSON.stringify(withGemini())})`)
+    e.run(`setCharacter('gpt', true)`); await e.advance(1000)
+    e.run(`for (const id of ['gpt', 'gemini']) { manifest.characters[id].skinIds = ['x-' + id]; delete manifest.characters[id].skin }; setRandomOutfit(true)`)
+    const wears = () => e.msgs().filter(m => m.wear).map(m => m.wear)
+    await e.advance(4000)
+    assert(wears().length === 1 && wears()[0].id === 'gpt' && wears()[0].skin === 'x-gpt', 'startup: ' + JSON.stringify(wears()))
+    await e.advance(60000)
+    assert(wears().length === 1, 'changed while on stage')
+    e.run(`setCharacter('gemini')`); await e.advance(4000)
+    assert(wears().length === 1, 'changed before she had left')
+    await e.advance(20000)
+    assert(wears().length === 2 && wears()[1].id === 'gpt', 'after leaving: ' + JSON.stringify(wears()))
+    e.run(`peakSkins = { gemini: { peak: '' } }; setCharacter('gpt')`); await e.advance(30000)
+    assert(wears().length === 2, 'peak outfits were overridden')
+    e.run(`peakSkins = {}; setRandomOutfit(false); setCharacter('gemini')`); await e.advance(30000)
+    assert(wears().length === 2, 'changed with the switch off')
+  }],
   ['reset_notice_is_not_used_up_on_the_fading_stage', async e => {
-    e.run(`resetsOn = true; resetsData = CodexResets.parse({data:{scheduled_reset:{id:'r1', announced_at:new Date(Date.now()-60000).toISOString(), scheduled_for:new Date(Date.now()+3600000).toISOString()}}}); announceReset()`)
+    e.run(`resets.gpt.on = true; resets.gpt.data = CodexResets.parse({data:{scheduled_reset:{id:'r1', announced_at:new Date(Date.now()-60000).toISOString(), scheduled_for:new Date(Date.now()+3600000).toISOString()}}}); announceReset()`)
     await e.advance(2800)
     e.run(`setCharacter('grok')`)    // 3 秒那次刚好落在换角色的时候
     await e.advance(1000)
@@ -259,6 +306,80 @@ async function onceOnlyRound(e) {
 const friendStore = e => { const s = e.run(`localStorage.getItem('crosspet-friendship')`); return s ? JSON.parse(s) : {} }
 const friendRows = e => e.msgs().filter(m => 'friendship' in m).map(m => m.friendship).slice(-1)[0]
 const multiCases = [
+  // 最后一条事件是 1～3 分钟前的：登场时还演思考，但以前没上卡住兜底，之后没有新事件就一直思考下去（1.4.3 反馈：Codex 额度用完后 GPT 思考了 20 多分钟）
+  ['extra_pet_arriving_late_still_goes_back_to_idle', async e0 => {
+    for (const ago of [5, 59, 61, 120, 179, 181, 400]) {
+      const e = await rolePage('none')
+      e.run(`charId = null; pose = null; setRole('companion', { id: 'gpt@codex', key: 'gpt@codex', character: 'gpt', client: 'codex', label: '' });
+        init(manifest); applyCharState('gpt', { pose: 'thinking', event: 'PostToolUse', ts: Date.now() / 1000 - ${ago} })`)
+      await e.advance(1000)
+      const early = e.state().pose
+      assert(ago < 170 ? early === 'thinking' : true, `${ago}s ago, on arrival: ${early}`)
+      await e.advance(185000)
+      assert(!['thinking', 'running'].includes(e.state().pose), `${ago}s ago: still ${e.state().pose} after 3 more minutes`)
+    }
+  }],
+  ['changing_outfit_mid_work_keeps_the_stuck_fallback', async e => {
+    e.run(`hook('gpt','thinking','PostToolUse')`)
+    await e.advance(90000)
+    assert(e.state().pose === 'thinking', 'precondition: ' + e.state().pose)
+    e.run(`refreshLook('gpt')`)
+    await e.advance(1000)
+    assert(e.state().pose === 'thinking', 'after outfit change: ' + e.state().pose)
+    await e.advance(92000)
+    assert(e.state().pose === 'idle', 'stuck after outfit change: ' + e.state().pose)
+  }],
+  ['solo_pet_plays_every_ai_and_stops_when_unfixed_or_multi', async e => {
+    const solo = (id, on = false) => e.run(`setMultiPets({ on: ${on}, rest: 'auto', mainPet: '', soloPet: '${id}' })`)
+    const client = () => e.run(`clickedClient()`)
+    const sess = (id, client, pose, event) => e.run(`setSessions('${id}', { s_${id}: { pose: '${pose}', event: '${event}', ts: Date.now() / 1000, client: '${client}' } })`)
+    e.run(`setCharacter('gpt',true)`); await e.advance(1000)
+    e.run(`hook('claude','thinking','PostToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'idle', 'control: not fixed, Claude works: ' + e.state().pose)
+    solo('gpt')
+    for (const id of ['claude', 'grok']) {
+      e.run(`hook('${id}','thinking','PostToolUse')`); await e.advance(2000)
+      assert(e.state().pose === 'thinking', `fixed GPT should play ${id}: ` + e.state().pose)
+      e.run(`hook('${id}','happy','Stop')`); await e.advance(30000)
+      assert(e.state().pose === 'idle', `fixed GPT after ${id} stops: ` + e.state().pose)
+    }
+    sess('gpt', 'codex', 'happy', 'Stop'); await e.advance(2000); sess('claude', 'claude-desktop', 'happy', 'Stop')
+    assert(client() === 'claude-desktop', 'double click opens the latest AI: ' + client())
+    await e.advance(30000)
+    solo('claude')   // 固定的不是现在这只（外壳还没换过来）：不代演
+    e.run(`hook('grok','thinking','PostToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'idle', 'fixed on someone else: ' + e.state().pose)
+    solo('')
+    e.run(`hook('grok','running','PreToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'idle', 'unfixed: ' + e.state().pose)
+    assert(client() === 'codex', 'unfixed double click: ' + client())
+    solo('gpt', true)
+    assert(e.run(`standsIn('claude')`) === false, 'multi pets on: the setting must be ignored')
+  }],
+  ['solo_pet_can_still_gather_friends', async e => {
+    e.run(`setCharacter('gpt',true); setMultiPets({ on: false, rest: 'auto', mainPet: '', soloPet: 'gpt' })`)
+    await e.advance(1000)
+    e.run(`gather()`); await e.advance(30000)
+    const out = e.run(`(companionsState?.pets||[]).map(p=>p.character+':'+(p.client||'')).sort().join()`)
+    assert(out === 'claude:,grok:', 'gather: ' + out)
+    e.run(`hook('claude','thinking','PostToolUse')`); await e.advance(2000)
+    assert(e.state().pose === 'thinking', 'fixed GPT plays Claude while gathered: ' + e.state().pose)
+  }],
+  ['custom_main_pet_reacting_to_all_can_gather_call_and_dismiss', async e => {
+    const custom = { name: 'Mine', greeting: 'Mine hello', reactTo: '*', lines: {}, poses: frames('mine', POSES) }
+    e.run(`manifest.characters.mine=${JSON.stringify(custom)}; setCharacter('mine',true)`)
+    await e.advance(1000)
+    const out = () => e.run(`(companionsState?.pets||[]).map(p=>p.character).sort().join()`)
+    e.run(`callCompanion('grok')`)
+    await e.advance(20000)
+    assert(out()==='grok', 'callCompanion: '+out())
+    e.run(`gather()`)
+    await e.advance(30000)
+    assert(out()==='claude,gpt,grok', 'gather: '+out())
+    e.run(`dismiss()`)
+    await e.advance(30000)
+    assert(out()==='', 'dismiss: '+out())
+  }],
   ['companion_does_no_once_only', async e => {
     const m = manifest()
     m.characters.gpt.lines.greet_morning = ['早上好']
@@ -1047,6 +1168,36 @@ const multiCases = [
     e.run(`setSessions('gpt', csess(['s1','writing','codex']))`)
     await e.advance(30000)
     assert(multiMsgs(e).length === n, `messages after switch off: ${JSON.stringify(multiMsgs(e).slice(n))}`)
+  }],
+  ['announced_reset_is_shown_and_told_by_the_gpt_standing_beside', async e => {
+    const iso = ms => new Date(e.clk.now() + ms).toISOString()
+    const data = JSON.stringify({ data: { scheduled_reset: { id: 'r9', announced_at: iso(-60000), scheduled_for: iso(3600e3) } } })
+    const notice = p => p.run(`(() => { const el = $('quota'); renderQuota(); return el.children.map(c => c.textContent).join('|') })()`)
+    const KEY = 'crosspet-resets-shared', copy = (a, b, k = KEY) => b.run(`localStorage.setItem('${k}', ${JSON.stringify(a.run(`localStorage.getItem('${k}')`) || '')})`)
+    await multiOn(e, 'claude', `setSessions('gpt', csess(['s1','writing','codex']))`)
+    e.run(`resets.gpt.on = true; resets.gpt.data = CodexResets.parse(${data})`)
+    await e.advance(6000)
+    const pet = lastCompanions(e).find(p => p.character === 'gpt')
+    assert(JSON.parse(e.run(`localStorage.getItem('${KEY}')`)).gpt.pet === pet.id, 'not handed to the GPT beside')
+    // 旁边那只 GPT：额度下面多一行，闲着时说一次
+    const c = makePage()
+    c.run(`setRole('companion', { id: '${pet.id}', key: '${pet.id}', character: 'gpt', client: 'codex', label: '' }); init(${JSON.stringify(manifest())})`)
+    await c.advance(1000)
+    c.run(`say('')`); copy(e, c)
+    await c.advance(6000)
+    assert(notice(c).includes('官方已宣布重置'), 'no line on the companion: ' + notice(c))
+    await c.advance(60000)
+    const told = p => p.says().filter(x => /要重置/.test(x.line || '')).length
+    assert(told(c) === 1, 'companion told it ' + told(c) + ' times')
+    // 同一个角色的另一只（额度不归她）不显示、不说
+    const d = makePage()
+    d.run(`setRole('companion', { id: 'gpt@other', key: 'gpt@other', character: 'gpt', client: 'other', label: '' }); init(${JSON.stringify(manifest())})`)
+    copy(e, d); await d.advance(60000)
+    assert(!notice(d).includes('重置') && told(d) === 0, 'the other GPT showed it too')
+    // 关了开关：旁边那只也收起
+    e.run(`setCodexResets(false)`); copy(e, c); await c.advance(6000)
+    assert(!notice(c).includes('重置'), 'line still there after switching off')
+    assert(told(e) === 0, 'the main pet told it as someone else')
   }],
   ['quota_celebration_goes_to_the_companion', async e => {
     await multiOn(e, 'claude', `setSessions('gpt', csess(['s1','writing','codex']))`)

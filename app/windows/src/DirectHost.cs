@@ -22,7 +22,13 @@ namespace CrossPet
     {
         public WebView2 Web { get; private set; } = NewWeb();
         static WebView2 NewWeb() => new WebView2 { DefaultBackgroundColor = Color.Transparent, Dock = Forms.DockStyle.Fill };
-        readonly DispatcherTimer passTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        Action measure, hover;
+        bool cursorNear;
+        // 全部 DirectHost 在同一 UI 线程。只在增减窗口或改变显隐时换快照，遍历期间关窗也安全。
+        static DirectHost[] watched = Array.Empty<DirectHost>();
+        static readonly DispatcherTimer pointerTimer = Clock(30, PollPointer);
+        static readonly DispatcherTimer hoverTimer = Clock(80, w => w.hover());
+        static readonly DispatcherTimer measureTimer = Clock(250, w => { if (w.cursorNear || w.HitRectCount == 0) w.measure(); });
         List<Rectangle> hitRects = new List<Rectangle>();   // 能点的那几块，窗口内的物理像素
         byte alpha;
 
@@ -41,7 +47,19 @@ namespace CrossPet
         public Func<int, IntPtr, bool> MessageHook { get; set; }
 
         /// <summary>一直让鼠标穿过（藏着、备着）：不管鼠标在哪都不接</summary>
-        public bool ForcePassThrough { get; set; }
+        bool forcePassThrough;
+        public bool ForcePassThrough
+        {
+            get => forcePassThrough;
+            set
+            {
+                if (forcePassThrough == value) return;
+                forcePassThrough = value;
+                UpdateWatch();
+                // 等下一次定时器再改穿透已经太迟，隐藏后它们根本不会再跑。
+                UpdatePassThrough();
+            }
+        }
         /// <summary>鼠标现在在能点的那几块上（贴边时判断探不探出来）</summary>
         public bool MouseOverHit { get; private set; }
 
@@ -55,8 +73,56 @@ namespace CrossPet
             AutoScaleMode = Forms.AutoScaleMode.None;   // 大小由外壳按画布 × 人物大小 × 系统缩放算好，不让 WinForms 再缩
             Bounds = new Rectangle(-10000, -10000, 260, 362);   // 先放屏幕外，拿到窗口句柄后按像素摆到该在的位置
             Controls.Add(Web);
-            passTimer.Tick += (_, __) => UpdatePassThrough();
-            passTimer.Start();
+        }
+
+        // 频率和原来一样。鼠标位置、按键状态每轮只取一次，离窗口远时不跨进程量网页。
+        public void WatchPointer(Action measure, Action hover)
+        {
+            this.measure = measure;
+            this.hover = hover;
+            UpdateWatch();
+        }
+
+        void UpdateWatch()
+        {
+            bool on = measure != null && !ForcePassThrough && !IsDisposed;
+            if (on == watched.Contains(this)) return;
+            watched = on ? watched.Concat(new[] { this }).ToArray() : watched.Where(w => w != this).ToArray();
+            pointerTimer.IsEnabled = hoverTimer.IsEnabled = measureTimer.IsEnabled = watched.Length > 0;
+            cursorNear = false;
+        }
+
+        static DispatcherTimer Clock(int ms, Action<DirectHost> tick)
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            timer.Tick += (_, __) =>
+            {
+                foreach (var w in watched)
+                {
+                    if (w.ForcePassThrough || w.IsDisposed) continue;
+                    try { tick(w); } catch (Exception e) { Store.Log("鼠标检测失败: " + e.Message); }
+                }
+            };
+            return timer;
+        }
+
+        static DispatcherTimer Clock(int ms, Action tick)
+        {
+            var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(ms) };
+            timer.Tick += (_, __) => tick();
+            return timer;
+        }
+
+        static void PollPointer()
+        {
+            if (!GetCursorPos(out var point)) return;
+            bool left = (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0;
+            bool ctrl = YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0);
+            foreach (var w in watched)
+            {
+                try { w.UpdatePassThrough(point, left, ctrl); }
+                catch (Exception e) { Store.Log("穿透检测失败: " + e.Message); }
+            }
         }
 
         protected override bool ShowWithoutActivation => true;
@@ -76,11 +142,15 @@ namespace CrossPet
             SetLayeredWindowAttributes(Handle, 0, alpha, LWA_ALPHA);
         }
         protected override void OnPaintBackground(Forms.PaintEventArgs e) { }   // 没有重定向画布，画了也看不见
+        // .NET Framework 某些高 DPI 配置不会派发 Form.DpiChanged。用原生消息作为唯一通知来源。
+        readonly ZoomCheck.MonitorChange monitorChange = new ZoomCheck.MonitorChange();
+        public event Action MonitorScaleChanged;
         protected override void WndProc(ref Forms.Message m)
         {
             if (m.Msg == 0x46 /* WM_WINDOWPOSCHANGING */ && m.LParam != IntPtr.Zero) GuardTopmost(m.LParam);
             if (MessageHook != null && MessageHook(m.Msg, m.WParam)) { m.Result = IntPtr.Zero; return; }
             base.WndProc(ref m);
+            if (MonitorScaleChanged != null && monitorChange.ShouldResize(m.Msg)) MonitorScaleChanged();
         }
 
         // ---------------- 守住置顶（主桌宠、额外的都用这一套） ----------------
@@ -188,16 +258,28 @@ namespace CrossPet
         void UpdatePassThrough()
         {
             if (!IsHandleCreated || IsDisposed) return;
-            Native.GetWindowRect(Handle, out var wr);
             GetCursorPos(out var p);
+            UpdatePassThrough(p, (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0,
+                YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0));
+        }
+
+        void UpdatePassThrough(Point p, bool left, bool ctrl)
+        {
+            if (!IsHandleCreated || IsDisposed || !Native.GetWindowRect(Handle, out var wr)) return;
             var local = new Point(p.X - wr.Left, p.Y - wr.Top);
+            // 接近时先量一次，给鼠标高速移入和贴边探头留出空间。
+            bool near = !ForcePassThrough && p.X >= wr.Left - 96 && p.X <= wr.Right + 96
+                && p.Y >= wr.Top - 96 && p.Y <= wr.Bottom + 96;
+            bool entering = near && !cursorNear;
+            cursorNear = near;
+            if (entering && !left) measure?.Invoke();
             // A pat animation may move the sprite between the two clicks.
             var awaitingSecondClick = clickInterval.IsRunning && clickInterval.ElapsedMilliseconds <= Forms.SystemInformation.DoubleClickTime
                 && doubleClickArea.Contains(p);
             var over = !ForcePassThrough && (awaitingSecondClick || hitRects.Any(r => r.Contains(local)));
             MouseOverHit = over;
-            if (!ForcePassThrough && (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0) return;
-            SetYield(YieldRule.Next(yielding, over, YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0)));
+            if (!ForcePassThrough && left) return;
+            SetYield(YieldRule.Next(yielding, over, ctrl));
             if (yielding) over = false;   // 让开着：鼠标穿过她
             var ex = Native.GetWindowLong(Handle, Native.GWL_EXSTYLE);
             var want = over ? ex & ~WS_EX_TRANSPARENT : ex | WS_EX_TRANSPARENT;
@@ -226,13 +308,13 @@ namespace CrossPet
             get
             {
                 if (!IsHandleCreated) return 1;
-                try { var d = GetDpiForWindow(Handle); return d > 0 ? d / 96.0 : 1; } catch { return 1; }
+                return Native.MonitorScale(Handle);
             }
         }
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) passTimer.Stop();
+            if (disposing) { measure = hover = null; UpdateWatch(); }
             base.Dispose(disposing);
         }
 
@@ -243,6 +325,5 @@ namespace CrossPet
         [DllImport("user32.dll")] static extern short GetAsyncKeyState(int vKey);
         [DllImport("user32.dll")] static extern bool ReleaseCapture();
         [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int msg, IntPtr w, IntPtr l);
-        [DllImport("user32.dll")] static extern uint GetDpiForWindow(IntPtr h);
     }
 }

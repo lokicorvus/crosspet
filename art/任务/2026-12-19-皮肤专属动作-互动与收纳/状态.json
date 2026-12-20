@@ -1,0 +1,352 @@
+{
+ "about": "listening：listening · 倾听；reading：reading · 读文件；asking：asking · 等你回答；surprised：surprised · 吓一跳；compact：compact · 压缩上下文",
+ "items": [
+  {
+   "char": "gpt-miracle",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/listening.webp",
+     "sha256": "cd87b116c4d6ce1b6904f8311ba6c00c9b4567bf0cd642b7c2929ee467b9707e"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [
+    "就 GPT 的 reading 要改，因为书画得不对。修正翻开书的透视、装订与手的支撑。"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-19-皮肤专属动作-互动与收纳/成品/gpt-miracle__reading__v1.png",
+     "sha256": "9eb9b68cec9f9663e12f6cda4ecf477d4a3cc9d506b4061ad128bd2efaddc028"
+    },
+    {
+     "path": "characters/gpt-miracle/reading.webp",
+     "sha256": "655e3689ff646028a27fd0906e11ad9c724d98d6f2e4a68f644d19e539051a83"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "asking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/asking.webp",
+     "sha256": "8bf57a6978723971a8dbcdf3409664658d0c1f2631821ce87791f21878f20f8d"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "surprised",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/surprised.webp",
+     "sha256": "cb9f17096739dbeb8ae7dffbcd32bd80753ab248d86ce82dda3185f98a4402af"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gpt-miracle",
+   "pose": "compact",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gpt/compact.webp",
+     "sha256": "ca082df65af14255a33f8fc8bbe5d169675c9caf704a0795d9add654699ac21b"
+    },
+    {
+     "path": "characters/gpt-miracle/idle.webp",
+     "sha256": "81db988e585555e65215d748aeb3cdac77dd9f26682f4799830021f420c7e564"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/listening.webp",
+     "sha256": "48e388fb2f8047f2a6bfec253d44d5f57651422af3a4969cb4b5a917c9b79b2d"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/reading-2.webp",
+     "sha256": "47e587cd43032d4af10ff611b766b1c8ae7d7ac3fd333d55a6dcdaecd3c3a834"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "asking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/asking.webp",
+     "sha256": "6c74302e9286ca323b9614baf46cf19824d2ea6e07259161b1f71575b9929815"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "surprised",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/surprised.webp",
+     "sha256": "aad0d612d9a839a97d578922b78cfe2e7c75d30b260b56e3b3c95aa1159f7145"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "claude-antlers",
+   "pose": "compact",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/claude/compact.webp",
+     "sha256": "5688dd3afa0970231eeedf60397268561fe99dee761f743ea6a4c7a2fcdd68bc"
+    },
+    {
+     "path": "characters/claude-antlers/idle.webp",
+     "sha256": "efbbf17584e0afb3a89e2733f61e380fe47cd2b36fe418ec9f65ef2046ec6bd6"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/listening.webp",
+     "sha256": "a312a1091e4b37ef25b13fad7e1d62481e25362fd41492f201292316f08126d9"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/reading.webp",
+     "sha256": "b53d38a36b1b0de652034813b5290b47b85fa4d86985c49707d21a9b5af043f2"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "asking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/asking.webp",
+     "sha256": "a313a2203957cd84009a0ef70a8be54d6267ad2638acc528c2706a3a16a64237"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "surprised",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/surprised.webp",
+     "sha256": "d9466d9bdeb90852ca4321b5504d622baa8ece0d99328a513bd7d374975e18a4"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-antigravity",
+   "pose": "compact",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/compact.webp",
+     "sha256": "8acb4bb2a8e60ec54b804be0041a2ce95dfcbf536de82d7dea7207f1c435cc6f"
+    },
+    {
+     "path": "characters/gemini-antigravity/idle.webp",
+     "sha256": "3a0f64bedfa9ec5bbc8e733cf15c0a5f8de1f22aef2ce507fcffec59133f5436"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

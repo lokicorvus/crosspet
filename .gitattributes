@@ -1,0 +1,2 @@
+# 皮肤包的版本号由文件内容算出来：在 Windows 上检出时不能改 character.json 的换行
+characters/** -text

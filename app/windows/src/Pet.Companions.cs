@@ -33,10 +33,30 @@ namespace CrossPet
         readonly Dictionary<string, (string json, string pose, DateTime at)> charStates = new Dictionary<string, (string, string, DateTime)>();
         readonly HashSet<string> clientStateSeen = new HashSet<string>();   // 读到过按客户端状态的角色（之后不再把按角色的那份给额外那只）
         readonly Dictionary<string, string> sessionsText = new Dictionary<string, string>();
-        string sentRunning;
-        bool runningInFlight;
-        HashSet<string> presentClients;   // 上次看到在跑的桌面 AI 客户端（WatchClientQuit）
+        ClientSnapshot lastClients;
+        List<(string id, string name)> sentRoster;
         bool quitScanInFlight;
+        bool? sentAgentPresence;
+        static bool FollowAgentVisibility => Store.Flag("followAgentVisibility");
+
+        // 和 macOS 一样只交给主页面，是否还有活跃命令行会话、延迟多久收起由网页统一判断。
+        void ResetAgentPresence()
+        {
+            sentAgentPresence = null;
+            if (!FollowAgentVisibility)
+            {
+                SetAgentStandby(false);
+                if (ready) Js("setAgentPresence(false,false)");
+            }
+            else WatchClientQuit();   // 启动或打开开关立即查，不等下一次定时器
+        }
+
+        void PushAgentPresence(bool running)
+        {
+            if (!ready || !FollowAgentVisibility || sentAgentPresence == running) return;
+            sentAgentPresence = running;
+            Js($"setAgentPresence(true,{(running ? "true" : "false")})");
+        }
 
         static bool MultiPetsOn => Store.Flag("multiPets");
         static string PetsRest => Store.Settings.TryGetValue("petsRest", out var v) && (v as string == "stay" || v as string == "open") ? (string)v : "auto";
@@ -74,9 +94,17 @@ namespace CrossPet
             var size = new CompanionPlace.Size(w, h);
             var total = Math.Max(companionTarget, others.Count + 1);
             var planned = CompanionPlace.Slots(main, total, size, wa);
+            var tight = CompanionPlace.IsTight(planned, main);
             var slots = planned.Concat(CompanionPlace.Slots(main, 2 * others.Count + 1, size, wa)).ToArray();
             // 比的是去掉气泡空白的那部分：排不下时格子本来就压着上一排的气泡空白
-            bool Clear(CompanionPlace.Rect s, IEnumerable<CompanionPlace.Rect> taken) => !taken.Any(o => CompanionPlace.Core(s).Intersects(CompanionPlace.Core(o), 1));   // 左右也去掉两边的透明边：格子排不下时左右压着这截
+            bool Clear(CompanionPlace.Rect s, IEnumerable<CompanionPlace.Rect> taken) => !taken.Any(o => CompanionPlace.Core(s, tight).Intersects(CompanionPlace.Core(o, tight), 1));   // 左右也去掉两边的透明边：格子排不下时左右压着这截
+            // 上次贴着边的：一会儿会滑回边上（Companion.Arrived），直接按贴边放。照格子放会和主桌宠同一排，滑过去就整只叠上（#77）
+            var side = EdgeDockEnabled && Store.Settings.TryGetValue("dock-" + key, out var dk) ? dk as string : null;
+            (int, int) Docked(CompanionPlace.Rect want, CompanionPlace.Rect area)
+            {
+                var d = CompanionPlace.DockSpot(want, new[] { main }.Concat(others), side, area);
+                return ((int)Math.Round(d.X), (int)Math.Round(d.Y));
+            }
             if (Store.Settings.TryGetValue("origin-" + key, out var pos) && pos is Dictionary<string, object> p && p.ContainsKey("x") && p.ContainsKey("y"))
             {
                 var r = new CompanionPlace.Rect(Convert.ToDouble(p["x"]), Convert.ToDouble(p["y"]), w, h);
@@ -85,12 +113,14 @@ namespace CrossPet
                 if (scr != null)
                 {
                     r = CompanionPlace.Clamp(r, Box(scr.WorkingArea));
-                    var left = CompanionPlace.FreeSlots(planned, others.Concat(new[] { r })).Count;
+                    if (side != null) return Docked(r, Box(scr.WorkingArea));
+                    var left = CompanionPlace.FreeSlots(planned, others.Concat(new[] { r }), tight).Count;
                     if (Clear(r, new[] { main }.Concat(others)) && left >= total - others.Count - 1) return ((int)r.X, (int)r.Y);
                 }
             }
             var free = slots.Cast<CompanionPlace.Rect?>().FirstOrDefault(s => Clear(s.Value, others));
             var pick = free ?? (slots.Length > 0 ? slots[slots.Length - 1] : main);
+            if (side != null) return Docked(pick, wa);
             return ((int)Math.Round(pick.X), (int)Math.Round(pick.Y));
         }
 
@@ -261,7 +291,7 @@ namespace CrossPet
 
         /// <summary>三个设置一起推给主桌宠页面（页面加载完、设置改变时）</summary>
         void PushMultiPets() =>
-            Js($"setMultiPets({Store.Json.Serialize(new Dictionary<string, object> { ["on"] = MultiPetsOn, ["rest"] = PetsRest, ["mainPet"] = MainPet })})");
+            Js($"setMultiPets({Store.Json.Serialize(new Dictionary<string, object> { ["on"] = MultiPetsOn, ["rest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet })})");
 
         /// <summary>设置页 { cmd: 'set', key: multiPets / petsRest / mainPet }（HandleSettings 里调）；返回 false = 不是这三个键</summary>
         bool SetCompanionSetting(string key, object value)
@@ -281,16 +311,19 @@ namespace CrossPet
                 case "mainPet":
                     if (value is string s && (s == "" || Characters().Any(c => c.id == s))) { Store.Settings["mainPet"] = s; Store.SaveSettings(); PushMultiPets(); ApplyMainPet(); }
                     return true;
+                case "soloPet":
+                    if (value is string o && (o == "" || Characters().Any(c => c.id == o))) { Store.Settings["soloPet"] = o; Store.SaveSettings(); PushMultiPets(); ApplyMainPet(); }
+                    return true;
                 default: return false;
             }
         }
 
-        /// <summary>固定主桌宠由外壳自己生效（页面只记着）：开关开着、固定了某个角色，就把主桌宠换成她</summary>
+        /// <summary>固定由外壳自己生效（页面只记着）：几个 AI 各显示一只时看「主桌宠固定为」，平时看「谁来演」</summary>
         void ApplyMainPet()
         {
-            var id = MainPet;
-            if (!MultiPetsOn || id == "" || id == current) return;
-            SwitchTo(id, "manual", "mainPet");
+            var id = MultiPetsOn ? MainPet : SoloPet;
+            if (id == "" || id == current) return;
+            SwitchTo(id, "manual", MultiPetsOn ? "mainPet" : "soloPet");
         }
 
         /// <summary>共用的设置变了，额外那几只跟着（HandleSettings 里调）</summary>
@@ -301,14 +334,14 @@ namespace CrossPet
             {
                 case "size": foreach (var c in companions.Values) c.ApplySizes(Anchor.Bottom); break;
                 case "textSize": case "textLinked": foreach (var c in companions.Values) c.ApplySizes(Anchor.Feet); break;
-                case "showName": case "showMinis": case "minisFrom": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
+                case "showName": case "showMinis": case "minisFrom": case "miniSlots": case "miniSkip": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
                 case "edgeDock": if (!EdgeDockEnabled) foreach (var c in companions.Values) c.Undock(); break;
             }
         }
 
         /// <summary>额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着</summary>
         internal string CompanionLookJs =>
-            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
+            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
 
         void CompanionsJs(string code) { foreach (var c in AllCompanions) c.Js(code); }
 
@@ -322,31 +355,32 @@ namespace CrossPet
         {
             foreach (var k in stamps.Keys.Where(k => k.Contains("@")).ToList()) stamps.Remove(k);
             PushForeground();
-            PushRunning(force: true);
+            // 即使程序列表没变，重新载入的页面也要收到第一份。在途的扫描完成时会读最新的转发开关。
+            sentRoster = null;
+            WatchClientQuit();
         }
 
         /// <summary>每次轮询（Poll）：状态目录里文件名带 @ 的 -state.json，有变化就交给主桌宠页面（applyClientState）和 key 对得上的那只</summary>
-        void PollClientStates()
+        void PollClientStates(StateFiles state)
         {
             if (!CompanionsForwarding) return;
-            string[] files;
-            try { files = Directory.GetFiles(Store.State, "*@*-state.json"); } catch { return; }
-            foreach (var file in files)
+            IEnumerable<FileInfo> files;
+            try { files = state.ClientFiles(); } catch { return; }
+            foreach (var fi in files)
             {
-                var name = Path.GetFileName(file);
+                var name = fi.Name;
                 if (!name.EndsWith("-state.json", StringComparison.Ordinal)) continue;
                 var key = name.Substring(0, name.Length - "-state.json".Length);
                 var at = key.IndexOf('@');
                 if (at <= 0) continue;
                 string character = key.Substring(0, at), client = key.Substring(at + 1);
                 if (client == "" || !Characters().Any(c => c.id == character)) continue;
-                FileInfo fi;
-                try { fi = new FileInfo(file); if (!fi.Exists || fi.Length > 1_000_000) continue; } catch { continue; }
+                try { if (!fi.Exists || fi.Length > 1_000_000) continue; } catch { continue; }
                 var stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
                 var skey = key + "-state";
                 if (stamps.TryGetValue(skey, out var old) && old == stamp) continue;
                 if ((DateTime.UtcNow - fi.LastWriteTimeUtc).TotalMinutes > 10) { stamps[skey] = stamp; continue; }   // 和按角色的一样：只认 10 分钟内的
-                var value = Store.ReadJson(file);
+                var value = Store.ReadJson(fi.FullName);
                 if (value == null) continue;   // 可能正被钩子写一半，下次再读
                 stamps[skey] = stamp;
                 var json = Store.Json.Serialize(value);
@@ -444,34 +478,6 @@ namespace CrossPet
             Js($"setForeground({Store.Json.Serialize(ForegroundInfo())})");
         }
 
-        /// <summary>在跑的 AI 程序的「角色@客户端」（「一直留着」时，程序关掉她才走）。程序经 apps.json（windows-apps.json）换成客户端名：
-        /// 客户端名见 RunningClient.Of（Codex 和 ChatGPT 桌面版都是 codex），其余用它在对照表里的名字
-        /// （多模型宿主是宿主名，其余是角色名，和钩子写的接入名一致）。同一个程序里可能跑着好几个模型的角色（Codex 接了 DeepSeek 接口就是
-        /// deepseek@codex），所以每个客户端都和所有角色配一遍。枚举进程放到后台</summary>
-        static List<string> RunningKeys(Dictionary<string, object> map, List<string> characterIds)
-        {
-            var clients = new HashSet<string>();
-            if (map == null) return new List<string>();
-            var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
-            foreach (var p in Process.GetProcesses())
-            {
-                try
-                {
-                    var exe = p.ProcessName + ".exe";
-                    if (!byExe.TryGetValue(exe, out var mapped)) continue;
-                    var name = exe.ToLowerInvariant();
-                    var hasWin = p.MainWindowHandle != IntPtr.Zero;
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWin)) continue;
-                    var client = RunningClient.Of(name, mapped, name == "claude.exe" && hasWin);
-                    if (client != null) clients.Add(client);
-                }
-                catch { }
-                finally { p.Dispose(); }
-            }
-            return clients.SelectMany(cl => characterIds.Select(id => id + "@" + cl)).OrderBy(k => k, StringComparer.Ordinal).ToList();
-        }
-
         /// <summary>桌面 AI 程序整个关掉了（它的进程一个都没了，#60）：告诉主桌宠和额外那几只的页面（clientQuit），
         /// 它最后那份还在干活的状态当成这一轮结束，她马上回待机。以前不会再有「结束」事件，要等 3～10 分钟兜底。
         /// 单只、多只都看（每 3 秒，Start 里）。这里不看有没有窗口：Claude 桌面缩到托盘时没窗口，但还在干活</summary>
@@ -482,26 +488,43 @@ namespace CrossPet
             try
             {
                 var map = Store.ReadJson(Store.AppMap);
-                var now = await Task.Run(() => PresentClients(map));
-                var quit = RunningClient.Quit(presentClients, now);
-                presentClients = now;
+                // 枚举失败时不能当成所有程序都关了。首次查询失败先显示，下一轮重试。
+                if (map == null) { if (sentAgentPresence == null) PushAgentPresence(true); return; }
+                var previous = lastClients;
+                var now = await Task.Run(() => PresentClients(map, previous));
                 if (!ready) return;
-                foreach (var cl in quit)
+                lastClients = now;
+                foreach (var cl in RunningClient.Quit(previous?.Present, now.Present))
                 {
                     Store.Log("程序关掉了：" + cl + "，还没结束的状态当作结束");
                     var code = $"clientQuit({Q(cl)})";
                     Js(code);
                     CompanionsJs(code);
                 }
+                PushAgentPresence(now.Desktops.Count > 0);
+                // 多桌宠、集合、待命和退出检测共用这次扫描，手动隐藏期间也不能漏报退出。
+                // LoadCharacters 换整份角色列表，角色和客户端都不变时连配对和序列化也可以省掉。
+                if (CompanionsForwarding && (sentRoster != Characters() || previous == null || !now.Running.SetEquals(previous.Running)))
+                {
+                    var roster = Characters();
+                    var keys = now.Keys(roster.Select(c => c.id).ToList());
+                    Js($"setRunning({Store.Json.Serialize(keys)})");
+                    sentRoster = roster;
+                }
             }
-            catch (Exception e) { Store.Log("看程序关没关失败 " + e.Message); }
+            catch (Exception e)
+            {
+                if (sentAgentPresence == null) PushAgentPresence(true);
+                Store.Log("看程序关没关失败 " + e.Message);
+            }
             finally { quitScanInFlight = false; }
         }
 
-        static HashSet<string> PresentClients(Dictionary<string, object> map)
+        static ClientSnapshot PresentClients(Dictionary<string, object> map, ClientSnapshot previous)
         {
-            var clients = new HashSet<string>();
-            if (map == null) return clients;
+            var result = new ClientSnapshot();
+            int session;
+            using (var self = Process.GetCurrentProcess()) session = self.SessionId;
             var byExe = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in map) if (kv.Value is string v && !string.IsNullOrWhiteSpace(v)) byExe[kv.Key] = v;
             foreach (var p in Process.GetProcesses())
@@ -511,34 +534,16 @@ namespace CrossPet
                     var exe = p.ProcessName + ".exe";
                     if (!byExe.TryGetValue(exe, out var mapped)) continue;
                     var name = exe.ToLowerInvariant();
-                    if (AntigravityQuota.IsProbeProcess(p.Id, name, p.MainWindowHandle != IntPtr.Zero)) continue;
-                    if (RunningClient.Of(name, mapped, true) is string client) clients.Add(client);
+                    var hasWindow = p.MainWindowHandle != IntPtr.Zero;
+                    if (AntigravityQuota.IsProbeProcess(p.Id, name, hasWindow)) continue;
+                    bool sameSession;
+                    try { sameSession = p.SessionId == session; } catch { sameSession = false; }
+                    result.Add(name, mapped, p.Id, hasWindow, sameSession, previous?.Desktops.Contains(p.Id) == true);
                 }
                 catch { }
                 finally { p.Dispose(); }
             }
-            return clients;
-        }
-
-        /// <summary>每 5 秒（Start 里）和开始转发时：变了才发</summary>
-        async void PushRunning(bool force = false)
-        {
-            if (!ready || !CompanionsForwarding) { sentRunning = null; return; }
-            if (runningInFlight) return;
-            runningInFlight = true;
-            try
-            {
-                var map = Store.ReadJson(Store.AppMap);
-                var ids = Characters().Select(c => c.id).ToList();
-                var keys = await Task.Run(() => RunningKeys(map, ids));
-                if (!ready || !CompanionsForwarding) return;
-                var json = Store.Json.Serialize(keys);
-                if (!force && json == sentRunning) return;
-                sentRunning = json;
-                Js($"setRunning({json})");
-            }
-            catch (Exception e) { Store.Log("多桌宠：列在跑的程序失败 " + e.Message); }
-            finally { runningInFlight = false; }
+            return result;
         }
 
         /// <summary>「跟随前台」要换角色：开关开着时先问页面（固定了主桌宠、要换成的已经有一只站着：不换）；关着时照旧直接换。

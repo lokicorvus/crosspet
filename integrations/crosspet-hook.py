@@ -781,7 +781,9 @@ def remember_session_model(host: str, fallback: str = "") -> str:
     sid = str(event.get("session_id") or event.get("sessionId") or "")
     # 宿主名本身就是角色名时（claude / gpt / qwen），<名字>-sessions.json 已经被多会话状态占用了（见 update_sessions），
     # 模型得另记一个文件：不然记模型会把会话状态当模型名读回来（character_for_model 收到 dict 直接崩）
-    path = state_dir / (f"{host}-models.json" if host in NAMED_HOSTS else f"{host}-sessions.json")
+    # 自定义角色也可能与宿主同名，不能让它的会话列表覆盖同名的模型表。
+    own_name = host in NAMED_HOSTS or (characters_dir / host / "character.json").is_file()
+    path = state_dir / (f"{host}-models.json" if own_name else f"{host}-sessions.json")
     model = str(event.get("model") or "")
     if model and sid:
         try:
@@ -835,6 +837,23 @@ def character_for_url(url: str):
     return None
 
 
+def hermes_fallback():
+    """仅当 Hermes 模型无法识别时才读。角色删除、改为皮肤或配置损坏时照旧交给当前角色。"""
+    try:
+        pref = json.loads((app_data / "hermes-fallback.json").read_text(encoding="utf-8-sig"))
+        cid = pref.get("character") if isinstance(pref, dict) else None
+        if not isinstance(cid, str) or not cid or cid in (".", "..", "current") or any(c in cid for c in "/\\:@\0"):
+            return None
+        folder = characters_dir / cid
+        info = json.loads((folder / "character.json").read_text(encoding="utf-8-sig"))
+        if isinstance(info, dict) and "skinOf" not in info and not info.get("egg") and any(
+                (folder / f"{pose}.{ext}").is_file() for pose in ("idle", "default") for ext in ("webp", "png")):
+            return cid
+    except (OSError, ValueError):
+        pass
+    return None
+
+
 def installed(c) -> bool:
     return bool(c) and (characters_dir / c / "character.json").exists() and \
         any((characters_dir / c / f"idle.{ext}").exists() for ext in ("webp", "png"))
@@ -873,7 +892,9 @@ if character in MULTI_MODEL_HOSTS:
     model = remember_session_model(host)
     mapped = qoder_character(model) if host == "qoder" else character_for_model(model)
     # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
-    if mapped and not installed(mapped):
+    if host == "hermes" and not mapped:
+        mapped = hermes_fallback()
+    elif mapped and not installed(mapped):
         mapped = None
     # 认不出的模型（促销期把匿名模型放首位：Qoder 的 HungerG、TRAE 的匿名豆包系模型等）：
     # 通用兜底——由该宿主厂商自家角色来演（查 host_fallback_character，共享表 hostFallback 可配）。
@@ -900,28 +921,73 @@ tool_input = json.dumps(event.get("tool_input") or call.get("args", ""), ensure_
 # Antigravity 的工具名（文档里的名字和内部步骤名都可能出现）
 ANTIGRAVITY_TOOLS = {
     "reading": ("view_file", "view_file_outline", "view_code_item", "view_content_chunk", "list_dir", "list_directory",
-                "find_by_name", "find", "grep_search", "code_search", "find_all_references", "read_notebook", "read_resource"),
-    "writing": ("write_to_file", "replace_file_content", "multi_replace_file_content", "code_action", "file_change",
+                "read_file", "find_by_name", "find", "grep_search", "code_search", "find_all_references", "read_notebook", "read_resource"),
+    "writing": ("write_to_file", "write_file", "edit_file", "replace_file_content", "multi_replace_file_content", "code_action", "file_change",
                 "propose_code", "edit_notebook", "write_blob", "delete_directory", "move"),
     "running": ("run_command", "command_status", "send_command_input", "read_terminal", "shell_exec", "execute_notebook"),
     "searching": ("search_web", "read_url_content", "open_browser_url", "read_browser_page", "browser_subagent"),
     "drawing": ("generate_image",),
-    "delegating": ("invoke_subagent", "send_message"),   # send_message：给子代理捎话
+    "delegating": ("run_workflow", "invoke_subagent", "send_message"),   # send_message：给子代理捎话
 }
 # 这些是 Antigravity 内部的记账 / 提问步骤，不算干活
 ANTIGRAVITY_IGNORE = ("task_boundary", "notify_user", "planner_response", "ask_question", "ask_permission",
-                      "manage_task", "checkpoint", "ephemeral_message", "system_message", "finish", "wait")
+                      "manage_task", "checkpoint", "ephemeral_message", "system_message", "finish", "wait",
+                      # 2.0 起：写进度、进出计划模式，不是在干活（#86）
+                      "update_focus", "update_steps", "enter_plan_mode", "exit_plan_mode")
 
 
 # AI 停下来问你问题、让你选选项的工具：Claude Code 的 AskUserQuestion、Codex 的 request_user_input、
 # DeepSeek Harness 的 ask_user_question 等
-ASKING_TOOLS = ("askuserquestion", "request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify")
+ASYNC_ASKING_TOOLS = ("request_user_input_async", "functions.request_user_input_async")
+ASKING_TOOLS = ("askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question",
+                "ask_user", "ask_question", "clarify") + ASYNC_ASKING_TOOLS
 # Notification 里表示「在等你授权 / 等你填」的类型（Claude Code、Gemini CLI、WorkBuddy；
 # TRAE 另有等你回答、等你看方案文档、等你在浏览器里操作）；idle_prompt 是一轮做完后闲着，不算
 ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermission", "agent_needs_input",
                         "ask_user_question", "document_review", "browser_interaction")
 
 
+# Antigravity 没有「压缩上下文」的钩子，压缩时（20～100 秒）也不发别的事件。但压缩就发生在 PreInvocation 之后、
+# 下一次调用模型之前，对话记录里又记着上一次调用用了多少 token：快到上限了，这一次就是去压缩。
+# 上限是本机记录里量的（2026-12）：gemini-4 系列 51.2 万，别的 Gemini 25.6 万；回测 10 次压缩全认出来，
+# 2095 次普通调用误认 4 次（误认了也只演到下一个动作）。Claude 等别家模型没有数据，不猜。
+# 只取数字、类型、模型名和正文长度，不留、不写对话内容
+AGY_COMPACT_AT = 0.993
+AGY_TAIL = 1024 * 1024
+
+
+def antigravity_compacting() -> bool:
+    said = str(event.get("lastUserInput") or "").strip().lower()
+    if said.split(None, 1)[:1] == ["/compact"] and event.get("invocationNum") == 0:
+        return True   # 你自己打的 /compact
+    try:
+        with open(str(event.get("transcriptPath") or ""), "rb") as f:
+            size = f.seek(0, os.SEEK_END)
+            f.seek(max(0, size - AGY_TAIL))
+            rows = f.read().splitlines()
+    except (OSError, ValueError):
+        return False
+    added = 0   # 上一次调用之后新进来的内容（工具结果、你说的话），约 4 个字符算 1 个 token
+    for raw in reversed(rows):
+        try:
+            row = json.loads(raw)
+        except ValueError:
+            continue   # 从中间截开的第一行、正在写的最后一行
+        if not isinstance(row, dict):
+            continue
+        if row.get("type") == "CHECKPOINT":
+            return False   # 刚压缩完
+        if row.get("type") != "PLANNER_RESPONSE" or not isinstance(row.get("input_tokens"), int):
+            added += len(str(row.get("content") or ""))
+            continue
+        model = str(row.get("model") or "").lower()
+        if model and "gemini" not in model:
+            return False
+        limit = 512000 if "gemini-4" in model else 256000
+        used = sum(int(row.get(k) or 0) for k in ("input_tokens", "cache_read_tokens", "output_tokens"))
+        return used + added / 4 >= limit * AGY_COMPACT_AT
+      
+      
 def _pose_rule_match(rule, t):
     """
     判断一条 pose 规则是否命中工具名 t。
@@ -1115,6 +1181,9 @@ elif name in ("SubagentStop",):
     pose = "thinking"
 elif name in ("BeforeModel", "PreInvocation"):
     pose = "thinking"
+    if arg_event and name == "PreInvocation" and antigravity_compacting():
+        pose = "compact"
+        name = "PreCompact"
 elif name in ("SessionEnd",):
     pose = "sleeping"
 
@@ -1124,6 +1193,12 @@ client_state = state_dir / f"{character}@{client}-state.json" if re.fullmatch(r"
 
 state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
          "host": source_host, "session": turn_sid, "turn": effective_turn}
+if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
+    state["asyncAskTs"] = state["ts"]
+# 没有会话号就不会写会话表。主桌宠也要拿到退出通知使用的客户端名，
+# 才能在关闭桌面应用时只清掉它的任务，保留仍在工作的命令行。
+if not turn_sid:
+    state["client"] = client
 borrowed = False
 if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
     # 快的工具（ls、读文件、grep）从开始到结束常常不到 0.3 秒，桌宠每 0.3 秒才读一次，
@@ -1137,6 +1212,8 @@ if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
         if (prev.get("event") == "PreToolUse" and time.time() - float(prev.get("ts", 0)) < 3
                 and (prev.get("host"), prev.get("session"), prev.get("turn")) == (source_host, turn_sid, effective_turn)):
             state.update(after=prev.get("pose"), afterTs=prev.get("ts"), tool=prev.get("tool", ""))
+            if prev.get("asyncAskTs"):
+                state["asyncAskTs"] = prev["asyncAskTs"]
         elif arg_event and name == "PreInvocation" and prev.get("host") == source_host:
             # Antigravity 派子代理：子代理是新的会话，一派出去就开始思考，上面按会话比对会把「派小帮手」挡掉。
             # 一次派好几个时接着往下捎（同一个 afterTs，桌宠只演一遍）
@@ -1297,6 +1374,11 @@ def update_sessions(sid: str, entry, who: str = "") -> None:
         if entry is None:
             known.pop(sid, None)
         else:
+            # 异步选择框一弹出工具就返回，下一次轮询可能已经在执行别的工具。
+            # 只短暂保留弹出时刻，供桌宠补一次提示，不延长举牌动作。
+            asked = known.get(sid, {}).get("asyncAskTs")
+            if entry["event"] not in ("Stop", "AfterAgent", "UserPromptSubmit", "BeforeAgent") and isinstance(asked, (int, float)) and 0 <= now - asked < 5:
+                entry.setdefault("asyncAskTs", asked)
             known[sid] = entry
         known = {k: v for k, v in known.items() if now - float(v.get("ts", 0)) < SESSION_KEEP}
         tmp = state_dir / f".{who}-sessions.json"
@@ -1333,9 +1415,11 @@ def retire_session_elsewhere(sid: str) -> None:
 session_id = str(event.get("session_id") or event.get("sessionId") or event.get("conversationId") or "")
 if session_id and (pose or name == "SessionEnd"):
     try:
-        update_sessions(session_id, None if name == "SessionEnd" else
-                        {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose, "event": name, "ts": time.time(),
-                         "client": client})
+        entry = {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose,
+                 "event": name, "ts": state["ts"], "client": client}
+        if "asyncAskTs" in state:
+            entry["asyncAskTs"] = state["asyncAskTs"]
+        update_sessions(session_id, None if name == "SessionEnd" else entry)
     except Exception:
         pass
     if name != "SessionEnd":

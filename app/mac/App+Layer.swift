@@ -27,12 +27,39 @@ extension App {
         }
     }
 
-    var shouldFloat: Bool { layerMode == "always" || (layerMode == "ai" && (fullscreenOverride || aiActive)) }
+    // 设置本身会成为前台。预览只在窗口显示期间生效，关闭后使用刚选的层级。
+    var previewingSettings: Bool {
+        guard let w = settingsWindow else { return false }
+        return w.isVisible && !w.isMiniaturized
+    }
+
+    /// 正在玩卡册：窗口开着，前台也是 CrossPet。切去别的程序就不算，免得卡册留在后面时她一直挡着
+    var playingCards: Bool {
+        guard let w = cardsWindow else { return false }
+        return w.isVisible && !w.isMiniaturized && frontIsSelf()
+    }
+
+    /// 正在用 CrossPet 自己的窗口：她浮上来陪着，待命时也出来
+    var usingOwnWindow: Bool { previewingSettings || playingCards }
+
+    func ownWindowChanged() {
+        guard panel != nil else { return }
+        checkFullscreen()
+        applyHiddenState()
+        applyLayer()
+    }
+
+    var shouldFloat: Bool { usingOwnWindow || layerMode == "always" || (layerMode == "ai" && (fullscreenOverride || aiActive)) }
 
     func applyLayer() {
         // 每次轮询（0.3 秒）都看：程序一进全屏，窗口列表马上就是全屏后的大小，但「切换空间」的通知要等动画放完才来，
         // 只靠它和每秒一次的检查，她会在全屏动画上露一秒多（闪一下）
         defer { syncCompanionWindows() }   // 多桌宠：额外那几只的层级、全屏 / 快捷键隐藏跟着主桌宠（每 0.3 秒对一次）
+        if wasUsingOwnWindow != usingOwnWindow {   // 切进、切出卡册：待命时藏着还是露着跟着变
+            wasUsingOwnWindow.toggle()
+            checkFullscreen()
+            applyHiddenState()
+        }
         if userHidden { return }   // 你用快捷键藏起来了：什么都别把她翻出来
         if Date().timeIntervalSince(fullscreenCheckedAt) >= 0.25 { checkFullscreen() }
         if hiddenForFullscreen { return }   // 全屏时收着：别被换层级的逻辑翻出来
@@ -41,7 +68,7 @@ extension App {
         let level: NSWindow.Level = top ? .floating : (layerMode == "ai" ? NSWindow.Level(rawValue: NSWindow.Level.normal.rawValue - 1) : .normal)
         guard panel.level != level else { return }
         // 原本被别的窗口挡着、要浮上来：先藏起来，换完层级再淡入（没被挡住就直接换，免得闪一下）
-        guard top, isCovered() else {
+        guard top, !usingOwnWindow, isCovered() else {
             panel.level = level
             if top { panel.orderFrontRegardless() } else if layerMode == "normal" { orderBelowFrontWindow() }
             return

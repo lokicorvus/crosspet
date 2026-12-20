@@ -1,0 +1,60 @@
+{
+ "批次": "CP-01-群像",
+ "说明": "群像卡试画（2026-12-11 loki：试一下，Q 版一张、大人版一张）：10 个原版 pet 同框。卡种规则 art/规则/卡种-群像.txt。稀有度：整弹最稀有的一档，排在隐藏卡上面（2026-12-11 loki 定），卡单里 \"稀有度\": \"群像\"；档名、发光边开发时定，开包试做页先不放。 2026-12-11 loki：群像卡画横版（1536x1024），也直接当壁纸用。",
+ "卡": [
+  {
+   "编号": "群像-Q版-01",
+   "卡种": "群像",
+   "角色": [
+    "gpt",
+    "claude",
+    "gemini",
+    "grok",
+    "kimi",
+    "deepseek",
+    "doubao",
+    "glm",
+    "qwen",
+    "minimax"
+   ],
+   "角色参考数": 1,
+   "风格": "STYLE - every girl in the same cute chibi proportions as her own reference (big head, small soft body, about 2.5 to 3 heads tall), polished soft anime card illustration, clean lines, soft shading.",
+   "画面": "evening, a big wooden desk in a cozy room, lit warmly by a desk lamp, with a large computer monitor behind them glowing soft blue: the ten girls are desktop pets who just climbed out of the screen to take a group photo together. Drawn in their cute chibi forms. The picture is wide: the two rows stretch across the whole width, five girls per row, evenly spaced, so every face is large and clear. BACK ROW, standing on a neat stack of big books in front of the monitor, left to right: GPT (CHARACTER 1) with a calm little smile and one hand raised in a small wave; Claude (CHARACTER 2) shyly hugging her brown book; Gemini (CHARACTER 3) with her smug ':3' cat smile and one finger at her cheek; Grok (CHARACTER 4) laughing with a wide fang grin and a big peace sign; Kimi (CHARACTER 5) waving with a big open-mouthed smile. FRONT ROW, sitting on the edge of the keyboard, left to right: DeepSeek (CHARACTER 6) happily holding a white rice ball; Doubao (CHARACTER 7) cheering with both arms up; GLM (CHARACTER 8) holding her black 'Z' book with a sly smile; Qwen (CHARACTER 9) holding her blue folding fan with a warm smile; MiniMax (CHARACTER 10) holding her conch shell and pointing at the viewer like a director. Everyone looks at the viewer. Warm lamp light from the side, soft blue glow from the screen behind.",
+   "稀有度": "LR",
+   "横版": true
+  },
+  {
+   "编号": "群像-大人-01",
+   "卡种": "群像",
+   "角色": [
+    "gpt",
+    "claude",
+    "gemini",
+    "grok",
+    "kimi",
+    "deepseek",
+    "doubao",
+    "glm",
+    "qwen",
+    "minimax"
+   ],
+   "角色参考数": 0,
+   "参考": [
+    "art/抽卡/UR定妆/gpt.webp",
+    "art/抽卡/UR定妆/claude.webp",
+    "art/抽卡/UR定妆/gemini.webp",
+    "art/抽卡/UR定妆/grok.webp",
+    "art/抽卡/UR定妆/kimi.webp",
+    "art/抽卡/UR定妆/deepseek.webp",
+    "art/抽卡/UR定妆/doubao.webp",
+    "art/抽卡/UR定妆/glm.webp",
+    "art/抽卡/UR定妆/qwen.webp",
+    "art/抽卡/UR定妆/minimax.webp"
+   ],
+   "风格": "STYLE - GROWN-UP FORMS: the attached references are each girl's approved grown-up form (about 7 heads tall), in CHARACTER order: follow their proportions, faces and outfits exactly; ignore any line below about chibi proportions. Polished, high-end anime key visual: clean confident lineart, smooth cel shading with soft gradients, calm and lovely faces.",
+   "画面": "a grand gala night: a group portrait in a grand hall, in front of an enormous arched window showing a deep-blue night sky over a far city of soft lights, with one warm chandelier glow above; the background is soft and simple, drawn as big clean shapes. The ten girls are drawn as their GROWN-UP selves, posed like the official group photo of a premiere. FRAMING (very important): a close group shot, NOT full-body. The FRONT ROW is framed from about the waist up and fills the lower half of the picture; the BACK ROW stands one step higher right behind them, visible from about the chest up, each back-row head placed in the gap between two front-row heads, so the ten faces form two staggered lines. Each face is large, about one eighth of the picture height, drawn with crisp, detailed eyes. Feet and legs are out of the picture. BACK ROW, left to right: GPT (CHARACTER 1) with calm, half-lidded big-sister poise, her white wings folded behind; Claude (CHARACTER 2) holding her book against her chest with a gentle smile; Gemini (CHARACTER 3) with a playful ':3' smile, one finger at her cheek; Grok (CHARACTER 4) with a cocky wink and a fang grin, one hand making a peace sign; Kimi (CHARACTER 5) with a bright open smile. FRONT ROW, left to right: DeepSeek (CHARACTER 6) with a big cheerful smile, hands together in front of her apron; Doubao (CHARACTER 7) waving energetically; GLM (CHARACTER 8) holding her 'Z' book up beside her face with a sly, polite smile; Qwen (CHARACTER 9) holding her open fan beside her face with a warm, gracious smile; MiniMax (CHARACTER 10) laughing and framing the viewer with her fingers like a director. Everyone faces the viewer. Warm light from the chandelier above, cool blue rim light from the window behind them.",
+   "稀有度": "LR",
+   "横版": true
+  }
+ ]
+}

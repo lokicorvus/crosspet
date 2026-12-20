@@ -1,0 +1,4 @@
+CARD TYPE - SSR / Style swap: the whole card is made in the art style named in the STYLE line below instead of the usual anime style, fully committed to that style's techniques, linework, colors, textures and composition.
+- She herself is drawn in that style too (lines, shading, colors, textures), not only the background and props. But her FACE stays cute and readable: big expressive eyes, soft young features, the same face as in the references. Never turn her into a realistic, older or traditional-portrait face.
+- The attached references are for her DESIGN (hair, ears, tail, outfit, colors) and her face.
+- No readable text anywhere, even if the style usually has some.

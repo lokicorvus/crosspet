@@ -1,0 +1,69 @@
+/* 设置页和卡册共用的样式（颜色变量、深浅色、字体、卡片、标签栏、按钮、输入框、开关、顶部舞台）。
+   改这里两页都会变，改完两页都看一眼。从 settings.html 原样搬出来的，顺序没动 */
+/* 整页的颜色跟着当前角色的主题色走（--c，页面脚本按当前角色设）；跟着系统深浅色 */
+@property --c { syntax: '<color>'; inherits: true; initial-value: #e8a33d; }
+:root { transition: --c .5s ease; color-scheme: light dark; --ease: cubic-bezier(.22, 1, .36, 1); --c: #e8a33d; --size: 1; --text: 1;
+  --accent: color-mix(in srgb, var(--c) 68%, #2b1710); --on-accent: #fff; --bg: color-mix(in srgb, var(--c) 6%, #f8f7f5); --panel: #fff; --ink: #33261f; --muted: #7d6f66;
+  --line: color-mix(in srgb, var(--c) 12%, #ebe7e3); --stage: color-mix(in srgb, var(--c) 30%, #fff); --glow: color-mix(in srgb, var(--c) 8%, #fff); --off: color-mix(in srgb, var(--c) 10%, #d5cfca);
+  --ok: #23824a; --warn: #a86400; --bad: #c0392b; --field: #fff; --hover: color-mix(in srgb, var(--c) 9%, #fff); --heart: #e0303f; --heart-line: #5a1f1f; --heart-empty: #d9cfc4; --heart-empty-hi: #ebe3da; --frame: #a9744a; --frame-hi: #e7c59a; --face-bg: #f3e6d2; }
+@media (prefers-color-scheme: dark) {
+  :root { --accent: color-mix(in srgb, var(--c) 62%, #fff); --on-accent: #1d1714; --bg: color-mix(in srgb, var(--c) 5%, #1a1817); --panel: color-mix(in srgb, var(--c) 6%, #262322); --ink: #f0e9e3; --muted: #ab9f96;
+    --line: color-mix(in srgb, var(--c) 10%, #393432); --stage: color-mix(in srgb, var(--c) 32%, #1d1a19); --glow: color-mix(in srgb, var(--c) 58%, #1d1a19); --off: #4b4541;
+    --ok: #5cc184; --warn: #e3b341; --bad: #f08a7c; --field: color-mix(in srgb, var(--c) 4%, #1f1c1b); --hover: color-mix(in srgb, var(--c) 14%, #2c2826); --heart: #ee3d4c; --heart-line: #1c0f0f; --heart-empty: #4a403a; --heart-empty-hi: #574c45; --frame: #8a5c38; --frame-hi: #b98b5e; --face-bg: #3a302a; }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); }
+body { font: 13px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei UI", "Segoe UI", sans-serif; color: var(--ink); padding: 0 16px 24px; }
+/* 舞台 */
+.hero { position: relative; display: flex; align-items: center; height: 124px; margin: 0 -16px; padding: 0 22px; overflow: hidden; background: var(--stage); transition: height .45s var(--ease); }
+.hero::before { content: ''; position: absolute; right: -30px; top: 50%; width: 340px; height: 340px; border-radius: 50%; background: var(--glow); transform: translateY(-34%); transition: width .5s var(--ease), height .5s var(--ease), right .5s var(--ease), transform .5s var(--ease), opacity .3s; }
+.hero-text { position: relative; z-index: 1; min-width: 0; }
+.hero h1 { font-size: 26px; line-height: 1.15; margin: 0; }
+.sub { font-size: 12.5px; margin: 3px 0 10px; color: color-mix(in srgb, var(--ink) 78%, transparent); }
+/* 平时只露头：呆毛、帽子最高的角色（睡衣小鲸）也要露出下巴，所以缩到 .84 */
+.hero-pet { position: absolute; right: 24px; bottom: -65px; width: 232px; height: 210px; display: flex; justify-content: center; transition: bottom .45s var(--ease), right .45s var(--ease); }
+.hero-pet img { height: 210px; width: auto; max-width: none; transform: scale(.84); transform-origin: 50% 100%; transition: transform .45s var(--ease); }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; margin-bottom: 12px; overflow: hidden; }
+.card h2 { font-size: 13px; font-weight: 700; color: var(--accent); margin: 0; padding: 11px 16px 3px; }
+.card h2 em { font-style: normal; font-weight: 500; color: var(--muted); margin-left: 5px; }
+/* 标签页：一次只看一组设置；往下滚时停在顶上 */
+.tabs { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; gap: 2px; margin: 0 -16px 14px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.tabs button { border: none; border-radius: 16px; background: none; color: var(--muted); padding: 5px 13px; white-space: nowrap; }
+.tabs button:hover { color: var(--ink); background: var(--hover); }
+.tabs button.on { background: var(--accent); color: var(--on-accent); }
+.tabs button { font-weight: 500; }
+/* 标签、几选一：选中的底色滑过去（位置由脚本最下面的 slide 量） */
+.tabs button, .seg button { position: relative; z-index: 1; transition: color .2s, transform .15s; }
+.seg { position: relative; }
+.slide::before { content: ''; position: absolute; left: 0; top: 0; width: var(--w); height: var(--h); transform: translate(var(--x), var(--y)); border-radius: 7px; background: var(--accent); }
+.tabs.slide::before { border-radius: 16px; }
+.slide.go::before { transition: transform .38s var(--ease), width .38s var(--ease); }
+.slide button.on, .slide button.on:hover { background: none; color: var(--on-accent); }
+/* 换页：卡片依次浮上来 */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+.card[data-tab].on, .pane[data-tab].on { animation: rise .38s var(--ease) backwards; }
+.card[data-tab].on ~ .card[data-tab].on, .card[data-tab].on ~ .pane[data-tab].on { animation-delay: .04s; }
+.card[data-tab].on ~ .card[data-tab].on ~ .card[data-tab].on { animation-delay: .08s; }
+.card[data-tab]:not(.on), .pane[data-tab]:not(.on) { display: none; }
+button.ghost { border-color: transparent; background: none; color: var(--muted); padding: 4px 6px; }
+button.ghost:hover { color: var(--bad); }
+.tabs button.dot::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #d9534f; margin-left: 4px; vertical-align: 2px; }
+button { font: inherit; border: 1px solid var(--line); background: var(--field); color: var(--ink); border-radius: 7px; padding: 4px 11px; cursor: pointer; transition: background .15s, border-color .15s, color .15s, transform .15s; }
+button:active:not(:disabled) { transform: scale(.96); }
+button:hover { border-color: var(--accent); }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:focus-visible, select:focus-visible, .switch input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:disabled { opacity: .5; cursor: default; }
+input[type=text], select { font: inherit; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 3px 7px; }
+input[type=text] { width: 150px; }
+input[type=range] { width: 150px; accent-color: var(--accent); }
+/* 开关 */
+.switch { position: relative; width: 38px; height: 22px; flex-shrink: 0; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; border-radius: 11px; background: var(--off); transition: background .25s; cursor: pointer; }
+.switch span::after { content: ''; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .3s cubic-bezier(.34, 1.4, .64, 1), width .2s var(--ease); }
+.switch:active span::after { width: 20px; }
+.switch input:checked + span { background: var(--accent); }
+.switch input:checked + span::after { transform: translateX(16px); }
+.switch:active input:checked + span::after { transform: translateX(12px); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }

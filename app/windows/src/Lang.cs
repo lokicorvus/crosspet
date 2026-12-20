@@ -14,7 +14,7 @@ namespace CrossPet
     /// 网页里的字由 lang.js 管，这里只管菜单、弹窗、窗口标题</summary>
     static class Lang
     {
-        /// <summary>设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en（台词还没翻完，跟随系统时不会选英文）</summary>
+        /// <summary>设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en</summary>
         public static string Choice => Store.Settings != null && Store.Settings.TryGetValue("language", out var v) && v is string s && (s == "zh-Hans" || s == "zh-Hant" || s == "en") ? s : "auto";
 
         /// <summary>实际用的</summary>
@@ -23,8 +23,7 @@ namespace CrossPet
             get
             {
                 if (Choice != "auto") return Choice;
-                var sys = CultureInfo.CurrentUICulture.Name;
-                return new[] { "zh-Hant", "zh-TW", "zh-HK", "zh-MO" }.Any(p => sys.StartsWith(p, StringComparison.OrdinalIgnoreCase)) ? "zh-Hant" : "zh-Hans";
+                return LangRule.ForSystem(CultureInfo.CurrentUICulture.Name);
             }
         }
 
