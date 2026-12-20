@@ -255,6 +255,7 @@ addEventListener('error', e => {
 <script src="notebook-friends.js"></script>
 <script src="notebook-events.js"></script>
 <script src="notebook-backfill.js"></script>
+<script src="plugin-runtime.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
 //   init(manifest)          角色清单（characters/*/character.json + 立绘）
@@ -887,7 +888,10 @@ function show(p, urgent) {
   shownAt = Date.now()
   clearTimeout(revertTimer)
   if (p !== pose) {
+    const __pluginFrom = pose   // 插件旁路用：记下旧姿态（setPose 会把它盖掉）
     setPose(p)
+    try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.poseChanged', data: { from: __pluginFrom, to: pose, character: charId, skin: char()?.skin || '' } }) } catch {}   // to 取 setPose 之后的实际 pose（含睡觉/贴边改写）；character 取全局 charId，skin 取 char().skin
+    try { window.PluginRuntime && role !== 'main' && PluginRuntime.companionEvent({ name: 'pet.poseChanged', data: { from: __pluginFrom, to: pose, character: charId, skin: char()?.skin || '' }, character: charId }) } catch {}   // 伴页：运行间未激活本地 dispatch 会丢弃，改转外壳→主页面；顶层 character 必须显式带本伴角色，否则主页面 normalize 会填成主角色的
     const lines = linesOf(p)
     say(lines ? pick(lines) : '')
   }
@@ -897,6 +901,8 @@ function show(p, urgent) {
 // ---- 由 Swift 调用 ----
 function init(m) {
   manifest = m
+  try { window.PluginRuntime && role === 'main' && (PluginRuntime.attachPage({ show, say, bubbleSays, state: () => 
+    ({ character: charId, skin: char()?.skin || '', pose, sessions: Object.keys(sessions).length }) }), PluginRuntime.hello()) } catch {}   // 插件旁路：接上本页演出函数，并向外壳要一次插件扫描（toShell plugin:hello；只主桌宠跑插件）
   // 预加载失败也报（页面里的监听收不到）。额外那只只演她自己：只预加载她的立绘。以前每个窗口都把所有角色的几百张全读一遍，
   // 集合时一下开七八个窗口就是几千次读文件，人物要用的那几张排在后面，卡好几秒（#59）
   const own = role === 'companion' && roleInfo?.character
@@ -938,6 +944,8 @@ const greetedAt = {}
 function greetDue(id) {
   if (Date.now() - (greetedAt[id] || 0) < GREET_COOLDOWN) return false
   greetedAt[id] = Date.now()
+  try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.greet', data: { slot: timeSlot(new Date()) }, character: id }) } catch {}   // 插件旁路：时段登场（30 分钟冷却判定通过才发）
+  try { window.PluginRuntime && role !== 'main' && PluginRuntime.companionEvent({ name: 'pet.greet', data: { slot: timeSlot(new Date()) }, character: id }) } catch {}   // 伴页：转外壳→主页面（集合答到 arrivalGreeting 也走 greetDue；character 取参数 id）
   return true
 }
 
@@ -1027,7 +1035,9 @@ function setCharacter(id, quiet) {
     dropTimers()   // 冒烟这 0.33 秒里，上一个角色的事件可能又排了新的
     endMulti()
     lastActive = Date.now()
-    charId = id; pose = null; currentUrl = ''; shownAt = 0
+    const __pluginFrom = charId; charId = id; pose = null; currentUrl = ''; shownAt = 0   // 【插件旁路】原行前多记旧角色 __pluginFrom（下一段就把它盖成新 id）；其余赋值原样：换上新角色、清姿态/图缓存
+    try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.characterChanged', data: { from: __pluginFrom, to: id, skin: char()?.skin || '' } }) } catch {}   // 【插件旁路】主页面广播：to 取参数 id；skin 取换好后的 char().skin。换皮肤（refreshLook :1290 先置 charId=null）时 from 为 null、to 同 id，插件按 skin 字段识别换装
+    try { window.PluginRuntime && role !== 'main' && PluginRuntime.companionEvent({ name: 'pet.characterChanged', data: { from: __pluginFrom, to: id, skin: char()?.skin || '' }, character: id }) } catch {}   // 【插件旁路】伴页：转外壳→主页面（character 取目标 id，即本伴换上的角色）
     const c = char()
     applyLook(c)
     setBlinkSrc(c.blink)
@@ -1102,6 +1112,7 @@ function timeGreet(id, busy) {
   if (fest && !done.includes(festKey) && has('fest_' + fest)) p = 'fest_' + fest
   else if (!done.includes(slotKey) && has('greet_' + slot)) p = 'greet_' + slot
   if (!p) return false
+  try { window.PluginRuntime && fest && p === 'fest_' + fest && PluginRuntime.dispatch({ name: 'pet.festival', data: { festival: fest }, character: id }) } catch {}   // 插件旁路：节日换装登场（festivalOf 是纯函数且被小本子高频调用，不能直接挂）
   greetMemory(m => { m[id] = [...(m[id] || []).filter(k => k.includes(day) || k.includes(ymd(now))), slotKey, ...(fest ? [festKey] : [])] })
   greetedAt[id] = Date.now()
   const line = pick(c.lines?.[p] || [c.greeting || ''])
@@ -1376,7 +1387,8 @@ new MutationObserver(() => fxTick()).observe(document.getElementById('stage'), {
 function noteRest(p) {
   clearTimeout(restTimer)
   if (fxResting) { fxResting = false; applyFxRate() }
-  if (RESTING.has(p)) restTimer = setTimeout(() => { if (RESTING.has(pose)) { fxResting = true; applyFxRate() } }, powerSave ? 10000 : 30000)
+  try { window.PluginRuntime && PluginRuntime.setResting(pageHidden) } catch {}   // 插件旁路：退出闲置休眠，恢复托管定时器（窗口藏着则继续暂停）
+  if (RESTING.has(p)) restTimer = setTimeout(() => { if (RESTING.has(pose)) { fxResting = true; applyFxRate(); try { window.PluginRuntime && PluginRuntime.setResting(true) } catch {} } }, powerSave ? 10000 : 30000)   // 进入闲置休眠：暂停插件托管定时器回调
 }
 function setPowerSave(on) { powerSave = !!on; fxFps = -1; noteRest(pose); applyFxRate() }
 // 不睡觉（设置里，默认关）：闲着太久、AI 会话结束都不睡；正睡着时打开就醒过来
@@ -1391,6 +1403,7 @@ function setPageHidden(h) {
   // 藏了够久（屏幕睡着、被你藏起来）算起来过了：久坐重新计时
   if (!h && pageHidden && hiddenSince) { breaks = BreakReminders.back(breaks, Date.now() - hiddenSince, Date.now()); hiddenSince = 0 }
   pageHidden = h; applyFxRate()
+  try { window.PluginRuntime && PluginRuntime.setResting(h || fxResting) } catch {}   // 插件旁路：窗口隐藏/锁屏也暂停插件定时器，露出来且不在闲置才恢复
 }
 applyFxRate()
 
@@ -1892,6 +1905,7 @@ function sendHome(k) {
 // 额外那只被摸了头（外壳转来；主桌宠自己被摸也记）：记下时间。5 分钟内摸了两个不同的角色就 +2（记过的那几下清掉，不重复算）
 function notePat(character) {
   if (role !== 'main' || !character) return
+  try { window.PluginRuntime && character !== mainCharacter() && PluginRuntime.dispatch({ name: 'pet.pat', data: { count: 1 }, character }) } catch {}   // 插件旁路：旁边那只被摸头（外壳转来）；主桌宠的在 handleClick 发，避免重复
   noteBump(character, 'pats')
   const nowMs = Date.now()
   patAt[character] = nowMs
@@ -2175,8 +2189,8 @@ function noteBump(ch, kind) {
   const nowMs = Date.now()
   noteCommit(Notebook.bump(noteStore(), ch, kind, nowMs), ch, nowMs)
 }
-function notePoke(character) { noteBump(character, 'pokes'); friendEvent(character, 'poke') }
-function noteAngry(character) { noteBump(character, 'angry'); friendEvent(character, 'redhot') }
+function notePoke(character) { noteBump(character, 'pokes'); friendEvent(character, 'poke'); try { window.PluginRuntime && character !== mainCharacter() && PluginRuntime.dispatch({ name: 'pet.poke', data: { count: 1 }, character }) } catch {} }   // 旁边那只被戳（主桌宠的在 handleClick 发）
+function noteAngry(character) { noteBump(character, 'angry'); friendEvent(character, 'redhot'); try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.angry', data: {}, character }) } catch {} }   // 红温（主桌宠 react :2505 与旁边那只转来都经过这里，无重复源）
 // 在桌面上：主桌宠和站着的额外那几只，页面没藏起来（外壳藏起来 / 屏幕睡了会 setPageHidden）每分钟记一分钟
 setInterval(() => {
   if (role !== 'main' || pageHidden || egg || !manifest.characters) return
@@ -2399,6 +2413,7 @@ function quotaEvent(id, q) {
       m[id] = { ...(m[id] || prev), balance: bal }
     }
   })
+  try { window.PluginRuntime && ev && PluginRuntime.dispatch({ name: 'pet.quotaChanged', data: { provider: id, text: q?.text || '', low: !!q?.low, celebrate: ev }, character: id }) } catch {}   // 插件旁路：额度庆祝判定（reset/feast）。仅 4 宿主有额度：claude-mod/codex/antigravity/deepseek
   return ev
 }
 function celebrate(id, ev) {
@@ -2424,6 +2439,7 @@ let agyQuotaMode = 'week', agyRaw = null
 function setAgyQuotaMode(m) { agyQuotaMode = m === 'cg' ? 'cg' : 'week'; showQuota('gemini', AgyQuota.view(agyRaw, agyQuotaMode, Date.now() / 1000)) }
 function setQuota(id, q) {
   if (id === 'gemini') { agyRaw = q; q = AgyQuota.view(q, agyQuotaMode, Date.now() / 1000) }
+  try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.quotaChanged', data: { provider: id, text: q?.text || '', low: !!q?.low }, character: id }) } catch {}   // 插件旁路：额度刷新。仅 4 宿主有额度：claude-mod/codex/antigravity/deepseek（其余 14 家拿不到——CrossPet 不碰登录凭据；Antigravity 接口非官方随时可能失效）
   showQuota(id, q)
 }
 function showQuota(id, q) {
@@ -2456,8 +2472,10 @@ function handleClick(kind, x, y) {
   lastActive = Date.now()
   // 摸头记给友谊：主桌宠自己记；额外那只告诉外壳，外壳转给主桌宠页面 notePat(角色)
   if (kind === 'pat') { if (role === 'main') notePat(mainCharacter()); else toShell({ patted: true }) }
+  try { window.PluginRuntime && kind === 'pat' && PluginRuntime.dispatch({ name: 'pet.pat', data: { count: 1 }, character: mainCharacter() }) } catch {}   // 插件旁路：摸头（彩蛋/睡着早退路径不会走到这里）
   // 戳一下记进小本子：同摸头，额外那只交给外壳转给主桌宠（notePoke）
   if (kind === 'poke') { if (role === 'main') notePoke(mainCharacter()); else toShell({ poked: true }) }
+  try { window.PluginRuntime && kind === 'poke' && PluginRuntime.dispatch({ name: 'pet.poke', data: { count: 1 }, character: mainCharacter() }) } catch {}   // 插件旁路：戳一下
   if (kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
   if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦'); return }
   if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
@@ -2519,6 +2537,8 @@ function react(afterWork) {
 function shaken() {
   if (egg || tucked || farewellLine !== null || updatingNow || devHeld()) return
   lastActive = Date.now()
+  try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.shake', data: {}, character: charId }) } catch {}   // 插件旁路：被甩（多会话/等你回答分支也照发——甩这个动作确实发生了）
+  try { window.PluginRuntime && role !== 'main' && PluginRuntime.companionEvent({ name: 'pet.shake', data: {}, character: charId }) } catch {}   // 伴页：转外壳→主页面（character 取本伴自己的 charId）
   addAnger(7)
   if (multi) { complain('shakeMulti', ['我已经够乱了！']); wobbleCards(); return }
   const ai = aiActivity()
@@ -2582,6 +2602,8 @@ function wobbleCards() {
   wobbleTimer = setTimeout(() => c.classList.remove('shaken'), 1000)
 }
 function coaxHer() {
+  try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.coaxed', data: {}, character: charId }) } catch {}   // 插件旁路：哄她（含赌气中的每一下）
+  try { window.PluginRuntime && role !== 'main' && PluginRuntime.companionEvent({ name: 'pet.coaxed', data: {}, character: charId }) } catch {}   // 伴页：转外壳→主页面（character 取本伴自己的 charId）
   if (sulking) {
     if (++coax >= 3) return forgive()
     showSay('coaxed')
@@ -2694,6 +2716,7 @@ function playEgg(force) {
   if (!force && pose !== 'idle') return false
   const host = charId
   const mine = egg = { host, timers: [], waiting: false }
+  try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.egg', data: { phase: 'pop', host, egg: eggId }, character: host }) } catch {}   // 插件旁路：彩蛋登场（词表增补项）
   hideNews()   // 演彩蛋时「新功能」卡片收起
   clearTimeout(revertTimer); clearTimeout(pending)
   poof(() => {
@@ -2718,6 +2741,7 @@ function playEgg(force) {
 function catchEgg() {
   if (!egg || !egg.waiting) return
   egg.waiting = false
+  try { window.PluginRuntime && PluginRuntime.dispatch({ name: 'pet.egg', data: { phase: 'caught', host: egg.host }, character: egg.host }) } catch {}   // 插件旁路：彩蛋被识破
   clearEggTimers()
   eggStep('caught'); say(eggLine('caught'))
   egg.timers.push(setTimeout(() => leaveEgg(eggLine('bye')), EGG_CAUGHT_MS))
