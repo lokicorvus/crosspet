@@ -172,8 +172,8 @@ namespace CrossPet
             scaleTimer.Start();
         }
 
-        /// <summary>tab：停在哪个标签页（null = 上次看的那页）；窗口已经开着就切过去</summary>
-        void OpenSettings(string tab = null)
+        /// <summary>tab：停在哪个标签页（null = 上次看的那页）；focusKey：顺带定位高亮哪一行；窗口已经开着就切过去</summary>
+        void OpenSettings(string tab = null, string focusKey = null)
         {
             if (settings == null)
             {
@@ -183,7 +183,7 @@ namespace CrossPet
             }
             settings.Show();
             ApplyLayer();
-            if (tab != null) settings.ShowTab(tab);
+            if (tab != null) settings.ShowTab(tab, focusKey);
         }
 
         /// <summary>换角色（右键「看图选…」）：设置的「角色」页</summary>

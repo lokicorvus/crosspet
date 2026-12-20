@@ -159,7 +159,7 @@ namespace CrossPet
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
                 ["followAgentVisibility"] = FollowAgentVisibility,
                 ["hermesFallback"] = HermesFallback(),
-                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["randomOutfitMode"] = RandomOutfitMode, ["randomOutfitMinutes"] = RandomOutfitMinutes, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
                 ["cardSounds"] = CardSounds, ["taskSound"] = Store.Flag("taskSound"), ["askSound"] = Store.Flag("askSound"),
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
@@ -245,6 +245,14 @@ namespace CrossPet
                         case "codexResets": Store.Settings["codexResets"] = on; Store.SaveSettings(); Js($"setCodexResets({(on ? "true" : "false")})"); break;
                         case "geminiResets": Store.Settings["geminiResets"] = on; Store.SaveSettings(); Js($"setGeminiResets({(on ? "true" : "false")})"); break;
                         case "randomOutfit": SetRandomOutfit(on); break;
+                        case "randomOutfitMode":
+                            if (value is string rm && (rm == "switch" || rm == "interval")) SetRandomOutfit(RandomOutfit, rm);
+                            break;
+                        case "randomOutfitMinutes":
+                            Store.Settings["randomOutfitMinutes"] = NormalizeRandomOutfitMinutes(value);
+                            Store.SaveSettings();
+                            Js(RandomOutfitJs);
+                            break;
                         case "miniSkip": Store.Settings["miniSkip"] = CleanMiniSkip(value); Store.SaveSettings(); Js($"setMiniSkip({Store.Json.Serialize(MiniSkip)})"); break;
                         case "miniSlots": Store.Settings["miniSlots"] = CleanMiniSlots(value); Store.SaveSettings(); Js($"setMiniSlots({Store.Json.Serialize(MiniSlots)})"); break;
                         case "peakSkins": Store.Settings["peakSkins"] = CleanPeakSkins(value); Store.SaveSettings(); Js($"setPeakSkins({Store.Json.Serialize(PeakSkins)})"); break;
@@ -358,7 +366,13 @@ namespace CrossPet
             PushSettings();
         }
 
-        void SetRandomOutfit(bool on) { Store.Settings["randomOutfit"] = on; Store.SaveSettings(); Js($"setRandomOutfit({(on ? "true" : "false")})"); }
+        void SetRandomOutfit(bool on, string mode = null)
+        {
+            Store.Settings["randomOutfit"] = on;
+            if (mode != null) Store.Settings["randomOutfitMode"] = mode == "interval" ? "interval" : "switch";
+            Store.SaveSettings();
+            Js(RandomOutfitJs);
+        }
 
         /// <summary>背景光晕：auto（跟着系统深浅色，深色模式下关）/ on / off</summary>
         static string AuraMode => Store.Settings.TryGetValue("auraMode", out var v) && v is string s && (s == "on" || s == "off") ? s : "auto";

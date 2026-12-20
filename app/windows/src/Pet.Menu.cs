@@ -88,7 +88,17 @@ namespace CrossPet
                     else switchTo.DropDownItems.Add(Item(name, () => { PickedByHand(); SwitchTo(cid, "manual", "menu"); }, cid == current));
                 }
                 switchTo.DropDownItems.Add(new Forms.ToolStripSeparator());
-                switchTo.DropDownItems.Add(Item("随机换衣服", () => { SetRandomOutfit(!RandomOutfit); PushSettings(); }, RandomOutfit));
+                var randomMenu = new Forms.ToolStripMenuItem("随机换衣服") { Checked = RandomOutfit };
+                randomMenu.DropDownItems.Add(Item("开启随机换衣服", () => { SetRandomOutfit(!RandomOutfit); PushSettings(); }, RandomOutfit));
+                randomMenu.DropDownItems.Add(new Forms.ToolStripSeparator());
+                randomMenu.DropDownItems.Add(Item("启动与切换时随机", () => { SetRandomOutfit(true, "switch"); PushSettings(); }, RandomOutfit && RandomOutfitMode == "switch"));
+                randomMenu.DropDownItems.Add(Item($"定时随机（{RandomOutfitMinutes} 分钟）…", () =>
+                {
+                    SetRandomOutfit(true, "interval");
+                    PushSettings();
+                    OpenSettings("character", "randomOutfitMinutes");
+                }, RandomOutfit && RandomOutfitMode == "interval"));
+                switchTo.DropDownItems.Add(randomMenu);
                 switchTo.DropDownItems.Add(new Forms.ToolStripSeparator());
                 switchTo.DropDownItems.Add(Item("看图选…", OpenCharacterWindow));
                 menu.Items.Add(switchTo);

@@ -48,6 +48,10 @@ namespace CrossPet
         internal static bool CodexResets => Store.Flag("codexResets");   // Codex 重置提醒（默认关，数据来自 codex-resets.com）
         internal static bool GeminiResets => Store.Flag("geminiResets");   // Gemini 重置提醒（默认关，数据来自 gemini-resets.com）
         static bool RandomOutfit => Store.Flag("randomOutfit");   // 随机换衣服（默认关，判断在网页层 random-outfit.js）
+        static string RandomOutfitMode => Store.Settings.TryGetValue("randomOutfitMode", out var v) && v is string s && s == "interval" ? "interval" : "switch";
+        static int NormalizeRandomOutfitMinutes(object v) { try { var n = Convert.ToInt32(v); return Math.Min(1440, Math.Max(5, n)); } catch { return 30; } }
+        static int RandomOutfitMinutes => Store.Settings.TryGetValue("randomOutfitMinutes", out var v) ? NormalizeRandomOutfitMinutes(v) : 30;
+        static string RandomOutfitJs => $"setRandomOutfit({(RandomOutfit ? "true" : "false")}, {Q(RandomOutfitMode)}, {RandomOutfitMinutes})";
         /// <summary>按时段换衣服：{ 角色: { peak: 皮肤, valley: 皮肤 } }（"" = 原版，没写 = 不换）。判断在网页层（peak-hours.js），这里只存（和 macOS 的 cleanPeakSkins 一致）</summary>
         static Dictionary<string, object> CleanPeakSkins(object v)
         {

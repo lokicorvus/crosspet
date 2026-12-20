@@ -154,16 +154,23 @@ namespace CrossPet
             }, () => Closed?.Invoke(), () =>
             {
                 loaded = true;
-                if (pendingTab != null) { var t = pendingTab; pendingTab = null; ShowTab(t); }
+                if (pendingTab != null) { var t = pendingTab; var k = pendingFocusKey; pendingTab = null; pendingFocusKey = null; ShowTab(t, k); }
             });
         }
 
-        bool loaded; string pendingTab;
-        /// <summary>切到某个标签页（「新功能」卡片的「去看看」）；页面还没加载完就等加载完再切</summary>
-        public void ShowTab(string tab)
+        bool loaded; string pendingTab, pendingFocusKey;
+        /// <summary>切到某个标签页（「新功能」卡片的「去看看」）；传了 focusKey 时高亮对应设置行；页面还没加载完就等加载完再切</summary>
+        public void ShowTab(string tab, string focusKey = null)
         {
-            if (!loaded || web.CoreWebView2 == null) { pendingTab = tab; return; }
-            try { web.CoreWebView2.ExecuteScriptAsync($"showTab({Store.Json.Serialize(tab)})"); } catch { }
+            if (!loaded || web.CoreWebView2 == null) { pendingTab = tab; pendingFocusKey = focusKey; return; }
+            try
+            {
+                var js = focusKey != null
+                    ? $"goSetting({{ tab: {Store.Json.Serialize(tab)}, key: {Store.Json.Serialize(focusKey)} }})"
+                    : $"showTab({Store.Json.Serialize(tab)})";
+                web.CoreWebView2.ExecuteScriptAsync(js);
+            }
+            catch { }
         }
 
         public void Show()
