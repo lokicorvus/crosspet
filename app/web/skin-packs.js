@@ -20,6 +20,20 @@
     })
   }
 
+  function missing(characters, packs) {
+    const skins = packs?.catalog?.skins
+    if (!skins) return { ids: [], totalSize: 0 }
+    const ids = []
+    let totalSize = 0
+    for (const s of skins) {
+      const c = characters?.find(x => x.id === s.skinOf)
+      if (!c || c.skins?.some(k => k.id === s.id)) continue
+      ids.push(s.id)
+      totalSize += Number(s.size) || 0
+    }
+    return { ids, totalSize }
+  }
+
   function createQueue({ send, wear, report }) {
     let packs = null, cur = null, waiting = []   // { id, user, tries, cancelling }；user = 用户点的（排前面、显示进度）
     let wish = null                               // 下完要换上的那套：只认最后点的，中途手动换了别的就不换
@@ -68,11 +82,38 @@
         row(id, { state: 'queued' })
         next()
       },
+      getAll(ids) {
+        const list = Array.isArray(ids) ? ids
+          : (packs?.catalog?.skins || []).filter(s => {
+            const have = packs?.installed?.[s.id]
+            return have === undefined || have === 'bad'
+          }).map(s => s.id)
+        for (const id of list) {
+          if (!skinOf(id)) continue
+          if (cur?.id === id && !cur.cancelling) {
+            if (!cur.user) { cur.user = true; cur.batch = true; row(id, { state: 'downloading', pct: 0 }) }
+            continue
+          }
+          if (waiting.some(w => w.id === id && w.user)) continue
+          waiting = waiting.filter(w => w.id !== id)
+          add({ id, user: true, batch: true, tries: 0 })
+          row(id, { state: 'queued' })
+        }
+        next()
+      },
       cancel(id) {
         if (wish === id) wish = null
         if (waiting.some(w => w.id === id)) { waiting = waiting.filter(w => w.id !== id); row(id, null); return }
         if (cur?.id === id && !cur.cancelling) { cur.cancelling = true; send({ packCancel: { kind: KIND, id } }) }
         else if (rows[id] && cur?.id !== id) row(id, null)   // 失败了停在那里的：收起提示
+      },
+      cancelAll() {
+        wish = null
+        for (const w of waiting) if (w.user) delete rows[w.id]
+        waiting = waiting.filter(w => !w.user)
+        for (const id of Object.keys(rows)) if (cur?.id !== id) delete rows[id]
+        if (cur?.user && !cur.cancelling) { cur.cancelling = true; send({ packCancel: { kind: KIND, id: cur.id } }) }
+        report({ ...rows })
       },
       /// 用户自己换了衣服或角色：下完只装好，不抢着换
       manual() { wish = null },
@@ -84,6 +125,10 @@
           return
         }
         if (m.state === 'failed' && !cancelling && cur.tries === 0 && m.error !== 'space') { cur.tries = 1; start(); return }
+        if (m.state === 'failed' && !cancelling && m.error === 'space') {
+          for (const w of waiting) if (w.batch) delete rows[w.id]
+          waiting = waiting.filter(w => !w.batch)
+        }
         cur = null
         const again = waiting.some(w => w.id === id)   // 取消以后又点了一次，还排着
         if (user && !again) row(id, m.state === 'failed' && !cancelling ? { state: 'failed', error: m.error || 'network' } : null)
@@ -93,7 +138,7 @@
     }
   }
 
-  const api = { merge, createQueue }
+  const api = { merge, missing, createQueue }
   root.SkinPacks = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)
