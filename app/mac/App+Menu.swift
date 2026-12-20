@@ -50,21 +50,32 @@ extension App {
         if (codexResets && currentId == "gpt") || (geminiResets && currentId == "gemini") { add(menu, "会重置吗？", #selector(askReset)) }
         if characterIds.count > 1 {
             menu.addItem(.separator())
-            // 右键直接换（用户要回来的）：一项一套，有别的衣服（皮肤）的角色展开成几项：「DeepSeek · 女仆装」「DeepSeek · Claude 卫衣」。
+            // 右键直接换：有别的衣服（皮肤）的角色收进二级子菜单，没皮肤的角色直接点换
             // 最下面「看图选…」打开角色窗口（卡片墙）
             let switchItem = NSMenuItem(title: "换角色", action: nil, keyEquivalent: "")
             let sub = NSMenu()
             let worn = defaults.dictionary(forKey: "skins") as? [String: String] ?? [:]
             for id in characterIds {
                 let name = displayNames[id] ?? id
-                let outfits: [(skin: String, title: String)] = skinChoices[id].flatMap { $0.isEmpty ? nil : $0 }.map { skins in
-                    [("", "\(name) · \(baseOutfit[id] ?? "原版")")] + skins.map { ($0.id, "\(name) · \($0.name)") }
-                } ?? [("", name)]
-                for o in outfits {
-                    let item = NSMenuItem(title: o.title, action: #selector(switchCharacter(_:)), keyEquivalent: "")
-                    item.representedObject = "\(id)|\(o.skin)"
+                if let skins = skinChoices[id], !skins.isEmpty {
+                    let charItem = NSMenuItem(title: name, action: nil, keyEquivalent: "")
+                    charItem.state = id == currentId ? .on : .off
+                    let outfitMenu = NSMenu()
+                    let outfits: [(skin: String, title: String)] = [("", baseOutfit[id] ?? "原版")] + skins.map { ($0.id, $0.name) }
+                    for o in outfits {
+                        let item = NSMenuItem(title: o.title, action: #selector(switchCharacter(_:)), keyEquivalent: "")
+                        item.representedObject = "\(id)|\(o.skin)"
+                        item.target = self
+                        item.state = id == currentId && (worn[id] ?? "") == o.skin ? .on : .off
+                        outfitMenu.addItem(item)
+                    }
+                    charItem.submenu = outfitMenu
+                    sub.addItem(charItem)
+                } else {
+                    let item = NSMenuItem(title: name, action: #selector(switchCharacter(_:)), keyEquivalent: "")
+                    item.representedObject = "\(id)|"
                     item.target = self
-                    item.state = id == currentId && (worn[id] ?? "") == o.skin ? .on : .off
+                    item.state = id == currentId ? .on : .off
                     sub.addItem(item)
                 }
             }
