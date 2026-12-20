@@ -569,5 +569,23 @@ globalThis.EN =
 "节日": "Holiday",
 "没找到对应的桌面应用": "Couldn't find her desktop app",
 "桌面应用没能打开": "Couldn't open the desktop app",
-"找到了窗口，但没能切到前台": "Found the window but couldn't bring it to the front"
+"找到了窗口，但没能切到前台": "Found the window but couldn't bring it to the front",
+"插件": "Plugins",
+"社区插件": "Community plugins",
+"把插件文件夹放进数据目录的 plugins 里，点「刷新」就能看到。启用前请看权限。": "Drop a plugin folder into plugins in the data directory, then hit Refresh. Check its permissions before enabling.",
+"插件列表": "Plugin list",
+"启用后才运行；最多同时启用 8 个": "Runs only when enabled; up to 8 at a time",
+"刷新": "Refresh",
+"还没有插件。把插件文件夹放进数据目录的 plugins 里，再点「刷新」。": "No plugins yet. Drop a plugin folder into plugins in the data directory, then hit Refresh.",
+"已启用": "Enabled",
+"已禁用": "Disabled",
+"启动中": "Starting",
+"停止中": "Stopping",
+"出错": "Error",
+"校验失败": "Invalid manifest",
+"目录已移除": "Folder removed",
+"权限：": "Permissions: ",
+"无": "None",
+"设置项（本期只读）：": "Settings (read-only for now): "
+
 }
