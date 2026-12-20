@@ -262,6 +262,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <div class="card" data-tab="character" id="rosterCard">
   <h2>换角色</h2>
   <div class="roster" id="roster"></div>
+  <div class="item hidden" id="skinAllRow"><div class="label"><span id="skinAllLabel">皮肤包</span><small id="skinAllNote"></small></div>
+    <div class="ctl"><button id="skinAllBtn" type="button"></button></div></div>
 </div>
 
 <div class="card" data-tab="character" id="outfitCard">
@@ -554,7 +556,31 @@ function renderWardrobe(s, c) {
     const d = b.querySelector('.dl'); if (d.textContent !== text) d.textContent = text
   }
   for (const b of $('outfits').children) { const on = cards.some(o => o.on && o.id === b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)) }
+  renderSkinAll(s)
   renderPeakOutfits(s)
+}
+function renderSkinAll(s) {
+  const row = $('skinAllRow'), btn = $('skinAllBtn'), note = $('skinAllNote')
+  if (!row || !btn || !note) return
+  const { ids, totalSize } = SkinPacks.missing(s.characters, s.skinPacks)
+  const rows = s.skinRows || {}
+  const busy = Object.values(rows).filter(r => r?.state && r.state !== 'failed')
+  const spaceErr = Object.values(rows).some(r => r?.state === 'failed' && r.error === 'space')
+  const show = ids.length > 0 || busy.length > 0
+  row.classList.toggle('hidden', !show)
+  if (!show) return
+  if (busy.length > 0) {
+    note.textContent = `正在下载（剩余 ${busy.length} 套）…`
+    note.classList.remove('warn')
+    btn.textContent = '取消全部'
+    btn.onclick = () => post({ cmd: 'skinCancel', skin: '*' })
+    return
+  }
+  const mb = (Math.round(totalSize / 1e5) / 10).toFixed(1)
+  note.textContent = spaceErr ? '硬盘空间不够，已暂停批量下载' : `还有 ${ids.length} 套未下载（约 ${mb} MB）`
+  note.classList.toggle('warn', spaceErr)
+  btn.textContent = '下载全部皮肤'
+  btn.onclick = () => post({ cmd: 'skinGet', skin: '*' })
 }
 // 按时段换衣服：当前角色有峰谷规则、又有别的衣服时一组「高峰穿 / 空闲穿」。「不换」= 这一边不管（存的时候删掉）；
 // 改了不会马上换，等下一次时段切换（判断在桌宠页面，peak-hours.js）

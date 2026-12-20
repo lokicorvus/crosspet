@@ -1459,7 +1459,13 @@ const skinQueue = SkinPacks.createQueue({
   report: rows => toShell({ skinRows: rows }),
 })
 function setSkinPacks(p) { skinQueue.setPacks(p) }
-function skinCommand(c) { if (c.get) skinQueue.get(c.get); else if (c.cancel) skinQueue.cancel(c.cancel); else if (c.manual) skinQueue.manual() }
+function skinCommand(c) {
+  if (c.get === '*') skinQueue.getAll()
+  else if (c.get) skinQueue.get(c.get)
+  else if (c.cancel === '*') skinQueue.cancelAll()
+  else if (c.cancel) skinQueue.cancel(c.cancel)
+  else if (c.manual) skinQueue.manual()
+}
 function packState(m) { skinQueue.onState(m) }
 
 // Claude 的配置被别的工具改掉了（比如 CC Switch 3.x 切换服务商会整个重写 settings.json），外壳已经接回去了：说一声
