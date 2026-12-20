@@ -214,7 +214,13 @@ extension App {
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if webView === settingsWeb {
             pushSettings()
-            if let tab = pendingSettingsTab { pendingSettingsTab = nil; webView.evaluateJavaScript("showTab(\(quote(tab)))", completionHandler: nil) }
+            if let tab = pendingSettingsTab {
+                let focusKey = pendingSettingsFocusKey
+                pendingSettingsTab = nil
+                pendingSettingsFocusKey = nil
+                let code = focusKey.map { "goSetting({ tab: \(quote(tab)), key: \(quote($0)) })" } ?? "showTab(\(quote(tab)))"
+                webView.evaluateJavaScript(code, completionHandler: nil)
+            }
             return
         }
         if webView === devWeb {
@@ -241,7 +247,7 @@ extension App {
         if let side = defaults.string(forKey: "dock"), edgeDockEnabled {   // 上次是贴着边的
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.setDock(side) }
         }
-        js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setGeminiResets(\(geminiResets)); setRandomOutfit(\(randomOutfit)); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
+        js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setGeminiResets(\(geminiResets)); \(randomOutfitJS); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
         applySizes(anchor: .corner)   // 解锁过文字大小的：按画布重设窗口，左下角不动（锁着的尺寸不变）
         updatePageHidden()
         startSkinPacks()

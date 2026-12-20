@@ -255,7 +255,13 @@ extension App {
                 defaults.set(on, forKey: "geminiResets"); js("setGeminiResets(\(on))")
             case "randomOutfit":
                 let on = value as? Bool ?? false
-                defaults.set(on, forKey: "randomOutfit"); js("setRandomOutfit(\(on))")
+                defaults.set(on, forKey: "randomOutfit"); js(randomOutfitJS)
+            case "randomOutfitMode":
+                if let s = value as? String, ["switch", "interval"].contains(s) {
+                    defaults.set(s, forKey: "randomOutfitMode"); js(randomOutfitJS)
+                }
+            case "randomOutfitMinutes":
+                defaults.set(Self.clampRandomOutfitMinutes(value), forKey: "randomOutfitMinutes"); js(randomOutfitJS)
             case "miniSkip":
                 defaults.set(Self.cleanMiniSkip(value), forKey: "miniSkip"); js("setMiniSkip(\(miniSkipJSON))")
             case "miniSlots":

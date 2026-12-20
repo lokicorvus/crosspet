@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import platform
 import re
@@ -293,6 +294,7 @@ class CrossPetApp:
         self.settings_web: WebKit2.WebView | None = None
         self.offered_apps: list[dict[str, str]] = []  # 最近一次交给设置页的程序列表
         self.pending_settings_tab: str | None = None
+        self.pending_settings_focus_key: str | None = None
         self.dev_win: Gtk.Window | None = None
         self.dev_web: WebKit2.WebView | None = None
         self.cards_win: Gtk.Window | None = None
@@ -717,6 +719,33 @@ class CrossPetApp:
     @property
     def random_outfit(self) -> bool:
         return self.config.get_bool("randomOutfit", False)
+
+    @property
+    def random_outfit_mode(self) -> str:
+        return "interval" if self.config.get_str("randomOutfitMode", "switch") == "interval" else "switch"
+
+    @staticmethod
+    def _normalize_random_outfit_minutes(val: Any) -> int:
+        if isinstance(val, bool) or val is None:
+            return 30
+        try:
+            num = float(val)
+        except (TypeError, ValueError):
+            return 30
+        if not math.isfinite(num):
+            return 30
+        return max(5, min(1440, int(round(num))))
+
+    @property
+    def random_outfit_minutes(self) -> int:
+        return self._normalize_random_outfit_minutes(self.config.get("randomOutfitMinutes", 30))
+
+    @property
+    def random_outfit_js(self) -> str:
+        return (
+            f"setRandomOutfit({str(self.random_outfit).lower()}, "
+            f"{_js_quote(self.random_outfit_mode)}, {self.random_outfit_minutes})"
+        )
 
     @property
     def power_save(self) -> bool:
@@ -1234,7 +1263,7 @@ class CrossPetApp:
             f"setQuotaAggregate({str(self.quota_aggregate).lower()}); "
             f"setCodexResets({str(self.codex_resets).lower()}); "
             f"setGeminiResets({str(self.gemini_resets).lower()}); "
-            f"setRandomOutfit({str(self.random_outfit).lower()}); "
+            f"{self.random_outfit_js}; "
             f"setPeakStyle({_js_quote(self.peak_style)}); "
             f"setQuotaStyle({_js_quote(self.quota_style)}); "
             f"setPeakSkins({self.peak_skins_json}); "
@@ -3049,7 +3078,21 @@ class CrossPetApp:
             sub.append(Gtk.SeparatorMenuItem())
             rnd_item = Gtk.CheckMenuItem(label="随机换衣服")
             rnd_item.set_active(self.random_outfit)
-            rnd_item.connect("activate", lambda _i: self._toggle_random_outfit())
+            rnd_sub = Gtk.Menu()
+            rnd_toggle = Gtk.CheckMenuItem(label="开启随机换衣服")
+            rnd_toggle.set_active(self.random_outfit)
+            rnd_toggle.connect("activate", lambda _i: self._toggle_random_outfit())
+            rnd_sub.append(rnd_toggle)
+            rnd_sub.append(Gtk.SeparatorMenuItem())
+            rnd_switch = Gtk.CheckMenuItem(label="启动与切换时随机")
+            rnd_switch.set_active(self.random_outfit and self.random_outfit_mode == "switch")
+            rnd_switch.connect("activate", lambda _i: self._set_random_outfit_mode("switch"))
+            rnd_sub.append(rnd_switch)
+            rnd_interval = Gtk.CheckMenuItem(label=f"定时随机（{self.random_outfit_minutes} 分钟）…")
+            rnd_interval.set_active(self.random_outfit and self.random_outfit_mode == "interval")
+            rnd_interval.connect("activate", lambda _i: self._set_random_outfit_mode("interval", open_settings=True))
+            rnd_sub.append(rnd_interval)
+            rnd_item.set_submenu(rnd_sub)
             sub.append(rnd_item)
             sub.append(Gtk.SeparatorMenuItem())
             cards_item = Gtk.MenuItem(label="看图选…")
@@ -3121,10 +3164,21 @@ class CrossPetApp:
     def _toggle_random_outfit(self) -> None:
         on = not self.random_outfit
         self.config.set("randomOutfit", on)
-        self.js(f"setRandomOutfit({str(on).lower()})")
+        self.js(self.random_outfit_js)
         self.push_settings()
         if self.tray:
             self.tray.refresh_menu()
+
+    def _set_random_outfit_mode(self, mode: str, open_settings: bool = False) -> None:
+        clean_mode = "interval" if mode == "interval" else "switch"
+        self.config.set("randomOutfit", True)
+        self.config.set("randomOutfitMode", clean_mode)
+        self.js(self.random_outfit_js)
+        self.push_settings()
+        if self.tray:
+            self.tray.refresh_menu()
+        if open_settings:
+            self.open_settings_at("character", "randomOutfitMinutes")
 
     def _set_layer_mode(self, mode: str) -> None:
         self.config.set("layer", mode)
@@ -3225,24 +3279,39 @@ class CrossPetApp:
         wv.load_uri((self.root / html_rel).as_uri())
         return win, wv
 
-    def open_settings_at(self, tab: str | None) -> None:
+    def open_settings_at(self, tab: str | None, focus_key: str | None = None) -> None:
         if self.settings_win is not None:
             if tab:
-                eval_js(self.settings_web, f"showTab({_js_quote(tab)})")
+                code = (
+                    f"goSetting({{ tab: {_js_quote(tab)}, key: {_js_quote(focus_key)} }})"
+                    if focus_key
+                    else f"showTab({_js_quote(tab)})"
+                )
+                eval_js(self.settings_web, code)
             self.settings_win.present()
             self.apply_hidden_state()
             self.apply_layer()
             return
         self.pending_settings_tab = tab
+        self.pending_settings_focus_key = focus_key
 
         def on_load(wv: WebKit2.WebView) -> None:
             self.push_settings()
             if self.pending_settings_tab:
                 t = self.pending_settings_tab
+                k = self.pending_settings_focus_key
                 self.pending_settings_tab = None
-                eval_js(wv, f"showTab({_js_quote(t)})")
+                self.pending_settings_focus_key = None
+                code = (
+                    f"goSetting({{ tab: {_js_quote(t)}, key: {_js_quote(k)} }})"
+                    if k
+                    else f"showTab({_js_quote(t)})"
+                )
+                eval_js(wv, code)
 
         def on_close() -> None:
+            self.pending_settings_tab = None
+            self.pending_settings_focus_key = None
             self.settings_win = None
             self.settings_web = None
             self.apply_hidden_state()
@@ -3600,6 +3669,8 @@ class CrossPetApp:
             "codexResets": self.codex_resets,
             "geminiResets": self.gemini_resets,
             "randomOutfit": self.random_outfit,
+            "randomOutfitMode": self.random_outfit_mode,
+            "randomOutfitMinutes": self.random_outfit_minutes,
             "peakStyle": self.peak_style,
             "quotaStyle": self.quota_style,
             "peakSkins": self.peak_skins,
@@ -3798,7 +3869,13 @@ class CrossPetApp:
             elif key == "randomOutfit":
                 on = bool(val)
                 self.config.set("randomOutfit", on)
-                self.js(f"setRandomOutfit({str(on).lower()})")
+                self.js(self.random_outfit_js)
+            elif key == "randomOutfitMode" and val in ("switch", "interval"):
+                self.config.set("randomOutfitMode", val)
+                self.js(self.random_outfit_js)
+            elif key == "randomOutfitMinutes":
+                self.config.set("randomOutfitMinutes", self._normalize_random_outfit_minutes(val))
+                self.js(self.random_outfit_js)
             elif key == "miniSkip":
                 self.config.set("miniSkip", self.clean_mini_skip(val))
                 self.js(f"setMiniSkip({json.dumps(self.mini_skip, ensure_ascii=False)})")

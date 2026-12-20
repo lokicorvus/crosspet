@@ -133,10 +133,13 @@ extension App {
         }
     }
 
-    /// tab：打开后停在哪个标签页（nil = 上次看的那页）；窗口已经开着就切过去
-    func openSettingsAt(tab: String?) {
+    /// tab：打开后停在哪个标签页（nil = 上次看的那页）；focusKey：顺带定位高亮哪一行；窗口已经开着就切过去
+    func openSettingsAt(tab: String?, focusKey: String? = nil) {
         if let w = settingsWindow {
-            if let tab { settingsWeb?.evaluateJavaScript("showTab(\(quote(tab)))", completionHandler: nil) }
+            if let tab {
+                let code = focusKey.map { "goSetting({ tab: \(quote(tab)), key: \(quote($0)) })" } ?? "showTab(\(quote(tab)))"
+                settingsWeb?.evaluateJavaScript(code, completionHandler: nil)
+            }
             NSApp.activate(ignoringOtherApps: true)
             if w.isMiniaturized { w.deminiaturize(nil) }
             w.makeKeyAndOrderFront(nil)
@@ -144,6 +147,7 @@ extension App {
             return
         }
         pendingSettingsTab = tab
+        pendingSettingsFocusKey = focusKey
         let config = WKWebViewConfiguration()
         config.userContentController.add(DevBridge(app: self, kind: .settings), name: "settings")
         let w = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 560, height: Self.fitHeight(780)),
@@ -172,7 +176,7 @@ extension App {
             "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "miniSlots": miniSlots, "miniSkip": miniSkip, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents, "appClick": appClickMode, "appTargets": appTargets.mapValues { $0.filter { $0.key != "path" } },
             "gptQuota": defaults.bool(forKey: "gptQuota"), "agyQuota": defaults.bool(forKey: "agyQuota"), "agyQuotaMode": agyQuotaMode, "gptQuotaNote": codexNote,
             "login": SMAppService.mainApp.status == .enabled,
-            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "geminiResets": geminiResets, "randomOutfit": randomOutfit, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
+            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "geminiResets": geminiResets, "randomOutfit": randomOutfit, "randomOutfitMode": randomOutfitMode, "randomOutfitMinutes": randomOutfitMinutes, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
             "cardSounds": sounds.cardSounds, "taskSound": defaults.bool(forKey: "taskSound"), "askSound": defaults.bool(forKey: "askSound"),
             "sitRemind": defaults.bool(forKey: "sitRemind"), "sitEvery": breakEvery("sitEvery", 45), "waterRemind": defaults.bool(forKey: "waterRemind"), "waterEvery": breakEvery("waterEvery", 60),
             "hideHotkey": hideHotkey, "hotkeyFailed": hotkeyFailed, "hotkeys": [["id": "off", "label": "不用快捷键"]] + Self.hotkeyChoices.map { ["id": $0.id, "label": $0.label] },

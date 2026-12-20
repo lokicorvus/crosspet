@@ -16,6 +16,7 @@ extension App: NSWindowDelegate {
         if window === settingsWindow {
             detachPage(settingsWeb, channel: "settings")
             pendingSettingsTab = nil
+            pendingSettingsFocusKey = nil
             settingsWeb = nil
             settingsWindow = nil
             ownWindowChanged()

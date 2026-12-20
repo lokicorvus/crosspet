@@ -44,6 +44,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）
+    var pendingSettingsFocusKey: String?   // 切到标签页后顺带高亮哪一项（比如定时随机的分钟数）
     var defaultNames: [String: String] = [:]   // id → character.json 里的原名（设置页显示占位用）
     var accents: [String: String] = [:]   // id → character.json 的 accent（设置页角色卡底色）
     var pauseRealEvents = false {              // 控制台里测试时，先不让真实 AI 的状态打扰桌宠

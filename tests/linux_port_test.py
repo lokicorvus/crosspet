@@ -1439,9 +1439,12 @@ class V142SyncTests(unittest.TestCase):
         inst.skin_choices = {"deepseek": [("deepseek-hoodie", "卫衣")]}
         inst.base_outfit = {"deepseek": "女仆装"}
         inst.config = mock.Mock()
-        inst.config.get_bool = mock.Mock(return_value=False)
-        inst.config.get_str = mock.Mock(return_value="p")
+        store = {"randomOutfit": False, "randomOutfitMode": "switch", "randomOutfitMinutes": 30}
+        inst.config.get = mock.Mock(side_effect=lambda k, d=None: store.get(k, d))
+        inst.config.get_bool = mock.Mock(side_effect=lambda k, d=False: bool(store.get(k, d)))
+        inst.config.get_str = mock.Mock(side_effect=lambda k, d=None: store.get(k, d) if k in store else ("p" if d is None else d))
         inst.config.get_dict = mock.Mock(return_value={"deepseek": "deepseek-hoodie"})
+        inst.config.set = mock.Mock(side_effect=lambda k, v: store.__setitem__(k, v))
         inst.js = lambda _c, _cb=None: None
 
         with (
@@ -1465,14 +1468,38 @@ class V142SyncTests(unittest.TestCase):
         self.assertEqual(entries[rnd_idx - 1].label, "---")
         self.assertEqual(entries[rnd_idx + 1].label, "---")
         self.assertFalse(entries[rnd_idx].active)
+        rnd_sub = entries[rnd_idx].submenu
+        self.assertIsNotNone(rnd_sub)
+        self.assertEqual(
+            [i.label for i in rnd_sub.items],
+            ["开启随机换衣服", "---", "启动与切换时随机", "定时随机（30 分钟）…"],
+        )
         js_calls = []
         pushed = []
+        opened = []
         inst.js = lambda code, _cb=None: js_calls.append(code)
         inst.push_settings = lambda: pushed.append(True)
-        entries[rnd_idx].callbacks[0](entries[rnd_idx])
-        inst.config.set.assert_called_with("randomOutfit", True)
-        self.assertEqual(js_calls, ["setRandomOutfit(true)"])
-        self.assertEqual(pushed, [True])
+        inst.open_settings_at = lambda tab, focus_key=None: opened.append((tab, focus_key))
+        rnd_sub.items[0].callbacks[0](rnd_sub.items[0])
+        self.assertTrue(store["randomOutfit"])
+        self.assertEqual(js_calls[-1], 'setRandomOutfit(true, "switch", 30)')
+        self.assertEqual(len(pushed), 1)
+        rnd_sub.items[3].callbacks[0](rnd_sub.items[3])
+        self.assertTrue(store["randomOutfit"])
+        self.assertEqual(store["randomOutfitMode"], "interval")
+        self.assertEqual(js_calls[-1], 'setRandomOutfit(true, "interval", 30)')
+        self.assertEqual(len(pushed), 2)
+        self.assertEqual(opened, [("character", "randomOutfitMinutes")])
+
+        # Verify open_settings_at forwards focus_key to goSetting
+        eval_calls = []
+        inst.settings_win = mock.Mock()
+        inst.settings_web = mock.Mock()
+        inst.apply_hidden_state = lambda: None
+        inst.apply_layer = lambda: None
+        with mock.patch.object(linux_app, "eval_js", side_effect=lambda _w, code: eval_calls.append(code)):
+            linux_app.CrossPetApp.open_settings_at(inst, "character", "randomOutfitMinutes")
+        self.assertEqual(eval_calls, ['goSetting({ tab: "character", key: "randomOutfitMinutes" })'])
 
     def test_companion_swap_passes_quiet_true(self):
         from app.linux import companion as linux_companion

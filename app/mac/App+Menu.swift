@@ -80,9 +80,23 @@ extension App {
                 }
             }
             sub.addItem(.separator())
-            let randomItem = NSMenuItem(title: "随机换衣服", action: #selector(toggleRandomOutfit), keyEquivalent: "")
-            randomItem.target = self
+            let randomItem = NSMenuItem(title: "随机换衣服", action: nil, keyEquivalent: "")
             randomItem.state = randomOutfit ? .on : .off
+            let randomMenu = NSMenu()
+            let toggleItem = NSMenuItem(title: "开启随机换衣服", action: #selector(toggleRandomOutfit), keyEquivalent: "")
+            toggleItem.target = self
+            toggleItem.state = randomOutfit ? .on : .off
+            randomMenu.addItem(toggleItem)
+            randomMenu.addItem(.separator())
+            let switchModeItem = NSMenuItem(title: "启动与切换时随机", action: #selector(setRandomOutfitSwitchMode), keyEquivalent: "")
+            switchModeItem.target = self
+            switchModeItem.state = (randomOutfit && randomOutfitMode == "switch") ? .on : .off
+            randomMenu.addItem(switchModeItem)
+            let intervalModeItem = NSMenuItem(title: "定时随机（\(randomOutfitMinutes) 分钟）…", action: #selector(setRandomOutfitIntervalMode), keyEquivalent: "")
+            intervalModeItem.target = self
+            intervalModeItem.state = (randomOutfit && randomOutfitMode == "interval") ? .on : .off
+            randomMenu.addItem(intervalModeItem)
+            randomItem.submenu = randomMenu
             sub.addItem(randomItem)
             sub.addItem(.separator())
             add(sub, "看图选…", #selector(openCharacterPage))
@@ -122,8 +136,23 @@ extension App {
     @objc func toggleRandomOutfit() {
         let next = !randomOutfit
         defaults.set(next, forKey: "randomOutfit")
-        js("setRandomOutfit(\(next))")
+        js(randomOutfitJS)
         pushSettings()
+    }
+
+    @objc func setRandomOutfitSwitchMode() {
+        defaults.set(true, forKey: "randomOutfit")
+        defaults.set("switch", forKey: "randomOutfitMode")
+        js(randomOutfitJS)
+        pushSettings()
+    }
+
+    @objc func setRandomOutfitIntervalMode() {
+        defaults.set(true, forKey: "randomOutfit")
+        defaults.set("interval", forKey: "randomOutfitMode")
+        js(randomOutfitJS)
+        pushSettings()
+        openSettingsAt(tab: "character", focusKey: "randomOutfitMinutes")
     }
 
 }
