@@ -722,4 +722,10 @@ globalThis.EN =
 "权限：": "Permissions: ",
 "无": "None",
 "设置项（本期只读）：": "Settings (read-only for now): "
+"皮肤包": "Skin packs",
+"下载全部皮肤": "Download all skins",
+"取消全部": "Cancel all",
+"还有 {0#} 套未下载（约 {1#} MB）": "{0} skins not downloaded (about {1} MB)",
+"正在下载（剩余 {0#} 套）…": "Downloading ({0} left)…",
+"硬盘空间不够，已暂停批量下载": "Not enough disk space, batch download paused"
 }

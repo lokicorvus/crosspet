@@ -130,6 +130,12 @@ Icon=crosspet
 Terminal=false
 Categories=Utility;
 StartupNotify=false
+Actions=Toggle;
+
+[Desktop Action Toggle]
+Name=Show or hide CrossPet
+Name[zh_CN]=显示或隐藏桌宠
+Exec=$BIN_DIR/crosspet --toggle
 DESKTOP
 
 echo "已安装命令：$BIN_DIR/crosspet"
@@ -207,4 +213,5 @@ echo "· 接入状态随时可查：python3 tools/integrate.py status"
 echo "· 平铺式窗口管理器（Hyprland / Sway）说明见 docs/linux.md："
 echo "    exec-once = crosspet"
 echo "    bind = CTRL ALT, P, exec, crosspet --toggle"
+echo "· KDE Plasma 可在系统设置 → 快捷键中为 CrossPet 的「显示或隐藏桌宠」绑定按键。"
 echo "· 卸载：./uninstall.sh"

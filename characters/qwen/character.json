@@ -2,7 +2,8 @@
   "name": "Qwen",
   "accent": "#5b6bd6",
   "apps": [
-    "com.alibaba.tongyi"
+    "com.alibaba.tongyi",
+    "com.alibaba.qwen-code"
   ],
   "greeting": "千问来啦～需要什么，尽管说哦",
   "glyph": {
