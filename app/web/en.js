@@ -702,5 +702,11 @@ globalThis.EN =
 "下坏了": "The download was corrupted",
 "硬盘空间不够，还差约 {0#} MB": "Not enough disk space. About {0} MB more is needed",
 "没装上": "Couldn't install it",
-"更新 CrossPet 后才能下{0}": "Update CrossPet to download {0}"
+"更新 CrossPet 后才能下{0}": "Update CrossPet to download {0}",
+"皮肤包": "Skin packs",
+"下载全部皮肤": "Download all skins",
+"取消全部": "Cancel all",
+"还有 {0#} 套未下载（约 {1#} MB）": "{0} skins not downloaded (about {1} MB)",
+"正在下载（剩余 {0#} 套）…": "Downloading ({0} left)…",
+"硬盘空间不够，已暂停批量下载": "Not enough disk space, batch download paused"
 }
