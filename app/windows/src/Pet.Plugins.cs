@@ -206,7 +206,8 @@ namespace CrossPet
         /// <returns>无。副作用：更新 pluginSnapshot；PushSettings 内部有窗口守卫（Pet.Settings.cs:192 → settings?.Push()）；dev?.Js 控制台没开时空转。</returns>
         void StorePluginState(object list)
         {
-            if (!(list is List<object> rows)) return;   // 非数组静默丢弃
+            var rows = list as List<object> ?? (list as object[])?.ToList();   // JavaScriptSerializer 的数组是 object[]
+            if (rows == null) return;   // 非数组静默丢弃
             pluginSnapshot = rows;
             PushSettings();                              // 设置页开着才真正推（Pet.Settings.cs:192 → settings?.Push()）
             dev?.Js($"pluginDevPush({Store.Json.Serialize(new Dictionary<string, object> { ["type"] = "plugin:state", ["list"] = rows })})");

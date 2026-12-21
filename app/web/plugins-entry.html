@@ -12,7 +12,7 @@
   隔离由 sandbox 属性保证，所以三端都不需要新写 scheme handler。
 
   加载顺序：先 ../_sdk.js（经典脚本，同步执行，装好 RPC 与 ctx 代理），
-  再 ./main.js（ESM 模块，天然 defer，执行时 SDK 已就绪）。
+  再内联模块 import ./main.js 并调 CrossPetSDK.boot(mod)（ESM 天然 defer，执行时 SDK 已就绪）。
   _sdk.js 由外壳从 app/web/plugin-sdk.js 复制到 plugins/_sdk.js（扫描时顺带更新）；
   本页面在 plugins/<id>/ 内，向上一级即 plugins/ 根，故为 ../（不是 ../../）。
 
@@ -23,12 +23,16 @@
   插件默认无网的红线不变。style 的 'unsafe-inline' 供插件注入内联样式用。
 -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self' file: https://crosspet.data; script-src 'self' file: https://crosspet.data; style-src 'self' 'unsafe-inline' file: https://crosspet.data; img-src 'self' data: file: https://crosspet.data; connect-src 'self' file: https://crosspet.data">
+      content="default-src 'self' file: https://crosspet.data; script-src 'self' 'unsafe-inline' file: https://crosspet.data; style-src 'self' 'unsafe-inline' file: https://crosspet.data; img-src 'self' data: file: https://crosspet.data; connect-src 'self' file: https://crosspet.data">
 <title>CrossPet Plugin</title>
 </head>
 <body>
-<!-- 先 SDK（经典脚本，同步）；再插件入口（ESM，defer）。顺序不可颠倒。 -->
+<!-- 先 SDK（经典脚本，同步）；再内联模块 import main.js 并交给 SDK.boot（只 import 不 boot 的话 activate 会永远挂在 pendingActivate）。
+     内联模块是本模板自己的胶水代码，故 script-src 需 'unsafe-inline'；外部脚本仍只许本地 scheme。顺序不可颠倒。 -->
 <script src="../_sdk.js"></script>
-<script type="module" src="./main.js"></script>
+<script type="module">
+  import mod from './main.js'
+  CrossPetSDK.boot(mod)
+</script>
 </body>
 </html>

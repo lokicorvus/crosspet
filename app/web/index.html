@@ -2074,6 +2074,8 @@ const companionsActive = () => role === 'main' && multiPets.on
 // 集合不受开关限制：开关关着时只要还有集合来的（或正在走的），也照样算、照样发
 const companionsRunning = () => role === 'main' && (multiPets.on || gathered.length > 0 || !!companionsState?.pets.length)
 const companionsAround = () => role === 'main' && !!companionsState?.pets.length
+// 插件 character 定向：character → 伴宠窗口 id（运行间经 companionCall 转发 say/show）；不在花名册返回 null，运行间回退主页面
+function pluginCompanionFor(character) { const p = (companionsState?.pets || []).find(x => x.character === character); return p ? p.id : null }
 const isCliClient = (character, client) => Companions.isCli({ character, client })
 // 主桌宠只演她占着的那个客户端：这个角色有按客户端的状态时，按角色那份（applyCharState）不演
 const playsByClient = id => companionsActive() && !!clientStateSeen[id] && (id === mainCharacter() || standsIn(id))

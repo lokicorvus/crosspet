@@ -15,7 +15,8 @@ namespace CrossPet
     {
         public static void Attach(CoreWebView2 core)
         {
-            core.AddWebResourceRequestedFilter($"https://{Store.DataHost}/*", CoreWebView2WebResourceContext.All);
+            // 三参重载必须带 Frame：两参重载只拦主帧请求，插件沙箱 iframe 的子资源会漏拦直接走网络（crosspet.data 不存在于公网→全失败）
+            core.AddWebResourceRequestedFilter($"https://{Store.DataHost}/*", CoreWebView2WebResourceContext.All, CoreWebView2WebResourceRequestSourceKinds.All);
             core.WebResourceRequested += async (_, e) =>
             {
                 if (!Uri.TryCreate(e.Request.Uri, UriKind.Absolute, out var uri) || uri.Scheme != "https" || uri.Host != Store.DataHost || !uri.IsDefaultPort) return;

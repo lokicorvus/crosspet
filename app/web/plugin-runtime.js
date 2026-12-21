@@ -97,6 +97,7 @@
     const shell = opts.shell || { send(msg) { try { if (typeof root.toShell === 'function') root.toShell(msg); else if (root.chrome?.webview) root.chrome.webview.postMessage(msg); else root.webkit?.messageHandlers?.pet?.postMessage(msg) } catch {} } }
     let page = opts.page || {
       show: (p, u) => root.show?.(p, u), say: t => root.say?.(t),
+      companionFor: ch => root.pluginCompanionFor?.(ch) || null,
       state: () => { const s = root.devStatus?.() || {}; return { character: s.charId || null, skin: '', pose: s.pose || null, sessions: 0 } },
     }
     // 默认传输层：每插件一个沙箱 iframe。sandbox 只给 allow-scripts（不给 allow-same-origin）：
@@ -226,13 +227,22 @@
       const pri = ['high', 'normal', 'low'].includes(o.priority) ? o.priority : 'normal'
       if (now() < hostBusyUntil && pri !== 'high') { p.counters.poseDrop++; return { ok: false, reason: 'host-busy' } }   // 宿主在干活：normal/low 丢弃（「等她手上停下」的简化版；延后队列 phase2）
       p.poseTimes.push(now()); p.counters.poseOk++
-      page.show(poseId, true)
+      const cid = companionTarget(o)
+      if (cid) shell.send({ companionCall: { id: cid, fn: 'show', args: [poseId, true] } })
+      else page.show(poseId, true)
       if (o.line) requestBubble(p, String(o.line), { character: o.character })   // 顺带台词也走气泡限频
       if (Number(o.hold) > 0) {
         const r = timerSet(p.id, Math.min(Number(o.hold), 30000), false, null)
-        if (r.ok) timers.get(r.timerId).onFire = () => page.show('idle', true)   // hold 到期回核心状态机：show('idle') 内部换 restPose()（index.html:883），不另造判断
+        if (r.ok) timers.get(r.timerId).onFire = () => { if (cid) shell.send({ companionCall: { id: cid, fn: 'show', args: ['idle', true] } }); else page.show('idle', true) }   // hold 到期回核心状态机：show('idle') 内部换 restPose()（index.html:883），不另造判断
       }
       return { ok: true }
+    }
+    /** character 定向：非主角色且伴宠窗口在花名册里 → 返回伴宠 id（走 companionCall）；否则 null（主演页面）。 */
+    function companionTarget(o) {
+      const main = page.state?.().character || 'current'
+      const who = o.character || main
+      if (who === main) return null
+      return page.companionFor?.(who) || null
     }
     /**
      * 气泡台词（pet:bubble）：每角色 ≤1 条/3s，超限丢弃。文字截断 200 字。
@@ -244,10 +254,12 @@
       if (now() - (lastBubbleAt[who] || 0) < O.bubbleGapMs) { p.counters.bubbleDrop++; return { ok: false, reason: 'rate-limited' } }
       lastBubbleAt[who] = now(); p.counters.bubbleOk++
       text = text.slice(0, 200)
-      page.say(text)
+      const cid = companionTarget(o)
+      if (cid) shell.send({ companionCall: { id: cid, fn: 'say', args: [text] } })
+      else page.say(text)
       if (Number(o.ttl) > 0) {
         const r = timerSet(p.id, Math.min(Number(o.ttl), 30000), false, null)
-        if (r.ok) { const e = timers.get(r.timerId); e.onFire = () => { if (!page.bubbleSays || page.bubbleSays(text)) page.say('') } }
+        if (r.ok) { const e = timers.get(r.timerId); e.onFire = () => { if (cid) shell.send({ companionCall: { id: cid, fn: 'say', args: [''] } }); else if (!page.bubbleSays || page.bubbleSays(text)) page.say('') } }
       }
       return { ok: true }
     }
@@ -298,7 +310,7 @@
         state: v?.ok ? 'disabled' : 'error', error: v?.ok ? null : v.errors.join('；'),
         crashes: 0, subs: new Map(), poseTimes: [],
         counters: { calls: 0, events: 0, poseOk: 0, poseDrop: 0, bubbleOk: 0, bubbleDrop: 0, crashes: 0 },
-        ch: null, activateTimer: null, deactTimer: null, finishDeact: null,
+        ch: null, activateTimer: null, activateRetry: null, deactTimer: null, finishDeact: null,
       }
     }
     /** 装载：创建沙箱 iframe → 发 activate（限时 2s，超时判 error）。副作用：transport.open、postMessage、限时器 */
@@ -310,7 +322,14 @@
       p.ch = ch; channels.set(p.id, ch)
       p.state = 'mounting'; p.error = null
       p.activateTimer = setTimeout(() => { if (p.state === 'mounting') crash(p, `activate 超时（${O.activateMs}ms 内没回 ready）`) }, O.activateMs)
-      ch.post({ __cpe: 1, kind: 'activate', api: '1.0', plugin: p.id })
+      // iframe 刚创建时文档可能还没加载，首条 activate 会随 about:blank 导航丢失：
+      // mounting 期间每 150ms 重发；SDK 侧去重只认首条；ready/回收时状态离开 mounting 自停
+      const tryActivate = () => {
+        if (p.state !== 'mounting') return
+        ch.post({ __cpe: 1, kind: 'activate', api: '1.0', plugin: p.id })
+        p.activateRetry = setTimeout(tryActivate, 150)
+      }
+      tryActivate()
       notify()
       return { ok: true }
     }
@@ -320,6 +339,7 @@
      */
     function teardown(p, nextState, after) {
       clearTimeout(p.activateTimer); p.activateTimer = null
+      clearTimeout(p.activateRetry); p.activateRetry = null   // mounting 期间的重发 activate 停掉
       const finish = () => {
         if (p.deactTimer) { clearTimeout(p.deactTimer); p.deactTimer = null }
         p.finishDeact = null
@@ -498,6 +518,7 @@
           case 'ready':   // activate 完成
             if (p.state !== 'mounting') return done({ ok: true })
             clearTimeout(p.activateTimer); p.activateTimer = null
+            clearTimeout(p.activateRetry); p.activateRetry = null // 停止重发 activate
             p.state = 'enabled'; p.crashes = 0; p.error = null
             log('sys', p.id, { msg: '已启用' }); notify(true)
             return done({ ok: true })

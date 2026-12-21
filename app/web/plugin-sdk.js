@@ -4,7 +4,7 @@
 ;(function (root) {
   'use strict'
   const PARENT = root.parent
-  let seq = 0, myId = null, bootModule = null, pendingActivate = null, handle = null
+  let seq = 0, myId = null, bootModule = null, pendingActivate = null, handle = null, gotActivate = false  // boot() 传进来的模块、activate 返回的清理对象；gotActivate：activate 去重（运行时 mounting 期间重发防丢）
   const pending = new Map()    // callId → {resolve, reject, timer}
   const subs = new Map()       // subId → {pattern, fn, once}
   const timerFns = new Map()   // 本地 id → 用户回调（主窗到点经 RPC 喊回来）
@@ -170,6 +170,8 @@
       if (m.error) p.reject(Object.assign(new Error(m.error.message || m.error.reason), { reason: m.error.reason }))
       else p.resolve(m.result)
     } else if (m.kind === 'activate') {
+      if (gotActivate) return   // 运行时 mounting 期间重发防丢；只认首条，避免用户 activate 被调两次
+      gotActivate = true
       myId = m.plugin || null
       if (bootModule) runActivate(); else pendingActivate = m   // main.js 还没 import 完：先记下
     } else if (m.kind === 'deactivate') {

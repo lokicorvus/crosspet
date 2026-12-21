@@ -30,7 +30,7 @@ function fakeTransport() {
 function setup(opts = {}) {
   const tr = fakeTransport()
   const shell = { sent: [], send(m) { this.sent.push(m) } }
-  const page = { shows: [], says: [], show(p, u) { this.shows.push([p, u]) }, say(t) { this.says.push(t) }, bubbleSays: () => true, state: () => ({ character: 'claude', skin: '', pose: 'idle', sessions: 0 }) }
+  const page = { shows: [], says: [], show(p, u) { this.shows.push([p, u]) }, say(t) { this.says.push(t) }, bubbleSays: () => true, companionFor: ch => ch === 'deepseek' ? 'comp-ds' : null, state: () => ({ character: 'claude', skin: '', pose: 'idle', sessions: 0 }) }
   const rt = createPluginRuntime({ transport: tr, shell, page, activateMs: 40, deactivateMs: 30, audioTimeoutMs: 20, storageTimeoutMs: 20, ...opts })
   rt.hello()   // 激活（主桌宠 init 握手）
   return { rt, tr, shell, page }
@@ -366,4 +366,20 @@ test('伴页事件转发：未激活也转外壳；主页面（已激活）不�
   const n = shell.sent.length
   assert.equal(rt.companionEvent({ name: 'pet.pat', data: { count: 1 }, character: 'deepseek' }), false)   // 防重复：主页面不走外壳转发
   assert.equal(shell.sent.length, n)
+})
+test('character 定向：非主角色的气泡/姿态走 companionCall；主角色与花名册外回退主页面', () => {
+  const { rt, tr, shell, page } = setup()
+  rt.hostScan([ITEM()])
+  rt.setEnabled('voice-pack', true)
+  ready(tr)
+  const calls = fn => shell.sent.filter(m => m.companionCall && m.companionCall.fn === fn).map(m => m.companionCall)
+  call(tr, 'voice-pack', 'pet.say', { text: '伴宠你好', opts: { character: 'deepseek' } }, 's1')
+  assert.deepEqual(calls('say'), [{ id: 'comp-ds', fn: 'say', args: ['伴宠你好'] }])
+  assert.equal(page.says.length, 0)
+  call(tr, 'voice-pack', 'pet.playPose', { pose: 'pat', opts: { character: 'deepseek' } }, 's2')
+  assert.deepEqual(calls('show'), [{ id: 'comp-ds', fn: 'show', args: ['pat', true] }])
+  assert.equal(page.shows.length, 0)
+  call(tr, 'voice-pack', 'pet.say', { text: '主角你好', opts: { character: 'claude' } }, 's3')
+  call(tr, 'voice-pack', 'pet.say', { text: '无名你好', opts: { character: 'ghost' } }, 's4')
+  assert.deepEqual(page.says, ['主角你好', '无名你好'])   // 主角色与花名册外：回退主页面，不丢气泡
 })

@@ -2069,7 +2069,7 @@ class CrossPetApp:
         args = call.get("args")
         if (
             not isinstance(pid, str)
-            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift")
+            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift", "say", "show")
             or not isinstance(args, list)
             or pid not in self.companions
         ):
