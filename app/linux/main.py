@@ -123,34 +123,9 @@ def _handle_probes(argv: list[str]) -> int | None:
 
     if "--wm-info" in argv:
         wm = detect_wm_backend()
-        win = wm.active_window()
-        mons = wm.monitors()
-        info = {
-            "backend": wm.name,
-            "cursor": wm.cursor_pos(),
-            "activeWindow": (
-                {
-                    "class": win.win_class,
-                    "initialClass": win.initial_class,
-                    "title": win.title,
-                    "pid": win.pid,
-                    "fullscreen": win.fullscreen,
-                    "monitor": win.monitor_name,
-                }
-                if win
-                else None
-            ),
-            "monitors": [
-                {
-                    "name": m.name,
-                    "frame": [m.x, m.y, m.w, m.h],
-                    "workArea": [m.work_x, m.work_y, m.work_w, m.work_h],
-                    "scale": m.scale,
-                    "focused": m.focused,
-                }
-                for m in mons
-            ],
-        }
+        # 临时脚本由桌宠进程持有，诊断命令不要再装一遍。
+        reply = send_control_command("wm-info") if wm.name == "kwin" else None
+        info = reply["info"] if reply and reply.get("info") else wm.info()
         print(json.dumps(info, ensure_ascii=False, indent=2))
         return 0
 
