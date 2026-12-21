@@ -15,6 +15,7 @@
     <Compile Include="../../../app/windows/src/Pet.Foreground.cs" />
     <Compile Include="../../../app/windows/src/StateFiles.cs" />
     <Compile Include="../../../app/windows/src/Pet.Web.cs" />
+    <Compile Include="../../../app/windows/src/Pet.Plugins.cs" />
     <Compile Include="../../../app/windows/src/PackagedState.cs" />
     <Compile Include="../../../app/windows/src/DesktopApps.cs" />
     <Compile Include="../../../app/windows/src/RunningClient.cs" />

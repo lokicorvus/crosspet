@@ -121,6 +121,6 @@ test('共享表在时：exit_plan_mode 仍演 asking（表优先，#78 不丢）
   copyFileSync(new URL('../integrations/pose-map.json', import.meta.url), join(h.dataDir, 'pose-map.json'))
   const session = { id: 'ds-plan-t', header: {}, requestContext: () => ({ provider: 'deepseek-official', model: 'deepseek-chat' }) }
   await h.fire('session/event', session, { type: 'tool/call', data: { name: 'exit_plan_mode', arguments: {} } })
-  await h.until('deepseek-state.json', (v) => v?.pose === 'asking')
+  await h.until('deepseek-sessions.json', (v) => v?.['ds-plan-t']?.pose === 'asking')
 })
 

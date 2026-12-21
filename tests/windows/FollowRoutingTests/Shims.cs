@@ -17,6 +17,9 @@ namespace CrossPet
     static class Store
     {
         public static string State, AppMap;
+        public static string Data, Install;
+        public const string AppHost = "crosspet.app";
+        public static string PageUrl(string page) => $"https://{AppHost}/{page}";
         public static JavaScriptSerializer Json = new JavaScriptSerializer();
         public static Dictionary<string, object> Settings;
         public static Dictionary<string, object> ReadJson(string path)
