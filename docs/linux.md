@@ -2,13 +2,13 @@
 
 CrossPet Linux 版基于 **Python 3 + GTK 3 + WebKit2GTK 4.1 + `gtk-layer-shell` + `AyatanaAppIndicator3`** 构建，与 macOS / Windows 版共用全部网页层（`app/web/`）、角色立绘（`characters/`）和 AI 接入层（`integrations/`）。
 
-> **维护说明与测试情况**：Linux 版目前为**实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护**。已在 **Arch Linux + Hyprland 真机**，以及 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测；Sway、Niri、i3 等其他窗口管理器以及 Ubuntu、Fedora 等发行版尚未实测。
+> **维护说明与测试情况**：Linux 版目前为**实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护**。已在 **Arch Linux + Hyprland** 和 **Fedora 44 KDE Plasma + Wayland** 真机，以及 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
 
 ## 平铺式窗口管理器兼容设计
 
 1. **Wayland Layer-Shell 透明悬浮（Hyprland / Sway / River 等）**
    - 桌宠主窗口、多桌宠伙伴窗口和小本子使用 `zwlr-layer-surface-v1`（`gtk-layer-shell`），**完全不进入平铺树**，不会挤压终端或编辑器的窗口布局。
-   - 透明空白区域通过 `cairo.Region` 输入形状裁剪（`input_shape_combine_region`）实现**真正的像素级点击穿透**，鼠标可以穿透空白区域直接操作底下的窗口。
+   - 主桌宠和伙伴按立绘的透明度裁剪鼠标可点区域。气泡、名牌、额度等仍按矩形响应。图片尚未载入、无法读取像素或轮廓过于复杂时回退到矩形，仍能拖动和打开菜单。
    - **显示层级**直接映射到 Layer-Shell 层级：
      - `始终在最上层` → `Layer.OVERLAY`
      - `跟着 AI` → 前台为 AI 应用 / 等你回答 / 刚完成任务时在 `OVERLAY`，其余时候沉到 `BOTTOM`
@@ -36,6 +36,12 @@ sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 g
 ```bash
 sudo dnf install python3-gobject python3-cairo gtk3 webkit2gtk4.1 gtk-layer-shell libayatana-appindicator-gtk3
 ```
+
+在 **Fedora 44 KDE Plasma 6.8.4 / KWin Wayland**（150% 缩放）真机验证了启动、托盘、Codex Desktop 与 CLI 的任务事件及额度读取。点击穿透、跨屏拖动和贴边另用 KWin 虚拟输出测试（100% 和 150%）。未验证 GNOME。
+
+- 如果报 `Namespace GtkLayerShell not available`，先确认装的是 GTK 3 使用的 `gtk-layer-shell`。若在 Python 虚拟环境里找不到 `gi`，退出该环境，让安装脚本和启动命令使用系统 Python。
+- 安装后运行 `crosspet --wm-info` 查看后端，在 KDE Wayland 下应显示 `kwin`。GTK 3 的 `scale` 是整数缓冲区倍率，系统设为 150% 时可能显示 2。
+- 接入 Codex 后，在 Codex CLI 输入 `/hooks`，逐项审查并信任 CrossPet 的钩子。开启一个新对话测试。额度在设置中单独开启，读取额度不依赖钩子。
 
 ## 安装与启动
 
@@ -110,7 +116,7 @@ layerrule = no_anim on, match:namespace crosspet-notebook
 - **单击**：摸摸头（生气时是哄她）
 - **左键拖动**：移动位置；拖到屏幕左/右边缘松手即可**贴边**
 - **快速左右甩**：把她甩晕 / 红温赌气
-- **让开（临时点击穿透）**：鼠标停在她身上时按住 **Ctrl** 或 **Alt**，她会变半透明并让鼠标穿透到后面的窗口
+- **让开（临时点击穿透）**：鼠标停在她身上时按住 **Ctrl** 或 **Alt**，她会变半透明并让鼠标穿透到后面的窗口。在无法读取全局鼠标位置的 Wayland 环境中，穿透后可能收不到松键通知，约 2.5 秒后自动恢复。
 - **右键**：打开菜单（包含「卡册」，有可领卡包时显示「卡册 ●」；按住 **Shift** 再右键可打开「开发者控制台」和「卡册（测试模式）」）
 - **托盘图标**：支持 Waybar Tray / StatusNotifierItem，可呼出桌宠或打开完整菜单
 - **卡册与弹包下载**：弹包支持 HTTP `Range` 断点续传与 SHA-256 校验，装入数据目录 `cards/<弹>/`；打开卡册时桌宠临时置顶避免被遮挡。Linux 版随源码 / 压缩包自带 `characters/`，皮肤无需按需下载。

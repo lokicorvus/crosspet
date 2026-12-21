@@ -55,7 +55,6 @@ from .placement import (
     notebook_frame,
     place_window,
     tuck_x,
-    yield_next,
 )
 from .quota import AntigravityQuota, CodexQuotaSource
 from .sounds import PetSounds
@@ -252,7 +251,6 @@ class CrossPetApp:
         self.hit_rects: list[Rect] = []
         self.hit_rects_at = 0.0
         self.yielding = False
-        self._yield_started_at = 0.0
         self._yield_key_held = False
 
         # Sizing
@@ -1200,16 +1198,23 @@ class CrossPetApp:
             app_log("桌宠页面的网页进程退出了，重新载入")
         self.surface.reload()
 
+    def _restore_character(self) -> None:
+        saved = self.config.get_str("character")
+        if saved and saved in self.character_ids:
+            self.current_id = saved
+            self.js(f"setCharacter({_js_quote(saved)}, true)")
+        else:
+            # 首次启动或原角色已移除时，网页 init() 已选中按 id 排序的第一个非彩蛋角色。
+            # 不要等打开设置后才同步，否则状态命令、托盘和跟随判断都把当前角色当成空。
+            self.current_id = next(iter(self.character_ids), None)
+
     def _on_main_load_finished(self) -> None:
         self.ready = True
         self.js(f"restoreFriendship({self._saved_friendship_json()})")
         self.js(f"restoreNotebook({self._saved_notebook_json()})")
         self.load_characters()
 
-        saved = self.config.get_str("character")
-        if saved and saved in self.character_ids:
-            self.current_id = saved
-            self.js(f"setCharacter({_js_quote(saved)}, true)")
+        self._restore_character()
 
         self._companions_main_reloaded()
         self.push_multi_pets()
@@ -1581,9 +1586,16 @@ class CrossPetApp:
         self._yield_key_held = (ctrl or alt) and not (shift or sup)
 
     def _timer_click_through(self) -> bool:
+        if not self.ready:
+            return True
         try:
             cursor = self.wm.cursor_pos()
-            if self.wm.name == "x11":
+            if cursor is None and not self.concealed:
+                # Layer Shell 不抢键盘焦点。鼠标静止时也要能感知 Ctrl / Alt。
+                keymap = Gdk.Keymap.get_for_display(self.surface.win.get_display())
+                if keymap:
+                    self._update_yield_key_from_state(keymap.get_modifier_state())
+            elif self.wm.name == "x11":
                 try:
                     gdk_win = self.surface.win.get_window()
                     display = Gdk.Display.get_default()
@@ -1615,42 +1627,18 @@ class CrossPetApp:
             self.hit_rects_at = now
 
             def on_rects(val: Any) -> None:
-                if isinstance(val, str):
-                    try:
-                        val = json.loads(val)
-                    except ValueError:
-                        return
-                if isinstance(val, list):
-                    rects: list[Rect] = []
-                    for item in val:
-                        if isinstance(item, list) and len(item) == 4:
-                            rects.append(Rect(float(item[0]), float(item[1]), float(item[2]), float(item[3])))
-                    self.hit_rects = rects
-                    self.surface.set_hit_rects(rects)
+                self.hit_rects = self.surface.update_hit_rects(val)
 
-            self.surface.js("hitRects()", on_rects)
+            self.surface.js("hitRects(true)", on_rects)
 
-        over = False
-        if cursor is not None and self.surface.rect.contains_point(cursor[0], cursor[1]):
-            z = self.surface.rect.w / max(1.0, self.page_size[0])
-            px = (cursor[0] - self.surface.rect.x) / z
-            py = (cursor[1] - self.surface.rect.y) / z
-            over = not self.hit_rects or any(r.contains_point(px, py) for r in self.hit_rects)
-        elif cursor is None:
-            if self.yielding and now - self._yield_started_at > 2.5:
-                over = False
-            else:
-                over = self.surface.pointer_over
-
-        self._set_yield(yield_next(self.yielding, over=over and bool(self.hit_rects), key=yield_key))
+        over, yielding = self.surface.hover_and_yield(cursor, yield_key)
+        self._set_yield(yielding)
         self.update_dock_hover(over and bool(self.hit_rects))
 
     def _set_yield(self, on: bool) -> None:
         if on == self.yielding:
             return
         self.yielding = on
-        if on:
-            self._yield_started_at = time.monotonic()
         self.surface.set_yielding(on)
         self.js(f"setYield({str(on).lower()})")
 

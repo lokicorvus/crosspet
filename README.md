@@ -156,8 +156,8 @@ cd crosspet
 
 以后**更新**进入源码目录运行 `./update.sh`，**卸载**运行 `./uninstall.sh`；详细依赖、快捷键绑定、窗口规则与压缩包更新方式见 [Linux 使用说明](docs/linux.md)。
 
-> **测试情况**：实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护。已在 **Arch Linux + Hyprland 真机**，以及 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
-> **还没测过**：Sway、Niri、i3 等其他窗口管理器，以及 Ubuntu、Fedora 等发行版尚未实测。
+> **测试情况**：实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护。真机实测 **Arch Linux + Hyprland**、**Fedora 44 KDE Plasma + Wayland**，另在 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
+> **还没测过**：Sway、Niri、i3 等其他窗口管理器，Fedora 的其他桌面环境及 Ubuntu 等发行版。
 
 ### 接入 AI 改了什么
 

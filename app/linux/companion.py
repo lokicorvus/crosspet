@@ -21,7 +21,6 @@ from .placement import (
     dock_side,
     place_window,
     tuck_x,
-    yield_next,
 )
 from .window import PetSurface
 
@@ -335,31 +334,12 @@ class Companion:
             def on_rects(val: Any) -> None:
                 if self.closed:
                     return
-                if isinstance(val, str):
-                    try:
-                        val = json.loads(val)
-                    except ValueError:
-                        return
-                if isinstance(val, list):
-                    rects: list[Rect] = []
-                    for item in val:
-                        if isinstance(item, list) and len(item) == 4:
-                            rects.append(Rect(float(item[0]), float(item[1]), float(item[2]), float(item[3])))
-                    self.hit_rects = rects
-                    self.surface.set_hit_rects(rects)
+                self.hit_rects = self.surface.update_hit_rects(val)
 
-            self.surface.js("hitRects()", on_rects)
+            self.surface.js("hitRects(true)", on_rects)
 
-        over = False
-        if cursor is not None and self.surface.rect.contains_point(cursor[0], cursor[1]):
-            z = self.surface.rect.w / max(1.0, self.page_size[0])
-            px = (cursor[0] - self.surface.rect.x) / z
-            py = (cursor[1] - self.surface.rect.y) / z
-            over = not self.hit_rects or any(r.contains_point(px, py) for r in self.hit_rects)
-        elif cursor is None:
-            over = self.surface.pointer_over
-
-        self._set_yield(yield_next(self.yielding, over=over and bool(self.hit_rects), key=yield_key))
+        over, yielding = self.surface.hover_and_yield(cursor, yield_key)
+        self._set_yield(yielding)
         self.update_dock_hover(over and bool(self.hit_rects))
 
     def _set_yield(self, on: bool) -> None:

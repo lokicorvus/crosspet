@@ -565,13 +565,51 @@ function setAuraMode(mode) {
 // 点到后面的窗口（窗口比桌宠大，是给动作、气泡留的空间）
 // 外壳调：让开（变透明，外壳同时让鼠标穿过窗口）/ 回来
 function setYield(on) { document.documentElement.classList.toggle('yield', !!on) }
-function hitRects() {
-  const out = []
+// Linux 把这些横条交给窗口管理器做输入区域。只缓存当前立绘，避免每次问鼠标位置都读像素。
+let spriteMask = null
+function spriteHitRects() {
+  const b = shownRect()
+  if (!b || !active.complete) return null
+  const w = Math.round(b.width), h = Math.round(b.height)
+  if (!w || !h || w * h > 1000000) return null
+  const key = [active.src, w, h].join('|')
+  if (spriteMask?.key !== key) {
+    spriteMask = { key, rows: null }
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = w; canvas.height = h
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(active, 0, 0, w, h)
+      const pixels = ctx.getImageData(0, 0, w, h).data
+      const rows = []
+      for (let y = 0; y < h; y++) {
+        let start = -1
+        for (let x = 0; x <= w; x++) {
+          if (x < w && pixels[(y * w + x) * 4 + 3] >= 16) {
+            if (start < 0) start = x
+          } else if (start >= 0) {
+            rows.push([start, y, x - start])
+            if (rows.length > 4096) return null  // 过于碎片化的自定义立绘退回矩形
+            start = -1
+          }
+        }
+      }
+      if (rows.length) spriteMask.rows = rows
+    } catch { /* 图片不可读时仍能拖动和打开菜单 */ }
+  }
+  const left = Math.round(b.left), top = Math.round(b.top)
+  return spriteMask.rows?.map(([x, y, width]) => [left + x, top + y, width, 1]) || null
+}
+function hitRects(byAlpha = false) {
+  const mask = byAlpha && spriteHitRects()
+  const out = mask || []
   if (tucked) {   // 缩在边上：只有露出来的那截能点 / 能让她探出来
+    if (mask) return JSON.stringify(mask)
     const b = shownRect()
     return JSON.stringify(b ? [[b.left - 4, b.top - 4, b.width + 8, b.height + 8].map(Math.round)] : [])
   }
   for (const id of ['body', 'bubble', 'caption', 'quota', 'newsCard', 'packGift']) {
+    if (mask && id === 'body') continue
     const el = $(id)
     if (!el || (id === 'bubble' && el.classList.contains('hide')) || el.classList.contains('hidden')) continue
     const cs = getComputedStyle(el)
@@ -1592,6 +1630,8 @@ function applyFxRate() {
   const suspended = hidden || !timedEffects.length
   const fps = suspended ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
+  // Linux 的透明窗口还需要停下持续重绘的 CSS 循环，睡着时也保留低帧率的 zZz。
+  document.documentElement.classList.toggle('fx-resting', fxResting)
   document.documentElement.classList.toggle('frozen', pageHidden)
   if (fps === fxFps && (fps === 0 || fxClock)) return
   // 停过表（藏起来、闲着歇了）再开：从停下时的那一帧接着走，不一下子跳过停着的那段
