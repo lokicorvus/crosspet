@@ -708,6 +708,7 @@ globalThis.EN =
 "插件": "Plugins",
 "社区插件": "Community plugins",
 "插件列表": "Plugin list",
+"打开目录": "Open folder",
 "启用后才运行；最多同时启用 8 个": "Runs only when enabled; up to 8 at a time",
 "刷新": "Refresh",
 "还没有插件。把插件放进 plugins 目录里，再点「刷新」": "No plugins yet. Drop a plugin into the plugins folder, then hit Refresh.",

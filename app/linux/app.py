@@ -3882,6 +3882,10 @@ class CrossPetApp:
                 self._open_external("https://gemini-resets.com")
             elif name == "openData":
                 self._open_external(str(self.root))
+            elif name == "openPlugins":
+                d = self.plugin_host.dir          # plugins.py:35：app.root / "plugins"
+                d.mkdir(parents=True, exist_ok=True)
+                self._open_external(str(d))
             elif name == "openReleases":
                 self._open_external(f"https://github.com/{self.REPO_SLUG}/releases")
             elif name == "devConsole":

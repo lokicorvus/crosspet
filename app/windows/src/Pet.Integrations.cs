@@ -355,6 +355,7 @@ namespace CrossPet
                         case "openCodexResets": Open("https://codex-resets.com"); break;
                         case "openGeminiResets": Open("https://gemini-resets.com"); break;
                         case "openData": Open(Store.Data); break;
+                        case "openPlugins": Directory.CreateDirectory(PluginsDir); Open(PluginsDir); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;
                     }

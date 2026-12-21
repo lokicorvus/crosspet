@@ -336,6 +336,10 @@ extension App {
             case "openCodexResets": NSWorkspace.shared.open(URL(string: "https://codex-resets.com")!)
             case "openGeminiResets": NSWorkspace.shared.open(URL(string: "https://gemini-resets.com")!)
             case "openData": NSWorkspace.shared.open(root)
+            case "openPlugins":
+                let dir = root.appendingPathComponent("plugins", isDirectory: true)
+                try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+                NSWorkspace.shared.open(dir)
             case "openReleases": NSWorkspace.shared.open(URL(string: "https://github.com/lokicorvus/crosspet/releases")!)
             case "devConsole": openDevConsole()
             default: break
