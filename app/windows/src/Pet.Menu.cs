@@ -68,7 +68,7 @@ namespace CrossPet
             }
             if ((CodexResets && current == "gpt") || (GeminiResets && current == "gemini")) menu.Items.Add(Item("会重置吗？", () => Js("askReset()")));
             Sep();
-            // 右键直接换（用户要回来的）：一项一套，有别的衣服（皮肤）的角色展开成几项：「DeepSeek · 女仆装」「DeepSeek · Claude 卫衣」。
+            // 右键直接换：有别的衣服（皮肤）的角色收进二级子菜单，没皮肤的角色直接点换
             // 最下面「看图选…」打开角色窗口（卡片墙）
             if (Characters().Count > 1)
             {
@@ -80,8 +80,10 @@ namespace CrossPet
                     {
                         var worn = Store.Skins != null && Store.Skins.TryGetValue(id, out var w) ? w as string ?? "" : "";
                         var baseName = Store.BaseOutfit.TryGetValue(id, out var bo) && bo != null ? bo : "原版";
-                        switchTo.DropDownItems.Add(Item($"{name} · {baseName}", () => { PickedByHand(); Wear(cid, ""); SwitchTo(cid, "skin", ""); }, cid == current && worn == ""));
-                        foreach (var (sid, sname) in skins) { var k = sid; switchTo.DropDownItems.Add(Item($"{name} · {sname}", () => { PickedByHand(); Wear(cid, k); SwitchTo(cid, "skin", k); }, cid == current && worn == k)); }
+                        var charMenu = new Forms.ToolStripMenuItem(name) { Checked = cid == current };
+                        charMenu.DropDownItems.Add(Item(baseName, () => { PickedByHand(); Wear(cid, ""); SwitchTo(cid, "skin", ""); }, cid == current && worn == ""));
+                        foreach (var (sid, sname) in skins) { var k = sid; charMenu.DropDownItems.Add(Item(sname, () => { PickedByHand(); Wear(cid, k); SwitchTo(cid, "skin", k); }, cid == current && worn == k)); }
+                        switchTo.DropDownItems.Add(charMenu);
                     }
                     else switchTo.DropDownItems.Add(Item(name, () => { PickedByHand(); SwitchTo(cid, "manual", "menu"); }, cid == current));
                 }

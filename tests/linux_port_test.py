@@ -1402,6 +1402,95 @@ class V142SyncTests(unittest.TestCase):
             labels_shown = [i.label for i in menu_shown.items]
             self.assertIn("暂时隐藏", labels_shown)
 
+    def test_switch_character_menu_groups_outfits_into_submenus(self):
+        from app.linux import app as linux_app
+
+        class _StubItem:
+            def __init__(self, label=""):
+                self.label = label
+                self.callbacks = []
+                self.submenu = None
+                self.active = False
+                self.sensitive = True
+
+            def connect(self, _sig, cb):
+                self.callbacks.append(cb)
+
+            def set_sensitive(self, v):
+                self.sensitive = bool(v)
+
+            def set_active(self, v):
+                self.active = bool(v)
+
+            def get_label(self):
+                return self.label
+
+            def set_label(self, label):
+                self.label = label
+
+            def set_submenu(self, menu):
+                self.submenu = menu
+
+            def get_submenu(self):
+                return self.submenu
+
+        class _StubMenu:
+            def __init__(self):
+                self.items = []
+
+            def append(self, item):
+                self.items.append(item)
+
+            def get_children(self):
+                return self.items
+
+        class _StubGtk:
+            Menu = _StubMenu
+            MenuItem = _StubItem
+            CheckMenuItem = _StubItem
+            SeparatorMenuItem = lambda: _StubItem("---")
+
+        inst = object.__new__(linux_app.CrossPetApp)
+        inst.ready = True
+        inst.wm = type("W", (), {"name": "wayland"})()
+        inst.surface = type("S", (), {"hidden": False})()
+        inst.tray = None
+        inst.user_hidden = False
+        inst.hidden_for_fullscreen = False
+        inst.fullscreen_override = False
+        inst.screens_asleep = False
+        inst.was_away = False
+        inst.companions = {}
+        inst.latest_release = None
+        inst.egg_allowed = True
+        inst.page_gathering = False
+        inst.character_ids = ["gpt", "deepseek"]
+        inst.current_id = "deepseek"
+        inst.display_names = {"gpt": "GPT", "deepseek": "DeepSeek"}
+        inst.skin_choices = {"deepseek": [("deepseek-hoodie", "卫衣")]}
+        inst.base_outfit = {"deepseek": "女仆装"}
+        inst.config = mock.Mock()
+        inst.config.get_bool = mock.Mock(return_value=False)
+        inst.config.get_str = mock.Mock(return_value="p")
+        inst.config.get_dict = mock.Mock(return_value={"deepseek": "deepseek-hoodie"})
+        inst.js = lambda _c, _cb=None: None
+
+        with (
+            mock.patch.object(linux_app, "Gtk", _StubGtk),
+            mock.patch.object(linux_app.lang, "current", return_value="zh-Hans"),
+        ):
+            menu = inst.build_menu()
+        sw_item = next(i for i in menu.items if i.label == "换角色")
+        entries = sw_item.submenu.items
+        gpt_item = next(i for i in entries if i.label == "GPT")
+        ds_item = next(i for i in entries if i.label == "DeepSeek")
+        self.assertIsNone(gpt_item.submenu)
+        self.assertFalse(gpt_item.active)
+        self.assertIsNotNone(ds_item.submenu)
+        self.assertTrue(ds_item.active)
+        self.assertEqual([i.label for i in ds_item.submenu.items], ["女仆装", "卫衣"])
+        self.assertEqual([i.active for i in ds_item.submenu.items], [False, True])
+
     def test_companion_swap_passes_quiet_true(self):
         from app.linux import companion as linux_companion
 
