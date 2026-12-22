@@ -608,6 +608,25 @@ class DeepSeekPatchTests(unittest.TestCase):
             integrate.deepseek(install)
         return out.getvalue()
 
+    def test_fresh_profile_with_empty_array_stays_readable(self):
+        # Harness 新建的 cordis.patch.yml 是几行注释加一个 []：直接在后面接条目，整个文件读不了，Harness 启动不了
+        fresh = '# Your patch layer\n[]\n'
+        broken = fresh + integrate.DSH_BLOCK   # 1.4.4 及以前写坏的，再点一次接入要能修好
+        for before in (fresh, broken):
+            self.patch.write_text(before, encoding='utf-8')
+            self.run_dsh(True)
+            text = self.patch.read_text(encoding='utf-8')
+            self.assertNotIn('[]', text)
+            self.assertEqual(text.count('- id: crosspet'), 1)
+            self.run_dsh(False)
+            self.assertEqual(self.patch.read_text(encoding='utf-8'), fresh)
+
+    def test_empty_array_inside_user_config_is_kept(self):
+        mine = "- id: x\n  config:\n    list:\n      []\n"
+        self.patch.write_text(mine, encoding='utf-8')
+        self.run_dsh(True)
+        self.assertIn(mine, self.patch.read_text(encoding='utf-8'))
+
     def test_install_never_writes_an_invalid_plugin_version(self):
         # package.json 的版本号写错，Harness 装别的插件时会被拦住（1.3.8-beta.2 的 "1.3.8.1"）
         self.run_dsh(True)

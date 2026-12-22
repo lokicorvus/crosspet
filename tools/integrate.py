@@ -642,6 +642,13 @@ def dsh_ensure_yaml_array(text: str) -> str:
     return (text.rstrip("\n") + "\n[]\n") if text.strip() else "[]\n"
 
 
+def dsh_drop_empty_array(text: str) -> str:
+    """Harness 新建的 cordis.patch.yml 里有一行 []（空列表）。后面再加条目时要先去掉它，不然整个文件读不了，Harness 启动不了"""
+    if [l.strip() for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")] != ["[]"]:
+        return text
+    return "\n".join(l for l in text.splitlines() if l.strip() != "[]").rstrip("\n") + "\n"
+
+
 def make_link(link: Path, target: Path) -> None:
     """macOS 用软链接；Windows 建软链接要管理员或开发者模式，改用不需要权限的目录联接（junction）。"""
     if os.name == "nt":
@@ -728,9 +735,7 @@ def deepseek(install: bool) -> None:
                     bundles.append(DSH_PLUGIN_NAME)
                 if extra:
                     # 迁移到 bundle 时将用户在旧 - insert 块里写的 config 保留为顶层 id-targeted override（#55）
-                    non_comment = [l.strip() for l in patch.splitlines() if l.strip() and not l.lstrip().startswith("#")]
-                    if non_comment == ["[]"]:
-                        patch = "\n".join(l for l in patch.splitlines() if l.strip() != "[]").rstrip("\n")
+                    patch = dsh_drop_empty_array(patch)
                     override_lines = ["- id: crosspet"] + [
                         (l[4:] if l.startswith("    ") else l.lstrip()) if l.strip() else ""
                         for l in extra
@@ -743,7 +748,7 @@ def deepseek(install: bool) -> None:
                     write_patch = patch != orig_patch
             else:
                 block = DSH_BLOCK.replace(DSH_BLOCK_END, "".join(l + "\n" for l in extra) + DSH_BLOCK_END) if extra else DSH_BLOCK
-                patch = patch.rstrip("\n") + "\n" + block
+                patch = dsh_drop_empty_array(patch).rstrip("\n") + "\n" + block
                 kept_extra = bool(extra)
                 write_patch = True
         else:
@@ -756,6 +761,7 @@ def deepseek(install: bool) -> None:
                     patch = dsh_ensure_yaml_array(patch)
                     write_patch = patch != orig_patch
             else:
+                patch = dsh_ensure_yaml_array(patch)   # 接入时去掉的 [] 放回去；空的、只剩注释的文件 Harness 也读不了
                 write_patch = True
         backup(pkg_path)
         save_json(pkg_path, pkg)

@@ -14,6 +14,7 @@
     "lib/index.js",
     "lib/balance.js",
     "lib/atomic.js",
+    "lib/shared.js",
     "lib/web.js",
     "cordis.patch.yml"
   ],

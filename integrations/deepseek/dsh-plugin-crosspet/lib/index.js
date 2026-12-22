@@ -5,13 +5,14 @@
 // - 每 1 分钟查一次余额（发消息、一轮结束时也查，30 秒内只查一次）（有 API Key 用 Key；没有就用 Harness 里登录的账号），写 <状态目录>/deepseek-quota.json
 // - 跟着 AI 出现：Harness 启动、新会话、发消息时，桌宠没开着就把它打开（用户从菜单退出后到 Harness 重开前不管；在设置 / 插件配置 autostart: false 里关掉了也不管）
 // 状态目录默认 /tmp/crosspet，可在插件配置里改 stateDir。插件只观察，不改变 DeepSeek 的任何行为。
-import { appendFile, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
+import { appendFile, mkdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { homedir } from "node:os";
 import { lowThresholds, summarize } from "./balance.js";
 import { writeAtomic } from "./atomic.js";
+import { keepOtherQuota, mergeSessions, processAlive, readObject, withLock } from "./shared.js";
 import {
   FOCUS_PATH,
   FOCUS_STALE_SEC,
@@ -121,8 +122,17 @@ export function apply(ctx, config = {}) {
   // 同一个文件的写入按先后排队：不排队时两次写入同时进行、谁最后改名落盘不一定，
   // 比如一轮开头写的「听」可能晚于换模型后的收尾落盘，把她盖回「听」（测试里约七次一次）
   const queues = new Map();
-  function writeJson(file, data) {
-    const next = (queues.get(file) || Promise.resolve()).catch(() => {}).then(() => writeNow(file, data));
+  const writeJson = (file, data) => queue(file, () => writeNow(file, data));
+  // 桌面版和 dsh web 会写同一份：锁住、读出来、改自己的那部分再写。change(现在的内容) 返回新内容，undefined = 不写
+  const updateJson = (file, change) => queue(file, async () => {
+    await mkdir(dir, { recursive: true });
+    await withLock(join(dir, `.${file}.dsh-lock`), async () => {
+      const data = await change(await readObject(join(dir, file)));
+      if (data !== undefined) await writeNow(file, data);
+    });
+  });
+  function queue(file, work) {
+    const next = (queues.get(file) || Promise.resolve()).catch(() => {}).then(work);
     queues.set(file, next);
     next.finally(() => { if (queues.get(file) === next) queues.delete(file) }).catch(() => {});
     return next;
@@ -234,7 +244,7 @@ export function apply(ctx, config = {}) {
       : join(homedir(), "Library", "Application Support", "CrossPet");
 
   // ---- 事件记录（反馈「AI 干活时她没反应」用）：数据目录 events/deepseek.jsonl，格式和 crosspet-hook.py 一样（见 docs/架构.md「记录」）。
-  // 只记事件名、工具名、结果，不记消息和工具参数；只留最近 200 行。插件只有一个进程，按顺序排队写就行
+  // 只记事件名、工具名、结果，不记消息和工具参数；只留最近 200 行。每个 Harness 自己按顺序排队写
   const petDir = config.dataDir || (process.env.CROSSPET_DATA_DIR ? data : appData);
   const ledgerDir = join(petDir, "events");
   let ledgerChain = Promise.resolve();
@@ -351,23 +361,24 @@ export function apply(ctx, config = {}) {
   // 一轮开始 / 调工具 / 工具结果 / 请求授权 / 一轮结束都有。子任务（subagent）的会话不算单独的对话
   const perChar = {};      // 角色 → {会话id: 状态}
   const turnTools = {};    // 会话id → 这一轮用了几次工具
-  let sessionsDirty = new Set(), sessionsTimer = null;
+  let sessionsDirty = {}, sessionsTimer = null;   // 角色 → {会话id: 状态，null = 删掉}，等着写盘的
   function noteSession(session, pose, ev) {
     const header = session?.header;
     if (!session?.id || header?.origin === "subagent" || header?.parentSession !== undefined) return;
     let who = ID;
     try { const r = session.requestContext?.(); if (r?.provider || r?.model) who = characterFor(r.provider, r.model, custom, petDir); } catch {}
     const now = Date.now() / 1000;
-    for (const [c, map] of Object.entries(perChar)) if (c !== who && map[session.id]) { delete map[session.id]; sessionsDirty.add(c); }   // 中途换了模型
+    for (const [c, map] of Object.entries(perChar)) if (c !== who && map[session.id]) { delete map[session.id]; (sessionsDirty[c] ??= {})[session.id] = null; }   // 中途换了模型
     const map = (perChar[who] ??= {});
     map[session.id] = { pose, event: ev, ts: now, source: CLIENT, client: CLIENT };
     for (const [k, v] of Object.entries(map)) if (now - v.ts > 600) delete map[k];
-    sessionsDirty.add(who);
+    (sessionsDirty[who] ??= {})[session.id] = map[session.id];
     // 合并 0.2 秒内的连续事件再写盘
     sessionsTimer ??= setTimeout(() => {
       sessionsTimer = null;
-      for (const c of sessionsDirty) writeJson(`${c}-sessions.json`, perChar[c] || {}).catch(() => {});
-      sessionsDirty = new Set();
+      for (const [c, changes] of Object.entries(sessionsDirty))
+        updateJson(`${c}-sessions.json`, (old) => mergeSessions(old, changes, perChar[c] || {}, Date.now() / 1000)).catch(() => {});
+      sessionsDirty = {};
     }, 200);
   }
   function sessionPose(session, event) {
@@ -435,15 +446,7 @@ export function apply(ctx, config = {}) {
       ts: nowSec,
     };
     const file = `${ID}-web-focus.json`;
-    const next = (queues.get(file) || Promise.resolve()).catch(() => {}).then(async () => {
-      let existing = null;
-      try { existing = JSON.parse(await readFile(join(dir, file), "utf8")); } catch {}
-      const merged = mergeFocusState(existing, process.pid, entry, nowSec);
-      await writeNow(file, merged);
-    }).catch(() => {});
-    queues.set(file, next);
-    next.finally(() => { if (queues.get(file) === next) queues.delete(file); }).catch(() => {});
-    return next;
+    return updateJson(file, (existing) => mergeFocusState(existing, process.pid, entry, nowSec)).catch(() => {});
   }
   function scheduleFocus(delayMs = 150) {
     if (focusTimer) return;
@@ -575,10 +578,15 @@ export function apply(ctx, config = {}) {
   const OFFICIAL = new Set(["deepseek-account", "deepseek-official",
     ...(Array.isArray(config.officialProviders) ? config.officialProviders.filter((p) => typeof p === "string" && p) : [])]);
   let lastQuota = null;
+  // pid：哪个 Harness 写的。桌面版登录了、网页版没登录时，网页版不能把余额盖成「请登录」
+  const writeQuota = (q) => updateJson(`${ID}-quota.json`, async (old) => {
+    const ageSec = await stat(join(dir, `${ID}-quota.json`)).then((s) => (Date.now() - s.mtimeMs) / 1000, () => Infinity);
+    return keepOtherQuota(old, q, { pid: process.pid, ageSec, alive: processAlive }) ? undefined : { ...q, pid: process.pid };
+  }).catch(() => {});
   function publishQuota() {
     // hidden：查没查到都写成空时，看得出是这条规矩藏的（#55：以前分不清是没查到还是故意不显示）
-    if (provider && !OFFICIAL.has(provider)) return writeJson(`${ID}-quota.json`, { text: "", low: false, hidden: "provider", provider }).catch(() => {});
-    if (lastQuota) return writeJson(`${ID}-quota.json`, lastQuota).catch(() => {});
+    if (provider && !OFFICIAL.has(provider)) return writeQuota({ text: "", low: false, hidden: "provider", provider });
+    if (lastQuota) return writeQuota(lastQuota);
     return Promise.resolve();
   }
   const setQuota = (q) => { lastQuota = q; return publishQuota(); };
@@ -638,7 +646,7 @@ export function apply(ctx, config = {}) {
       if (byKey === "ok" || byAccount === "ok") return;
       if (byKey === "no-key" && ["no-account", "not-signed-in"].includes(byAccount)) {
         // 两样都没有：名牌上说清楚怎么办，别一声不吭
-        await setQuota({ text: "余额：请在 Harness 登录账号或填 API Key", low: false });
+        await setQuota({ text: "余额：请在 Harness 登录账号或填 API Key", low: false, missing: "credentials" });
         return;
       }
       ctx.logger?.warn?.(`crosspet: 查余额失败（API Key：${byKey}，账号：${byAccount}）`);

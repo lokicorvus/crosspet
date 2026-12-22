@@ -335,7 +335,7 @@ namespace CrossPet
             if (target.IndexOfAny(System.IO.Path.GetInvalidPathChars()) >= 0) return int.MaxValue;
             if (LooksLikeSetupOrUninstall(label) || LooksLikeSetupOrUninstall(target) || LooksLikeSetupOrUninstall(arguments))
                 return int.MaxValue;
-            var fileName = System.IO.Path.GetFileName(target).ToLowerInvariant();
+            var fileName = target.Substring(target.LastIndexOfAny(new[] { '\\', '/' }) + 1).ToLowerInvariant();   // 不用 Path：测试也在 macOS 上跑
             if (IsBrowser(fileName)) return int.MaxValue;
             var normLabel = NormalizeName(label);
             if (!normLabel.StartsWith("deepseekharness", StringComparison.Ordinal)) return int.MaxValue;
