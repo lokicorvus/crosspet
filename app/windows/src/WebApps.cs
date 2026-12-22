@@ -349,6 +349,8 @@ namespace CrossPet
                 return int.MaxValue;
             }
             var ext = System.IO.Path.GetExtension(fileName);
+            // 叫「DeepSeek Harness」的 .exe 是桌面版，不能当成网页版来启动
+            if (ext == ".exe" && normLabel != "deepseekharnessweb") return int.MaxValue;
             if (LauncherScriptExts.Contains(ext) && (normLabel == "deepseekharness" || normLabel == "deepseekharnessweb"))
                 return 1;
             return int.MaxValue;

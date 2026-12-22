@@ -728,6 +728,7 @@ static class Program
                 && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Users\u\AppData\Roaming\npm\dsh.cmd", "--profile web --port 8877", "id-2") == 0
                 && WebApps.MatchLauncherRank("DeepSeek-Harness", @"H:\scripts\start-dsh.bat", "", "id-3") == 1
                 && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "--app=http://127.0.0.1:3080", "id-4") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Users\u\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe", "", "id-8") == int.MaxValue
                 && WebApps.MatchLauncherRank("DeepSeek Harness Uninstall", @"H:\dsh\unins000.exe", "", "id-5") == int.MaxValue
                 && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Windows\System32\cmd.exe", "/c echo hi", "id-6") == int.MaxValue
                 && WebApps.MatchLauncherRank("Other App", @"H:\nodejs\npx.cmd", "@deepseek-ai/dsh web", "id-7") == int.MaxValue);

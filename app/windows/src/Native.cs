@@ -295,6 +295,54 @@ namespace CrossPet
             return false;
         }
 
+        /// <summary>在一个浏览器窗口的标签栏里找最像的标签页；tabs = 一共读到几个标签</summary>
+        static (System.Windows.Automation.AutomationElement tab, int rank, int tabs) FindTab(IntPtr hwnd, string expectedTitle, long budgetMs)
+        {
+            const int MaxDepth = 14, MaxVisited = 1000;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            System.Windows.Automation.AutomationElement best = null;
+            int bestRank = int.MaxValue, tabs = 0, visited = 0;
+            System.Windows.Automation.AutomationElement root;
+            try { root = System.Windows.Automation.AutomationElement.FromHandle(hwnd); }
+            catch { root = null; }
+            if (root == null) return (null, bestRank, 0);
+            var walker = System.Windows.Automation.TreeWalker.ControlViewWalker;
+            var q = new System.Collections.Generic.Queue<(System.Windows.Automation.AutomationElement el, int depth)>();
+            q.Enqueue((root, 0));
+            while (q.Count > 0 && visited < MaxVisited && sw.ElapsedMilliseconds < budgetMs)
+            {
+                var (el, depth) = q.Dequeue();
+                visited++;
+                System.Windows.Automation.ControlType ct;
+                try { ct = el.Current.ControlType; }
+                catch { continue; }
+                // 严禁深入网页 DOM（Document），仅遍历浏览器壳层与标签栏（兼容顶部与垂直标签栏）
+                if (ct == System.Windows.Automation.ControlType.Document) continue;
+                if (ct == System.Windows.Automation.ControlType.TabItem)
+                {
+                    string name;
+                    try { name = el.Current.Name; }
+                    catch { continue; }
+                    tabs++;
+                    int rank = WebApps.MatchTabTitleRank(name, expectedTitle);
+                    if (rank < bestRank) { bestRank = rank; best = el; }
+                    if (bestRank == 0) break;
+                    continue;
+                }
+                if (depth >= MaxDepth) continue;
+                System.Windows.Automation.AutomationElement child = null;
+                try { child = walker.GetFirstChild(el); }
+                catch { }
+                while (child != null && visited + q.Count < MaxVisited)
+                {
+                    q.Enqueue((child, depth + 1));
+                    try { child = walker.GetNextSibling(child); }
+                    catch { child = null; }
+                }
+            }
+            return (best, bestRank, tabs);
+        }
+
         /// <summary>
         /// 通过 Windows UI Automation 扫描浏览器标签栏（剪枝 Document 跳过网页 DOM），
         /// 找到已打开的 DeepSeek Harness 后台标签页并直接切换选中，返回所在浏览器窗口句柄。
@@ -305,65 +353,38 @@ namespace CrossPet
             var windows = EnumBrowserWindows(browsers);
             if (windows.Count == 0) return IntPtr.Zero;
 
-            var sw = System.Diagnostics.Stopwatch.StartNew();
-            const long BudgetMs = 800;
-            const int MaxDepth = 14;
-            const int MaxVisitedPerWindow = 1000;
-
             IntPtr bestHwnd = IntPtr.Zero;
             System.Windows.Automation.AutomationElement bestTab = null;
             int bestRank = int.MaxValue;
-            var walker = System.Windows.Automation.TreeWalker.ControlViewWalker;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            const long BudgetMs = 800;
+            var folded = new System.Collections.Generic.List<IntPtr>();   // 最小化着、一个标签都读不到的窗口
 
             foreach (var hwnd in windows)
             {
                 if (sw.ElapsedMilliseconds >= BudgetMs) break;
-                System.Windows.Automation.AutomationElement root;
-                try { root = System.Windows.Automation.AutomationElement.FromHandle(hwnd); }
-                catch { continue; }
-                if (root == null) continue;
-
-                var q = new System.Collections.Generic.Queue<(System.Windows.Automation.AutomationElement el, int depth)>();
-                q.Enqueue((root, 0));
-                int visited = 0;
-
-                while (q.Count > 0 && visited < MaxVisitedPerWindow && sw.ElapsedMilliseconds < BudgetMs)
-                {
-                    var (el, depth) = q.Dequeue();
-                    visited++;
-                    System.Windows.Automation.ControlType ct;
-                    try { ct = el.Current.ControlType; }
-                    catch { continue; }
-                    // 严禁深入网页 DOM（Document），仅遍历浏览器壳层与标签栏（兼容顶部与垂直标签栏）
-                    if (ct == System.Windows.Automation.ControlType.Document) continue;
-                    if (ct == System.Windows.Automation.ControlType.TabItem)
-                    {
-                        string name;
-                        try { name = el.Current.Name; }
-                        catch { continue; }
-                        int rank = WebApps.MatchTabTitleRank(name, expectedTitle);
-                        if (rank < bestRank)
-                        {
-                            bestRank = rank;
-                            bestHwnd = hwnd;
-                            bestTab = el;
-                            if (bestRank == 0) break;
-                        }
-                        continue;
-                    }
-                    if (depth >= MaxDepth) continue;
-                    System.Windows.Automation.AutomationElement child = null;
-                    try { child = walker.GetFirstChild(el); }
-                    catch { }
-                    while (child != null && visited + q.Count < MaxVisitedPerWindow)
-                    {
-                        q.Enqueue((child, depth + 1));
-                        try { child = walker.GetNextSibling(child); }
-                        catch { child = null; }
-                    }
-                }
+                var (tab, rank, tabs) = FindTab(hwnd, expectedTitle, BudgetMs - sw.ElapsedMilliseconds);
+                if (tabs == 0 && IsIconic(hwnd)) folded.Add(hwnd);
+                if (rank < bestRank) { bestRank = rank; bestHwnd = hwnd; bestTab = tab; }
                 if (bestRank == 0) break;
             }
+
+            // Edge 最小化时不交出标签栏，读不到就会又开一个页面。还原了再找，没有就收回去
+            if (bestTab == null)
+                foreach (var hwnd in folded)
+                {
+                    ShowWindowAsync(hwnd, 9);   // SW_RESTORE
+                    int seen = 0;
+                    for (int i = 0; i < 10 && bestTab == null; i++)
+                    {
+                        System.Threading.Thread.Sleep(100);
+                        var (tab, rank, tabs) = FindTab(hwnd, expectedTitle, 400);
+                        if (tab != null) { bestRank = rank; bestHwnd = hwnd; bestTab = tab; }
+                        else if (tabs > 0 && ++seen >= 2) break;   // 标签栏出来了，里面确实没有
+                    }
+                    if (bestTab != null) break;
+                    ShowWindowAsync(hwnd, 7);   // SW_SHOWMINNOACTIVE
+                }
 
             if (bestTab == null || bestHwnd == IntPtr.Zero) return IntPtr.Zero;
             if (TrySelectTabElement(bestTab)) return bestHwnd;

@@ -25,6 +25,13 @@ namespace CrossPet
             window = new Window { Title = Lang.T("CrossPet 卡册") + (test ? " · " + Lang.T("测试模式") : ""), Width = 960, Height = WindowSize.FitHeight(700), MinWidth = 720, MinHeight = 520, Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x15, 0x13, 0x1a)), Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
             window.StateChanged += (_, __) => ShowingChanged?.Invoke();
             window.Activated += (_, __) => ShowingChanged?.Invoke();   // 前台钩子不报自己的窗口，切回卡册要自己说
+            // 选图片的窗口关掉后，键盘焦点停在外层窗口，网页收不到 Esc：交回给网页（会落在它原来的焦点上）
+            window.Activated += (_, __) => window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(() =>
+            {
+                if (!window.IsActive || web.CoreWebView2 == null) return;
+                System.Windows.Input.Keyboard.ClearFocus();
+                web.Focus();
+            }));
             WebWindow.Attach(window, web, env, "cards.html", json =>
             {
                 if (Store.Json.DeserializeObject(json) is Dictionary<string, object> msg)

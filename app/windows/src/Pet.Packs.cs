@@ -113,6 +113,7 @@ namespace CrossPet
             string end;
             try { end = await run; } catch (Exception e) { Store.Log($"{(req.Kind == "cards" ? "弹包" : "皮肤包")} {req.Id} 出错: {e.Message}"); end = "install"; }
             if (packJobs.TryGetValue(kind, out var now) && now.cancel == job.Item2) packJobs.Remove(kind);
+            if (kind == "cards" && cardsFolderError == "busy" && !packJobs.ContainsKey(kind)) { cardsFolderError = null; PushSettings(); }   // 下完了，「下完再换」不用再挂着
             // 排在刚才那些进度后面报，顺序才对
             _ = ui.BeginInvoke(new Action(() =>
             {

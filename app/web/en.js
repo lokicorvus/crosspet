@@ -525,6 +525,7 @@ globalThis.EN =
 "工作状态 + 余额": "Activity and balance",
 "工作状态 + 余额（桌面版 / Web 版）": "Activity and balance (desktop / web)",
 "DeepSeek Harness Web 没在运行，先启动 dsh web": "DeepSeek Harness Web isn't running — start dsh web first",
+"网页打开了。要是让你认证，就用 dsh web 窗口里那条网址打开": "Page opened. If it asks you to authenticate, use the URL printed by dsh web.",
 "正在启动 DeepSeek Harness Web…": "Starting DeepSeek Harness Web…",
 "DeepSeek Harness Web 正在启动中，稍等一下…": "DeepSeek Harness Web is starting, hang on…",
 "桌面版和命令行都有效": "Works with both desktop and CLI",

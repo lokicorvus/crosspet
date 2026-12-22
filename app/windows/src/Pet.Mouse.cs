@@ -133,6 +133,7 @@ namespace CrossPet
                     if (!string.IsNullOrEmpty(targetUrl))
                     {
                         Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true });
+                        notify("say('网页打开了。要是让你认证，就用 dsh web 窗口里那条网址打开')");   // 那条网址带令牌，我们不存
                         return true;
                     }
                     return false;
