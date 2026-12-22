@@ -809,6 +809,53 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
         self.assertIn('antigravity-cli', out.getvalue())
         self.assertFalse(integrate.has_antigravity())
 
+    def t3_instance(self, name, root=None):
+        d = (root or self.home / '.t3') / 'userdata/providers/antigravity' / name
+        d.mkdir(parents=True)
+        return d / 'config/hooks.json'
+
+    def run_quiet(self, install):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            integrate.antigravity(install)
+        return out.getvalue()
+
+    def test_t3_code_instances_get_hooks_too(self):
+        """T3 Code 给每个 Antigravity 实例单独的配置目录，不读 ~/.gemini（#88）"""
+        (self.gemini_dir / 'antigravity').mkdir(parents=True)
+        a, b = self.t3_instance('aaa'), self.t3_instance('bbb')
+        a.parent.mkdir()
+        a.write_text(json.dumps({'mine': {'Stop': []}}), encoding='utf-8')
+        with mock.patch.dict(os.environ, {'T3CODE_HOME': ''}):
+            self.run_quiet(True)
+            ours = json.loads(self.hooks.read_text(encoding='utf-8'))['crosspet']
+            for f in (a, b):
+                self.assertEqual(json.loads(f.read_text(encoding='utf-8'))['crosspet'], ours)
+            self.run_quiet(False)
+            self.assertEqual(json.loads(a.read_text(encoding='utf-8')), {'mine': {'Stop': []}})
+            self.assertFalse(integrate.has_antigravity())
+
+    def test_t3_code_only_with_custom_home(self):
+        """只装了 T3 Code、数据目录挪过：照样能接，不凭空建 ~/.gemini"""
+        root = self.home / 'elsewhere'
+        f = self.t3_instance('ccc', root)
+        with mock.patch.dict(os.environ, {'T3CODE_HOME': str(root)}):
+            self.run_quiet(True)
+            self.assertIn('crosspet', json.loads(f.read_text(encoding='utf-8')))
+            self.assertIn('antigravity', integrate.installed())
+            self.assertFalse(self.gemini_dir.exists())
+
+    def test_broken_t3_code_config_does_not_stop_the_rest(self):
+        (self.gemini_dir / 'antigravity').mkdir(parents=True)
+        bad, good = self.t3_instance('aaa'), self.t3_instance('bbb')
+        bad.parent.mkdir()
+        bad.write_text('{ 写坏了', encoding='utf-8')
+        with mock.patch.dict(os.environ, {'T3CODE_HOME': ''}):
+            out = self.run_quiet(True)
+            self.assertIn('没接上', out)
+            self.assertEqual(bad.read_text(encoding='utf-8'), '{ 写坏了')
+            self.assertIn('crosspet', json.loads(good.read_text(encoding='utf-8')))
+            self.assertTrue(integrate.has_antigravity())
+
     def test_agy_cli_path_finds_windows_localappdata_agy_bin(self):
         exe = self.home / 'agy' / 'bin' / 'agy.exe'
         exe.parent.mkdir(parents=True)

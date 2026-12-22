@@ -1048,32 +1048,53 @@ def agy_cli_path(is_win: bool | None = None) -> str | None:
     return None
 
 
-def antigravity(install: bool) -> None:
-    if not install and not ANTIGRAVITY_HOOKS.exists():
-        return
-    # Antigravity 桌面版第一次打开时会建 ~/.gemini/antigravity，Antigravity CLI 会建 ~/.gemini/antigravity-cli
-    if install and not any(found(d, "Antigravity", quiet=True) for d in antigravity_homes()):
-        print("  没找到 Antigravity 的配置目录（~/.gemini/antigravity 或 ~/.gemini/antigravity-cli），请先安装并打开一次 Antigravity 或运行一次 agy 再接入")
-        return
-    data = load_json(ANTIGRAVITY_HOOKS) if ANTIGRAVITY_HOOKS.exists() else {}
+def t3code_antigravity_hooks() -> list:
+    """T3 Code 里的 Antigravity 用它自己给的配置目录（agy --gemini-dir <数据目录>/userdata/providers/antigravity/<实例>），
+    不读 ~/.gemini，每个实例都要单独写一份（#88）。只认已经建好的实例；以后新建的，要再点一次接入"""
+    base = Path(os.environ.get("T3CODE_HOME") or HOME / ".t3") / "userdata/providers/antigravity"
+    return [d / "config/hooks.json" for d in sorted(base.glob("*")) if d.is_dir()]
+
+
+def antigravity_file(path: Path, install: bool) -> bool:
+    """在一份 hooks.json 里写上 / 去掉 "crosspet" 这一项；没东西可去掉时返回 False"""
+    data = load_json(path)
     if install:
         data.update(load_template(REPO / "integrations/antigravity/hooks.json", via_cmd=True))
     elif data.pop("crosspet", None) is None:
+        return False
+    backup(path)
+    save_json(path, data)
+    print(f"  已更新 {path}")
+    return True
+
+
+def antigravity(install: bool) -> None:
+    # Antigravity 桌面版第一次打开时会建 ~/.gemini/antigravity，Antigravity CLI 会建 ~/.gemini/antigravity-cli
+    usual = any(found(d, "Antigravity", quiet=True) for d in antigravity_homes())
+    t3 = t3code_antigravity_hooks()
+    if install and not usual and not t3:
+        print("  没找到 Antigravity 的配置目录（~/.gemini/antigravity 或 ~/.gemini/antigravity-cli），请先安装并打开一次 Antigravity 或运行一次 agy 再接入")
         return
-    if ANTIGRAVITY_HOOKS.exists():
-        backup(ANTIGRAVITY_HOOKS)
-    ANTIGRAVITY_HOOKS.parent.mkdir(parents=True, exist_ok=True)
-    save_json(ANTIGRAVITY_HOOKS, data)
-    print(f"  已更新 {ANTIGRAVITY_HOOKS}")
+    if usual if install else ANTIGRAVITY_HOOKS.exists():
+        antigravity_file(ANTIGRAVITY_HOOKS, install)
+    for path in t3:
+        try:
+            antigravity_file(path, install)
+        except (OSError, ValueError, AttributeError) as e:   # 一份写坏了不耽误别的
+            print(f"  T3 Code 的这一份没{'接上' if install else '撤掉'}：{path}（{e}）")
     if install:
-        print("  → 重开 Antigravity 生效；桌面版和 Antigravity CLI 都有效")
+        print("  → 重开 Antigravity 生效；桌面版和 Antigravity CLI 都有效" + ("，T3 Code 里要新开一个对话" if t3 else ""))
+
+
+def has_antigravity_hook(path: Path) -> bool:
+    try:
+        return "crosspet" in load_json(path)
+    except Exception:
+        return False
 
 
 def has_antigravity() -> bool:
-    try:
-        return "crosspet" in load_json(ANTIGRAVITY_HOOKS)
-    except Exception:
-        return False
+    return any(has_antigravity_hook(p) for p in [ANTIGRAVITY_HOOKS, *t3code_antigravity_hooks()])
 
 
 # ---- Hermes Agent（Nous Research）----
@@ -1475,7 +1496,7 @@ def installed() -> list:
     if has_hooks(CODEX_HOOKS) and found(CODEX_HOOKS.parent, "", ("hooks.json",), quiet=True): result.append("codex")
     if dsh.exists() and DSH_BLOCK_START in dsh.read_text(encoding="utf-8"): result.append("deepseek")
     if has_hooks(GEMINI_SETTINGS) and found(GEMINI_SETTINGS.parent, "", ("settings.json", "config"), quiet=True): result.append("gemini")
-    if has_antigravity() and any(d.is_dir() for d in antigravity_homes()): result.append("antigravity")
+    if has_antigravity() and (t3code_antigravity_hooks() or any(d.is_dir() for d in antigravity_homes())): result.append("antigravity")
     if any(has_hooks(d / "settings.json") for d in workbuddy_dirs()): result.append("workbuddy")
     if has_zcode() and found(ZCODE_HOME, "", ("cli",), quiet=True): result.append("zcode")
     if has_hermes(): result.append("hermes")
@@ -1775,7 +1796,9 @@ def diagnose() -> str:
     L.append(f"[OpenCode] {file_state(OPENCODE_PLUGIN, has_opencode)}；环境变量 {env_line('OPENCODE_CONFIG_DIR')}；最近消息 {seen('opencode')}")
     agy_dirs = [short(d) for d in antigravity_homes() if d.is_dir()]
     cli_bin = agy_cli_path()
-    L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, has_antigravity)}；目录 {'、'.join(agy_dirs) or '无'}；agy 命令行 {short(Path(cli_bin)) if cli_bin else '没找到'}；最近消息 {seen('antigravity')}")
+    L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, lambda: has_antigravity_hook(ANTIGRAVITY_HOOKS))}；目录 {'、'.join(agy_dirs) or '无'}；agy 命令行 {short(Path(cli_bin)) if cli_bin else '没找到'}；最近消息 {seen('antigravity')}")
+    for p in t3code_antigravity_hooks():
+        L.append(f"  T3 Code 里的 Antigravity {file_state(p, lambda p=p: has_antigravity_hook(p))}")
     for d in workbuddy_dirs():
         if d.exists():
             L.append(f"[WorkBuddy] {file_state(d / 'settings.json', lambda d=d: has_hooks(d / 'settings.json'))}")
