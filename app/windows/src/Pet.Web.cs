@@ -84,6 +84,7 @@ namespace CrossPet
             // 它正在前台的话马上换成那个模型的角色
             var files = new StateFiles(Store.State);
             if (HostRoutesChanged(files)) FollowForeground("host");
+            else if (WebForegroundChanged()) FollowForeground("web");
             var latestActive = (id: (string)null, ts: 0.0);
             // current：多模型宿主（WorkBuddy）里没有对应角色的模型，由当前角色来演；它只有状态，没有额度
             foreach (var id in Characters().Select(c => c.id).Concat(new[] { "current" }))

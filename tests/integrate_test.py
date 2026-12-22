@@ -772,6 +772,108 @@ class WindowsSetupTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))
 
 
+class DeepSeekWebBundleTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.dsh_home = self.root / '.dsh'
+        self.web = self.dsh_home / 'profiles' / 'web'
+        self.desktop = self.dsh_home / 'profiles' / 'desktop'
+        for name, p in (('web', self.web), ('desktop', self.desktop)):
+            p.mkdir(parents=True)
+            integrate.save_json(p / 'package.json', {
+                'name': f'dsh-profile-{name}',
+                'private': True,
+                'dependencies': {'dsh-whale-widget': '1.0.0'},
+                'dsh': {'profile': {'bundles': ['@deepseek-ai/dsh-base', 'dsh-whale-widget'], 'patchReload': 'live'}},
+            })
+            (p / 'cordis.patch.yml').write_text(DSH_USER, encoding='utf-8')
+        self.plugin_dir = self.root / 'support' / 'dsh-plugin-crosspet'
+        self.patches = [
+            mock.patch.object(integrate, 'DSH_PLUGIN_DIR', self.plugin_dir),
+            mock.patch.object(integrate, 'DSH_RESTORED', self.root / 'support' / 'dsh-patch-restored'),
+            mock.patch.object(integrate, 'DSH_PROFILE', integrate._INITIAL_DSH_PROFILE),
+            mock.patch.dict(integrate.os.environ, {'DSH_HOME': str(self.dsh_home)}, clear=False),
+        ]
+        for pt in self.patches:
+            pt.start()
+        for k in ('DSH_PROFILE', 'DSH_PROFILE_DIR'):
+            integrate.os.environ.pop(k, None)
+
+    def tearDown(self):
+        for pt in reversed(self.patches):
+            pt.stop()
+        # Windows 清理前先拆掉 junction，避免 shutil.rmtree 跨目录
+        for p in (self.web, self.desktop):
+            integrate.remove_link(p / 'node_modules/@local/dsh-plugin-crosspet')
+        self.tmp.cleanup()
+
+    def run_dsh(self, install):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            integrate.deepseek(install)
+        return out.getvalue()
+
+    def test_install_both_desktop_and_web_as_bundles_and_migrates_old_patch(self):
+        # 模拟 web 之前用旧版 patch 接入过：升级后应切到 bundle 并清掉旧 cordis.patch.yml 条目防止双实例
+        (self.web / 'cordis.patch.yml').write_text(DSH_USER + integrate.DSH_BLOCK, encoding='utf-8')
+        out = self.run_dsh(True)
+        self.assertIn('Web 版', out)
+        self.assertIn('桌面版', out)
+        self.assertIn('deepseek', integrate.installed())
+        for p in (self.desktop, self.web):
+            pkg = integrate.load_json(p / 'package.json')
+            bundles = pkg['dsh']['profile']['bundles']
+            self.assertEqual(bundles.count(integrate.DSH_PLUGIN_NAME), 1)
+            self.assertIn('dsh-whale-widget', bundles)
+            self.assertEqual((p / 'cordis.patch.yml').read_text(encoding='utf-8'), DSH_USER)
+            self.assertEqual(integrate.dsh_profile_mode(p), 'bundle')
+            self.assertTrue((p / 'node_modules/@local/dsh-plugin-crosspet').exists())
+        # 幂等：再装一次不会重复追加 bundle
+        self.run_dsh(True)
+        self.assertEqual(integrate.load_json(self.web / 'package.json')['dsh']['profile']['bundles'].count(integrate.DSH_PLUGIN_NAME), 1)
+
+    def test_uninstall_single_profile_keeps_shared_plugin_dir_for_other(self):
+        self.run_dsh(True)
+        with mock.patch.dict(integrate.os.environ, {'DSH_PROFILE': 'web'}, clear=False):
+            self.run_dsh(False)
+        self.assertFalse(integrate.dsh_is_installed(self.web))
+        self.assertTrue(integrate.dsh_is_installed(self.desktop))
+        self.assertTrue(self.plugin_dir.exists())
+        # 再卸载全部后，共享插件目录被清除
+        self.run_dsh(False)
+        self.assertFalse(integrate.has_deepseek())
+        self.assertFalse(self.plugin_dir.exists())
+
+    def test_bundle_migration_never_writes_empty_or_comment_only_patch_yml(self):
+        (self.web / 'cordis.patch.yml').write_text(integrate.DSH_BLOCK, encoding='utf-8')
+        (self.desktop / 'cordis.patch.yml').write_text('# header only\n' + integrate.DSH_BLOCK, encoding='utf-8')
+        self.run_dsh(True)
+        self.assertEqual((self.web / 'cordis.patch.yml').read_text(encoding='utf-8'), '[]\n')
+        self.assertEqual((self.desktop / 'cordis.patch.yml').read_text(encoding='utf-8'), '# header only\n[]\n')
+
+    def test_dsh_restore_recovers_backups_for_all_profiles_before_marking_done(self):
+        web_prov = DSH_PROVIDER.replace('openai', 'web-only')
+        for p, prov in ((self.desktop, DSH_PROVIDER), (self.web, web_prov)):
+            bak = p / 'cordis.patch.yml.bak-crosspet-20261010-205029'
+            bak.write_text(DSH_USER + integrate.DSH_BLOCK.replace(integrate.DSH_BLOCK_END, prov + integrate.DSH_BLOCK_END), encoding='utf-8')
+            (p / 'cordis.patch.yml').write_text(DSH_USER + integrate.DSH_BLOCK, encoding='utf-8')
+        self.run_dsh(True)
+        self.assertIn('dsh-provider-openai', (self.desktop / 'cordis.patch.yml').read_text(encoding='utf-8'))
+        self.assertIn('dsh-provider-web-only', (self.web / 'cordis.patch.yml').read_text(encoding='utf-8'))
+        self.assertTrue(integrate.DSH_RESTORED.exists())
+
+    def test_bundle_migration_preserves_user_config_as_top_level_override(self):
+        cfg = "      config:\n        officialProviders:\n          - magpie\n"
+        old = "[]\n" + integrate.DSH_BLOCK.replace(integrate.DSH_BLOCK_END, cfg + integrate.DSH_BLOCK_END)
+        (self.web / 'cordis.patch.yml').write_text(old, encoding='utf-8')
+        out = self.run_dsh(True)
+        self.assertIn('保留了插件配置', out)
+        after = (self.web / 'cordis.patch.yml').read_text(encoding='utf-8')
+        self.assertIn('- id: crosspet\n  config:\n    officialProviders:\n      - magpie\n', after)
+        self.assertNotIn('[]', after)
+        self.assertNotIn(integrate.DSH_PLUGIN_NAME, after)
+
+
 class AntigravityCliIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
