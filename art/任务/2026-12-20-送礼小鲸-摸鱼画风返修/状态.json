@@ -1,0 +1,36 @@
+{
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "slack",
+   "state": "已导入",
+   "rejected": 3,
+   "version": 4,
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "notes": [
+    "就这张需要重画，感觉画风变了。"
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/slack.png",
+     "role": "原版摸鱼，脸、神态、头发轮廓与画法的底图"
+    },
+    {
+     "path": "art/任务/2026-12-20-送礼小鲸-二次返修/成品/deepseek-gift__greet_dawn__v3.png",
+     "role": "已留用的圣诞凌晨问候，衣服、饰品、配色和质感"
+    },
+    {
+     "path": "art/任务/2026-12-20-送礼小鲸-二次返修/成品/deepseek-gift__slack__v3.png",
+     "role": "用户本次指出的 v3，只看手势、饭团和藏在鲸袋里的构图"
+    }
+   ],
+   "pick": 4
+  }
+ ],
+ "about": "送礼小鲸 · 只修摸鱼的画风，原版同动作作底图。保留 v1、v2、v3 供比较。"
+}

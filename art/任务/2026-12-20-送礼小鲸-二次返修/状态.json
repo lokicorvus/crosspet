@@ -1,0 +1,139 @@
+{
+ "about": "联合复选后由作者点名的二次返修。按每张的提示词指定原版和圣诞参考；历史稿保留。",
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/deepseek/reading.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-送礼小鲸-选图返修/成品/deepseek-gift__reading__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "drawing",
+   "state": "已导入",
+   "notes": [
+    "也照原版的动作"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/deepseek/drawing.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风-主待机候选/成品/deepseek-gift__idle__v1.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_dawn",
+   "state": "已导入",
+   "notes": [
+    "表情用原版的"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/deepseek/greet_dawn.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-送礼小鲸-选图返修/成品/deepseek-gift__greet_dawn__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "pout",
+   "state": "已导入",
+   "notes": [
+    "用原版吧"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/deepseek/pout.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-送礼小鲸-选图返修/成品/deepseek-gift__pout__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "slack",
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-送礼小鲸-选图返修/成品/deepseek-gift__slack__v2.png",
+     "role": "编辑底图，保留袋中偷吃饭团构图"
+    },
+    {
+     "path": "characters/deepseek/slack.webp",
+     "role": "只看悠闲神态与眼睛画法"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,1542 @@
+{
+ "about": "annoyed：annoyed · 红温①不耐烦；asking：asking · 等你回答；busy_left：busy_left · 忙碌（朝左）；busy_right：busy_right · 忙碌（朝右）；bye：bye · 道别；coaxed：coaxed · 红温⑤被哄；compact：compact · 压缩上下文；deepthink：deepthink · 深度思考（DeepSeek）；delegating：delegating · 派小帮手；dizzy：dizzy · 红温·晕；drawing：drawing · 画图；drink：drink · 喝水；eat：eat · 吃饭（DeepSeek）；edge_left：edge_left · 贴边（左）；edge_left_peek：edge_left_peek · 探头（左）；edge_right：edge_right · 贴边（右）；edge_right_peek：edge_right_peek · 探头（右）；feast：feast · 大餐（DeepSeek）；fest_christmas：fest_christmas · 圣诞节；fest_dragonboat：fest_dragonboat · 端午节；fest_halloween：fest_halloween · 万圣节；fest_lantern：fest_lantern · 元宵节；fest_midautumn：fest_midautumn · 中秋节；fest_national：fest_national · 国庆出游；fest_newyear：fest_newyear · 元旦；fest_spring：fest_spring · 春节；forgiven：forgiven · 红温⑥原谅；greet_afternoon：greet_afternoon · 下午好；greet_dawn：greet_dawn · 凌晨问候；greet_evening：greet_evening · 晚上好；greet_morning：greet_morning · 早安；greet_night：greet_night · 晚安；greet_noon：greet_noon · 午安；happy：happy · 完成；hum：hum · 哼歌；idle-2：idle-2 · 待机第二张；idle-3：idle-3 · 待机第三张；idle-blink：idle-blink · 待机·眨眼；listening：listening · 倾听；oops：oops · 出错；pat：pat · 摸头；portrait：portrait · 选角色页场景展示图；pout：pout · 被叫胖（DeepSeek）；proud：proud · 大活完成；puffed：puffed · 红温②鼓腮；reading：reading · 读文件；redhot：redhot · 红温③红温；roll_call：roll_call · 集合点名「到！」；running：running · 跑命令；searching：searching · 搜索；slack：slack · 摸鱼（DeepSeek）；sleeping：sleeping · 睡着；stretch：stretch · 伸懒腰；sulk：sulk · 红温④闹别扭；surprised：surprised · 吓一跳；swamped_left：swamped_left · 手忙脚乱（朝左）；swamped_right：swamped_right · 手忙脚乱（朝右）；swim：swim · 游泳（DeepSeek）；thinking：thinking · 思考；tired：tired · 额度快用完；update：update · 有更新；writing：writing · 写代码；yawn：yawn · 打哈欠；friend_up：friend_up · 关系升级",
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "annoyed",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/annoyed.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "asking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/asking.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "busy_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/busy_left.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "bye",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/bye.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "coaxed",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/coaxed.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "compact",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/compact.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "deepthink",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/deepthink.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "delegating",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/delegating.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "dizzy",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/dizzy.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "drawing",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/drawing.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "drink",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/原图/deepseek/drink/v1.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "eat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/eat.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/edge_left.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "feast",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/feast.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_christmas",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_christmas.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_dragonboat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_dragonboat.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_halloween",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_halloween.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_lantern",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_lantern.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_midautumn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_midautumn.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_national",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_national.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_newyear",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_newyear.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_spring",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/fest_spring.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "forgiven",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/forgiven.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_afternoon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/greet_afternoon.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_dawn",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/greet_dawn.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_evening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/greet_evening.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_morning",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/greet_morning.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_night",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/greet_night.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_noon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/greet_noon.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "happy",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/happy.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "hum",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/hum.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [
+    "腿画长了，和待机图轮换时身材会变。照短腿待机图（附件 1）的头身和腿长改，裙边、袜子、鞋的高度和它一样"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "底图：定下来的短腿待机图，照它的头身、腿长和大小改"
+    },
+    {
+     "path": "characters/deepseek/idle-2.webp",
+     "role": "原版同动作，只看手势和神态，不照它的比例"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [
+    "腿画长了，和待机图轮换时身材会变。照短腿待机图（附件 1）的头身和腿长改，裙边、袜子、鞋的高度和它一样"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "底图：定下来的短腿待机图，照它的头身、腿长和大小改"
+    },
+    {
+     "path": "characters/deepseek/idle-3.webp",
+     "role": "原版同动作，只看手势和神态，不照它的比例"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-blink",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "底图：选定的送礼小鲸待机，眨眼仅改眼睛"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/listening.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "oops",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/oops.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "pat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "warn",
+     "msg": "人物比待机图小 13%（桌面上会忽大忽小）"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/pat.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "portrait",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "场景展示图规格通过；人物、场景及裁切留白仍须视觉核对"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/portrait.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "pout",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/pout.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "proud",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/proud.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "puffed",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/puffed.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "reading",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/reading.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "redhot",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/redhot.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "roll_call",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/原图/deepseek/roll_call/v1.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "running",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/running.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "searching",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/searching.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "slack",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/slack.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "sleeping",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/sleeping.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "stretch",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/stretch.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "sulk",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "warn",
+     "msg": "人物比待机图小 11%（桌面上会忽大忽小）"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/sulk.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "surprised",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/surprised.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 2,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "swamped_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/swamped_left.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "swim",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/swim.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "thinking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/thinking.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "tired",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/tired.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "update",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/update.png",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "writing",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/writing.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "yawn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/yawn.webp",
+     "role": "底图：原版 DeepSeek 同动作，锁画风和人物比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "friend_up",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/raw/asking.png",
+     "role": "底图：原版无已上线同姿态，借用原版 asking 的双手递物姿势与画风"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "只看送礼小鲸的服饰、发饰和道具设计"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "busy_right",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__busy_left__vN.png",
+     "role": "底图：本批对应动作，已选用选版，否则用最新一版"
+    },
+    {
+     "path": "characters/deepseek/raw/busy_right.png",
+     "role": "原版同动作，仅校准身份、线条和比例"
+    }
+   ],
+   "version": 3,
+   "pick": 3
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_left_peek",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__edge_left__vN.png",
+     "role": "底图：本批对应动作，已选用选版，否则用最新一版"
+    },
+    {
+     "path": "characters/deepseek/raw/edge_left_peek.png",
+     "role": "原版同动作，仅校准身份、线条和比例"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_right",
+   "state": "已导入",
+   "notes": [
+    "发饰戴反了边：大红蝴蝶结（冬青）要在画面左边，浅蓝小蝴蝶结在画面右边，和待机图一样。脸还是朝着看的人，转身不会让发饰换边。其他照旧稿"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__edge_left__vN.png",
+     "role": "底图：本批对应动作，已选用选版，否则用最新一版"
+    },
+    {
+     "path": "characters/deepseek/raw/edge_right.png",
+     "role": "原版同动作，仅校准身份、线条和比例"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_right_peek",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 61 像素：导入时自动裁到边框"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__edge_right__vN.png",
+     "role": "底图：本批对应动作，已选用选版，否则用最新一版"
+    },
+    {
+     "path": "characters/deepseek/raw/edge_right_peek.png",
+     "role": "原版同动作，仅校准身份、线条和比例"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "swamped_right",
+   "state": "已导入",
+   "notes": [
+    "发饰戴反了边：大红蝴蝶结（冬青）要在画面左边，浅蓝小蝴蝶结在画面右边，和待机图一样。脸还是朝着看的人，转身不会让发饰换边。其他照旧稿"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__swamped_left__vN.png",
+     "role": "底图：本批对应动作，已选用选版，否则用最新一版"
+    },
+    {
+     "path": "characters/deepseek/raw/swamped_right.png",
+     "role": "原版同动作，仅校准身份、线条和比例"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  }
+ ]
+}

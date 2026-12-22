@@ -1,0 +1,59 @@
+{
+ "about": "本批只返修两张被识破。GLM 修单尾，送礼小鲸按作者要求画 Gemini 用雷达抓住假圣诞老人的双人互动。",
+ "items": [
+  {
+   "char": "egg-glm-heist",
+   "pose": "caught",
+   "state": "已导入",
+   "rejected": 3,
+   "version": 4,
+   "notes": [
+    "这个尾巴变成了两个。只保留一条狐尾。"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-22-圣诞访客彩蛋-被识破原版画风/成品/egg-glm-heist__caught__v3.png",
+     "role": "作者指定的 v3 原图，保留人物和三只礼盒，只修右下尾巴"
+    },
+    {
+     "path": "art/任务/2026-12-22-圣诞访客彩蛋-被识破原版画风/成品/egg-glm-heist__caught__v1.png",
+     "role": "仅参考 v1 的单条低弯狐尾，不取脸和表情"
+    }
+   ],
+   "pick": 4
+  },
+  {
+   "char": "egg-deepseek-santa",
+   "pose": "caught",
+   "state": "已导入",
+   "rejected": 3,
+   "version": 4,
+   "notes": [
+    "应该是 Gemini 顺着雷达抓到了假扮圣诞老人的大肥鱼。本帧由作者明确改成双人互动。"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/原图/gemini-navigator/idle/v1.png",
+     "role": "圣诞领航员 Gemini，角色和水晶雪球雷达参考"
+    },
+    {
+     "path": "art/任务/2026-12-22-圣诞访客彩蛋-被识破原版画风/成品/egg-deepseek-santa__caught__v3.png",
+     "role": "假扮圣诞老人的送礼小鲸 v3，保留受惊表情、掉落的胡子、米粒和饭碗"
+    }
+   ],
+   "pick": 4
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+{
+ "about": "两张被识破，按作者选图和反馈保留动作、改表情。",
+ "items": [
+  {
+   "char": "egg-deepseek-santa",
+   "pose": "caught",
+   "notes": [
+    "表情不对。"
+   ],
+   "state": "待验收",
+   "version": 2,
+   "rejected": 1,
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-22-圣诞两套-访客彩蛋/成品/egg-deepseek-santa__caught__v1.png",
+     "role": "用户勾选的 v1，当前编辑底图。动作、道具、造型和构图保持一致。"
+    },
+    {
+     "path": "characters/deepseek-gift/pout.webp",
+     "role": "只参照送礼小鲸自然的蓝眼睛、同向侧瞥、抿嘴和鼓腮，眉毛改成心虚。"
+    }
+   ]
+  },
+  {
+   "char": "egg-glm-heist",
+   "pose": "caught",
+   "notes": [
+    "表情不对。"
+   ],
+   "state": "待验收",
+   "version": 2,
+   "rejected": 1,
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-22-圣诞两套-访客彩蛋/成品/egg-glm-heist__caught__v1.png",
+     "role": "用户勾选的 v1，当前编辑底图。动作、道具、造型和构图保持一致。"
+    },
+    {
+     "path": "characters/glm/oops.webp",
+     "role": "只取 GLM 原版心虚的眉眼、绷不住的笑和头饰方牌，不取书本和姿势。"
+    }
+   ]
+  }
+ ]
+}

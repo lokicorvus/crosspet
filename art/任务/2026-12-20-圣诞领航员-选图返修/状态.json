@@ -1,0 +1,408 @@
+{
+ "items": [
+  {
+   "char": "gemini-navigator",
+   "pose": "edge_right",
+   "rejected": 1,
+   "version": 2,
+   "state": "已导入",
+   "notes": [
+    "画风、比例、表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 56 像素：导入时自动裁到边框"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__edge_left__v1.png",
+     "role": "留用的左侧贴边，画出右侧对应动作，禁止镜像翻转"
+    },
+    {
+     "path": "characters/gemini/edge_right.webp",
+     "role": "原版对应姿态，脸型、画风和头身比例"
+    },
+    {
+     "path": "art/原图/gemini-navigator/idle/v1.png",
+     "role": "已选圣诞定妆，服装、道具设计"
+    }
+   ],
+   "pick": 2
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "edge_right_peek",
+   "rejected": 1,
+   "version": 2,
+   "state": "已导入",
+   "notes": [
+    "画风、表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 87 像素：导入时自动裁到边框"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__edge_right__vN.png",
+     "role": "同侧贴边底图。沿用切口、头身、衣饰和发饰"
+    },
+    {
+     "path": "characters/gemini/edge_right_peek.webp",
+     "role": "原版对应姿态，脸型、画风和头身比例"
+    },
+    {
+     "path": "art/原图/gemini-navigator/idle/v1.png",
+     "role": "已选圣诞定妆，服装、道具设计"
+    }
+   ],
+   "pick": 2
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "reading",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__reading__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/reading.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "writing",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__writing__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/writing.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "drawing",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "动作、道具"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__drawing__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/drawing.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "compact",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "道具，尾巴出现在箱子底下"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__compact__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/compact.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "asking",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__asking__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/asking.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "surprised",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情，眼睛"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__surprised__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/surprised.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "annoyed",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情，眼睛"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__annoyed__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/annoyed.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "puffed",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情，眼睛"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__puffed__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/puffed.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "sulk",
+   "rejected": 1,
+   "version": 2,
+   "state": "已导入",
+   "notes": [
+    "表情，眼睛"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__sulk__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/sulk.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ],
+   "pick": 2
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "dizzy",
+   "rejected": 1,
+   "version": 2,
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__dizzy__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/dizzy.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ],
+   "pick": 2
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "coaxed",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__coaxed__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/coaxed.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_spring",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情，眼睛"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__fest_spring__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/fest_spring.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "float",
+   "rejected": 1,
+   "version": 2,
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__float__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/gemini/float.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ],
+   "pick": 2
+  }
+ ],
+ "about": "本批只处理本次点名的 v1，原稿留作对照，新图从 v2 起。"
+}

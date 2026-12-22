@@ -1,0 +1,248 @@
+{
+ "about": "联合复选后由作者点名的二次返修。按每张的提示词指定原版和圣诞参考；历史稿保留。",
+ "items": [
+  {
+   "char": "gemini-navigator",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/reading.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__reading__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "writing",
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/writing.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__writing__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "drawing",
+   "state": "已导入",
+   "notes": [
+    "还是照原版的动作吧"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/drawing.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/原图/gemini-navigator/idle/v1.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "compact",
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/compact.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__compact__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "asking",
+   "state": "已导入",
+   "notes": [
+    "表情，甚至不如第一版，眼睛更奇怪了"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/asking.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-皮肤-圣诞领航员/成品/gemini-navigator__asking__v1.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "surprised",
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 4,
+   "rejected": 3,
+   "references": [
+    {
+     "path": "characters/gemini/surprised.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞眼型补稿/成品/gemini-navigator__surprised__v3.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 4
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "annoyed",
+   "state": "已导入",
+   "notes": [
+    "表情不对"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/annoyed.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__annoyed__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "coaxed",
+   "state": "已导入",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/coaxed.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__coaxed__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_spring",
+   "state": "已导入",
+   "notes": [
+    "用原版表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3,
+   "rejected": 2,
+   "references": [
+    {
+     "path": "characters/gemini/fest_spring.webp",
+     "role": "编辑底图，原版脸型、眼睛与笔触"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__fest_spring__v2.png",
+     "role": "圣诞服装与指定道具参照，不采用其脸和表情"
+    }
+   ],
+   "pick": 3
+  }
+ ]
+}
