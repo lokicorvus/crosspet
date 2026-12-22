@@ -100,6 +100,8 @@ namespace CrossPet
                 ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
                 ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
             };
+            if (!cardsTest && Environment.GetEnvironmentVariable("CROSSPET_COMMUNITY_LOCAL") is string local)
+                payload["communityLocal"] = local;
             if (current != null)
             {
                 var info = Store.ReadJson(Path.Combine(Store.Characters, current, "character.json"));

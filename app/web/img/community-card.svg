@@ -1,0 +1,55 @@
+<svg viewBox="0 0 226 258" fill="none" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <filter id="paperShadow" x="-70%" y="-55%" width="250%" height="240%">
+    <feDropShadow dx="1" dy="6" stdDeviation="6" flood-color="#130806" flood-opacity=".55"/>
+  </filter>
+  <filter id="penShadow" x="-80%" y="-50%" width="300%" height="250%">
+    <feDropShadow dx="2.8" dy="3.4" stdDeviation="2.5" flood-color="#32170f" flood-opacity=".55"/>
+  </filter>
+  <linearGradient id="parchment" x2=".85" y2="1">
+    <stop stop-color="#fff8df"/><stop offset=".55" stop-color="#fce9c5"/><stop offset="1" stop-color="#e9c391"/>
+  </linearGradient>
+  <linearGradient id="foil" y2=".85" x2=".65">
+    <stop stop-color="#866049"/><stop offset=".27" stop-color="#f9dda0"/><stop offset=".59" stop-color="#ba864f"/><stop offset=".92" stop-color="#ffe0a2"/>
+  </linearGradient>
+  <linearGradient id="band"><stop stop-color="#a06b39"/><stop offset=".25" stop-color="#f5c17e"/><stop offset=".41" stop-color="#fff1be"/><stop offset=".72" stop-color="#edb56a"/><stop offset="1" stop-color="#98643a"/></linearGradient>
+  <filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".83" numOctaves="3" stitchTiles="stitch"/></filter>
+  <path id="glint" d="M0-10Q1.1-1.1 8 0Q1.1 1.1 0 10Q-1 1-8 0Q-1.1-1.1 0-10Z"/>
+  <g id="paw"><path d="M-8 6Q-10 3-4-2Q0-6 4-2Q10 3 8 6Q7 9 3 8Q0 7-3 8Q-7 9-8 6"/><ellipse rx="2.6" ry="3.7" transform="translate(-3.8 -7) rotate(-13)"/><ellipse rx="2.6" ry="3.7" transform="translate(3.8 -7) rotate(13)"/><ellipse rx="2.4" ry="3.4" transform="translate(-9.7 -2.2) rotate(-32)"/><ellipse rx="2.4" ry="3.4" transform="translate(9.7 -2.2) rotate(32)"/></g>
+ </defs>
+ <g fill="#ffe4a1"><use href="#glint" transform="translate(14 64) scale(.94)"/><use href="#glint" transform="translate(24 49) scale(.42)"/><use href="#glint" transform="translate(189 30) scale(.87)"/><use href="#glint" transform="translate(199 214) scale(.85)"/><use href="#glint" transform="translate(211 202) scale(.42)"/>
+  <circle cx="199" cy="43" r="1.3"/><circle cx="18" cy="82" r="1.4"/><circle cx="192" cy="229" r="1.5"/>
+ </g>
+ <g>
+  <g filter="url(#paperShadow)" transform="rotate(7 113 132)">
+   <rect x="50" y="31" width="134" height="201" rx="11" fill="#644447" stroke="url(#foil)" stroke-width="1.4"/>
+   <rect x="54.5" y="35.5" width="125" height="192" rx="7" stroke="#ecd391" stroke-width="1"/>
+   <rect x="58" y="39" width="118" height="185" rx="5" stroke="#e4b572" stroke-width=".65"/>
+  </g>
+  <g filter="url(#paperShadow)" transform="rotate(-8 108 129)">
+   <rect x="38" y="27" width="136" height="204" rx="10" fill="#bc8756"/>
+   <rect x="38" y="25" width="136" height="204" rx="10" fill="url(#parchment)" stroke="#fff4ce"/>
+   <rect x="39" y="26" width="134" height="202" rx="9" filter="url(#grain)" opacity=".16" style="mix-blend-mode:multiply"/>
+   <rect x="46" y="33" width="120" height="188" rx="5" stroke="#a26c39" stroke-opacity=".48" stroke-dasharray="3.5 4"/>
+   <g stroke="#a46d3e" stroke-width="1.5" stroke-linecap="round"><path d="M46 48V39Q46 33 52 33H61M151 33H160Q166 33 166 39V48M46 205V215Q46 221 52 221H61M151 221H160Q166 221 166 215V205"/></g>
+   <g fill="#b47b46"><use href="#paw" transform="translate(106 70) rotate(8) scale(.84)"/><path d="M72 69h18m32 0h18" stroke="#b47b46" opacity=".5"/>
+   <use href="#glint" transform="translate(67 97) scale(.58)"/><use href="#glint" transform="translate(147 139) scale(.55)"/></g>
+   <text font-size="39" x="106" y="132" font-family="Georgia,serif" font-weight="bold" fill="#785034" text-anchor="middle" letter-spacing="1.4">2:3</text>
+   <path d="M72 143q28-5 66 0m-55 3q18-3 43-1" stroke="#dba046" stroke-width="2" stroke-linecap="round"/>
+   <path d="M58 197q17-21 24-10c7 10-19 17-13 6 6-12 28-16 31-10s-19 17-16 9c6-12 21-15 28-10s11 3 21-3" stroke="#865838" stroke-width="1.45" stroke-opacity=".75" stroke-linecap="round"/>
+   <g transform="rotate(-2 106 24)"><path d="M75 16h61l-2 3 2 3-2 3 2 3-2 4 2 3-61 1 2-4-2-3 2-3-2-3 2-3Z" fill="#e4aa61" opacity=".77"/>
+    <path d="M80 17l8 17m3-17 8 17m3-17 8 17m3-17 8 17m3-17 8 17" stroke="#fff2bf" stroke-width="3.5" opacity=".4"/>
+   </g>
+  </g>
+  <g filter="url(#penShadow)" transform="translate(138 176) rotate(35)">
+   <path d="M-7-22v-107Q-7-135-2-135H2Q7-135 7-129V-22L0 0Z" fill="#d88d52" stroke="#915435" stroke-width=".8"/>
+   <path d="M-7-22v-89h4v89Z" fill="#e39628"/><path d="M-3-22v-89h6v90Z" fill="#ffd270"/><path d="M3-22v-89h4v89Z" fill="#b9691e"/>
+   <path d="M-7-23l3.7 1.8L0-24l3 2.8L7-23 0 0Z" fill="#f4d3a1"/><path d="M3-21l4-2L0 0Z" fill="#be854e"/>
+   <path d="M-2.25-7Q0-5.8 2.25-7L0 0Z" fill="#392a2c"/>
+   <rect x="-7" y="-135" width="14" height="19" rx="5" fill="#e88c77"/><path d="M-4-130v4" stroke="#ffb8a2" stroke-width="2" stroke-linecap="round"/>
+   <rect x="-7.35" y="-123" width="14.7" height="14" rx="1.4" fill="url(#band)"/>
+   <path d="M-7-120h14m-14 8h14" stroke="#ae7030" stroke-width=".85"/>
+   <path d="M-1.2-105v56" stroke="#ffe397" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+ </g>
+</svg>
