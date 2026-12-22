@@ -383,7 +383,8 @@
       const finish = () => {
         if (p.deactTimer) { clearTimeout(p.deactTimer); p.deactTimer = null }
         p.finishDeact = null
-        clearTimers(p.id); p.subs.clear(); p.poseTimes.length = 0; p.menu.clear()
+        clearTimers(p.id); p.subs.clear(); p.poseTimes.length = 0
+        if (nextState === 'removed') p.menu.clear()   // MENU-05/08：禁用保留注册（灰显），仅卸载清树
         for (const [reqId, req] of pendingShell) if (req.plugin === p.id) {
           clearTimeout(req.timer); pendingShell.delete(reqId)
           reply(p, req.callId, { ok: false, reason: 'not-ready' })
@@ -560,6 +561,7 @@
             clearTimeout(p.activateTimer); p.activateTimer = null
             clearTimeout(p.activateRetry); p.activateRetry = null // 停止重发 activate
             p.state = 'enabled'; p.crashes = 0; p.error = null
+            for (const it of p.manifest?.contributes?.menu || []) p.menu.set(it.id, { ...it })   // MENU-07：静态声明 mount 成功自动注册（更新重载经 ready 重新应用）
             log('sys', p.id, { msg: '已启用' }); notify(true)
             return done({ ok: true })
           case 'deactivated':   // deactivate 完成（1s 限时内配合了）

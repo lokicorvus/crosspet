@@ -384,7 +384,7 @@ test('character 定向：非主角色的气泡/姿态走 companionCall；主角�
   assert.deepEqual(page.says, ['主角你好', '无名你好'])   // 主角色与花名册外：回退主页面，不丢气泡
 })
 
-test('菜单契约：注册/上限拒载/快照带菜单/卸载清树', () => {
+test('菜单契约：注册/上限拒载/快照带菜单/卸载清树', async () => {
   const { rt, tr, shell } = setup()
   rt.hostScan([ITEM({ manifest: M({ permissions: ['events', 'ui:menu', 'pet:pose'] }) })])
   rt.setEnabled('voice-pack', true)
@@ -392,15 +392,30 @@ test('菜单契约：注册/上限拒载/快照带菜单/卸载清树', () => {
   const reg = (item, cid) => { call(tr, 'voice-pack', 'ui.registerMenu', { item }, cid); return replyOf(tr, 'voice-pack', cid) }
   assert.equal(reg({ id: 'a', label: '甲' }, 'm1').result.ok, true)
   assert.equal(reg({ id: 'b', label: '乙', parent: 'a' }, 'm2').result.ok, true)
-  assert.equal(reg({ id: 'c', label: '丙', parent: 'b' }, 'm3').reason, 'bad-menu')   // 深度 3 > 2
-  for (let i = 0; i < 12; i++) reg({ id: 'leaf' + i, label: '叶' + i }, 'L' + i)
-  assert.equal(reg({ id: 'leaf12', label: '叶12' }, 'L12').reason, 'bad-menu')        // 叶子 13 > 12
+  assert.equal(reg({ id: 'c', label: '丙', parent: 'b' }, 'm3').error.reason, 'bad-menu')   // 深度 3 > 2（拒载回执在 error 字段）
+  for (let i = 0; i < 10; i++) reg({ id: 'leaf' + i, label: '叶' + i }, 'L' + i)   // a/b 也占叶子额：12 总额 = a+b+10 叶
+  assert.equal(reg({ id: 'leaf10', label: '叶10' }, 'L10').error.reason, 'bad-menu')        // 第 13 叶 > 12
   const snap = rt.snapshot().find(p => p.id === 'voice-pack')
-  assert.equal(snap.menu.length, 14)                                                  // a+b+12 叶
+  assert.equal(snap.menu.length, 12)                                                  // a+b+10 叶
   call(tr, 'voice-pack', 'ui.updateMenu', { id: 'a', patch: { checked: true } }, 'u1')
   assert.equal(rt.snapshot().find(p => p.id === 'voice-pack').menu.find(x => x.id === 'a').checked, true)
   call(tr, 'voice-pack', 'ui.unregisterMenu', { id: 'a' }, 'u2')                      // 级联删 b
-  assert.equal(rt.snapshot().find(p => p.id === 'voice-pack').menu.length, 12)
-  rt.hostScan([])                                                                     // 卸载清树
+  assert.equal(rt.snapshot().find(p => p.id === 'voice-pack').menu.length, 10)
+  rt.hostScan([])                                                                     // 卸载清树（teardown 异步回收）
+  await sleep(120)
   assert.equal(rt.snapshot().length, 0)
+})
+test('菜单 MENU-07：contributes.menu 静态声明 mount 成功自动注册', async () => {
+  const { rt, tr } = setup()
+  rt.hostScan([ITEM({ manifest: M({ permissions: ['events', 'ui:menu'], contributes: { menu: [{ id: 's1', label: '静一' }, { id: 's2', label: '静二', parent: 's1' }] } }) })])
+  rt.setEnabled('voice-pack', true)
+  ready(tr)
+  const snap = rt.snapshot().find(p => p.id === 'voice-pack')
+  assert.equal(snap.menu.length, 2)
+  assert.equal(snap.menu.find(x => x.id === 's2').parent, 's1')
+  rt.setEnabled('voice-pack', false)                                                  // MENU-05：禁用保留注册灰显
+  await sleep(120)                                                                    // teardown 异步落 disabled
+  const dis = rt.snapshot().find(p => p.id === 'voice-pack')
+  assert.equal(dis.state, 'disabled')
+  assert.equal(dis.menu.length, 2)
 })

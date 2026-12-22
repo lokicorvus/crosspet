@@ -141,6 +141,10 @@ extension App {
             menu.addItem(switchItem)
         }
         menu.addItem(.separator())
+        if let umbrella = buildPluginMenu(surface, character: surface == "tray" ? nil : currentId, js: { self.js($0) }) {
+            menu.addItem(umbrella)
+            menu.addItem(.separator())
+        }
         let layerItem = NSMenuItem(title: "显示层级", action: nil, keyEquivalent: "")
         let layerMenu = NSMenu()
         for (mode, title) in [("always", "始终在最上层"), ("ai", "跟着 AI（用 AI 时才浮在最上层）"), ("normal", "普通窗口（不置顶）")] {
@@ -165,10 +169,6 @@ extension App {
         // 藏着时（只能从菜单栏图标打开菜单）写成「取消隐藏」，不然看不出来怎么叫她回来（1.4.x 用户反馈：暂时隐藏之后不出来了）
         let hideTitle = userHidden || hiddenForFullscreen ? "取消隐藏" : "暂时隐藏"
         add(menu, hotkeyLabel.map { "\(hideTitle)（\($0)）" } ?? hideTitle, #selector(toggleHidden))
-        if let umbrella = buildPluginMenu(surface, character: surface == "tray" ? nil : currentId, js: { self.js($0) }) {
-            menu.addItem(.separator())
-            menu.addItem(umbrella)
-        }
         menu.addItem(.separator())
         add(menu, "退出 CrossPet", #selector(quit))
         return menu.inLanguage()

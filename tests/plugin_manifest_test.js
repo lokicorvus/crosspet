@@ -48,8 +48,10 @@ test('api 不兼容：标记需要更新，不加载', () => {
   assert.equal(validateManifest(M({ api: '^1.2' })).ok, false)   // 核心 1.0 满足不了 ^1.2
   assert.equal(validateManifest(M({ api: '随便写' })).ok, false)
   assert.equal(validateManifest(M({ api: '^1.0' })).ok, true)
-  assert.equal(validateManifest(M({ api: '~1.0' })).ok, true)
-  assert.equal(validateManifest(M({ api: '1.0.0' })).ok, true)
+  assert.equal(validateManifest(M({ api: '~1.0' })).ok, false)   // 核心 1.1：~1.0 锁 minor 不满足
+  assert.equal(validateManifest(M({ api: '~1.1' })).ok, true)
+  assert.equal(validateManifest(M({ api: '1.0.0' })).ok, false)  // 精确锁旧版不兼容
+  assert.equal(validateManifest(M({ api: '1.1.0' })).ok, true)
 })
 
 test('apiCompatible 边界', () => {

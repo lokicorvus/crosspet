@@ -3097,6 +3097,10 @@ class CrossPetApp:
             menu.append(sw_item)
 
         menu.append(Gtk.SeparatorMenuItem())
+        umbrella = self.build_plugin_menu(surface, None if surface == "tray" else self.current_character(), self.js)
+        if umbrella is not None:
+            menu.append(umbrella)
+            menu.append(Gtk.SeparatorMenuItem())
         layer_item = Gtk.MenuItem(label="显示层级")
         layer_sub = Gtk.Menu()
         for mode, title in (
@@ -3142,10 +3146,6 @@ class CrossPetApp:
         hide_item.connect("activate", lambda _i, h=hidden_now: self.set_user_hidden(not h))
         menu.append(hide_item)
 
-        umbrella = self.build_plugin_menu(surface, None if surface == "tray" else self.current_character(), self.js)
-        if umbrella is not None:
-            menu.append(Gtk.SeparatorMenuItem())
-            menu.append(umbrella)
         menu.append(Gtk.SeparatorMenuItem())
         quit_item = Gtk.MenuItem(label="退出 CrossPet")
         quit_item.connect("activate", self.quit)

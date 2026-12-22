@@ -90,6 +90,8 @@ namespace CrossPet
                 menu.Items.Add(switchTo);
                 Sep();
             }
+            var pluginUmbrella = BuildPluginMenu(surface, surface == "tray" ? null : current, code => Js(code));
+            if (pluginUmbrella != null) { menu.Items.Add(pluginUmbrella); Sep(); }
             var layer = new Forms.ToolStripMenuItem("显示层级");
             foreach (var (mode, title) in new[] { ("always", "始终在最上层"), ("ai", "跟着 AI（用 AI 时才浮在最上层）"), ("normal", "普通窗口（不置顶）") })
             {
@@ -116,8 +118,6 @@ namespace CrossPet
             var hiddenNow = concealed;   // 按打开菜单这一刻算：点托盘会让全屏程序退到后面，点下去时她可能已经自己出来了
             var hideTitle = hiddenNow ? "取消隐藏" : "暂时隐藏";
             menu.Items.Add(Item(HotkeyLabel != null ? $"{hideTitle}（{HotkeyLabel}）" : hideTitle, () => SetUserHidden(!hiddenNow)));
-            var pluginUmbrella = BuildPluginMenu(surface, surface == "tray" ? null : current, code => Js(code));
-            if (pluginUmbrella != null) { Sep(); menu.Items.Add(pluginUmbrella); }
             Sep();
             menu.Items.Add(Item("退出 CrossPet", UserQuit));
             Lang.Menu(menu.Items);

@@ -721,7 +721,7 @@ globalThis.EN =
 "目录已移除": "Folder removed",
 "权限：": "Permissions: ",
 "无": "None",
-"设置项（本期只读）：": "Settings (read-only for now): "
+"设置项（本期只读）：": "Settings (read-only for now): ",
 "皮肤包": "Skin packs",
 "下载全部皮肤": "Download all skins",
 "取消全部": "Cancel all",
