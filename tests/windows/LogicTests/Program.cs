@@ -650,14 +650,25 @@ static class Program
             var fromHost = WebApps.Pick(null, hostOnly, now, alive);
             Check("WebApps：仅有 host.json 时也能兜底任意动态端口并脱敏",
                 fromHost.HasValue && fromHost.Value.Pid == 101 && !fromHost.Value.IsFreshFocused(now) && fromHost.Value.LaunchUrl == "http://127.0.0.1:54321/");
-            Check("WebApps：标题收紧为精确或前缀分隔符匹配，排除教程视频/文章/GitHub 页面",
+            Check("WebApps：标题识别支持对话后缀、Edge 多标签计数与零宽空格，同时排除教程视频/文章/GitHub 页面",
                 WebApps.MatchesWindowTitle("DeepSeek Harness", "DeepSeek Harness")
                 && WebApps.MatchesWindowTitle("DeepSeek Harness - Microsoft Edge", "DeepSeek Harness")
                 && WebApps.MatchesWindowTitle("DeepSeek Harness - 个人 - Microsoft Edge", "DeepSeek Harness")
                 && WebApps.MatchesWindowTitle("DeepSeek Harness — Mozilla Firefox", "DeepSeek Harness")
+                && WebApps.MatchWindowTitleRank("项目代码审计 — DeepSeek Harness 和另外 5 个页面 - Work - Microsoft\u200B Edge", "项目代码审计 — DeepSeek Harness") == 0
+                && WebApps.MatchWindowTitleRank("项目代码审计 — DeepSeek Harness and 3 more pages - Work - Microsoft Edge", "DeepSeek Harness") == 1
+                && WebApps.MatchWindowTitleRank("新对话 — DeepSeek Harness - Google Chrome", "项目代码审计 — DeepSeek Harness") == 1
                 && !WebApps.MatchesWindowTitle("DeepSeek Harness 教程 - bilibili - Microsoft Edge", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("某篇文章 - DeepSeek Harness - 知乎 - Microsoft Edge", "DeepSeek Harness")
                 && !WebApps.MatchesWindowTitle("GitHub - deepseek-ai/deepseek-harness: DeepSeek Harness", "DeepSeek Harness")
                 && !WebApps.MatchesWindowTitle("如何安装 DeepSeek Harness - 知乎", "DeepSeek Harness"));
+            Check("WebApps：UIA 标签栏名称匹配自动剥离内存/静音/睡眠状态并区分精确与通用优先级，拒绝教程标签",
+                WebApps.MatchTabTitleRank("项目代码审计 — DeepSeek Harness - 内存使用量 - 42.5 MB", "项目代码审计 — DeepSeek Harness") == 0
+                && WebApps.MatchTabTitleRank("新对话 — DeepSeek Harness - Memory usage - 64 MB", "项目代码审计 — DeepSeek Harness") == 1
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - 声音已静音", "项目代码审计 — DeepSeek Harness") == 1
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - メモリ使用量 - 38.2 MB", "DeepSeek Harness") == 0
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - 完整教程", "DeepSeek Harness") == int.MaxValue
+                && WebApps.MatchTabTitleRank("哔哩哔哩 - 内存使用量 - 37.5 MB", "DeepSeek Harness") == int.MaxValue);
             Check("WebApps：非浏览器进程永不命中；普通网页标题且未聚焦不命中；标题命中或聚焦命中",
                 !WebApps.MatchesForeground("notepad.exe", "DeepSeek Harness", picked, now)
                 && !WebApps.MatchesForeground("msedge.exe", "GitHub - Microsoft Edge", fromHost, now)

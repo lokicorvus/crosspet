@@ -469,8 +469,13 @@ export function apply(ctx, config = {}) {
                 // 只记录无凭据的根路径（含 --public-url 子路径），不把具体会话子路径落盘
                 const basePath = focusEndpoint(currentAdvertisedUrl()).slice(0, -FOCUS_PATH.length) || "/";
                 const clientUrl = sanitizeLoopbackClientUrl(payload?.origin, basePath);
-                if (focused) tabs.set(tabId, { focused: true, title, clientUrl, ts: Date.now() / 1000 });
-                else tabs.delete(tabId);
+                if (focused) {
+                  tabs.set(tabId, { focused: true, title, clientUrl, ts: Date.now() / 1000 });
+                  if (title) lastWebTitle = title;
+                } else {
+                  if (title && tabs.has(tabId)) lastWebTitle = title;
+                  tabs.delete(tabId);
+                }
                 if (clientUrl && clientUrl !== lastClientUrl) { lastClientUrl = clientUrl; writeHost(); }
                 scheduleFocus(120);
                 res.statusCode = 204;

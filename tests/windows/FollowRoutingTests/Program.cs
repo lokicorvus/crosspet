@@ -279,6 +279,18 @@ static class Program
                 if (f.Pet.FrontIsAI) throw new Exception("explicit empty app map entry must win");
             } return Task.CompletedTask;
         });
+        await Check("Edge multi-tab conversation window title with zero-width space matches DeepSeek web", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, url = "http://127.0.0.1:3080/", title = "项目代码审计 — DeepSeek Harness", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "项目代码审计 — DeepSeek Harness 和另外 5 个页面 - Profile 1 - Microsoft\u200B Edge";
+                f.Pet.Activate();
+                Equal("deepseek", f.Pet.Selected);
+                if (!f.Pet.FrontIsAI) throw new Exception("Edge multi-tab conversation title should be recognized");
+            } return Task.CompletedTask;
+        });
         Console.WriteLine("RESULT passed=" + passed + " failed=" + failed);
         return failed == 0 ? 0 : 1;
     }

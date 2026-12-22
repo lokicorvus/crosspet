@@ -208,3 +208,16 @@ test('webApp 延迟挂载或重载时不会把已聚焦的标签页覆盖回 fal
   const updated = await h.until('deepseek-web-focus.json', (v) => v?.url === 'http://127.0.0.1:8877/')
   assert.equal(updated.focused, true)
 })
+
+test('标签页失焦时保留最新对话标题且探针脚本监听 title 变化', async () => {
+  const h = webHarness({ port: 3080 })
+  await h.until('deepseek-host.json', (v) => v?.port === 3080)
+  assert.equal((await h.postFocus(JSON.stringify({ tabId: 'chat-1', focused: true, title: 'DeepSeek Harness', origin: 'http://127.0.0.1:3080' }))).statusCode, 204)
+  await h.until('deepseek-web-focus.json', (v) => v?.focused === true && v?.title === 'DeepSeek Harness')
+  // 对话中标题刚变化便失焦：应同步保留最新标题便于宿主精确切回已有标签页
+  assert.equal((await h.postFocus(JSON.stringify({ tabId: 'chat-1', focused: false, title: '项目代码审计 — DeepSeek Harness', origin: 'http://127.0.0.1:3080' }))).statusCode, 204)
+  const blurred = await h.until('deepseek-web-focus.json', (v) => v?.focused === false && v?.title === '项目代码审计 — DeepSeek Harness')
+  assert.equal(blurred.title, '项目代码审计 — DeepSeek Harness')
+  const script = buildFocusScript('/__crosspet/focus')
+  assert.match(script, /MutationObserver/)
+})

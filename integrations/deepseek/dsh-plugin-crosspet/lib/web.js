@@ -192,6 +192,16 @@ export function buildFocusScript(endpoint = FOCUS_PATH) {
   document.addEventListener("visibilitychange", sync, { passive: true });
   window.addEventListener("pagehide", () => send(false, true), { passive: true });
   window.addEventListener("beforeunload", () => send(false, true), { passive: true });
+  try {
+    const titleEl = document.querySelector("title") || document.head;
+    if (titleEl && typeof MutationObserver === "function") {
+      let titleTimer = null;
+      new MutationObserver(() => {
+        if (!active() || titleTimer) return;
+        titleTimer = setTimeout(() => { titleTimer = null; sync(); }, 250);
+      }).observe(titleEl, { childList: true, characterData: true, subtree: true });
+    }
+  } catch {}
   setInterval(() => { if (active()) { last = null; send(true, false); } }, 15000);
   sync();
 })();`;

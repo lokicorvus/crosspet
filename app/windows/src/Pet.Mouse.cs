@@ -109,16 +109,26 @@ namespace CrossPet
                     if (!Native.FocusDesktopWindow(window)) notify("say('找到了窗口，但没能切到前台')");
                     return;
                 }
-                bool TryActivateDeepSeekWeb()
+                async Task<bool> TryActivateDeepSeekWebAsync()
                 {
                     var webInst = ActiveDeepSeekWeb();
                     if (!webInst.HasValue) return false;
-                    var browserWin = Native.FindBrowserWindowByTitle(WebApps.DefaultBrowsers, webInst.Value.MatchTitle);
+                    var matchTitle = webInst.Value.MatchTitle;
+                    // 1. 快速路径：已是某浏览器窗口当前激活标签页（含 PWA 与 Edge 多标签标题），直接置前
+                    var browserWin = Native.FindBrowserWindowByTitle(WebApps.DefaultBrowsers, matchTitle);
                     if (browserWin != IntPtr.Zero)
                     {
                         if (!Native.FocusDesktopWindow(browserWin)) notify("say('找到了窗口，但没能切到前台')");
                         return true;
                     }
+                    // 2. 后台标签页路径：通过 UIA 定位并切换到已有 DeepSeek Harness 标签页，不新建空白对话页
+                    var tabWin = await Task.Run(() => Native.ActivateBrowserTabByTitle(WebApps.DefaultBrowsers, matchTitle));
+                    if (tabWin != IntPtr.Zero)
+                    {
+                        if (!Native.FocusDesktopWindow(tabWin)) notify("say('找到了窗口，但没能切到前台')");
+                        return true;
+                    }
+                    // 3. 兜底：浏览器里没有已打开的页面时，才打开 Web URL
                     var targetUrl = webInst.Value.LaunchUrl;
                     if (!string.IsNullOrEmpty(targetUrl))
                     {
@@ -129,7 +139,7 @@ namespace CrossPet
                 }
                 var dsHostChar = HostCharacter("deepseek");
                 var wantDsWeb = WebApps.ShouldActivateDeepSeekWeb(character, client, dsHostChar, candidates.Count > 0);
-                if (wantDsWeb && TryActivateDeepSeekWeb()) return;
+                if (wantDsWeb && await TryActivateDeepSeekWebAsync()) return;
                 var allowDsWebFallback = wantDsWeb || (string.IsNullOrEmpty(client)
                     && string.Equals(character, dsHostChar, StringComparison.OrdinalIgnoreCase));
                 string appId = null;
@@ -157,7 +167,7 @@ namespace CrossPet
                 if (allowDsWebFallback)
                 {
                     // 扫描期间若 dsh web 刚完成启动，直接复用而不重复拉起（防止端口 EADDRINUSE）
-                    if (TryActivateDeepSeekWeb()) return;
+                    if (await TryActivateDeepSeekWebAsync()) return;
                     if (dsWebLauncherId != null)
                     {
                         if ((DateTime.UtcNow - lastDeepSeekWebLaunch).TotalSeconds < DeepSeekWebLaunchCooldownSeconds)

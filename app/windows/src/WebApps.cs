@@ -47,17 +47,148 @@ namespace CrossPet
             " - ", " — ", " – ", " | ", " · ",
         };
 
-        /// <summary>收紧为精确匹配（PWA 独立窗口）或前缀 + 浏览器常见分隔符匹配，避免把教程视频/文章/GitHub 页面误判为 DSH。</summary>
-        public static bool MatchesWindowTitle(string windowTitle, string expectedTitle)
+        // 浏览器窗口标题尾部常见品牌与 Edge 多标签页计数（注意 Edge 品牌名里常带零宽空格 \u200B）
+        static readonly System.Text.RegularExpressions.Regex EdgeSuffixRegex =
+            new System.Text.RegularExpressions.Regex(
+                @"\s+-\s+Microsoft\s*Edge(?:\s+(?:Beta|Dev|Canary|Work|InPrivate))?$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        static readonly System.Text.RegularExpressions.Regex EdgeMultiTabRegex =
+            new System.Text.RegularExpressions.Regex(
+                @"\s+(?:和另外\s+\d+\s*个页面|和其他\s+\d+\s*個頁面|and\s+\d+\s+more\s+pages?)(?:\s+-\s+.*)?$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        static readonly System.Text.RegularExpressions.Regex OtherBrowserSuffixRegex =
+            new System.Text.RegularExpressions.Regex(
+                @"\s+(?:-|—|–)\s+(?:Google\s+Chrome(?:\s+(?:Beta|Dev|Canary))?|Mozilla\s+Firefox(?:\s+Private\s+Browsing)?|Brave|Vivaldi|Opera(?:\s+GX)?|Arc|Zen(?:\s+Browser)?)$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        // Edge / Chrome / Firefox UIA TabItem.Name 尾部附加的状态提示（内存、音频、静音、睡眠、固定、标签页组等）
+        static readonly System.Text.RegularExpressions.Regex TabStatusSuffixRegex =
+            new System.Text.RegularExpressions.Regex(
+                @"\s+-\s+(?:(?:高)?内存使用量|(?:高)?記憶體用量|(?:High\s+)?Memory\s+usage|正在播放音频|声音已静音|正在播放音訊|已靜音|Audio\s+playing|Audio\s+muted|Tab\s+muted|Playing\s+audio|睡眠标签页|休眠标签页|休眠分頁|Sleeping\s+tab|Inactive\s+tab|已固定|Pinned|正在使用(?:摄像头|麦克风|攝影機|麥克風)|Using\s+(?:camera|microphone)|(?:属于|處於|处于)?.*?(?:标签页组|分頁群組|tab\s+group)|[^-]+?\s+-\s+\d+(?:[.,]\d+)?\s*(?:KB|MB|GB|KiB|MiB|GiB)\b).*$",
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        internal static string CleanTitle(string raw)
         {
-            if (string.IsNullOrWhiteSpace(windowTitle)) return false;
-            var expected = string.IsNullOrWhiteSpace(expectedTitle) ? DefaultDeepSeekTitle : expectedTitle.Trim();
-            var actual = windowTitle.TrimStart();
-            if (!actual.StartsWith(expected, StringComparison.OrdinalIgnoreCase)) return false;
-            if (actual.Length == expected.Length) return true;
-            var rest = actual.Substring(expected.Length);
-            return TitleSeparators.Any(sep => rest.StartsWith(sep, StringComparison.Ordinal));
+            if (string.IsNullOrWhiteSpace(raw)) return "";
+            var sb = new System.Text.StringBuilder(raw.Length);
+            foreach (var ch in raw)
+            {
+                if (ch == '\u200B' || ch == '\uFEFF' || ch == '\u200E' || ch == '\u200F') continue;
+                sb.Append(ch);
+            }
+            return sb.ToString().Trim();
         }
+
+        static bool HasDeepSeekSuffix(string title)
+        {
+            if (string.IsNullOrEmpty(title)) return false;
+            const string emDash = " — " + DefaultDeepSeekTitle;
+            const string enDash = " – " + DefaultDeepSeekTitle;
+            return (title.Length > emDash.Length && title.EndsWith(emDash, StringComparison.OrdinalIgnoreCase))
+                || (title.Length > enDash.Length && title.EndsWith(enDash, StringComparison.OrdinalIgnoreCase));
+        }
+
+        /// <summary>
+        /// 判断纯页面标题（已剥离浏览器窗口/标签栏状态后缀）是否属于 DeepSeek Harness：
+        /// 0 = 精确命中最近记录的 expectedTitle；1 = 命中默认标题或「&lt;会话名&gt; — DeepSeek Harness」；int.MaxValue = 不匹配。
+        /// 仅认长破折号（— / –）后缀，避免误伤「文章标题 - DeepSeek Harness - 知乎」或教程视频。
+        /// </summary>
+        public static int MatchPageTitleRank(string pageTitle, string expectedTitle)
+        {
+            var actual = CleanTitle(pageTitle);
+            if (string.IsNullOrEmpty(actual)) return int.MaxValue;
+            var expected = CleanTitle(expectedTitle);
+            if (!string.IsNullOrEmpty(expected) && string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
+                return 0;
+            if (string.Equals(actual, DefaultDeepSeekTitle, StringComparison.OrdinalIgnoreCase) || HasDeepSeekSuffix(actual))
+                return string.IsNullOrEmpty(expected) ? 0 : 1;
+            return int.MaxValue;
+        }
+
+        /// <summary>
+        /// 剥离浏览器顶层窗口标题的壳层后缀（含 Edge「和另外 N 个页面 - 个人资料 - Microsoft Edge」与其它主流浏览器品牌后缀），
+        /// 返回候选页面标题列表（最多 2 项：完整剥离与 Edge 去除单段个人资料名）。
+        /// </summary>
+        public static List<string> ExtractWindowPageTitles(string windowTitle)
+        {
+            var result = new List<string>(2);
+            var clean = CleanTitle(windowTitle);
+            if (string.IsNullOrEmpty(clean)) return result;
+
+            var edgeMatch = EdgeSuffixRegex.Match(clean);
+            if (edgeMatch.Success)
+            {
+                var body = clean.Substring(0, edgeMatch.Index).TrimEnd();
+                var multi = EdgeMultiTabRegex.Match(body);
+                if (multi.Success)
+                {
+                    var page = body.Substring(0, multi.Index).TrimEnd();
+                    if (!string.IsNullOrEmpty(page)) result.Add(page);
+                    return result;
+                }
+                if (!string.IsNullOrEmpty(body)) result.Add(body);
+                // 单标签 Edge 窗口通常形如「页面标题 - 个人 - Microsoft Edge」或「页面标题 - ProfileName - Microsoft Edge」
+                var sep = body.LastIndexOf(" - ", StringComparison.Ordinal);
+                if (sep > 0)
+                {
+                    var withoutProfile = body.Substring(0, sep).TrimEnd();
+                    if (!string.IsNullOrEmpty(withoutProfile)) result.Add(withoutProfile);
+                }
+                return result;
+            }
+
+            var otherMatch = OtherBrowserSuffixRegex.Match(clean);
+            if (otherMatch.Success)
+            {
+                var body = clean.Substring(0, otherMatch.Index).TrimEnd();
+                if (!string.IsNullOrEmpty(body)) result.Add(body);
+                return result;
+            }
+
+            result.Add(clean);
+            return result;
+        }
+
+        /// <summary>匹配浏览器顶层窗口标题（含 PWA 独立窗口、单/多标签 Edge 与主流浏览器）。</summary>
+        public static int MatchWindowTitleRank(string windowTitle, string expectedTitle)
+        {
+            var best = int.MaxValue;
+            foreach (var candidate in ExtractWindowPageTitles(windowTitle))
+            {
+                var rank = MatchPageTitleRank(candidate, expectedTitle);
+                if (rank < best) best = rank;
+                if (best == 0) return 0;
+            }
+            return best;
+        }
+
+        /// <summary>匹配浏览器 UIA 标签栏 TabItem.Name（自动剥离内存用量、静音/播放、睡眠标签页等状态后缀）。</summary>
+        public static int MatchTabTitleRank(string tabName, string expectedTitle)
+        {
+            var clean = CleanTitle(tabName);
+            if (string.IsNullOrEmpty(clean)) return int.MaxValue;
+            var stripped = TabStatusSuffixRegex.Replace(clean, "").TrimEnd();
+            var rank = MatchPageTitleRank(stripped, expectedTitle);
+            if (rank != int.MaxValue) return rank;
+            if (!string.Equals(stripped, clean, StringComparison.Ordinal))
+                rank = MatchPageTitleRank(clean, expectedTitle);
+            if (rank != int.MaxValue) return rank;
+            // 兜底其他未列举语言的 Chromium 标签状态后缀（仅对带会话长破折号的精确标题生效，避免误伤「DeepSeek Harness - 教程」）
+            var expected = CleanTitle(expectedTitle);
+            if (!string.IsNullOrEmpty(expected) && !string.Equals(expected, DefaultDeepSeekTitle, StringComparison.OrdinalIgnoreCase)
+                && clean.StartsWith(expected + " - ", StringComparison.OrdinalIgnoreCase))
+                return 0;
+            const string emDash = " — " + DefaultDeepSeekTitle + " - ";
+            if (clean.IndexOf(emDash, StringComparison.OrdinalIgnoreCase) > 0)
+                return string.IsNullOrEmpty(expected) ? 0 : 1;
+            return int.MaxValue;
+        }
+
+        /// <summary>收紧为精确或对话后缀匹配（自动剥离浏览器壳层/多标签页计数），避免把教程视频/文章/GitHub 页面误判为 DSH。</summary>
+        public static bool MatchesWindowTitle(string windowTitle, string expectedTitle) =>
+            MatchWindowTitleRank(windowTitle, expectedTitle) != int.MaxValue;
 
         public struct WebInstance
         {
