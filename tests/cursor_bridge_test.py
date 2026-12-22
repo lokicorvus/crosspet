@@ -96,19 +96,15 @@ class CursorBridgeTest(unittest.TestCase):
         self.submit(json.dumps({"hook_event_name": "beforeSubmitPrompt", "conversation_id": "C1", "generation_id": "G2"}))
         self.assertEqual(self.read("grok-state.json")["pose"], "listening")
 
-    def test_model_rule_matches_hook(self):
-        """桥里那份按模型选角色的规则和 crosspet-hook.py 的必须一样（两边各自是独立脚本，没法互相 import）"""
-        import ast
-        def load(path):
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "character_for_model")
-            scope = {}
-            exec(compile(ast.Module([node], []), str(path), "exec"), scope)
-            return scope["character_for_model"]
-        bridge, hook = load(BRIDGE), load(BRIDGE.parent.parent / "crosspet-hook.py")
-        for model in ("claude-opus-4-7", "claude-4.5-sonnet-thinking", "gpt-5-codex", "o3", "gemini-2.5-pro", "grok-code-fast-1",
-                      "deepseek-v3.1", "glm-4.6", "qwen3-coder", "kimi-k2", "doubao-seed-1-6-250615", "MiniMax-M2.5", "abab6.5s-chat", "composer-1", "auto", "cursor-small", ""):
-            self.assertEqual(bridge(model), hook(model), model)
+    def test_user_choice_beats_builtin_rules(self):
+        """model-characters.json 里用户自己指定的先算；指定的角色没装就照内置规则"""
+        self.install("claude", "gpt", "grok")
+        mine = Path(self.env["CROSSPET_DATA_DIR"]) / "model-characters.json"
+        mine.write_text('{"Composer": "grok", "opus": "gpt", "sonnet": "nobody"}', encoding="utf-8")
+        for model, want in (("composer-1", "grok"), ("claude-opus-4-7", "gpt"), ("claude-sonnet-5", "claude")):
+            with self.subTest(model=model):
+                self.fire([], "afterAgentThought", conv=model, model=model)
+                self.assertEqual(self.read("cursor-host.json")["character"], want)
 
     def test_model_picks_character(self):
         self.install("claude", "gpt", "grok")

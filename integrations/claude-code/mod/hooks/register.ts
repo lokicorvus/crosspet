@@ -35,20 +35,32 @@ function characterForUrl(url: string): string | undefined {
   if (u.includes('minimax')) return 'minimax'   // api.minimaxi.com、api.minimax.io 的 Anthropic 兼容接口
   return undefined
 }
-function characterForModel(model: string): string | undefined {
-  const m = model.toLowerCase()
-  if (/glm|zhipu|chatglm|z\.ai|zai-/.test(m)) return 'glm'
-  // 和 crosspet-hook.py 的 character_for_model 同一个顺序
-  if (/qwen|dashscope|bailian|tongyi/.test(m)) return 'qwen'
-  if (/kimi|moonshot/.test(m)) return 'kimi'
-  if (m.includes('doubao')) return 'doubao'
-  if (m.includes('minimax') || m.startsWith('abab')) return 'minimax'
-  if (m.includes('grok')) return 'grok'
-  if (m.includes('deepseek')) return 'deepseek'
-  if (/claude|anthropic|opus|sonnet|haiku/.test(m)) return 'claude'
-  if (m.includes('gemini')) return 'gemini'
-  if (/^(gpt|o[1-9]|codex|chatgpt)/.test(m) || m.includes('openai')) return 'gpt'
+// >>> model-map.json 生成的，别手改；改 integrations/model-map.json 再跑 tools/sync_ai_maps.py >>>
+function modelRules(m: string): string | undefined {
+  if (['glm', 'zhipu', 'chatglm', 'z.ai', 'zai-'].some(k => m.includes(k))) return 'glm'
+  if (['qwen', 'dashscope', 'bailian', 'tongyi'].some(k => m.includes(k)) || ['coder-model'].includes(m)) return 'qwen'
+  if (['kimi', 'moonshot'].some(k => m.includes(k))) return 'kimi'
+  if (['doubao'].some(k => m.includes(k))) return 'doubao'
+  if (['minimax'].some(k => m.includes(k)) || ['abab'].some(k => m.startsWith(k))) return 'minimax'
+  if (['grok'].some(k => m.includes(k))) return 'grok'
+  if (['deepseek'].some(k => m.includes(k))) return 'deepseek'
+  if (['claude', 'anthropic', 'opus', 'sonnet', 'haiku'].some(k => m.includes(k))) return 'claude'
+  if (['gemini'].some(k => m.includes(k))) return 'gemini'
+  if (['openai'].some(k => m.includes(k)) || ['gpt', 'o1', 'o3', 'o4', 'codex', 'chatgpt'].some(k => m.startsWith(k)) || /^o[1-9]/.test(m)) return 'gpt'
   return undefined
+}
+// <<< model-map.json <<<
+// 用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则。更新不会动这个文件
+async function characterForModel($: EngineInterface, model: string): Promise<string | undefined> {
+  const m = model.toLowerCase()
+  try {
+    const chars = await charactersDir($)
+    const mine = JSON.parse((await $.fs.read(chars.replace(/characters$/, 'model-characters.json'))).replace(/^\uFEFF/, ''))
+    for (const [key, cid] of Object.entries(mine)) {
+      if (key && m.includes(key.toLowerCase()) && typeof cid === 'string' && await $.fs.exists(`${chars}/${cid}/character.json`)) return cid
+    }
+  } catch {}
+  return modelRules(m)
 }
 // 会话 id → 正在演的角色（还没看到模型时是 Claude）
 const actors = new Map<string, string>()
@@ -76,7 +88,7 @@ async function charactersDir($: EngineInterface): Promise<string> {
 async function noteModel($: EngineInterface, model: string): Promise<void> {
   if (!model) return
   const sid = await $.session.id()
-  let who = characterForModel(model) ?? characterForUrl((await $.env.get('ANTHROPIC_BASE_URL')) ?? '') ?? ID
+  let who = await characterForModel($, model) ?? characterForUrl((await $.env.get('ANTHROPIC_BASE_URL')) ?? '') ?? ID
   if (who !== ID && !(await $.fs.exists(`${await charactersDir($)}/${who}/character.json`))) who = ID   // 这个角色没装
   const old = actors.get(sid)
   if (old === who) return
@@ -200,16 +212,24 @@ async function ensurePet($: EngineInterface): Promise<void> {
 
 type Limit = { kind: string; percentUsed: number; resetsAt?: string }
 
-function poseForTool(tool: string): string {
-  const t = tool.toLowerCase()
-  if (t === 'askuserquestion') return 'asking'  // 停下来问你问题、让你选选项
-  if (/image_gen|imagegen|generate_image|draw|paint/.test(t)) return 'drawing'
-  if (/read|grep|glob|list|view|cat/.test(t)) return 'reading'
-  if (/write|edit|patch|replace|create/.test(t)) return 'writing'
-  if (/web|fetch|browse|search|http/.test(t)) return 'searching'
-  if (/agent|task|subagent|delegate/.test(t)) return 'delegating'
+// >>> pose-map.json 生成的，别手改；改 integrations/pose-map.json 再跑 tools/sync_ai_maps.py >>>
+function poseRules(t: string): string {
+  if (['askuserquestion', 'request_user_input', 'functions.request_user_input', 'ask_user_question', 'ask_user', 'ask_question', 'clarify', 'request_user_input_async', 'functions.request_user_input_async'].includes(t)) return 'asking'
+  if (['image_gen', 'imagegen', 'generate_image', 'video_gen', 'draw', 'paint'].some(k => t.includes(k))) return 'drawing'
+  if (['image_synthesize', 'gen_videos', 'submit_video_generation', 'batch_image_to_video', 'batch_text_to_video'].includes(t)) return 'drawing'
+  if (['_understand'].some(k => t.endsWith(k)) || ['workspace_semantic_search', 'code_review'].includes(t)) return 'reading'
+  if (['assignment_'].some(k => t.startsWith(k))) return 'delegating'
+  if (['search_files', 'session_search', 'read_terminal', 'vision_analyze'].includes(t)) return 'reading'
+  if (['view_image'].some(k => t.includes(k)) || ['find_by_name', 'zoom_image', 'ls'].includes(t)) return 'reading'
+  if (['browser'].some(k => t.startsWith(k)) || ['read_url_content'].includes(t)) return 'searching'
+  if (['read', 'grep', 'glob', 'list', 'view', 'cat'].some(k => t.includes(k))) return 'reading'
+  if (['write', 'edit', 'patch', 'replace', 'create'].some(k => t.includes(k))) return 'writing'
+  if (['web', 'fetch', 'browse', 'search', 'http'].some(k => t.includes(k))) return 'searching'
+  if (['agent', 'task', 'subagent', 'delegate'].some(k => t.includes(k))) return 'delegating'
   return 'running'
 }
+// <<< pose-map.json <<<
+const poseForTool = (tool: string) => poseRules(tool.toLowerCase())
 
 // 各窗口显示「剩余」百分比，只给剩得最少的那个标重置时间
 export function quotaOf(limits: Limit[]) {

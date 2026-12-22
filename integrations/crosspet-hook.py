@@ -655,30 +655,43 @@ QODER_MODEL_KEYS = {"gmodel": "glm", "gfmodel": "glm", "gm51model": "glm", "kmod
                     "auto": "qwen", "lite": "qwen", "fast": "qwen", "efficient": "qwen", "performance": "qwen", "ultimate": "qwen"}
 
 
-def character_for_model(model: str):
-    m = model.lower()
-    if "glm" in m or "zhipu" in m or "chatglm" in m or "z.ai" in m or "zai-" in m:
+# >>> model-map.json 生成的，别手改；改 integrations/model-map.json 再跑 tools/sync_ai_maps.py >>>
+def model_rules(m):
+    if any(k in m for k in ("glm", "zhipu", "chatglm", "z.ai", "zai-")):
         return "glm"
-    # coder-model：Qwen Code 用千问账号登录时报的模型别名（实为 Qwen 3.7 Max）
-    if "qwen" in m or "dashscope" in m or "bailian" in m or "tongyi" in m or m == "coder-model":
+    if any(k in m for k in ("qwen", "dashscope", "bailian", "tongyi")) or m in ("coder-model",):
         return "qwen"
-    if "kimi" in m or "moonshot" in m:
+    if any(k in m for k in ("kimi", "moonshot")):
         return "kimi"
-    if "doubao" in m:   # 火山方舟的 doubao-seed-…、doubao-1.5-pro-…
+    if any(k in m for k in ("doubao",)):
         return "doubao"
-    if "minimax" in m or m.startswith("abab"):   # MiniMax-M2.5、minimax/minimax-m2（OpenRouter）；abab6.5s-chat 是它的老模型
+    if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
         return "minimax"
-    if "grok" in m:   # xAI 的 grok-4.7、OpenRouter 的 x-ai/grok-…
+    if any(k in m for k in ("grok",)):
         return "grok"
-    if "deepseek" in m:
+    if any(k in m for k in ("deepseek",)):
         return "deepseek"
-    if "claude" in m or "anthropic" in m:
+    if any(k in m for k in ("claude", "anthropic")):
         return "claude"
-    if "gemini" in m:
+    if any(k in m for k in ("gemini",)):
         return "gemini"
-    if m.startswith(("gpt", "o1", "o3", "o4", "codex", "chatgpt")) or "openai" in m:
+    if any(k in m for k in ("openai",)) or m.startswith(("gpt", "o1", "o3", "o4", "codex", "chatgpt")):
         return "gpt"
     return None
+# <<< model-map.json <<<
+
+
+def character_for_model(model: str):
+    """用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则。更新不会动这个文件"""
+    m = model.lower()
+    try:
+        mine = json.loads((app_data / "model-characters.json").read_text(encoding="utf-8-sig"))
+        for key, cid in mine.items():
+            if m and key and key.lower() in m and isinstance(cid, str) and installed(cid):
+                return cid
+    except (OSError, ValueError, AttributeError):
+        pass
+    return model_rules(m)
 
 
 def qoder_character(model: str):
@@ -871,8 +884,6 @@ ANTIGRAVITY_IGNORE = ("task_boundary", "notify_user", "planner_response", "ask_q
 # AI 停下来问你问题、让你选选项的工具：Claude Code 的 AskUserQuestion、Codex 的 request_user_input、
 # DeepSeek Harness 的 ask_user_question 等
 ASYNC_ASKING_TOOLS = ("request_user_input_async", "functions.request_user_input_async")
-ASKING_TOOLS = ("askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question",
-                "ask_user", "ask_question", "clarify") + ASYNC_ASKING_TOOLS
 # Notification 里表示「在等你授权 / 等你填」的类型（Claude Code、Gemini CLI、WorkBuddy；
 # TRAE 另有等你回答、等你看方案文档、等你在浏览器里操作）；idle_prompt 是一轮做完后闲着，不算
 ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermission", "agent_needs_input",
@@ -921,27 +932,23 @@ def antigravity_compacting() -> bool:
     return False
 
 
+# >>> pose-map.json 生成的，别手改；改 integrations/pose-map.json 再跑 tools/sync_ai_maps.py >>>
 def pose_for_tool(t: str) -> str:
-    if t in ASKING_TOOLS:
+    if t in ("askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify", "request_user_input_async", "functions.request_user_input_async"):
         return "asking"
-    # 画图：Codex 内置 image_gen 工具，或用脚本 image_gen.py 生成
-    if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or "image_gen" in tool_input:
+    if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or any(k in tool_input for k in ("image_gen",)):
         return "drawing"
-    # MiniMax Code 自带的生图、生视频（image_synthesize、gen_videos、batch_text_to_video……）
     if t in ("image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"):
         return "drawing"
-    # MiniMax Code：看图 / 看视频 / 听音频（images_understand……）、在本地代码里语义搜索、代码审查，都算看资料；
-    # 派给别的智能体的活（assignment_create……）算派小帮手（名字里的 create 别当成写文件）
-    if t.endswith("_understand") or t in ("workspace_semantic_search", "code_review"):
+    if t.endswith(("_understand",)) or t in ("workspace_semantic_search", "code_review"):
         return "reading"
-    if t.startswith("assignment_"):
+    if t.startswith(("assignment_",)):
         return "delegating"
-    # Hermes Agent：在本地找文件 / 翻历史会话 / 看终端输出 / 看图，都算看资料（名字里带 search，别当成上网搜）
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"
-    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):   # zoom_image：Qwen Code 放大看图；LS：TRAE 列目录
+    if any(k in t for k in ("view_image",)) or t in ("find_by_name", "zoom_image", "ls"):
         return "reading"
-    if t in ("read_url_content",) or t.startswith("browser"):
+    if t.startswith(("browser",)) or t in ("read_url_content",):
         return "searching"
     if any(k in t for k in ("read", "grep", "glob", "list", "view", "cat")):
         return "reading"
@@ -952,6 +959,7 @@ def pose_for_tool(t: str) -> str:
     if any(k in t for k in ("agent", "task", "subagent", "delegate")):
         return "delegating"
     return "running"
+# <<< pose-map.json <<<
 
 
 def tool_failed() -> bool:

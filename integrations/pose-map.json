@@ -1,0 +1,18 @@
+{
+  "说明": "工具名 → 动作。从上往下，先中先算，都不中是 running；工具名按小写比。改完跑 python3 tools/sync_ai_maps.py。contains 含有、prefix 开头、suffix 结尾、equals 完全一样、input 工具参数里含有；only 只给某一处用。Cursor 的工具名是另一套，不用这张表",
+  "rules": [
+    {"pose": "asking", "equals": ["askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify", "request_user_input_async", "functions.request_user_input_async"], "note": "停下来问你问题、让你选选项"},
+    {"pose": "asking", "equals": ["exit_plan_mode"], "only": ["harness"], "note": "交了计划，等你点「批准 / 继续规划」（#78）"},
+    {"pose": "drawing", "contains": ["image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint"], "input": ["image_gen"], "note": "Codex 内置 image_gen，或用脚本 image_gen.py 生成"},
+    {"pose": "drawing", "equals": ["image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"], "note": "MiniMax Code 自带的生图、生视频"},
+    {"pose": "reading", "suffix": ["_understand"], "equals": ["workspace_semantic_search", "code_review"], "note": "MiniMax Code：看图 / 看视频 / 听音频、在本地代码里语义搜索、代码审查"},
+    {"pose": "delegating", "prefix": ["assignment_"], "note": "MiniMax Code 派给别的智能体的活，名字里的 create 别当成写文件"},
+    {"pose": "reading", "equals": ["search_files", "session_search", "read_terminal", "vision_analyze"], "note": "Hermes Agent：在本地找东西，名字里带 search，别当成上网搜"},
+    {"pose": "reading", "contains": ["view_image"], "equals": ["find_by_name", "zoom_image", "ls"], "note": "zoom_image：Qwen Code 放大看图；LS：TRAE 列目录"},
+    {"pose": "searching", "prefix": ["browser"], "equals": ["read_url_content"]},
+    {"pose": "reading", "contains": ["read", "grep", "glob", "list", "view", "cat"]},
+    {"pose": "writing", "contains": ["write", "edit", "patch", "replace", "create"]},
+    {"pose": "searching", "contains": ["web", "fetch", "browse", "search", "http"]},
+    {"pose": "delegating", "contains": ["agent", "task", "subagent", "delegate"]}
+  ]
+}

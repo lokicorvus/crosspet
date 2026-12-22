@@ -79,3 +79,18 @@ test('turn.step 按模型换角色：kimi / moonshot 认成 kimi，没装 kimi �
   await mkdir(dm, { recursive: true }); await writeFile(join(dm, 'character.json'), '{}')
   assert.equal(await step('s-m1', 'MiniMax-M2.5'), 'minimax')
 })
+
+test('用户在 model-characters.json 里指定的先算，角色没装就照内置规则', async () => {
+  const data = join(root, 'mine')
+  for (const id of ['grok', 'glm']) {
+    await mkdir(join(data, 'characters', id), { recursive: true })
+    await writeFile(join(data, 'characters', id, 'character.json'), '{}')
+  }
+  await writeFile(join(data, 'model-characters.json'), '{"My-Gateway": "grok", "glm": "nobody"}')
+  for (const [model, want] of [['my-gateway/x1', 'grok'], ['glm-4.6', 'glm'], ['claude-opus-5', 'claude']]) {
+    const $ = engine('s-mine', 'cli'), get = $.env.get
+    $.env.get = async (k) => k === 'CROSSPET_DATA_DIR' ? data : get(k)
+    for await (const _ of handlers['turn.step']($, { model }, async function* () { return {} })) {}
+    assert.equal(json('claude-host.json').character, want, model)
+  }
+})

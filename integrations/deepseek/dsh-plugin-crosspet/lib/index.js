@@ -18,42 +18,66 @@ export const inject = ["credentials"];
 
 const ID = "deepseek";
 const CLIENT = "deepseek";   // 多桌宠按「角色 + 客户端」各站一只：Harness 本身就是一个客户端（同 crosspet-hook.py 的 detect_client 用接入名）
-const PLUGIN_VERSION = "1.3.15";  // 出现在 deepseek-plugin.json 里，用来确认跑的是哪一版插件。必须是三段的合法版本号（同步写进 package.json，Harness 装插件时会校验）
+const PLUGIN_VERSION = "1.3.16";  // 出现在 deepseek-plugin.json 里，用来确认跑的是哪一版插件。必须是三段的合法版本号（同步写进 package.json，Harness 装插件时会校验）
 const BIG_JOB_TOOLS = 8;
 const BALANCE_EVERY_MS = 60 * 1000;   // 定时查余额：充了值、没再对话，最多等 1 分钟（以前 10 分钟，用户充值后半天没变）。只是要一次账户余额，不耗 token
 
+// >>> pose-map.json 生成的，别手改；改 integrations/pose-map.json 再跑 tools/sync_ai_maps.py >>>
+function poseRules(t, input) {
+  if (['askuserquestion', 'request_user_input', 'functions.request_user_input', 'ask_user_question', 'ask_user', 'ask_question', 'clarify', 'request_user_input_async', 'functions.request_user_input_async'].includes(t)) return 'asking'
+  if (['exit_plan_mode'].includes(t)) return 'asking'
+  if (['image_gen', 'imagegen', 'generate_image', 'video_gen', 'draw', 'paint'].some(k => t.includes(k)) || ['image_gen'].some(k => input.includes(k))) return 'drawing'
+  if (['image_synthesize', 'gen_videos', 'submit_video_generation', 'batch_image_to_video', 'batch_text_to_video'].includes(t)) return 'drawing'
+  if (['_understand'].some(k => t.endsWith(k)) || ['workspace_semantic_search', 'code_review'].includes(t)) return 'reading'
+  if (['assignment_'].some(k => t.startsWith(k))) return 'delegating'
+  if (['search_files', 'session_search', 'read_terminal', 'vision_analyze'].includes(t)) return 'reading'
+  if (['view_image'].some(k => t.includes(k)) || ['find_by_name', 'zoom_image', 'ls'].includes(t)) return 'reading'
+  if (['browser'].some(k => t.startsWith(k)) || ['read_url_content'].includes(t)) return 'searching'
+  if (['read', 'grep', 'glob', 'list', 'view', 'cat'].some(k => t.includes(k))) return 'reading'
+  if (['write', 'edit', 'patch', 'replace', 'create'].some(k => t.includes(k))) return 'writing'
+  if (['web', 'fetch', 'browse', 'search', 'http'].some(k => t.includes(k))) return 'searching'
+  if (['agent', 'task', 'subagent', 'delegate'].some(k => t.includes(k))) return 'delegating'
+  return 'running'
+}
+// <<< pose-map.json <<<
 function poseForTool(name, args) {
-  const t = String(name ?? "").toLowerCase();
   const input = (() => { try { return JSON.stringify(args ?? "").toLowerCase(); } catch { return ""; } })();
-  if (t === "ask_user_question" || t === "ask_user") return "asking";  // 停下来问你问题、让你选选项
-  if (t === "exit_plan_mode") return "asking";  // 交了计划，等你点「批准 / 继续规划」（#78）；你点完工具才返回，post-execute 会换回思考
-  if (/image_gen|imagegen|generate_image|draw|paint/.test(t) || input.includes("image_gen")) return "drawing";
-  if (/read|grep|glob|list|view|cat/.test(t)) return "reading";
-  if (/write|edit|patch|replace|create/.test(t)) return "writing";
-  if (/web|fetch|browse|search|http/.test(t)) return "searching";
-  if (/agent|task|subagent|delegate/.test(t)) return "delegating";
-  return "running";
+  return poseRules(String(name ?? "").toLowerCase(), input);
+}
+
+// >>> model-map.json 生成的，别手改；改 integrations/model-map.json 再跑 tools/sync_ai_maps.py >>>
+function modelRules(m) {
+  if (['deepseek'].some(k => m.includes(k))) return 'deepseek'
+  if (['glm', 'zhipu', 'chatglm', 'z.ai', 'zai-', 'bigmodel', 'z-ai'].some(k => m.includes(k))) return 'glm'
+  if (['qwen', 'dashscope', 'bailian', 'tongyi'].some(k => m.includes(k)) || ['coder-model'].includes(m)) return 'qwen'
+  if (['kimi', 'moonshot'].some(k => m.includes(k))) return 'kimi'
+  if (['doubao'].some(k => m.includes(k))) return 'doubao'
+  if (['minimax'].some(k => m.includes(k)) || ['abab'].some(k => m.startsWith(k))) return 'minimax'
+  if (['grok', 'x-ai', 'xai'].some(k => m.includes(k))) return 'grok'
+  if (['claude', 'anthropic'].some(k => m.includes(k))) return 'claude'
+  if (['gemini', 'google', 'vertex'].some(k => m.includes(k))) return 'gemini'
+  if (['openai', 'gpt', 'codex'].some(k => m.includes(k)) || ['gpt', 'o1', 'o3', 'o4', 'codex', 'chatgpt'].some(k => m.startsWith(k)) || /(^|[^a-z])o[1-9]/.test(m)) return 'gpt'
+  return null
+}
+// <<< model-map.json <<<
+// 用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则。更新不会动这个文件
+function myCharacter(dataDir, names) {
+  try {
+    const mine = Object.entries(JSON.parse(readFileSync(join(dataDir, "model-characters.json"), "utf8").replace(/^\uFEFF/, "")));
+    for (const s of names) for (const [key, cid] of mine)
+      if (key && s.includes(key.toLowerCase()) && typeof cid === "string" && existsSync(join(dataDir, "characters", cid, "character.json"))) return cid;
+  } catch {}
+  return null;
 }
 
 // 模型 → 角色：先看模型名，再看 provider 名（provider 是用户自己起的路由名，可能叫什么都有），都认不出算 DeepSeek。
 // 插件配置里的 characters 可以覆盖，比如 { "my-gateway": "gpt" }（键是 provider 或模型名）
-function characterFor(provider, model, custom = {}) {
+function characterFor(provider, model, custom = {}, dataDir = "") {
   const p = String(provider ?? ""), m = String(model ?? "");
   if (custom[m]) return custom[m];
   if (custom[p]) return custom[p];
-  for (const s of [m.toLowerCase(), p.toLowerCase()]) {
-    if (/deepseek/.test(s)) return "deepseek";
-    if (/glm|zhipu|bigmodel|chatglm|z-ai|zai-/.test(s)) return "glm";
-    if (/qwen|dashscope|bailian|tongyi/.test(s)) return "qwen";
-    if (/kimi|moonshot/.test(s)) return "kimi";
-    if (/doubao/.test(s)) return "doubao";
-    if (/minimax|^abab/.test(s)) return "minimax";   // MiniMax-M2.5；abab6.5s-chat 是它的老模型
-    if (/grok|x-ai|xai/.test(s)) return "grok";
-    if (/claude|anthropic/.test(s)) return "claude";
-    if (/gemini|google|vertex/.test(s)) return "gemini";
-    if (/gpt|codex|openai|chatgpt|(^|[^a-z])o[1-9]/.test(s)) return "gpt";
-  }
-  return ID;
+  const names = [m.toLowerCase(), p.toLowerCase()];
+  return myCharacter(dataDir, names) ?? modelRules(names[0]) ?? modelRules(names[1]) ?? ID;
 }
 
 function failed(result) {
@@ -93,7 +117,7 @@ export function apply(ctx, config = {}) {
     let route;
     try { route = session?.requestContext?.(); } catch { return; }
     if (!route?.provider && !route?.model) return;
-    const next = characterFor(route.provider, route.model, custom);
+    const next = characterFor(route.provider, route.model, custom, petDir);
     const switched = route.provider && route.provider !== provider;
     if (switched) {
       provider = route.provider;
@@ -144,7 +168,8 @@ export function apply(ctx, config = {}) {
 
   // ---- 事件记录（反馈「AI 干活时她没反应」用）：数据目录 events/deepseek.jsonl，格式和 crosspet-hook.py 一样（见 docs/架构.md「记录」）。
   // 只记事件名、工具名、结果，不记消息和工具参数；只留最近 200 行。插件只有一个进程，按顺序排队写就行
-  const ledgerDir = join(config.dataDir || (process.env.CROSSPET_DATA_DIR ? data : appData), "events");
+  const petDir = config.dataDir || (process.env.CROSSPET_DATA_DIR ? data : appData);
+  const ledgerDir = join(petDir, "events");
   let ledgerChain = Promise.resolve();
   function ledger(ev, tool, result, detail) {
     const line = JSON.stringify({ t: Math.round(Date.now() / 10) / 100, ev, tool: String(tool || "").toLowerCase().slice(0, 60), sid: "", turn: false, result, detail });
@@ -264,7 +289,7 @@ export function apply(ctx, config = {}) {
     const header = session?.header;
     if (!session?.id || header?.origin === "subagent" || header?.parentSession !== undefined) return;
     let who = ID;
-    try { const r = session.requestContext?.(); if (r?.provider || r?.model) who = characterFor(r.provider, r.model, custom); } catch {}
+    try { const r = session.requestContext?.(); if (r?.provider || r?.model) who = characterFor(r.provider, r.model, custom, petDir); } catch {}
     const now = Date.now() / 1000;
     for (const [c, map] of Object.entries(perChar)) if (c !== who && map[session.id]) { delete map[session.id]; sessionsDirty.add(c); }   // 中途换了模型
     const map = (perChar[who] ??= {});
