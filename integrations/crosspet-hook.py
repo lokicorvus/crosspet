@@ -7,7 +7,7 @@
     python3 crosspet-hook.py workbuddy          # 一个程序里能用好几家模型（WorkBuddy、ZCode、Hermes Agent）：按模型选角色
     python3 crosspet-hook.py trae               # TRAE（字节）：事件里没有模型名，默认由豆包来演
     python3 crosspet-hook.py qoder              # Qoder（阿里）：按当前模型选角色，认不出的由千问来演
-    python3 crosspet-hook.py minimax            # MiniMax Code（桌面版）：按当前模型选角色，默认由 MiniMax 来演
+    python3 crosspet-hook.py minimax            # MiniMax Code（桌面版）：按当前模型选角色，认不出的由 MiniMax 来演
     python3 crosspet-hook.py --ensure           # 只确保桌宠在跑（没开着就打开；用户手动退出过或关了这个功能就不管）
 钩子事件 JSON 从 stdin 传入。认得 Claude Code、Codex、DeepSeek Harness、Gemini CLI、Antigravity 的事件。
 
@@ -636,8 +636,8 @@ try:
 except Exception:
     pass
 
-# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
-# 写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
+# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型：
+# 宿主有自家模型的（HOST_DEFAULT_MODEL）由自家角色来演；没有的（WorkBuddy、Hermes、OpenCode、CC GUI）写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
 MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax")
 # ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
@@ -840,16 +840,14 @@ if character in MULTI_MODEL_HOSTS:
         event["model"] = qoder_transcript_model()
     model = remember_session_model(host)
     mapped = qoder_character(model) if host == "qoder" else character_for_model(model)
-    # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
+    # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型
     if host == "hermes" and not mapped:
         mapped = hermes_fallback()
     elif mapped and not installed(mapped):
         mapped = None
-    # Qoder 认不出的模型（促销期把匿名模型 HungerG 放首位等）由千问来演，状态记在千问名下。
-    # 只限 Qoder：ZCode、Qwen Code、Kimi Code 等认不出的模型照旧由当前角色来演（设置页的说明就是这么写的）
-    if not mapped and host == "qoder":
-        default_model = HOST_DEFAULT_MODEL.get(host, None)
-        own = character_for_model(default_model) if default_model else None
+    # 认不出的模型（促销期的匿名模型等），宿主有自家模型的由自家角色来演（2026-12-22 loki 定，#108）；自家角色没装就还是当前角色
+    if not mapped and host in HOST_DEFAULT_MODEL:
+        own = model_rules(HOST_DEFAULT_MODEL[host])
         mapped = own if installed(own) else None
     character = mapped or "current"
     event["model"] = model
