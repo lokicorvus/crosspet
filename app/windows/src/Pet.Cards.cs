@@ -55,7 +55,7 @@ namespace CrossPet
         /// <summary>装好的弹包：cards\&lt;弹&gt;\cards.json，读得了、是 JSON 对象才算；按弹号排（最新的在后）</summary>
         static List<object> CardSets()
         {
-            var dir = Path.Combine(Store.Data, "cards");
+            var dir = Path.Combine(Store.CardsRoot, "cards");
             if (!Directory.Exists(dir)) return new List<object>();
             return Directory.GetDirectories(dir).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal)
                 .Select(n => (name: n, data: Store.ReadJson(Path.Combine(dir, n, "cards.json"))))
@@ -69,7 +69,7 @@ namespace CrossPet
         {
             var installed = new Dictionary<string, object>();
             foreach (var set in sets.OfType<Dictionary<string, object>>())
-                if (PackStore.InstalledVersion(Path.Combine(Store.Data, "cards", (string)set["id"])) is string v) installed[(string)set["id"]] = v;
+                if (PackStore.InstalledVersion(Path.Combine(Store.CardsRoot, "cards", (string)set["id"])) is string v) installed[(string)set["id"]] = v;
             return installed;
         }
 

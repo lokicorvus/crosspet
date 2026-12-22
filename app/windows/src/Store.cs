@@ -16,8 +16,45 @@ namespace CrossPet
         public static readonly string State = Env("CROSSPET_STATE_DIR") ?? Path.Combine(Data, "state");
         public static readonly string Codex = Env("CODEX_HOME") ??
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
+        /// <summary>卡册卡图的根目录（下面是 cards\&lt;弹&gt;\）：默认跟着程序走，放在安装目录，不占 C 盘的用户目录。</summary>
+        public static readonly string CardsRoot = Env("CROSSPET_CARDS_DIR") ?? Install;
         public static string Characters => Path.Combine(Data, "characters");
         public static string Plugins => Path.Combine(Data, "plugins");
+
+        /// <summary>1.4.4 把卡图下载在数据目录\cards；现在放安装目录。新位置还没有、旧位置有，就搬过去。
+        /// 同盘直接改名；跨盘先复制到 cards.migrating，齐了再改名、删旧的。哪步失败都留着旧的，下次启动再试</summary>
+        public static void MigrateCards()
+        {
+            var from = Path.Combine(Data, "cards");
+            var to = Path.Combine(CardsRoot, "cards");
+            try
+            {
+                if (!Directory.Exists(from) || Directory.Exists(to)) return;
+                if (string.Equals(Path.GetFullPath(from).TrimEnd('\\'), Path.GetFullPath(to).TrimEnd('\\'), StringComparison.OrdinalIgnoreCase)) return;
+                Directory.CreateDirectory(CardsRoot);
+                if (string.Equals(Path.GetPathRoot(Path.GetFullPath(from)), Path.GetPathRoot(Path.GetFullPath(to)), StringComparison.OrdinalIgnoreCase))
+                {
+                    Directory.Move(from, to);
+                }
+                else
+                {
+                    var tmp = to + ".migrating";
+                    if (Directory.Exists(tmp)) Directory.Delete(tmp, true);   // 上次复制到一半
+                    CopyTree(from, tmp);
+                    Directory.Move(tmp, to);
+                    try { Directory.Delete(from, true); } catch (Exception e) { Log("卡图已搬到安装目录，旧的没删掉: " + e.Message); }
+                }
+                Log($"卡图已从 {from} 搬到 {to}");
+            }
+            catch (Exception e) { Log("搬卡图失败，下次启动再试: " + e.Message); }
+        }
+
+        static void CopyTree(string from, string to)
+        {
+            Directory.CreateDirectory(to);
+            foreach (var f in Directory.GetFiles(from)) File.Copy(f, Path.Combine(to, Path.GetFileName(f)), true);
+            foreach (var d in Directory.GetDirectories(from)) CopyTree(d, Path.Combine(to, Path.GetFileName(d)));
+        }
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
         public static string AppMap => Path.Combine(Data, "windows-apps.json");
         public static string Python => Path.Combine(Install, "python", "python.exe");
