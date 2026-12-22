@@ -234,6 +234,7 @@ extension App {
             if companionsForwarding && !was { startForwarding() }
         }
         if let call = d["companionCall"] as? [String: Any] { companionCall(call) }
+        if let label = d["gatherLabel"] as? String { gatherLabel = label }   // 节日集合：页面按日期给
         if let ok = d["eggAllowed"] as? Bool { eggAllowed = ok }
         if let rows = d["friendship"] as? [Any] { friendshipRows = rows; pushSettings() }
         if let store = d["friendshipStore"] as? [String: Any] { saveFriendshipFile(store) }

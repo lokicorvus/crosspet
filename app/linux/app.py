@@ -276,6 +276,7 @@ class CrossPetApp:
         # Multi-pets
         self.companions: dict[str, Companion] = {}
         self.leaving_companions: list[Companion] = []
+        self.gather_label = ""  # 节日当天「集合！」换的名字（页面给，平常是空的）
         self.page_gathering = False
         self.companion_expected = 0
         self.companion_target = 0
@@ -972,6 +973,7 @@ class CrossPetApp:
             sp = load_sprites(d)
             skin = chosen_skins.get(cid)
             if isinstance(skin, str) and skin in skin_sprites and any(s[0] == skin for s in self.skin_choices.get(cid, [])):
+                info["festPoses"] = {k: v for k, v in sp[0].items() if k.startswith("fest_")}  # 节日集合：皮肤没画节日装时借原版的
                 sp = skin_sprites[skin]
                 info["skin"] = skin
                 own_lines = skin_info[skin].get("lines")
@@ -1986,6 +1988,8 @@ class CrossPetApp:
                 self.start_forwarding()
         if isinstance(d.get("companionCall"), dict):
             self.companion_call(d["companionCall"])
+        if isinstance(d.get("gatherLabel"), str):
+            self.gather_label = d["gatherLabel"]  # 节日集合：页面按日期给
         if isinstance(d.get("eggAllowed"), bool):
             self.egg_allowed = d["eggAllowed"]
         if isinstance(d.get("friendship"), list):
@@ -2994,7 +2998,7 @@ class CrossPetApp:
             egg_item.set_sensitive(False)
         menu.append(egg_item)
 
-        gather_item = Gtk.MenuItem(label="集合！")
+        gather_item = Gtk.MenuItem(label=self.gather_label or "集合！")
         gather_item.connect("activate", self.gather_companions)
         menu.append(gather_item)
 

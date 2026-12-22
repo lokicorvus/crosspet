@@ -49,7 +49,7 @@ namespace CrossPet
             eggItem.Enabled = eggAllowed;   // 有别的桌宠在场时不演彩蛋（页面发 eggAllowed:false）
             menu.Items.Add(eggItem);
             // 多桌宠：集合不受开关限制，一直在；正集合着（包括叫了一只出来）时多一项「解散」，「集合！」把还没来的都叫来
-            menu.Items.Add(Item("集合！", GatherCompanions));
+            menu.Items.Add(Item(gatherLabel == "" ? "集合！" : gatherLabel, GatherCompanions));
             if (pageGathering) menu.Items.Add(Item("解散", DismissCompanions));
             // 叫她出来：只叫一个角色来陪着（不用两个 AI 同时干活）。主桌宠演着的不列，已经站着的打勾、点不了（送走用她的「让她先回去」）
             var others = Characters().Where(c => c.id != current).ToList();

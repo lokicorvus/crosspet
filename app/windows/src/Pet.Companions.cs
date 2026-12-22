@@ -24,6 +24,7 @@ namespace CrossPet
         readonly Dictionary<string, Companion> parkedCompanions = new Dictionary<string, Companion>();   // 屏幕外先开好、等着登场的（按角色），见 PrepareCompanions
         int companionExpected;
         int companionTarget;         // 这一轮页面发来的列表里一共几只额外桌宠：新开的那只按这个数排格子（CompanionOrigin）
+        string gatherLabel = "";     // 节日当天「集合！」换的名字（页面给，平常是空的）
         bool pageGathering;          // 页面说正集合着（companions 消息里的 gathering）：菜单显示「解散」，开关关着时也转发
         bool eggAllowed = true;      // 有别的桌宠在场时页面发 false：「召唤彩蛋」变灰
         object friendshipRows;       // 主桌宠页面最后一次发来的友谊行，推给设置页
@@ -143,6 +144,7 @@ namespace CrossPet
             }
             if (m.TryGetValue("companionsPrepare", out var prep) && prep is Dictionary<string, object> pd) PrepareCompanions(pd);
             if (m.TryGetValue("companionCall", out var call) && call is Dictionary<string, object> cd) CompanionCall(cd);
+            if (m.TryGetValue("gatherLabel", out var gl) && gl is string label) gatherLabel = label;   // 节日集合：页面按日期给
             if (m.TryGetValue("eggAllowed", out var ea) && ea is bool ok) eggAllowed = ok;
             if (m.TryGetValue("friendship", out var fr) && fr is object[] rows) { friendshipRows = rows; PushSettings(); }
             if (m.TryGetValue("friendshipStore", out var fs) && fs is Dictionary<string, object> store) SaveFriendshipFile(store);

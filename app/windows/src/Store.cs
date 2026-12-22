@@ -219,6 +219,7 @@ namespace CrossPet
                 if (Skins != null && Skins.TryGetValue(id, out var chosen) && chosen is string skin && skinSprites.TryGetValue(skin, out var alt)
                     && SkinChoices.TryGetValue(id, out var list) && list.Any(x => x.id == skin))
                 {
+                    info["festPoses"] = poses.Where(x => x.Key.StartsWith("fest_", StringComparison.Ordinal)).ToDictionary(x => x.Key, x => x.Value);   // 节日集合：皮肤没画节日装时借原版的
                     (poses, blink, blinkBase) = alt;
                     info["skin"] = skin;   // 网页据此挑彩蛋（有的彩蛋只在穿某件衣服时出现）
                     // 皮肤可以有自己的台词 / 登场招呼：写了的覆盖原版，没写的照旧
