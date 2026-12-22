@@ -96,7 +96,7 @@ namespace CrossPet
             var sets = CardSets();
             var payload = new Dictionary<string, object>
             {
-                ["sets"] = sets, ["installed"] = CardsInstalled(sets), ["app"] = Store.Version,
+                ["sets"] = sets, ["installed"] = CardsInstalled(sets), ["app"] = Store.Version, ["folderMissing"] = CardsMissing,
                 ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
                 ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
             };
@@ -120,6 +120,7 @@ namespace CrossPet
             }
             if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);   // 测试模式不写真存档
             if (m.TryGetValue("cardsIndex", out var ci) && ci is bool index && index) FetchCardsIndex();
+            if (m.TryGetValue("cardFolder", out var cf) && cf is true) OpenSettings("general");
             HandlePackRequest(m, "cards");
         }
 
@@ -148,6 +149,7 @@ namespace CrossPet
             var id = (string)m["id"]; var state = (string)m["state"];
             if (state != "downloading") Store.Log($"弹包 {id}：{state} {(m.TryGetValue("error", out var e) ? e : "")}");
             cardsPackStates[id] = m;
+            if (state == "done") MeasureCards();   // 设置页显示占多大
             if (cards == null) return;   // 窗口关着：下载照样继续，打开时再补
             if (state == "done") cards.Js($"setCards({Store.Json.Serialize(CardsPayload())})");
             cards.Js($"packState({Store.Json.Serialize(m)})");

@@ -377,6 +377,7 @@ function setCards(p) {
   spriteBase = p.spriteBase || ''
   names = p.names || {}
   installed = p.installed && typeof p.installed === 'object' ? p.installed : {}
+  folderMissing = !!p.folderMissing
   appVersion = p.app || ''
   if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) document.documentElement.style.setProperty('--c', p.accent)
   if (p.lang && window.setLanguage) setLanguage(p.lang)
@@ -629,6 +630,7 @@ function buildChips() {
 // ---- 下载卡图（卡包页最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
 // 一弹一行，只有要做点什么时才显示：没下 / 有新卡 / 程序太旧 / 下载中 / 失败。一弹都没装时它代替「还没有卡包」
 // 外壳在窗口重新打开时会补发每一弹最后一条状态：队列没在下的弹，只认还在下的（窗口关着时接着下的那种），过期的 done / failed / cancelled 不管
+let folderMissing = false   // 卡图放在自己选的文件夹里、现在又不在（只有 Windows 会给）
 let index, installed = {}, appVersion = ''   // index：undefined 还没回来，null 取不到
 let dl = {}        // 队列报上来的：{ [弹]: { state, pct, error } }
 let outside = {}   // 不是这个页面的队列在下的（窗口打开前就开始了）：{ [弹]: { state, pct, error } }
@@ -660,7 +662,7 @@ function cancelSet(id) {
 }
 const mb = n => Math.max(1, Math.round((n || 0) / 1e6))
 const mbUp = n => Math.max(1, Math.ceil((n || 0) / 1e6))   // 还差多少：往上取整，免得说少了
-const ERRORS = { network: '没下完，网断了', checksum: '下坏了', install: '没装上' }
+const ERRORS = { network: '没下完，网断了', checksum: '下坏了', install: '没装上', folder: '找不到放卡图的文件夹' }
 function dlLine(text, btn, onclick, { note, name, bad, primary } = {}) {
   const el = document.createElement('div')
   el.className = 'dl'
@@ -701,7 +703,8 @@ function setLine(r, first) {
 }
 function renderDl() {
   const none = !sets.length, lines = []
-  if (gotCards && none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
+  if (gotCards && none && folderMissing) lines.push(dlLine('找不到放卡图的文件夹。硬盘没插上的话，插好再打开卡册', '去设置', () => post({ cardFolder: true })))   // Windows 可以换位置：别让人重下几百 MB
+  else if (gotCards && none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
   else if (gotCards && none && index === null) lines.push(dlLine('连不上，稍后再试', '重试', () => { index = undefined; askIndex(); renderDl() }))
   else if (gotCards) for (const r of CardsDownload.rows(index, installed, appVersion)) {
     const el = setLine(r, none)

@@ -667,6 +667,7 @@ static class Program
         AgyServiceTests.Run(Check, text => Js(JsonDocument.Parse(text).RootElement));
         PetPollingTests.Run(Check);
         PackTests.Run(Check);
+        CardFolderTests.Run(Check);
 
         Console.WriteLine(fails == 0 ? "全部通过" : $"{fails} 项失败");
         return fails == 0 ? 0 : 1;

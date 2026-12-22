@@ -746,5 +746,22 @@ globalThis.EN =
 "取消全部": "Cancel all",
 "还有 {0#} 套未下载（约 {1#} MB）": "{0} skins not downloaded (about {1} MB)",
 "正在下载（剩余 {0#} 套）…": "Downloading ({0} left)…",
-"硬盘空间不够，已暂停批量下载": "Not enough disk space, batch download paused"
+"硬盘空间不够，已暂停批量下载": "Not enough disk space, batch download paused",
+"卡图放在哪": "Card image folder",
+"更改…": "Change…",
+"恢复默认": "Reset",
+"选择卡图放在哪里": "Choose where to keep card images",
+"正在搬到新位置：{0#}%。先别退出 CrossPet": "Moving: {0}%. Keep CrossPet open",
+"不能放在 CrossPet 自己的文件夹里，更新或卸载时会被动到。换一个地方试试": "CrossPet’s own folders are changed by updates and uninstalling. Choose somewhere else",
+"那里已经有一个同名文件夹，里面是别的东西。换一个地方试试": "A folder with that name already holds other files. Choose somewhere else",
+"那个文件夹写不进去，换一个地方试试": "Can’t write to that folder. Choose somewhere else",
+"没搬成，卡图还在原来的地方。可以再试一次": "The move failed. Your card images are still in the old place. You can try again",
+"设置没存上，卡图还在原来的地方。可以再试一次": "The setting wasn’t saved. Your card images are still in the old place. You can try again",
+"正在下载卡图，下完再换": "Card images are downloading. Change the folder when that finishes",
+"找不到这个文件夹。硬盘没插上的话，插好再打开卡册；文件夹已经不在了，就重新选，或者恢复默认再下载": "Folder not found. If the drive is unplugged, connect it and reopen Cards. If the folder is gone, choose another or restore the default and download again",
+"现在占 {0#} MB。抽到哪些卡另外存着，换位置不影响": "Using {0} MB. Your collection is stored separately, so moving is safe",
+"还没有下载卡图。约 400 MB，可以先换到别的盘再下": "No card images yet. They take about 400 MB, so you can pick another drive first",
+"找不到放卡图的文件夹": "Card image folder not found",
+"找不到放卡图的文件夹。硬盘没插上的话，插好再打开卡册": "Card image folder not found. If the drive is unplugged, connect it and reopen Cards",
+"去设置": "Open settings"
 }

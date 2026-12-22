@@ -166,6 +166,7 @@ namespace CrossPet
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
                 ["appClick"] = Store.AppClick, ["appTargets"] = VisibleAppTargets(), ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
+                ["cardFolder"] = CardFolderState(),
                 ["skinPacks"] = skinPacks, ["skinRows"] = skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
                 ["characters"] = Characters().Select(c =>
                 {
@@ -210,6 +211,7 @@ namespace CrossPet
                     return;
                 case "get":
                     if (integrated == null) RefreshIntegrated();
+                    MeasureCards();
                     break;
                 case "set":
                     var key = msg.TryGetValue("key", out var k) ? k as string : null;
@@ -355,6 +357,7 @@ namespace CrossPet
                         case "openCodexResets": Open("https://codex-resets.com"); break;
                         case "openGeminiResets": Open("https://gemini-resets.com"); break;
                         case "openData": Open(Store.Data); break;
+                        case "openCardFolder": case "changeCardFolder": case "resetCardFolder": CardFolderAction((string)an); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;
                     }

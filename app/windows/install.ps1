@@ -20,7 +20,7 @@ function Say($text, $color = 'Gray') {
 function InPlace($dir) {
     try { $dir = [IO.Path]::GetFullPath($dir).TrimEnd('\') } catch { return $null }
     if (-not $dir -or $dir.Length -le 3 -or -not (Test-Path -LiteralPath (Join-Path $dir 'CrossPet.exe'))) { return $null }
-    $known = @(Get-ChildItem -LiteralPath $PSScriptRoot -Force | ForEach-Object { $_.Name }) + 'desktop.ini', 'Thumbs.db', 'cards', 'cards.migrating', 'downloads'   # 卡册的卡图和它下载时的临时文件（Store.CardsRoot）：cards 更新时搬到新版本，另两个丢掉也没事
+    $known = @(Get-ChildItem -LiteralPath $PSScriptRoot -Force | ForEach-Object { $_.Name }) + 'desktop.ini', 'Thumbs.db'
     $extra = @(Get-ChildItem -LiteralPath $dir -Force | Where-Object { $known -notcontains $_.Name } | ForEach-Object { $_.Name })
     if ($extra.Count -gt 0) { Say "$dir 里还有别的东西（$($extra -join '、')），不在那里原地更新，装到 $default"; return $null }
     # 要在它旁边建 .new、把它改名：上一层没有写权限（比如 Program Files）就换不了
@@ -92,12 +92,6 @@ try {
         catch {
             if ($hadOld) { Rename-Item -LiteralPath $old -NewName (Split-Path $destination -Leaf) -ErrorAction SilentlyContinue }   # 换回旧版本
             throw
-        }
-        # 卡册的卡图下载在安装目录\cards（Store.CardsRoot），不在新包里：从旧目录搬过来，免得更新一次就要重下
-        $oldCards = Join-Path $old 'cards'
-        if ($hadOld -and (Test-Path -LiteralPath $oldCards) -and -not (Test-Path -LiteralPath (Join-Path $destination 'cards'))) {
-            try { Move-Item -LiteralPath $oldCards -Destination (Join-Path $destination 'cards') -ErrorAction Stop }
-            catch { Say "卡册的卡图没能搬到新版本（$($_.Exception.Message)），打开卡册时重新下载即可"; $hadOld = $false }   # 搬失败就先不删旧目录，留着卡图
         }
         if ($hadOld) { Remove-Item -LiteralPath $old -Recurse -Force -ErrorAction SilentlyContinue }   # 删不掉（还有文件被占用）就留着，下次安装时再清
     }

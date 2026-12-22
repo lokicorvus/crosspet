@@ -72,6 +72,7 @@
 |---|---|
 | 程序 | `%LOCALAPPDATA%\Programs\CrossPet`（Setup 版是你选的文件夹） |
 | 设置、角色、日志 | `%LOCALAPPDATA%\CrossPet`（可用环境变量 `CROSSPET_DATA_DIR` 改） |
+| 卡册的卡图 | 默认 `%LOCALAPPDATA%\CrossPet\cards`；「设置 → 通用 → 卡图放在哪」可以换到别的盘，会在你选的地方建一个「CrossPet 卡图」文件夹。抽到哪些卡存在 `%LOCALAPPDATA%\CrossPet\cards.json`，不跟着换 |
 | AI 写给桌宠的状态 | `%LOCALAPPDATA%\CrossPet\state`（可用 `CROSSPET_STATE_DIR` 改，桌宠和 AI 两边要一致） |
 | 日志 | `%LOCALAPPDATA%\CrossPet\windows.log` |
 
