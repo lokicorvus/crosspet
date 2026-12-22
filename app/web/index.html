@@ -293,6 +293,7 @@ addEventListener('error', e => {
 <script src="plugin-reminders.js"></script>
 <script src="plugin-tasks.js"></script>
 <script src="plugin-pets.js"></script>
+<script src="plugin-store.js"></script>
 <script src="plugin-host.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
@@ -635,7 +636,7 @@ function spriteHitRects() {
 function hitRects(byAlpha = false) {
   const mask = byAlpha && spriteHitRects()
   const out = mask || []
-  PluginPets.visibility()
+  globalThis.PluginPets?.visibility()
   const badge=$('pluginBadge')
   if (!tucked && badge && !badge.classList.contains('hidden')) for (const node of badge.children) {
     const r=toCanvas(node.getBoundingClientRect())

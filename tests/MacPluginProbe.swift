@@ -8,7 +8,7 @@ final class MacPluginProbe: NSObject, WKScriptMessageHandler {
     var app: App!
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let d = message.body as? [String: Any] else { return }
-        if message.name == "pet" && (d["scanPlugins"] != nil || d["userPluginView"] != nil || d["pluginUI"] != nil) { app.handlePet(d) }
+        if message.name == "pet" && (d["scanPlugins"] != nil || d["userPluginView"] != nil || d["pluginUI"] != nil || d["pluginStore"] != nil) { app.handlePet(d) }
         if message.name == "settings" && d["cmd"] as? String == "userPlugins" { app.handleSettings(d) }
     }
     static func main() throws {
@@ -154,6 +154,33 @@ final class MacPluginProbe: NSObject, WKScriptMessageHandler {
         check(pet,"hits===3")
         _ = eval(settings,"document.querySelector('#userPluginList button').click()")
         check(pet,"stops===2 && mods===null")
+        // 更新后还在：换掉整套网页、清空网页存储（换一个空的存储），只靠数据目录找回启用状态和数据
+        _ = eval(settings,"document.querySelector('#userPluginList button').click()")
+        check(pet,"starts===3")
+        _ = eval(pet,"pluginManager.core.request(pluginManager.core.get('demo'),'storage.set',{key:'keep',value:'2026-12-22T00:00:00Z'})")
+        let saveBy = Date().addingTimeInterval(4)
+        while !(app.savedPluginState() ?? "").contains("keep") && Date() < saveBy { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        try fm.removeItem(at: web)
+        try fm.copyItem(at: URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("app/web"), to: web)
+        let cleanConfig = WKWebViewConfiguration()
+        cleanConfig.websiteDataStore = .nonPersistent()
+        cleanConfig.userContentController.add(self, name: "pet")
+        let updated = WKWebView(frame: NSRect(x:0,y:0,width:660,height:740), configuration: cleanConfig)
+        updated.loadFileURL(web.appendingPathComponent("index.html"), allowingReadAccessTo: root)
+        check(updated,"typeof restorePlugins==='function' && typeof init==='function'")
+        check(updated,"localStorage.length===0 || !localStorage.getItem('crosspet-enabled-plugins-v1')")
+        app.web = updated
+        _ = eval(updated,"window.starts=0;window.stops=0;window.hits=0;restorePlugins(\(app.savedPluginState().map(app.quote) ?? "null"));init({characters:{gpt:{name:'GPT',poses:{idle:[''],pat:['']}}}})")
+        check(updated,"starts===1")
+        check(updated,"pluginManager.core.get('demo').data.values.keep==='2026-12-22T00:00:00Z'")
+        let gone = root.appendingPathComponent("gone.js")
+        try fm.moveItem(at: demo, to: gone)
+        check(updated,"stops===1")
+        try fm.moveItem(at: gone, to: demo)
+        check(updated,"starts===2")
+        app.web = pet
+        _ = eval(settings,"document.querySelector('#userPluginList button').click()")
+        check(pet,"mods===null")
         let empty = NSMenu()
         app.pluginPanels.appendMenu(to:empty)
         precondition(empty.items.isEmpty && app.pluginPanels.windows.isEmpty)

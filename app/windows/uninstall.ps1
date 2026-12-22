@@ -63,7 +63,7 @@ try {
             try { Remove-Item -LiteralPath $destination -Recurse -Force; break }
             catch { if ($attempt -eq 4) { throw }; Start-Sleep -Milliseconds 500 }
         }
-        Write-Host 'CrossPet 已卸载：各 AI 的接入都已撤销。角色和设置保留在 %LOCALAPPDATA%\CrossPet，不需要的话可以手动删除。' -ForegroundColor Green
+        Write-Host 'CrossPet 已卸载：各 AI 的接入都已撤销。角色、设置和本地插件保留在 %LOCALAPPDATA%\CrossPet，不需要的话可以手动删除。' -ForegroundColor Green
     }
 } catch {
     $exitCode = 1

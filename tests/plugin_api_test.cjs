@@ -40,7 +40,12 @@ test('无授权不开脚本，不空轮询。手动刷新、移除、停用标�
   assert.equal((await e.run("c.request('pet.say',{text:'x'})")).reason,'stale')
   e.run("setPlugins([], '1', true)")
   assert.equal(e.run(scripts+'.length'),0)
-  e.run(list('demo')+';setPlugins([]);'+list('demo'))
+  // 文件没了只停实例，放回来接着用。只有用户停用过的才要重新启用
+  e.run(list('demo')+';setPlugins([])')
+  assert.equal(e.run(scripts+'.length'),0)
+  e.run(list('demo'))
+  assert.equal(e.run(scripts+'.length'),1)
+  e.run(toggle('demo',false)+';setPlugins([]);'+list('demo'))
   assert.equal(e.run(scripts+'.length'),0)
   assert.deepEqual(e.errors,[])
 })

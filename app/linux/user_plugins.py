@@ -4,10 +4,34 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import re
+from pathlib import Path
 from typing import Any, Callable
 
 from .paths import plugin_list
+
+
+# 启用名单和插件数据的备份，放在数据目录里、plugins 文件夹外面。原样存取，内容和对齐规则归网页（plugin-store.js）
+STATE_FILE = "plugins-state.json"
+
+
+def save_state(root: Path, text: str) -> None:
+    path = root / STATE_FILE
+    try:
+        root.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+        tmp.write_text(text, encoding="utf-8")
+        tmp.replace(path)
+    except (OSError, ValueError):
+        pass
+
+
+def restore_code(root: Path) -> str:
+    try:
+        return f"restorePlugins({json.dumps((root / STATE_FILE).read_text(encoding='utf-8'))})"
+    except (OSError, ValueError):
+        return "restorePlugins(null)"
 
 
 def handle_pet(app: Any, body: dict[str, Any], evaluate: Callable) -> bool:
@@ -19,6 +43,9 @@ def handle_pet(app: Any, body: dict[str, Any], evaluate: Callable) -> bool:
         disabled = (folder / ".disabled").exists()
         listing = [] if disabled else plugin_list(folder)
         app.js(f"setPlugins({json.dumps(listing)}, {json.dumps(app.version)}, {json.dumps(disabled)})")
+        return True
+    if isinstance(body.get("pluginStore"), str):
+        save_state(app.root, body["pluginStore"])
         return True
     if isinstance(body.get("userPluginView"), str):
         if app.settings_web is not None:

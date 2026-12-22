@@ -111,6 +111,7 @@ extension App {
         if let d = body as? [String: Any] {
             if let msg = d["pluginUI"] as? [String:Any] { pluginPanels.handle(msg); return }
             if d["scanPlugins"] as? Bool == true { sendPlugins(); return }
+            if let text = d["pluginStore"] as? String { savePluginState(text); return }
             if let view = d["userPluginView"] as? String {
                 settingsWeb?.evaluateJavaScript("setUserPlugins(\(quote(view)))", completionHandler: nil)
                 return

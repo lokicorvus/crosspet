@@ -235,6 +235,21 @@ namespace CrossPet
             return new Dictionary<string, object> { ["characters"] = chars };
         }
 
+        // 插件启用名单和数据的备份（数据目录里的 plugins-state.json，在 plugins 文件夹外面）。
+        // 原样存取，不过 JavaScriptSerializer（它会改掉日期样子的字符串）；内容和对齐规则归网页（plugin-store.js）
+        static string PluginStateFile => Path.Combine(Data, "plugins-state.json");
+        public static string PluginState() => ReadText(PluginStateFile);
+        public static void SavePluginState(string text)
+        {
+            try
+            {
+                var tmp = PluginStateFile + ".tmp";
+                File.WriteAllText(tmp, text);
+                if (File.Exists(PluginStateFile)) File.Replace(tmp, PluginStateFile, null); else File.Move(tmp, PluginStateFile);
+            }
+            catch (Exception e) { Log("保存插件备份失败: " + e.Message); }
+        }
+
         public static List<object> PluginList()
         {
             var list = new List<object>();

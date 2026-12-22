@@ -2,10 +2,17 @@
 // 不把插件提供的字符串拼进外壳要执行的程序。启用名单只由主页面持有。
 function setPlugins(list, version, disabled) { pluginManager?.files(list, version, disabled) }
 function userPluginCommand(msg) { pluginManager?.command(msg) }
+// 外壳载入完、init 之前调：text 是 plugins-state.json 的原文，没有就是 null。规则见 plugin-store.js
+function restorePlugins(text) {
+  if (role!=='main' || window.pluginLab) return
+  try {
+    const next=PluginStore.restore(localStorage,text)
+    if (next) toShell({pluginStore:next})
+  } catch {}   // 网页存储写不进：照旧启动，文件留着下次再试
+}
 function pluginUIMessage(message) { return pluginManager?.panels.receive(message) }
 function createPluginHost() {
-  const KEY='crosspet-enabled-plugins-v1'
-  const idOK=id=>typeof id==='string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)
+  const {KEY,idOK}=PluginStore
   const ok=()=>({ok:true}), no=reason=>({ok:false,reason})
   const short=s=>typeof s==='string' && s.length<=300
   const duration=n=>Number.isFinite(n) && n>=100 && n<=30000
@@ -21,17 +28,26 @@ function createPluginHost() {
   const counts=new Map(), reminders=new Map(), quotaState=new Map()
   const original={showName:true, aura:'auto', muteDone:false, muteAsk:false}
   let overlay={...original}
-  try {
-    const saved=JSON.parse(localStorage.getItem(KEY))
-    if (Array.isArray(saved)) enabled=[...new Set(saved.filter(idOK))]
-  } catch {}
+  let backupTimer=null
+  try { enabled=PluginStore.enabled(localStorage) } catch {}
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(enabled)) } catch { return false }
+    stored()
     return true
+  }
+  // 名单和插件数据每次变都让外壳另存一份。插件可能连着写，攒 0.3 秒交一次
+  function stored() {
+    if (window.pluginLab) return
+    try { PluginStore.bump(localStorage) } catch { return }
+    if (!backupTimer) backupTimer=setTimeout(backup,300)
+  }
+  function backup() {
+    clearTimeout(backupTimer); backupTimer=null
+    try { toShell({pluginStore:JSON.stringify(PluginStore.read(localStorage))}) } catch {}
   }
   const core=CrossPetPlugins.create({
     character:()=>charId ? {id:charId,name:char()?.name,skin:char()?.skin||''} : null,
-    target, validTarget, read, request, changed, detach, hidden:()=>pageHidden,
+    target, validTarget, read, request, changed, detach, stored, hidden:()=>pageHidden,
   })
   const queue = PluginReminders.create({
     validTarget, night:BreakReminders.isNight,
@@ -49,6 +65,7 @@ function createPluginHost() {
   function view(force=false) {
     if (!settingsOpen) return
     const rows=listing.map(({id})=>({id,enabled:enabled.includes(id),...core.info(id)}))
+    if (!disabled) for (const id of lost()) rows.push({id,enabled:true,...core.info(id),status:'missing'})
     const json=JSON.stringify({disabled,rows})
     if (force || json!==lastView) { lastView=json; toShell({userPluginView:json}) }
   }
@@ -70,18 +87,17 @@ function createPluginHost() {
   function sync() {
     const next=disabled ? [] : enabled.map(id=>listing.find(f=>f.id===id)).filter(Boolean)
     core.sync(next.map(f=>({id:f.id,src:f.src+(reload ? '&refresh='+reload : '')})))
-    if (!window.pluginLab && next.length && !timer) timer=setInterval(scan,3000)
-    if (!next.length && timer) { clearInterval(timer); timer=null }
+    const watch=!disabled && enabled.length>0   // 文件不见了也接着看，放回来就恢复
+    if (!window.pluginLab && watch && !timer) timer=setInterval(scan,3000)
+    if (!watch && timer) { clearInterval(timer); timer=null }
     view()
   }
+  // 启用着、这次没扫到文件的。编辑器保存、磁盘一时读不到、更新中途都会这样，所以只停实例，不动名单：只有用户自己停用才算停用
+  function lost() { return enabled.filter(id=>!listing.some(f=>f.id===id)) }
   function files(list, ver, safe) {
     if (!Array.isArray(list)) return
     version=ver||version; disabled=!!safe
     listing=list.filter(f=>idOK(f?.id) && typeof f.src==='string')
-    if (!disabled) {
-      const keep=enabled.filter(id=>listing.some(f=>f.id===id))
-      if (keep.length!==enabled.length) { enabled=keep; save() }
-    }
     sync()
   }
   function command(msg) {
@@ -94,7 +110,7 @@ function createPluginHost() {
       scan(); return
     }
     if (op==='off') { enabled=[]; save(); sync(); return }
-    if (op==='toggle' && !disabled && listing.some(x=>x.id===id)) {
+    if (op==='toggle' && !disabled && (listing.some(x=>x.id===id) || (msg.enabled!==true && enabled.includes(id)))) {
       enabled=enabled.filter(x=>x!==id)
       if (msg.enabled===true) enabled.push(id)
       save(); sync()
@@ -417,7 +433,7 @@ function createPluginHost() {
     get overlay(){return overlay}, get shown(){return visual?.shown||pose},
     pick:(point,event,defaults,check=boolean)=>core.choose(point,event,defaults,check).current,
     timing:(pose,ms)=>core.choose('pet.timing',{pose},{ms},(_,v)=>duration(v)).current.ms,
-    close(){ clearInterval(timer); timer=null; core.sync([]) }}
+    close(){ if (backupTimer) backup(); clearInterval(timer); timer=null; core.sync([]) }}
   if (enabled.length) scan()
   return api
 }

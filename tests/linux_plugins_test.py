@@ -36,6 +36,15 @@ class UserPluginTests(unittest.TestCase):
         self.pet(scanPlugins=True)
         self.app.js.assert_called_with('setPlugins([], "test", true)')
 
+    def test_state_backup_is_verbatim(self):
+        """启用名单和插件数据另存一份，原样写、原样交回；没有就给 null"""
+        self.assertEqual(user_plugins.restore_code(self.app.root), "restorePlugins(null)")
+        text = '{"v":1,"rev":2,"enabled":["demo"],"data":{"demo":{"values":{"n":"台词\\n"}}}}'
+        self.assertTrue(self.pet(pluginStore=text))
+        self.assertEqual((self.app.root / "plugins-state.json").read_text(encoding="utf-8"), text)
+        self.assertEqual(user_plugins.restore_code(self.app.root), f"restorePlugins({json.dumps(text)})")
+        self.assertEqual(list(self.folder.iterdir()), [])
+
     def test_settings_messages_preserve_text(self):
         value = 'a"b\n台词'
         msg = dict(cmd="userPlugins", op="config", id="demo", key="text", value=value)

@@ -24,6 +24,11 @@ extension App {
         js("setPlugins(\(json), \(quote(currentVersion)), \(disabled))")
     }
 
+    // 插件启用名单和数据的备份（数据目录里的 plugins-state.json，在 plugins 文件夹外面）。原样存取，内容和对齐规则归网页（plugin-store.js）
+    var pluginStateFile: URL { root.appendingPathComponent("plugins-state.json") }
+    func savePluginState(_ text: String) { try? Data(text.utf8).write(to: pluginStateFile, options: .atomic) }
+    func savedPluginState() -> String? { try? String(contentsOf: pluginStateFile, encoding: .utf8) }
+
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
     func cardImages(_ id: String) -> [String: String] {

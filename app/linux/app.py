@@ -1222,6 +1222,7 @@ class CrossPetApp:
         self.ready = True
         self.js(f"restoreFriendship({self._saved_friendship_json()})")
         self.js(f"restoreNotebook({self._saved_notebook_json()})")
+        self.js(user_plugins.restore_code(self.root))   # 插件启用名单和数据，同上，要在 init 之前
         self.load_characters()
 
         self._restore_character()

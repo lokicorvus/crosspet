@@ -2,6 +2,8 @@
 // 本地可信脚本与页面同权。版本和实例检查负责兼容性和卸载，不能充当沙箱。
 ;(function (root) {
   const VERSION = 1, MAX_ERRORS = 20
+  // 能跑的插件接口版本。以后加 v2 是在这里多加一个，1 一直留着：去掉它，用户装的插件会在更新后一起停掉（tests/plugin_survival.test.js 会拦）
+  const SUPPORTED = [1]
   const words = s => s.split(/\s+/)
   const capabilities = {
     on: words('plugin.ready pet.pat pet.poke pet.poseChanged pet.bubbleShown pet.bubbleHidden pet.greeted pet.characterChanged skin.changed task.started task.activity task.finished task.inputRequested task.inputCleared sessions.changed pets.changed quota.changed quota.recovered app.suspended app.resumed settings.changed config.changed locale.changed state click character quota'),
@@ -123,7 +125,7 @@
     function persist(p, next) {
       const text = JSON.stringify(next)
       if (text.length > 262144) return no('limit')
-      if (p.active) localStorage.setItem('crosspet-plugin:' + p.id, text)
+      if (p.active) { localStorage.setItem('crosspet-plugin:' + p.id, text); host.stored?.() }
       else p.dirty = true
       p.data = JSON.parse(text)
       return ok()
@@ -342,7 +344,11 @@
         delete p.def
         try {
           if (!def || typeof def.activate!=='function') return reject('register')
-          if (def.apiVersion!==VERSION) return reject('version')
+          if (!SUPPORTED.includes(def.apiVersion)) {
+            reject('version')
+            if (p.error) p.error.newer=def.apiVersion>VERSION   // 设置里说清是该更新 CrossPet，还是插件写错了
+            return
+          }
           const result=def.activate(context(p))
           const dispose=result?.then ? await result : result
           if (dispose!=null && typeof dispose!=='function') throw Error('Expected a cleanup function')
@@ -408,5 +414,5 @@
       get:id=>plugins.get(id), configure, reset, request, get running(){return plugins.size>0} }
   }
   root.CrossPetPlugins={create}
-  if (typeof module!=='undefined') module.exports={create,MAX_ERRORS}
+  if (typeof module!=='undefined') module.exports={create,MAX_ERRORS,SUPPORTED,capabilities}
 })(typeof window!=='undefined'?window:globalThis)

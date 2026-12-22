@@ -48,7 +48,7 @@ rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/autostart/crosspet.desktop"
 rm -f "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/256x256/apps/crosspet.png"
 rm -f "$DATA_DIR/launcher"
 
-printf "要删除你的角色和设置吗（%s，包括自己加的角色）？[y/N] " "$DATA_DIR"
+printf "要删除你的角色和设置吗（%s，包括自己加的角色和本地插件）？[y/N] " "$DATA_DIR"
 read -r a
 if [ "$a" = "y" ] || [ "$a" = "Y" ]; then
   rm -rf "$DATA_DIR"

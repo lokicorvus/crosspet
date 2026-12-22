@@ -17,7 +17,8 @@ function setUserPlugins(text) {
     b.onclick=action
     return b
   }
-  const states={active:'运行中',starting:'启动中',failed:'启动失败',off:'已停用'}
+  const states={active:'运行中',starting:'启动中',failed:'启动失败',off:'已停用',
+    missing:'找不到文件，放回插件文件夹会自动恢复'}
   function makeEntry(row) {
     if (row.notice) return el('small')
     const box=el('div','plugin-entry')
@@ -38,7 +39,7 @@ function setUserPlugins(text) {
     if (row.notice) { setText(box,row.notice); return }
     const {id,enabled,error}=row, part=box.parts
     box.enabled=enabled
-    setText(part.status,error?.stage==='version'?'版本不兼容':states[row.status])
+    setText(part.status,error?.stage==='version'?(error.newer?'这个插件要更新版的 CrossPet 才能用，文件和数据都留着':'插件里的 apiVersion 写得不对'):states[row.status])
     setText(part.error,error?id+'/plugin.js'+(error.line?' · '+error.line:'')+' · '+error.stage:'')
     setText(part.toggle,enabled?'停用':'信任并启用')
     const active=row.status==='active'
