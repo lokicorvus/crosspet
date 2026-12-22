@@ -1,4 +1,4 @@
-"""Window manager integration (Hyprland, Sway, Niri, X11, Generic) and control IPC server."""
+"""Window manager integration (Hyprland, Sway, Niri, KWin, X11, Generic) and control IPC server."""
 
 from __future__ import annotations
 
@@ -151,6 +151,36 @@ class WMBackend:
 
     def active_window(self) -> ActiveWindow | None:
         return None
+
+    def info(self) -> dict[str, Any]:
+        win = self.active_window()
+        mons = self.monitors()
+        return {
+            "backend": self.name,
+            "cursor": self.cursor_pos(),
+            "activeWindow": (
+                {
+                    "class": win.win_class,
+                    "initialClass": win.initial_class,
+                    "title": win.title,
+                    "pid": win.pid,
+                    "fullscreen": win.fullscreen,
+                    "monitor": win.monitor_name,
+                }
+                if win
+                else None
+            ),
+            "monitors": [
+                {
+                    "name": m.name,
+                    "frame": [m.x, m.y, m.w, m.h],
+                    "workArea": [m.work_x, m.work_y, m.work_w, m.work_h],
+                    "scale": m.scale,
+                    "focused": m.focused,
+                }
+                for m in mons
+            ],
+        }
 
     def is_fullscreen_on(self, monitor_name: str | None = None) -> bool:
         win = self.active_window()
@@ -888,10 +918,64 @@ class GenericBackend(WMBackend):
 
 
 class KWinBackend(GenericBackend):
-    """KDE Plasma Wayland（KWin）。显示器 / 前台窗口走 Gdk 那套，只是多一个渲染特性标志。"""
+    """KDE Plasma Wayland. Keep the last event for the layer and fullscreen timers."""
 
     name = "kwin"
     layer_shell_spans_outputs = True
+
+    def __init__(self) -> None:
+        self._active: ActiveWindow | None = None
+        self._watcher = None
+        self._status = "not-running"
+
+    def active_window(self) -> ActiveWindow | None:
+        return self._active
+
+    def info(self) -> dict[str, Any]:
+        info = super().info()
+        info["kwinScript"] = self._watcher.status if self._watcher else self._status
+        return info
+
+    def _window(self, data: dict[str, Any]) -> ActiveWindow:
+        # KWin 用连接器名，GTK 3 可能只有型号或 monitor-N。两边都是逻辑坐标。
+        output = data.get("output") or ""
+        origin = data.get("x"), data.get("y")
+        monitors = super().monitors()
+        monitor = next((m.name for m in monitors if (m.x, m.y) == origin), output)
+        return ActiveWindow(
+            win_class=data.get("app") or "", initial_class=data.get("instance") or "",
+            pid=int(data.get("pid") or 0), fullscreen=bool(data.get("fullscreen")),
+            monitor_name=monitor,
+        )
+
+    def start_events(self, on_change: Callable[[str], None]) -> None:
+        if self._watcher is not None:
+            return
+        if os.environ.get("CROSSPET_KWIN_SCRIPT") == "0":
+            self._status = "disabled"
+            return
+        from .kwin import KWinWatcher
+
+        def update(data: dict[str, Any] | None) -> None:
+            win = self._window(data) if data else None
+            old = self._active
+            if win == old:
+                return
+            self._active = win
+            # 同一应用切全屏或换屏时，只刷新避让，不重置前台跟随的防抖计时。
+            if old and win and old.pid == win.pid and old.identifiers == win.identifiers:
+                on_change("fullscreen")
+            else:
+                on_change("activewindow")
+
+        self._watcher = KWinWatcher(update)
+
+    def stop(self) -> None:
+        if self._watcher:
+            self._watcher.stop()
+            self._watcher = None
+        self._active = None
+        self._status = "not-running"
 
 
 def _is_kde_wayland() -> bool:

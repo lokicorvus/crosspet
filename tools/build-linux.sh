@@ -179,6 +179,12 @@ Icon=crosspet
 Terminal=false
 Categories=Utility;
 StartupNotify=false
+Actions=Toggle;
+
+[Desktop Action Toggle]
+Name=Show or hide CrossPet
+Name[zh_CN]=显示或隐藏桌宠
+Exec=$BIN_DIR/crosspet --toggle
 DESKTOP
 
 echo "已安装程序到：$BUNDLE_DIR"
@@ -244,6 +250,7 @@ echo "· 解压目录现在可以删除；单击摸摸头，拖动换位置，�
 echo "· Hyprland 推荐配置（~/.config/hypr/hyprland.conf）："
 echo "    exec-once = crosspet"
 echo "    bind = CTRL ALT, P, exec, crosspet --toggle"
+echo "· KDE Plasma 可在系统设置 → 快捷键中为 CrossPet 的「显示或隐藏桌宠」绑定按键。"
 echo "· 卸载：bash $BUNDLE_DIR/uninstall.sh"
 INSTALLER
 chmod +x "$OUT/install.sh"

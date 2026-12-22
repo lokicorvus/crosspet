@@ -110,3 +110,53 @@ test('文件夹在、但坏得载不进来的皮肤：照样给下载', () => {
   const [c] = S.merge([gpt], { catalog: cat(skin('a')), installed: { a: 'bad' } }, {})
   assert.equal(c.skins[1].missing, true)
 })
+
+test('missing：汇总所有角色还没下载（含损坏）的皮肤 id 和总大小', () => {
+  assert.deepStrictEqual(S.missing([gpt], null), { ids: [], totalSize: 0 })
+  const c = { ...gpt, skins: [{ id: '', name: '原版' }, { id: 'a', name: 'a' }] }
+  const m = S.missing([c], { catalog: cat(skin('a'), skin('b'), { ...skin('c'), skinOf: 'missing-char' }), installed: { a: 'v1' } })
+  assert.deepStrictEqual(m, { ids: ['b'], totalSize: 4350000 })
+  assert.deepStrictEqual(S.missing([gpt], { catalog: cat(skin('a')), installed: { a: 'bad' } }), { ids: ['a'], totalSize: 4350000 })
+})
+
+test('getAll：批量串行下载、去重、不自动换衣服', () => {
+  const { q, sent, worn, last } = make()
+  q.setPacks({ catalog: cat(skin('a'), skin('b'), skin('c')), installed: { a: 'v1' } })
+  q.getAll()
+  q.getAll()
+  assert.deepStrictEqual(sent.map(m => m.packGet.id), ['b'])
+  assert.equal(last().b.state, 'downloading')
+  assert.equal(last().c.state, 'queued')
+  q.onState(st('b', 'done'))
+  assert.deepStrictEqual(sent.map(m => m.packGet.id), ['b', 'c'])
+  q.onState(st('c', 'done'))
+  assert.deepStrictEqual(worn, [])
+  assert.deepStrictEqual(last(), {})
+})
+
+test('getAll：不覆盖用户单点的 wish，且磁盘空间不够时停止剩余批量队列', () => {
+  const { q, sent, worn, last } = make()
+  q.setPacks({ catalog: cat(skin('a'), skin('b'), skin('c')), installed: {} })
+  q.get('a'); q.getAll()
+  assert.deepStrictEqual(sent.map(m => m.packGet.id), ['a'])
+  q.onState(st('a', 'done'))
+  assert.deepStrictEqual(worn, [['gpt', 'a']])
+  assert.equal(sent.at(-1).packGet.id, 'b')
+  q.onState(st('b', 'failed', { error: 'space' }))
+  assert.equal(sent.length, 2)
+  assert.deepStrictEqual(last(), { b: { state: 'failed', pct: null, error: 'space' } })
+})
+
+test('cancelAll：取消正在下的、清空排队与失败提示', () => {
+  const { q, sent, worn, last } = make()
+  q.setPacks({ catalog: cat(skin('a'), skin('b'), skin('c')), installed: {} })
+  q.getAll()
+  q.cancelAll()
+  assert.deepStrictEqual(sent.at(-1), { packCancel: { kind: 'skin', id: 'a' } })
+  assert.equal(last().b, undefined)
+  assert.equal(last().c, undefined)
+  q.onState(st('a', 'cancelled'))
+  assert.equal(sent.length, 2)
+  assert.deepStrictEqual(worn, [])
+  assert.deepStrictEqual(last(), {})
+})
