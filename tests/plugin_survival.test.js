@@ -6,7 +6,10 @@ const { restore, read } = require('../app/web/plugin-store.js')
 const { SUPPORTED, capabilities } = require('../app/web/plugins.js')
 
 const init = `init(${JSON.stringify({ characters: { gpt: { name: 'GPT', poses: { idle: ['i.webp'], pat: ['p.webp'] } } } })})`
-const scan = (...ids) => `setPlugins(${JSON.stringify(ids.map(id => ({ id, src: `file:///p/${id}/plugin.js?v=1` })))},"9.9.9",false)`
+const hash = v => String(v).repeat(64).slice(0, 64)
+const scanAt = (v, ...ids) => `setPlugins(${JSON.stringify(ids.map(id => ({ id, src: `file:///p/${id}/plugin.js?v=${v}`, hash: hash(v) })))},"9.9.9",false)`
+const scan = (...ids) => scanAt(1, ...ids)
+const trust = (...ids) => ({ hash: Object.fromEntries(ids.map(id => [id, hash(1)])), dev: [] })
 const scripts = 'document.body.children.filter(x => x.tagName === "SCRIPT")'
 const plain = x => JSON.parse(JSON.stringify(x))
 const backups = e => e.msgs().filter(m => 'pluginStore' in m).map(m => m.pluginStore)
@@ -24,13 +27,14 @@ function run(e, id = 'demo', api = 1) {
     document.currentScript.onload(); document.currentScript = null`)
 }
 const status = (e, id = 'demo') => e.run(`pluginManager.core.info('${id}').status`)
-const toggle = (id, enabled) => `userPluginCommand({op:'toggle',id:'${id}',enabled:${enabled}})`
+const toggle = (id, enabled, v = 1) => `userPluginCommand({op:'toggle',id:'${id}',enabled:${enabled},hash:'${hash(v)}'})`
 
 function memory(init = {}) {
   const m = new Map(Object.entries(init))
   return { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), key: i => [...m.keys()][i] ?? null, get length() { return m.size } }
 }
 const web = (rev, enabled, n) => memory({ 'crosspet-plugins-rev': rev, 'crosspet-enabled-plugins-v1': JSON.stringify(enabled),
+  'crosspet-plugin-trust-v1': JSON.stringify(trust(...enabled)),
   'crosspet-plugin:demo': JSON.stringify({ values: { n }, config: {}, version: 0 }), 'crosspet-friendship': '{}' })
 
 test('网页存储被清空：从备份找回启用状态和数据，接着正常运行', async () => {
@@ -104,10 +108,10 @@ test('两份不一样时新的为准，坏文件不影响正常启动', () => {
   save(part, JSON.stringify(mixed))
   assert.deepEqual([read(part).enabled, Object.keys(read(part).data)], [['old'], ['demo']])
   // 加备份以前就启用的（没有版号）：第一次载入就补一份
-  assert.deepEqual(save(memory({ 'crosspet-enabled-plugins-v1': '["demo"]' }), null), { v: 1, rev: 1, enabled: ['demo'], data: {} })
+  assert.deepEqual(save(memory({ 'crosspet-enabled-plugins-v1': '["demo"]' }), null), { v: 1, rev: 1, enabled: ['demo'], trust: trust(), data: {} })
 })
 
-const file8 = JSON.stringify({ v: 1, rev: 8, enabled: ['fresh'], data: { a: { values: { n: 8 }, config: {}, version: 0 }, b: { values: { n: 8 }, config: {}, version: 0 } } })
+const file8 = JSON.stringify({ v: 1, rev: 8, enabled: ['fresh'], trust: trust('fresh'), data: { a: { values: { n: 8 }, config: {}, version: 0 }, b: { values: { n: 8 }, config: {}, version: 0 } } })
 async function older(e, text) {
   e.run(`localStorage.setItem('crosspet-plugins-rev', 3); localStorage.setItem('crosspet-enabled-plugins-v1', '["old"]')
     setPageHidden(false); ${text}; ${init}; userPluginCommand({op:'list'}); ${scan('old', 'fresh')}`)
@@ -177,4 +181,55 @@ test('接口版本太新的插件：说明原因，启用状态和数据都留�
   const { error } = plain(e.run("pluginManager.core.info('demo')"))
   assert.deepEqual([error.stage, error.newer], ['version', true])
   assert.deepEqual(JSON.parse(e.run("localStorage.getItem('crosspet-enabled-plugins-v1')")), ['demo'])
+})
+
+const row = (e, id = 'demo') => { e.run("userPluginCommand({op:'config'})"); return JSON.parse(e.msgs().filter(m => m.userPluginView).at(-1).userPluginView).rows.find(r => r.id === id) }
+
+test('同名文件夹换了代码：先停下，重新信任才运行；内容没变的自动恢复', async () => {
+  const e = await open(null, 'a', 'demo')
+  e.run(toggle('demo', true) + ';' + toggle('a', true)); run(e)
+  e.run(scan('a')); assert.equal(e.run("!!pluginManager.core.get('demo')?.active"), false)
+  e.run(scan('a', 'demo')); run(e)          // 移走又放回，内容没变
+  assert.equal(status(e), 'active')
+  e.run(scanAt(2, 'a', 'demo'))
+  assert.equal(e.run("!!pluginManager.core.get('demo')?.active"), false)
+  assert.equal(e.run(scripts).length, 0)
+  assert.deepEqual([row(e).status, row(e).enabled, row(e).hash], ['changed', true, hash(2)])
+  e.run(toggle('demo', true, 1))            // 点的时候看到的是旧的那份：不算数
+  e.run("userPluginCommand({op:'refresh'})"); e.run(scanAt(2, 'a', 'demo'))
+  assert.equal(e.run(scripts).length, 0)
+  e.run(toggle('demo', true, 2)); run(e)
+  assert.equal(status(e), 'active')
+  assert.deepEqual(plain(e.run("JSON.parse(localStorage.getItem('crosspet-enabled-plugins-v1'))")), ['demo', 'a'], '重新信任不改先后')
+
+  // 退出期间换掉的，重启也不运行
+  const next = await open(backups(e).at(-1))
+  next.run(scanAt(3, 'demo'))
+  assert.deepEqual([next.run(scripts).length, row(next).status], [0, 'changed'])
+  next.run(scanAt(2, 'demo')); run(next)
+  assert.equal(status(next), 'active')
+  next.run(toggle('demo', false) + ';' + scanAt(2, 'demo'))
+  assert.deepEqual(JSON.parse(backups(next).at(-1)).trust, { hash: { a: hash(1) }, dev: [] })
+  assert.deepEqual([...e.errors, ...next.errors], [])
+})
+
+test('开发中：默认关，打开后改了直接重载，关掉后认当时那份', async () => {
+  const dev = on => `userPluginCommand({op:'dev',id:'demo',enabled:${on}})`
+  const e = await open(null, 'demo')
+  e.run(dev(true)); assert.equal(row(e).dev, false, '没启用的不能直接标')
+  e.run(toggle('demo', true)); run(e)
+  e.run(scanAt(2, 'demo') + ';' + dev(true))
+  assert.deepEqual([row(e).dev, row(e).status], [false, 'changed'], '没确认的代码不能靠它跳过确认')
+  e.run(toggle('demo', true, 2)); run(e); e.run(dev(true) + ';' + scanAt(3, 'demo')); run(e)
+  assert.deepEqual([row(e).dev, row(e).status], [true, 'active'])
+  const next = await open(backups(e).at(-1)); next.run(scanAt(4, 'demo')); run(next)
+  assert.equal(status(next), 'active')
+  next.run(dev(false)); assert.equal(status(next), 'active')
+  next.run(scanAt(5, 'demo')); assert.equal(row(next).status, 'changed')
+  next.run("userPluginCommand({op:'off'})")
+  assert.deepEqual(JSON.parse(backups(next).at(-1)).trust, { hash: {}, dev: [] })
+  // 外壳没给摘要的一律不列
+  next.run("setPlugins([{id:'demo',src:'file:///p/demo/plugin.js'}],'1',false)")
+  assert.equal(row(next), undefined)
+  assert.deepEqual([...e.errors, ...next.errors], [])
 })

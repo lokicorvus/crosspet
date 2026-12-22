@@ -2,12 +2,17 @@
 // 网页存储被清掉、换电脑只搬了数据目录，插件文件还在，但会全变成没启用、数据清空。对用户来说就是插件没了。
 // 两份各带一个递增的版号 rev，载入时版号大的为准。外壳只原样存取这段文本，不解析。
 ;(function (root) {
-  const KEY='crosspet-enabled-plugins-v1', REV='crosspet-plugins-rev', DATA='crosspet-plugin:'
+  const KEY='crosspet-enabled-plugins-v1', REV='crosspet-plugins-rev', TRUST='crosspet-plugin-trust-v1', DATA='crosspet-plugin:'
   const idOK=id=>typeof id==='string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(id)
   const object=x=>!!x && typeof x==='object' && !Array.isArray(x)
   const names=list=>Array.isArray(list) ? [...new Set(list.filter(idOK))] : []
   const parse=text=>{ try { return JSON.parse(text) } catch { return null } }
 
+  const hashOK=x=>typeof x==='string' && /^[0-9a-f]{64}$/.test(x)
+  // 信任的是哪一份代码：hash 是启用时 plugin.js 的摘要，dev 是开了「开发中，自动重载」的。坏的扔掉，那个插件重新确认一次就好
+  const cleanTrust=x=>({hash:Object.fromEntries(Object.entries(object(x?.hash)?x.hash:{}).filter(([id,h])=>idOK(id) && hashOK(h))),
+    dev:names(x?.dev)})
+  function trust(store) { return cleanTrust(parse(store.getItem(TRUST))) }
   function enabled(store) { return names(parse(store.getItem(KEY))) }
   function revision(store) {
     const rev=Number(store.getItem(REV))
@@ -20,7 +25,7 @@
       const value=idOK(id) ? parse(store.getItem(key)) : null
       if (object(value)) data[id]=value
     }
-    return { v:1, rev:revision(store), enabled:enabled(store), data }
+    return { v:1, rev:revision(store), enabled:enabled(store), trust:trust(store), data }
   }
   // 和 plugins.js 读数据时的要求一样，差一项它就会当成没有数据
   const dataOK=x=>object(x) && object(x.values) && object(x.config) && Number.isSafeInteger(x.version)
@@ -46,6 +51,7 @@
         for (const [id,x] of Object.entries(saved.data))
           if (idOK(id) && dataOK(x) && (newer || store.getItem(DATA+id)===null)) store.setItem(DATA+id,JSON.stringify(x))
         if (newer || store.getItem(KEY)===null) store.setItem(KEY,JSON.stringify(names(saved.enabled)))
+        if (newer || store.getItem(TRUST)===null) store.setItem(TRUST,JSON.stringify(cleanTrust(saved.trust)))
         if (newer) store.setItem(REV,String(saved.rev))
         return {save:null,blocked:null}
       }
@@ -55,6 +61,6 @@
     return {save:JSON.stringify(read(store)),blocked:null}
   }
 
-  root.PluginStore={ KEY, DATA, REV, idOK, enabled, revision, read, restore }
+  root.PluginStore={ KEY, DATA, REV, TRUST, idOK, hashOK, enabled, trust, revision, read, restore }
   if (typeof module!=='undefined') module.exports=root.PluginStore
 })(typeof window!=='undefined'?window:globalThis)

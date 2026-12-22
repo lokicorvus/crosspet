@@ -263,8 +263,10 @@ namespace CrossPet
                     if (id.StartsWith(".") || !SpritePath.TryResolvePlugin(Plugins, SpritePath.PluginUrlPath(id), out var path, out _)) continue;
                     var file = new FileInfo(path);
                     if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
-                    var src = $"https://{DataHost}{SpritePath.PluginUrlPath(id)}?v={file.LastWriteTimeUtc.Ticks}-{file.Length}";
-                    list.Add(new { id, src });
+                    // 信任认的是代码内容（plugin-host.js 的 trusted），不看时间和大小：换了内容也能做成一样的
+                    var hash = PluginState.Hash(path);
+                    var src = $"https://{DataHost}{SpritePath.PluginUrlPath(id)}?v={hash.Substring(0, 16)}";
+                    list.Add(new { id, src, hash });
                 }
                 catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { continue; }
             }

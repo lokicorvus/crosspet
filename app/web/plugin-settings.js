@@ -17,31 +17,34 @@ function setUserPlugins(text) {
     b.onclick=action
     return b
   }
-  const states={active:'运行中',starting:'启动中',failed:'启动失败',off:'已停用',
+  const states={active:'运行中',starting:'启动中',failed:'启动失败',off:'已停用',changed:'这份代码和你上次信任的不一样，已停下。看过没问题再点「信任并启用」',
     missing:'找不到文件，放回插件文件夹会自动恢复'}
   function makeEntry(row) {
     if (row.notice) return el('small')
     const box=el('div','plugin-entry')
     const top=el('div','item'), label=el('div','label',row.id)
-    const status=el('small'), error=el('small','warn'), ctl=el('div','ctl')
-    const toggle=button('',()=>send('toggle',{id:row.id,enabled:!box.enabled}))
+    const status=el('small'), dev=el('small'), error=el('small','warn'), ctl=el('div','ctl')
+    const toggle=button('',()=>send('toggle',{id:row.id,enabled:!box.running,hash:box.hash}))
     const fields=el('div'), actions=el('div'), details=el('details')
     const rules=el('small'), hits=el('div')
     details.append(el('summary','','替换规则'),rules,hits)
-    label.append(status,error)
+    label.append(status,dev,error)
     ctl.append(toggle)
     top.append(label,ctl)
     box.append(top,fields,actions,details)
-    box.parts={status,error,toggle,fields,actions,details,rules,hits}
+    box.parts={status,dev,error,toggle,fields,actions,details,rules,hits}
     return box
   }
   function paint(box,row) {
     if (row.notice) { setText(box,row.notice); return }
     const {id,enabled,error}=row, part=box.parts
-    box.enabled=enabled
+    const changed=row.status==='changed'
+    box.running=enabled && !changed
+    box.hash=row.hash
     setText(part.status,error?.stage==='version'?(error.newer?'这个插件要更新版的 CrossPet 才能用，文件和数据都留着':'插件里的 apiVersion 写得不对'):states[row.status])
+    setText(part.dev,row.dev?'开发中，代码改了会直接运行，不再问你':'')
     setText(part.error,error?id+'/plugin.js'+(error.line?' · '+error.line:'')+' · '+error.stage:'')
-    setText(part.toggle,enabled?'停用':'信任并启用')
+    setText(part.toggle,box.running?'停用':'信任并启用')
     const active=row.status==='active'
     const fields=active?row.fields:[]
     let group
@@ -68,7 +71,10 @@ function setUserPlugins(text) {
     }
     const buttons=active?row.scenarios.map(key=>({key:'preview:'+key,label:'预览 · '+key,op:'preview',scenario:key})):[]
     if (active && Object.keys(row.config).length) buttons.unshift({key:'reset',label:'恢复插件默认设置',op:'reset'})
-    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id,key:b.scenario,instance:row.instance})),()=>{})
+    if (changed) buttons.unshift({key:'drop',label:'停用',op:'toggle',enabled:false})
+    else if (enabled && row.status!=='missing') buttons.unshift(row.dev?{key:'dev-off',label:'改回每次确认',op:'dev',enabled:false}:
+      {key:'dev-on',label:'开发中，自动重载',op:'dev',enabled:true})
+    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id,key:b.scenario,...('enabled' in b?{enabled:b.enabled}:{instance:row.instance})})),()=>{})
     part.details.hidden=!active || !row.rules.length
     setText(part.rules,active?row.rules.join(' · '):'')
     if (active) setText(part.hits,row.trace.map(t=>t.point+' → '+t.fields.join(', ')).join(' · '))

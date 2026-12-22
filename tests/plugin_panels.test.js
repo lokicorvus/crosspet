@@ -5,10 +5,11 @@ async function setup(names=['a']) {
   const e=makePage()
   e.run("init({characters:{gpt:{name:'GPT',poses:{idle:['g']}}}});setPageHidden(false)")
   await e.advance(600)
-  const scan=(ids,version=1)=>e.run('setPlugins('+JSON.stringify(ids.map(id=>({id,src:'file:///'+id+'/plugin.js?v='+version})))+')')
-  const command=(id,enabled)=>e.run('userPluginCommand('+JSON.stringify({op:'toggle',id,enabled})+')')
+  const scan=(ids,version=1)=>e.run('setPlugins('+JSON.stringify(ids.map(id=>({id,src:'file:///'+id+'/plugin.js?v='+version,hash:String(version).repeat(64)})))+')')
+  const command=(id,enabled)=>e.run('userPluginCommand('+JSON.stringify({op:'toggle',id,enabled,hash:'1'.repeat(64)})+')')
   function install(id,body) {
     command(id,true)
+    e.run('userPluginCommand('+JSON.stringify({op:'dev',id,enabled:true})+')')
     e.run("document.currentScript=document.body.children.find(s=>s.tagName==='SCRIPT'&&s.src.includes('/"+id+"/'))")
     e.run("CrossPet.register({apiVersion:1,activate(ctx){window['ctx"+id+"']=ctx;"+body+"}})")
     e.run('document.currentScript.onload();document.currentScript=null')

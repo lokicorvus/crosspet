@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shlex
@@ -45,9 +46,17 @@ class PathsAndStoreTests(unittest.TestCase):
             script = root / "a" / "plugin.js"
             self.assertTrue(got[0]["src"].startswith(script.as_uri() + "?v="))
             self.assertEqual(paths.plugin_list(root), got)
-            stamp = script.stat().st_mtime_ns + 2_000_000_000
-            os.utime(script, ns=(stamp, stamp))
+            self.assertEqual(got[0]["hash"], hashlib.sha256(b"").hexdigest())
+            # 认内容：只动时间不算变，时间和大小一样、内容不同要算变
+            info = script.stat()
+            script.write_text("aa", encoding="utf-8")
+            first = paths.plugin_list(root)
+            script.write_text("bb", encoding="utf-8")
+            os.utime(script, ns=(info.st_atime_ns, info.st_mtime_ns))
             changed = paths.plugin_list(root)
+            self.assertNotEqual(changed[0]["hash"], first[0]["hash"])
+            os.utime(script)
+            self.assertEqual(paths.plugin_list(root), changed)
             self.assertNotEqual(changed[0]["src"], got[0]["src"])
             self.assertEqual(changed[1], got[1])
             script.unlink()

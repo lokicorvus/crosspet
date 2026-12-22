@@ -146,7 +146,10 @@ final class MacPluginProbe: NSObject, WKScriptMessageHandler {
         check(pet,"!pluginManager.panels.state(pluginManager.core.get('demo'),{id:'todo'}).open")
         let reopened=try openPanel()
         check(reopened,"document.querySelector('[data-block=total]').textContent==='1'")
-        try write(2)
+        try write(2)   // 代码变了：先停下，设置里重新信任才运行
+        check(pet,"starts===1 && stops===1")
+        check(settings,"document.querySelector('#userPluginList button').textContent==='信任并启用'")
+        _ = eval(settings,"document.querySelector('#userPluginList button').click()")
         check(pet,"starts===2 && stops===1")
         precondition(app.pluginPanels.windows.isEmpty)
         _ = try openPanel()

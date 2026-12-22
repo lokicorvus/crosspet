@@ -1,5 +1,6 @@
 import Carbon
 import Cocoa
+import CryptoKit
 import ServiceManagement
 import WebKit
 
@@ -16,9 +17,11 @@ extension App {
             let folder = pluginsDir.appendingPathComponent(id)
             guard (try? folder.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false else { return nil }
             let file = folder.appendingPathComponent("plugin.js")
-            guard let info = try? file.resourceValues(forKeys: [.isRegularFileKey, .contentModificationDateKey, .fileSizeKey, .isSymbolicLinkKey]), info.isSymbolicLink == false,
-                  info.isRegularFile == true, let date = info.contentModificationDate, let size = info.fileSize else { return nil }
-            return ["id": id, "src": "\(file.absoluteString)?v=\(date.timeIntervalSince1970)-\(size)"]
+            guard let info = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]), info.isSymbolicLink == false,
+                  info.isRegularFile == true, let code = try? Data(contentsOf: file) else { return nil }
+            // 信任认的是代码内容（plugin-host.js 的 trusted），不看时间和大小：换了内容也能做成一样的
+            let hash = SHA256.hash(data: code).map { String(format: "%02x", $0) }.joined()
+            return ["id": id, "src": "\(file.absoluteString)?v=\(hash.prefix(16))", "hash": hash]
         }
         guard let data = try? JSONSerialization.data(withJSONObject: list), let json = String(data: data, encoding: .utf8) else { return }
         js("setPlugins(\(json), \(quote(currentVersion)), \(disabled))")

@@ -16,7 +16,7 @@ function restorePlugins(text) {
 }
 function pluginUIMessage(message) { return pluginManager?.panels.receive(message) }
 function createPluginHost() {
-  const {KEY,REV,idOK}=PluginStore
+  const {KEY,REV,TRUST,idOK,hashOK}=PluginStore
   const ok=()=>({ok:true}), no=reason=>({ok:false,reason})
   const short=s=>typeof s==='string' && s.length<=300
   const duration=n=>Number.isFinite(n) && n>=100 && n<=30000
@@ -32,9 +32,9 @@ function createPluginHost() {
   const counts=new Map(), reminders=new Map(), quotaState=new Map()
   const original={showName:true, aura:'auto', muteDone:false, muteAsk:false}
   let overlay={...original}
-  let backupTimer=null, retryTimer=null, rev=0
+  let backupTimer=null, retryTimer=null, rev=0, trust={hash:{},dev:[]}
   function loadState() {
-    try { enabled=PluginStore.enabled(localStorage); rev=PluginStore.revision(localStorage) } catch {}
+    try { enabled=PluginStore.enabled(localStorage); trust=PluginStore.trust(localStorage); rev=PluginStore.revision(localStorage) } catch {}
   }
   loadState()
   // 启用、停用马上存，不等 0.3 秒：停用了又马上退出，下次不能自己跑起来
@@ -44,12 +44,12 @@ function createPluginHost() {
   function stored() {
     if (pluginsBlocked) return
     rev++
-    try { localStorage.setItem(KEY,JSON.stringify(enabled)); localStorage.setItem(REV,String(rev)) } catch {}
+    try { localStorage.setItem(KEY,JSON.stringify(enabled)); localStorage.setItem(TRUST,JSON.stringify(trust)); localStorage.setItem(REV,String(rev)) } catch {}
     if (!window.pluginLab && !backupTimer) backupTimer=setTimeout(backup,300)
   }
   function backup() {
     clearTimeout(backupTimer); backupTimer=null
-    try { toShell({pluginStore:JSON.stringify({...PluginStore.read(localStorage),rev,enabled})}) } catch {}
+    try { toShell({pluginStore:JSON.stringify({...PluginStore.read(localStorage),rev,enabled,trust})}) } catch {}
   }
   function retry() { toShell({pluginRestore:true}) }
   function restored() {
@@ -76,7 +76,8 @@ function createPluginHost() {
   }
   function view(force=false) {
     if (!settingsOpen) return
-    const rows=listing.map(({id})=>({id,enabled:enabled.includes(id),...core.info(id)}))
+    const rows=listing.map(f=>({id:f.id,hash:f.hash,enabled:enabled.includes(f.id),dev:trust.dev.includes(f.id),...core.info(f.id),
+      ...(enabled.includes(f.id) && !trusted(f) ? {status:'changed',error:null} : {})}))
     if (!disabled && !pluginsBlocked) for (const id of lost()) rows.push({id,enabled:true,...core.info(id),status:'missing'})
     const json=JSON.stringify({disabled,blocked:pluginsBlocked,rows})
     if (force || json!==lastView) { lastView=json; toShell({userPluginView:json}) }
@@ -97,7 +98,7 @@ function createPluginHost() {
   }
   function scan() { toShell({scanPlugins:true}) }
   function sync() {
-    const next=disabled || pluginsBlocked ? [] : enabled.map(id=>listing.find(f=>f.id===id)).filter(Boolean)
+    const next=disabled || pluginsBlocked ? [] : enabled.map(id=>listing.find(f=>f.id===id)).filter(f=>f && trusted(f))
     core.sync(next.map(f=>({id:f.id,src:f.src+(reload ? '&refresh='+reload : '')})))
     const wait=!window.pluginLab && !!pluginsBlocked && pluginsBlocked!=='newer'
     if (wait && !retryTimer) retryTimer=setInterval(retry,3000)
@@ -107,12 +108,14 @@ function createPluginHost() {
     if (!watch && timer) { clearInterval(timer); timer=null }
     view()
   }
+  // 插件和桌宠页面同权，信任的是那一份代码，不是文件夹名：内容变了先停下，等用户再点一次。自己在写的开「开发中」就不问
+  function trusted(f) { return !!window.pluginLab || trust.dev.includes(f.id) || trust.hash[f.id]===f.hash }
   // 启用着、这次没扫到文件的。编辑器保存、磁盘一时读不到、更新中途都会这样，所以只停实例，不动名单：只有用户自己停用才算停用
   function lost() { return enabled.filter(id=>!listing.some(f=>f.id===id)) }
   function files(list, ver, safe) {
     if (!Array.isArray(list)) return
     version=ver||version; disabled=!!safe
-    listing=list.filter(f=>idOK(f?.id) && typeof f.src==='string')
+    listing=list.filter(f=>idOK(f?.id) && typeof f.src==='string' && (window.pluginLab || hashOK(f.hash)))
     sync()
   }
   function command(msg) {
@@ -125,10 +128,24 @@ function createPluginHost() {
       scan(); return
     }
     if (pluginsBlocked) return
-    if (op==='off') { enabled=[]; save(); sync(); return }
-    if (op==='toggle' && !disabled && (listing.some(x=>x.id===id) || (msg.enabled!==true && enabled.includes(id)))) {
+    if (op==='off') { enabled=[]; trust={hash:{},dev:[]}; save(); sync(); return }
+    const file=listing.find(x=>x.id===id)
+    if (op==='toggle' && !disabled && msg.enabled!==true && (file || enabled.includes(id))) {
       enabled=enabled.filter(x=>x!==id)
-      if (msg.enabled===true) enabled.push(id)
+      delete trust.hash[id]
+      trust.dev=trust.dev.filter(x=>x!==id)
+      save(); sync()
+    }
+    // 带着用户看到的那份的摘要：点之前文件又变了就不算数，让他再看一眼
+    if (op==='toggle' && !disabled && msg.enabled===true && file && (window.pluginLab || msg.hash===file.hash)) {
+      if (!enabled.includes(id)) enabled.push(id)   // 重新确认的不挪位置，规则的先后不变
+      trust.hash[id]=file.hash
+      save(); sync()
+    }
+    if (op==='dev' && !disabled && file && enabled.includes(id) && trusted(file)) {
+      trust.dev=trust.dev.filter(x=>x!==id)
+      trust.hash[id]=file.hash   // 关掉时认现在这份
+      if (msg.enabled===true) trust.dev.push(id)
       save(); sync()
     }
     const p=core.get(id)

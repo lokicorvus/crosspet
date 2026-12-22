@@ -27,6 +27,9 @@ static class Program
             Check("插件备份：盖着写、原样读回", PluginState.Read(file, out failed) == text && !failed && !File.Exists(file + ".tmp"));
             using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
                 Check("插件备份：被占着时说读不到", PluginState.Read(file, out failed) == null && failed);
+            File.WriteAllText(file, "abc");
+            Check("插件信任：摘要是小写 SHA-256", PluginState.Hash(file) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+            File.WriteAllText(file, text);
             Check("插件备份：放开后又能读", PluginState.Read(file, out failed) == text && !failed);
         }
         finally { Directory.Delete(dir, true); }

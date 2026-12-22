@@ -6,14 +6,14 @@ const assert = require('node:assert/strict')
 const poses = Object.fromEntries(['idle', 'happy', 'pat', 'surprised', 'eat'].map(p => [p, [`claude/${p}.webp`]]))
 const manifest = { characters: { claude: { name: 'Claude', lines: { happy: ['own line'] }, poses } } }
 const init = `init(${JSON.stringify(manifest)})`
-const scan = rev => `setPlugins([{id:'demo',src:'file:///plugins/demo/plugin.js?v=${rev}'}])`
+const scan = rev => `setPlugins([{id:'demo',src:'file:///plugins/demo/plugin.js?v=${rev}',hash:'${String(rev).repeat(64)}'}])`
 const scripts = 'document.body.children.filter(el => el.tagName === "SCRIPT")'
 const scans = e => e.msgs().filter(msg => msg.scanPlugins).length
 
 async function fresh(companion = false) {
   const e = makePage()
   e.run('setPageHidden(false)')
-  if (!companion) e.run(`localStorage.setItem("crosspet-enabled-plugins-v1",'["demo"]')`)
+  if (!companion) e.run(`localStorage.setItem("crosspet-enabled-plugins-v1",'["demo"]');localStorage.setItem("crosspet-plugin-trust-v1",'{"hash":{},"dev":["demo"]}')`)
   if (companion) e.run("setRole('companion', {id:'claude@cli', character:'claude'})")
   e.run(init)
   await e.advance(1000)

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Security.Cryptography;
 
 namespace CrossPet
 {
@@ -16,6 +17,14 @@ namespace CrossPet
             try { return File.ReadAllText(path); }
             catch (Exception e) when (e is FileNotFoundException || e is DirectoryNotFoundException) { return null; }
             catch (Exception) { failed = true; return null; }
+        }
+
+        /// <summary>代码内容的 SHA-256，小写十六进制。编辑器正开着写也能读</summary>
+        public static string Hash(string path)
+        {
+            using (var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(file)).Replace("-", "").ToLowerInvariant();
         }
 
         public static void Write(string path, string text)

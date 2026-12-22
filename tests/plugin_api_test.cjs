@@ -5,8 +5,8 @@ const fs=require('node:fs'), path=require('node:path')
 const poses=Object.fromEntries('idle pat proud happy tired surprised reading writing asking stretch drink sleeping greet_morning'.split(' ').map(p=>[p,[p+'.webp']]))
 const manifest={characters:{gpt:{name:'GPT',poses,skinIds:['winter']},z:{name:'Z',poses}}}
 const sample=JSON.stringify(manifest)
-const list=(...names)=>'setPlugins('+JSON.stringify(names.map(id=>({id,src:'file:///demo/'+id+'/plugin.js?v=1'})))+',"1.4.4",false)'
-const toggle=(id,enabled=true)=>'userPluginCommand('+JSON.stringify({op:'toggle',id,enabled})+')'
+const list=(...names)=>'setPlugins('+JSON.stringify(names.map(id=>({id,src:'file:///demo/'+id+'/plugin.js?v=1',hash:'1'.repeat(64)})))+',"1.4.4",false)'
+const toggle=(id,enabled=true)=>'userPluginCommand('+JSON.stringify({op:'toggle',id,enabled,hash:'1'.repeat(64)})+')'
 const value=(e,expr)=>JSON.parse(e.run('JSON.stringify('+expr+')'))
 const scripts='document.body.children.filter(x=>x.tagName==="SCRIPT")'
 async function page(...names) {

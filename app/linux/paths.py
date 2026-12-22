@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -230,11 +231,13 @@ def plugin_list(plugins: Path) -> list[dict[str, str]]:
             continue
         file = folder / "plugin.js"
         try:
-            info = file.lstat()
+            if not stat.S_ISREG(file.lstat().st_mode):
+                continue
+            # 信任认的是代码内容（plugin-host.js 的 trusted），不看时间和大小：换了内容也能做成一样的
+            digest = hashlib.sha256(file.read_bytes()).hexdigest()
         except OSError:
             continue
-        if stat.S_ISREG(info.st_mode):
-            result.append({"id": folder.name, "src": f"{file.as_uri()}?v={info.st_mtime_ns}-{info.st_size}"})
+        result.append({"id": folder.name, "src": f"{file.as_uri()}?v={digest[:16]}", "hash": digest})
     return result
 
 
