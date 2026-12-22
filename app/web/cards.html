@@ -1347,6 +1347,20 @@ $('view').onmousemove = e => {
   f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
 }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('view').classList.contains('show')) closeView() })
+// Windows：选图片的窗口关掉后，键盘焦点可能留在外壳上，网页收不到按键。请外壳把焦点交回来
+for (const t of ['change', 'cancel']) $('submissionFile').addEventListener(t, () => post({ cardsFocus: true }))
+// 焦点还是没回来时，外壳把它收到的 Esc 转过来。网页自己也收到了同一下就不重复处理
+let escAt = -1e9
+addEventListener('keydown', e => { if (e.key === 'Escape' && e.isTrusted) escAt = performance.now() }, true)
+function shellEscape() {
+  const at = performance.now()
+  setTimeout(() => {
+    if (escAt > at - 150) return
+    const open = document.querySelector('dialog[open]')
+    if (!open) (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    else if (open.dispatchEvent(new Event('cancel', { cancelable: true }))) open.close()
+  }, 120)
+}
 
 // 到了能领的时间按钮自己亮：每 30 秒、窗口重新可见时刷新
 setInterval(() => { if (current) renderShop(); syncBonus() }, 30_000)
