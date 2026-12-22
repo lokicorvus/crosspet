@@ -50,6 +50,14 @@ class HookClientBase(unittest.TestCase):
 
 
 class HookClientTests(HookClientBase):
+    def test_task_identity_matches_primary_and_session_card(self):
+        self.fire('gpt', {'hook_event_name':'UserPromptSubmit', 'turn_id':'turn-a', 'session_id':'session-a',
+                          'transcript_path':str(self.transcript), 'cwd':'/tmp'})
+        main = self.read('gpt-state.json')
+        card = self.read('gpt-sessions.json')[main['session']]
+        self.assertEqual((main['source'], main['originClient'], main['turn']), ('codex', 'codex', 'turn-a'))
+        self.assertEqual((card['source'], card['client'], card['turn']), ('codex', 'codex', 'turn-a'))
+
     def test_no_session_identifies_client_for_auto_hide(self):
         event = {'hook_event_name': 'PreToolUse', 'tool_name': 'Bash'}
         self.fire('claude', event, entrypoint='claude-desktop')

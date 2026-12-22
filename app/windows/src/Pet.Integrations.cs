@@ -203,6 +203,11 @@ namespace CrossPet
             var cmd = msg.TryGetValue("cmd", out var c) ? c as string : null;
             switch (cmd)
             {
+                case "userPlugins":
+                    if (msg.TryGetValue("op", out var op) && op as string == "folder") Open(Store.Plugins);
+                    else if (op as string == "guide") Open(Path.Combine(Store.Install, "web", "插件开发.md"));
+                    else Js($"userPluginCommand({Store.Json.Serialize(msg)})");
+                    return;
                 case "get":
                     if (integrated == null) RefreshIntegrated();
                     break;

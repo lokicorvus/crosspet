@@ -43,6 +43,10 @@ test('ENTRYPOINT=claude-desktop：会话条目带 client，另写 claude@claude-
   assert.equal(extra.event, 'PostToolUse')
   const main = json('claude-state.json')
   assert.equal(main.pose, 'thinking')
+  assert.equal(main.source,'claude-mod')
+  assert.equal(main.originClient,'claude-desktop')
+  assert.equal(main.session,'s-desktop')
+  assert.equal(json('claude-sessions.json')[main.session].source,main.source)
   assert.ok(!('client' in main), JSON.stringify(main))
 })
 

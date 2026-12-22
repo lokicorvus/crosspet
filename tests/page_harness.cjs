@@ -81,7 +81,7 @@ function makePage(startMs = START) {
     closest() { return null }
   }
   const els = {}
-  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'packGift', 'packGiftImg', 'poof', 'foot', 'caption', 'quota'])
+  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'packGift', 'packGiftImg', 'pluginBadge', 'poof', 'foot', 'caption', 'quota'])
     els[id] = new El(['a', 'b', 'blink', 'packGiftImg'].includes(id) ? 'img' : 'div', id)
   els.a.classList.add('on'); els.bubble.classList.add('hide'); els.newsCard.classList.add('hidden'); els.packGift.classList.add('hidden')
   els.cards.appendChild(els.more)
@@ -95,7 +95,7 @@ function makePage(startMs = START) {
     static now() { return clk.now() }
   }
   const ctx = {
-    Date: FakeDate, console,
+    Date: FakeDate, console, structuredClone,
     setTimeout: clk.setTimeout, clearTimeout: clk.clear, setInterval: clk.setInterval, clearInterval: clk.clear,
     requestAnimationFrame: cb => clk.setTimeout(() => cb(clk.now()), 16), performance: { now: () => clk.now() },
     document, Image: class { set src(v) {} }, MutationObserver: class { observe() {} },
@@ -111,7 +111,7 @@ function makePage(startMs = START) {
   ctx.globalThis = ctx
   vm.createContext(ctx)
   vm.runInContext('Math.random = () => 0.99', ctx)   // 不随机出闲时小动作、彩蛋
-  for (const f of ['effects.js', 'text-size.js', 'codex-quota.js', 'quota-aggregate.js', 'agy-quota.js', 'quota-bars.js', 'plugin-update.js', 'stand-in.js', 'follow-policy.js', 'codex-resets.js', 'break-reminders.js', 'peak-hours.js', 'random-outfit.js', 'whats-new.js', 'companions.js', 'friendship.js', 'pair-chat.js', 'pet-talk.js', 'notebook-diary.js', 'rewards.js', 'notebook.js', 'notebook-lines.js', 'notebook-friends.js', 'notebook-events.js', 'notebook-backfill.js', 'mini-helper.js', 'skin-packs.js', 'cards-rules.js', 'cards-store.js', 'cards-view.js'])
+  for (const f of ['plugin-panels.js', 'plugins.js', 'plugin-reminders.js', 'plugin-tasks.js', 'plugin-pets.js', 'plugin-host.js', 'effects.js', 'text-size.js', 'codex-quota.js', 'quota-aggregate.js', 'agy-quota.js', 'quota-bars.js', 'plugin-update.js', 'stand-in.js', 'follow-policy.js', 'codex-resets.js', 'break-reminders.js', 'peak-hours.js', 'random-outfit.js', 'whats-new.js', 'companions.js', 'friendship.js', 'pair-chat.js', 'pet-talk.js', 'notebook-diary.js', 'rewards.js', 'notebook.js', 'notebook-lines.js', 'notebook-friends.js', 'notebook-events.js', 'notebook-backfill.js', 'mini-helper.js', 'skin-packs.js', 'cards-rules.js', 'cards-store.js', 'cards-view.js'])
     vm.runInContext(fs.readFileSync(path.join(WEB, f), 'utf8'), ctx, { filename: f })
   const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/\r\n/g, '\n')
   const start = html.lastIndexOf('<script>\n'), end = html.lastIndexOf('</script>')
@@ -120,7 +120,7 @@ function makePage(startMs = START) {
   const run = code => vm.runInContext(code, ctx)
   run(`
     var __says = []
-    const __say = say; say = function (l) { const r = __say(l); __says.push({ at: Date.now(), charId, line: l }); return r }
+    const __say = say; say = function (l, options) { const r = __say(l,options); __says.push({ at: Date.now(), charId, line: l }); return r }
     function __state() {
       const cards = $('cards').children.filter(c => c !== $('more'))
       return { charId, pose, characterTarget, egg: egg && { host: egg.host }, multi: multi && { busy: multi.busy, asking: multi.asking },

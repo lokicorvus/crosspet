@@ -48,6 +48,7 @@ iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 rm -rf "$ICONSET"
 
 cp -R app/web "$APP/Contents/Resources/web"
+cp docs/插件.md "$APP/Contents/Resources/web/插件开发.md"
 # 基础角色和彩蛋进包；皮肤只带目录和展示图，用户点了再下载。本机编译（不带 --zip）连皮肤一起放，新画的不用上传就能看
 if [ "$1" = "--zip" ]; then SKINS=""; else SKINS="--with-skins"; fi
 python3 tools/packs.py stage "$APP/Contents/Resources" $SKINS

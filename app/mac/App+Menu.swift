@@ -85,6 +85,7 @@ extension App {
         }
         layerItem.submenu = layerMenu
         menu.addItem(layerItem)
+        pluginPanels.appendMenu(to: menu)
         add(menu, "设置…", #selector(openSettings))
         add(menu, "反馈问题…", #selector(openFeedback))
         // 按住 Shift 右键才出现（和 Windows 一样）：给自己换立绘、加角色、测卡册的人用。

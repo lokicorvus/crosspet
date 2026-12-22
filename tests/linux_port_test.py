@@ -31,6 +31,28 @@ class PathsAndStoreTests(unittest.TestCase):
             with mock.patch.dict(os.environ, {"CROSSPET_DATA_DIR": tmp + "/custom"}, clear=False):
                 self.assertEqual(paths.data_dir(), Path(tmp + "/custom"))
 
+    def test_plugin_list(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "plugins"
+            self.assertEqual(paths.plugin_list(root), [])
+            for name in ["b", "a", ".hidden", "empty"]:
+                (root / name).mkdir(parents=True)
+            for name in ["b", "a", ".hidden"]:
+                (root / name / "plugin.js").write_text("", encoding="utf-8")
+            (root / "stray.js").write_text("", encoding="utf-8")
+            got = paths.plugin_list(root)
+            self.assertEqual([p["id"] for p in got], ["a", "b"])
+            script = root / "a" / "plugin.js"
+            self.assertTrue(got[0]["src"].startswith(script.as_uri() + "?v="))
+            self.assertEqual(paths.plugin_list(root), got)
+            stamp = script.stat().st_mtime_ns + 2_000_000_000
+            os.utime(script, ns=(stamp, stamp))
+            changed = paths.plugin_list(root)
+            self.assertNotEqual(changed[0]["src"], got[0]["src"])
+            self.assertEqual(changed[1], got[1])
+            script.unlink()
+            self.assertEqual(paths.plugin_list(root), [got[1]])
+
     def test_config_store_and_ledger(self):
         with tempfile.TemporaryDirectory() as tmp:
             cfg = paths.ConfigStore(Path(tmp) / "config.json")

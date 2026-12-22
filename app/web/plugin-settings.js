@@ -1,0 +1,144 @@
+// 设置只渲染登记的数据。插件与字段都有稳定身份，避免整表重建造成误提交。
+function setUserPlugins(text) {
+  const list = $('userPluginList')
+  if (!list) return
+  const {disabled,rows}=JSON.parse(text)
+  const {keyed,setText}=PluginFields
+  const send=(op,extra={})=>post({cmd:'userPlugins',op,...extra})
+  const el=(tag,cls='',text='')=>{
+    const node=document.createElement(tag)
+    if (cls) node.className=cls
+    node.textContent=text
+    return node
+  }
+  const button=(label,action)=>{
+    const b=el('button','',label)
+    b.type='button'
+    b.onclick=action
+    return b
+  }
+  const states={active:'运行中',starting:'启动中',failed:'启动失败',off:'已停用'}
+  function makeEntry(row) {
+    if (row.notice) return el('small')
+    const box=el('div','plugin-entry')
+    const top=el('div','item'), label=el('div','label',row.id)
+    const status=el('small'), error=el('small','warn'), ctl=el('div','ctl')
+    const toggle=button('',()=>send('toggle',{id:row.id,enabled:!box.enabled}))
+    const fields=el('div'), actions=el('div'), details=el('details')
+    const rules=el('small'), hits=el('div')
+    details.append(el('summary','','替换规则'),rules,hits)
+    label.append(status,error)
+    ctl.append(toggle)
+    top.append(label,ctl)
+    box.append(top,fields,actions,details)
+    box.parts={status,error,toggle,fields,actions,details,rules,hits}
+    return box
+  }
+  function paint(box,row) {
+    if (row.notice) { setText(box,row.notice); return }
+    const {id,enabled,error}=row, part=box.parts
+    box.enabled=enabled
+    setText(part.status,error?.stage==='version'?'版本不兼容':states[row.status])
+    setText(part.error,error?id+'/plugin.js'+(error.line?' · '+error.line:'')+' · '+error.stage:'')
+    setText(part.toggle,enabled?'停用':'信任并启用')
+    const active=row.status==='active'
+    const fields=active?row.fields:[]
+    let group
+    keyed(part.fields,fields,f=>f.id+':'+f.type,field=>{
+      const wrap=el('div'), head=el('h3'), label=el('label','item')
+      const caption=el('span','label'), title=el('span'), note=el('small')
+      const input=pluginFieldControl(field,row.config[field.id],value=>
+        send('config',{id,key:field.id,value,instance:row.instance}))
+      caption.append(title,note)
+      label.append(caption,input)
+      wrap.append(head,label)
+      wrap.parts={input,head,title,note}
+      return wrap
+    },fieldUpdate)
+    function fieldUpdate(wrap,f) {
+      const {head,title,note,input}=wrap.parts
+      head.hidden=!f.group || group===f.group
+      setText(head,f.group||'')
+      group=f.group
+      setText(title,f.label)
+      setText(note,f.description||'')
+      note.hidden=!f.description
+      input.applyField(f,row.config[f.id])
+    }
+    const buttons=active?row.scenarios.map(key=>({key:'preview:'+key,label:'预览 · '+key,op:'preview',scenario:key})):[]
+    if (active && Object.keys(row.config).length) buttons.unshift({key:'reset',label:'恢复插件默认设置',op:'reset'})
+    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id,key:b.scenario,instance:row.instance})),()=>{})
+    part.details.hidden=!active || !row.rules.length
+    setText(part.rules,active?row.rules.join(' · '):'')
+    if (active) setText(part.hits,row.trace.map(t=>t.point+' → '+t.fields.join(', ')).join(' · '))
+  }
+  const entries=disabled?[{notice:'检测到 .disabled，已跳过所有本地插件。移走标记后点刷新。'}]:
+    !rows.length?[{notice:'还没有插件。在插件文件夹里新建 my-pet/plugin.js，保存后点刷新。'}]:rows
+  keyed(list,entries,row=>row.notice?'notice':row.id+':'+(row.instance||0),makeEntry,paint)
+  $('userPluginStop').disabled=!rows.some(r=>r.enabled)
+  window.Lang?.apply()
+}
+
+function pluginFieldControl(f,value,commit) {
+  const input=document.createElement(f.type==='select'?'select':'input')
+  input.dataset.pluginField=f.id
+  const toggle=f.type==='boolean', numeric=f.type==='integer'||f.type==='number'
+  if (toggle) input.type='checkbox'
+  else if (numeric) input.type='number'
+  else if (f.type==='text') { input.type='text'; input.maxLength=300 }
+  let stored=value, composing=false, dirty=false, options='', conflict=false
+  const write=v=>{ if(toggle) input.checked=v; else input.value=v }
+  const warn=on=>{
+    conflict=on
+    if (!input.parentNode) return
+    let warning=input.parentNode.parentNode.querySelector('.plugin-conflict')
+    if (on && !warning) {
+      warning=document.createElement('div')
+      warning.className='plugin-conflict'
+      warning.setAttribute('role','status')
+      warning.append('选项已在别处更新，保留当前输入？')
+      for (const [label,keep] of [['保留输入',true],['采用新值',false]]) {
+        const b=document.createElement('button')
+        b.type='button'
+        b.textContent=label
+        b.onclick=()=>{ warn(false); if (keep) submit(); else { dirty=false; write(stored) } }
+        warning.append(b)
+      }
+      input.parentNode.after(warning)
+    }
+    if (!on) warning?.remove()
+  }
+  input.applyField=(field,v)=>{
+    input.setAttribute('aria-label',field.label)
+    if (f.type==='select' && JSON.stringify(field.options)!==options) {
+      options=JSON.stringify(field.options)
+      input.replaceChildren(...field.options.map(x=>new Option(x,x)))
+    }
+    if (numeric) {
+      input.step=String(field.step??(field.type==='integer'?1:'any'))
+      if (Number.isFinite(field.min)) input.min=field.min
+      if (Number.isFinite(field.max)) input.max=field.max
+    }
+    if (!dirty && !composing) {
+      if (toggle ? input.checked!==v : input.value!==String(v)) write(v)
+    } else if (stored!==v && !toggle && f.type!=='select') {
+      warn(input.value!==String(v))
+    }
+    stored=v
+  }
+  function submit() {
+    if (composing || conflict) return
+    dirty=false
+    if (numeric && (!input.validity.valid || !Number.isFinite(input.valueAsNumber))) {
+      write(stored); return
+    }
+    const next=toggle?input.checked:numeric?input.valueAsNumber:input.value
+    if (next!==stored) commit(next)
+  }
+  input.oncompositionstart=()=>{composing=true}
+  input.oncompositionend=()=>{composing=false;dirty=true}
+  input.oninput=()=>{dirty=true}
+  input.onchange=submit
+  input.applyField(f,value)
+  return input
+}

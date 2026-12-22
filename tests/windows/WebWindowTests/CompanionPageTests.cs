@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.Web.WebView2.Core;
@@ -18,6 +19,66 @@ namespace CrossPet
                 if (timeout.Elapsed.TotalSeconds > 15) throw new TimeoutException("新桌宠没有加载本地页");
                 await Task.Delay(50);
             }
+        }
+
+        // 真实 WebView2 和虚拟域名，测试进程的 Store.Data 已指向临时目录。
+        static async Task VerifyPluginLoad(CoreWebView2 core)
+        {
+            async Task WaitFor(string predicate)
+            {
+                var timeout = Stopwatch.StartNew();
+                while (await core.ExecuteScriptAsync(predicate) != "true")
+                {
+                    if (timeout.Elapsed.TotalSeconds > 10) throw new TimeoutException("插件未就绪：" + predicate);
+                    await Task.Delay(50);
+                }
+            }
+
+            await core.ExecuteScriptAsync("const script=document.createElement('script'); script.src='plugins.js'; document.body.append(script); void 0");
+            await WaitFor("!!window.CrossPetPlugins");
+            await core.ExecuteScriptAsync("window.stops=0;window.runtime=CrossPetPlugins.create({});window.CrossPet=runtime.api");
+            var folder = Path.Combine(Store.Plugins, "demo");
+            Directory.CreateDirectory(folder);
+            var path = Path.Combine(folder, "plugin.js");
+            var stamp = DateTime.UtcNow;
+            for (int i = 1; i <= 2; i++)
+            {
+                File.WriteAllText(path, "CrossPet.register({apiVersion:1,activate(){window.revision=" + i + ";return ()=>window.stops++}})");
+                File.SetLastWriteTimeUtc(path, stamp.AddSeconds(i * 3));
+                await core.ExecuteScriptAsync("runtime.sync(" + Store.Json.Serialize(Store.PluginList()) + ")");
+                await WaitFor($"window.revision==={i} && window.stops==={i-1}");
+            }
+            File.Delete(path);
+            await core.ExecuteScriptAsync("runtime.sync(" + Store.Json.Serialize(Store.PluginList()) + ")");
+            await WaitFor("window.stops===2 && runtime.diagnose().loaded.length===0");
+            Console.WriteLine("PASS WebView2 local plugins: load, equal-size rewrite and unload");
+        }
+
+        async Task VerifyPluginPanel(CoreWebView2 main)
+        {
+            await main.ExecuteScriptAsync("window.pluginUIMessage = m => window.lastPanelMessage = m");
+            var json = Store.Json.Serialize(new { op="open", token="test", title="Test",
+                view=new { revision=1, lang="en", blocks=new[] { new { type="button", id="add", label="Add" } } } });
+            var message = (Dictionary<string, object>)Store.Json.DeserializeObject(json);
+            HandlePluginUI(message);
+            HandlePluginUI(new Dictionary<string, object> { ["op"]="focus", ["token"]="test" });
+            if (pluginWindows.Count != 1) throw new Exception("重复创建插件面板");
+            var panel = pluginWindows["test"];
+            var wait = Stopwatch.StartNew();
+            while (!panel.Ready || await panel.Web.CoreWebView2.ExecuteScriptAsync("!!document.querySelector('[data-action=add]')") != "true")
+            {
+                if (wait.Elapsed.TotalSeconds > 15) throw new Exception("面板没有加载");
+                await Task.Delay(50);
+            }
+            await panel.Web.CoreWebView2.ExecuteScriptAsync("document.querySelector('[data-action=add]').click()");
+            while (await main.ExecuteScriptAsync("window.lastPanelMessage?.body?.action==='add'") != "true")
+            {
+                if (wait.Elapsed.TotalSeconds > 20) throw new Exception("面板回调未送达");
+                await Task.Delay(50);
+            }
+            ResetPluginPanels();
+            if (pluginWindows.Count != 0) throw new Exception("面板没有关闭");
+            Console.WriteLine("PASS declarative panel: open, reuse, action and close");
         }
 
         public async Task VerifyCompanions(Func<Task> checkWindows)
@@ -51,6 +112,8 @@ namespace CrossPet
                 core.Navigate(Store.PageUrl("index.html"));
                 await WaitForPage(core);
                 ready = true;
+                await VerifyPluginLoad(core);
+                await VerifyPluginPanel(core);
                 await checkWindows();
 
                 // 用实际的设置窗口验证预览开关。主桌宠只载入本地空白页。

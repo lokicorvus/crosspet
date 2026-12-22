@@ -97,6 +97,7 @@ namespace CrossPet
                 layer.DropDownItems.Add(Item(title, () => { Store.Settings["layer"] = m; Store.SaveSettings(); ApplyLayer(); }, LayerMode == m));
             }
             menu.Items.Add(layer);
+            AppendPluginMenu(menu);
             menu.Items.Add(Item("设置…", () => OpenSettings()));
             menu.Items.Add(Item("反馈问题…", OpenFeedback));
             if (developer)

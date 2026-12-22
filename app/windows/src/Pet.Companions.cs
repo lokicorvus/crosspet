@@ -203,7 +203,11 @@ namespace CrossPet
 
         internal void CompanionClosed(Companion c)
         {
-            if (companions.TryGetValue(c.Id, out var cur) && cur == c) companions.Remove(c.Id);
+            if (companions.TryGetValue(c.Id, out var cur) && cur == c)
+            {
+                companions.Remove(c.Id);
+                Js($"pluginPeerMessage({Q(c.Id)},{{state:null}})");
+            }
             if (parkedCompanions.TryGetValue(c.Character, out var pk) && pk == c) parkedCompanions.Remove(c.Character);
             leavingCompanions.Remove(c);
         }

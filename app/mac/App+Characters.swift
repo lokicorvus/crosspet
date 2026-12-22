@@ -6,6 +6,24 @@ import WebKit
 extension App {
     // MARK: 角色
 
+    func sendPlugins() {
+        let fm = FileManager.default
+        // 先检查停用标记，坏插件阻塞页面时可以从访达恢复。
+        let disabled = fm.fileExists(atPath: pluginsDir.appendingPathComponent(".disabled").path)
+        let rootOK = (try? pluginsDir.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false
+        let ids = disabled || !rootOK ? [] : ((try? fm.contentsOfDirectory(atPath: pluginsDir.path)) ?? []).sorted()
+        let list = ids.filter { !$0.hasPrefix(".") }.compactMap { id -> [String: String]? in
+            let folder = pluginsDir.appendingPathComponent(id)
+            guard (try? folder.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false else { return nil }
+            let file = folder.appendingPathComponent("plugin.js")
+            guard let info = try? file.resourceValues(forKeys: [.isRegularFileKey, .contentModificationDateKey, .fileSizeKey, .isSymbolicLinkKey]), info.isSymbolicLink == false,
+                  info.isRegularFile == true, let date = info.contentModificationDate, let size = info.fileSize else { return nil }
+            return ["id": id, "src": "\(file.absoluteString)?v=\(date.timeIntervalSince1970)-\(size)"]
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: list), let json = String(data: data, encoding: .utf8) else { return }
+        js("setPlugins(\(json), \(quote(currentVersion)), \(disabled))")
+    }
+
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
     func cardImages(_ id: String) -> [String: String] {
@@ -180,6 +198,7 @@ extension App {
     // didFinish 仍按原流程恢复角色、清空 stamps 并重新跟随前台，不改 pendingSwitch 的调度。
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard webView === web else { return }
+        pluginPanels.reset()
         followEventGeneration &+= 1
         ready = false
         pageGathering = false   // 页面重载：集合的记录跟着丢了

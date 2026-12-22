@@ -137,16 +137,17 @@ async function setState($: EngineInterface, state: State): Promise<void> {
   try { sid = await $.session.id() } catch {}
   const who = actors.get(sid) ?? ID
   const client = await clientOf($)
-  await write($, `${who}-state.json`, state)
+  const attributed = { ...state, originClient: client, source: "claude-mod", session: sid }
+  await write($, `${who}-state.json`, attributed)
   // 另外按客户端写一份 <角色>@<客户端>-state.json（多桌宠时额外那只读它）：不管桌宠开没开多桌宠都写，mod 不知道设置。
   // 主文件已经写好了，这份写不了就算了，不能因为它让 Claude 的事件报错
-  await write($, `${who}@${client}-state.json`, { ...state, client }).catch(() => {})
+  await write($, `${who}@${client}-state.json`, { ...attributed, client }).catch(() => {})
   ledger($, state.event, state.tool, sid, 'shown', `${who} ${state.pose}`)   // 不等它写完：记录不该拖慢状态更新
   try {
     const file = `${await stateDir($)}/${who}-sessions.json`
-    let known: Record<string, { pose: string; event: string; ts: number; client?: string }> = {}
+    let known: Record<string, { pose: string; event: string; ts: number; client?: string; source?: string }> = {}
     try { known = JSON.parse(await $.fs.read(file)) } catch {}
-    known[sid] = { pose: state.pose, event: state.event, ts: state.ts, client }
+    known[sid] = { pose: state.pose, event: state.event, ts: state.ts, client, source: attributed.source }
     const now = Date.now() / 1000
     for (const k of Object.keys(known)) if (now - known[k].ts > 600) delete known[k]
     await $.fs.write(file, JSON.stringify(known))

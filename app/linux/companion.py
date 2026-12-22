@@ -166,10 +166,13 @@ class Companion:
     def handle_message(self, d: Any) -> None:
         if not isinstance(d, dict):
             return
+        payload = d.get("pluginPeer")
+        if isinstance(payload, str) and len(payload) <= 16384 and self.app.companions.get(self.id) is self:
+            self.app.js(f"pluginPeerMessage({_js_quote(self.id)},{_js_quote(payload)})")
         if d.get("patted") is True:
-            self.app.js(f"notePat({_js_quote(self.character)})")
+            self.app.js(f"notePat({_js_quote(self.character)},true)")
         if d.get("poked") is True:
-            self.app.js(f"notePoke({_js_quote(self.character)})")
+            self.app.js(f"notePoke({_js_quote(self.character)},true)")
         if d.get("angered") is True:
             self.app.js(f"noteAngry({_js_quote(self.character)})")
         if d.get("slept") is True:

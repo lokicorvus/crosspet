@@ -124,7 +124,7 @@ export function apply(ctx, config = {}) {
       mkdir(dir, { recursive: true }).then(() => writeFile(join(dir, "seen-deepseek"), String(Math.floor(seenAt / 1000)))).catch(() => {});
     }
     ledger(event, tool, "shown", `${who} ${pose}`);
-    const s = { pose, event, tool, ts: Date.now() / 1000 };
+    const s = { pose, event, tool, ts: Date.now() / 1000, source: CLIENT, originClient: CLIENT };
     const warn = (e) => ctx.logger?.warn?.(`crosspet: 写状态失败 ${String(e)}`);
     const main = writeJson(`${who}-state.json`, s).catch(warn);
     // 主文件写完再按客户端另写一份 <角色>@deepseek-state.json（多桌宠时额外那只读它，带 client）。
@@ -268,7 +268,7 @@ export function apply(ctx, config = {}) {
     const now = Date.now() / 1000;
     for (const [c, map] of Object.entries(perChar)) if (c !== who && map[session.id]) { delete map[session.id]; sessionsDirty.add(c); }   // 中途换了模型
     const map = (perChar[who] ??= {});
-    map[session.id] = { pose, event: ev, ts: now, client: CLIENT };
+    map[session.id] = { pose, event: ev, ts: now, source: CLIENT, client: CLIENT };
     for (const [k, v] of Object.entries(map)) if (now - v.ts > 600) delete map[k];
     sessionsDirty.add(who);
     // 合并 0.2 秒内的连续事件再写盘

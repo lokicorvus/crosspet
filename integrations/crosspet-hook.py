@@ -1082,13 +1082,12 @@ elif name in ("SessionEnd",):
 client_state = state_dir / f"{character}@{client}-state.json" if re.fullmatch(r"[a-z0-9-]+", client) else None
 
 state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
-         "host": source_host, "session": turn_sid, "turn": effective_turn}
-if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
-    state["asyncAskTs"] = state["ts"]
-# 没有会话号就不会写会话表。主桌宠也要拿到退出通知使用的客户端名，
-# 才能在关闭桌面应用时只清掉它的任务，保留仍在工作的命令行。
+         "host": source_host, "session": turn_sid, "turn": effective_turn,
+         "source": integration_name([sys.argv[0], source_host, *sys.argv[2:]]), "originClient": client}
 if not turn_sid:
     state["client"] = client
+if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
+    state["asyncAskTs"] = state["ts"]
 borrowed = False
 if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
     # 快的工具（ls、读文件、grep）从开始到结束常常不到 0.3 秒，桌宠每 0.3 秒才读一次，
@@ -1209,7 +1208,8 @@ session_id = str(event.get("session_id") or event.get("sessionId") or event.get(
 if session_id and (pose or name == "SessionEnd"):
     try:
         entry = {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose,
-                 "event": name, "ts": state["ts"], "client": client}
+                 "event": name, "ts": state["ts"], "client": client, "source": state["source"],
+                 "turn": effective_turn}
         if "asyncAskTs" in state:
             entry["asyncAskTs"] = state["asyncAskTs"]
         update_sessions(session_id, None if name == "SessionEnd" else entry)

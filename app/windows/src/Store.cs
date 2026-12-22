@@ -17,6 +17,7 @@ namespace CrossPet
         public static readonly string Codex = Env("CODEX_HOME") ??
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
         public static string Characters => Path.Combine(Data, "characters");
+        public static string Plugins => Path.Combine(Data, "plugins");
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
         public static string AppMap => Path.Combine(Data, "windows-apps.json");
         public static string Python => Path.Combine(Install, "python", "python.exe");
@@ -115,6 +116,9 @@ namespace CrossPet
         public static void SyncResources()
         {
             Directory.CreateDirectory(Characters);
+            // 插件目录不可用时仍要能启动桌宠和打开设置。
+            try { Directory.CreateDirectory(Plugins); }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Log("无法创建本地插件目录"); }
             Directory.CreateDirectory(State);
             Directory.CreateDirectory(Path.Combine(Data, "events"));   // 钩子 / 插件的事件记录（反馈用）；Claude Code 的 mod 只能写文件、不能建文件夹
             var src = Path.Combine(Install, "characters");
@@ -229,6 +233,32 @@ namespace CrossPet
                 chars[id] = info;
             }
             return new Dictionary<string, object> { ["characters"] = chars };
+        }
+
+        public static List<object> PluginList()
+        {
+            var list = new List<object>();
+            string[] folders;
+            try
+            {
+                if (!Directory.Exists(Plugins) || (File.GetAttributes(Plugins) & FileAttributes.ReparsePoint) != 0) return list;
+                folders = Directory.GetDirectories(Plugins);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { return list; }
+            foreach (var dir in folders.OrderBy(d => d, StringComparer.Ordinal))
+            {
+                try
+                {
+                    var id = Path.GetFileName(dir);
+                    if (id.StartsWith(".") || !SpritePath.TryResolvePlugin(Plugins, SpritePath.PluginUrlPath(id), out var path, out _)) continue;
+                    var file = new FileInfo(path);
+                    if (!file.Exists || (file.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                    var src = $"https://{DataHost}{SpritePath.PluginUrlPath(id)}?v={file.LastWriteTimeUtc.Ticks}-{file.Length}";
+                    list.Add(new { id, src });
+                }
+                catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { continue; }
+            }
+            return list;
         }
     }
 }

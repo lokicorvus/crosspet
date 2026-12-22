@@ -160,7 +160,7 @@ namespace CrossPet
                 await web.EnsureCoreWebView2Async(env);
                 var core = web.CoreWebView2;
                 Map(core);
-                core.NavigationStarting += (_, a) => { if (!a.Cancel) { ++followEventGeneration; ready = false; pageGathering = false; } };   // 页面重载：集合的记录跟着丢了
+                core.NavigationStarting += (_, a) => { if (!a.Cancel) { ResetPluginPanels(); ++followEventGeneration; ready = false; pageGathering = false; } };   // 页面重载：集合的记录跟着丢了
                 core.Settings.AreDefaultContextMenusEnabled = false;
                 core.Settings.AreDevToolsEnabled = false;
                 core.Settings.IsZoomControlEnabled = false;
@@ -211,6 +211,18 @@ namespace CrossPet
                     try
                     {
                         if (!(Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m)) return;
+                        if (m.TryGetValue("pluginUI", out var plug) && plug is Dictionary<string, object> uiMsg)
+                        { HandlePluginUI(uiMsg); return; }
+                        if (m.TryGetValue("scanPlugins", out var scan) && scan is true)
+                        {
+                            bool disabled = File.Exists(Path.Combine(Store.Plugins, ".disabled"));
+                            Js($"setPlugins({(disabled ? "[]" : Store.Json.Serialize(Store.PluginList()))}, {Q(Store.Version)}, {Store.Json.Serialize(disabled)})");
+                            return;
+                        }
+                        if (m.TryGetValue("userPluginView", out var view) && view is string payload)
+                        { settings?.Run($"setUserPlugins({Q(payload)})"); return; }
+                        if (m.TryGetValue("pluginCharacter", out var choice) && choice is string pick && Characters().Any(c => c.id == pick))
+                        { SwitchTo(pick, "plugin"); PushSettings(); return; }
                         if (m.TryGetValue("agentStandby", out var flag) && flag is bool standby)
                         {
                             if (ready && FollowAgentVisibility) SetAgentStandby(standby);

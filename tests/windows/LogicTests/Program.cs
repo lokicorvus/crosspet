@@ -121,6 +121,19 @@ static class Program
         Check("空的文件名", !SpritePath.TryResolve(root, "/characters/claude/", out file, out mime));
         Check("结尾是点", !SpritePath.TryResolve(root, "/characters/claude./idle.webp", out file, out mime));
         Check("控制字符", !SpritePath.TryResolve(root, "/characters/claude/a%00.webp", out file, out mime));
+        var plugins = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "plugins");
+        var script = new Uri("https://crosspet.data" + SpritePath.PluginUrlPath("my plugin") + "?v=123-45");
+        Check("插件脚本带版本号", SpritePath.TryResolvePlugin(plugins, script.AbsolutePath, out file, out mime)
+            && file == Path.GetFullPath(Path.Combine(plugins, "my plugin", "plugin.js")) && mime == "text/javascript");
+        Check("插件目录是 ..", !SpritePath.TryResolvePlugin(plugins, "/plugins/%2E%2E/plugin.js", out file, out mime));
+        Check("插件里别的文件不给", !SpritePath.TryResolvePlugin(plugins, "/plugins/a/config.json", out file, out mime));
+        Check("插件多一层目录不给", !SpritePath.TryResolvePlugin(plugins, "/plugins/a/b/plugin.js", out file, out mime));
+        Check("插件编码的斜杠", !SpritePath.TryResolvePlugin(plugins, "/plugins/..%2F..%2Fx/plugin.js", out file, out mime));
+        Check("立绘路径不当插件", !SpritePath.TryResolvePlugin(plugins, "/characters/claude/plugin.js", out file, out mime));
+        Check("插件路径不当立绘", !SpritePath.TryResolve(root, "/plugins/a/plugin.js", out file, out mime));
+        Check("插件资源", SpritePath.TryResolvePlugin(plugins, "/plugins/demo/assets/icon.png", out file, out mime) && mime == "image/png");
+        Check("资源不能越界", !SpritePath.TryResolvePlugin(plugins, "/plugins/demo/assets/..%2Fsecret.png", out file, out mime));
+        Check("资源不加载脚本", !SpritePath.TryResolvePlugin(plugins, "/plugins/demo/assets/other.js", out file, out mime));
 
         // 卡册的卡图：https://crosspet.data/cards/<弹>/(img|thumb)/<名>.webp → 数据目录 cards/ 里的文件
         var dataRoot = Path.Combine(Path.GetTempPath(), "crosspet-card-test");

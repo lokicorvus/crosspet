@@ -24,7 +24,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gdk, GLib, Gtk, WebKit2
 
-from . import lang
+from . import lang, user_plugins
 from .companion import Companion
 from .desktop_apps import ClickCounter, ai_targets, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
@@ -173,6 +173,10 @@ class CrossPetApp:
         PackStore.recover(self.root)
         self._mark_launched()
         self.events_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            (self.root / "plugins").mkdir(parents=True, exist_ok=True)
+        except OSError:
+            app_log("无法创建本地插件目录")
         app_log(f"启动 {self.version}，{_os_summary()}")
 
         self.wm = detect_wm_backend()
@@ -289,6 +293,7 @@ class CrossPetApp:
         lang.setup(self.root / "web", self.config.get_str("language"))
 
         # Secondary windows & Notebook
+        self.plugin_panels = user_plugins.PluginPanels(self, eval_js)
         self.settings_win: Gtk.Window | None = None
         self.settings_web: WebKit2.WebView | None = None
         self.offered_apps: list[dict[str, str]] = []  # 最近一次交给设置页的程序列表
@@ -798,6 +803,8 @@ class CrossPetApp:
                     break
 
     def _cleanup_on_exit(self) -> None:
+        if getattr(self, "plugin_panels", None):
+            self.plugin_panels.reset()
         try:
             (self.state_dir / "pet.pid").unlink()
         except OSError:
@@ -1180,6 +1187,8 @@ class CrossPetApp:
     # ---- Main WebView Lifecycle ----
 
     def _on_main_load_started(self) -> None:
+        if getattr(self, "plugin_panels", None):
+            self.plugin_panels.reset()
         self.follow_event_gen += 1
         self.ready = False
         self.page_gathering = False
@@ -1942,6 +1951,8 @@ class CrossPetApp:
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
             return
+        if user_plugins.handle_pet(self, body, eval_js):
+            return
         asking = body.get("taskAsk") is True
         if asking or body.get("taskDone") is True:
             if (self.ready and not self.pause_real_events and not self.screens_asleep
@@ -2057,7 +2068,7 @@ class CrossPetApp:
         args = call.get("args")
         if (
             not isinstance(pid, str)
-            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift")
+            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift", "pluginPeerCommand")
             or not isinstance(args, list)
             or pid not in self.companions
         ):
@@ -2067,6 +2078,7 @@ class CrossPetApp:
     def companion_closed(self, comp: Companion) -> None:
         if self.companions.get(comp.id) is comp:
             del self.companions[comp.id]
+            self.js(f"pluginPeerMessage({json.dumps(comp.id)},{{state:null}})")
         self.leaving_companions = [c for c in self.leaving_companions if c is not comp]
         self.tray.refresh_menu()
 
@@ -3056,6 +3068,8 @@ class CrossPetApp:
             layer_sub.append(it)
         layer_item.set_submenu(layer_sub)
         menu.append(layer_item)
+        if getattr(self, "plugin_panels", None):
+            self.plugin_panels.append_menu(menu, Gtk)
 
         for label, cb in (
             ("设置…", lambda _i: self.open_settings_at(None)),
@@ -3643,6 +3657,9 @@ class CrossPetApp:
         if not isinstance(msg, dict) or not isinstance(msg.get("cmd"), str):
             return
         cmd = msg["cmd"]
+        if cmd == "userPlugins":
+            user_plugins.handle_settings(self, msg)
+            return
         if cmd == "set":
             key = msg.get("key")
             if not isinstance(key, str):

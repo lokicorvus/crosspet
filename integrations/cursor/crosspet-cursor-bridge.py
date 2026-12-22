@@ -231,7 +231,9 @@ def handle(event):
         mapped = None   # 对应的角色还没装立绘：当成认不出的模型
     generation = _generation(event.get('generation_id'))
     now = time.time()
-    activity = {'pose': 'thinking', 'event': kind, 'tool': '', 'ts': now}
+    activity = {'pose': 'thinking', 'event': kind, 'tool': '', 'ts': now,
+                'source': CLIENT, 'originClient': CLIENT, 'session': sid,
+                'turn': generation if event.get('generation_id') else ''}
     if kind == 'sessionStart':
         activity.update(pose='idle', event='SessionStart')
     elif kind == 'beforeSubmitPrompt':
@@ -355,7 +357,8 @@ def _write_cards_locked(character, sessions, now):
             continue   # 这个会话用的是别的模型，卡片在那个角色的文件里
         state = value['state']
         pose = state.get('after') or state['pose'] if state['pose'] == 'thinking' else state['pose']
-        cards[k] = {'pose': pose, 'event': state['event'], 'ts': state['ts'], 'client': CLIENT}
+        cards[k] = {'pose': pose, 'event': state['event'], 'ts': state['ts'], 'client': CLIENT,
+                    'source': CLIENT, 'turn': state.get('turn', '')}
     atomic(path, {**others, **cards})
 
 

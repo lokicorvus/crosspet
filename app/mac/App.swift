@@ -24,6 +24,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         super.init()
     }
 
+    var pluginsDir: URL { root.appendingPathComponent("plugins", isDirectory: true) }
     var charactersDir: URL { root.appendingPathComponent("characters") }
 
     var characterIds: [String] = []           // 可切换的角色（不含彩蛋）
@@ -41,6 +42,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var manifestJSON = "{}"                    // 最近一次发给桌宠的角色清单，开发者控制台也要用
     var devWindow: NSWindow?
     var devWeb: WKWebView?
+    lazy var pluginPanels = PluginPanels(self)
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）
@@ -196,6 +198,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         syncBundledResources()
         markLaunched()
         try? FileManager.default.createDirectory(at: eventsDir, withIntermediateDirectories: true)   // 钩子 / 插件的事件记录写在这里（见 App+Log）
+        try? FileManager.default.createDirectory(at: pluginsDir, withIntermediateDirectories: true)   // 用户插件（docs/插件.md）：建好空文件夹方便放，不往里同步东西
         appLog("启动 \(currentVersion)，macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
 
         let size = NSSize(width: Self.baseSize.width * petScale, height: Self.baseSize.height * petScale)

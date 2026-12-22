@@ -208,6 +208,15 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 @media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
+#userPluginList { overflow-wrap: anywhere }
+#userPluginList [hidden] { display:none }
+.plugin-conflict { padding:8px; color:var(--warn); font-size:12px }
+.plugin-conflict button { margin-left:6px }
+#userPluginList .plugin-entry { border-top: 1px solid var(--line); padding: 6px 0 }
+#userPluginList small { display:block; margin:4px 0; line-height:1.5 }
+#userPluginList summary { cursor:pointer; font-size:12px }
+#userPluginList input:not([type="checkbox"]), #userPluginList select { max-width:48%; min-width:0 }
+#userPluginActions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 }
 </style></head>
 <body>
 <header class="hero">
@@ -410,6 +419,16 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 </div>
 
 <div class="card" data-tab="general">
+  <h2>本地插件</h2>
+  <div class="label"><small>只启用你信任的代码。插件和桌宠页面权限相同，能访问页面数据和系统接口。启用后保存脚本会自动重载。</small></div>
+  <div id="userPluginActions">
+    <button data-plugin-op="folder">插件文件夹</button><button data-plugin-op="guide">开发文档</button>
+    <button data-plugin-op="refresh">刷新</button><button data-plugin-op="off" id="userPluginStop" disabled>全部停用</button>
+  </div>
+  <div id="userPluginList" aria-live="polite"></div>
+</div>
+
+<div class="card" data-tab="general">
   <h2>高级</h2>
   <div class="item"><div class="label">文件夹<small>换立绘、加角色看「自定义角色」文档</small></div>
     <div class="ctl"><button data-action="openCharacters">角色</button><button data-action="openData">数据和状态</button></div></div>
@@ -448,6 +467,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="lang.js"></script>
 <script src="text-size.js"></script>
 <script src="plugin-update.js"></script>
+<script src="plugin-fields.js"></script>
+<script src="plugin-settings.js"></script>
 <script src="whats-new.js"></script>
 <script src="qq-group.js"></script>
 <script src="peak-hours.js"></script>
@@ -1120,6 +1141,8 @@ $('soloPetSelect').onchange = () => post({ cmd: 'set', key: 'soloPet', value: $(
 for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = () => post({ cmd: 'set', key: 'petsRest', value: r.value })
 
 // 标签页：记住上次看的是哪一页（每个人自己的小习惯，存不下也没关系）
+for (const button of document.querySelectorAll('[data-plugin-op]'))
+  button.onclick=()=>post({cmd:'userPlugins',op:button.dataset.pluginOp})
 function showTab(tab) {
   if (!document.querySelector(`.card[data-tab="${tab}"]`)) tab = 'look'
   for (const el of document.querySelectorAll('[data-tab]')) el.classList.toggle('on', el.dataset.tab === tab)
@@ -1127,6 +1150,7 @@ function showTab(tab) {
   document.body.classList.toggle('wardrobe', tab === 'character')
   $('heroGo').classList.toggle('hidden', tab === 'character')
   showRename(false); stopPeek(); closeMiniPick(); if (state) renderStage()
+  if (tab === 'general') post({cmd:'userPlugins',op:'list'})
   if (tab === 'feedback') feedback.open()
   if (tab === 'character') post({ cmd: 'listApps' })   // 「打开哪个应用」的列表：每次打开都重扫，刚装的也在
   // 滚下去之后换页，从新页的开头看起（外观、角色页要露出上面的大图）

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import stat
 import threading
 import time
 from pathlib import Path
@@ -216,6 +217,27 @@ def app_log(text: str, path: Path | None = None) -> None:
             pass
 
 
+def plugin_list(plugins: Path) -> list[dict[str, str]]:
+    result = []
+    if not plugins.is_dir() or plugins.is_symlink():
+        return result
+    try:
+        folders = sorted(plugins.iterdir())
+    except OSError:
+        return result
+    for folder in folders:
+        if folder.name.startswith(".") or folder.is_symlink():
+            continue
+        file = folder / "plugin.js"
+        try:
+            info = file.lstat()
+        except OSError:
+            continue
+        if stat.S_ISREG(info.st_mode):
+            result.append({"id": folder.name, "src": f"{file.as_uri()}?v={info.st_mtime_ns}-{info.st_size}"})
+    return result
+
+
 def _copy_replace(src: Path, dst: Path) -> None:
     if not src.exists():
         return
@@ -239,6 +261,10 @@ def sync_bundled_resources(root: Path | None = None, src_root: Path | None = Non
     chars_dir.mkdir(parents=True, exist_ok=True)
 
     _copy_replace(src / "app" / "web", dst_root / "web")
+    # 源码运行时直接取仓库的单一文档，发行包已经放进 web/。
+    guide = src / "docs" / "插件.md"
+    if guide.is_file():
+        shutil.copy2(guide, dst_root / "web" / "插件开发.md")
     _copy_replace(src / "integrations" / "crosspet-hook.py", dst_root / "crosspet-hook.py")
 
     apps_dst = dst_root / "linux-apps.json"

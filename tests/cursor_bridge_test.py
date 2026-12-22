@@ -72,6 +72,19 @@ class CursorBridgeTest(unittest.TestCase):
         state = self.read("grok-state.json")
         self.assertEqual((state["pose"], state["event"]), ("listening", "UserPromptSubmit"))
 
+    def test_parallel_stop_keeps_selected_session_identity(self):
+        self.send('postToolUse', conv='A', gen='A1', tool_name='Read')
+        self.send('postToolUse', conv='B', gen='B1', tool_name='Write')
+        first = self.read('grok-state.json')
+        self.send('stop', conv='B', gen='B1', status='completed')
+        active = self.read('grok-state.json')
+        cards = self.read('grok-sessions.json')
+        self.assertNotEqual(first['session'], active['session'])
+        self.assertEqual(cards[first['session']]['event'], 'Stop')
+        self.assertEqual(cards[first['session']]['turn'], first['turn'])
+        self.assertEqual(cards[active['session']]['turn'], active['turn'])
+        self.assertEqual(active['source'], 'cursor')
+
     def test_submit_prompt_continues_even_when_input_is_broken(self):
         for text in ("", "not json", '{"hook_event_name": "beforeSubmitPrompt"'):
             with self.subTest(text=text):

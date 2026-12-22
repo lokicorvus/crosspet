@@ -179,6 +179,12 @@ extension App {
     func handleSettings(_ body: Any) {
         guard let msg = body as? [String: Any], let cmd = msg["cmd"] as? String else { return }
         switch cmd {
+        case "userPlugins":
+            if msg["op"] as? String == "folder" { NSWorkspace.shared.open(pluginsDir) }
+            else if msg["op"] as? String == "guide" { NSWorkspace.shared.open(root.appendingPathComponent("web/插件开发.md")) }
+            else if let data = try? JSONSerialization.data(withJSONObject: msg), let json = String(data: data, encoding: .utf8) {
+                js("userPluginCommand(\(json))")
+            }
         case "set":
             guard let key = msg["key"] as? String else { return }
             let value = msg["value"]

@@ -16,6 +16,7 @@ rm -f "$OUT/app/linux/install.sh" "$OUT/app/linux/uninstall.sh" "$OUT/app/linux/
 find "$OUT/app/linux" -name '__pycache__' -type d -prune -exec rm -rf {} +
 
 cp -R "$ROOT/app/web" "$OUT/app/web"
+cp docs/插件.md "$OUT/app/web/插件开发.md"
 cp "$ROOT/app/icon/AppIcon.png" "$OUT/app/icon/AppIcon.png"
 
 cp -R "$ROOT/characters" "$OUT/characters"
