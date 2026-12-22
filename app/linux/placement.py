@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Iterable
 
 BUBBLE_SHARE = 59.0 / 362.0
 SIDE_SHARE = 0.065
@@ -142,6 +142,12 @@ def dock_clamp_y(frame: Rect, visible: Rect) -> Rect:
 
 def dock_edge_x(side: str, width: float, visible: Rect) -> float:
     return visible.min_x if side == "left" else visible.max_x - width
+
+
+def gather_spot_keys(keys: Iterable[str]) -> list[str]:
+    """集合 / 叫出来的（<角色>@gather）记下的位置和贴边：「回到右下角」时一起清掉，下次叫出来重新排在主桌宠旁边（#111）。
+    干活那几只（<角色>@<客户端>）的位置不动。三端一致"""
+    return [k for k in keys if k.startswith(("origin-", "dock-")) and k.endswith("@gather")]
 
 
 def companion_dock_spot(want: Rect, others: list[Rect], side: str, visible: Rect) -> Rect:

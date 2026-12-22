@@ -51,6 +51,7 @@ from .placement import (
     dock_counts,
     dock_edge_x,
     dock_side,
+    gather_spot_keys,
     is_newer,
     notebook_frame,
     place_window,
@@ -3119,6 +3120,8 @@ class CrossPetApp:
         ny = wa.max_y - self.surface.rect.h - 100.0
         self.surface.set_geometry(nx, ny, self.surface.rect.w, self.surface.rect.h)
         self.config.remove("origin")
+        for key in gather_spot_keys(self.config.keys()):
+            self.config.remove(key)
 
     def bring_to_front(self) -> None:
         mons = self.wm.monitors()

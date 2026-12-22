@@ -147,6 +147,12 @@ extension App {
         return out
     }
 
+    /// 集合 / 叫出来的（<角色>@gather）拖过之后记下的位置和贴边：「回到右下角」时一起清掉，下次叫出来重新排在主桌宠旁边（#111）。
+    /// 干活那几只（<角色>@<客户端>）的位置不动。三端一致
+    static func gatherSpotKeys<S: Sequence>(_ keys: S) -> [String] where S.Element == String {
+        keys.filter { ($0.hasPrefix("origin-") || $0.hasPrefix("dock-")) && $0.hasSuffix("@gather") }
+    }
+
     /// 新开的那只放哪：记过位置（origin-<key>，还在某块屏幕上）就回到那里；没记过就挑主桌宠旁边第一个空着的格子
     /// 记过的位置夹进那块屏幕的可见区；压着站着的窗口（主桌宠或别的额外那只），或者占了后面几只要用的格子（剩下的不够放），就不用它，改挑格子。
     /// 格子按这一轮一共要站几只（companionTarget）排：以前按已经站着几只排，前几只排在主桌宠那一排、后几只换成贴屏幕底边的排法，两套格子对不上就叠在一起了（11-02）

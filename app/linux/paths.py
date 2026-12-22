@@ -148,6 +148,10 @@ class ConfigStore:
         v = self.get(key, None)
         return list(v) if isinstance(v, list) else []
 
+    def keys(self) -> list[str]:
+        with self._lock:
+            return list(self._data)
+
     def set(self, key: str, value: Any) -> None:
         with self._lock:
             self._data[key] = value

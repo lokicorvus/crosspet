@@ -106,4 +106,8 @@ MODE=--companion-place-probe
 out=$(run 1100 100 260 362 20 260 362 0 0 1440 875)
 bad=$(printf '%s\n' "$out" | awk 'NF == 4 { k++; if ($1 < -0.01 || $2 < -0.01 || $1 + $3 > 1440.01 || $2 + $4 > 875.01) b++ } END { if (k != 20) print "只有 " k + 0 " 只"; else if (b) print b " 只出了可见区"; else print "ok" }')
 if [ "$bad" = "ok" ]; then echo "PASS too-many-clamped"; else echo "FAIL too-many-clamped：$bad"; fail=1; fi
+# 「回到右下角」只清集合来的（@gather）位置和贴边，主桌宠和干活那几只的不动（#111）
+MODE=--gather-spots-probe
+got=$(run origin dock origin-kimi@gather dock-kimi@gather origin-claude@claude-desktop dock-gpt@codex names | tr '\n' ' ')
+if [ "$got" = "origin-kimi@gather dock-kimi@gather " ]; then echo "PASS reset-gather-spots"; else echo "FAIL reset-gather-spots：$got"; fail=1; fi
 exit $fail

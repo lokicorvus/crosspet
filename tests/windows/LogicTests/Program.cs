@@ -442,6 +442,9 @@ static class Program
         Check("缩放：#28 的 200% 下 195×271 是 0.75 倍，不冒充重复 DPI 的 0.5 倍", ZoomCheck.Off(260, 362, 195, 271, 195, 271)
             && ZoomCheck.Fix(260, 362, 195, 271, 2, 1) == null);
 
+        Check("回到右下角：只清集合来的位置和贴边（#111）", string.Join(",", CompanionPlace.GatherSpotKeys(new[]
+            { "position", "dock", "origin-kimi@gather", "dock-kimi@gather", "origin-claude@claude-desktop", "dock-gpt@codex", "names" })) == "origin-kimi@gather,dock-kimi@gather");
+
         // 多桌宠：额外那几只第一次出现放在哪（CompanionPlace.Slots，物理像素、y 向下；规则同 macOS 的 companionSlots，
         // 那边测试 tests/companion_place_probe.sh）。都要整个在可见区里、两两不重叠、不压着主桌宠
         // bodies：只比去掉顶上气泡空白的那部分（屏幕放不下整窗口时允许压着气泡空白）

@@ -16,6 +16,11 @@ namespace CrossPet
     /// 自己定义 Rect / Size：LogicTests 跑在 macOS 的 .NET 8 上，没有 WPF 的 System.Windows.Rect</summary>
     static class CompanionPlace
     {
+        /// <summary>集合 / 叫出来的（&lt;角色&gt;@gather）拖过之后记下的位置和贴边：「回到右下角」时一起清掉，下次叫出来重新排在主桌宠旁边（#111）。
+        /// 干活那几只（&lt;角色&gt;@&lt;客户端&gt;）的位置不动。返回的是新数组，可以边遍历边删。三端一致</summary>
+        public static string[] GatherSpotKeys(IEnumerable<string> keys) => keys.Where(k =>
+            (k.StartsWith("origin-", StringComparison.Ordinal) || k.StartsWith("dock-", StringComparison.Ordinal)) && k.EndsWith("@gather", StringComparison.Ordinal)).ToArray();
+
         public struct Rect
         {
             public double X, Y, W, H;
