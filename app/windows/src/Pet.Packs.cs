@@ -105,13 +105,15 @@ namespace CrossPet
             var run = Task.Run(async () =>
             {
                 try { await before.ConfigureAwait(false); } catch { }
-                return await PackStore.DownloadAsync(packHttp, PackBase(Repo), req, Store.Data,
+                if (kind == "cards" && CardsMissing) return "folder";   // 自己选的文件夹不在（盘没插上）：别去重下几百 MB
+                return await PackStore.DownloadAsync(packHttp, PackBase(Repo), req, req.Kind == "cards" ? Store.CardsRoot : Store.Data,
                     (state, pct) => ui.BeginInvoke(new Action(() => Say(state, state == "downloading" ? pct : (int?)null, null))), job.Item2.Token, short_: n => need = n).ConfigureAwait(false);
             });
             packTasks[kind] = run;
             string end;
             try { end = await run; } catch (Exception e) { Store.Log($"{(req.Kind == "cards" ? "弹包" : "皮肤包")} {req.Id} 出错: {e.Message}"); end = "install"; }
             if (packJobs.TryGetValue(kind, out var now) && now.cancel == job.Item2) packJobs.Remove(kind);
+            if (kind == "cards" && cardsFolderError == "busy" && !packJobs.ContainsKey(kind)) { cardsFolderError = null; PushSettings(); }   // 下完了，「下完再换」不用再挂着
             // 排在刚才那些进度后面报，顺序才对
             _ = ui.BeginInvoke(new Action(() =>
             {

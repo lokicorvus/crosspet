@@ -110,6 +110,7 @@ extension App {
             let id = dir.lastPathComponent
             var sp = sprites(dir)
             if let skin = chosen[id], let s = skinSprites[skin], skinChoices[id]?.contains(where: { $0.id == skin }) == true {
+                info["festPoses"] = sp.poses.filter { $0.key.hasPrefix("fest_") }   // 节日集合：皮肤没画节日装时借原版的
                 sp = s
                 info["skin"] = skin   // 网页据此挑彩蛋（有的彩蛋只在穿某件衣服时出现）
                 // 皮肤可以有自己的台词 / 登场招呼：写了的覆盖原版，没写的照旧

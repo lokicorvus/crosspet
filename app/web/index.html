@@ -359,6 +359,7 @@ let charId = null, pose = null, poseSince = 0, currentUrl = '', swappedAt = 0
 let active = document.getElementById('a'), spare = document.getElementById('b')
 let tucked = null   // 贴边缩着：'left' / 'right'（见「贴边」）
 let tuckedPeek = false   // 缩着时鼠标移上来：探出来、好奇地看着你
+let festive = null   // 正节日集合着：节日 id（见「节日集合」）
 let shownAt = 0, pending = null, thinkTimer = null, revertTimer = null
 let characterGeneration = 0, characterTimer = null, characterTarget = null
 // 这个页面是主桌宠（'main'，默认）还是额外那只（'companion'，外壳 setRole 交来）；roleInfo = { id, key, character, client, label }。
@@ -389,6 +390,7 @@ const standsIn = id => StandIn.covers(standInSpec(), charId, id)
 const linesOf = p => (char()?.lines && char().lines[p]) || LOCAL_LINES[p]
 function framesFor(p, c = char()) {
   if (!c) return []
+  if (p === 'fest_' + festive && !c.poses[p] && c.festPoses?.[p]) return c.festPoses[p]   // 节日集合：没画节日装的皮肤，借原版的
   for (let q = p, i = 0; q && i < 4; q = POSE_FALLBACK[q], i++) if (c.poses[q]) return c.poses[q]   // 没画的顺着替补往下找
   return c.poses.idle || c.poses.default || []
 }
@@ -463,18 +465,18 @@ function setFx(p, instant, as) {
   setTimeout(render, 220)
 }
 function setPose(p, instant) {
-  if (p === 'sleeping' && neverSleep) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
+  if (p === 'sleeping' && (neverSleep || festive)) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
   if (tucked) p = `edge_${tucked}${tuckedPeek ? '_peek' : ''}`   // 缩在边上：一直扒着，别的动作等她出来再演
   if (p === pose) return
   const from = pose
-  const shown = mods?.presentation(p,from) || p
+  const shown = lookOf(p, mods?.presentation(p,from)), dressed = shown !== p && shown === festiveLook(p)
   pose = p; poseSince = Date.now()
   if (p === 'sleeping') noteSlept()
   const frames = framesFor(shown)
   showImage(instant ? frames[0] : pick(frames), instant)
-  $('body').className = MOTION[shown] || 'm-bob'
+  $('body').className = MOTION[dressed ? p : shown] || 'm-bob'   // 节日装要站很久，只轻轻浮动
   noteRest(p)
-  const aura = (window.CrossFx && CrossFx.AURA[p]) || ['#ffd9b0', .35]
+  const aura = (window.CrossFx && CrossFx.AURA[dressed ? shown : p]) || ['#ffd9b0', .35]
   document.documentElement.style.setProperty('--aura', aura[0])
   document.documentElement.style.setProperty('--aura-o', Math.min(.75, aura[1] * 1.4))
   setFx(p,false,shown===p ? undefined : shown)
@@ -1145,6 +1147,7 @@ function init(m) {
   const oldSkin=charId && manifest?.characters?.[charId]?.skin
   const changedSkin = previous && manifest.characters[previous]?.skin !== m.characters[previous]?.skin
   manifest = m
+  applyFestive(readFestive())
   if (role === "main" && !pluginManager) pluginManager = createPluginHost()
   if (changedSkin && m.characters[previous]) setCharacter(previous, true)
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
@@ -1166,6 +1169,7 @@ function init(m) {
     globalThis.PluginPets?.changed()
   }
   sendStoredFriendship()
+  sendGatherLabel()
   askNotebookBackfill()
   restoreGathered()
 }
@@ -1196,13 +1200,23 @@ function arrivalGreeting(id, c, busy) {
   else if (!timeGreet(id, busy)) say(greetDue(id) ? (c.greeting || `${c.name} 在这儿～`) : '')
 }
 // 举手答到：有专属图就用（art/姿态/roll_call.md），没有用 proud；show 会按 TRANSIENT 回到常态。正在干活不换图、只说
-function rollCall(c, busy) { if (!busy) show(hasPose('roll_call') ? 'roll_call' : 'proud', true); say(`${c.name}到！`,{forPose:!busy}) }
+function rollCall(c, busy) {
+  const line = festive && pick(c.lines?.['fest_' + festive] || [])
+  if (line) {   // 节日集合：直接换成节日装站着，说节日那句
+    if (!busy) { clearTimeout(pending); clearTimeout(revertTimer); shownAt = Date.now(); redress(restPose()) }
+    say(line)
+    characterTimeout(() => { if (bubbleSays(line)) say('') }, TRANSIENT['fest_' + festive])
+    return
+  }
+  if (!busy) show(hasPose('roll_call') ? 'roll_call' : 'proud', true); say(`${c.name}到！`,{forPose:!busy})
+}
 function busyNow(id = charId) {
   const s = charState[id]
   return !!(s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle')
 }
 // 由主桌宠调（companionCall）：集合时她已经站着（干活冒出来的、程序开着就在的），不另开窗口，就地答到。演彩蛋、道别、更新时不答
-function answerRoll() {
+function answerRoll(fest) {
+  if (role !== 'main' && fest) festive = fest
   const c = char()
   if (!c || egg || farewellLine !== null || updatingNow || leavingNow) return
   rollCall(c, busyNow() || aiActivity())
@@ -1344,6 +1358,47 @@ function festivalOf(d) {
   if (md >= '10-01' && md <= '10-07') return 'national'
   return null
 }
+// ---- 节日集合 ----
+// 节日当天，外壳菜单里的「集合！」换成这里的名字；按下后大家穿节日装站着，说节日那句。干活、被摸时照常，演完换回节日装。
+// 姿态仍是 idle / tired，只换显示的图（festiveLook）。解散、过了当天就结束。
+// 主桌宠存在 localStorage，额外那几只读（answerRoll 也会带过去）；重启后还是同一天就接着穿
+const FEST_GATHER = { halloween: '🎃 万圣节集合！', christmas: '🎄 圣诞集合！', newyear: '🎆 元旦集合！', spring: '🧧 春节集合！',
+  lantern: '🏮 元宵集合！', dragonboat: '🐉 端午集合！', midautumn: '🥮 中秋集合！', national: '🎉 国庆集合！' }
+const FESTIVE_KEY = 'crosspet-festive-gather'
+function readFestive() {
+  try {
+    const s = JSON.parse(localStorage.getItem(FESTIVE_KEY))
+    return s && s.day === ymd(new Date()) && Object.hasOwn(FEST_GATHER, s.fest) ? s.fest : null
+  } catch { return null }
+}
+function festiveLook(p) {
+  if (!festive || devHeld() || (p !== 'idle' && p !== 'tired')) return null
+  const k = 'fest_' + festive, c = char()
+  return c?.poses?.[k] || c?.festPoses?.[k] ? k : null
+}
+// 插件换了图就听插件的
+function lookOf(p, byMod) { return byMod && byMod !== p ? byMod : festiveLook(p) || p }
+function redress(p) { pose = null; setPose(p, $('stage').classList.contains('swap')) }
+function applyFestive(f) {
+  if (f === festive) return
+  festive = f
+  if ((pose === 'idle' || pose === 'tired') && !egg && !multi && farewellLine === null && !updatingNow && !devHeld()) redress(pose)
+}
+// 只有主桌宠页面调：fest 为 null 时结束
+function setFestive(fest) {
+  try {
+    if (fest) localStorage.setItem(FESTIVE_KEY, JSON.stringify({ fest, day: ymd(new Date()) }))
+    else localStorage.removeItem(FESTIVE_KEY)
+  } catch {}
+  applyFestive(fest)
+}
+let sentGatherLabel = null
+function sendGatherLabel() {
+  if (role !== 'main') return
+  const label = FEST_GATHER[festivalOf(new Date())] || ''
+  if (label !== sentGatherLabel) toShell({ gatherLabel: sentGatherLabel = label })
+}
+setInterval(() => { applyFestive(readFestive()); if (manifest) sendGatherLabel() }, 3000)
 function greetMemory(update) {
   let m = {}
   try { m = JSON.parse(localStorage.getItem('crosspet-greeted')) || {} } catch {}
@@ -2171,6 +2226,7 @@ const GATHERED_KEY = 'crosspet-gathered'
 function setGathered(list) {
   gathered = list
   if (role === 'main') { try { localStorage.setItem(GATHERED_KEY, JSON.stringify(gathered)) } catch {} }
+  if (role === 'main' && festive && !gatheringNow()) setFestive(null)   // 都回去了：节日集合结束
 }
 let sentCompanions = null        // 上次发出去的列表（JSON）；null = 还没发过，所以页面重载后第一次一定发完整列表
 let gatherPending = 0, sentGathering = false   // 集合 / 解散还没轮到的那几步；上次告诉外壳的 gathering
@@ -2309,19 +2365,19 @@ function gather() {
   const main = mainCharacter(), chars = manifest.characters || {}
   const all = Object.keys(chars).sort().filter(id => !chars[id].egg && id !== main)
   const todo = all.filter(id => !gathered.includes(id))
+  // 节日当天：先记下，后面来的、站着的都穿节日装。人都到齐了再按一次，也挨个换装
+  const fest = all.length ? festivalOf(new Date()) : null
+  if (fest) setFestive(fest)
   gatherPending = todo.length
   // 主桌宠先答「到！」（她不是新出场的，以前只有出场的那几只答）；别的照常一只接一只来，新窗口加载要一会儿，她的「到！」自然在前面。
   // 正在干活不换举手的图、只说；演彩蛋、道别、更新时不说
-  if (todo.length && !egg && farewellLine === null && !updatingNow) {
-    if (!aiActivity()) show(hasPose('roll_call') ? 'roll_call' : 'proud', true)
-    say(`${char().name}到！`,{forPose:!aiActivity()})
-  }
+  if ((todo.length || fest) && !egg && farewellLine === null && !updatingNow) rollCall(char(), !!aiActivity())
   if (todo.length) updateCompanions()   // gatherPending 变了：先让外壳菜单有「解散」
   // 按顺序点名：已经叫出来站着的（「叫她出来」的、上次集合留下的）轮到时就地答到（answerRoll），没来的一只只叫来
-  if (todo.length) prepareThen(todo, () => all.forEach((id, i) => gatherTimers.push(setTimeout(() => {
+  if (todo.length || fest) prepareThen(todo, () => all.forEach((id, i) => gatherTimers.push(setTimeout(() => {
     if (!todo.includes(id)) {
       const p = companionsState?.pets.find(x => x.via === 'gather' && x.character === id)
-      if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: [] } })
+      if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: fest ? [fest] : [] } })
       return
     }
     gatherPending = Math.max(0, gatherPending - 1)
@@ -2470,7 +2526,7 @@ function updateCompanions() {
   globalThis.PluginPets?.changed()
   for (const key of r.leaving) toShell({ companionLeave: prevPets.find(x => x.key === key)?.id || key })
   // 集合点到已经站着的那只：她不是新开的窗口，没有登场招呼，叫她就地答到
-  for (const key of r.answered || []) { const p = r.pets.find(x => x.key === key); if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: [] } }) }
+  for (const key of r.answered || []) { const p = r.pets.find(x => x.key === key); if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: festive ? [festive] : [] } }) }
   const list = r.pets.map(p => ({ id: p.id, key: p.key, character: p.character, client: p.client, quota: !!p.quota, label: companionLabel(p, r.pets, main) }))
   const json = JSON.stringify(list), first = sentCompanions === null
   const gathering = gatheringNow()
@@ -3231,7 +3287,7 @@ function devStatus() {
 
 // ---- 闲着的时候：偶尔哼歌 / 伸懒腰 / 打哈欠，太久没动静就睡 ----
 setInterval(() => {
-  if (devHeld() || egg || (pose !== 'idle' && pose !== 'tired')) return
+  if (devHeld() || egg || festive || (pose !== 'idle' && pose !== 'tired')) return   // 节日集合时一直站着，不睡、不做小动作
   const quiet = Date.now() - lastActive
   const sleep = mods?.pick('sleep.policy',{quietMs:quiet},{afterMs:SLEEP_AFTER},
     (_,v)=>Number.isFinite(v)&&v>=1000)
@@ -3367,7 +3423,7 @@ setInterval(() => { if (eggsEnabled && !devHeld() && !devActive && !egg && Math.
 
 // ---- 生动一点：同一状态有多张图时停留久了换一张；有眨眼帧就偶尔眨眼 ----
 setInterval(() => {
-  const frames = framesFor(mods?.shown || pose)
+  const frames = framesFor(lookOf(pose, mods?.shown))
   if (!devHeld() && frames.length > 1 && Date.now() - poseSince > 8000) {
     poseSince = Date.now()
     showImage(pick(frames.filter(u => u !== currentUrl)))

@@ -1,0 +1,4 @@
+# CrossPet DSH bundle patch：将 @local/dsh-plugin-crosspet 挂载到 Cordis 配置树。
+- insert:
+    - id: crosspet
+      name: '@local/dsh-plugin-crosspet'

@@ -16,6 +16,9 @@ namespace CrossPet
         public static readonly string State = Env("CROSSPET_STATE_DIR") ?? Path.Combine(Data, "state");
         public static readonly string Codex = Env("CODEX_HOME") ??
             Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".codex");
+        /// <summary>卡册卡图的根目录（下面是 cards\&lt;弹&gt;\）：默认就是数据目录，用户可以在设置里换（CardFolder）</summary>
+        public static string CardsRoot => cardsRoot ?? Data;
+        static volatile string cardsRoot;
         public static string Characters => Path.Combine(Data, "characters");
         public static string Plugins => Path.Combine(Data, "plugins");
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
@@ -74,6 +77,7 @@ namespace CrossPet
             if (!Settings.ContainsKey("followApps")) Settings["followApps"] = true;
             if (!Settings.ContainsKey("followEvents")) Settings["followEvents"] = true;
             if (!(Settings.TryGetValue("names", out var n) && n is Dictionary<string, object>)) Settings["names"] = new Dictionary<string, object>();
+            ApplyCardsRoot();
         }
         // 滑块和窗口位置要马上生效，但 0.2 秒缩放动画会逐帧改位置。主、副窗口共用一只 UI 计时器，
         // 等最后一次变动落盘；中途改了其他设置，立即保存的那次已经包含最新位置。
@@ -92,11 +96,13 @@ namespace CrossPet
         {
             if (pendingSave?.IsEnabled == true) SaveSettings();
         }
-        public static void SaveSettings()
+        public static bool SaveSettings()
         {
             pendingSave?.Stop();
-            try { WriteJson(SettingsFile, Settings); } catch (Exception e) { Log("保存设置失败: " + e.Message); }
+            try { WriteJson(SettingsFile, Settings); return true; } catch (Exception e) { Log("保存设置失败: " + e.Message); return false; }
         }
+        /// <summary>设置里的 cardsFolder 变了（或刚读出来）：之后读卡图、下卡图都用新位置</summary>
+        public static void ApplyCardsRoot() => cardsRoot = CardFolder.Root(Settings.TryGetValue("cardsFolder", out var v) ? v : null, Data);
         public static bool Flag(string key) => Settings.TryGetValue(key, out var v) && v is bool b && b;
         /// <summary>点她打开对应应用：double 双击（默认，单击摸头）/ single 单击 / off 关</summary>
         public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "single" || s == "off") ? s : "double";
@@ -213,6 +219,7 @@ namespace CrossPet
                 if (Skins != null && Skins.TryGetValue(id, out var chosen) && chosen is string skin && skinSprites.TryGetValue(skin, out var alt)
                     && SkinChoices.TryGetValue(id, out var list) && list.Any(x => x.id == skin))
                 {
+                    info["festPoses"] = poses.Where(x => x.Key.StartsWith("fest_", StringComparison.Ordinal)).ToDictionary(x => x.Key, x => x.Value);   // 节日集合：皮肤没画节日装时借原版的
                     (poses, blink, blinkBase) = alt;
                     info["skin"] = skin;   // 网页据此挑彩蛋（有的彩蛋只在穿某件衣服时出现）
                     // 皮肤可以有自己的台词 / 登场招呼：写了的覆盖原版，没写的照旧

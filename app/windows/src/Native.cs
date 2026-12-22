@@ -23,7 +23,9 @@ namespace CrossPet
         [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
         [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
         [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
-        [DllImport("kernel32.dll")] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern IntPtr OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll")] static extern bool GetExitCodeProcess(IntPtr process, out uint exitCode);
+        [DllImport("kernel32.dll", SetLastError = true)] static extern bool GetProcessTimes(IntPtr process, out long creation, out long exit, out long kernel, out long user);
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr handle);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] static extern bool QueryFullProcessImageName(IntPtr process, int flags, StringBuilder name, ref int size);
 
@@ -195,11 +197,205 @@ namespace CrossPet
         [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr hwnd);
         [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr hwnd, int command);
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowTextLength(IntPtr hwnd);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder text, int max);
+
+        /// <summary>仅在识别已接入的 Web AI 浏览器窗口时读取标题，绝不落盘或外发。</summary>
+        public static string ForegroundTitle() => WindowTitle(GetForegroundWindow());
+
+        static string WindowTitle(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero) return "";
+            var len = GetWindowTextLength(hwnd);
+            if (len <= 0) return "";
+            var sb = new StringBuilder(Math.Min(len + 1, 512));
+            return GetWindowText(hwnd, sb, sb.Capacity) > 0 ? sb.ToString() : "";
+        }
+
+        static readonly DateTime NativeUnixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        const double ProcessStartToleranceSeconds = 15.0;
+
+        /// <summary>判断 PID 对应进程是否仍存活；提供 expectedStartedAt（Unix 秒）时同时校验创建时间，防止 Windows PID 复用误判。</summary>
+        public static bool IsProcessAlive(int pid, double expectedStartedAt = 0)
+        {
+            if (pid <= 0) return false;
+            var h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, (uint)pid);
+            if (h == IntPtr.Zero) return Marshal.GetLastWin32Error() == 5;   // ERROR_ACCESS_DENIED：进程存在但无权查询
+            try
+            {
+                if (!GetExitCodeProcess(h, out var code) || code != 259) return false;   // STILL_ACTIVE
+                if (expectedStartedAt > 0 && GetProcessTimes(h, out var createdFt, out _, out _, out _))
+                {
+                    var createdSec = (DateTime.FromFileTimeUtc(createdFt) - NativeUnixEpoch).TotalSeconds;
+                    if (Math.Abs(createdSec - expectedStartedAt) > ProcessStartToleranceSeconds) return false;
+                }
+                return true;
+            }
+            finally { CloseHandle(h); }
+        }
 
         internal static bool FocusDesktopWindow(IntPtr target)
         {
             if (IsIconic(target)) ShowWindowAsync(target, 9); // SW_RESTORE
             return SetForegroundWindow(target);
+        }
+
+        static System.Collections.Generic.List<IntPtr> EnumBrowserWindows(System.Collections.Generic.IEnumerable<string> browsers)
+        {
+            var set = new System.Collections.Generic.HashSet<string>(browsers, StringComparer.OrdinalIgnoreCase);
+            var list = new System.Collections.Generic.List<IntPtr>();
+            EnumWindows((hwnd, _) =>
+            {
+                if (!IsWindowVisible(hwnd) || (GetWindowLong(hwnd, GWL_EXSTYLE) & WS_EX_TOOLWINDOW) != 0) return true;
+                if (DwmGetWindowAttribute(hwnd, 14, out var cloaked, 4) == 0 && cloaked != 0) return true;
+                if (!set.Contains(WindowExe(hwnd))) return true;
+                list.Add(hwnd);
+                return true;
+            }, IntPtr.Zero);
+            return list;
+        }
+
+        internal static IntPtr FindBrowserWindowByTitle(System.Collections.Generic.IEnumerable<string> browsers, string expectedTitle)
+        {
+            IntPtr bestHwnd = IntPtr.Zero;
+            int bestRank = int.MaxValue;
+            foreach (var hwnd in EnumBrowserWindows(browsers))
+            {
+                int rank = WebApps.MatchWindowTitleRank(WindowTitle(hwnd), expectedTitle);
+                if (rank < bestRank)
+                {
+                    bestRank = rank;
+                    bestHwnd = hwnd;
+                    if (bestRank == 0) break;
+                }
+            }
+            return bestHwnd;
+        }
+
+        static bool TrySelectTabElement(System.Windows.Automation.AutomationElement tab)
+        {
+            try
+            {
+                if (tab.TryGetCurrentPattern(System.Windows.Automation.SelectionItemPattern.Pattern, out var selObj))
+                {
+                    var sel = (System.Windows.Automation.SelectionItemPattern)selObj;
+                    if (!sel.Current.IsSelected) sel.Select();
+                    return true;
+                }
+            }
+            catch { }
+            try
+            {
+                if (tab.TryGetCurrentPattern(System.Windows.Automation.InvokePattern.Pattern, out var invObj))
+                {
+                    ((System.Windows.Automation.InvokePattern)invObj).Invoke();
+                    return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        /// <summary>在一个浏览器窗口的标签栏里找最像的标签页；tabs = 一共读到几个标签</summary>
+        static (System.Windows.Automation.AutomationElement tab, int rank, int tabs) FindTab(IntPtr hwnd, string expectedTitle, long budgetMs)
+        {
+            const int MaxDepth = 14, MaxVisited = 1000;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            System.Windows.Automation.AutomationElement best = null;
+            int bestRank = int.MaxValue, tabs = 0, visited = 0;
+            System.Windows.Automation.AutomationElement root;
+            try { root = System.Windows.Automation.AutomationElement.FromHandle(hwnd); }
+            catch { root = null; }
+            if (root == null) return (null, bestRank, 0);
+            var walker = System.Windows.Automation.TreeWalker.ControlViewWalker;
+            var q = new System.Collections.Generic.Queue<(System.Windows.Automation.AutomationElement el, int depth)>();
+            q.Enqueue((root, 0));
+            while (q.Count > 0 && visited < MaxVisited && sw.ElapsedMilliseconds < budgetMs)
+            {
+                var (el, depth) = q.Dequeue();
+                visited++;
+                System.Windows.Automation.ControlType ct;
+                try { ct = el.Current.ControlType; }
+                catch { continue; }
+                // 严禁深入网页 DOM（Document），仅遍历浏览器壳层与标签栏（兼容顶部与垂直标签栏）
+                if (ct == System.Windows.Automation.ControlType.Document) continue;
+                if (ct == System.Windows.Automation.ControlType.TabItem)
+                {
+                    string name;
+                    try { name = el.Current.Name; }
+                    catch { continue; }
+                    tabs++;
+                    int rank = WebApps.MatchTabTitleRank(name, expectedTitle);
+                    if (rank < bestRank) { bestRank = rank; best = el; }
+                    if (bestRank == 0) break;
+                    continue;
+                }
+                if (depth >= MaxDepth) continue;
+                System.Windows.Automation.AutomationElement child = null;
+                try { child = walker.GetFirstChild(el); }
+                catch { }
+                while (child != null && visited + q.Count < MaxVisited)
+                {
+                    q.Enqueue((child, depth + 1));
+                    try { child = walker.GetNextSibling(child); }
+                    catch { child = null; }
+                }
+            }
+            return (best, bestRank, tabs);
+        }
+
+        /// <summary>
+        /// 通过 Windows UI Automation 扫描浏览器标签栏（剪枝 Document 跳过网页 DOM），
+        /// 找到已打开的 DeepSeek Harness 后台标签页并直接切换选中，返回所在浏览器窗口句柄。
+        /// 应在后台线程（Task.Run）调用，避免阻塞界面线程。
+        /// </summary>
+        internal static IntPtr ActivateBrowserTabByTitle(System.Collections.Generic.IEnumerable<string> browsers, string expectedTitle)
+        {
+            var windows = EnumBrowserWindows(browsers);
+            if (windows.Count == 0) return IntPtr.Zero;
+
+            IntPtr bestHwnd = IntPtr.Zero;
+            System.Windows.Automation.AutomationElement bestTab = null;
+            int bestRank = int.MaxValue;
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            const long BudgetMs = 800;
+            var folded = new System.Collections.Generic.List<IntPtr>();   // 最小化着、一个标签都读不到的窗口
+
+            foreach (var hwnd in windows)
+            {
+                if (sw.ElapsedMilliseconds >= BudgetMs) break;
+                var (tab, rank, tabs) = FindTab(hwnd, expectedTitle, BudgetMs - sw.ElapsedMilliseconds);
+                if (tabs == 0 && IsIconic(hwnd)) folded.Add(hwnd);
+                if (rank < bestRank) { bestRank = rank; bestHwnd = hwnd; bestTab = tab; }
+                if (bestRank == 0) break;
+            }
+
+            // Edge 最小化时不交出标签栏，读不到就会又开一个页面。还原了再找，没有就收回去
+            if (bestTab == null)
+                foreach (var hwnd in folded)
+                {
+                    ShowWindowAsync(hwnd, 9);   // SW_RESTORE
+                    int seen = 0;
+                    for (int i = 0; i < 10 && bestTab == null; i++)
+                    {
+                        System.Threading.Thread.Sleep(100);
+                        var (tab, rank, tabs) = FindTab(hwnd, expectedTitle, 400);
+                        if (tab != null) { bestRank = rank; bestHwnd = hwnd; bestTab = tab; }
+                        else if (tabs > 0 && ++seen >= 2) break;   // 标签栏出来了，里面确实没有
+                    }
+                    if (bestTab != null) break;
+                    ShowWindowAsync(hwnd, 7);   // SW_SHOWMINNOACTIVE
+                }
+
+            if (bestTab == null || bestHwnd == IntPtr.Zero) return IntPtr.Zero;
+            if (TrySelectTabElement(bestTab)) return bestHwnd;
+            // 浏览器最小化时部分版本需先还原窗口再切换标签页
+            if (IsIconic(bestHwnd))
+            {
+                ShowWindowAsync(bestHwnd, 9);   // SW_RESTORE
+                System.Threading.Thread.Sleep(80);
+                if (TrySelectTabElement(bestTab)) return bestHwnd;
+            }
+            return IntPtr.Zero;
         }
 
         internal static IntPtr FindDesktopWindow(System.Collections.Generic.List<string> executables, string exactPath = null)

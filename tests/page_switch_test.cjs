@@ -808,6 +808,98 @@ const multiCases = [
     assert(c.state().bubble === c.run(`char().name`) + '到！', `bubble: ${c.state().bubble}`)
     assert(['roll_call', 'proud'].includes(c.state().pose), `pose: ${c.state().pose}`)
   }],
+  // 节日集合：菜单换名字，按下后大家穿节日装站着
+  ...(() => {
+    const fests = ['christmas', 'spring'], XMAS = Date.UTC(2026, 11, 24, 9)
+    const withFest = () => {
+      const m = manifest()
+      for (const id of ['gpt', 'grok', 'claude']) {
+        for (const f of fests) { m.characters[id].poses['fest_' + f] = [`${id}/fest_${f}.webp`]; m.characters[id].lines['fest_' + f] = [`${id} ${f}`] }
+      }
+      return m
+    }
+    const labels = e => e.msgs().filter(m => 'gatherLabel' in m).map(m => m.gatherLabel)
+    const open = async (ms, m = withFest(), role) => {
+      const e = makePage(ms)
+      if (role) e.run(`setRole('companion', { id: 'gpt@gather', key: 'gpt@gather', character: 'gpt', client: null, label: '' })`)
+      e.run(`init(${JSON.stringify(m)}); setCharacter('gpt', true)`)
+      await e.advance(8000)
+      return e
+    }
+    const img = e => e.run('currentUrl')
+    return [
+      ['festival_gather_label_follows_the_date', async () => {
+        const e = await open(Date.UTC(2026, 11, 23, 23, 59, 30))
+        assert(labels(e)[0] === '', JSON.stringify(labels(e)))
+        await e.advance(60000)
+        assert(labels(e).slice(-1)[0] === '🎄 圣诞集合！', JSON.stringify(labels(e)))
+        const after = await open(Date.UTC(2026, 11, 25, 23, 59, 30))
+        assert(labels(after)[0] === '🎄 圣诞集合！', JSON.stringify(labels(after)))
+        await after.advance(60000)
+        assert(labels(after).slice(-1)[0] === '' && labels(after).length === 2, JSON.stringify(labels(after)))
+      }],
+      ['ordinary_gather_is_unchanged', async () => {
+        const e = await open(Date.UTC(2026, 11, 23, 9))
+        e.run('gather()'); await e.advance(12000)
+        assert(e.run('festive') === null && img(e) === 'gpt/idle.webp', img(e))
+        assert(e.says().some(x => x.line === 'GPT到！'), JSON.stringify(e.says()))
+      }],
+      ['festival_gather_dresses_until_dismissed', async () => {
+        const e = await open(XMAS)
+        assert(e.run('gather()') === true, 'gather')
+        assert(img(e) === 'gpt/fest_christmas.webp' && e.state().bubble === 'gpt christmas', `${img(e)} ${e.state().bubble}`)
+        await e.advance(15 * 60000)
+        assert(img(e) === 'gpt/fest_christmas.webp' && e.state().pose === 'idle' && !e.state().bubble.includes('christmas'), JSON.stringify(e.state()))
+        e.run(`hook('gpt','writing','PreToolUse')`); await e.advance(3000)
+        assert(img(e) === 'gpt/writing.webp', 'working: ' + img(e))
+        e.run(`hook('gpt','happy','Stop')`); await e.advance(12000)
+        assert(img(e) === 'gpt/fest_christmas.webp', 'after work: ' + img(e))
+        e.run('dismiss()'); await e.advance(10000)
+        assert(e.run('festive') === null && img(e) === 'gpt/idle.webp' && !e.run(`localStorage.getItem('crosspet-festive-gather')`), img(e))
+        assert(!e.errors.length, JSON.stringify(e.errors))
+      }],
+      ['festival_gather_ends_at_midnight', async () => {
+        const e = await open(Date.UTC(2026, 11, 24, 23, 58))
+        e.run('gather()'); await e.advance(30000)
+        assert(img(e) === 'gpt/fest_christmas.webp', 'before midnight: ' + img(e))
+        await e.advance(120000)
+        assert(e.run('festive') === null && !img(e).includes('fest_'), img(e))
+        assert(e.run('gathered.length') === 2, 'they should stay')
+      }],
+      ['festival_gather_redresses_pets_already_out', async () => {
+        const e = await open(Date.UTC(2026, 11, 23, 23, 58))
+        e.run('gather()'); await e.advance(180000)
+        const n = e.msgs().length
+        e.run('gather()'); await e.advance(5000)
+        const calls = e.msgs().slice(n).filter(m => m.companionCall?.fn === 'answerRoll').map(m => m.companionCall)
+        assert(calls.length === 2 && calls.every(c => c.args[0] === 'christmas'), JSON.stringify(calls))
+        assert(img(e) === 'gpt/fest_christmas.webp', img(e))
+      }],
+      ['festival_companion_answers_and_goes_back', async () => {
+        const e = await open(XMAS, withFest(), true)
+        assert(img(e) === 'gpt/idle.webp', img(e))
+        e.run(`localStorage.setItem('crosspet-festive-gather', JSON.stringify({ fest: 'christmas', day: '2026-12-24' })); answerRoll('christmas')`)
+        await e.advance(100)
+        assert(img(e) === 'gpt/fest_christmas.webp' && e.state().bubble === 'gpt christmas', `${img(e)} ${e.state().bubble}`)
+        e.run(`localStorage.removeItem('crosspet-festive-gather')`); await e.advance(4000)
+        assert(img(e) === 'gpt/idle.webp', img(e))
+      }],
+      ['festival_skin_without_art_borrows_the_original', async () => {
+        const m = withFest(), g = m.characters.gpt
+        g.festPoses = { fest_christmas: ['gpt/orig_christmas.webp'] }; delete g.poses.fest_christmas
+        const e = await open(XMAS, m)
+        e.run('gather()'); await e.advance(9000)
+        assert(img(e) === 'gpt/orig_christmas.webp', img(e))
+      }],
+      ['festival_custom_pet_without_art_still_answers', async () => {
+        const e = await open(XMAS, manifest())
+        e.run('gather()')
+        assert(e.state().bubble === 'GPT到！', e.state().bubble)
+        await e.advance(9000)
+        assert(img(e) === 'gpt/idle.webp', img(e))
+      }],
+    ]
+  })(),
   ['open_mode_remembers_host_character', async e => {
     // Cursor 里上次用的是 GPT：会话没了、Cursor 还开着 → 出 GPT；记在 localStorage 里
     await multiOn(e, 'claude')

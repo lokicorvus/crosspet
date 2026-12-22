@@ -667,6 +667,79 @@ static class Program
         AgyServiceTests.Run(Check, text => Js(JsonDocument.Parse(text).RootElement));
         PetPollingTests.Run(Check);
         PackTests.Run(Check);
+        CardFolderTests.Run(Check);
+
+        // DeepSeek Harness Web（dsh web）：零硬编码端口、本机反代 clientUrl、多实例选择、安全校验、标题兜底与 ClientSnapshot.AddWeb
+        {
+            Dictionary<string, object> D(string json) => (Dictionary<string, object>)Js(JsonDocument.Parse(json).RootElement);
+            Func<int, double, bool> alive = (pid, started) => (pid == 101 && (started == 0 || Math.Abs(started - 1800) <= 15))
+                || (pid == 202 && (started == 0 || Math.Abs(started - 1900) <= 15));
+            const double now = 2000.0;
+            Check("WebApps：安全 URL 仅放行无 userinfo 的 http(s) 并剥离 query/hash",
+                WebApps.SafeHttpUrl("http://127.0.0.1:8877/ui/?token=abc#x") == "http://127.0.0.1:8877/ui/"
+                && WebApps.SafeHttpUrl("https://dsh.example:8443") == "https://dsh.example:8443/"
+                && WebApps.SafeHttpUrl("http://u:p@127.0.0.1:8877/") == null
+                && WebApps.SafeHttpUrl("file:///C:/Windows/win.ini") == null
+                && WebApps.SafeHttpUrl("javascript:alert(1)") == null);
+            var focus = D("{\"instances\":{\"101\":{\"url\":\"http://127.0.0.1:3080/\",\"focused\":false,\"startedAt\":1800,\"ts\":1999,\"title\":\"DeepSeek Harness\"},\"202\":{\"url\":\"http://127.0.0.1:7935/\",\"clientUrl\":\"http://127.0.0.1:8877/\",\"focused\":true,\"startedAt\":1900,\"ts\":1990,\"title\":\"DeepSeek Harness\"},\"999\":{\"url\":\"http://127.0.0.1:9999/\",\"focused\":true,\"ts\":2000}}}");
+            var picked = WebApps.Pick(focus, null, now, alive);
+            Check("WebApps：跳过已退出 PID，优先选新鲜聚焦实例，反代时优先取回环 clientUrl",
+                picked.HasValue && picked.Value.Pid == 202 && picked.Value.LaunchUrl == "http://127.0.0.1:8877/");
+            var reusedPid = D("{\"surface\":\"web\",\"pid\":101,\"startedAt\":500,\"url\":\"http://127.0.0.1:3080/\",\"ts\":1999}");
+            Check("WebApps：startedAt 不匹配（Windows PID 复用）时判定失效",
+                !WebApps.Pick(null, reusedPid, now, alive).HasValue);
+            var hostOnly = D("{\"surface\":\"web\",\"pid\":101,\"startedAt\":1805,\"url\":\"http://127.0.0.1:54321/?token=secret\",\"title\":\"DeepSeek Harness\",\"ts\":1900}");
+            var fromHost = WebApps.Pick(null, hostOnly, now, alive);
+            Check("WebApps：仅有 host.json 时也能兜底任意动态端口并脱敏",
+                fromHost.HasValue && fromHost.Value.Pid == 101 && !fromHost.Value.IsFreshFocused(now) && fromHost.Value.LaunchUrl == "http://127.0.0.1:54321/");
+            Check("WebApps：标题识别支持对话后缀、Edge 多标签计数与零宽空格，同时排除教程视频/文章/GitHub 页面",
+                WebApps.MatchesWindowTitle("DeepSeek Harness", "DeepSeek Harness")
+                && WebApps.MatchesWindowTitle("DeepSeek Harness - Microsoft Edge", "DeepSeek Harness")
+                && WebApps.MatchesWindowTitle("DeepSeek Harness - 个人 - Microsoft Edge", "DeepSeek Harness")
+                && WebApps.MatchesWindowTitle("DeepSeek Harness — Mozilla Firefox", "DeepSeek Harness")
+                && WebApps.MatchWindowTitleRank("项目代码审计 — DeepSeek Harness 和另外 5 个页面 - Work - Microsoft\u200B Edge", "项目代码审计 — DeepSeek Harness") == 0
+                && WebApps.MatchWindowTitleRank("项目代码审计 — DeepSeek Harness and 3 more pages - Work - Microsoft Edge", "DeepSeek Harness") == 1
+                && WebApps.MatchWindowTitleRank("新对话 — DeepSeek Harness - Google Chrome", "项目代码审计 — DeepSeek Harness") == 1
+                && !WebApps.MatchesWindowTitle("DeepSeek Harness 教程 - bilibili - Microsoft Edge", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("某篇文章 - DeepSeek Harness - 知乎 - Microsoft Edge", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("GitHub - deepseek-ai/deepseek-harness: DeepSeek Harness", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("如何安装 DeepSeek Harness - 知乎", "DeepSeek Harness"));
+            Check("WebApps：UIA 标签栏名称匹配自动剥离内存/静音/睡眠状态并区分精确与通用优先级，拒绝教程标签",
+                WebApps.MatchTabTitleRank("项目代码审计 — DeepSeek Harness - 内存使用量 - 42.5 MB", "项目代码审计 — DeepSeek Harness") == 0
+                && WebApps.MatchTabTitleRank("新对话 — DeepSeek Harness - Memory usage - 64 MB", "项目代码审计 — DeepSeek Harness") == 1
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - 声音已静音", "项目代码审计 — DeepSeek Harness") == 1
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - メモリ使用量 - 38.2 MB", "DeepSeek Harness") == 0
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - 完整教程", "DeepSeek Harness") == int.MaxValue
+                && WebApps.MatchTabTitleRank("哔哩哔哩 - 内存使用量 - 37.5 MB", "DeepSeek Harness") == int.MaxValue);
+            Check("WebApps：非浏览器进程永不命中；普通网页标题且未聚焦不命中；标题命中或聚焦命中",
+                !WebApps.MatchesForeground("notepad.exe", "DeepSeek Harness", picked, now)
+                && !WebApps.MatchesForeground("msedge.exe", "GitHub - Microsoft Edge", fromHost, now)
+                && !WebApps.MatchesForeground("msedge.exe", "DeepSeek Harness 教程 - bilibili", fromHost, now)
+                && WebApps.MatchesForeground("msedge.exe", "DeepSeek Harness - Microsoft Edge", fromHost, now)
+                && WebApps.MatchesForeground("chrome.exe", "新标签页", picked, now));
+            Check("WebApps：点击唤起归属判断不误伤其他桌面客户端",
+                WebApps.ShouldActivateDeepSeekWeb("qwen", "deepseek", "qwen", false)
+                && !WebApps.ShouldActivateDeepSeekWeb("claude", "claude-desktop", "claude", true)
+                && WebApps.ShouldActivateDeepSeekWeb("deepseek", null, "deepseek", true)
+                && WebApps.ShouldActivateDeepSeekWeb("qwen", null, "qwen", false)
+                && !WebApps.ShouldActivateDeepSeekWeb("claude", null, "claude", true));
+            Check("WebApps：开始菜单快捷方式匹配 npx/dsh web 启动器并拒绝浏览器 PWA 与安装/卸载程序",
+                WebApps.MatchLauncherRank("Deepseek-Harness", @"H:\nodejs\npx.cmd", "--verbose @deepseek-ai/dsh web", "Microsoft.AutoGenerated.{123}") == 0
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Users\u\AppData\Roaming\npm\dsh.cmd", "--profile web --port 8877", "id-2") == 0
+                && WebApps.MatchLauncherRank("DeepSeek-Harness", @"H:\scripts\start-dsh.bat", "", "id-3") == 1
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "--app=http://127.0.0.1:3080", "id-4") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Users\u\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe", "", "id-8") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness Uninstall", @"H:\dsh\unins000.exe", "", "id-5") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Windows\System32\cmd.exe", "/c echo hi", "id-6") == int.MaxValue
+                && WebApps.MatchLauncherRank("Other App", @"H:\nodejs\npx.cmd", "@deepseek-ai/dsh web", "id-7") == int.MaxValue);
+            var snap = new ClientSnapshot();
+            snap.AddWeb("deepseek", 0);
+            snap.AddWeb("deepseek", 4242);
+            Check("ClientSnapshot.AddWeb：存活 Web PID 计入 Present/Running/Desktops 并生成配对键",
+                snap.Present.Contains("deepseek") && snap.Running.Contains("deepseek")
+                && snap.Desktops.Contains(4242) && snap.Desktops.Count == 1
+                && snap.Keys(new List<string> { "deepseek", "claude" }).SequenceEqual(new[] { "claude@deepseek", "deepseek@deepseek" }));
+        }
 
         Console.WriteLine(fails == 0 ? "全部通过" : $"{fails} 项失败");
         return fails == 0 ? 0 : 1;

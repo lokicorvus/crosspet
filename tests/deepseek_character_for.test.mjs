@@ -2,7 +2,7 @@
 // 每条会话事件看一眼请求路由，把对应角色写进 <状态目录>/deepseek-host.json；桌宠切到 Harness 窗口时按它换角色
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { apply } from '../integrations/deepseek/dsh-plugin-crosspet/lib/index.js'
@@ -15,6 +15,8 @@ async function hostCharacterFor(provider, model, config = {}) {
     logger: { warn() {} }, credentials: { resolve: async () => ({ value: 'sk-test' }) } }
   apply(ctx, { stateDir, dataDir: stateDir, autostart: false, ...config })   // dataDir：事件记录也写进临时目录，别写到真实的数据目录
   for (const h of handlers['session/event'] || []) h({ requestContext: () => ({ provider, model }) }, {})
+  // 电脑忙时 50 毫秒不一定写得出来：等文件出现，再留一点时间给后面的写入
+  for (let i = 0; i < 60 && !existsSync(join(stateDir, 'deepseek-host.json')); i++) await new Promise((r) => setTimeout(r, 50))
   await new Promise((r) => setTimeout(r, 50))
   effects.map((f) => f()).forEach((s) => typeof s === 'function' && s())
   return JSON.parse(readFileSync(join(stateDir, 'deepseek-host.json'), 'utf8')).character

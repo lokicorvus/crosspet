@@ -29,7 +29,7 @@ test('官方服务商：照常显示余额，余额低就喊饿', async () => {
 })
 
 test('别家的服务商（自定义网关）：不显示，文件里写明是按服务商藏的', async () => {
-  assert.deepEqual(await quotaWith('magpie'), { text: '', low: false, hidden: 'provider', provider: 'magpie' })
+  assert.deepEqual(await quotaWith('magpie'), { text: '', low: false, hidden: 'provider', provider: 'magpie', pid: process.pid })
 })
 
 test('officialProviders 里写了的网关：当官方的显示', async () => {

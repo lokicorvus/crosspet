@@ -66,6 +66,7 @@ namespace CrossPet
         public void Start()
         {
             try { PackStore.Recover(Store.Data); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }   // 上次换皮肤换到一半停了：先把旧的挪回来
+            StartCardFolder();
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 

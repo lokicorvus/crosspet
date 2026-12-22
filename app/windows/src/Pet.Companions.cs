@@ -24,6 +24,7 @@ namespace CrossPet
         readonly Dictionary<string, Companion> parkedCompanions = new Dictionary<string, Companion>();   // 屏幕外先开好、等着登场的（按角色），见 PrepareCompanions
         int companionExpected;
         int companionTarget;         // 这一轮页面发来的列表里一共几只额外桌宠：新开的那只按这个数排格子（CompanionOrigin）
+        string gatherLabel = "";     // 节日当天「集合！」换的名字（页面给，平常是空的）
         bool pageGathering;          // 页面说正集合着（companions 消息里的 gathering）：菜单显示「解散」，开关关着时也转发
         bool eggAllowed = true;      // 有别的桌宠在场时页面发 false：「召唤彩蛋」变灰
         object friendshipRows;       // 主桌宠页面最后一次发来的友谊行，推给设置页
@@ -143,6 +144,7 @@ namespace CrossPet
             }
             if (m.TryGetValue("companionsPrepare", out var prep) && prep is Dictionary<string, object> pd) PrepareCompanions(pd);
             if (m.TryGetValue("companionCall", out var call) && call is Dictionary<string, object> cd) CompanionCall(cd);
+            if (m.TryGetValue("gatherLabel", out var gl) && gl is string label) gatherLabel = label;   // 节日集合：页面按日期给
             if (m.TryGetValue("eggAllowed", out var ea) && ea is bool ok) eggAllowed = ok;
             if (m.TryGetValue("friendship", out var fr) && fr is object[] rows) { friendshipRows = rows; PushSettings(); }
             if (m.TryGetValue("friendshipStore", out var fs) && fs is Dictionary<string, object> store) SaveFriendshipFile(store);
@@ -460,20 +462,15 @@ namespace CrossPet
             var exe = Native.ForegroundExe();
             if (exe == "") return new Dictionary<string, object> { ["kind"] = "other" };
             if (exe == "crosspet.exe") return new Dictionary<string, object> { ["kind"] = "ours" };   // 设置窗口（桌宠窗口从不拿焦点）
-            var match = ForegroundMatch(exe);
+            var match = ResolveForegroundHost(exe, out var viaWeb);
             if (!string.IsNullOrWhiteSpace(match))
             {
                 var f = new Dictionary<string, object> { ["kind"] = "ai", ["character"] = HostCharacter(match) };
-                if (exe == "claude.exe") f["client"] = "claude-desktop";
+                if (viaWeb) f["client"] = "deepseek";
+                else if (exe == "claude.exe") f["client"] = "claude-desktop";
                 return f;
             }
             return new Dictionary<string, object> { ["kind"] = TerminalExes.Contains(exe) ? "terminal" : "other" };
-        }
-
-        static string ForegroundMatch(string exe)
-        {
-            var map = Store.ReadJson(Store.AppMap);
-            return exe == "" ? null : map?.FirstOrDefault(kv => string.Equals(kv.Key, exe, StringComparison.OrdinalIgnoreCase)).Value as string;
         }
 
         void PushForeground()
@@ -491,11 +488,12 @@ namespace CrossPet
             quitScanInFlight = true;
             try
             {
-                var map = Store.ReadJson(Store.AppMap);
+                var map = CachedAppMap();
                 // 枚举失败时不能当成所有程序都关了。首次查询失败先显示，下一轮重试。
                 if (map == null) { if (sentAgentPresence == null) PushAgentPresence(true); return; }
+                var dsWebPid = ActiveDeepSeekWeb()?.Pid ?? 0;
                 var previous = lastClients;
-                var now = await Task.Run(() => PresentClients(map, previous));
+                var now = await Task.Run(() => PresentClients(map, previous, dsWebPid));
                 if (!ready) return;
                 lastClients = now;
                 foreach (var cl in RunningClient.Quit(previous?.Present, now.Present))
@@ -524,7 +522,7 @@ namespace CrossPet
             finally { quitScanInFlight = false; }
         }
 
-        static ClientSnapshot PresentClients(Dictionary<string, object> map, ClientSnapshot previous)
+        static ClientSnapshot PresentClients(Dictionary<string, object> map, ClientSnapshot previous, int deepSeekWebPid = 0)
         {
             var result = new ClientSnapshot();
             int session;
@@ -547,17 +545,19 @@ namespace CrossPet
                 catch { }
                 finally { p.Dispose(); }
             }
+            if (deepSeekWebPid > 0) result.AddWeb("deepseek", deepSeekWebPid);
             return result;
         }
 
         /// <summary>「跟随前台」要换角色：开关开着时先问页面（固定了主桌宠、要换成的已经有一只站着：不换）；关着时照旧直接换。
         /// 答复回来时前台变了、手动换了人、页面重载了（followEventGeneration 变了）就作废</summary>
-        void FollowTo(string id, string why, string exe)
+        void FollowTo(string id, string why, string exe, string via = null)
         {
-            if (!MultiPetsOn) { SwitchTo(id, why, exe); return; }
-            _ = FollowToAsk(id, why, exe);
+            var label = string.IsNullOrEmpty(via) ? exe : via;
+            if (!MultiPetsOn) { SwitchTo(id, why, label); return; }
+            _ = FollowToAsk(id, why, exe, label);
         }
-        async Task FollowToAsk(string id, string why, string exe)
+        async Task FollowToAsk(string id, string why, string exe, string via)
         {
             var generation = followEventGeneration;
             var standing = companions.Values.Select(c => c.Character).Distinct().OrderBy(x => x, StringComparer.Ordinal).ToArray();
@@ -565,8 +565,10 @@ namespace CrossPet
             var answer = await Eval($"FollowPolicy.foregroundTarget(Object.assign({input}, {{ mainClaimed: mainClaimed() }}))");   // 主桌宠的角色最近有会话就不换（谁先来谁当）
             string target;
             try { target = Store.Json.Deserialize<string>(answer); } catch { target = null; }
-            if (target != id || id == current || generation != followEventGeneration || !ready || Paused || Native.ForegroundExe() != exe) return;
-            SwitchTo(id, why, exe);
+            // 同时复核前台进程名与当前映射角色，避免同一浏览器窗口内切走标签页后仍被旧答复切换
+            if (target != id || id == current || generation != followEventGeneration || !ready || Paused
+                || Native.ForegroundExe() != exe || ForegroundCharacter(exe) != id) return;
+            SwitchTo(id, why, via);
         }
     }
 }

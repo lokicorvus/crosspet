@@ -79,13 +79,13 @@ namespace CrossPet
         }
 
         /// <summary>挪文件夹。图正被读、杀毒软件扫着时会失败：隔一会儿再试几次</summary>
-        static void Move(string from, string to)
+        internal static void Move(string from, string to)
         {
             for (var i = 0; ; i++)
                 try { Directory.Move(from, to); return; }
                 catch (Exception e) when (i < 5 && (e is IOException || e is UnauthorizedAccessException)) { Thread.Sleep(200); }
         }
-        static void TryDelete(string dir) { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { } }
+        internal static void TryDelete(string dir) { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { } }
 
         /// <summary>解压、核对、换上。folder：数据目录下的哪个文件夹（characters）。出错时原来那份不动</summary>
         public static void Install(string[] zips, string id, string version, string folder, string root)

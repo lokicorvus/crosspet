@@ -128,13 +128,13 @@ class CrossPetApp:
         ("antigravity", "Antigravity", "桌面版和命令行都有效"),
         ("gemini", "Gemini CLI", "Gemini 桌面 App 没有接口"),
         ("workbuddy", "WorkBuddy", "按当前模型换角色"),
-        ("zcode", "ZCode（智谱）", "按会话的模型换角色"),
+        ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),
         ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
-        ("qwen", "Qwen Code（阿里）", "按当前模型换角色；新开的会话生效"),
+        ("qwen", "Qwen Code（阿里）", "按当前模型换角色，认不出的模型由千问来演；新开的会话生效"),
         ("qoder", "Qoder（阿里）", "桌面版和命令行都有效；按当前模型换角色，认不出的模型由千问来演；新开的对话生效"),
-        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
+        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色，认不出的模型由 Kimi 来演；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
         ("grok", "Grok Build（xAI）", "新开的会话生效；新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次"),
         ("opencode", "OpenCode V2", "按当前模型换角色；重开或重载插件后生效"),
         ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」"),
@@ -276,6 +276,7 @@ class CrossPetApp:
         # Multi-pets
         self.companions: dict[str, Companion] = {}
         self.leaving_companions: list[Companion] = []
+        self.gather_label = ""  # 节日当天「集合！」换的名字（页面给，平常是空的）
         self.page_gathering = False
         self.companion_expected = 0
         self.companion_target = 0
@@ -972,6 +973,7 @@ class CrossPetApp:
             sp = load_sprites(d)
             skin = chosen_skins.get(cid)
             if isinstance(skin, str) and skin in skin_sprites and any(s[0] == skin for s in self.skin_choices.get(cid, [])):
+                info["festPoses"] = {k: v for k, v in sp[0].items() if k.startswith("fest_")}  # 节日集合：皮肤没画节日装时借原版的
                 sp = skin_sprites[skin]
                 info["skin"] = skin
                 own_lines = skin_info[skin].get("lines")
@@ -1986,6 +1988,8 @@ class CrossPetApp:
                 self.start_forwarding()
         if isinstance(d.get("companionCall"), dict):
             self.companion_call(d["companionCall"])
+        if isinstance(d.get("gatherLabel"), str):
+            self.gather_label = d["gatherLabel"]  # 节日集合：页面按日期给
         if isinstance(d.get("eggAllowed"), bool):
             self.egg_allowed = d["eggAllowed"]
         if isinstance(d.get("friendship"), list):
@@ -2994,7 +2998,7 @@ class CrossPetApp:
             egg_item.set_sensitive(False)
         menu.append(egg_item)
 
-        gather_item = Gtk.MenuItem(label="集合！")
+        gather_item = Gtk.MenuItem(label=self.gather_label or "集合！")
         gather_item.connect("activate", self.gather_companions)
         menu.append(gather_item)
 

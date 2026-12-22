@@ -6,6 +6,7 @@ using System.Linq;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -21,17 +22,106 @@ namespace CrossPet
 {
     sealed partial class Pet
     {
-        long followEventGeneration;
+        struct CachedJsonFile
+        {
+            public string Path;
+            public string Stamp;
+            public Dictionary<string, object> Data;
+        }
+        static readonly object webCacheLock = new object();
+        static readonly JavaScriptSerializer webJson = new JavaScriptSerializer { MaxJsonLength = 1_000_000 };   // 不和界面线程共用 Store.Json
+        static CachedJsonFile appMapCache, dsWebFocusCache, dsWebHostCache;
 
         /// <summary>固定一个角色演所有 AI（设置「谁来演」）：""= 跟着 AI 换人；几个 AI 各显示一只时不生效，角色不在了当没固定</summary>
         string SoloPet => !MultiPetsOn && Store.Settings.TryGetValue("soloPet", out var v) && v is string s && Characters().Any(c => c.id == s) ? s : "";
 
-        /// <summary>why：记进换角色记录的原因（front 切了前台 / host 前台程序换了模型 / startup 刚启动），和 macOS 一致</summary>
+        static Dictionary<string, object> ReadCachedJson(string path, ref CachedJsonFile slot)
+        {
+            if (string.IsNullOrEmpty(path)) return null;
+            string stamp = null;
+            try
+            {
+                var fi = new FileInfo(path);
+                if (fi.Exists && fi.Length <= 1_000_000) stamp = fi.LastWriteTimeUtc.Ticks + ":" + fi.Length;
+            }
+            catch { return null; }
+            lock (webCacheLock)
+            {
+                if (string.Equals(slot.Path, path, StringComparison.Ordinal) && slot.Stamp == stamp)
+                    return slot.Data;
+                Dictionary<string, object> data = null;
+                if (stamp != null)
+                {
+                    try { data = webJson.DeserializeObject(File.ReadAllText(path).TrimStart('\uFEFF')) as Dictionary<string, object>; }
+                    catch { return slot.Path == path ? slot.Data : null; }
+                }
+                slot = new CachedJsonFile { Path = path, Stamp = stamp, Data = data };
+                return data;
+            }
+        }
+
+        long followEventGeneration;
+        bool lastWebFrontMatch;
+        int lastWebFrontPid;
+        static readonly DateTime UnixEpoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        static double UnixNow() => (DateTime.UtcNow - UnixEpoch).TotalSeconds;
+        static bool FollowWebApps => !(Store.Settings != null && Store.Settings.TryGetValue("followWebApps", out var v) && v is bool b && !b);
+
+        internal static Dictionary<string, object> CachedAppMap() => ReadCachedJson(Store.AppMap, ref appMapCache);
+
+        static WebApps.WebInstance? ActiveDeepSeekWeb()
+        {
+            if (string.IsNullOrEmpty(Store.State)) return null;
+            var focus = ReadCachedJson(Path.Combine(Store.State, "deepseek-web-focus.json"), ref dsWebFocusCache);
+            var host = ReadCachedJson(Path.Combine(Store.State, "deepseek-host.json"), ref dsWebHostCache);
+            return WebApps.Pick(focus, host, UnixNow(), Native.IsProcessAlive);
+        }
+
+        string ResolveForegroundHost(string exe, out bool viaWeb) => ResolveForegroundHost(exe, out viaWeb, out _);
+
+        string ResolveForegroundHost(string exe, out bool viaWeb, out int webPid)
+        {
+            viaWeb = false;
+            webPid = 0;
+            if (string.IsNullOrEmpty(exe)) return null;
+            var map = CachedAppMap();
+            if (map != null)
+            {
+                foreach (var kv in map)
+                {
+                    if (string.Equals(kv.Key, exe, StringComparison.OrdinalIgnoreCase))
+                        return kv.Value as string;   // 尊重用户显式映射（含显式留空 ""）
+                }
+            }
+            if (!FollowWebApps || !WebApps.IsBrowser(exe)) return null;
+            var active = ActiveDeepSeekWeb();
+            if (WebApps.MatchesForeground(exe, Native.ForegroundTitle(), active, UnixNow()))
+            {
+                viaWeb = true;
+                webPid = active.Value.Pid;
+                return "deepseek";
+            }
+            return null;
+        }
+
+        bool WebForegroundChanged()
+        {
+            var exe = Native.ForegroundExe();
+            var matched = false;
+            var pid = 0;
+            if (FollowWebApps && WebApps.IsBrowser(exe))
+                ResolveForegroundHost(exe, out matched, out pid);
+            // 仅当命中状态翻转或活跃 Web 实例 PID 变化时触发，15 秒心跳续命不会顶掉用户手动切换的角色；状态由 FollowForeground 统一写入
+            return matched != lastWebFrontMatch || (matched && pid != lastWebFrontPid);
+        }
+
+        /// <summary>why：记进换角色记录的原因（front 切了前台 / host 前台程序换了模型 / web 切了浏览器标签 / startup 刚启动），和 macOS 一致</summary>
         void FollowForeground(string why = "front")
         {
             var exe = Native.ForegroundExe();
-            var map = Store.ReadJson(Store.AppMap);
-            var match = exe == "" ? null : map?.FirstOrDefault(kv => string.Equals(kv.Key, exe, StringComparison.OrdinalIgnoreCase)).Value as string;
+            var match = ResolveForegroundHost(exe, out var viaWeb, out var webPid);
+            lastWebFrontMatch = viaWeb;
+            lastWebFrontPid = viaWeb ? webPid : 0;
             frontIsAI = !string.IsNullOrWhiteSpace(match);
             frontIsShell = Native.ForegroundIsShell();
             ApplyLayer();
@@ -39,8 +129,8 @@ namespace CrossPet
             if (!ready || Paused || !Store.Flag("followApps") || SoloPet != "" || exe == "") return;
             if (string.IsNullOrWhiteSpace(match)) return;   // 对照表里没有，或者值留空：这个程序不跟随
             match = HostCharacter(match);
-            // 多桌宠开着时先问 FollowPolicy.foregroundTarget（固定了主桌宠、主桌宠的角色最近有会话：不换）；关着时照旧直接换
-            if (match != current) FollowTo(match, why, exe);
+            // 多桌宠开着时先问 FollowPolicy.foregroundTarget：exe 必须传真实进程名供异步复核，日志标注单独通过 via 传入
+            if (match != current) FollowTo(match, why, exe, viaWeb ? exe + " (web)" : exe);
         }
 
         async Task FollowEvent(string id)
@@ -67,12 +157,12 @@ namespace CrossPet
 
         string ForegroundCharacter(string exe)
         {
-            var map = Store.ReadJson(Store.AppMap);
-            var host = exe == "" ? null : map?.FirstOrDefault(kv => string.Equals(kv.Key, exe, StringComparison.OrdinalIgnoreCase)).Value as string;
+            var host = ResolveForegroundHost(exe, out _);
             return string.IsNullOrWhiteSpace(host) ? null : HostCharacter(host);
         }
 
         // 首次写路由也算变化：Cursor 前台时桥的第一条角色记录不能等切窗口才生效。
+        // 注意：deepseek-web-focus.json 每 15 秒刷新心跳，不能放进这里（否则会反复覆盖手动切换的角色），由 WebForegroundChanged 单独处理。
         bool HostRoutesChanged(StateFiles files)
         {
             var changed = false;

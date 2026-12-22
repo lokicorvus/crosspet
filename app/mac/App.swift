@@ -158,6 +158,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // 多桌宠 用的（App+Companions.swift）：窗口按页面交来的 id 管
     var companions: [String: Companion] = [:]
     var leavingCompanions: [Companion] = []   // 收到 companionLeave、正在说 bye 的（等 gone 或 3 秒后关）
+    var gatherLabel = ""                      // 节日当天「集合！」换的名字（页面给，平常是空的）
     var pageGathering = false                 // 主桌宠页面里正集合着（菜单显示「解散」；开关关着时也转发前台 / 在跑的程序）
     var companionExpected = 0
     var companionTarget = 0                   // 这一轮主桌宠页面发来的列表里一共几只额外桌宠：新开的那只按这个数排格子（companionOrigin）

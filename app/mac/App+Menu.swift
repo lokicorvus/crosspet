@@ -28,7 +28,7 @@ extension App {
         let eggItem = add(menu, "召唤彩蛋", #selector(egg))
         if !eggAllowed { eggItem.action = nil }   // 有别的桌宠在场时不演彩蛋（页面发 eggAllowed:false）：没有动作的菜单项自动变灰
         // 集合不受开关限制，一直在；正集合着（包括叫了一只出来）时多一项「解散」，「集合！」把还没来的都叫来
-        add(menu, "集合！", #selector(gatherCompanions))
+        add(menu, gatherLabel.isEmpty ? "集合！" : gatherLabel, #selector(gatherCompanions))
         if pageGathering { add(menu, "解散", #selector(dismissCompanions)) }
         // 叫她出来：只叫一个角色来陪着（不用两个 AI 同时干活）。主桌宠演着的不列，已经站着的打勾、点不了（送走用她的「让她先回去」）
         let others = characterIds.filter { $0 != currentId }

@@ -55,7 +55,7 @@
 |---|---|
 | Claude Code | 标准钩子：跟着工作状态动。增强版 mod：另外显示 5 小时 / 每周额度、识别被打断（需要支持 mod 的 Claude Code 版本），两者选一个 |
 | Codex | 跟着工作状态动。新钩子要在 Codex 里输入 `/hooks` 亲自信任一次 |
-| DeepSeek Harness | 工作状态 + 余额。余额优先用你填的 API Key 查；没填 Key 就用 Harness 里登录的账号查。接入后要从托盘完全退出 Harness 再打开 |
+| DeepSeek Harness | 工作状态 + 余额（同时支持桌面版与 `dsh web` Web 版，自动识别任意监听端口）。余额优先用你填的 API Key 查；没填 Key 就用 Harness 里登录的账号查。桌面版接入后从托盘完全退出再打开；Web 版重启 `dsh web` 生效 |
 | Antigravity | 跟着工作状态动 |
 | Gemini CLI | 跟着工作状态动 |
 | WorkBuddy、ZCode、Hermes Agent | 按当前模型换角色，跟着工作状态动 |
@@ -72,6 +72,7 @@
 |---|---|
 | 程序 | `%LOCALAPPDATA%\Programs\CrossPet`（Setup 版是你选的文件夹） |
 | 设置、角色、日志 | `%LOCALAPPDATA%\CrossPet`（可用环境变量 `CROSSPET_DATA_DIR` 改） |
+| 卡册的卡图 | 默认 `%LOCALAPPDATA%\CrossPet\cards`；「设置 → 通用 → 卡图放在哪」可以换到别的盘，会在你选的地方建一个「CrossPet 卡图」文件夹。抽到哪些卡存在 `%LOCALAPPDATA%\CrossPet\cards.json`，不跟着换 |
 | AI 写给桌宠的状态 | `%LOCALAPPDATA%\CrossPet\state`（可用 `CROSSPET_STATE_DIR` 改，桌宠和 AI 两边要一致） |
 | 日志 | `%LOCALAPPDATA%\CrossPet\windows.log` |
 
