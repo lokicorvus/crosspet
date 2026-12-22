@@ -24,10 +24,14 @@
   "skin.changed",
   "state",
   "task.activity",
+  "task.compactFinished",
+  "task.compactStarted",
   "task.finished",
   "task.inputCleared",
   "task.inputRequested",
-  "task.started"
+  "task.started",
+  "task.subagentFinished",
+  "task.subagentStarted"
  ],
  "read": [
   "app.capabilities",

@@ -1,6 +1,6 @@
 // 会话文件和角色状态可能乱序到达。所有原始键留在这个闭包内，按页分配不复用的代号。
 function createPluginTasks(emit, actor, legacy) {
-  const refs=new Map(), seen=new Set(), waits=new Map(), last=new Map(), revisions=new Map()
+  const refs=new Map(), seen=new Set(), waits=new Map(), compacting=new Map(), last=new Map(), revisions=new Map()
   const epoch=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)
   let serial=0
   const safe=v=>typeof v==='string' && /^[\w-]{1,60}$/.test(v)?v:null
@@ -41,6 +41,37 @@ function createPluginTasks(emit, actor, legacy) {
     clearTimeout(w.timer)
     emit('task.inputCleared',{...w.data,requestedAt:w.data.ts,ts:Date.now()/1000,reason})
   }
+  const PHASES={PreCompact:['task.compactStarted','compact'],PostCompact:['task.compactFinished',null],
+    SubagentStart:['task.subagentStarted','delegating'],SubagentStop:['task.subagentFinished',null]}
+  // 压缩和子任务。钩子的 recent 带着最近 5 秒的几条，补上两次轮询之间被盖掉的；没有 recent 的接入只看主状态，会话卡是同一件事的另一份，不重复算
+  function phases(id,s,d,key,sid,card) {
+    // Claude Code 增强版没有单独的子任务开始事件，派活就是调 Agent / Task 工具
+    const event=d.source==='claude-mod' && d.event==='PreToolUse' && /^(agent|task)$/i.test(s.tool||'')?'SubagentStart':d.event
+    const rows=Array.isArray(s.recent)?s.recent:card?[]:[{event,ts:s.ts}]
+    for (const r of rows) {
+      const phase=Object.hasOwn(PHASES,r?.event)?PHASES[r.event]:null
+      if (!phase || !freshSound(r.ts) || !first('phase:'+key+':'+r.event+':'+r.ts)) continue
+      const data={...d,ts:r.ts,event:r.event,pose:phase[1],toolCategory:null,replay:false}
+      if (r.event==='PreCompact') {
+        compactEnd(key,'replaced',r.ts)
+        const timer=setTimeout(()=>compactEnd(key,'expired'),600000)
+        compacting.set(key,{data,timer})
+        emit(phase[0],data)
+      } else if (r.event==='PostCompact') compactEnd(key,'completed',r.ts)
+      else emit(phase[0],data)
+    }
+    // 有的接入只报压缩开始：同一个会话接着干活了，就是压完了。认不出会话时别的对话也会走到这，不猜
+    const open=compacting.get(key)
+    if (open && sid && s.ts>open.data.ts && ['UserPromptSubmit','BeforeAgent','PreToolUse','BeforeTool','PostToolUse','AfterTool',
+      'PreInvocation','BeforeModel','Stop','AfterAgent','SessionEnd'].includes(d.event)) compactEnd(key,'inferred',s.ts)
+  }
+  function compactEnd(key,reason,ts=Date.now()/1000) {
+    const open=compacting.get(key)
+    if (!open || ts<open.data.ts) return
+    compacting.delete(key)
+    clearTimeout(open.timer)
+    emit('task.compactFinished',{...open.data,event:'PostCompact',pose:null,ts,startedAt:open.data.ts,reason})
+  }
   function observe(id,s,sid=s.session,card=false) {
     if (!s || !Number.isFinite(s.ts) || devActive || devHeld()) return
     const d=summary(id,s,sid)
@@ -61,6 +92,7 @@ function createPluginTasks(emit, actor, legacy) {
     }
     if (!fresh) return
     if (start && (!card || d.turnRef) && !seen.has('end:'+run) && first('start:'+run)) emit('task.started',d)
+    phases(id,s,d,key,sid,card)
     if (!card) {
       emit('task.activity',d)
       legacy(id,d)
@@ -107,5 +139,6 @@ function createPluginTasks(emit, actor, legacy) {
   }
   return {summary,outcome,activity:observe,sessionsChanged,list:()=>Object.keys(sessions).flatMap(list),
     snapshot:id=>last.get(id) || (Number.isFinite(charState[id]?.ts)?summary(id,charState[id]):null),
-    reset(){ for (const w of waits.values()) clearTimeout(w.timer); waits.clear(); last.clear(); revisions.clear() }}
+    reset(){ for (const w of waits.values()) clearTimeout(w.timer); waits.clear()
+      for (const c of compacting.values()) clearTimeout(c.timer); compacting.clear(); last.clear(); revisions.clear() }}
 }

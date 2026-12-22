@@ -48,6 +48,28 @@ class HookModelHostTests(unittest.TestCase):
         except FileNotFoundError:
             return None
 
+    def test_recent_phases_survive_later_events(self):
+        """压缩、子任务连着来，后一条不盖掉前一条；只记事件名和时间"""
+        self.add_character('claude')
+        base = {'session_id': 's'}
+        for name, extra in (('PreToolUse', {'tool_name': 'Task', 'tool_input': {'prompt': 'secret'}}), ('PreToolUse', {'tool_name': 'Agent'}),
+                            ('PreToolUse', {'tool_name': 'TaskList'}), ('SubagentStop', {}), ('PreCompact', {}),
+                            ('PostCompact', {'trigger': 'manual'}), ('PostToolUse', {'tool_name': 'Read'})):
+            self.fire('claude', {**base, 'hook_event_name': name, **extra})
+        card = self.read('claude-sessions.json')['s']
+        self.assertEqual([r['event'] for r in card['recent']],
+                         ['SubagentStart', 'SubagentStart', 'SubagentStop', 'PreCompact', 'PostCompact'])
+        self.assertTrue(all(set(r) == {'event', 'ts'} for r in card['recent']))
+        self.assertNotIn('recent', self.read('claude-state.json'))   # 最后一条不是这类事件
+        # 过了 5 秒的不再带着
+        path = self.state / 'claude-sessions.json'
+        known = json.loads(path.read_text())
+        for r in known['s']['recent']:
+            r['ts'] -= 6
+        path.write_text(json.dumps(known))
+        self.fire('claude', {**base, 'hook_event_name': 'PostToolUse', 'tool_name': 'Read'})
+        self.assertNotIn('recent', self.read('claude-sessions.json')['s'])
+
     def test_codex_choice_tools(self):
         self.add_character('gpt')
         for tool in ('request_user_input', 'request_user_input_async', 'functions.request_user_input_async'):

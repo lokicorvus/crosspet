@@ -860,6 +860,12 @@ if character in MULTI_MODEL_HOSTS:
 
 call = event.get("toolCall") if isinstance(event.get("toolCall"), dict) else {}  # Antigravity
 tool = str(event.get("tool_name") or call.get("name", "")).lower()
+# 给本地插件报的「压缩上下文、子任务」开始和结束（app/web/plugin-tasks.js）。下面会把手动压缩的 PostCompact 改名成 Stop，先记原来的。
+# Claude Code 没登记 SubagentStart，派活看 Agent / Task 工具；它的 SubagentStop 是登记了的
+noted = {"PreCompact": "PreCompact", "PreCompress": "PreCompact", "PostCompact": "PostCompact",
+         "SubagentStart": "SubagentStart", "SubagentStop": "SubagentStop"}.get(name, "")
+if source_host == "claude" and name == "PreToolUse" and tool in ("agent", "task"):
+    noted = "SubagentStart"
 tool_input = json.dumps(event.get("tool_input") or call.get("args", ""), ensure_ascii=False).lower()
 
 
@@ -1084,6 +1090,8 @@ elif name in ("BeforeModel", "PreInvocation"):
         name = "PreCompact"
 elif name in ("SessionEnd",):
     pose = "sleeping"
+if name == "PreCompact":
+    noted = name   # Antigravity 的压缩是上面推出来的
 
 # 按客户端的状态文件 <角色>@<客户端>-state.json：角色用按模型换过之后的（和主文件同名同角色）。
 # 客户端名要拼进文件名：只认小写字母、数字和连字符，别的（理论上不会有）不写这份，免得拼出奇怪路径
@@ -1094,6 +1102,8 @@ state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
          "source": integration_name([sys.argv[0], source_host, *sys.argv[2:]]), "originClient": client}
 if not turn_sid:
     state["client"] = client
+if noted:
+    state["recent"] = [{"event": noted, "ts": state["ts"]}]
 if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
     state["asyncAskTs"] = state["ts"]
 borrowed = False
@@ -1179,6 +1189,14 @@ def update_sessions(sid: str, entry, who: str = "") -> None:
             asked = known.get(sid, {}).get("asyncAskTs")
             if entry["event"] not in ("Stop", "AfterAgent", "UserPromptSubmit", "BeforeAgent") and isinstance(asked, (int, float)) and 0 <= now - asked < 5:
                 entry.setdefault("asyncAskTs", asked)
+            # 压缩、子任务的开始和结束连着来时（一次派好几个），后一条会盖掉前一条。最近 5 秒的都留着，桌宠下次来读能补齐
+            recent = known.get(sid, {}).get("recent")
+            recent = [r for r in recent if isinstance(r, dict) and isinstance(r.get("ts"), (int, float)) and 0 <= now - r["ts"] < 5] \
+                if isinstance(recent, list) else []
+            recent = (recent + entry.get("recent", []))[-32:]
+            entry.pop("recent", None)
+            if recent:
+                entry["recent"] = recent
             known[sid] = entry
         known = {k: v for k, v in known.items() if now - float(v.get("ts", 0)) < SESSION_KEEP}
         tmp = state_dir / f".{who}-sessions.json"
@@ -1218,6 +1236,8 @@ if session_id and (pose or name == "SessionEnd"):
         entry = {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose,
                  "event": name, "ts": state["ts"], "client": client, "source": state["source"],
                  "turn": effective_turn}
+        if noted:
+            entry["recent"] = state["recent"]
         if "asyncAskTs" in state:
             entry["asyncAskTs"] = state["asyncAskTs"]
         update_sessions(session_id, None if name == "SessionEnd" else entry)
