@@ -383,6 +383,8 @@ namespace CrossPet
                 }
                 menu.Items.Add(outfit);
             }
+            var umbrella = pet.BuildPluginMenu("companion", Character, code => pet.Js(code));
+            if (umbrella != null) { menu.Items.Add(new Forms.ToolStripSeparator()); menu.Items.Add(umbrella); }
             menu.Items.Add(new Forms.ToolStripSeparator());
             Add("设置…", () => pet.OpenSettingsFromCompanion());
             Lang.Menu(menu.Items);

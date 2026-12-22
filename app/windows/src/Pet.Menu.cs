@@ -22,7 +22,7 @@ namespace CrossPet
     sealed partial class Pet
     {
         // ---------------- 菜单 ----------------
-        void FillMenu(Forms.ContextMenuStrip menu, bool developer)
+        void FillMenu(Forms.ContextMenuStrip menu, bool developer, string surface = "main")
         {
             menu.Items.Clear();
             Forms.ToolStripMenuItem Item(string text, Action click, bool? check = null)
@@ -116,9 +116,77 @@ namespace CrossPet
             var hiddenNow = concealed;   // 按打开菜单这一刻算：点托盘会让全屏程序退到后面，点下去时她可能已经自己出来了
             var hideTitle = hiddenNow ? "取消隐藏" : "暂时隐藏";
             menu.Items.Add(Item(HotkeyLabel != null ? $"{hideTitle}（{HotkeyLabel}）" : hideTitle, () => SetUserHidden(!hiddenNow)));
+            var pluginUmbrella = BuildPluginMenu(surface, surface == "tray" ? null : current, code => Js(code));
+            if (pluginUmbrella != null) { Sep(); menu.Items.Add(pluginUmbrella); }
             Sep();
             menu.Items.Add(Item("退出 CrossPet", UserQuit));
             Lang.Menu(menu.Items);
+        }
+        // ---- 插件菜单契约 v1.1 §10：快照 → 原生菜单树（伞/根/灰显/递归/点击回路） ----
+        // surface: main/companion/tray；clickCharacter: 点击事件带的角色（tray 传 null）；js: 发往主页面
+        internal Forms.ToolStripMenuItem BuildPluginMenu(string surface, string clickCharacter, Action<string> js)
+        {
+            string Pick(object label)
+            {
+                if (label is string s) return s;
+                if (label is Dictionary<string, object> m)
+                {
+                    if (m.TryGetValue(Lang.Current, out var v) && v is string t) return t;
+                    if (m.TryGetValue("zh-Hans", out var z) && z is string z2) return z2;
+                    foreach (var x in m.Values) if (x is string t2) return t2;
+                }
+                return "";
+            }
+            string Trunc(string s)
+            {
+                var si = new System.Globalization.StringInfo(s);
+                return si.LengthInTextElements > 10 ? si.SubstringByTextElements(0, 9) + "…" : s;
+            }
+            bool InScope(Dictionary<string, object> it)
+            {
+                if (!it.TryGetValue("scope", out var sc) || sc == null) return surface != "tray";
+                return sc is System.Collections.IEnumerable en && en.Cast<object>().Contains(surface);
+            }
+            var rows = pluginSnapshot.OfType<Dictionary<string, object>>().ToList();
+            var withMenu = rows.Where(r => r.TryGetValue("menu", out var m)
+                && m is System.Collections.IEnumerable en0
+                && en0.Cast<object>().OfType<Dictionary<string, object>>().Any(InScope)).ToList();
+            if (withMenu.Count == 0) return null;   // MENU-04：伞条件
+            var umbrella = new Forms.ToolStripMenuItem("插件");
+            foreach (var r in withMenu.OrderBy(r => Pick(r.TryGetValue("name", out var n) ? n : r["id"])))
+            {
+                var items = ((System.Collections.IEnumerable)r["menu"]).Cast<object>().OfType<Dictionary<string, object>>().Where(InScope).ToList();
+                var rootEnabled = (r.TryGetValue("state", out var st) ? st as string : "") == "enabled";
+                var root = new Forms.ToolStripMenuItem(Trunc(Pick(r.TryGetValue("name", out var n2) ? n2 : r["id"]))) { Enabled = rootEnabled };
+                var rootId = r["id"] as string;
+                Forms.ToolStripItem Node(Dictionary<string, object> it, List<object> path)
+                {
+                    if (it.TryGetValue("separator", out var sv) && sv is bool sb && sb) return new Forms.ToolStripSeparator();
+                    var id = it["id"] as string;
+                    var myPath = new List<object>(path) { id };
+                    var node = new Forms.ToolStripMenuItem(Pick(it.TryGetValue("label", out var lb) ? lb : id));
+                    if (it.TryGetValue("checked", out var cv) && cv is bool cb) node.Checked = cb;
+                    node.Enabled = rootEnabled && !(it.TryGetValue("disabled", out var dv) && dv is bool db && db);
+                    var kids = items.Where(x => (x.TryGetValue("parent", out var pp) ? pp as string : null) == id)
+                        .OrderBy(x => x.TryGetValue("order", out var ov) && ov is double od ? od : 0).ThenBy(x => Pick(x.TryGetValue("label", out var l2) ? l2 : x["id"])).ToList();
+                    if (kids.Count == 0)
+                    {
+                        var payload = Store.Json.Serialize(new Dictionary<string, object>
+                        {
+                            ["name"] = "ui.menuClick",
+                            ["data"] = new Dictionary<string, object> { ["menuId"] = id, ["path"] = myPath, ["character"] = clickCharacter, ["surface"] = surface },
+                        });
+                        node.Click += (_, __) => { try { js($"PluginRuntime.dispatch({payload})"); } catch (Exception e) { Store.Log("菜单出错: " + e); } };
+                    }
+                    else foreach (var k in kids) node.DropDownItems.Add(Node(k, myPath));
+                    return node;
+                }
+                foreach (var it in items.Where(x => !x.TryGetValue("parent", out var pp) || pp == null)
+                    .OrderBy(x => x.TryGetValue("order", out var ov) && ov is double od ? od : 0).ThenBy(x => Pick(x.TryGetValue("label", out var l2) ? l2 : x["id"])))
+                    root.DropDownItems.Add(Node(it, new List<object> { rootId }));
+                umbrella.DropDownItems.Add(root);
+            }
+            return umbrella;
         }
     }
 }

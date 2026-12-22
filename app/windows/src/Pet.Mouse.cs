@@ -265,7 +265,7 @@ namespace CrossPet
         {
             openMenu?.Close();
             var menu = new Forms.ContextMenuStrip();
-            FillMenu(menu, shift);
+            FillMenu(menu, shift, "main");
             // 菜单靠「程序失去焦点」来关，可桌宠窗口从不拿焦点（WS_EX_NOACTIVATE），点别的程序它收不到，菜单一直挂着。
             // 开着时自己看：鼠标在菜单（含展开的子菜单）外面按下就关
             var watch = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };

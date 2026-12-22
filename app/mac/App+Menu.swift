@@ -7,10 +7,77 @@ extension App {
     // MARK: 菜单
 
     func showMenu(_ event: NSEvent, in view: NSView) {
-        NSMenu.popUpContextMenu(buildMenu(), with: event, for: view)
+        NSMenu.popUpContextMenu(buildMenu("main"), with: event, for: view)
     }
 
-    func buildMenu() -> NSMenu {
+    // ---- 插件菜单契约 v1.1 §10 ----
+    func buildPluginMenu(_ surface: String, character: String?, js: @escaping (String) -> Void) -> NSMenuItem? {
+        func pick(_ label: Any?) -> String {
+            if let s = label as? String { return s }
+            if let m = label as? [String: Any] {
+                if let t = m[Lang.current] as? String { return t }
+                if let t = m["zh-Hans"] as? String { return t }
+                for v in m.values { if let t = v as? String { return t } }
+            }
+            return ""
+        }
+        func trunc(_ s: String) -> String { s.count > 10 ? String(s.prefix(9)) + "…" : s }
+        func inScope(_ it: [String: Any]) -> Bool {
+            guard let sc = it["scope"] as? [String] else { return surface != "tray" }
+            return sc.contains(surface)
+        }
+        let rows = pluginSnapshot.compactMap { $0 as? [String: Any] }
+        let withMenu = rows.filter { (($0["menu"] as? [[String: Any]]) ?? []).contains(where: inScope) }
+        guard !withMenu.isEmpty else { return nil }
+        let umbrella = NSMenuItem(title: "插件", action: nil, keyEquivalent: "")
+        let sub = NSMenu()
+        for r in withMenu.sorted(by: { pick($0["name"]) < pick($1["name"]) }) {
+            let items = ((r["menu"] as? [[String: Any]]) ?? []).filter(inScope)
+            let rootEnabled = (r["state"] as? String) == "enabled"
+            let root = NSMenuItem(title: trunc(pick(r["name"] ?? r["id"])), action: nil, keyEquivalent: "")
+            root.isEnabled = rootEnabled
+            let rootSub = NSMenu()
+            let rootId = (r["id"] as? String) ?? ""
+            func node(_ it: [String: Any], _ path: [String]) -> NSMenuItem {
+                if (it["separator"] as? Bool) == true { return NSMenuItem.separator() }
+                let id = (it["id"] as? String) ?? ""
+                let myPath = path + [id]
+                let item = NSMenuItem(title: pick(it["label"] ?? id), action: nil, keyEquivalent: "")
+                if (it["checked"] as? Bool) == true { item.state = .on }
+                item.isEnabled = rootEnabled && !((it["disabled"] as? Bool) == true)
+                let kids = items.filter { ($0["parent"] as? String) == id }
+                    .sorted { (($0["order"] as? Double) ?? 0) < (($1["order"] as? Double) ?? 0) }
+                if kids.isEmpty {
+                    item.target = self
+                    item.action = #selector(pluginMenuClick(_:))
+                    item.representedObject = ["menuId": id, "path": myPath, "character": character as Any, "surface": surface, "js": js] as [String: Any]
+                } else {
+                    let s = NSMenu()
+                    for k in kids { s.addItem(node(k, myPath)) }
+                    item.submenu = s
+                }
+                return item
+            }
+            for it in items.filter({ $0["parent"] == nil })
+                .sorted(by: { (($0["order"] as? Double) ?? 0) < (($1["order"] as? Double) ?? 0) }) {
+                rootSub.addItem(node(it, [rootId]))
+            }
+            root.submenu = rootSub
+            sub.addItem(root)
+        }
+        umbrella.submenu = sub
+        return umbrella
+    }
+
+    @objc func pluginMenuClick(_ sender: NSMenuItem) {
+        guard let p = sender.representedObject as? [String: Any],
+              let js = p["js"] as? (String) -> Void,
+              let data = try? JSONSerialization.data(withJSONObject: ["name": "ui.menuClick", "data": ["menuId": p["menuId"] ?? "", "path": p["path"] ?? [], "character": p["character"] ?? NSNull(), "surface": p["surface"] ?? ""]]),
+              let json = String(data: data, encoding: .utf8) else { return }
+        js("PluginRuntime.dispatch(\(json))")
+    }
+
+    func buildMenu(_ surface: String = "main") -> NSMenu {
         let menu = NSMenu()
         if let r = latestRelease {
             if canSelfUpdate {
@@ -98,6 +165,10 @@ extension App {
         // 藏着时（只能从菜单栏图标打开菜单）写成「取消隐藏」，不然看不出来怎么叫她回来（1.4.x 用户反馈：暂时隐藏之后不出来了）
         let hideTitle = userHidden || hiddenForFullscreen ? "取消隐藏" : "暂时隐藏"
         add(menu, hotkeyLabel.map { "\(hideTitle)（\($0)）" } ?? hideTitle, #selector(toggleHidden))
+        if let umbrella = buildPluginMenu(surface, character: surface == "tray" ? nil : currentId, js: { self.js($0) }) {
+            menu.addItem(.separator())
+            menu.addItem(umbrella)
+        }
         menu.addItem(.separator())
         add(menu, "退出 CrossPet", #selector(quit))
         return menu.inLanguage()

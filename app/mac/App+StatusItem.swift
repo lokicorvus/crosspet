@@ -27,7 +27,7 @@ extension App {
         let event = NSApp.currentEvent
         if event?.type == .rightMouseUp || event?.modifierFlags.contains(.control) == true {
             // 临时挂上菜单再「点一下」：菜单从图标正下方弹出，关掉后摘下，免得左键也变成弹菜单
-            statusItem?.menu = buildMenu()
+            statusItem?.menu = buildMenu("tray")
             sender.performClick(nil)
             statusItem?.menu = nil
         } else {

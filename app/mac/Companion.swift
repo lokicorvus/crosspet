@@ -253,6 +253,10 @@ final class Companion: NSObject, WKNavigationDelegate {
         let settings = NSMenuItem(title: "设置…", action: #selector(openSettings), keyEquivalent: "")
         settings.target = self
         menu.addItem(settings)
+        if let umbrella = app.buildPluginMenu("companion", character: character, js: { app.js($0) }) {
+            menu.addItem(.separator())
+            menu.addItem(umbrella)
+        }
         NSMenu.popUpContextMenu(menu.inLanguage(), with: event, for: view)
     }
     @objc func pat() { js("handleClick('pat')") }

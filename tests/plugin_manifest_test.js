@@ -68,3 +68,12 @@ test('其它格式错误：manifestVersion / type / version / events / character
   assert.equal(validateManifest(null).ok, false)
   assert.equal(validateManifest([]).ok, false)
 })
+
+test('contributes.menu 静态校验：合法/深度越限/parent 未声明/成环', () => {
+  const ok = { manifestVersion: 1, id: 'pet-menu', name: '桌宠菜单', version: '1.0.0', api: '^1.1', type: 'script', main: 'main.js',
+    contributes: { menu: [{ id: 'g', label: '组' }, { id: 'l', label: '叶', parent: 'g' }] } }
+  assert.equal(validateManifest(ok).ok, true)
+  assert.equal(validateManifest({ ...ok, contributes: { menu: [{ id: 'g', label: '组' }, { id: 'l', label: '叶', parent: 'g' }, { id: 'x', label: '深', parent: 'l' }] } }).ok, false)
+  assert.equal(validateManifest({ ...ok, contributes: { menu: [{ id: 'l', label: '叶', parent: 'nope' }] } }).ok, false)
+  assert.equal(validateManifest({ ...ok, contributes: { menu: [{ id: 'p', label: 'P', parent: 'q' }, { id: 'q', label: 'Q', parent: 'p' }] } }).ok, false)
+})

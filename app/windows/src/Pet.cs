@@ -99,8 +99,7 @@ namespace CrossPet
             tray = new Forms.NotifyIcon { Text = "CrossPet", Visible = true };
             try { tray.Icon = new System.Drawing.Icon(Path.Combine(Store.Install, "AppIcon.ico")); } catch { tray.Icon = System.Drawing.SystemIcons.Application; }
             var trayMenu = new Forms.ContextMenuStrip();
-            trayMenu.Opening += (_, e) => { FillMenu(trayMenu, false); e.Cancel = false; };
-            tray.ContextMenuStrip = trayMenu;
+            trayMenu.Opening += (_, e) => { FillMenu(trayMenu, false, "tray"); e.Cancel = false; };
             tray.DoubleClick += (_, __) => Recenter();
 
             // 前台程序一变：重新置顶（别的置顶窗口激活后会盖过来），停留半秒再按对照表换角色（启动时窗口会来回抢焦点）

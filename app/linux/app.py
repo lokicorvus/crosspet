@@ -349,7 +349,7 @@ class CrossPetApp:
 
         self.tray = TrayIcon(
             icon_path=self.src_root / "app" / "icon" / "AppIcon.png",
-            build_menu=self.build_menu,
+            build_menu=lambda *a, **k: self.build_menu(*a, surface="tray", **k),
             on_activate=self.bring_to_front,
         )
         self._register_hotkey()
@@ -2960,11 +2960,64 @@ class CrossPetApp:
         self.config.set("origin", [self.surface.rect.x, self.surface.rect.y])
 
     def _on_pet_menu(self, ev: Gdk.EventButton, shift: bool) -> None:
-        menu = self.build_menu(show_dev=shift)
+        menu = self.build_menu(show_dev=shift, surface="main")
         menu.show_all()
         menu.popup_at_pointer(ev)
 
-    def build_menu(self, show_dev: bool = False) -> Gtk.Menu:
+    # ---- 插件菜单契约 v1.1 §10 ----
+    def build_plugin_menu(self, surface: str, character, js):
+        def pick(label):
+            if isinstance(label, str):
+                return label
+            if isinstance(label, dict):
+                return label.get(lang.current()) or label.get("zh-Hans") or next(iter(label.values()), "")
+            return ""
+        def trunc(s):
+            return s[:9] + "…" if len(s) > 10 else s
+        def in_scope(it):
+            sc = it.get("scope")
+            return surface != "tray" if sc is None else surface in sc
+        rows = [r for r in (self.plugin_snapshot or []) if isinstance(r, dict)]
+        with_menu = [r for r in rows if any(in_scope(it) for it in (r.get("menu") or []) if isinstance(it, dict))]
+        if not with_menu:
+            return None
+        umbrella = Gtk.MenuItem(label="插件")
+        sub = Gtk.Menu()
+        for r in sorted(with_menu, key=lambda r: pick(r.get("name") or r.get("id"))):
+            items = [it for it in (r.get("menu") or []) if isinstance(it, dict) and in_scope(it)]
+            root_enabled = r.get("state") == "enabled"
+            root = Gtk.MenuItem(label=trunc(pick(r.get("name") or r.get("id"))))
+            root.set_sensitive(root_enabled)
+            root_sub = Gtk.Menu()
+            root_id = r.get("id")
+            def node(it, path):
+                if it.get("separator") is True:
+                    return Gtk.SeparatorMenuItem()
+                mid = it.get("id")
+                my_path = path + [mid]
+                item = Gtk.MenuItem(label=pick(it.get("label") or mid))
+                if it.get("checked") is True:
+                    item = Gtk.CheckMenuItem(label=pick(it.get("label") or mid))
+                    item.set_active(True)
+                item.set_sensitive(root_enabled and it.get("disabled") is not True)
+                kids = sorted([x for x in items if x.get("parent") == mid], key=lambda x: x.get("order") or 0)
+                if not kids:
+                    payload = json.dumps({"name": "ui.menuClick", "data": {"menuId": mid, "path": my_path, "character": character, "surface": surface}}, ensure_ascii=False)
+                    item.connect("activate", lambda _i, p=payload: js(f"PluginRuntime.dispatch({p})"))
+                else:
+                    s = Gtk.Menu()
+                    for k in kids:
+                        s.append(node(k, my_path))
+                    item.set_submenu(s)
+                return item
+            for it in sorted([x for x in items if x.get("parent") is None], key=lambda x: x.get("order") or 0):
+                root_sub.append(node(it, [root_id]))
+            root.set_submenu(root_sub)
+            sub.append(root)
+        umbrella.set_submenu(sub)
+        return umbrella
+
+    def build_menu(self, show_dev: bool = False, surface: str = "main") -> Gtk.Menu:
         menu = Gtk.Menu()
         if self.latest_release is not None:
             tag, _url = self.latest_release
@@ -3089,6 +3142,10 @@ class CrossPetApp:
         hide_item.connect("activate", lambda _i, h=hidden_now: self.set_user_hidden(not h))
         menu.append(hide_item)
 
+        umbrella = self.build_plugin_menu(surface, None if surface == "tray" else self.current_character(), self.js)
+        if umbrella is not None:
+            menu.append(Gtk.SeparatorMenuItem())
+            menu.append(umbrella)
         menu.append(Gtk.SeparatorMenuItem())
         quit_item = Gtk.MenuItem(label="退出 CrossPet")
         quit_item.connect("activate", self.quit)

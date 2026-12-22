@@ -548,6 +548,10 @@ class Companion:
         settings_item = Gtk.MenuItem(label="设置…")
         settings_item.connect("activate", lambda _i: self.app.open_settings_at(None))
         menu.append(settings_item)
+        umbrella = self.app.build_plugin_menu("companion", self.character, self.app.js)
+        if umbrella is not None:
+            menu.append(Gtk.SeparatorMenuItem())
+            menu.append(umbrella)
         lang.menu(menu)
         menu.show_all()
         menu.popup_at_pointer(ev)

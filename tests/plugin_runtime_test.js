@@ -383,3 +383,24 @@ test('character 定向：非主角色的气泡/姿态走 companionCall；主角�
   call(tr, 'voice-pack', 'pet.say', { text: '无名你好', opts: { character: 'ghost' } }, 's4')
   assert.deepEqual(page.says, ['主角你好', '无名你好'])   // 主角色与花名册外：回退主页面，不丢气泡
 })
+
+test('菜单契约：注册/上限拒载/快照带菜单/卸载清树', () => {
+  const { rt, tr, shell } = setup()
+  rt.hostScan([ITEM({ manifest: M({ permissions: ['events', 'ui:menu', 'pet:pose'] }) })])
+  rt.setEnabled('voice-pack', true)
+  ready(tr)
+  const reg = (item, cid) => { call(tr, 'voice-pack', 'ui.registerMenu', { item }, cid); return replyOf(tr, 'voice-pack', cid) }
+  assert.equal(reg({ id: 'a', label: '甲' }, 'm1').result.ok, true)
+  assert.equal(reg({ id: 'b', label: '乙', parent: 'a' }, 'm2').result.ok, true)
+  assert.equal(reg({ id: 'c', label: '丙', parent: 'b' }, 'm3').reason, 'bad-menu')   // 深度 3 > 2
+  for (let i = 0; i < 12; i++) reg({ id: 'leaf' + i, label: '叶' + i }, 'L' + i)
+  assert.equal(reg({ id: 'leaf12', label: '叶12' }, 'L12').reason, 'bad-menu')        // 叶子 13 > 12
+  const snap = rt.snapshot().find(p => p.id === 'voice-pack')
+  assert.equal(snap.menu.length, 14)                                                  // a+b+12 叶
+  call(tr, 'voice-pack', 'ui.updateMenu', { id: 'a', patch: { checked: true } }, 'u1')
+  assert.equal(rt.snapshot().find(p => p.id === 'voice-pack').menu.find(x => x.id === 'a').checked, true)
+  call(tr, 'voice-pack', 'ui.unregisterMenu', { id: 'a' }, 'u2')                      // 级联删 b
+  assert.equal(rt.snapshot().find(p => p.id === 'voice-pack').menu.length, 12)
+  rt.hostScan([])                                                                     // 卸载清树
+  assert.equal(rt.snapshot().length, 0)
+})

@@ -126,8 +126,16 @@
         timerRemote.delete(local)
       },
       clearInterval(local) { ctx.clearTimeout(local) },
-      // ---- phase2 桩：调了返回 {ok:false,reason:'phase2'}，不崩（后续阶段实现，见规范 §9）----
-      registerMenu: item => rpc('ui.registerMenu', { item }).catch(e => ({ ok: false, reason: e.reason || 'phase2' })),
+      // UI 菜单注册/更新/注销（menu 权限）。输入：item={id,name,icon,order,action}；输出：{ok} 或 {ok:false,reason,message}
+      registerMenu: item => rpc('ui.registerMenu', { item }).catch(e => ({ ok: false, reason: e.reason || 'bad-menu', message: e.message })),
+      updateMenu: (id, patch) => rpc('ui.updateMenu', { id, patch }).catch(e => ({ ok: false, reason: e.reason || 'bad-menu', message: e.message })),
+      unregisterMenu: id => rpc('ui.unregisterMenu', { id }).catch(e => ({ ok: false, reason: e.reason || 'bad-menu', message: e.message })),
+      ui: {
+        registerMenu: item => rpc('ui.registerMenu', { item }).catch(e => ({ ok: false, reason: e.reason || 'bad-menu', message: e.message })),
+        updateMenu: (id, patch) => rpc('ui.updateMenu', { id, patch }).catch(e => ({ ok: false, reason: e.reason || 'bad-menu', message: e.message })),
+        unregisterMenu: id => rpc('ui.unregisterMenu', { id }).catch(e => ({ ok: false, reason: e.reason || 'bad-menu', message: e.message })),
+      },
+      // 阶段2：打开一个面板（panel 权限）。输入：spec={id,title,icon,contentUrl,width,height}；输出：{ok} 或 {ok:false,reason,message}
       openPanel: spec => rpc('ui.openPanel', { spec }).catch(e => ({ ok: false, reason: e.reason || 'phase2' })),
       net: { fetch: (url, init) => rpc('net.fetch', { url, init, domain: (() => { try { return new URL(url).host } catch { return '' } })() }).catch(e => ({ ok: false, reason: e.reason || 'phase2' })) },
       secrets: { handle: key => rpc('secrets.handle', { key }).catch(e => ({ ok: false, reason: e.reason || 'phase2' })) },

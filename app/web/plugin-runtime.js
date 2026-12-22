@@ -7,7 +7,7 @@
 ;(function (root) {
   'use strict'
 
-  const CORE_API = '1.0.0'   // 核心插件 API 版本（semver：三段版本号），独立于应用版本
+  const CORE_API = '1.1.0'   // 核心插件 API 版本（semver：三段版本号），独立于应用版本
   // 权限白名单：未声明即拒绝。net 权限精确到域名（net:example.com 或 net:https://example.com）
   const PERMISSIONS = ['events', 'pet:pose', 'pet:bubble', 'audio:play', 'storage', 'secrets', 'ui:menu', 'ui:panel', 'characters:register']
   const ID_RE = /^[a-z0-9][a-z0-9-]{1,63}$/   // 插件 id：2~64 位小写字母/数字/连字符，首位不能是连字符
@@ -38,6 +38,44 @@
     return c[1] === min && (pat == null || c[2] === pat)
   }
 
+  // ---- 菜单契约 MENU-06（v1.1 §10.6）：上限与拒载 ----
+  const MENU_MAX_LEAVES = 12, MENU_MAX_DEPTH = 2, MENU_ITEM_LABEL_MAX = 20
+  const cps = s => [...String(s ?? '')]
+  const labelLen = l => typeof l === 'string' ? cps(l).length
+    : Math.max(0, ...Object.values(l || {}).map(v => cps(v).length))
+  function menuDepth(tree, id) {
+    let d = 1, cur = tree.get(id); const seen = new Set([id])
+    while (cur && cur.parent != null) { if (seen.has(cur.parent)) return 99; seen.add(cur.parent); d++; cur = tree.get(cur.parent) }
+    return d
+  }
+  function menuCheck(tree, item) {
+    if (!item || typeof item.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,63}$/.test(item.id)) return '菜单项 id 不合法（小写字母/数字/连字符、首位非连字符、≤64 位）'
+    if (item.separator !== true) {
+      if (!labelLen(item.label)) return `菜单项 ${item.id} 缺少 label`
+      if (labelLen(item.label) > MENU_ITEM_LABEL_MAX) return `菜单越限：${item.id} label ${labelLen(item.label)} 字 > ${MENU_ITEM_LABEL_MAX}`
+    }
+    if (item.scope != null && (!Array.isArray(item.scope) || !item.scope.length || item.scope.some(s => !['main', 'companion', 'tray'].includes(s)))) return `菜单项 ${item.id} scope 不合法（main/companion/tray 非空数组）`
+    if (item.icon != null && (typeof item.icon !== 'string' || !item.icon.startsWith('assets/') || item.icon.includes('..'))) return `菜单项 ${item.id} icon 须为包内 assets/ 路径且禁 ..`
+    if (item.parent != null && !tree.has(item.parent)) return `菜单项 ${item.id} parent 未注册：${item.parent}`
+    const d = menuDepth(tree, item.id)
+    if (d > MENU_MAX_DEPTH) return `菜单越限：${item.id} 深度 ${d} > ${MENU_MAX_DEPTH}（根下最多 2 层）`
+    const leaves = [...tree.values()].filter(x => x.separator !== true).length
+    if (leaves > MENU_MAX_LEAVES) return `菜单越限：叶子数 ${leaves} > ${MENU_MAX_LEAVES}`
+    return null
+  }
+  function checkStaticMenu(list) {
+    if (!Array.isArray(list)) return 'contributes.menu 必须是数组'
+    const tree = new Map()
+    for (const it of list) { if (!it || tree.has(it.id)) return `contributes.menu id 重复或缺失：${it && it.id}`; tree.set(it.id, { ...it }) }
+    for (const it of tree.values()) { const err = menuCheck(tree, it); if (err) return err }
+    return null
+  }
+  function menuSubtree(tree, id) {
+    const out = [id]; let grew = true
+    while (grew) { grew = false; for (const [k, v] of tree) if (v.parent != null && out.includes(v.parent) && !out.includes(k)) { out.push(k); grew = true } }
+    return out
+  }
+
   /**
    * 清单校验器（规范 §3.2）。输入：plugin.json 解析出的对象。
    * 输出：{ok, errors[], manifest}。errors 是给人看的中文错误（设置页展示）。
@@ -62,6 +100,7 @@
       if (m[k] != null && m[k] !== '*' && (!Array.isArray(m[k]) || m[k].some(x => typeof x !== 'string'))) errors.push(`${k} 必须是 "*" 或字符串数组`)
     }
     if (m.contributes != null && (typeof m.contributes !== 'object' || Array.isArray(m.contributes))) errors.push('contributes 必须是对象')
+    if (m.contributes && m.contributes.menu != null) { const e = checkStaticMenu(m.contributes.menu); if (e) errors.push(e) }
     return { ok: !errors.length, errors, manifest: m }
   }
 
@@ -138,6 +177,7 @@
         id: p.id, name: p.manifest?.name || p.id, version: p.version || p.manifest?.version || null,
         state: p.state, error: p.error || null, permissions: p.manifest?.permissions || [],
         settings: p.manifest?.contributes?.settings || [], dir: p.dir || null,
+        menu: [...p.menu.values()],
         counters: p.counters, timerCount: [...timers.values()].filter(t => t.plugin === p.id).length, subCount: p.subs.size,
       }))
     }
@@ -308,7 +348,7 @@
         id: item.id, dir: item.dir || null, url: entryUrl(item), version: item.version || item.manifest?.version || null,   // url 由网页按平台拼（外壳清单不带 url）
         mtime: item.mtime || 0, manifest: v?.ok ? item.manifest : (item.manifest || null), invalid: !v?.ok,
         state: v?.ok ? 'disabled' : 'error', error: v?.ok ? null : v.errors.join('；'),
-        crashes: 0, subs: new Map(), poseTimes: [],
+        crashes: 0, subs: new Map(), poseTimes: [], menu: new Map(),
         counters: { calls: 0, events: 0, poseOk: 0, poseDrop: 0, bubbleOk: 0, bubbleDrop: 0, crashes: 0 },
         ch: null, activateTimer: null, activateRetry: null, deactTimer: null, finishDeact: null,
       }
@@ -343,7 +383,7 @@
       const finish = () => {
         if (p.deactTimer) { clearTimeout(p.deactTimer); p.deactTimer = null }
         p.finishDeact = null
-        clearTimers(p.id); p.subs.clear(); p.poseTimes.length = 0
+        clearTimers(p.id); p.subs.clear(); p.poseTimes.length = 0; p.menu.clear()
         for (const [reqId, req] of pendingShell) if (req.plugin === p.id) {
           clearTimeout(req.timer); pendingShell.delete(reqId)
           reply(p, req.callId, { ok: false, reason: 'not-ready' })
@@ -579,6 +619,32 @@
             if (e && e.plugin === p.id) { clearTimeout(e.handle); timers.delete(a.timerId) }
             return done({ ok: true })
           }
+          // ---- UI 菜单：注册/更新/注销。权限 ui:menu；注册/更新时校验 parent/children 关系，防环。副作用：notify
+          case 'ui.registerMenu': {
+            if (!need('ui:menu')) return
+            const it = { ...(a.item || {}) }
+            const tree = new Map(p.menu); tree.set(it.id, it)
+            const err = menuCheck(tree, it)
+            if (err) return done(null, { reason: 'bad-menu', message: err })
+            p.menu.set(it.id, it); notify(true); return done({ ok: true })
+          }
+          case 'ui.updateMenu': {
+            if (!need('ui:menu')) return
+            const cur = p.menu.get(a.id)
+            if (!cur) return done(null, { reason: 'bad-menu', message: `菜单项不存在：${a.id}` })
+            const patch = a.patch || {}
+            if ('id' in patch || 'parent' in patch) return done(null, { reason: 'bad-menu', message: 'updateMenu 不可改 id/parent（结构调整走 unregister+register）' })
+            const next = { ...cur, ...patch }; const tree = new Map(p.menu); tree.set(next.id, next)
+            const err = menuCheck(tree, next)
+            if (err) return done(null, { reason: 'bad-menu', message: err })
+            p.menu.set(next.id, next); notify(true); return done({ ok: true })
+          }
+          case 'ui.unregisterMenu': {
+            if (!need('ui:menu')) return
+            for (const id of menuSubtree(p.menu, a.id)) p.menu.delete(id)
+            notify(true); return done({ ok: true })
+          }
+
           // ---- phase2 桩：校验权限后照实回「本期未实现」，不崩 ----
           case 'net.fetch':
             if (!need('net:' + String(a.domain || ''))) return
@@ -586,9 +652,6 @@
           case 'secrets.handle':
             if (!need('secrets')) return
             return done(null, { reason: 'phase2', message: '密钥句柄在阶段 2 实现（外壳凭据库 M19）' })
-          case 'ui.registerMenu':
-            if (!need('ui:menu')) return
-            return done(null, { reason: 'phase2', message: '右键菜单项在阶段 2 实现' })
           case 'ui.openPanel':
             if (!need('ui:panel')) return
             return done(null, { reason: 'phase2', message: '独立面板在阶段 2 实现' })
