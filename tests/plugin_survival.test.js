@@ -81,21 +81,85 @@ test('一时扫不到文件只停实例，回来自动恢复；用户停用的�
 
 test('两份不一样时新的为准，坏文件不影响正常启动', () => {
   const file = rev => JSON.stringify(read(web(rev, ['old'], rev)))
+  const save = (store, text) => { const r = restore(store, text); assert.equal(r.blocked, null, text); return r.save && JSON.parse(r.save) }
   const newer = web(5, ['demo'], 5)
-  assert.equal(JSON.parse(restore(newer, file(3))).rev, 5)            // 网页新：文件跟上
+  assert.equal(save(newer, file(3)).rev, 5)            // 网页新：文件跟上
   assert.deepEqual(read(newer).enabled, ['demo'])
   const older = web(2, ['demo'], 2)
-  assert.equal(restore(older, file(7)), null)                         // 文件新：网页跟上
+  assert.equal(save(older, file(7)), null)             // 文件新：网页跟上
   assert.deepEqual([read(older).rev, read(older).enabled, read(older).data.demo.values.n], [7, ['old'], 7])
-  assert.equal(restore(web(4, ['demo'], 4), file(4)), null)           // 一样：不来回写
-  for (const bad of [null, '', '{"v":1,', '[]', '{"v":1,"rev":9}', '{"v":2,"rev":9,"enabled":[],"data":{}}']) {
-    const s = web(3, ['demo'], 3)
-    assert.deepEqual(JSON.parse(restore(s, bad)).enabled, ['demo'], String(bad))
-    assert.equal(restore(memory(), bad), null)
+  assert.equal(save(web(4, ['demo'], 4), file(4)), null)   // 一样：不来回写
+  const lost = memory({ 'crosspet-plugins-rev': 4 })       // 版号还在，名单和数据丢了
+  assert.equal(save(lost, file(4)), null)
+  assert.deepEqual([read(lost).enabled, read(lost).data.demo.values.n], [['old'], 4])
+  for (const bad of [null, '', '{"v":1,', '[]', '{"v":1,"rev":9}', '{"v":1,"rev":9,"enabled":[false],"data":{}}',
+    '{"v":1,"rev":9,"enabled":[],"data":{"demo":{"bad":1}}}']) {
+    const s = web(3, ['demo'], 3), out = save(s, bad)
+    assert.deepEqual([out.enabled, out.data.demo.values.n], [['demo'], 3], String(bad))
+    assert.ok(out.rev > (bad?.includes('data') ? 9 : 2), '坏文件里的版号不能比修好的还大')
   }
+  assert.equal(save(memory(), null), null)
+  // 网页也空了：文件里能用的捡回来
+  const part = memory(), mixed = JSON.parse(file(6)); mixed.data.x = { bad: 1 }
+  save(part, JSON.stringify(mixed))
+  assert.deepEqual([read(part).enabled, Object.keys(read(part).data)], [['old'], ['demo']])
   // 加备份以前就启用的（没有版号）：第一次载入就补一份
-  const legacy = memory({ 'crosspet-enabled-plugins-v1': '["demo"]' })
-  assert.deepEqual(plain(JSON.parse(restore(legacy, null))), { v: 1, rev: 1, enabled: ['demo'], data: {} })
+  assert.deepEqual(save(memory({ 'crosspet-enabled-plugins-v1': '["demo"]' }), null), { v: 1, rev: 1, enabled: ['demo'], data: {} })
+})
+
+const file8 = JSON.stringify({ v: 1, rev: 8, enabled: ['fresh'], data: { a: { values: { n: 8 }, config: {}, version: 0 }, b: { values: { n: 8 }, config: {}, version: 0 } } })
+async function older(e, text) {
+  e.run(`localStorage.setItem('crosspet-plugins-rev', 3); localStorage.setItem('crosspet-enabled-plugins-v1', '["old"]')
+    setPageHidden(false); ${text}; ${init}; userPluginCommand({op:'list'}); ${scan('old', 'fresh')}`)
+  await e.advance(600)
+}
+const blocked = e => JSON.parse(e.msgs().filter(m => m.userPluginView).at(-1).userPluginView).blocked
+
+test('存档暂时读不到：不运行插件、不写文件，读到了自动接上', async () => {
+  const e = makePage()
+  await older(e, 'restorePlugins(false)')
+  e.run(toggle('old', false) + ";userPluginCommand({op:'off'})")
+  await e.advance(3100)
+  assert.deepEqual([e.run(scripts).length, backups(e).length, blocked(e)], [0, 0, 'unreadable'])
+  assert.ok(e.msgs().some(m => m.pluginRestore))
+  e.run(`restorePlugins(${JSON.stringify(file8)}); ${scan('old', 'fresh')}`)
+  assert.match(e.run(scripts + '[0].src'), /fresh/)
+  assert.deepEqual([e.run(scripts).length, blocked(e)], [1, null])
+  const asked = e.msgs().filter(m => m.pluginRestore).length
+  await e.advance(6100)
+  assert.equal(e.msgs().filter(m => m.pluginRestore).length, asked, '接上以后不再要')
+  assert.deepEqual(e.errors, [])
+})
+
+test('恢复到一半网页存储写满：同样停住，下次重来；更新版的存档不动', async () => {
+  const e = makePage()
+  await older(e, `var full = true, real = localStorage.setItem; localStorage.setItem = (k, v) => { if (full && k.endsWith(':b')) throw Error('quota'); real(k, v) }
+    restorePlugins(${JSON.stringify(file8)})`)
+  assert.deepEqual([e.run(scripts).length, backups(e).length, blocked(e)], [0, 0, 'full'])
+  assert.equal(e.run("localStorage.getItem('crosspet-plugins-rev')"), '3')
+  e.run(`full = false; restorePlugins(${JSON.stringify(file8)}); ${scan('old', 'fresh')}`)
+  assert.match(e.run(scripts + '[0].src'), /fresh/)
+
+  const n = makePage()
+  await older(n, `restorePlugins('{"v":2,"rev":1}')`)
+  await n.advance(6100)
+  assert.deepEqual([n.run(scripts).length, backups(n).length, blocked(n)], [0, 0, 'newer'])
+  assert.ok(!n.msgs().some(m => m.pluginRestore))
+})
+
+test('网页存储写不进时停用：马上写进文件，重启后不会自己跑起来', async () => {
+  for (const key of ['crosspet-enabled-plugins-v1', 'crosspet-plugins-rev']) {
+    const e = await open(null, 'demo')
+    e.run(toggle('demo', true)); run(e)
+    e.run(`var real = localStorage.setItem; localStorage.setItem = (k, v) => { if (k === '${key}') throw Error('quota'); real(k, v) }`)
+    e.run(toggle('demo', false))   // 不等 0.3 秒
+    const text = backups(e).at(-1)
+    assert.deepEqual(JSON.parse(text).enabled, [])
+    const next = memory({ 'crosspet-enabled-plugins-v1': e.run("localStorage.getItem('crosspet-enabled-plugins-v1')"),
+      'crosspet-plugins-rev': e.run("localStorage.getItem('crosspet-plugins-rev')") })
+    assert.deepEqual(restore(next, text), { save: null, blocked: null })
+    assert.deepEqual(read(next).enabled, [], key)
+  }
 })
 
 test('v1 插件一直能跑，已公布的接口名一个都不能少', () => {

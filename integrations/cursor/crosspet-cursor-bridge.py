@@ -165,11 +165,19 @@ def model_rules(m):
 
 
 def character_for_model(model):
-    """用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则。更新不会动这个文件"""
+    """用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则；中了好几条时字最长的算。更新不会动这个文件。
+    这个文件是手写的，写成什么样都不能影响接入：有问题就照内置规则。角色 id 要和 characters 里的文件夹名一字不差（多一个斜杠、大小写不对都不算）"""
     m = str(model).lower()
-    for key, cid in _load_dict(ROOT / 'model-characters.json').items():
-        if m and key and key.lower() in m and isinstance(cid, str) and installed(cid):
-            return cid
+    try:
+        path = ROOT / 'model-characters.json'
+        mine = json.loads(path.read_text(encoding='utf-8-sig')) if path.stat().st_size <= 65536 else None
+        hits = [(k, c) for k, c in mine.items() if k and k.lower() in m and isinstance(c, str)] if isinstance(mine, dict) else []
+        folders = set(os.listdir(ROOT / 'characters')) if hits else ()
+        for _, cid in sorted(hits, key=lambda hit: (-len(hit[0]), hit[0])):
+            if cid in folders and cid != 'current' and '@' not in cid and installed(cid):
+                return cid
+    except Exception:
+        pass
     return model_rules(m)
 
 

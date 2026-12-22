@@ -44,6 +44,12 @@ class UserPluginTests(unittest.TestCase):
         self.assertEqual((self.app.root / "plugins-state.json").read_text(encoding="utf-8"), text)
         self.assertEqual(user_plugins.restore_code(self.app.root), f"restorePlugins({json.dumps(text)})")
         self.assertEqual(list(self.folder.iterdir()), [])
+        self.assertTrue(self.pet(pluginRestore=True))
+        self.app.js.assert_called_with(f"restorePlugins({json.dumps(text)})")
+        # 有但读不到：说读不到，不能说成没有
+        (self.app.root / "plugins-state.json").unlink()
+        (self.app.root / "plugins-state.json").mkdir()
+        self.assertEqual(user_plugins.restore_code(self.app.root), "restorePlugins(false)")
 
     def test_settings_messages_preserve_text(self):
         value = 'a"b\n台词'

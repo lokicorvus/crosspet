@@ -11,6 +11,27 @@ static class Program
     static void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + name); if (!ok) fails++; }
 
     // 商店版 AI 写的状态被系统转进它的私有目录：抄回真目录
+    /// <summary>插件备份：没有和读不到要分开说，不然网页会拿旧的盖掉它</summary>
+    static void PluginStateTests()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "crosspet-plugin-state-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, "plugins-state.json");
+            Check("插件备份：没有文件不算读失败", PluginState.Read(file, out var failed) == null && !failed);
+            Check("插件备份：数据目录还没有也不算读失败", PluginState.Read(Path.Combine(dir, "x", "y.json"), out failed) == null && !failed);
+            var text = "{\"v\":1,\"n\":\"台词 🐳 2026-12-22T00:00:00Z /Date(1)/\"}";
+            PluginState.Write(file, "old");
+            PluginState.Write(file, text);
+            Check("插件备份：盖着写、原样读回", PluginState.Read(file, out failed) == text && !failed && !File.Exists(file + ".tmp"));
+            using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Check("插件备份：被占着时说读不到", PluginState.Read(file, out failed) == null && failed);
+            Check("插件备份：放开后又能读", PluginState.Read(file, out failed) == text && !failed);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     static void PackagedStateTests()
     {
         var local = Path.Combine(Path.GetTempPath(), "crosspet-packaged-" + Guid.NewGuid().ToString("N"));
@@ -70,6 +91,7 @@ static class Program
             .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
         Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
             && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        PluginStateTests();
         PackagedStateTests();
         Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);

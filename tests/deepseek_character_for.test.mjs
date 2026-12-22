@@ -64,5 +64,10 @@ test('用户在 model-characters.json 里指定的先算；插件配置里的 ch
   writeFileSync(join(dataDir, 'model-characters.json'), '{"My-Route": "grok", "glm": "nobody"}')
   assert.equal(await hostCharacterFor('my-route', 'x1', { dataDir }), 'grok')
   assert.equal(await hostCharacterFor('', 'glm-4.6', { dataDir }), 'glm')
+  for (const bad of ['["grok"]', '{"glm":"grok/"}', '{"glm":"GROK"}', '{', '['.repeat(5000)]) {
+    writeFileSync(join(dataDir, 'model-characters.json'), bad)
+    assert.equal(await hostCharacterFor('', 'glm-4.0', { dataDir }), 'glm', bad.slice(0, 30))
+  }
+  writeFileSync(join(dataDir, 'model-characters.json'), '{"5": "nobody", "My-Route": "grok"}')
   assert.equal(await hostCharacterFor('my-route', 'x1', { dataDir, characters: { 'my-route': 'gpt' } }), 'gpt')
 })

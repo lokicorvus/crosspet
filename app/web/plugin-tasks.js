@@ -43,27 +43,44 @@ function createPluginTasks(emit, actor, legacy) {
   }
   const PHASES={PreCompact:['task.compactStarted','compact'],PostCompact:['task.compactFinished',null],
     SubagentStart:['task.subagentStarted','delegating'],SubagentStop:['task.subagentFinished',null]}
-  // 压缩和子任务。钩子的 recent 带着最近 5 秒的几条，补上两次轮询之间被盖掉的；没有 recent 的接入只看主状态，会话卡是同一件事的另一份，不重复算
-  function phases(id,s,d,key,sid,card) {
-    // Claude Code 增强版没有单独的子任务开始事件，派活就是调 Agent / Task 工具
-    const event=d.source==='claude-mod' && d.event==='PreToolUse' && /^(agent|task)$/i.test(s.tool||'')?'SubagentStart':d.event
-    const rows=Array.isArray(s.recent)?s.recent:card?[]:[{event,ts:s.ts}]
-    for (const r of rows) {
-      const phase=Object.hasOwn(PHASES,r?.event)?PHASES[r.event]:null
-      if (!phase || !freshSound(r.ts) || !first('phase:'+key+':'+r.event+':'+r.ts)) continue
-      const data={...d,ts:r.ts,event:r.event,pose:phase[1],toolCategory:null,replay:false}
-      if (r.event==='PreCompact') {
-        compactEnd(key,'replaced',r.ts)
-        const timer=setTimeout(()=>compactEnd(key,'expired'),600000)
-        compacting.set(key,{data,timer})
-        emit(phase[0],data)
-      } else if (r.event==='PostCompact') compactEnd(key,'completed',r.ts)
-      else emit(phase[0],data)
+  const WORKING=['UserPromptSubmit','BeforeAgent','PreToolUse','BeforeTool','PostToolUse','AfterTool','PreInvocation','BeforeModel',
+    'Stop','AfterAgent','SessionEnd']
+  // 压缩和子任务。同一件事主状态和会话卡各有一份，外壳先交哪份、隔一次轮询才交另一份都有可能，
+  // 所以先攒 0.6 秒（两次轮询），去掉重复，按发生的先后报
+  let phaseQueue=[], phaseTimer=null
+  // 旧的 DeepSeek 插件和 1.3.16 的主状态都不带会话编号，它的会话卡带。两份对不上号，有卡片时压缩和提问只看卡片
+  const cardOnly=(id,d,card)=>!card && d.source==='deepseek' && !d.sessionRef &&
+    Object.values(sessions[id]||{}).some(x=>x?.source==='deepseek' || x?.client==='deepseek')
+  function collect(id,s,sid,card) {
+    if (!s || !Number.isFinite(s.ts) || devActive || devHeld()) return
+    const d=summary(id,s,sid)
+    const key=d.sessionRef || JSON.stringify([d.source||d.client||id,sid||''])
+    const add=x=>{ if (phaseQueue.length<512) phaseQueue.push({id,s,sid,key,...x}) }
+    for (const r of Array.isArray(s.recent)?s.recent:[{event:d.event,ts:s.ts}]) {
+      if (!Object.hasOwn(PHASES,r?.event) || !freshSound(r.ts)) continue
+      if (cardOnly(id,d,card) && r.event.endsWith('Compact')) continue
+      if (first('phase:'+key+':'+r.event+':'+r.ts)) add({event:r.event,ts:r.ts,turn:typeof r.turn==='string'?r.turn:s.turn})
     }
-    // 有的接入只报压缩开始：同一个会话接着干活了，就是压完了。认不出会话时别的对话也会走到这，不猜
-    const open=compacting.get(key)
-    if (open && sid && s.ts>open.data.ts && ['UserPromptSubmit','BeforeAgent','PreToolUse','BeforeTool','PostToolUse','AfterTool',
-      'PreInvocation','BeforeModel','Stop','AfterAgent','SessionEnd'].includes(d.event)) compactEnd(key,'inferred',s.ts)
+    // 有的接入只报压缩开始：同一个会话的主对话接着干活了，就是压完了。认不出会话时别的对话也会走到这，不猜
+    if (sid && !s.child && WORKING.includes(d.event) && (compacting.has(key) || phaseQueue.some(x=>x.key===key && x.event==='PreCompact')))
+      add({ts:s.ts})
+    if (phaseQueue.length && !phaseTimer) phaseTimer=setTimeout(flushPhases,600)
+  }
+  function flushPhases() {
+    phaseTimer=null
+    const rows=phaseQueue.sort((a,b)=>a.ts-b.ts || !a.event-!b.event)
+    phaseQueue=[]
+    for (const {id,s,sid,key,event,ts,turn} of rows) {
+      if (!event) { if (ts>compacting.get(key)?.data.ts) compactEnd(key,'inferred',ts); continue }
+      if (event==='PostCompact') { compactEnd(key,'completed',ts); continue }
+      const [name,pose]=PHASES[event]
+      const data={...summary(id,{...s,turn},sid),ts,event,pose,toolCategory:null,replay:false}
+      if (event==='PreCompact') {
+        compactEnd(key,'replaced',ts)
+        compacting.set(key,{data,timer:setTimeout(()=>compactEnd(key,'expired'),600000)})
+      }
+      emit(name,data)
+    }
   }
   function compactEnd(key,reason,ts=Date.now()/1000) {
     const open=compacting.get(key)
@@ -75,12 +92,13 @@ function createPluginTasks(emit, actor, legacy) {
   function observe(id,s,sid=s.session,card=false) {
     if (!s || !Number.isFinite(s.ts) || devActive || devHeld()) return
     const d=summary(id,s,sid)
-    if (!card) last.set(id,d)
+    if (!card) { last.set(id,d); collect(id,s,sid,false) }
     const start=['UserPromptSubmit','BeforeAgent'].includes(d.event)
     const end=['Stop','AfterAgent','SessionEnd'].includes(d.event)
     const key=d.sessionRef || JSON.stringify([d.source||d.client||id,sid||''])
     const run=d.turnRef || JSON.stringify([key,s.turn||s.ts])
-    const asking=d.pose==='asking' && ['PreToolUse','BeforeTool','Notification','PermissionRequest','Elicitation'].includes(d.event)
+    const shadow=cardOnly(id,d,card)
+    const asking=d.pose==='asking' && !shadow && ['PreToolUse','BeforeTool','Notification','PermissionRequest','Elicitation'].includes(d.event)
     const prev=waits.get(key)
     const fresh=freshSound(s.ts)
     if (prev && (sid || d.turnRef) && s.ts>=prev.data.ts && (fresh || d.event==='SessionEnd')) {
@@ -92,7 +110,6 @@ function createPluginTasks(emit, actor, legacy) {
     }
     if (!fresh) return
     if (start && (!card || d.turnRef) && !seen.has('end:'+run) && first('start:'+run)) emit('task.started',d)
-    phases(id,s,d,key,sid,card)
     if (!card) {
       emit('task.activity',d)
       legacy(id,d)
@@ -125,6 +142,7 @@ function createPluginTasks(emit, actor, legacy) {
       .map(([sid,s])=>summary(id,s,sid))
   }
   function sessionsChanged(id) {
+    for (const [sid,s] of Object.entries(sessions[id]||{})) collect(id,s,sid,true)
     const rows=list(id)
     const rev=JSON.stringify(rows.map(({actor,...r})=>JSON.stringify(r)).sort())
     if ((revisions.get(id)||'[]')===rev) return
@@ -140,5 +158,5 @@ function createPluginTasks(emit, actor, legacy) {
   return {summary,outcome,activity:observe,sessionsChanged,list:()=>Object.keys(sessions).flatMap(list),
     snapshot:id=>last.get(id) || (Number.isFinite(charState[id]?.ts)?summary(id,charState[id]):null),
     reset(){ for (const w of waits.values()) clearTimeout(w.timer); waits.clear()
-      for (const c of compacting.values()) clearTimeout(c.timer); compacting.clear(); last.clear(); revisions.clear() }}
+      for (const c of compacting.values()) clearTimeout(c.timer); compacting.clear(); clearTimeout(phaseTimer); phaseTimer=null; phaseQueue=[]; last.clear(); revisions.clear() }}
 }

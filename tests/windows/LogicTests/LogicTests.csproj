@@ -35,6 +35,7 @@
     <Compile Include="../../../app/windows/src/CompanionCallRule.cs" />
     <Compile Include="../../../app/windows/src/ResourceSync.cs" />
     <Compile Include="../../../app/windows/src/PackStore.cs" />
+    <Compile Include="../../../app/windows/src/PluginState.cs" />
     <Compile Include="../../../app/windows/src/VersionRule.cs" />
   </ItemGroup>
 </Project>

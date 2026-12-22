@@ -6,7 +6,7 @@
 // - 跟着 AI 出现：Harness 启动、新会话、发消息时，桌宠没开着就把它打开（用户从菜单退出后到 Harness 重开前不管；在设置 / 插件配置 autostart: false 里关掉了也不管）
 // 状态目录默认 /tmp/crosspet，可在插件配置里改 stateDir。插件只观察，不改变 DeepSeek 的任何行为。
 import { appendFile, mkdir, readFile, rename, unlink, writeFile } from "node:fs/promises";
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { homedir } from "node:os";
@@ -60,12 +60,18 @@ function modelRules(m) {
   return null
 }
 // <<< model-map.json <<<
-// 用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则。更新不会动这个文件
+// 用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则；中了好几条时字最长的算。更新不会动这个文件
+// 手写的文件，写成什么样都不能影响接入：有问题就照内置规则。角色 id 要和 characters 里的文件夹名一字不差
 function myCharacter(dataDir, names) {
   try {
-    const mine = Object.entries(JSON.parse(readFileSync(join(dataDir, "model-characters.json"), "utf8").replace(/^\uFEFF/, "")));
-    for (const s of names) for (const [key, cid] of mine)
-      if (key && s.includes(key.toLowerCase()) && typeof cid === "string" && existsSync(join(dataDir, "characters", cid, "character.json"))) return cid;
+    const text = readFileSync(join(dataDir, "model-characters.json"), "utf8");
+    const mine = text.length <= 65536 ? JSON.parse(text.replace(/^\uFEFF/, "")) : null;
+    if (!mine || typeof mine !== "object" || Array.isArray(mine)) return null;
+    const rows = Object.entries(mine).filter(([k, c]) => k && typeof c === "string").sort(([a], [b]) => b.length - a.length || (a < b ? -1 : 1));
+    const folders = readdirSync(join(dataDir, "characters"));
+    for (const s of names) for (const [key, cid] of rows)
+      if (s.includes(key.toLowerCase()) && folders.includes(cid) && cid !== "current" && !cid.includes("@")
+        && existsSync(join(dataDir, "characters", cid, "character.json"))) return cid;
   } catch {}
   return null;
 }
@@ -315,6 +321,7 @@ export function apply(ctx, config = {}) {
       case "approval/asked": return noteSession(session, "asking", "PermissionRequest");
       case "approval/decided": return noteSession(session, "thinking", "PostToolUse");
       case "compaction/start": return noteSession(session, "compact", "PreCompact");
+      case "compaction/end": return noteSession(session, "thinking", "PostCompact");
       case "turn/end": {
         const kind = d.reason?.kind, n = turnTools[sid] || 0;
         delete turnTools[sid];

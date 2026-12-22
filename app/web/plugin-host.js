@@ -2,17 +2,21 @@
 // 不把插件提供的字符串拼进外壳要执行的程序。启用名单只由主页面持有。
 function setPlugins(list, version, disabled) { pluginManager?.files(list, version, disabled) }
 function userPluginCommand(msg) { pluginManager?.command(msg) }
-// 外壳载入完、init 之前调：text 是 plugins-state.json 的原文，没有就是 null。规则见 plugin-store.js
+// 外壳载入完、init 之前调；对不齐时 plugin-host 每 3 秒要一次（pluginRestore），外壳再调。
+// text 是 plugins-state.json 的原文，没有这个文件是 null，有但读不到是 false。规则见 plugin-store.js
+let pluginsBlocked=null
 function restorePlugins(text) {
   if (role!=='main' || window.pluginLab) return
-  try {
-    const next=PluginStore.restore(localStorage,text)
-    if (next) toShell({pluginStore:next})
-  } catch {}   // 网页存储写不进：照旧启动，文件留着下次再试
+  const was=pluginsBlocked
+  let next
+  try { next=PluginStore.restore(localStorage,text) } catch { next={save:null,blocked:'full'} }
+  pluginsBlocked=next.blocked
+  if (next.save) toShell({pluginStore:next.save})
+  if (was!==next.blocked) pluginManager?.restored()
 }
 function pluginUIMessage(message) { return pluginManager?.panels.receive(message) }
 function createPluginHost() {
-  const {KEY,idOK}=PluginStore
+  const {KEY,REV,idOK}=PluginStore
   const ok=()=>({ok:true}), no=reason=>({ok:false,reason})
   const short=s=>typeof s==='string' && s.length<=300
   const duration=n=>Number.isFinite(n) && n>=100 && n<=30000
@@ -28,22 +32,30 @@ function createPluginHost() {
   const counts=new Map(), reminders=new Map(), quotaState=new Map()
   const original={showName:true, aura:'auto', muteDone:false, muteAsk:false}
   let overlay={...original}
-  let backupTimer=null
-  try { enabled=PluginStore.enabled(localStorage) } catch {}
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(enabled)) } catch { return false }
-    stored()
-    return true
+  let backupTimer=null, retryTimer=null, rev=0
+  function loadState() {
+    try { enabled=PluginStore.enabled(localStorage); rev=PluginStore.revision(localStorage) } catch {}
   }
-  // 名单和插件数据每次变都让外壳另存一份。插件可能连着写，攒 0.3 秒交一次
+  loadState()
+  // 启用、停用马上存，不等 0.3 秒：停用了又马上退出，下次不能自己跑起来
+  function save() { stored(); if (!window.pluginLab && !pluginsBlocked) backup() }
+  // 名单和插件数据每次变都让外壳另存一份。插件可能连着写，攒 0.3 秒交一次。
+  // 网页存储写不进时，名单以手上的为准照样交出去；网页那边版号没跟上，下次载入会用文件里的
   function stored() {
-    if (window.pluginLab) return
-    try { PluginStore.bump(localStorage) } catch { return }
-    if (!backupTimer) backupTimer=setTimeout(backup,300)
+    if (pluginsBlocked) return
+    rev++
+    try { localStorage.setItem(KEY,JSON.stringify(enabled)); localStorage.setItem(REV,String(rev)) } catch {}
+    if (!window.pluginLab && !backupTimer) backupTimer=setTimeout(backup,300)
   }
   function backup() {
     clearTimeout(backupTimer); backupTimer=null
-    try { toShell({pluginStore:JSON.stringify(PluginStore.read(localStorage))}) } catch {}
+    try { toShell({pluginStore:JSON.stringify({...PluginStore.read(localStorage),rev,enabled})}) } catch {}
+  }
+  function retry() { toShell({pluginRestore:true}) }
+  function restored() {
+    loadState()
+    if (!pluginsBlocked && enabled.length) scan()
+    sync()
   }
   const core=CrossPetPlugins.create({
     character:()=>charId ? {id:charId,name:char()?.name,skin:char()?.skin||''} : null,
@@ -65,8 +77,8 @@ function createPluginHost() {
   function view(force=false) {
     if (!settingsOpen) return
     const rows=listing.map(({id})=>({id,enabled:enabled.includes(id),...core.info(id)}))
-    if (!disabled) for (const id of lost()) rows.push({id,enabled:true,...core.info(id),status:'missing'})
-    const json=JSON.stringify({disabled,rows})
+    if (!disabled && !pluginsBlocked) for (const id of lost()) rows.push({id,enabled:true,...core.info(id),status:'missing'})
+    const json=JSON.stringify({disabled,blocked:pluginsBlocked,rows})
     if (force || json!==lastView) { lastView=json; toShell({userPluginView:json}) }
   }
   function changed(why) {
@@ -85,9 +97,12 @@ function createPluginHost() {
   }
   function scan() { toShell({scanPlugins:true}) }
   function sync() {
-    const next=disabled ? [] : enabled.map(id=>listing.find(f=>f.id===id)).filter(Boolean)
+    const next=disabled || pluginsBlocked ? [] : enabled.map(id=>listing.find(f=>f.id===id)).filter(Boolean)
     core.sync(next.map(f=>({id:f.id,src:f.src+(reload ? '&refresh='+reload : '')})))
-    const watch=!disabled && enabled.length>0   // 文件不见了也接着看，放回来就恢复
+    const wait=!window.pluginLab && !!pluginsBlocked && pluginsBlocked!=='newer'
+    if (wait && !retryTimer) retryTimer=setInterval(retry,3000)
+    if (!wait && retryTimer) { clearInterval(retryTimer); retryTimer=null }
+    const watch=!disabled && !pluginsBlocked && enabled.length>0   // 文件不见了也接着看，放回来就恢复
     if (!window.pluginLab && watch && !timer) timer=setInterval(scan,3000)
     if (!watch && timer) { clearInterval(timer); timer=null }
     view()
@@ -109,6 +124,7 @@ function createPluginHost() {
       if (op==='refresh') reload=Date.now()
       scan(); return
     }
+    if (pluginsBlocked) return
     if (op==='off') { enabled=[]; save(); sync(); return }
     if (op==='toggle' && !disabled && (listing.some(x=>x.id===id) || (msg.enabled!==true && enabled.includes(id)))) {
       enabled=enabled.filter(x=>x!==id)
@@ -433,8 +449,10 @@ function createPluginHost() {
     get overlay(){return overlay}, get shown(){return visual?.shown||pose},
     pick:(point,event,defaults,check=boolean)=>core.choose(point,event,defaults,check).current,
     timing:(pose,ms)=>core.choose('pet.timing',{pose},{ms},(_,v)=>duration(v)).current.ms,
-    close(){ if (backupTimer) backup(); clearInterval(timer); timer=null; core.sync([]) }}
-  if (enabled.length) scan()
+    restored,
+    close(){ if (backupTimer) backup(); clearInterval(retryTimer); retryTimer=null; clearInterval(timer); timer=null; core.sync([]) }}
+  if (pluginsBlocked) sync()
+  else if (enabled.length) scan()
   return api
 }
 

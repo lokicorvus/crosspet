@@ -14,6 +14,10 @@ sys.path.insert(0, str(REPO / "tools"))
 import sync_ai_maps as maps  # noqa: E402
 
 HOOK = REPO / "integrations" / "crosspet-hook.py"
+# 手写的文件写成什么样都不能影响接入
+BROKEN = (None, "", "[]", '["gpt"]', "{", "3", '{"glm": 3, "": "gpt"}', "[" * 5000, '{"glm": "' + "x" * 300 + '"}',
+          '{"glm": "gpt", "pad": "' + "x" * 70000 + '"}',
+          *('{"glm": %s}' % json.dumps(cid) for cid in ("gpt/", "./gpt", "../characters/gpt", "GPT", "gpt.", "gpt\\", "current", "", "a\0b")))
 
 
 class AiMapsTests(unittest.TestCase):
@@ -67,8 +71,11 @@ class AiMapsTests(unittest.TestCase):
         self.assertEqual(self.fire("opencode", "glm-5-air", mine), "claude")   # 比内置规则先算
         self.assertEqual(self.fire("opencode", "glm-4.6", mine), "glm")
         self.assertEqual(self.fire("opencode", "qwen3-max", mine), "qwen")     # 指定的角色没装：照内置规则
-        for broken in (None, "", "[]", "{", '{"glm": 3, "": "gpt"}'):
-            self.assertEqual(self.fire("opencode", "glm-4.6", broken), "glm", broken)
+        # 中了好几条时字最长的算，和书写顺序无关；带 BOM 的也认
+        self.assertEqual(self.fire("opencode", "glm-5", '\ufeff{"5": "claude", "glm": "gpt"}'), "gpt")
+        for broken in BROKEN:
+            with self.subTest(broken=(broken or "")[:40]):
+                self.assertEqual(self.fire("opencode", "glm-4.0", broken), "glm")
 
 
 if __name__ == "__main__":

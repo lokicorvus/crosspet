@@ -28,10 +28,13 @@ def save_state(root: Path, text: str) -> None:
 
 
 def restore_code(root: Path) -> str:
+    """没有这个文件传 null；有但读不到传 false，网页就不会拿自己那份旧的盖掉它"""
     try:
-        return f"restorePlugins({json.dumps((root / STATE_FILE).read_text(encoding='utf-8'))})"
-    except (OSError, ValueError):
+        return f"restorePlugins({json.dumps((root / STATE_FILE).read_bytes().decode('utf-8', 'replace'))})"
+    except FileNotFoundError:
         return "restorePlugins(null)"
+    except OSError:
+        return "restorePlugins(false)"
 
 
 def handle_pet(app: Any, body: dict[str, Any], evaluate: Callable) -> bool:
@@ -43,6 +46,9 @@ def handle_pet(app: Any, body: dict[str, Any], evaluate: Callable) -> bool:
         disabled = (folder / ".disabled").exists()
         listing = [] if disabled else plugin_list(folder)
         app.js(f"setPlugins({json.dumps(listing)}, {json.dumps(app.version)}, {json.dumps(disabled)})")
+        return True
+    if body.get("pluginRestore") is True:
+        app.js(restore_code(app.root))
         return True
     if isinstance(body.get("pluginStore"), str):
         save_state(app.root, body["pluginStore"])

@@ -59,8 +59,11 @@ class HookModelHostTests(unittest.TestCase):
         card = self.read('claude-sessions.json')['s']
         self.assertEqual([r['event'] for r in card['recent']],
                          ['SubagentStart', 'SubagentStart', 'SubagentStop', 'PreCompact', 'PostCompact'])
-        self.assertTrue(all(set(r) == {'event', 'ts'} for r in card['recent']))
+        self.assertTrue(all(set(r) == {'event', 'ts', 'turn'} for r in card['recent']))
         self.assertNotIn('recent', self.read('claude-state.json'))   # 最后一条不是这类事件
+        self.assertNotIn('child', card)
+        self.fire('claude', {**base, 'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'agent_id': 'x'})
+        self.assertTrue(self.read('claude-state.json')['child'] and self.read('claude-sessions.json')['s']['child'])
         # 过了 5 秒的不再带着
         path = self.state / 'claude-sessions.json'
         known = json.loads(path.read_text())

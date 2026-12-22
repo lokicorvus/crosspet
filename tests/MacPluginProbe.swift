@@ -8,7 +8,7 @@ final class MacPluginProbe: NSObject, WKScriptMessageHandler {
     var app: App!
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let d = message.body as? [String: Any] else { return }
-        if message.name == "pet" && (d["scanPlugins"] != nil || d["userPluginView"] != nil || d["pluginUI"] != nil || d["pluginStore"] != nil) { app.handlePet(d) }
+        if message.name == "pet" && (d["scanPlugins"] != nil || d["userPluginView"] != nil || d["pluginUI"] != nil || d["pluginStore"] != nil || d["pluginRestore"] != nil) { app.handlePet(d) }
         if message.name == "settings" && d["cmd"] as? String == "userPlugins" { app.handleSettings(d) }
     }
     static func main() throws {
@@ -159,7 +159,7 @@ final class MacPluginProbe: NSObject, WKScriptMessageHandler {
         check(pet,"starts===3")
         _ = eval(pet,"pluginManager.core.request(pluginManager.core.get('demo'),'storage.set',{key:'keep',value:'2026-12-22T00:00:00Z'})")
         let saveBy = Date().addingTimeInterval(4)
-        while !(app.savedPluginState() ?? "").contains("keep") && Date() < saveBy { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
+        while !app.restorePluginsCode().contains("keep") && Date() < saveBy { RunLoop.main.run(until: Date().addingTimeInterval(0.05)) }
         try fm.removeItem(at: web)
         try fm.copyItem(at: URL(fileURLWithPath: fm.currentDirectoryPath).appendingPathComponent("app/web"), to: web)
         let cleanConfig = WKWebViewConfiguration()
@@ -170,7 +170,7 @@ final class MacPluginProbe: NSObject, WKScriptMessageHandler {
         check(updated,"typeof restorePlugins==='function' && typeof init==='function'")
         check(updated,"localStorage.length===0 || !localStorage.getItem('crosspet-enabled-plugins-v1')")
         app.web = updated
-        _ = eval(updated,"window.starts=0;window.stops=0;window.hits=0;restorePlugins(\(app.savedPluginState().map(app.quote) ?? "null"));init({characters:{gpt:{name:'GPT',poses:{idle:[''],pat:['']}}}})")
+        _ = eval(updated,"window.starts=0;window.stops=0;window.hits=0;\(app.restorePluginsCode());init({characters:{gpt:{name:'GPT',poses:{idle:[''],pat:['']}}}})")
         check(updated,"starts===1")
         check(updated,"pluginManager.core.get('demo').data.values.keep==='2026-12-22T00:00:00Z'")
         let gone = root.appendingPathComponent("gone.js")

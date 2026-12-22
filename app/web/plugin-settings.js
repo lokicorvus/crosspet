@@ -2,7 +2,7 @@
 function setUserPlugins(text) {
   const list = $('userPluginList')
   if (!list) return
-  const {disabled,rows}=JSON.parse(text)
+  const {disabled,blocked,rows}=JSON.parse(text)
   const {keyed,setText}=PluginFields
   const send=(op,extra={})=>post({cmd:'userPlugins',op,...extra})
   const el=(tag,cls='',text='')=>{
@@ -73,10 +73,13 @@ function setUserPlugins(text) {
     setText(part.rules,active?row.rules.join(' · '):'')
     if (active) setText(part.hits,row.trace.map(t=>t.point+' → '+t.fields.join(', ')).join(' · '))
   }
-  const entries=disabled?[{notice:'检测到 .disabled，已跳过所有本地插件。移走标记后点刷新。'}]:
+  const blockedText={unreadable:'插件的存档暂时读不到，先不运行插件，免得盖掉它。每隔几秒会再试一次。',
+    full:'插件的存档没能完整恢复，先不运行插件，免得盖掉它。每隔几秒会再试一次。',
+    newer:'插件的存档是更新版的 CrossPet 存的，这一版读不了，先不运行插件。更新 CrossPet 就能继续用，文件和数据都留着。'}
+  const entries=blocked?[{notice:blockedText[blocked]}]:disabled?[{notice:'检测到 .disabled，已跳过所有本地插件。移走标记后点刷新。'}]:
     !rows.length?[{notice:'还没有插件。在插件文件夹里新建 my-pet/plugin.js，保存后点刷新。'}]:rows
   keyed(list,entries,row=>row.notice?'notice':row.id+':'+(row.instance||0),makeEntry,paint)
-  $('userPluginStop').disabled=!rows.some(r=>r.enabled)
+  $('userPluginStop').disabled=!!blocked || !rows.some(r=>r.enabled)
   window.Lang?.apply()
 }
 

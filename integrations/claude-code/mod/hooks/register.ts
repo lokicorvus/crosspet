@@ -50,14 +50,21 @@ function modelRules(m: string): string | undefined {
   return undefined
 }
 // <<< model-map.json <<<
-// 用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则。更新不会动这个文件
+// 用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则；中了好几条时字最长的算。更新不会动这个文件
+// 手写的文件，写成什么样都不能影响接入：有问题就照内置规则。角色 id 要和 characters 里的文件夹名一字不差
 async function characterForModel($: EngineInterface, model: string): Promise<string | undefined> {
   const m = model.toLowerCase()
   try {
     const chars = await charactersDir($)
-    const mine = JSON.parse((await $.fs.read(chars.replace(/characters$/, 'model-characters.json'))).replace(/^\uFEFF/, ''))
-    for (const [key, cid] of Object.entries(mine)) {
-      if (key && m.includes(key.toLowerCase()) && typeof cid === 'string' && await $.fs.exists(`${chars}/${cid}/character.json`)) return cid
+    const text = await $.fs.read(chars.replace(/characters$/, 'model-characters.json'))
+    const mine: unknown = text.length <= 65536 ? JSON.parse(text.replace(/^\uFEFF/, '')) : null
+    if (mine && typeof mine === 'object' && !Array.isArray(mine)) {
+      const hits = Object.entries(mine).filter(([k, c]) => k && m.includes(k.toLowerCase()) && typeof c === 'string')
+        .sort(([a], [b]) => b.length - a.length || (a < b ? -1 : 1))
+      const folders = hits.length ? (await $.fs.list(chars)).map(f => f.name) : []
+      for (const [, cid] of hits) {
+        if (folders.includes(cid) && cid !== 'current' && !cid.includes('@') && await $.fs.exists(`${chars}/${cid}/character.json`)) return cid
+      }
     }
   } catch {}
   return modelRules(m)
@@ -142,28 +149,55 @@ async function clientOf($: EngineInterface): Promise<string> {
 
 // 写状态；同时按会话另外记一份 <角色>-sessions.json（{会话id: {pose, event, ts, client}}），
 // 同时开着好几个会话在干活时，桌宠演「手忙脚乱」，每个会话一张小卡片
-type State = { pose: string; event: string; tool: string; ts: number }
+type State = { pose: string; event: string; tool: string; ts: number; child?: boolean }
+// 最近 5 秒的压缩、子任务开始和结束，跟着会话卡一起写，免得连着来时后一条盖掉前一条（同 crosspet-hook.py 的 recent）
+type Phase = { event: string; ts: number }
+const recents = new Map<string, Phase[]>()
+function notePhase(sid: string, event: string, at: number): Phase {
+  const old = (recents.get(sid) ?? []).filter(r => at - r.ts < 5)
+  // 同一毫秒派出两个也要分得开
+  const phase = { event, ts: Math.max(at, (old.at(-1)?.ts ?? 0) + 0.001) }
+  recents.set(sid, [...old, phase].slice(-32))
+  return phase
+}
+// 会话卡整份读、整份写，排队来，免得并行的子任务互相盖掉
+let cardChain: Promise<void> = Promise.resolve()
+function writeCard($: EngineInterface, who: string, sid: string, card?: Record<string, unknown>): Promise<void> {
+  return cardChain = cardChain.then(async () => {
+    const file = `${await stateDir($)}/${who}-sessions.json`
+    let known: Record<string, Record<string, unknown>> = {}
+    try { known = JSON.parse(await $.fs.read(file)) } catch {}
+    const now = Date.now() / 1000
+    const next = { ...(card ?? known[sid]) }
+    if (typeof next.ts !== 'number') return   // 这个会话还没有卡片
+    delete next.recent
+    const recent = (recents.get(sid) ?? []).filter(r => now - r.ts < 5)
+    if (recent.length) next.recent = recent
+    known[sid] = next
+    for (const k of Object.keys(known)) if (now - Number(known[k].ts) > 600) delete known[k]
+    await $.fs.write(file, JSON.stringify(known))
+  }).catch(() => {})
+}
+// 子任务的开始和结束只记进会话卡给插件看，不改她的动作：派活时已经演过了，后台子任务做完时主对话可能早就停了
+async function noteSubagent($: EngineInterface, event: string): Promise<void> {
+  const sid = await $.session.id()
+  notePhase(sid, event, Date.now() / 1000)
+  await writeCard($, actors.get(sid) ?? ID, sid)
+}
 async function setState($: EngineInterface, state: State): Promise<void> {
   await write($, 'seen-claude-mod', Math.floor(Date.now() / 1000)).catch(() => {})   // 心跳：最近一次收到消息。写数字：write 会 JSON.stringify，传字符串会多一层引号（#44）
   let sid = ''
   try { sid = await $.session.id() } catch {}
   const who = actors.get(sid) ?? ID
   const client = await clientOf($)
-  const attributed = { ...state, originClient: client, source: "claude-mod", session: sid }
+  const phase = state.event === 'PreCompact' || state.event === 'PostCompact' ? notePhase(sid, state.event, state.ts) : undefined
+  const attributed = { ...state, originClient: client, source: "claude-mod", session: sid, ...(phase ? { recent: [phase] } : {}) }
   await write($, `${who}-state.json`, attributed)
   // 另外按客户端写一份 <角色>@<客户端>-state.json（多桌宠时额外那只读它）：不管桌宠开没开多桌宠都写，mod 不知道设置。
   // 主文件已经写好了，这份写不了就算了，不能因为它让 Claude 的事件报错
   await write($, `${who}@${client}-state.json`, { ...attributed, client }).catch(() => {})
   ledger($, state.event, state.tool, sid, 'shown', `${who} ${state.pose}`)   // 不等它写完：记录不该拖慢状态更新
-  try {
-    const file = `${await stateDir($)}/${who}-sessions.json`
-    let known: Record<string, { pose: string; event: string; ts: number; client?: string; source?: string }> = {}
-    try { known = JSON.parse(await $.fs.read(file)) } catch {}
-    known[sid] = { pose: state.pose, event: state.event, ts: state.ts, client, source: attributed.source }
-    const now = Date.now() / 1000
-    for (const k of Object.keys(known)) if (now - known[k].ts > 600) delete known[k]
-    await $.fs.write(file, JSON.stringify(known))
-  } catch {}
+  await writeCard($, who, sid, { pose: state.pose, event: state.event, ts: state.ts, client, source: attributed.source, ...(state.child ? { child: true } : {}) })
 }
 const BIG_JOB_TOOLS = 8
 
@@ -285,15 +319,17 @@ export const register: Register = on => {
 
   on('tool.call', async ($, e, next) => {
     tools += 1
-    await setState($, { pose: poseForTool(e.tool), event: 'PreToolUse', tool: e.tool, ts: Date.now() / 1000 })
+    const child = e.agentId ? { child: true } : {}
+    await setState($, { pose: poseForTool(e.tool), event: 'PreToolUse', tool: e.tool, ts: Date.now() / 1000, ...child })
     const r = await next(e)
     const failed = 'deny' in r && r.deny !== undefined ? true : r.isError === true
-    await setState($, { pose: failed ? 'oops' : 'thinking', event: 'PostToolUse', tool: e.tool, ts: Date.now() / 1000 })
+    await setState($, { pose: failed ? 'oops' : 'thinking', event: 'PostToolUse', tool: e.tool, ts: Date.now() / 1000, ...child })
     return r
   })
 
   on('turn.complete', async ($, e, next) => {
     const r = await next(e)
+    if (e.agentId) return r   // 子任务也会走到这：主对话还没完，不能演「做完了」、不能清工具数
     const pose =
       e.reason === 'answer' ? (tools >= BIG_JOB_TOOLS ? 'proud' : 'happy') : e.reason === 'aborted' ? 'surprised' : 'oops'
     tools = 0
@@ -310,12 +346,22 @@ export const register: Register = on => {
     return next(e)
   })
 
+  on('classic.SubagentStart', async ($, e, next) => {
+    await noteSubagent($, 'SubagentStart').catch(() => {})
+    return next(e)
+  })
+  on('classic.SubagentStop', async ($, e, next) => {
+    await noteSubagent($, 'SubagentStop').catch(() => {})
+    return next(e)
+  })
+
   // 压缩上下文（/compact 或自动）：只管主对话，后台预先压缩（precompute）和子任务的不算
   on('session.compact', async ($, e, next) => {
     const shown = (e.trigger === 'manual' || e.trigger === 'auto') && !e.agentId
     if (shown) await setState($, { pose: 'compact', event: 'PreCompact', tool: '', ts: Date.now() / 1000 })
     const r = await next(e)
     // 自动压缩发生在一轮中途，压完接着干活；手动 /compact 压完这一轮就结束了，后面不会再有 Stop，得自己收尾
+    if (shown && e.trigger === 'manual') notePhase(await $.session.id().catch(() => ''), 'PostCompact', Date.now() / 1000)
     if (shown) await setState($, e.trigger === 'manual'
       ? { pose: 'happy', event: 'Stop', tool: '', ts: Date.now() / 1000 }
       : { pose: 'thinking', event: 'PostCompact', tool: '', ts: Date.now() / 1000 })

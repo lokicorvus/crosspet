@@ -105,6 +105,16 @@ class CursorBridgeTest(unittest.TestCase):
             with self.subTest(model=model):
                 self.fire([], "afterAgentThought", conv=model, model=model)
                 self.assertEqual(self.read("cursor-host.json")["character"], want)
+        sys.path.insert(0, str(Path(__file__).parent))
+        from ai_maps_test import BROKEN
+        for i, broken in enumerate(b.replace('"glm"', '"opus"') for b in BROKEN if b is not None):
+            with self.subTest(broken=broken[:40]):
+                mine.write_text(broken, encoding="utf-8")
+                self.fire([], "afterAgentThought", conv=f"b{i}", model="claude-opus-4-0")
+                self.assertEqual(self.read("cursor-host.json")["character"], "claude")
+        mine.write_text('\ufeff{"4": "grok", "opus": "gpt"}', encoding="utf-8")
+        self.fire([], "afterAgentThought", conv="bom", model="claude-opus-4-0")
+        self.assertEqual(self.read("cursor-host.json")["character"], "gpt")
 
     def test_model_picks_character(self):
         self.install("claude", "gpt", "grok")
