@@ -113,6 +113,7 @@
     if (save) try { localStorage.setItem(KEY, next) } catch {}
     if (next === current) return
     current = next
+    if (typeof pluginManager !== "undefined") pluginManager?.language()
     const html = document.documentElement
     html.lang = { 'zh-Hant': 'zh-TW', en: 'en' }[next] || 'zh-CN'
     html.classList.toggle('en', next === 'en')

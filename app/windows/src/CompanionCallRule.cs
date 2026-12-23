@@ -5,7 +5,7 @@ namespace CrossPet
     /// 要和页面（app/web/index.html 里 toShell({ companionCall: … }) 的那几处，送礼在 playGift）、macOS（App+Companions.swift 的 companionCall）对齐：页面新加一种，这里和 macOS 都要加</summary>
     static class CompanionCallRule
     {
-        static readonly string[] Fns = { "celebrate", "chat", "answerRoll", "miniGift", "showPackGift" };
+        static readonly string[] Fns = { "celebrate", "chat", "answerRoll", "miniGift", "showPackGift", "pluginPeerCommand" };
 
         public static bool Allows(string fn) => fn != null && System.Array.IndexOf(Fns, fn) >= 0;
     }

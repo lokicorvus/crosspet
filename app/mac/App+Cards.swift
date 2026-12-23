@@ -1,5 +1,23 @@
 import Cocoa
 import WebKit
+import UniformTypeIdentifiers
+
+// macOS 上 WKWebView 没有这个代理时，点文件输入框等同于取消。张数上限和拖放共用网页校验。
+extension App: WKUIDelegate {
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
+        guard webView === cardsWeb, frame.isMainFrame, let window = cardsWindow,
+              webView.url?.standardizedFileURL == root.appendingPathComponent("web/cards.html").standardizedFileURL
+        else { completionHandler(nil); return }
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.png, .jpeg, .webP]
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = parameters.allowsMultipleSelection
+        panel.beginSheetModal(for: window) { response in
+            completionHandler(response == .OK ? panel.urls : nil)
+        }
+    }
+}
 
 /// 卡册：右键「卡册」打开 web/cards.html（领包、开包、图鉴）。判断全在网页（cards-rules / cards-store / cards-view.js），
 /// 这里只开窗口、把装好的弹包（数据目录 cards/<弹>/cards.json）交给页面、存备份 cards.json，照页面的消息取弹包索引、下弹包、转进度。
@@ -50,6 +68,10 @@ extension App {
         let sets = cardSets()
         var payload: [String: Any] = ["sets": sets, "installed": cardsInstalled(sets), "app": currentVersion,
                                       "spriteBase": "../", "names": displayNames, "lang": Lang.current, "test": cardsTest]
+        // 仅本机联调启动器传入临时配对信息，飞书凭据不进桌宠。
+        if !cardsTest, let local = ProcessInfo.processInfo.environment["CROSSPET_COMMUNITY_LOCAL"] {
+            payload["communityLocal"] = local
+        }
         if let id = currentId {
             if let accent = accents[id] { payload["accent"] = accent }
         }
@@ -118,6 +140,7 @@ extension App {
         w.minSize = NSSize(width: 720, height: 520)
         w.center()
         let v = WKWebView(frame: w.contentView!.bounds, configuration: config)
+        v.uiDelegate = self
         v.autoresizingMask = [.width, .height]
         // 卡册一直是深色：窗口、标题栏、网页还没画出来时的底都是 cards.html 的底色 #15131a，打开不闪白
         let night = NSColor(srgbRed: 0x15 / 255.0, green: 0x13 / 255.0, blue: 0x1a / 255.0, alpha: 1)

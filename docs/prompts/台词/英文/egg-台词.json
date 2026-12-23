@@ -449,5 +449,49 @@
   },
   "egg-deepseek-orbit · escape：得手走人（每句 60）": {
     "摸鱼大成功！踩着悬浮秤，滑去干饭！": "Nailed it! Hoverboarding off for rice!"
+  },
+  "egg-deepseek-santa · pop：溜进来（每句 60）": {
+    "（挂胡子）鱼鳍耳朵怎么挂不住呀……": "*hooks beard* Why won't this stay on my fin ears...",
+    "帽子歪点更有派头，绝对天衣无缝！": "Tilted hat looks cooler! Totally foolproof!"
+  },
+  "egg-deepseek-santa · pretend：装样子（每句 60）": {
+    "咳咳！圣诞老人到啦，夜宵放哪了？": "Ahem! Santa's here! Where's the midnight snack?",
+    "（偷瞄）这大白胡子，你肯定信了吧？": "*peeks* With this big white beard, you buy it, right?",
+    "别看尾巴！圣诞老人养条鲸鱼很正常！": "Ignore the tail! Santa can totally keep a whale!",
+    "嘘，快把那碗白米饭端出来犒劳我！": "Shh, bring out that bowl of white rice for me!"
+  },
+  "egg-deepseek-santa · caught：被发现（每句 60）": {
+    "哇！胡子掉了！我只是来代班的！": "Whoa! My beard fell! I'm just covering his shift!",
+    "脸上不是饭粒！这碗饭我帮着试毒呢！": "Not rice on my face! I'm just taste-testing it!"
+  },
+  "egg-deepseek-santa · bye：被发现后走（每句 60）": {
+    "嘿嘿，帽子胡子都还你，夜宵能留给我吗？": "Hehe, take the hat and beard back... can I keep the snack?",
+    "真圣诞老人还在天上飞呢，先溜啦！": "The real Santa's still up in the sky! Gotta run!"
+  },
+  "egg-deepseek-santa · escape：得手走人（每句 60）": {
+    "（踮脚）嘿嘿，白米饭到手，完美撤退！": "*tiptoes* Hehe, white rice secured! Clean getaway!",
+    "嘘，趁没人发现先开饭，应该没忘带啥吧？": "Shh, chow time! Wait... I didn't forget anything, right?"
+  },
+  "egg-glm-heist · pop：溜进来（每句 60）": {
+    "嘘——免费进货的好机会，可不能声张呢～": "Shh... free restock? Let's keep this quiet~",
+    "（踮脚）主人不在，这袋子先由我照看吧？": "*tiptoes* Owner's out... I'll watch this sack for her?"
+  },
+  "egg-glm-heist · pretend：装样子（每句 60）": {
+    "嗯哼，好心代为保管，不收保管费哦～": "Mm-hm, just safekeeping it. No storage fee~",
+    "身后？那只是鲸鱼抱枕，别多问嘛～": "Behind me? Just a whale plushie, don't ask~",
+    "尾巴毛蓬松点很正常呀，才没藏礼盒呢～": "A fluffy tail is totally normal. No gifts in here~",
+    "不要钱的礼盒拿来当会员赠品，血赚呀～": "Free boxes for VIP perks? Pure profit~"
+  },
+  "egg-glm-heist · caught：被发现（每句 60）": {
+    "（炸毛）哎呀，礼盒怎么自己掉了？": "*fur puffs up* Oh my, how did that box fall out?",
+    "你看我双手空空，真不是顺手牵羊嘛！": "See, empty hands! I wasn't swiping a thing!"
+  },
+  "egg-glm-heist · bye：被发现后走（每句 60）": {
+    "袋子原封不动还回去啦，多谢这盒圣诞礼～": "Sack returned intact! Thanks for the Christmas gift~",
+    "（脸红）真白送我一份呀，真不好意思…": "*blushes* Giving me one for free? How embarrassing..."
+  },
+  "egg-glm-heist · escape：得手走人（每句 60）": {
+    "嗯哼，袋子先借走啦，会员积分加倍哦～": "Mm-hm, borrowing the sack! Double VIP points for you~",
+    "多谢款待，回头再来光顾这位小鲸鱼哟～": "Much obliged! I'll drop by the little whale's again~"
   }
 }

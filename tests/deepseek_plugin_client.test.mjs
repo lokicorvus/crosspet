@@ -51,6 +51,9 @@ test('一轮事件后：会话条目带 client: deepseek，另写 deepseek@deeps
   assert.equal(extra.pose, 'happy')
   // 主文件只看不带 client：连续几次主文件写入本来就不排队（插件原有行为，这里不改），最后落盘的不一定是 Stop
   const main = await h.until('deepseek-state.json', (v) => v !== undefined)
+  assert.equal(main.source,'deepseek')
+  assert.equal(main.originClient,extra.client)
+  assert.equal(sessions['ds-1'].source,main.source)
   assert.ok(!('client' in main), JSON.stringify(main))
 })
 

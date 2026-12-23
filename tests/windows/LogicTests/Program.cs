@@ -11,6 +11,30 @@ static class Program
     static void Check(string name, bool ok) { Console.WriteLine((ok ? "PASS " : "FAIL ") + name); if (!ok) fails++; }
 
     // 商店版 AI 写的状态被系统转进它的私有目录：抄回真目录
+    /// <summary>插件备份：没有和读不到要分开说，不然网页会拿旧的盖掉它</summary>
+    static void PluginStateTests()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "crosspet-plugin-state-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(dir);
+        try
+        {
+            var file = Path.Combine(dir, "plugins-state.json");
+            Check("插件备份：没有文件不算读失败", PluginState.Read(file, out var failed) == null && !failed);
+            Check("插件备份：数据目录还没有也不算读失败", PluginState.Read(Path.Combine(dir, "x", "y.json"), out failed) == null && !failed);
+            var text = "{\"v\":1,\"n\":\"台词 🐳 2026-12-22T00:00:00Z /Date(1)/\"}";
+            PluginState.Write(file, "old");
+            PluginState.Write(file, text);
+            Check("插件备份：盖着写、原样读回", PluginState.Read(file, out failed) == text && !failed && !File.Exists(file + ".tmp"));
+            using (new FileStream(file, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                Check("插件备份：被占着时说读不到", PluginState.Read(file, out failed) == null && failed);
+            File.WriteAllText(file, "abc");
+            Check("插件信任：摘要是小写 SHA-256", PluginState.Hash(file) == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+            File.WriteAllText(file, text);
+            Check("插件备份：放开后又能读", PluginState.Read(file, out failed) == text && !failed);
+        }
+        finally { Directory.Delete(dir, true); }
+    }
+
     static void PackagedStateTests()
     {
         var local = Path.Combine(Path.GetTempPath(), "crosspet-packaged-" + Guid.NewGuid().ToString("N"));
@@ -70,6 +94,7 @@ static class Program
             .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
         Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
             && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        PluginStateTests();
         PackagedStateTests();
         Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
@@ -121,6 +146,19 @@ static class Program
         Check("空的文件名", !SpritePath.TryResolve(root, "/characters/claude/", out file, out mime));
         Check("结尾是点", !SpritePath.TryResolve(root, "/characters/claude./idle.webp", out file, out mime));
         Check("控制字符", !SpritePath.TryResolve(root, "/characters/claude/a%00.webp", out file, out mime));
+        var plugins = Path.Combine(Path.GetTempPath(), "crosspet-sprite-test", "plugins");
+        var script = new Uri("https://crosspet.data" + SpritePath.PluginUrlPath("my plugin") + "?v=123-45");
+        Check("插件脚本带版本号", SpritePath.TryResolvePlugin(plugins, script.AbsolutePath, out file, out mime)
+            && file == Path.GetFullPath(Path.Combine(plugins, "my plugin", "plugin.js")) && mime == "text/javascript");
+        Check("插件目录是 ..", !SpritePath.TryResolvePlugin(plugins, "/plugins/%2E%2E/plugin.js", out file, out mime));
+        Check("插件里别的文件不给", !SpritePath.TryResolvePlugin(plugins, "/plugins/a/config.json", out file, out mime));
+        Check("插件多一层目录不给", !SpritePath.TryResolvePlugin(plugins, "/plugins/a/b/plugin.js", out file, out mime));
+        Check("插件编码的斜杠", !SpritePath.TryResolvePlugin(plugins, "/plugins/..%2F..%2Fx/plugin.js", out file, out mime));
+        Check("立绘路径不当插件", !SpritePath.TryResolvePlugin(plugins, "/characters/claude/plugin.js", out file, out mime));
+        Check("插件路径不当立绘", !SpritePath.TryResolve(root, "/plugins/a/plugin.js", out file, out mime));
+        Check("插件资源", SpritePath.TryResolvePlugin(plugins, "/plugins/demo/assets/icon.png", out file, out mime) && mime == "image/png");
+        Check("资源不能越界", !SpritePath.TryResolvePlugin(plugins, "/plugins/demo/assets/..%2Fsecret.png", out file, out mime));
+        Check("资源不加载脚本", !SpritePath.TryResolvePlugin(plugins, "/plugins/demo/assets/other.js", out file, out mime));
 
         // 卡册的卡图：https://crosspet.data/cards/<弹>/(img|thumb)/<名>.webp → 数据目录 cards/ 里的文件
         var dataRoot = Path.Combine(Path.GetTempPath(), "crosspet-card-test");
@@ -404,6 +442,9 @@ static class Program
         Check("缩放：#28 的 200% 下 195×271 是 0.75 倍，不冒充重复 DPI 的 0.5 倍", ZoomCheck.Off(260, 362, 195, 271, 195, 271)
             && ZoomCheck.Fix(260, 362, 195, 271, 2, 1) == null);
 
+        Check("回到右下角：只清集合来的位置和贴边（#111）", string.Join(",", CompanionPlace.GatherSpotKeys(new[]
+            { "position", "dock", "origin-kimi@gather", "dock-kimi@gather", "origin-claude@claude-desktop", "dock-gpt@codex", "names" })) == "origin-kimi@gather,dock-kimi@gather");
+
         // 多桌宠：额外那几只第一次出现放在哪（CompanionPlace.Slots，物理像素、y 向下；规则同 macOS 的 companionSlots，
         // 那边测试 tests/companion_place_probe.sh）。都要整个在可见区里、两两不重叠、不压着主桌宠
         // bodies：只比去掉顶上气泡空白的那部分（屏幕放不下整窗口时允许压着气泡空白）
@@ -626,6 +667,79 @@ static class Program
         AgyServiceTests.Run(Check, text => Js(JsonDocument.Parse(text).RootElement));
         PetPollingTests.Run(Check);
         PackTests.Run(Check);
+        CardFolderTests.Run(Check);
+
+        // DeepSeek Harness Web（dsh web）：零硬编码端口、本机反代 clientUrl、多实例选择、安全校验、标题兜底与 ClientSnapshot.AddWeb
+        {
+            Dictionary<string, object> D(string json) => (Dictionary<string, object>)Js(JsonDocument.Parse(json).RootElement);
+            Func<int, double, bool> alive = (pid, started) => (pid == 101 && (started == 0 || Math.Abs(started - 1800) <= 15))
+                || (pid == 202 && (started == 0 || Math.Abs(started - 1900) <= 15));
+            const double now = 2000.0;
+            Check("WebApps：安全 URL 仅放行无 userinfo 的 http(s) 并剥离 query/hash",
+                WebApps.SafeHttpUrl("http://127.0.0.1:8877/ui/?token=abc#x") == "http://127.0.0.1:8877/ui/"
+                && WebApps.SafeHttpUrl("https://dsh.example:8443") == "https://dsh.example:8443/"
+                && WebApps.SafeHttpUrl("http://u:p@127.0.0.1:8877/") == null
+                && WebApps.SafeHttpUrl("file:///C:/Windows/win.ini") == null
+                && WebApps.SafeHttpUrl("javascript:alert(1)") == null);
+            var focus = D("{\"instances\":{\"101\":{\"url\":\"http://127.0.0.1:3080/\",\"focused\":false,\"startedAt\":1800,\"ts\":1999,\"title\":\"DeepSeek Harness\"},\"202\":{\"url\":\"http://127.0.0.1:7935/\",\"clientUrl\":\"http://127.0.0.1:8877/\",\"focused\":true,\"startedAt\":1900,\"ts\":1990,\"title\":\"DeepSeek Harness\"},\"999\":{\"url\":\"http://127.0.0.1:9999/\",\"focused\":true,\"ts\":2000}}}");
+            var picked = WebApps.Pick(focus, null, now, alive);
+            Check("WebApps：跳过已退出 PID，优先选新鲜聚焦实例，反代时优先取回环 clientUrl",
+                picked.HasValue && picked.Value.Pid == 202 && picked.Value.LaunchUrl == "http://127.0.0.1:8877/");
+            var reusedPid = D("{\"surface\":\"web\",\"pid\":101,\"startedAt\":500,\"url\":\"http://127.0.0.1:3080/\",\"ts\":1999}");
+            Check("WebApps：startedAt 不匹配（Windows PID 复用）时判定失效",
+                !WebApps.Pick(null, reusedPid, now, alive).HasValue);
+            var hostOnly = D("{\"surface\":\"web\",\"pid\":101,\"startedAt\":1805,\"url\":\"http://127.0.0.1:54321/?token=secret\",\"title\":\"DeepSeek Harness\",\"ts\":1900}");
+            var fromHost = WebApps.Pick(null, hostOnly, now, alive);
+            Check("WebApps：仅有 host.json 时也能兜底任意动态端口并脱敏",
+                fromHost.HasValue && fromHost.Value.Pid == 101 && !fromHost.Value.IsFreshFocused(now) && fromHost.Value.LaunchUrl == "http://127.0.0.1:54321/");
+            Check("WebApps：标题识别支持对话后缀、Edge 多标签计数与零宽空格，同时排除教程视频/文章/GitHub 页面",
+                WebApps.MatchesWindowTitle("DeepSeek Harness", "DeepSeek Harness")
+                && WebApps.MatchesWindowTitle("DeepSeek Harness - Microsoft Edge", "DeepSeek Harness")
+                && WebApps.MatchesWindowTitle("DeepSeek Harness - 个人 - Microsoft Edge", "DeepSeek Harness")
+                && WebApps.MatchesWindowTitle("DeepSeek Harness — Mozilla Firefox", "DeepSeek Harness")
+                && WebApps.MatchWindowTitleRank("项目代码审计 — DeepSeek Harness 和另外 5 个页面 - Work - Microsoft\u200B Edge", "项目代码审计 — DeepSeek Harness") == 0
+                && WebApps.MatchWindowTitleRank("项目代码审计 — DeepSeek Harness and 3 more pages - Work - Microsoft Edge", "DeepSeek Harness") == 1
+                && WebApps.MatchWindowTitleRank("新对话 — DeepSeek Harness - Google Chrome", "项目代码审计 — DeepSeek Harness") == 1
+                && !WebApps.MatchesWindowTitle("DeepSeek Harness 教程 - bilibili - Microsoft Edge", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("某篇文章 - DeepSeek Harness - 知乎 - Microsoft Edge", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("GitHub - deepseek-ai/deepseek-harness: DeepSeek Harness", "DeepSeek Harness")
+                && !WebApps.MatchesWindowTitle("如何安装 DeepSeek Harness - 知乎", "DeepSeek Harness"));
+            Check("WebApps：UIA 标签栏名称匹配自动剥离内存/静音/睡眠状态并区分精确与通用优先级，拒绝教程标签",
+                WebApps.MatchTabTitleRank("项目代码审计 — DeepSeek Harness - 内存使用量 - 42.5 MB", "项目代码审计 — DeepSeek Harness") == 0
+                && WebApps.MatchTabTitleRank("新对话 — DeepSeek Harness - Memory usage - 64 MB", "项目代码审计 — DeepSeek Harness") == 1
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - 声音已静音", "项目代码审计 — DeepSeek Harness") == 1
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - メモリ使用量 - 38.2 MB", "DeepSeek Harness") == 0
+                && WebApps.MatchTabTitleRank("DeepSeek Harness - 完整教程", "DeepSeek Harness") == int.MaxValue
+                && WebApps.MatchTabTitleRank("哔哩哔哩 - 内存使用量 - 37.5 MB", "DeepSeek Harness") == int.MaxValue);
+            Check("WebApps：非浏览器进程永不命中；普通网页标题且未聚焦不命中；标题命中或聚焦命中",
+                !WebApps.MatchesForeground("notepad.exe", "DeepSeek Harness", picked, now)
+                && !WebApps.MatchesForeground("msedge.exe", "GitHub - Microsoft Edge", fromHost, now)
+                && !WebApps.MatchesForeground("msedge.exe", "DeepSeek Harness 教程 - bilibili", fromHost, now)
+                && WebApps.MatchesForeground("msedge.exe", "DeepSeek Harness - Microsoft Edge", fromHost, now)
+                && WebApps.MatchesForeground("chrome.exe", "新标签页", picked, now));
+            Check("WebApps：点击唤起归属判断不误伤其他桌面客户端",
+                WebApps.ShouldActivateDeepSeekWeb("qwen", "deepseek", "qwen", false)
+                && !WebApps.ShouldActivateDeepSeekWeb("claude", "claude-desktop", "claude", true)
+                && WebApps.ShouldActivateDeepSeekWeb("deepseek", null, "deepseek", true)
+                && WebApps.ShouldActivateDeepSeekWeb("qwen", null, "qwen", false)
+                && !WebApps.ShouldActivateDeepSeekWeb("claude", null, "claude", true));
+            Check("WebApps：开始菜单快捷方式匹配 npx/dsh web 启动器并拒绝浏览器 PWA 与安装/卸载程序",
+                WebApps.MatchLauncherRank("Deepseek-Harness", @"H:\nodejs\npx.cmd", "--verbose @deepseek-ai/dsh web", "Microsoft.AutoGenerated.{123}") == 0
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Users\u\AppData\Roaming\npm\dsh.cmd", "--profile web --port 8877", "id-2") == 0
+                && WebApps.MatchLauncherRank("DeepSeek-Harness", @"H:\scripts\start-dsh.bat", "", "id-3") == 1
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe", "--app=http://127.0.0.1:3080", "id-4") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Users\u\AppData\Local\Programs\DeepSeek Harness\DeepSeek Harness.exe", "", "id-8") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness Uninstall", @"H:\dsh\unins000.exe", "", "id-5") == int.MaxValue
+                && WebApps.MatchLauncherRank("DeepSeek Harness", @"C:\Windows\System32\cmd.exe", "/c echo hi", "id-6") == int.MaxValue
+                && WebApps.MatchLauncherRank("Other App", @"H:\nodejs\npx.cmd", "@deepseek-ai/dsh web", "id-7") == int.MaxValue);
+            var snap = new ClientSnapshot();
+            snap.AddWeb("deepseek", 0);
+            snap.AddWeb("deepseek", 4242);
+            Check("ClientSnapshot.AddWeb：存活 Web PID 计入 Present/Running/Desktops 并生成配对键",
+                snap.Present.Contains("deepseek") && snap.Running.Contains("deepseek")
+                && snap.Desktops.Contains(4242) && snap.Desktops.Count == 1
+                && snap.Keys(new List<string> { "deepseek", "claude" }).SequenceEqual(new[] { "claude@deepseek", "deepseek@deepseek" }));
+        }
 
         Console.WriteLine(fails == 0 ? "全部通过" : $"{fails} 项失败");
         return fails == 0 ? 0 : 1;

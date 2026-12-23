@@ -1,0 +1,30 @@
+{
+ "about": "GLM · 礼物失窃案，登场时让人一眼看清她要偷的礼物袋。",
+ "items": [
+  {
+   "char": "egg-glm-heist",
+   "pose": "pop",
+   "notes": [
+    "这张没画出要偷什么。"
+   ],
+   "state": "已导入",
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "references": [
+    {
+     "path": "art/任务/2026-12-22-圣诞两套-访客彩蛋/成品/egg-glm-heist__pop__v1.png"
+    },
+    {
+     "path": "characters/deepseek-gift/idle.webp"
+    }
+   ],
+   "pick": 2
+  }
+ ]
+}

@@ -117,6 +117,12 @@ if let i = CommandLine.arguments.firstIndex(of: "--companion-place-probe") {
     exit(0)
 }
 
+// 测试用：「回到右下角」会清掉给的这些设置里的哪几个，每行一个（tests/companion_place_probe.sh）
+if let i = CommandLine.arguments.firstIndex(of: "--gather-spots-probe") {
+    for key in App.gatherSpotKeys(CommandLine.arguments.dropFirst(i + 1)) { print(key) }
+    exit(0)
+}
+
 // 测试用：一只一只放（companionOrigin 的纯计算），参数同上，第 5 个是这一轮一共几只；后面每两个数是第几只记过的位置（-1 -1 = 没记过）
 if let i = CommandLine.arguments.firstIndex(of: "--companion-seq-probe") {
     let n = CommandLine.arguments.dropFirst(i + 1).compactMap { Double($0) }.map { CGFloat($0) }

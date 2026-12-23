@@ -384,28 +384,71 @@ def codex(install: bool) -> None:
 
 # ---- DeepSeek Harness（插件）----
 DSH_BLOCK_START = "# ── CrossPet 桌宠（integrations/deepseek）"
+DSH_PLUGIN_NAME = "@local/dsh-plugin-crosspet"
+DSH_PLUGIN_DIR = SUPPORT / "dsh-plugin-crosspet"
+
+
+def dsh_homes() -> list:
+    if os.environ.get("DSH_HOME"):
+        return [Path(os.environ["DSH_HOME"])]  # 设了就只认它
+    homes = [HOME / ".dsh"]
+    if os.name == "nt" and os.environ.get("APPDATA"):
+        homes.append(Path(os.environ["APPDATA"]) / "dsh-desktop/harness")
+    return homes
+
+
+def dsh_uses_bundles(pkg: dict) -> bool:
+    dsh = pkg.get("dsh") if isinstance(pkg, dict) else None
+    prof = dsh.get("profile") if isinstance(dsh, dict) else None
+    return isinstance(prof, dict) and isinstance(prof.get("bundles"), list)
+
+
+def dsh_profile_mode(profile: Path) -> str:
+    """返回该 profile 的 CrossPet 接入方式：'bundle' / 'patch' / ''。"""
+    try:
+        pkg = load_json(profile / "package.json")
+        if dsh_uses_bundles(pkg) and DSH_PLUGIN_NAME in pkg["dsh"]["profile"]["bundles"]:
+            return "bundle"
+    except Exception:
+        pass
+    try:
+        patch = profile / "cordis.patch.yml"
+        if patch.exists() and DSH_BLOCK_START in patch.read_text(encoding="utf-8"):
+            return "patch"
+    except OSError:
+        pass
+    return ""
+
+
+def dsh_is_installed(profile: Path) -> bool:
+    return bool(dsh_profile_mode(profile))
+
+
+def _discover_dsh_profiles() -> list:
+    profiles = []
+    seen = set()
+    for home in dsh_homes():
+        try:
+            for p in (home / "profiles").iterdir():
+                if (p.is_dir() and not p.name.startswith(".") and p.name != "node_modules"
+                        and ((p / "package.json").exists() or (p / "cordis.patch.yml").exists())):
+                    key = str(p.resolve()).lower() if os.name == "nt" else str(p.resolve())
+                    if key not in seen:
+                        seen.add(key)
+                        profiles.append(p)
+        except OSError:
+            pass
+    return profiles
 
 
 def dsh_profile() -> Path:
-    """DeepSeek Harness 当前的 profile 目录。home 和 profile 名都可能不一样（有的机器只有 profiles/web），
-    所以不写死：DSH_PROFILE_DIR / DSH_PROFILE 环境变量优先；否则先找已经接入过 CrossPet 的，
-    再找 desktop，再取最近改过的那个。一个都没有时返回默认位置（用来提示）"""
+    """DeepSeek Harness 主 profile 目录（向后兼容旧调用；多 profile 请用 dsh_profiles）。
+    DSH_PROFILE_DIR / DSH_PROFILE 环境变量优先；否则先找已经接入过 CrossPet 的，
+    再找 desktop，再找 web，再取最近改过的那个。一个都没有时返回默认位置（用来提示）"""
     if os.environ.get("DSH_PROFILE_DIR"):
         return Path(os.environ["DSH_PROFILE_DIR"])
-    if os.environ.get("DSH_HOME"):
-        homes = [Path(os.environ["DSH_HOME"])]  # 设了就只认它
-    else:
-        homes = [HOME / ".dsh"]
-        if os.name == "nt" and os.environ.get("APPDATA"):
-            homes.append(Path(os.environ["APPDATA"]) / "dsh-desktop/harness")
-    profiles = []
-    for home in homes:
-        try:
-            profiles += [p for p in (home / "profiles").iterdir()
-                         if p.is_dir() and not p.name.startswith(".") and p.name != "node_modules"
-                         and ((p / "package.json").exists() or (p / "cordis.patch.yml").exists())]
-        except OSError:
-            pass
+    homes = dsh_homes()
+    profiles = _discover_dsh_profiles()
     if not profiles:
         return homes[0] / "profiles/desktop"
     wanted = os.environ.get("DSH_PROFILE")
@@ -413,22 +456,41 @@ def dsh_profile() -> Path:
         if wanted and p.name == wanted:
             return p
 
-    def ours(p: Path) -> bool:
-        try:
-            return DSH_BLOCK_START in (p / "cordis.patch.yml").read_text(encoding="utf-8")
-        except OSError:
-            return False
-
     def mtime(p: Path) -> float:
         return max((f.stat().st_mtime for f in (p / "cordis.patch.yml", p / "package.json") if f.exists()), default=0)
 
-    return (next((p for p in profiles if ours(p)), None) or next((p for p in profiles if p.name == "desktop"), None)
+    return (next((p for p in profiles if dsh_is_installed(p)), None)
+            or next((p for p in profiles if p.name == "desktop"), None)
+            or next((p for p in profiles if p.name == "web"), None)
             or max(profiles, key=mtime))
 
 
 DSH_PROFILE = dsh_profile()
-DSH_PLUGIN_NAME = "@local/dsh-plugin-crosspet"
-DSH_PLUGIN_DIR = SUPPORT / "dsh-plugin-crosspet"
+_INITIAL_DSH_PROFILE = DSH_PROFILE
+
+
+def dsh_profiles() -> list:
+    """返回本次应操作的 DeepSeek Harness profile 列表（同时兼容 desktop 与 web）。"""
+    if os.environ.get("DSH_PROFILE_DIR"):
+        return [Path(os.environ["DSH_PROFILE_DIR"])]
+    if DSH_PROFILE != _INITIAL_DSH_PROFILE:
+        return [DSH_PROFILE]
+    profiles = _discover_dsh_profiles()
+    wanted = os.environ.get("DSH_PROFILE")
+    if wanted:
+        matched = [p for p in profiles if p.name == wanted]
+        return matched if matched else [dsh_homes()[0] / "profiles" / wanted]
+    if not profiles:
+        return [dsh_homes()[0] / "profiles/desktop"]
+    selected = [p for p in profiles if p.name in ("desktop", "web") or dsh_is_installed(p)]
+    if not selected:
+        selected = [max(profiles, key=lambda p: max((f.stat().st_mtime for f in (p / "cordis.patch.yml", p / "package.json") if f.exists()), default=0))]
+    order = {"desktop": 0, "web": 1}
+    return sorted(selected, key=lambda p: (order.get(p.name, 2), str(p)))
+
+
+def has_deepseek() -> bool:
+    return any(dsh_is_installed(p) for p in dsh_profiles())
 DSH_BLOCK_END = "# ── CrossPet 结束 ──"
 DSH_BLOCK = f"""
 {DSH_BLOCK_START} ──
@@ -535,7 +597,7 @@ def dsh_key(unit: str) -> tuple:
     return ("id", head, m.group(1)) if m else ("text", " ".join(unit.split()))
 
 
-def dsh_restore(patch: str, patch_path: Path) -> str:
+def dsh_restore(patch: str, patch_path: Path, mark_done: bool = True) -> str:
     """一次性找回：1.3.0 及以前的接入工具按注释区间整段删，把夹在我们两行注释中间的服务商配置删掉了。
     当时改文件前都备份过：从备份里找出被夹在中间的条目，现在文件里没有的（按 id 比对）补回去。只做一次，
     免得以后用户自己删掉的又被加回来"""
@@ -560,12 +622,31 @@ def dsh_restore(patch: str, patch_path: Path) -> str:
     if restored:
         patch = (patch.rstrip("\n") + "\n" if patch.strip() else "") + "\n".join(restored) + "\n"
         print(f"  已从备份找回 {len(restored)} 条被旧版接入工具误删的配置（比如第三方服务商）")
+    if mark_done:
+        _mark_dsh_restored()
+    return patch
+
+
+def _mark_dsh_restored() -> None:
     try:
         DSH_RESTORED.parent.mkdir(parents=True, exist_ok=True)
         DSH_RESTORED.write_text(time.strftime("%Y-%m-%d %H:%M:%S"), encoding="utf-8")
     except OSError:
         pass
-    return patch
+
+
+def dsh_ensure_yaml_array(text: str) -> str:
+    """dsh 0.3.x 要求 cordis.patch.yml 必须是顶层 YAML 数组；空文件或纯注释会导致启动报错。"""
+    if any(line.strip() and not line.lstrip().startswith("#") for line in text.splitlines()):
+        return text
+    return (text.rstrip("\n") + "\n[]\n") if text.strip() else "[]\n"
+
+
+def dsh_drop_empty_array(text: str) -> str:
+    """Harness 新建的 cordis.patch.yml 里有一行 []（空列表）。后面再加条目时要先去掉它，不然整个文件读不了，Harness 启动不了"""
+    if [l.strip() for l in text.splitlines() if l.strip() and not l.lstrip().startswith("#")] != ["[]"]:
+        return text
+    return "\n".join(l for l in text.splitlines() if l.strip() != "[]").rstrip("\n") + "\n"
 
 
 def make_link(link: Path, target: Path) -> None:
@@ -604,55 +685,110 @@ def valid_version(v: str) -> bool:
     return bool(re.match(SEMVER, v or ""))
 
 
+def _sync_dsh_plugin_files() -> None:
+    if DSH_PLUGIN_DIR.exists():
+        shutil.rmtree(DSH_PLUGIN_DIR)
+    shutil.copytree(REPO / "integrations/deepseek/dsh-plugin-crosspet", DSH_PLUGIN_DIR)
+    # Harness 的插件列表显示 package.json 里的版本：跟插件代码里的 PLUGIN_VERSION 保持一致
+    try:
+        ver = re.search(r'PLUGIN_VERSION = "([^"]+)"', (DSH_PLUGIN_DIR / "lib/index.js").read_text(encoding="utf-8")).group(1)
+        pj = load_json(DSH_PLUGIN_DIR / "package.json")
+        if valid_version(ver):   # 不合法就不写，留着随包 package.json 里的（测试保证两边一致）
+            pj["version"] = ver
+            save_json(DSH_PLUGIN_DIR / "package.json", pj)
+    except Exception:
+        pass
+
+
 def deepseek(install: bool) -> None:
-    if not DSH_PROFILE.exists():
-        print(f"  没找到 {DSH_PROFILE}，请先打开一次 DeepSeek Harness 桌面版"
+    candidates = dsh_profiles()
+    existing = [p for p in candidates if p.exists()]
+    if not existing:
+        print(f"  没找到 {candidates[0]}，请先打开一次 DeepSeek Harness 桌面版或运行一次 dsh web"
               "（如果 Harness 装在别处，可以用环境变量 DSH_PROFILE_DIR 指定 profile 目录）")
         return
-    pkg_path = DSH_PROFILE / "package.json"
-    patch_path = DSH_PROFILE / "cordis.patch.yml"
-    link = DSH_PROFILE / "node_modules/@local/dsh-plugin-crosspet"
-    pkg = load_json(pkg_path)
-    deps = pkg.setdefault("dependencies", {})
-    patch = patch_path.read_text(encoding="utf-8") if patch_path.exists() else ""
-    extra = dsh_item_extra(patch)   # 用户在我们这一项里加的配置（officialProviders 等），重写时带回去
-    patch = dsh_restore(dsh_strip(patch), patch_path)   # 先去掉旧的那几行（只去我们自己的）；找回要赶在下面备份删掉老备份之前
     if install:
-        if DSH_PLUGIN_DIR.exists():
-            shutil.rmtree(DSH_PLUGIN_DIR)
-        shutil.copytree(REPO / "integrations/deepseek/dsh-plugin-crosspet", DSH_PLUGIN_DIR)
-        # Harness 的插件列表显示 package.json 里的版本：跟插件代码里的 PLUGIN_VERSION 保持一致
-        try:
-            ver = re.search(r'PLUGIN_VERSION = "([^"]+)"', (DSH_PLUGIN_DIR / "lib/index.js").read_text(encoding="utf-8")).group(1)
-            pj = load_json(DSH_PLUGIN_DIR / "package.json")
-            if valid_version(ver):   # 不合法就不写，留着随包 package.json 里的（测试保证两边一致）
-                pj["version"] = ver
-                save_json(DSH_PLUGIN_DIR / "package.json", pj)
-        except Exception:
-            pass
-        deps[DSH_PLUGIN_NAME] = f"link:{DSH_PLUGIN_DIR.as_posix()}"
-        link.parent.mkdir(parents=True, exist_ok=True)
-        remove_link(link)
-        make_link(link, DSH_PLUGIN_DIR)
-        block = DSH_BLOCK.replace(DSH_BLOCK_END, "".join(l + "\n" for l in extra) + DSH_BLOCK_END) if extra else DSH_BLOCK
-        patch = patch.rstrip("\n") + "\n" + block
+        _sync_dsh_plugin_files()
         print(f"  已安装插件到 {DSH_PLUGIN_DIR}")
-        if extra:
+    touched_names = []
+    need_mark_restored = not DSH_RESTORED.exists()
+    for profile in existing:
+        pkg_path = profile / "package.json"
+        patch_path = profile / "cordis.patch.yml"
+        link = profile / "node_modules/@local/dsh-plugin-crosspet"
+        pkg = load_json(pkg_path)
+        deps = pkg.setdefault("dependencies", {})
+        use_bundle = dsh_uses_bundles(pkg)
+        orig_patch = patch_path.read_text(encoding="utf-8") if patch_path.exists() else ""
+        extra = dsh_item_extra(orig_patch)   # 用户在我们这一项里加的配置（officialProviders 等），重写时带回去（#55）
+        patch = dsh_restore(dsh_strip(orig_patch), patch_path, mark_done=False)   # 先去掉旧的那几行（只去我们自己的）；找回要赶在下面备份删掉老备份之前
+        write_patch = False
+        kept_extra = False
+        if install:
+            deps[DSH_PLUGIN_NAME] = f"link:{DSH_PLUGIN_DIR.as_posix()}"
+            link.parent.mkdir(parents=True, exist_ok=True)
+            remove_link(link)
+            make_link(link, DSH_PLUGIN_DIR)
+            if use_bundle:
+                bundles = pkg["dsh"]["profile"]["bundles"]
+                if DSH_PLUGIN_NAME not in bundles:
+                    bundles.append(DSH_PLUGIN_NAME)
+                if extra:
+                    # 迁移到 bundle 时将用户在旧 - insert 块里写的 config 保留为顶层 id-targeted override（#55）
+                    patch = dsh_drop_empty_array(patch)
+                    override_lines = ["- id: crosspet"] + [
+                        (l[4:] if l.startswith("    ") else l.lstrip()) if l.strip() else ""
+                        for l in extra
+                    ]
+                    patch = (patch.rstrip("\n") + "\n" if patch.strip() else "") + "\n".join(override_lines).rstrip("\n") + "\n"
+                    kept_extra = True
+                # 切到标准 bundle 时清理旧 cordis.patch.yml 条目，避免双实例挂载；若剥离后变空/纯注释则补 [] 防止 dsh 报错
+                if patch != orig_patch:
+                    patch = dsh_ensure_yaml_array(patch)
+                    write_patch = patch != orig_patch
+            else:
+                block = DSH_BLOCK.replace(DSH_BLOCK_END, "".join(l + "\n" for l in extra) + DSH_BLOCK_END) if extra else DSH_BLOCK
+                patch = dsh_drop_empty_array(patch).rstrip("\n") + "\n" + block
+                kept_extra = bool(extra)
+                write_patch = True
+        else:
+            deps.pop(DSH_PLUGIN_NAME, None)
+            if use_bundle:
+                pkg["dsh"]["profile"]["bundles"] = [b for b in pkg["dsh"]["profile"]["bundles"] if b != DSH_PLUGIN_NAME]
+            remove_link(link)
+            if use_bundle:
+                if patch_path.exists() and patch != orig_patch:
+                    patch = dsh_ensure_yaml_array(patch)
+                    write_patch = patch != orig_patch
+            else:
+                patch = dsh_ensure_yaml_array(patch)   # 接入时去掉的 [] 放回去；空的、只剩注释的文件 Harness 也读不了
+                write_patch = True
+        backup(pkg_path)
+        save_json(pkg_path, pkg)
+        if write_patch:
+            backup(patch_path)
+            patch_path.write_text(patch, encoding="utf-8")
+        mode_label = "bundle" if use_bundle else "patch"
+        print(f"  已更新 {profile.name}（{mode_label}）：{pkg_path.name}" + (f" 和 {patch_path.name}" if write_patch else ""))
+        if kept_extra:
             print("  保留了插件配置（config）里你自己加的设置")
-    else:
-        deps.pop(DSH_PLUGIN_NAME, None)
-        remove_link(link)
-        if DSH_PLUGIN_DIR.exists():
+        touched_names.append(profile.name)
+    if need_mark_restored:
+        _mark_dsh_restored()
+    if not install:
+        # 仅当所有 profile 都已卸载时才删除共享插件目录，避免误伤另一个仍接入的 profile
+        still_used = [p for p in _discover_dsh_profiles() if p not in existing and dsh_is_installed(p)]
+        if not still_used and DSH_PLUGIN_DIR.exists():
             shutil.rmtree(DSH_PLUGIN_DIR)
-    backup(pkg_path)
-    save_json(pkg_path, pkg)
-    backup(patch_path)
-    patch_path.write_text(patch, encoding="utf-8")
-    print(f"  已更新 {pkg_path.name} 和 {patch_path.name}")
-    if os.name == "nt":
-        print("  → 完全退出 DeepSeek Harness（包括任务栏右下角的托盘图标）再打开生效")
-    else:
-        print("  → 完全退出（⌘Q）再打开 DeepSeek Harness 生效")
+    has_web = "web" in touched_names
+    has_non_web = any(n != "web" for n in touched_names)
+    if has_web:
+        print("  → Web 版：重启 dsh web 进程生效（已启用 patchReload: live 时部分改动会自动重载）")
+    if has_non_web:
+        if os.name == "nt":
+            print("  → 桌面版：完全退出 DeepSeek Harness（包括任务栏右下角的托盘图标）再打开生效")
+        else:
+            print("  → 桌面版：完全退出（⌘Q）再打开 DeepSeek Harness 生效")
 
 
 # ---- WorkBuddy（腾讯）----
@@ -1048,32 +1184,53 @@ def agy_cli_path(is_win: bool | None = None) -> str | None:
     return None
 
 
-def antigravity(install: bool) -> None:
-    if not install and not ANTIGRAVITY_HOOKS.exists():
-        return
-    # Antigravity 桌面版第一次打开时会建 ~/.gemini/antigravity，Antigravity CLI 会建 ~/.gemini/antigravity-cli
-    if install and not any(found(d, "Antigravity", quiet=True) for d in antigravity_homes()):
-        print("  没找到 Antigravity 的配置目录（~/.gemini/antigravity 或 ~/.gemini/antigravity-cli），请先安装并打开一次 Antigravity 或运行一次 agy 再接入")
-        return
-    data = load_json(ANTIGRAVITY_HOOKS) if ANTIGRAVITY_HOOKS.exists() else {}
+def t3code_antigravity_hooks() -> list:
+    """T3 Code 里的 Antigravity 用它自己给的配置目录（agy --gemini-dir <数据目录>/userdata/providers/antigravity/<实例>），
+    不读 ~/.gemini，每个实例都要单独写一份（#88）。只认已经建好的实例；以后新建的，要再点一次接入"""
+    base = Path(os.environ.get("T3CODE_HOME") or HOME / ".t3") / "userdata/providers/antigravity"
+    return [d / "config/hooks.json" for d in sorted(base.glob("*")) if d.is_dir()]
+
+
+def antigravity_file(path: Path, install: bool) -> bool:
+    """在一份 hooks.json 里写上 / 去掉 "crosspet" 这一项；没东西可去掉时返回 False"""
+    data = load_json(path)
     if install:
         data.update(load_template(REPO / "integrations/antigravity/hooks.json", via_cmd=True))
     elif data.pop("crosspet", None) is None:
+        return False
+    backup(path)
+    save_json(path, data)
+    print(f"  已更新 {path}")
+    return True
+
+
+def antigravity(install: bool) -> None:
+    # Antigravity 桌面版第一次打开时会建 ~/.gemini/antigravity，Antigravity CLI 会建 ~/.gemini/antigravity-cli
+    usual = any(found(d, "Antigravity", quiet=True) for d in antigravity_homes())
+    t3 = t3code_antigravity_hooks()
+    if install and not usual and not t3:
+        print("  没找到 Antigravity 的配置目录（~/.gemini/antigravity 或 ~/.gemini/antigravity-cli），请先安装并打开一次 Antigravity 或运行一次 agy 再接入")
         return
-    if ANTIGRAVITY_HOOKS.exists():
-        backup(ANTIGRAVITY_HOOKS)
-    ANTIGRAVITY_HOOKS.parent.mkdir(parents=True, exist_ok=True)
-    save_json(ANTIGRAVITY_HOOKS, data)
-    print(f"  已更新 {ANTIGRAVITY_HOOKS}")
+    if usual if install else ANTIGRAVITY_HOOKS.exists():
+        antigravity_file(ANTIGRAVITY_HOOKS, install)
+    for path in t3:
+        try:
+            antigravity_file(path, install)
+        except (OSError, ValueError, AttributeError) as e:   # 一份写坏了不耽误别的
+            print(f"  T3 Code 的这一份没{'接上' if install else '撤掉'}：{path}（{e}）")
     if install:
-        print("  → 重开 Antigravity 生效；桌面版和 Antigravity CLI 都有效")
+        print("  → 重开 Antigravity 生效；桌面版和 Antigravity CLI 都有效" + ("，T3 Code 里要新开一个对话" if t3 else ""))
+
+
+def has_antigravity_hook(path: Path) -> bool:
+    try:
+        return "crosspet" in load_json(path)
+    except Exception:
+        return False
 
 
 def has_antigravity() -> bool:
-    try:
-        return "crosspet" in load_json(ANTIGRAVITY_HOOKS)
-    except Exception:
-        return False
+    return any(has_antigravity_hook(p) for p in [ANTIGRAVITY_HOOKS, *t3code_antigravity_hooks()])
 
 
 # ---- Hermes Agent（Nous Research）----
@@ -1466,16 +1623,15 @@ def has_hooks(p: Path) -> bool:
 
 
 def installed() -> list:
-    dsh = DSH_PROFILE / "cordis.patch.yml"
     # 只算这个 AI 真装过的：旧版接入工具在没装的电脑上凭空建过配置，那些不算「已接入」
     claude = found(CLAUDE_HOME, "", CLAUDE_OURS, quiet=True)
     result = []
     if claude and has_hooks(CLAUDE_SETTINGS): result.append("claude-hooks")
     if claude and claude_mod_ok(): result.append("claude-mod")
     if has_hooks(CODEX_HOOKS) and found(CODEX_HOOKS.parent, "", ("hooks.json",), quiet=True): result.append("codex")
-    if dsh.exists() and DSH_BLOCK_START in dsh.read_text(encoding="utf-8"): result.append("deepseek")
+    if has_deepseek(): result.append("deepseek")
     if has_hooks(GEMINI_SETTINGS) and found(GEMINI_SETTINGS.parent, "", ("settings.json", "config"), quiet=True): result.append("gemini")
-    if has_antigravity() and any(d.is_dir() for d in antigravity_homes()): result.append("antigravity")
+    if has_antigravity() and (t3code_antigravity_hooks() or any(d.is_dir() for d in antigravity_homes())): result.append("antigravity")
     if any(has_hooks(d / "settings.json") for d in workbuddy_dirs()): result.append("workbuddy")
     if has_zcode() and found(ZCODE_HOME, "", ("cli",), quiet=True): result.append("zcode")
     if has_hermes(): result.append("hermes")
@@ -1747,10 +1903,15 @@ def diagnose() -> str:
         L.append(f"  WSL：{'；'.join(w)}")
     L.append(f"  最近消息：{seen('codex')}")
     # DeepSeek
-    patch = DSH_PROFILE / "cordis.patch.yml"
-    L.append(f"[DeepSeek Harness] profile {short(DSH_PROFILE)}（{'在' if DSH_PROFILE.exists() else '不在'}），环境变量 {env_line('DSH_HOME', 'DSH_PROFILE', 'DSH_PROFILE_DIR')}")
-    L.append(f"  cordis.patch.yml：{file_state(patch, lambda: DSH_BLOCK_START in patch.read_text(encoding='utf-8'))}；"
-             f"插件 {'在' if (DSH_PLUGIN_DIR / 'lib/index.js').exists() else '不在'}，链接 {'在' if (DSH_PROFILE / 'node_modules/@local/dsh-plugin-crosspet').exists() else '不在'}")
+    profs = dsh_profiles()
+    L.append(f"[DeepSeek Harness] 环境变量 {env_line('DSH_HOME', 'DSH_PROFILE', 'DSH_PROFILE_DIR')}；"
+             f"共享插件 {'在' if (DSH_PLUGIN_DIR / 'lib/index.js').exists() else '不在'}")
+    for prof in profs:
+        patch = prof / "cordis.patch.yml"
+        mode = dsh_profile_mode(prof) or "未接入"
+        L.append(f"  profile {short(prof)}（{'在' if prof.exists() else '不在'}，{mode}），"
+                 f"链接 {'在' if (prof / 'node_modules/@local/dsh-plugin-crosspet').exists() else '不在'}；"
+                 f"cordis.patch.yml：{file_state(patch, lambda p=patch: DSH_BLOCK_START in p.read_text(encoding='utf-8'))}")
     try:
         ver = re.search(r'PLUGIN_VERSION = "([^"]+)"', (DSH_PLUGIN_DIR / "lib/index.js").read_text(encoding="utf-8")).group(1)
         L.append(f"  插件版本 {ver}")
@@ -1759,6 +1920,17 @@ def diagnose() -> str:
     try:
         diag = json.loads((STATE_DIR / "deepseek-plugin.json").read_text(encoding="utf-8"))
         L.append(f"  插件自检：{json.dumps(diag, ensure_ascii=False)}")
+    except Exception:
+        pass
+    try:
+        host = json.loads((STATE_DIR / "deepseek-host.json").read_text(encoding="utf-8"))
+        if host.get("surface") == "web":
+            L.append(f"  Web 入口：{host.get('url') or '-'}（客户端 {host.get('clientUrl') or '-'}，pid {host.get('pid') or '-'}）")
+    except Exception:
+        pass
+    try:
+        wf = json.loads((STATE_DIR / "deepseek-web-focus.json").read_text(encoding="utf-8"))
+        L.append(f"  Web 焦点：focused={bool(wf.get('focused'))}，pid={wf.get('pid') or '-'}，活跃实例 {len(wf.get('instances') or {})} 个（{ago(float(wf.get('ts') or 0))}）")
     except Exception:
         pass
     L.append(f"  最近消息：{seen('deepseek')}")
@@ -1775,7 +1947,9 @@ def diagnose() -> str:
     L.append(f"[OpenCode] {file_state(OPENCODE_PLUGIN, has_opencode)}；环境变量 {env_line('OPENCODE_CONFIG_DIR')}；最近消息 {seen('opencode')}")
     agy_dirs = [short(d) for d in antigravity_homes() if d.is_dir()]
     cli_bin = agy_cli_path()
-    L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, has_antigravity)}；目录 {'、'.join(agy_dirs) or '无'}；agy 命令行 {short(Path(cli_bin)) if cli_bin else '没找到'}；最近消息 {seen('antigravity')}")
+    L.append(f"[Antigravity] {file_state(ANTIGRAVITY_HOOKS, lambda: has_antigravity_hook(ANTIGRAVITY_HOOKS))}；目录 {'、'.join(agy_dirs) or '无'}；agy 命令行 {short(Path(cli_bin)) if cli_bin else '没找到'}；最近消息 {seen('antigravity')}")
+    for p in t3code_antigravity_hooks():
+        L.append(f"  T3 Code 里的 Antigravity {file_state(p, lambda p=p: has_antigravity_hook(p))}")
     for d in workbuddy_dirs():
         if d.exists():
             L.append(f"[WorkBuddy] {file_state(d / 'settings.json', lambda d=d: has_hooks(d / 'settings.json'))}")
@@ -1821,8 +1995,8 @@ def status() -> None:
     print("Claude Code 标准钩子:", "已接入" if has_hooks(CLAUDE_SETTINGS) else "未接入")
     print("Claude Code mod     :", "已接入" if claude_mod_ok() else "被别的工具改掉了（桌宠开着时会自动接回去）" if CLAUDE_MOD_DIR.exists() else "未接入")
     print("Codex               :", "已接入" if has_hooks(CODEX_HOOKS) else "未接入")
-    dsh = (DSH_PROFILE / "cordis.patch.yml")
-    print("DeepSeek Harness    :", "已接入" if dsh.exists() and DSH_BLOCK_START in dsh.read_text(encoding="utf-8") else "未接入")
+    dsh_modes = [f"{p.name}:{dsh_profile_mode(p)}" for p in dsh_profiles() if dsh_is_installed(p)]
+    print("DeepSeek Harness    :", f"已接入（{', '.join(dsh_modes)}）" if dsh_modes else "未接入")
     print("Gemini CLI          :", "已接入" if has_hooks(GEMINI_SETTINGS) else "未接入")
     print("Antigravity         :", "已接入" if has_antigravity() else "未接入")
     print("WorkBuddy           :", "已接入" if any(has_hooks(d / "settings.json") for d in workbuddy_dirs()) else "未接入")

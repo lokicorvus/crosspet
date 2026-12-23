@@ -48,6 +48,31 @@ class HookModelHostTests(unittest.TestCase):
         except FileNotFoundError:
             return None
 
+    def test_recent_phases_survive_later_events(self):
+        """压缩、子任务连着来，后一条不盖掉前一条；只记事件名和时间"""
+        self.add_character('claude')
+        base = {'session_id': 's'}
+        for name, extra in (('PreToolUse', {'tool_name': 'Task', 'tool_input': {'prompt': 'secret'}}), ('PreToolUse', {'tool_name': 'Agent'}),
+                            ('PreToolUse', {'tool_name': 'TaskList'}), ('SubagentStop', {}), ('PreCompact', {}),
+                            ('PostCompact', {'trigger': 'manual'}), ('PostToolUse', {'tool_name': 'Read'})):
+            self.fire('claude', {**base, 'hook_event_name': name, **extra})
+        card = self.read('claude-sessions.json')['s']
+        self.assertEqual([r['event'] for r in card['recent']],
+                         ['SubagentStart', 'SubagentStart', 'SubagentStop', 'PreCompact', 'PostCompact'])
+        self.assertTrue(all(set(r) == {'event', 'ts', 'turn'} for r in card['recent']))
+        self.assertNotIn('recent', self.read('claude-state.json'))   # 最后一条不是这类事件
+        self.assertNotIn('child', card)
+        self.fire('claude', {**base, 'hook_event_name': 'PreToolUse', 'tool_name': 'Read', 'agent_id': 'x'})
+        self.assertTrue(self.read('claude-state.json')['child'] and self.read('claude-sessions.json')['s']['child'])
+        # 过了 5 秒的不再带着
+        path = self.state / 'claude-sessions.json'
+        known = json.loads(path.read_text())
+        for r in known['s']['recent']:
+            r['ts'] -= 6
+        path.write_text(json.dumps(known))
+        self.fire('claude', {**base, 'hook_event_name': 'PostToolUse', 'tool_name': 'Read'})
+        self.assertNotIn('recent', self.read('claude-sessions.json')['s'])
+
     def test_codex_choice_tools(self):
         self.add_character('gpt')
         for tool in ('request_user_input', 'request_user_input_async', 'functions.request_user_input_async'):
@@ -112,7 +137,7 @@ class HookModelHostTests(unittest.TestCase):
         self.add_character('glm')
         self.fire('qwen', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'glm-4.6', 'source': 'startup'})
         self.assertEqual(self.read('qwen-host.json')['character'], 'glm')
-    # Qoder 认不出的模型（促销期的匿名模型）由千问来演（#57）；只限 Qoder，ZCode 等认不出的照旧由当前角色来演
+    # Qoder 认不出的模型（促销期的匿名模型）由千问来演（#57）
     def test_unknown_model_in_qoder_is_played_by_qwen(self):
         self.add_character('qwen')
         self.fire('qoder', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
@@ -171,11 +196,22 @@ class HookModelHostTests(unittest.TestCase):
                                   ('PreToolUse', 'Kimi-K3.1-Pro', 'kimi'), ('Stop', 'Kimi-K3.1-Pro', 'kimi'), ('UserPromptSubmit', None, 'kimi')):
             self.fire('qoder', {'hook_event_name': event, 'session_id': 's1', 'tool_name': 'Read', **({'model': model} if model else {})})
             self.assertEqual(self.read('qoder-host.json')['character'], who, event)
-    def test_unknown_model_in_zcode_still_goes_to_current(self):
-        self.add_character('glm')
-        self.fire('zcode', {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
-        self.assertIsNone(self.read('zcode-host.json')['character'])
-        self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
+    # 有自家模型的宿主，认不出的模型由自家角色来演（#108）；自家角色没装才由当前角色来演
+    def test_unknown_model_goes_to_the_hosts_own_character(self):
+        own = {'zcode': 'glm', 'qwen': 'qwen', 'qoder': 'qwen', 'kimi': 'kimi', 'trae': 'doubao', 'minimax': 'minimax'}
+        for who in set(own.values()):
+            self.add_character(who)
+        for host, who in own.items():
+            with self.subTest(host):
+                self.fire(host, {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
+                self.assertEqual(self.read(f'{host}-host.json')['character'], who)
+                self.assertEqual(self.read(f'{who}-state.json')['event'], 'SessionStart')
+    def test_unknown_model_without_own_character_goes_to_current(self):
+        for host in ('zcode', 'workbuddy', 'opencode'):   # zcode：GLM 没装；另两个没有自家角色
+            with self.subTest(host):
+                self.fire(host, {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
+                self.assertIsNone(self.read(f'{host}-host.json')['character'])
+                self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
     # MiniMax Code：宿主名就是角色名（同 qwen），按模型选角色；角色没装（立绘还没导入）时由当前角色来演
     def test_minimax_code_plays_minimax_and_keeps_models_apart(self):
         self.add_character('minimax')

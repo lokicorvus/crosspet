@@ -1,0 +1,850 @@
+{
+ "about": "annoyed：annoyed · 红温①不耐烦；asking：asking · 等你回答；busy_left：busy_left · 忙碌（朝左）；busy_right：busy_right · 忙碌（朝右）；bye：bye · 道别；coaxed：coaxed · 红温⑤被哄；compact：compact · 压缩上下文；delegating：delegating · 派小帮手；dizzy：dizzy · 红温·晕；drawing：drawing · 画图；drink：drink · 喝水；edge_left：edge_left · 贴边（左）；edge_left_peek：edge_left_peek · 探头（左）；edge_right：edge_right · 贴边（右）；edge_right_peek：edge_right_peek · 探头（右）；fest_christmas：fest_christmas · 圣诞节；fest_dragonboat：fest_dragonboat · 端午节；fest_halloween：fest_halloween · 万圣节；fest_lantern：fest_lantern · 元宵节；fest_midautumn：fest_midautumn · 中秋节；fest_national：fest_national · 国庆出游；fest_newyear：fest_newyear · 元旦；fest_spring：fest_spring · 春节；float：float · 反重力悬浮；forgiven：forgiven · 红温⑥原谅；greet_afternoon：greet_afternoon · 下午好；greet_dawn：greet_dawn · 凌晨问候；greet_evening：greet_evening · 晚上好；greet_morning：greet_morning · 早安；greet_night：greet_night · 晚安；greet_noon：greet_noon · 午安；happy：happy · 完成；hum：hum · 哼歌；idle-2：idle-2 · 待机第二张；idle-3：idle-3 · 待机第三张；idle-blink：idle-blink · 待机·眨眼；listening：listening · 倾听；oops：oops · 出错；pat：pat · 摸头；portrait：portrait · 选角色页场景展示图；proud：proud · 大活完成；puffed：puffed · 红温②鼓腮；reading：reading · 读文件；redhot：redhot · 红温③红温；reset：reset · 额度重置了；reset_nope：reset_nope · 没有重置的消息；roll_call：roll_call · 集合点名「到！」；running：running · 跑命令；searching：searching · 搜索；sleeping：sleeping · 睡着；stretch：stretch · 伸懒腰；sulk：sulk · 红温④闹别扭；surprised：surprised · 吓一跳；swamped_left：swamped_left · 手忙脚乱（朝左）；swamped_right：swamped_right · 手忙脚乱（朝右）；thinking：thinking · 思考；tired：tired · 额度快用完；update：update · 有更新；writing：writing · 写代码；yawn：yawn · 打哈欠；friend_up：friend_up · 关系升级",
+ "items": [
+  {
+   "char": "gemini-navigator",
+   "pose": "annoyed",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "asking",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "busy_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "bye",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "coaxed",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "compact",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "delegating",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "dizzy",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "drawing",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "drink",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "edge_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离左边框 45 像素：导入时自动裁到边框"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_christmas",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_dragonboat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_halloween",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_lantern",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_midautumn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_national",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_newyear",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "fest_spring",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "float",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "forgiven",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "greet_afternoon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "greet_dawn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "greet_evening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "greet_morning",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "greet_night",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "greet_noon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "happy",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "hum",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "idle-blink",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "oops",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "pat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "portrait",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "场景展示图规格通过；人物、场景及裁切留白仍须视觉核对"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "proud",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "puffed",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "reading",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "redhot",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "reset",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "reset_nope",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "roll_call",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "running",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "searching",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "sleeping",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "stretch",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "sulk",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "surprised",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "swamped_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "thinking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "tired",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "update",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "writing",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "yawn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "friend_up",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "busy_right",
+   "state": "已导入",
+   "notes": [
+    "星星发夹戴反了边：要在画面右边，和琥珀色眼睛同一侧，和待机图一样。脸还是朝着看的人，提示词里「转身后可以换到另一边」不适用于发夹。其他照旧稿"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "edge_left_peek",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离左边框 131 像素：导入时自动裁到边框"
+    }
+   ],
+   "version": 1,
+   "pick": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "edge_right",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 48 像素：导入时自动裁到边框"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "edge_right_peek",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 88 像素：导入时自动裁到边框"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "gemini-navigator",
+   "pose": "swamped_right",
+   "state": "已导入",
+   "notes": [
+    "星星发夹戴反了边：要在画面右边，和琥珀色眼睛同一侧，和待机图一样。脸还是朝着看的人，提示词里「转身后可以换到另一边」不适用于发夹。其他照旧稿"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2,
+   "rejected": 1,
+   "pick": 2
+  }
+ ]
+}

@@ -1005,5 +1005,147 @@
     "X:你一鼓脸我就想拉近景！|D:不许拍！我才没有胖！": "X:Makes me wanna zoom on your pout!|D:No filming! I'm not chubby!",
     "X:收工啦，今天剧组吃盖饭！|D:耶！导演你最好了！": "X:That's a wrap! Rice bowls for crew!|D:Yay! Best director ever!",
     "X:下回咱俩合拍鲸鱼大电影！|D:说好了，我演一番大女主！|X:没问题，海螺都给你配音！": "X:Let's shoot a whale blockbuster!|D:Deal! I'm the #1 lead!|X:You got it, conch on full SFX!"
+  },
+  "穿「送礼小鲸」：出场（每句 45）": {
+    "圣诞刚过，礼物人人有份！": "Christmas just passed, gifts for everyone!"
+  },
+  "穿「送礼小鲸」：被夸、关系升级（每句 45）": {
+    "小披肩很暖吧？才不是长胖了！": "Cozy cape, right? I'm NOT chubby!",
+    "红披肩配金铃铛，超精神吧！": "Red cape and gold bell, super snazzy!",
+    "新朋友！见面礼先收好啦！": "New friend! Grab your welcome gift!",
+    "好朋友嘛，礼物袋随你挑～": "We're buddies! Pick from my gift sack~",
+    "给你的礼物，永远留最大份！": "I always save the biggest gift for you!"
+  },
+  "穿「送礼小鲸」：闲着（每句 45）": {
+    "咕噜咕噜……好想吃白米饭～": "Blub blub... really craving white rice~",
+    "袋子软乎乎的，靠会儿真好": "This sack's super soft to lean on~"
+  },
+  "穿「送礼小鲸」：用户在打字、她在听（每句 45）": {
+    "大声点！你的心愿我听着呢！": "Speak up! I'm listening to your wish!",
+    "嗯嗯，凑近点听得更清楚！": "Mhm! Leaning in so I catch every word!"
+  },
+  "穿「送礼小鲸」：在想（每句 45）": {
+    "嗯……这份重的该送给谁呢？": "Hmm... who should get this heavy box?",
+    "掂一掂，哪个更合心意呢？": "Let's weigh 'em... which one fits best?"
+  },
+  "穿「送礼小鲸」：在读资料（每句 45）": {
+    "我看看，心愿信里都写了啥～": "Let's see what's in this wish letter~",
+    "字还挺多，逐行读完不漏掉！": "Lots to read! Gotta catch every line!"
+  },
+  "穿「送礼小鲸」：在写东西（每句 45）": {
+    "吊牌写仔细点，别送错人啦！": "Gotta write the tag right, no mix-ups!",
+    "写上名字，再画只小鲸鱼～": "Name on the tag, plus a tiny whale~"
+  },
+  "穿「送礼小鲸」：在跑命令、动手干活（每句 45）": {
+    "袖子撸起来，开工干活！": "Sleeves rolled up! Time to get to work!",
+    "冲冲冲！这回绝不迟到！": "Go, go, go! No being late this time!"
+  },
+  "穿「送礼小鲸」：在网上搜（每句 45）": {
+    "袋子深处肯定有，我掏掏！": "It's deep in the sack, let me dig!",
+    "手臂伸到底，一定找得到！": "Reaching all the way down... gotta find it!"
+  },
+  "穿「送礼小鲸」：派小帮手去干活（每句 45）": {
+    "小鲸鱼分队，出发派礼物去！": "Mini-whale squad, move out with the gifts!",
+    "分头跑一趟，你们俩加油呀！": "Split up and deliver! You two got this!"
+  },
+  "穿「送礼小鲸」：一件事干完了（每句 45）": {
+    "搞定！今晚加一碗大白饭！": "All done! Extra bowl of white rice tonight!",
+    "耶！铃铛都跟着叮当响～": "Yay! Even my bell is jingling along~"
+  },
+  "穿「送礼小鲸」：一件大活干完了（每句 45）": {
+    "全送完啦！袋子都空瘪瘪了！": "All delivered! The sack's totally flat!",
+    "哼哼，大鲸鱼出马效率第一！": "Heh, big whale speed is number one!"
+  },
+  "穿「送礼小鲸」：出错了（每句 45）": {
+    "咦？盒子怎么是空的？！": "Huh?! Why is this gift box empty?!",
+    "坏了，忘往里塞东西了……": "Uh-oh... I forgot to put anything inside..."
+  },
+  "穿「送礼小鲸」：吓一跳（每句 45）": {
+    "哇呀！吓得鱼鳍都竖起来了！": "Whoa! My fin ears just stood straight up!",
+    "咿！铃铛叮铃咣当响个不停！": "Eek! My bell won't stop jingling!"
+  },
+  "穿「送礼小鲸」：被用户摸头（每句 45）": {
+    "嘿嘿，别把蝴蝶结揉歪啦～": "Hehe, don't squish my ribbon crooked~",
+    "再多摸两下，干劲满满！": "A few more head pats and I'm supercharged!"
+  },
+  "穿「送礼小鲸」：睡着了（每句 45）": {
+    "呼……鲸鱼袋当枕头好软…": "Zzz... this whale sack's a soft pillow...",
+    "Zzz…明天绝对不睡过头…": "Zzz... won't oversleep tomorrow..."
+  },
+  "穿「送礼小鲸」：额度快用完了（每句 45）": {
+    "肚子咕咕叫，没力气游啦…": "Tummy's rumbling... too weak to swim...",
+    "快添碗白米饭给我续命嘛～": "Quick, refuel me with some white rice~"
+  },
+  "穿「送礼小鲸」：闲着哼歌（每句 45）": {
+    "♪ 游啊游，海浪轻轻拍～": "*hums* Swimming along, gentle waves~",
+    "♪ 叮叮当，送完去吃饭～": "*hums* Jingle bells, rice after delivery~"
+  },
+  "穿「送礼小鲸」：伸懒腰（每句 45）": {
+    "忙完一轮，伸个大大的懒腰～": "Task done! Time for a super big stretch~",
+    "唔——骨头咔吧响，真舒服！": "Mmm... heard my back pop! Feels great!"
+  },
+  "穿「送礼小鲸」：打哈欠（每句 45）": {
+    "哈啊……眼皮开始打架了…": "Yaaawn... my eyelids are getting heavy...",
+    "昨晚打包太晚，好困呀……": "Stayed up wrapping gifts... so sleepy..."
+  },
+  "穿「送礼小鲸」：压缩上下文（每句 45）": {
+    "踮起脚使劲压，还能再塞！": "On tiptoes, pushing down! Still fits!",
+    "袋子别撑破，乖乖挤一挤！": "Don't burst, sack! Squeeze in nicely!"
+  },
+  "穿「送礼小鲸」：等用户做选择（每句 45）": {
+    "左手还是右手？快选一个！": "Left hand or right hand? Pick one!",
+    "两个都好看，你先挑吧～": "Both look great, you pick first~"
+  },
+  "穿「送礼小鲸」：道别（每句 45）": {
+    "背上袋子出发啦，回头见！": "Sack's on my back! Headed out, see ya!",
+    "下一家还在等呢，拜拜～": "Next stop is waiting! Bye-bye~"
+  },
+  "穿「送礼小鲸」：同时干两件事（每句 45）": {
+    "包装纸别滑！我先核对这盒！": "Don't slip, wrapping paper! Checking this!",
+    "这边查完马上包，稳得住！": "Check this, wrap next--I've got it!"
+  },
+  "穿「送礼小鲸」：同时干太多事、手忙脚乱（每句 45）": {
+    "哇哇要倒了！单脚快撑不住！": "Whoa, it's tipping! Can't hop much longer!",
+    "别塌别塌！全是大家的礼物！": "Don't fall! Everyone's gifts are in here!"
+  },
+  "穿「送礼小鲸」：被用户晃，有点不高兴（每句 45）": {
+    "别晃啦！头晕得想打人了！": "Quit shaking! I'm dizzy enough to bonk you!",
+    "停下停下，尾巴要拍地啦！": "Stop, stop! My tail's gonna slap the floor!"
+  },
+  "穿「送礼小鲸」：被晃得生气了（每句 45）": {
+    "再晃我就把你那份放最后！": "Shake again and your gift goes last!",
+    "披肩厚而已，才不是我重！": "It's just a thick cape! I'm not heavy!"
+  },
+  "穿「送礼小鲸」：被晃得很生气（每句 45）": {
+    "不许再晃了！真要生气啦！": "No more shaking! I'm gonna get mad!",
+    "再不停手我就咬你袖子啦！": "Stop or I'm biting your sleeve!"
+  },
+  "穿「送礼小鲸」：闹别扭（每句 45）": {
+    "……缩在袋子边，不理你了。": "...Curled up by my sack. Ignoring you.",
+    "哼，自己抱着膝盖生闷气。": "Hmph, hugging my knees and sulking."
+  },
+  "穿「送礼小鲸」：被晃晕了（每句 45）": {
+    "呜哇…金丝带缠得我头晕…": "Whoa... tangled in gold ribbon, so dizzy...",
+    "别转了，自己快变成礼物啦…": "Stop spinning, I'm gonna wrap myself up..."
+  },
+  "穿「送礼小鲸」：用户在哄她（每句 45）": {
+    "……别以为说好话就行！": "...Sweet talk won't work that easily!",
+    "哼，除非再夸我两句……": "Hmph, maybe if you praise me more..."
+  },
+  "穿「送礼小鲸」：原谅用户了（每句 45）": {
+    "这个蓝礼盒给你，和好吧！": "Here, this little blue box... we're good!",
+    "才没有脸红！快收下啦！": "I'm NOT blushing! Just take it!"
+  },
+  "穿「送礼小鲸」：eat（每句 45）": {
+    "热腾腾的白米饭，最幸福啦！": "Steaming white rice is pure happiness!",
+    "干活前先扒两口白饭补充！": "Gotta shovel some white rice before work!"
+  },
+  "穿「送礼小鲸」：slack（每句 45）": {
+    "偷偷啃个饭团，别出声～": "Sneaking a rice ball... shh~",
+    "嘴边有饭粒？才、才没有！": "Rice on my cheek? N-no there isn't!"
+  },
+  "穿「送礼小鲸」：swim（每句 45）": {
+    "扑通～在半空游一圈真自在！": "Splash~ Swimming midair feels super free!",
+    "咕噜咕噜，假装潜进大海里～": "Blub blub~ Pretending I'm in the deep sea~"
   }
 }

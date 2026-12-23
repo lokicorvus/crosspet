@@ -25,6 +25,13 @@ namespace CrossPet
             window = new Window { Title = Lang.T("CrossPet 卡册") + (test ? " · " + Lang.T("测试模式") : ""), Width = 960, Height = WindowSize.FitHeight(700), MinWidth = 720, MinHeight = 520, Background = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(0x15, 0x13, 0x1a)), Content = web, WindowStartupLocation = WindowStartupLocation.CenterScreen };
             window.StateChanged += (_, __) => ShowingChanged?.Invoke();
             window.Activated += (_, __) => ShowingChanged?.Invoke();   // 前台钩子不报自己的窗口，切回卡册要自己说
+            // 选图片的窗口关掉后，键盘焦点停在外层窗口，网页收不到 Esc：交回给网页（会落在它原来的焦点上）
+            window.Activated += (_, __) => window.Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Input, new Action(FocusWeb));
+            // 焦点没交回去时 Esc 只到得了这里：转给网页（网页自己收到了就不会重复处理，见 cards.html 的 shellEscape）
+            window.AddHandler(System.Windows.Input.Keyboard.KeyDownEvent, new System.Windows.Input.KeyEventHandler((_, e) =>
+            {
+                if (e.Key == System.Windows.Input.Key.Escape && !e.IsRepeat) Run("shellEscape()");
+            }), true);
             WebWindow.Attach(window, web, env, "cards.html", json =>
             {
                 if (Store.Json.DeserializeObject(json) is Dictionary<string, object> msg)
@@ -33,6 +40,12 @@ namespace CrossPet
         }
 
         public void Show() { window.Show(); window.Activate(); }
+        public void FocusWeb()
+        {
+            if (!window.IsActive || web.CoreWebView2 == null) return;
+            System.Windows.Input.Keyboard.ClearFocus();
+            web.Focus();
+        }
         public void Close() => window.Close();
         public void Js(string code) => Run(code);
         void Run(string code) { try { web.CoreWebView2?.ExecuteScriptAsync(code); } catch { } }
@@ -55,7 +68,7 @@ namespace CrossPet
         /// <summary>装好的弹包：cards\&lt;弹&gt;\cards.json，读得了、是 JSON 对象才算；按弹号排（最新的在后）</summary>
         static List<object> CardSets()
         {
-            var dir = Path.Combine(Store.Data, "cards");
+            var dir = Path.Combine(Store.CardsRoot, "cards");
             if (!Directory.Exists(dir)) return new List<object>();
             return Directory.GetDirectories(dir).Select(Path.GetFileName).OrderBy(n => n, StringComparer.Ordinal)
                 .Select(n => (name: n, data: Store.ReadJson(Path.Combine(dir, n, "cards.json"))))
@@ -69,7 +82,7 @@ namespace CrossPet
         {
             var installed = new Dictionary<string, object>();
             foreach (var set in sets.OfType<Dictionary<string, object>>())
-                if (PackStore.InstalledVersion(Path.Combine(Store.Data, "cards", (string)set["id"])) is string v) installed[(string)set["id"]] = v;
+                if (PackStore.InstalledVersion(Path.Combine(Store.CardsRoot, "cards", (string)set["id"])) is string v) installed[(string)set["id"]] = v;
             return installed;
         }
 
@@ -96,10 +109,12 @@ namespace CrossPet
             var sets = CardSets();
             var payload = new Dictionary<string, object>
             {
-                ["sets"] = sets, ["installed"] = CardsInstalled(sets), ["app"] = Store.Version,
+                ["sets"] = sets, ["installed"] = CardsInstalled(sets), ["app"] = Store.Version, ["folderMissing"] = CardsMissing,
                 ["spriteBase"] = $"https://{Store.DataHost}/", ["lang"] = Lang.Current, ["test"] = cardsTest,
                 ["names"] = Characters().ToDictionary(c => c.id, c => (object)c.name),
             };
+            if (!cardsTest && Environment.GetEnvironmentVariable("CROSSPET_COMMUNITY_LOCAL") is string local)
+                payload["communityLocal"] = local;
             if (current != null)
             {
                 var info = Store.ReadJson(Path.Combine(Store.Characters, current, "character.json"));
@@ -120,6 +135,8 @@ namespace CrossPet
             }
             if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);   // 测试模式不写真存档
             if (m.TryGetValue("cardsIndex", out var ci) && ci is bool index && index) FetchCardsIndex();
+            if (m.TryGetValue("cardsFocus", out var fo) && fo is true) After(100, () => cards?.FocusWeb());   // 等选图片的窗口收完尾
+            if (m.TryGetValue("cardFolder", out var cf) && cf is true) OpenSettings("general");
             HandlePackRequest(m, "cards");
         }
 
@@ -148,6 +165,7 @@ namespace CrossPet
             var id = (string)m["id"]; var state = (string)m["state"];
             if (state != "downloading") Store.Log($"弹包 {id}：{state} {(m.TryGetValue("error", out var e) ? e : "")}");
             cardsPackStates[id] = m;
+            if (state == "done") MeasureCards();   // 设置页显示占多大
             if (cards == null) return;   // 窗口关着：下载照样继续，打开时再补
             if (state == "done") cards.Js($"setCards({Store.Json.Serialize(CardsPayload())})");
             cards.Js($"packState({Store.Json.Serialize(m)})");

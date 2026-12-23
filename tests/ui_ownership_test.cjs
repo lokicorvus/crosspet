@@ -57,10 +57,10 @@ function makeEnv(html) {
     const pick=a=>a[0],linesOf=p=>[charId+':'+p]
     const standsIn=id=>id!==charId && (char()?.reactTo||[]).includes(id)
     function setPose(p){if(p===pose)return;pose=p;poseSince=Date.now();history.push({at:Date.now(),charId,pose});setFx(p)}
-    function say(line){$('bubble').textContent=line||'';if(line)$('bubble').classList.remove('hide');else $('bubble').classList.add('hide')}
+    let bubbleRevision=0;function say(line){bubbleRevision++;$('bubble').textContent=line||'';if(line)$('bubble').classList.remove('hide');else $('bubble').classList.add('hide')}
     function applyLook(){} function renderQuota(){} function preloadEdges(){} function preloadArrival(){} function clearEggTimers(){} function companionsRunning(){return false} function updateCompanions(){}
     function timeGreet(){return false}function greetDue(){return true}function announceReset(){}const resets={};
-    const role='main',roleInfo=null
+    const role='main',roleInfo=null,mods=null,pluginManager=null
     function angerLevel(){return null}function angerNow(){return 0}function react(){}
     function celebrate(id){if(id===charId)show('happy',true)}
     function refreshMulti(){refreshes.push({at:Date.now(),charId,map:currentSessions()})}
@@ -70,7 +70,7 @@ function makeEnv(html) {
     const agentVisibility = { enabled: false }, untrackedAgents = new Map(); function trackAgentState(){}
     function playsByClient(){return false}function updateCompanions(){}function noteNotebookEvent(){}function noteTaskSound(){}
   `
-  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','show','arrivalGreeting','busyNow','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
+  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','finishPose','show','arrivalGreeting','busyNow','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
   vm.runInContext(setup + '\n' + funcs, context)
   const run = code => vm.runInContext(code, context)
   run(`hook('grok','idle','SessionStart');hook('claude','idle','SessionStart')`)

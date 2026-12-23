@@ -14,13 +14,13 @@ extension App {
         ("antigravity", "Antigravity", "桌面版和命令行都有效"),
         ("gemini", "Gemini CLI", "Gemini 桌面 App 没有接口"),
         ("workbuddy", "WorkBuddy", "按当前模型换角色"),
-        ("zcode", "ZCode（智谱）", "按会话的模型换角色"),
+        ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),
         ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
-        ("qwen", "Qwen Code（阿里）", "按当前模型换角色；新开的会话生效"),
+        ("qwen", "Qwen Code（阿里）", "按当前模型换角色，认不出的模型由千问来演；新开的会话生效"),
         ("qoder", "Qoder（阿里）", "桌面版和命令行都有效；按当前模型换角色，认不出的模型由千问来演；新开的对话生效"),
-        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
+        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色，认不出的模型由 Kimi 来演；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
         ("grok", "Grok Build（xAI）", "新开的会话生效；新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次"),
         ("opencode", "OpenCode V2", "按当前模型换角色；重开或重载插件后生效"),
         ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」"),
@@ -179,6 +179,12 @@ extension App {
     func handleSettings(_ body: Any) {
         guard let msg = body as? [String: Any], let cmd = msg["cmd"] as? String else { return }
         switch cmd {
+        case "userPlugins":
+            if msg["op"] as? String == "folder" { NSWorkspace.shared.open(pluginsDir) }
+            else if msg["op"] as? String == "guide" { NSWorkspace.shared.open(root.appendingPathComponent("web/插件开发.md")) }
+            else if let data = try? JSONSerialization.data(withJSONObject: msg), let json = String(data: data, encoding: .utf8) {
+                js("userPluginCommand(\(json))")
+            }
         case "set":
             guard let key = msg["key"] as? String else { return }
             let value = msg["value"]

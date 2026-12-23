@@ -1,0 +1,47 @@
+{
+ "about": "idle：idle · 主待机候选；idle-blink：idle-blink · 待机·眨眼",
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "idle",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/deepseek/idle.webp",
+     "role": "原版主待机，人物身份、画风、头身和腿长以此为准"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "送礼小鲸现有定妆，只取服装、道具、双手位置和送礼动作"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-blink",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风-主待机候选/成品/deepseek-gift__idle__vN.png",
+     "role": "本批新画的主待机候选，只改双眼"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

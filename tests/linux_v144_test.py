@@ -761,6 +761,23 @@ class AppV144IntegrationTests(unittest.TestCase):
             srv.server_close()
 
 
+class ResetPositionTests(unittest.TestCase):
+    def test_reset_forgets_gathered_spots_only(self):
+        """「回到右下角」清掉集合来的那几只的位置和贴边，干活那几只的留着（#111）"""
+        with tempfile.TemporaryDirectory() as tmp:
+            config = paths.ConfigStore(Path(tmp) / "config.json")
+            for key in ("origin", "origin-kimi@gather", "dock-kimi@gather", "origin-claude@claude-desktop", "dock-gpt@codex"):
+                config.set(key, "left" if key.startswith("dock") else [1, 2])
+            inst = linux_app.CrossPetApp.__new__(linux_app.CrossPetApp)
+            inst.config = config
+            inst.undock = mock.MagicMock()
+            inst.surface = mock.MagicMock()
+            inst.surface.rect = linux_app.Rect(0, 0, 260, 362)
+            inst._primary_work_area = lambda: linux_app.Rect(0, 0, 1920, 1040)
+            inst.reset_position()
+            self.assertEqual(sorted(paths.ConfigStore(config.path).keys()), ["dock-gpt@codex", "origin-claude@claude-desktop"])
+
+
 class LinuxScriptsTests(unittest.TestCase):
     """Tests for update.sh / install.sh / uninstall.sh / tools/build-linux.sh."""
 

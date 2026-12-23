@@ -66,6 +66,7 @@ namespace CrossPet
         public void Start()
         {
             try { PackStore.Recover(Store.Data); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }   // 上次换皮肤换到一半停了：先把旧的挪回来
+            StartCardFolder();
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 
@@ -160,7 +161,7 @@ namespace CrossPet
                 await web.EnsureCoreWebView2Async(env);
                 var core = web.CoreWebView2;
                 Map(core);
-                core.NavigationStarting += (_, a) => { if (!a.Cancel) { ++followEventGeneration; ready = false; pageGathering = false; } };   // 页面重载：集合的记录跟着丢了
+                core.NavigationStarting += (_, a) => { if (!a.Cancel) { ResetPluginPanels(); ++followEventGeneration; ready = false; pageGathering = false; } };   // 页面重载：集合的记录跟着丢了
                 core.Settings.AreDefaultContextMenusEnabled = false;
                 core.Settings.AreDevToolsEnabled = false;
                 core.Settings.IsZoomControlEnabled = false;
@@ -175,7 +176,7 @@ namespace CrossPet
                     if (!a.IsSuccess) { Store.Log("桌宠页面加载失败: " + a.WebErrorStatus); return; }
                     LoadCharacters();
                     // 不再 setShellPrepares(true)：副桌宠换成 DirectHost 后一秒开一只不卡，一起预开好几只反而卡（试验 C：同时开 6 只停 206ms，1.3.9-test.13 集合时主桌宠卡很久）
-                    await core.ExecuteScriptAsync($"restoreFriendship({SavedFriendshipJson()}); restoreNotebook({SavedNotebookJson()}); setLanguage({Q(Lang.Current)}); init({ManifestJson}); setCharacter({Q(current)}, true); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setEggsEnabled({(EggsEnabled ? "true" : "false")}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate({(QuotaAggregate ? "true" : "false")}); setCodexResets({(CodexResets ? "true" : "false")}); setGeminiResets({(GeminiResets ? "true" : "false")}); setRandomOutfit({(RandomOutfit ? "true" : "false")}); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)}); setPeakSkins({Store.Json.Serialize(PeakSkins)}); setPointerBridge(true); {BreakRemindersJs}");
+                    await core.ExecuteScriptAsync($"restoreFriendship({SavedFriendshipJson()}); restoreNotebook({SavedNotebookJson()}); restorePlugins({Store.PluginStateArg()}); setLanguage({Q(Lang.Current)}); init({ManifestJson}); setCharacter({Q(current)}, true); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setEggsEnabled({(EggsEnabled ? "true" : "false")}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate({(QuotaAggregate ? "true" : "false")}); setCodexResets({(CodexResets ? "true" : "false")}); setGeminiResets({(GeminiResets ? "true" : "false")}); setRandomOutfit({(RandomOutfit ? "true" : "false")}); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)}); setPeakSkins({Store.Json.Serialize(PeakSkins)}); setPointerBridge(true); {BreakRemindersJs}");
                     if (Store.Settings.TryGetValue("dock", out var dk) && dk is string side && EdgeDockEnabled) After(1500, () => SetDock(side));   // 上次是贴着边的
                     // 刚更新完（上次打开的是别的版本）：让她说一声
                     var last = Store.Settings.TryGetValue("lastVersion", out var lv) ? lv as string : null;
@@ -211,6 +212,20 @@ namespace CrossPet
                     try
                     {
                         if (!(Store.Json.DeserializeObject(a.WebMessageAsJson) is Dictionary<string, object> m)) return;
+                        if (m.TryGetValue("pluginUI", out var plug) && plug is Dictionary<string, object> uiMsg)
+                        { HandlePluginUI(uiMsg); return; }
+                        if (m.TryGetValue("scanPlugins", out var scan) && scan is true)
+                        {
+                            bool disabled = File.Exists(Path.Combine(Store.Plugins, ".disabled"));
+                            Js($"setPlugins({(disabled ? "[]" : Store.Json.Serialize(Store.PluginList()))}, {Q(Store.Version)}, {Store.Json.Serialize(disabled)})");
+                            return;
+                        }
+                        if (m.TryGetValue("pluginRestore", out var pr) && pr is true) { Js($"restorePlugins({Store.PluginStateArg()})"); return; }
+                        if (m.TryGetValue("pluginStore", out var ps) && ps is string stateText) { Store.SavePluginState(stateText); return; }
+                        if (m.TryGetValue("userPluginView", out var view) && view is string payload)
+                        { settings?.Run($"setUserPlugins({Q(payload)})"); return; }
+                        if (m.TryGetValue("pluginCharacter", out var choice) && choice is string pick && Characters().Any(c => c.id == pick))
+                        { SwitchTo(pick, "plugin"); PushSettings(); return; }
                         if (m.TryGetValue("agentStandby", out var flag) && flag is bool standby)
                         {
                             if (ready && FollowAgentVisibility) SetAgentStandby(standby);

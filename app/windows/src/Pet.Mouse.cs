@@ -53,6 +53,8 @@ namespace CrossPet
         }
 
         readonly HashSet<string> pendingDesktopApps = new HashSet<string>();
+        static DateTime lastDeepSeekWebLaunch = DateTime.MinValue;
+        const double DeepSeekWebLaunchCooldownSeconds = 15.0;
 
         internal async void ActivateDesktopApp(string character, string client, Action<string> notify)
         {
@@ -62,42 +64,126 @@ namespace CrossPet
             {
                 // 给她选过应用（设置「打开哪个应用」）：一律开那个，删了也不改开别的
                 var chosen = AppTarget(character);
-                if (chosen != null && chosen.TryGetValue("path", out var file))
+                if (chosen != null)
                 {
-                    var path = file as string;
-                    if (!DesktopApps.LocalExecutable(path) || !File.Exists(path))
+                    if (chosen.TryGetValue("path", out var file))
                     {
-                        notify("say('没找到对应的桌面应用')");
+                        var path = file as string;
+                        if (!DesktopApps.LocalExecutable(path) || !File.Exists(path))
+                        {
+                            notify("say('没找到对应的桌面应用')");
+                            return;
+                        }
+                        var exact = Native.FindDesktopWindow(null, path);
+                        if (exact != IntPtr.Zero)
+                        {
+                            if (!Native.FocusDesktopWindow(exact)) notify("say('找到了窗口，但没能切到前台')");
+                        }
+                        else Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) });
                         return;
                     }
-                    var exact = Native.FindDesktopWindow(null, path);
-                    if (exact != IntPtr.Zero)
+                    var chosenExes = new List<string> { chosen.TryGetValue("exe", out var ce) ? ce as string ?? "" : "" }.Where(x => x != "").ToList();
+                    var chosenWindow = chosenExes.Count > 0 ? Native.FindDesktopWindow(chosenExes) : IntPtr.Zero;
+                    string chosenAppId = null;
+                    if (chosenWindow == IntPtr.Zero)
                     {
-                        if (!Native.FocusDesktopWindow(exact)) notify("say('找到了窗口，但没能切到前台')");
+                        var chosenId = chosen["id"] as string;
+                        chosenAppId = await Task.Run(() => InstalledApps().Any(x => (string)x["id"] == chosenId) ? chosenId : null);
+                        if (chosenExes.Count > 0) chosenWindow = Native.FindDesktopWindow(chosenExes);
                     }
-                    else Process.Start(new ProcessStartInfo(path) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(path) });
+                    if (chosenWindow != IntPtr.Zero)
+                    {
+                        if (!Native.FocusDesktopWindow(chosenWindow)) notify("say('找到了窗口，但没能切到前台')");
+                    }
+                    else if (chosenAppId != null)
+                    {
+                        Process.Start(new ProcessStartInfo(@"shell:AppsFolder\" + chosenAppId) { UseShellExecute = true });
+                    }
+                    else notify("say('没找到对应的桌面应用')");
                     return;
                 }
-                var candidates = chosen == null ? DesktopApps.Candidates(character, client, Store.ReadJson(Store.AppMap))
-                    : new List<string> { chosen.TryGetValue("exe", out var ce) ? ce as string ?? "" : "" }.Where(x => x != "").ToList();
-                if (chosen != null || candidates.Count > 0)
+                var candidates = DesktopApps.Candidates(character, client, CachedAppMap());
+                var window = candidates.Count > 0 ? Native.FindDesktopWindow(candidates) : IntPtr.Zero;
+                if (window != IntPtr.Zero)
                 {
-                    var window = Native.FindDesktopWindow(candidates);
-                    string appId = null;
-                    if (window == IntPtr.Zero)
+                    if (!Native.FocusDesktopWindow(window)) notify("say('找到了窗口，但没能切到前台')");
+                    return;
+                }
+                async Task<bool> TryActivateDeepSeekWebAsync()
+                {
+                    var webInst = ActiveDeepSeekWeb();
+                    if (!webInst.HasValue) return false;
+                    var matchTitle = webInst.Value.MatchTitle;
+                    // 1. 快速路径：已是某浏览器窗口当前激活标签页（含 PWA 与 Edge 多标签标题），直接置前
+                    var browserWin = Native.FindBrowserWindowByTitle(WebApps.DefaultBrowsers, matchTitle);
+                    if (browserWin != IntPtr.Zero)
                     {
-                        var chosenId = chosen?["id"] as string;
-                        appId = await Task.Run(() => chosen == null ? FindInstalledDesktopApp(candidates) : InstalledApps().Any(x => (string)x["id"] == chosenId) ? chosenId : null);
-                        window = Native.FindDesktopWindow(candidates);
+                        if (!Native.FocusDesktopWindow(browserWin)) notify("say('找到了窗口，但没能切到前台')");
+                        return true;
                     }
-                    if (window != IntPtr.Zero)
+                    // 2. 后台标签页路径：通过 UIA 定位并切换到已有 DeepSeek Harness 标签页，不新建空白对话页
+                    var tabWin = await Task.Run(() => Native.ActivateBrowserTabByTitle(WebApps.DefaultBrowsers, matchTitle));
+                    if (tabWin != IntPtr.Zero)
                     {
-                        if (!Native.FocusDesktopWindow(window)) notify("say('找到了窗口，但没能切到前台')");
-                        return;
+                        if (!Native.FocusDesktopWindow(tabWin)) notify("say('找到了窗口，但没能切到前台')");
+                        return true;
+                    }
+                    // 3. 兜底：浏览器里没有已打开的页面时，才打开 Web URL
+                    var targetUrl = webInst.Value.LaunchUrl;
+                    if (!string.IsNullOrEmpty(targetUrl))
+                    {
+                        Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true });
+                        notify("say('网页打开了。要是让你认证，就用 dsh web 窗口里那条网址打开')");   // 那条网址带令牌，我们不存
+                        return true;
+                    }
+                    return false;
+                }
+                var dsHostChar = HostCharacter("deepseek");
+                var wantDsWeb = WebApps.ShouldActivateDeepSeekWeb(character, client, dsHostChar, candidates.Count > 0);
+                if (wantDsWeb && await TryActivateDeepSeekWebAsync()) return;
+                var allowDsWebFallback = wantDsWeb || (string.IsNullOrEmpty(client)
+                    && string.Equals(character, dsHostChar, StringComparison.OrdinalIgnoreCase));
+                string appId = null;
+                string dsWebLauncherId = null;
+                if (candidates.Count > 0 || allowDsWebFallback)
+                {
+                    var found = await Task.Run(() => FindInstalledApps(candidates, allowDsWebFallback));
+                    appId = found.desktopAppId;
+                    dsWebLauncherId = found.dsWebLauncherId;
+                    if (candidates.Count > 0)
+                    {
+                        window = Native.FindDesktopWindow(candidates);
+                        if (window != IntPtr.Zero)
+                        {
+                            if (!Native.FocusDesktopWindow(window)) notify("say('找到了窗口，但没能切到前台')");
+                            return;
+                        }
                     }
                     if (appId != null)
                     {
                         Process.Start(new ProcessStartInfo(@"shell:AppsFolder\" + appId) { UseShellExecute = true });
+                        return;
+                    }
+                }
+                if (allowDsWebFallback)
+                {
+                    // 扫描期间若 dsh web 刚完成启动，直接复用而不重复拉起（防止端口 EADDRINUSE）
+                    if (await TryActivateDeepSeekWebAsync()) return;
+                    if (dsWebLauncherId != null)
+                    {
+                        if ((DateTime.UtcNow - lastDeepSeekWebLaunch).TotalSeconds < DeepSeekWebLaunchCooldownSeconds)
+                        {
+                            notify("say('DeepSeek Harness Web 正在启动中，稍等一下…')");
+                            return;
+                        }
+                        lastDeepSeekWebLaunch = DateTime.UtcNow;
+                        Process.Start(new ProcessStartInfo(@"shell:AppsFolder\" + dsWebLauncherId) { UseShellExecute = true });
+                        notify("say('正在启动 DeepSeek Harness Web…')");
+                        return;
+                    }
+                    if (WebApps.HasWebRecord(Store.ReadJson(Path.Combine(Store.State, "deepseek-host.json"))))
+                    {
+                        notify("say('DeepSeek Harness Web 没在运行，先启动 dsh web')");
                         return;
                     }
                 }
@@ -211,28 +297,38 @@ namespace CrossPet
             Store.Settings["appTargets"] = all; Store.SaveSettings();
         }
 
-        static string FindInstalledDesktopApp(List<string> candidates)
+        static (string desktopAppId, string dsWebLauncherId) FindInstalledApps(List<string> candidates, bool includeDeepSeekWebLauncher)
         {
             dynamic shell = Activator.CreateInstance(Type.GetTypeFromProgID("Shell.Application", true));
             dynamic folder = shell.NameSpace("shell:AppsFolder");
-            string match = null;
-            int best = int.MaxValue;
+            string desktopMatch = null;
+            int bestDesktop = int.MaxValue;
+            string webMatch = null;
+            int bestWeb = int.MaxValue;
             foreach (dynamic item in folder.Items())
             {
                 try
                 {
                     string id = item.ExtendedProperty("System.AppUserModel.ID") as string;
-                    int rank = DesktopApps.MatchRank(candidates, (string)item.Name,
-                        item.ExtendedProperty("System.Link.TargetParsingPath") as string,
-                        item.ExtendedProperty("System.Link.Arguments") as string, id);
-                    if (rank >= best) continue;
-                    match = id;
-                    best = rank;
-                    if (best == 0) break;
+                    string label = (string)item.Name;
+                    string target = item.ExtendedProperty("System.Link.TargetParsingPath") as string;
+                    string args = item.ExtendedProperty("System.Link.Arguments") as string;
+                    if (candidates != null && candidates.Count > 0)
+                    {
+                        int rank = DesktopApps.MatchRank(candidates, label, target, args, id);
+                        if (rank < bestDesktop) { desktopMatch = id; bestDesktop = rank; }
+                    }
+                    if (includeDeepSeekWebLauncher)
+                    {
+                        int wrank = WebApps.MatchLauncherRank(label, target, args, id);
+                        if (wrank < bestWeb) { webMatch = id; bestWeb = wrank; }
+                    }
+                    if ((candidates == null || candidates.Count == 0 || bestDesktop == 0) && (!includeDeepSeekWebLauncher || bestWeb == 0))
+                        break;
                 }
                 catch (System.Runtime.InteropServices.COMException) { } // 扫描期间某个快捷方式可能刚被卸载。
             }
-            return match;
+            return (desktopMatch, webMatch);
         }
 
         void Drag()

@@ -72,6 +72,19 @@ class CursorBridgeTest(unittest.TestCase):
         state = self.read("grok-state.json")
         self.assertEqual((state["pose"], state["event"]), ("listening", "UserPromptSubmit"))
 
+    def test_parallel_stop_keeps_selected_session_identity(self):
+        self.send('postToolUse', conv='A', gen='A1', tool_name='Read')
+        self.send('postToolUse', conv='B', gen='B1', tool_name='Write')
+        first = self.read('grok-state.json')
+        self.send('stop', conv='B', gen='B1', status='completed')
+        active = self.read('grok-state.json')
+        cards = self.read('grok-sessions.json')
+        self.assertNotEqual(first['session'], active['session'])
+        self.assertEqual(cards[first['session']]['event'], 'Stop')
+        self.assertEqual(cards[first['session']]['turn'], first['turn'])
+        self.assertEqual(cards[active['session']]['turn'], active['turn'])
+        self.assertEqual(active['source'], 'cursor')
+
     def test_submit_prompt_continues_even_when_input_is_broken(self):
         for text in ("", "not json", '{"hook_event_name": "beforeSubmitPrompt"'):
             with self.subTest(text=text):
@@ -83,19 +96,25 @@ class CursorBridgeTest(unittest.TestCase):
         self.submit(json.dumps({"hook_event_name": "beforeSubmitPrompt", "conversation_id": "C1", "generation_id": "G2"}))
         self.assertEqual(self.read("grok-state.json")["pose"], "listening")
 
-    def test_model_rule_matches_hook(self):
-        """桥里那份按模型选角色的规则和 crosspet-hook.py 的必须一样（两边各自是独立脚本，没法互相 import）"""
-        import ast
-        def load(path):
-            tree = ast.parse(path.read_text(encoding="utf-8"))
-            node = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "character_for_model")
-            scope = {}
-            exec(compile(ast.Module([node], []), str(path), "exec"), scope)
-            return scope["character_for_model"]
-        bridge, hook = load(BRIDGE), load(BRIDGE.parent.parent / "crosspet-hook.py")
-        for model in ("claude-opus-4-7", "claude-4.5-sonnet-thinking", "gpt-5-codex", "o3", "gemini-2.5-pro", "grok-code-fast-1",
-                      "deepseek-v3.1", "glm-4.6", "qwen3-coder", "kimi-k2", "doubao-seed-1-6-250615", "MiniMax-M2.5", "abab6.5s-chat", "composer-1", "auto", "cursor-small", ""):
-            self.assertEqual(bridge(model), hook(model), model)
+    def test_user_choice_beats_builtin_rules(self):
+        """model-characters.json 里用户自己指定的先算；指定的角色没装就照内置规则"""
+        self.install("claude", "gpt", "grok")
+        mine = Path(self.env["CROSSPET_DATA_DIR"]) / "model-characters.json"
+        mine.write_text('{"Composer": "grok", "opus": "gpt", "sonnet": "nobody"}', encoding="utf-8")
+        for model, want in (("composer-1", "grok"), ("claude-opus-4-7", "gpt"), ("claude-sonnet-5", "claude")):
+            with self.subTest(model=model):
+                self.fire([], "afterAgentThought", conv=model, model=model)
+                self.assertEqual(self.read("cursor-host.json")["character"], want)
+        sys.path.insert(0, str(Path(__file__).parent))
+        from ai_maps_test import BROKEN
+        for i, broken in enumerate(b.replace('"glm"', '"opus"') for b in BROKEN if b is not None):
+            with self.subTest(broken=broken[:40]):
+                mine.write_text(broken, encoding="utf-8")
+                self.fire([], "afterAgentThought", conv=f"b{i}", model="claude-opus-4-0")
+                self.assertEqual(self.read("cursor-host.json")["character"], "claude")
+        mine.write_text('\ufeff{"4": "grok", "opus": "gpt"}', encoding="utf-8")
+        self.fire([], "afterAgentThought", conv="bom", model="claude-opus-4-0")
+        self.assertEqual(self.read("cursor-host.json")["character"], "gpt")
 
     def test_model_picks_character(self):
         self.install("claude", "gpt", "grok")

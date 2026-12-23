@@ -1,10 +1,41 @@
 import Carbon
 import Cocoa
+import CryptoKit
 import ServiceManagement
 import WebKit
 
 extension App {
     // MARK: 角色
+
+    func sendPlugins() {
+        let fm = FileManager.default
+        // 先检查停用标记，坏插件阻塞页面时可以从访达恢复。
+        let disabled = fm.fileExists(atPath: pluginsDir.appendingPathComponent(".disabled").path)
+        let rootOK = (try? pluginsDir.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false
+        let ids = disabled || !rootOK ? [] : ((try? fm.contentsOfDirectory(atPath: pluginsDir.path)) ?? []).sorted()
+        let list = ids.filter { !$0.hasPrefix(".") }.compactMap { id -> [String: String]? in
+            let folder = pluginsDir.appendingPathComponent(id)
+            guard (try? folder.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == false else { return nil }
+            let file = folder.appendingPathComponent("plugin.js")
+            guard let info = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]), info.isSymbolicLink == false,
+                  info.isRegularFile == true, let code = try? Data(contentsOf: file) else { return nil }
+            // 信任认的是代码内容（plugin-host.js 的 trusted），不看时间和大小：换了内容也能做成一样的
+            let hash = SHA256.hash(data: code).map { String(format: "%02x", $0) }.joined()
+            return ["id": id, "src": "\(file.absoluteString)?v=\(hash.prefix(16))", "hash": hash]
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: list), let json = String(data: data, encoding: .utf8) else { return }
+        js("setPlugins(\(json), \(quote(currentVersion)), \(disabled))")
+    }
+
+    // 插件启用名单和数据的备份（数据目录里的 plugins-state.json，在 plugins 文件夹外面）。原样存取，内容和对齐规则归网页（plugin-store.js）
+    var pluginStateFile: URL { root.appendingPathComponent("plugins-state.json") }
+    func savePluginState(_ text: String) { try? Data(text.utf8).write(to: pluginStateFile, options: .atomic) }
+    /// 没有这个文件传 null；有但读不到传 false，网页就不会拿自己那份旧的盖掉它
+    func restorePluginsCode() -> String {
+        do { return "restorePlugins(\(quote(String(decoding: try Data(contentsOf: pluginStateFile), as: UTF8.self))))" }
+        catch CocoaError.fileReadNoSuchFile { return "restorePlugins(null)" }
+        catch { return "restorePlugins(false)" }
+    }
 
     /// 设置「角色」页卡片墙用的图：角色文件夹里的展示立绘 portrait（衣服卡）、探头头像 avatar（角色卡）和待机图 idle，只给存在的文件
     /// （页面按「展示图 → 待机图 → 色块」退）。和 Windows 版 CardImages.Of 一致
@@ -79,6 +110,7 @@ extension App {
             let id = dir.lastPathComponent
             var sp = sprites(dir)
             if let skin = chosen[id], let s = skinSprites[skin], skinChoices[id]?.contains(where: { $0.id == skin }) == true {
+                info["festPoses"] = sp.poses.filter { $0.key.hasPrefix("fest_") }   // 节日集合：皮肤没画节日装时借原版的
                 sp = s
                 info["skin"] = skin   // 网页据此挑彩蛋（有的彩蛋只在穿某件衣服时出现）
                 // 皮肤可以有自己的台词 / 登场招呼：写了的覆盖原版，没写的照旧
@@ -180,6 +212,7 @@ extension App {
     // didFinish 仍按原流程恢复角色、清空 stamps 并重新跟随前台，不改 pendingSwitch 的调度。
     func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
         guard webView === web else { return }
+        pluginPanels.reset()
         followEventGeneration &+= 1
         ready = false
         pageGathering = false   // 页面重载：集合的记录跟着丢了

@@ -24,7 +24,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gdk, GLib, Gtk, WebKit2
 
-from . import lang
+from . import lang, user_plugins
 from .companion import Companion
 from .desktop_apps import ClickCounter, ai_targets, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
@@ -51,11 +51,11 @@ from .placement import (
     dock_counts,
     dock_edge_x,
     dock_side,
+    gather_spot_keys,
     is_newer,
     notebook_frame,
     place_window,
     tuck_x,
-    yield_next,
 )
 from .quota import AntigravityQuota, CodexQuotaSource
 from .sounds import PetSounds
@@ -128,13 +128,13 @@ class CrossPetApp:
         ("antigravity", "Antigravity", "桌面版和命令行都有效"),
         ("gemini", "Gemini CLI", "Gemini 桌面 App 没有接口"),
         ("workbuddy", "WorkBuddy", "按当前模型换角色"),
-        ("zcode", "ZCode（智谱）", "按会话的模型换角色"),
+        ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),
         ("ccgui", "CC GUI", "一次接入所有 CLI；按当前模型换角色；完全退出再打开 CC GUI 生效"),
-        ("qwen", "Qwen Code（阿里）", "按当前模型换角色；新开的会话生效"),
+        ("qwen", "Qwen Code（阿里）", "按当前模型换角色，认不出的模型由千问来演；新开的会话生效"),
         ("qoder", "Qoder（阿里）", "桌面版和命令行都有效；按当前模型换角色，认不出的模型由千问来演；新开的对话生效"),
-        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
+        ("kimi", "Kimi Code（月之暗面）", "按会话的模型换角色，认不出的模型由 Kimi 来演；新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi"),
         ("grok", "Grok Build（xAI）", "新开的会话生效；新文件夹第一次用要在 Grok 里 /hooks-trust 信任一次"),
         ("opencode", "OpenCode V2", "按当前模型换角色；重开或重载插件后生效"),
         ("trae", "TRAE（字节）", "默认由豆包来演；还要在 TRAE 设置 → Hooks 里打开「已配置的 Hooks」"),
@@ -173,6 +173,10 @@ class CrossPetApp:
         PackStore.recover(self.root)
         self._mark_launched()
         self.events_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            (self.root / "plugins").mkdir(parents=True, exist_ok=True)
+        except OSError:
+            app_log("无法创建本地插件目录")
         app_log(f"启动 {self.version}，{_os_summary()}")
 
         self.wm = detect_wm_backend()
@@ -252,7 +256,6 @@ class CrossPetApp:
         self.hit_rects: list[Rect] = []
         self.hit_rects_at = 0.0
         self.yielding = False
-        self._yield_started_at = 0.0
         self._yield_key_held = False
 
         # Sizing
@@ -273,6 +276,7 @@ class CrossPetApp:
         # Multi-pets
         self.companions: dict[str, Companion] = {}
         self.leaving_companions: list[Companion] = []
+        self.gather_label = ""  # 节日当天「集合！」换的名字（页面给，平常是空的）
         self.page_gathering = False
         self.companion_expected = 0
         self.companion_target = 0
@@ -289,6 +293,7 @@ class CrossPetApp:
         lang.setup(self.root / "web", self.config.get_str("language"))
 
         # Secondary windows & Notebook
+        self.plugin_panels = user_plugins.PluginPanels(self, eval_js)
         self.settings_win: Gtk.Window | None = None
         self.settings_web: WebKit2.WebView | None = None
         self.offered_apps: list[dict[str, str]] = []  # 最近一次交给设置页的程序列表
@@ -363,7 +368,8 @@ class CrossPetApp:
         # Timers
         GLib.timeout_add(300, self._timer_poll_states)
         GLib.timeout_add(50, self._timer_click_through)
-        GLib.timeout_add(500, self._timer_wm_poll)
+        if self.wm.name != "kwin":  # KWin 通过会话总线直接通知，不要重复触发跟随
+            GLib.timeout_add(500, self._timer_wm_poll)
         GLib.timeout_add(5000, self._timer_push_running)
         GLib.timeout_add(15000, self._timer_quota)
         GLib.timeout_add(3000, self._timer_watch_claude)
@@ -798,6 +804,8 @@ class CrossPetApp:
                     break
 
     def _cleanup_on_exit(self) -> None:
+        if getattr(self, "plugin_panels", None):
+            self.plugin_panels.reset()
         try:
             (self.state_dir / "pet.pid").unlink()
         except OSError:
@@ -965,6 +973,7 @@ class CrossPetApp:
             sp = load_sprites(d)
             skin = chosen_skins.get(cid)
             if isinstance(skin, str) and skin in skin_sprites and any(s[0] == skin for s in self.skin_choices.get(cid, [])):
+                info["festPoses"] = {k: v for k, v in sp[0].items() if k.startswith("fest_")}  # 节日集合：皮肤没画节日装时借原版的
                 sp = skin_sprites[skin]
                 info["skin"] = skin
                 own_lines = skin_info[skin].get("lines")
@@ -1180,6 +1189,8 @@ class CrossPetApp:
     # ---- Main WebView Lifecycle ----
 
     def _on_main_load_started(self) -> None:
+        if getattr(self, "plugin_panels", None):
+            self.plugin_panels.reset()
         self.follow_event_gen += 1
         self.ready = False
         self.page_gathering = False
@@ -1200,16 +1211,24 @@ class CrossPetApp:
             app_log("桌宠页面的网页进程退出了，重新载入")
         self.surface.reload()
 
-    def _on_main_load_finished(self) -> None:
-        self.ready = True
-        self.js(f"restoreFriendship({self._saved_friendship_json()})")
-        self.js(f"restoreNotebook({self._saved_notebook_json()})")
-        self.load_characters()
-
+    def _restore_character(self) -> None:
         saved = self.config.get_str("character")
         if saved and saved in self.character_ids:
             self.current_id = saved
             self.js(f"setCharacter({_js_quote(saved)}, true)")
+        else:
+            # 首次启动或原角色已移除时，网页 init() 已选中按 id 排序的第一个非彩蛋角色。
+            # 不要等打开设置后才同步，否则状态命令、托盘和跟随判断都把当前角色当成空。
+            self.current_id = next(iter(self.character_ids), None)
+
+    def _on_main_load_finished(self) -> None:
+        self.ready = True
+        self.js(f"restoreFriendship({self._saved_friendship_json()})")
+        self.js(f"restoreNotebook({self._saved_notebook_json()})")
+        self.js(user_plugins.restore_code(self.root))   # 插件启用名单和数据，同上，要在 init 之前
+        self.load_characters()
+
+        self._restore_character()
 
         self._companions_main_reloaded()
         self.push_multi_pets()
@@ -1581,9 +1600,16 @@ class CrossPetApp:
         self._yield_key_held = (ctrl or alt) and not (shift or sup)
 
     def _timer_click_through(self) -> bool:
+        if not self.ready:
+            return True
         try:
             cursor = self.wm.cursor_pos()
-            if self.wm.name == "x11":
+            if cursor is None and not self.concealed:
+                # Layer Shell 不抢键盘焦点。鼠标静止时也要能感知 Ctrl / Alt。
+                keymap = Gdk.Keymap.get_for_display(self.surface.win.get_display())
+                if keymap:
+                    self._update_yield_key_from_state(keymap.get_modifier_state())
+            elif self.wm.name == "x11":
                 try:
                     gdk_win = self.surface.win.get_window()
                     display = Gdk.Display.get_default()
@@ -1615,42 +1641,18 @@ class CrossPetApp:
             self.hit_rects_at = now
 
             def on_rects(val: Any) -> None:
-                if isinstance(val, str):
-                    try:
-                        val = json.loads(val)
-                    except ValueError:
-                        return
-                if isinstance(val, list):
-                    rects: list[Rect] = []
-                    for item in val:
-                        if isinstance(item, list) and len(item) == 4:
-                            rects.append(Rect(float(item[0]), float(item[1]), float(item[2]), float(item[3])))
-                    self.hit_rects = rects
-                    self.surface.set_hit_rects(rects)
+                self.hit_rects = self.surface.update_hit_rects(val)
 
-            self.surface.js("hitRects()", on_rects)
+            self.surface.js("hitRects(true)", on_rects)
 
-        over = False
-        if cursor is not None and self.surface.rect.contains_point(cursor[0], cursor[1]):
-            z = self.surface.rect.w / max(1.0, self.page_size[0])
-            px = (cursor[0] - self.surface.rect.x) / z
-            py = (cursor[1] - self.surface.rect.y) / z
-            over = not self.hit_rects or any(r.contains_point(px, py) for r in self.hit_rects)
-        elif cursor is None:
-            if self.yielding and now - self._yield_started_at > 2.5:
-                over = False
-            else:
-                over = self.surface.pointer_over
-
-        self._set_yield(yield_next(self.yielding, over=over and bool(self.hit_rects), key=yield_key))
+        over, yielding = self.surface.hover_and_yield(cursor, yield_key)
+        self._set_yield(yielding)
         self.update_dock_hover(over and bool(self.hit_rects))
 
     def _set_yield(self, on: bool) -> None:
         if on == self.yielding:
             return
         self.yielding = on
-        if on:
-            self._yield_started_at = time.monotonic()
         self.surface.set_yielding(on)
         self.js(f"setYield({str(on).lower()})")
 
@@ -1942,6 +1944,8 @@ class CrossPetApp:
     def handle_pet(self, body: Any) -> None:
         if not isinstance(body, dict):
             return
+        if user_plugins.handle_pet(self, body, eval_js):
+            return
         asking = body.get("taskAsk") is True
         if asking or body.get("taskDone") is True:
             if (self.ready and not self.pause_real_events and not self.screens_asleep
@@ -1984,6 +1988,8 @@ class CrossPetApp:
                 self.start_forwarding()
         if isinstance(d.get("companionCall"), dict):
             self.companion_call(d["companionCall"])
+        if isinstance(d.get("gatherLabel"), str):
+            self.gather_label = d["gatherLabel"]  # 节日集合：页面按日期给
         if isinstance(d.get("eggAllowed"), bool):
             self.egg_allowed = d["eggAllowed"]
         if isinstance(d.get("friendship"), list):
@@ -2057,7 +2063,7 @@ class CrossPetApp:
         args = call.get("args")
         if (
             not isinstance(pid, str)
-            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift")
+            or fn not in ("celebrate", "chat", "answerRoll", "miniGift", "showPackGift", "pluginPeerCommand")
             or not isinstance(args, list)
             or pid not in self.companions
         ):
@@ -2067,6 +2073,7 @@ class CrossPetApp:
     def companion_closed(self, comp: Companion) -> None:
         if self.companions.get(comp.id) is comp:
             del self.companions[comp.id]
+            self.js(f"pluginPeerMessage({json.dumps(comp.id)},{{state:null}})")
         self.leaving_companions = [c for c in self.leaving_companions if c is not comp]
         self.tray.refresh_menu()
 
@@ -2991,7 +2998,7 @@ class CrossPetApp:
             egg_item.set_sensitive(False)
         menu.append(egg_item)
 
-        gather_item = Gtk.MenuItem(label="集合！")
+        gather_item = Gtk.MenuItem(label=self.gather_label or "集合！")
         gather_item.connect("activate", self.gather_companions)
         menu.append(gather_item)
 
@@ -3029,11 +3036,22 @@ class CrossPetApp:
             for cid in self.character_ids:
                 cname = self.display_names.get(cid, cid)
                 skins = self.skin_choices.get(cid) or []
-                outfits = [("", f"{cname} · {self.base_outfit.get(cid) or '原版'}")] + [(s[0], f"{cname} · {s[1]}") for s in skins] if skins else [("", cname)]
-                for sid, title in outfits:
-                    it = Gtk.CheckMenuItem(label=title)
-                    it.set_active(cid == self.current_id and worn.get(cid, "") == sid)
-                    it.connect("activate", lambda _i, c=cid, s=sid: self._menu_switch_character(c, s))
+                if skins:
+                    char_item = Gtk.CheckMenuItem(label=cname)
+                    char_item.set_active(cid == self.current_id)
+                    outfit_sub = Gtk.Menu()
+                    outfits = [("", self.base_outfit.get(cid) or "原版")] + skins
+                    for sid, title in outfits:
+                        it = Gtk.CheckMenuItem(label=title)
+                        it.set_active(cid == self.current_id and worn.get(cid, "") == sid)
+                        it.connect("activate", lambda _i, c=cid, s=sid: self._menu_switch_character(c, s))
+                        outfit_sub.append(it)
+                    char_item.set_submenu(outfit_sub)
+                    sub.append(char_item)
+                else:
+                    it = Gtk.CheckMenuItem(label=cname)
+                    it.set_active(cid == self.current_id)
+                    it.connect("activate", lambda _i, c=cid: self._menu_switch_character(c, ""))
                     sub.append(it)
             sub.append(Gtk.SeparatorMenuItem())
             cards_item = Gtk.MenuItem(label="看图选…")
@@ -3056,6 +3074,8 @@ class CrossPetApp:
             layer_sub.append(it)
         layer_item.set_submenu(layer_sub)
         menu.append(layer_item)
+        if getattr(self, "plugin_panels", None):
+            self.plugin_panels.append_menu(menu, Gtk)
 
         for label, cb in (
             ("设置…", lambda _i: self.open_settings_at(None)),
@@ -3115,6 +3135,8 @@ class CrossPetApp:
         ny = wa.max_y - self.surface.rect.h - 100.0
         self.surface.set_geometry(nx, ny, self.surface.rect.w, self.surface.rect.h)
         self.config.remove("origin")
+        for key in gather_spot_keys(self.config.keys()):
+            self.config.remove(key)
 
     def bring_to_front(self) -> None:
         mons = self.wm.monitors()
@@ -3520,6 +3542,8 @@ class CrossPetApp:
             if is_x11
             else f"Wayland（{self.wm.name}）请在窗口管理器配置中绑定 crosspet --toggle（如 Hyprland：bind = CTRL ALT, P, exec, crosspet --toggle）"
         )
+        if self.wm.name == "kwin":
+            hotkey_note = "在 KDE 系统设置 → 快捷键中添加 CrossPet，为「显示或隐藏桌宠」绑定按键，也可直接绑定命令 crosspet --toggle。"
         try:
             plugins_obj = json.loads(self.plugin_status)
         except ValueError:
@@ -3643,6 +3667,9 @@ class CrossPetApp:
         if not isinstance(msg, dict) or not isinstance(msg.get("cmd"), str):
             return
         cmd = msg["cmd"]
+        if cmd == "userPlugins":
+            user_plugins.handle_settings(self, msg)
+            return
         if cmd == "set":
             key = msg.get("key")
             if not isinstance(key, str):
@@ -4231,6 +4258,8 @@ class CrossPetApp:
         if c == "quit":
             self.quit()
             return {"ok": True}
+        if c == "wm-info" and self.wm.name == "kwin":
+            return {"ok": True, "info": self.wm.info()}
         if c == "status":
             return {
                 "ok": True,

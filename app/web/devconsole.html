@@ -68,6 +68,18 @@ textarea { min-height: 300px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
 .sum { display: flex; gap: 14px; margin-bottom: 10px; }
 .sum div { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
 .sum b { font-size: 20px; display: block; }
+#labCard {background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+#labCard h3 {margin:0 0 5px;font-size:15px}
+#labCard select,#labCard input {font:inherit;max-width:160px;border:1px solid var(--line);border-radius:6px;padding:4px;background:var(--bg);color:var(--ink)}
+#labCard .row {margin-top:10px}
+#labArea:not([hidden]) {display:grid;grid-template-columns:260px minmax(0,1fr);gap:12px}
+#labPet {align-self:start;border-radius:12px;background:var(--bg);margin-top:12px}
+#labPet iframe {border:0;display:block;width:260px;height:362px}
+#labPanels iframe { display:block; border:1px solid var(--line); border-radius:12px; width:100%; height:390px; margin:6px 0 16px }
+#labFields label {display:block;margin:6px 0}
+#labOutput,#pluginDebug pre {font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#labOutput {background:var(--bg);padding:10px;border-radius:8px}
+@media (max-width:820px) { #labArea:not([hidden]) {grid-template-columns:1fr} }
 </style></head>
 <body>
 <aside>
@@ -88,6 +100,7 @@ textarea { min-height: 300px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
       <button data-tab="poses" class="sel">姿态</button>
       <button data-tab="scenes">场景演练</button>
       <button data-tab="events">实时事件</button>
+      <button data-tab="plugins">本地插件</button>
       <button data-tab="feedback">反馈 <span class="pill" id="badCount">0</span></button>
     </nav>
   </header>
@@ -98,6 +111,49 @@ textarea { min-height: 300px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
       <span class="hint" style="margin:0">点缩略图 = 让桌宠演这一张并保持住。看完在卡片上点 ✓ 或 ✗，✗ 可以写一句哪里不对。键盘 ← → 切换上一张 / 下一张。</span>
     </div>
     <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="plugins">
+    <div id="labCard">
+      <h3>插件试跑</h3>
+      <p class="hint">选择已启用的可信脚本。试跑使用空白存档、默认选项和独立时钟。点击快进才会推进时间，不会向真实桌宠发送任务。</p>
+      <div class="row">
+        <label>插件 <select id="labPlugin"></select></label>
+        <label>角色 <select id="labCharacter"></select></label>
+        <label>起点 <select id="labClock"><option value="day">10:00</option><option value="midnight">23:59:54</option></select></label>
+        <select id="labLang" aria-label="试跑语言"><option value="zh-Hans">简中</option><option value="zh-Hant">繁中</option><option value="en">English</option></select>
+        <button class="primary" id="labStart" disabled>开始 / 重开</button>
+        <button id="labStop" disabled>结束</button>
+      </div>
+      <div class="status" id="labNote" aria-live="polite"></div>
+      <div id="labArea" hidden>
+        <div id="labPet"></div>
+        <div>
+          <div class="row">
+            <label>会话 <select id="labSession"><option>A</option><option>B</option><option>C</option></select></label>
+            <button data-lab="begin">发起新一轮</button><button data-lab="resume">继续</button>
+            <button data-lab="work">工作</button><button data-lab="ask">等授权</button><button data-lab="idle">待机</button>
+            <button data-lab="success">成功</button><button data-lab="error">出错</button><button data-lab="interrupted">中断</button>
+            <button data-lab="pat">摸头</button><button data-lab="poke">戳一下</button>
+          </div>
+          <div class="row">
+            快进
+            <button data-lab="advance" data-ms="1000">1 秒</button><button data-lab="advance" data-ms="5000">5 秒</button>
+            <button data-lab="advance" data-ms="30000">30 秒</button><button data-lab="advance" data-ms="60000">1 分钟</button>
+            <button data-lab="advance" data-ms="1500000">25 分钟</button>
+          </div>
+          <div class="row"><button id="labLater">3 秒后成功</button><button data-lab="failWrite">下次存档模拟失败</button></div>
+          <div class="row"><button data-lab="join">同角色同伴入场</button><button data-lab="touchPeer">摸同伴</button>
+            <button data-lab="peerBadge">点同伴角标</button><button data-lab="leave">同伴离场</button><button data-lab="oldPeer">重试旧目标</button></div>
+          <div id="labMenus" class="row"></div>
+          <div id="labFields"></div><button data-lab="reset">恢复试跑默认设置</button>
+          <pre id="labOutput"></pre>
+        </div>
+      </div>
+    </div>
+    <div id="labPanels"></div>
+    <p class="hint">在「设置 → 通用 → 本地插件」启用。列出已启用的脚本、登记的规则和最近命中的字段。预览只叠加立绘，不记账。</p>
+    <div id="pluginDebug"></div>
   </section>
 
   <section id="scenes">
@@ -124,6 +180,9 @@ textarea { min-height: 300px; font: 12px/1.5 ui-monospace, Menlo, monospace; }
 </main>
 
 <script src="peak-hours.js"></script>
+<script src="plugin-fields.js"></script>
+<script src="plugin-settings.js"></script>
+<script src="plugin-lab-controls.js"></script>
 <script>
 const $ = id => document.getElementById(id)
 // macOS：WKWebView 的 webkit.messageHandlers；Windows：WebView2 的 chrome.webview
@@ -401,7 +460,38 @@ function logEvent(id, kind, data, paused) {
 }
 
 // ---- 桌宠状态 ----
+const pluginLabControls=setupPluginLab()
+let lastPluginDebug = ''
+function pluginDebug(rows) {
+  pluginLabControls.refresh(rows)
+  const json = JSON.stringify(rows)
+  if (json === lastPluginDebug) return
+  lastPluginDebug = json
+  const list = $('pluginDebug')
+  list.replaceChildren()
+  if (!rows.length) list.textContent = '还没有启用本地插件'
+  for (const row of rows) {
+    const name = document.createElement('b')
+    name.textContent = row.id + ' · ' + row.status
+    list.append(name)
+    for (const key of row.scenarios) {
+      const b = document.createElement('button')
+      b.textContent = '预览 · ' + key
+      b.onclick = () => post({cmd:'pet',code:'userPluginCommand('+JSON.stringify({op:'preview',id:row.id,key})+')'})
+      list.append(b)
+    }
+    const trace = document.createElement('pre')
+    trace.style.whiteSpace = 'pre-wrap'
+    trace.textContent = [
+      row.error && ('错误阶段 ' + row.error.stage + (row.error.line ? ' · '+row.error.line : '')),
+      row.rules.join(' · '),
+      ...row.trace.map(t=>new Date(t.ts*1000).toLocaleTimeString()+'  '+t.point+' → '+t.fields.join(', '))
+    ].filter(Boolean).join('\n')
+    list.append(trace)
+  }
+}
 function onPetStatus(s) {
+  pluginDebug(s.userPlugins || [])
   status = s; fallback = s.fallback || fallback
   statusWaiters.splice(0).forEach(r => r(s))
   const c = manifest.characters[s.charId]
@@ -410,7 +500,7 @@ function onPetStatus(s) {
     + (s.fx ? ` · 特效 <span class="pill">${s.fx}</span>` : '')
     + (s.egg ? ` · <span class="pill fb">彩蛋中${s.egg.waiting ? '，等你点她' : ''}</span>` : '')
     + (s.held ? ' · <span class="pill">保持中</span>' : '')
-    + (s.bubble ? ` · 气泡「${s.bubble}」` : '')
+  if (s.bubble) $('status').append(document.createTextNode(' · 气泡「'+s.bubble+'」'))
 }
 setInterval(() => post({ cmd: 'status' }), 700)
 

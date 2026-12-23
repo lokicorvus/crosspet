@@ -138,30 +138,47 @@ def locked(name='.cursor-bridge.lock'):
                 fcntl.flock(lock, fcntl.LOCK_UN)
 
 
-def character_for_model(model):
-    """和 crosspet-hook.py 的 character_for_model 同一套规则（tests/cursor_bridge_test.py 对拍两边）"""
-    m = str(model).lower()
-    if 'glm' in m or 'zhipu' in m or 'chatglm' in m or 'z.ai' in m or 'zai-' in m:
-        return 'glm'
-    if 'qwen' in m or 'dashscope' in m or 'bailian' in m or 'tongyi' in m or m == 'coder-model':
-        return 'qwen'
-    if 'kimi' in m or 'moonshot' in m:
-        return 'kimi'
-    if 'doubao' in m:
-        return 'doubao'
-    if 'minimax' in m or m.startswith('abab'):
-        return 'minimax'
-    if 'grok' in m:
-        return 'grok'
-    if 'deepseek' in m:
-        return 'deepseek'
-    if 'claude' in m or 'anthropic' in m:
-        return 'claude'
-    if 'gemini' in m:
-        return 'gemini'
-    if m.startswith(('gpt', 'o1', 'o3', 'o4', 'codex', 'chatgpt')) or 'openai' in m:
-        return 'gpt'
+# >>> model-map.json 生成的，别手改；改 integrations/model-map.json 再跑 tools/sync_ai_maps.py >>>
+def model_rules(m):
+    if any(k in m for k in ("glm", "zhipu", "chatglm", "z.ai", "zai-")):
+        return "glm"
+    if any(k in m for k in ("qwen", "dashscope", "bailian", "tongyi")) or m in ("coder-model",):
+        return "qwen"
+    if any(k in m for k in ("kimi", "moonshot")):
+        return "kimi"
+    if any(k in m for k in ("doubao",)):
+        return "doubao"
+    if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
+        return "minimax"
+    if any(k in m for k in ("grok",)):
+        return "grok"
+    if any(k in m for k in ("deepseek",)):
+        return "deepseek"
+    if any(k in m for k in ("claude", "anthropic")):
+        return "claude"
+    if any(k in m for k in ("gemini",)):
+        return "gemini"
+    if any(k in m for k in ("openai",)) or m.startswith(("gpt", "o1", "o3", "o4", "codex", "chatgpt")):
+        return "gpt"
     return None
+# <<< model-map.json <<<
+
+
+def character_for_model(model):
+    """用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则；中了好几条时字最长的算。更新不会动这个文件。
+    这个文件是手写的，写成什么样都不能影响接入：有问题就照内置规则。角色 id 要和 characters 里的文件夹名一字不差（多一个斜杠、大小写不对都不算）"""
+    m = str(model).lower()
+    try:
+        path = ROOT / 'model-characters.json'
+        mine = json.loads(path.read_text(encoding='utf-8-sig')) if path.stat().st_size <= 65536 else None
+        hits = [(k, c) for k, c in mine.items() if k and k.lower() in m and isinstance(c, str)] if isinstance(mine, dict) else []
+        folders = set(os.listdir(ROOT / 'characters')) if hits else ()
+        for _, cid in sorted(hits, key=lambda hit: (-len(hit[0]), hit[0])):
+            if cid in folders and cid != 'current' and '@' not in cid and installed(cid):
+                return cid
+    except Exception:
+        pass
+    return model_rules(m)
 
 
 def installed(cid):
@@ -231,7 +248,9 @@ def handle(event):
         mapped = None   # 对应的角色还没装立绘：当成认不出的模型
     generation = _generation(event.get('generation_id'))
     now = time.time()
-    activity = {'pose': 'thinking', 'event': kind, 'tool': '', 'ts': now}
+    activity = {'pose': 'thinking', 'event': kind, 'tool': '', 'ts': now,
+                'source': CLIENT, 'originClient': CLIENT, 'session': sid,
+                'turn': generation if event.get('generation_id') else ''}
     if kind == 'sessionStart':
         activity.update(pose='idle', event='SessionStart')
     elif kind == 'beforeSubmitPrompt':
@@ -355,7 +374,8 @@ def _write_cards_locked(character, sessions, now):
             continue   # 这个会话用的是别的模型，卡片在那个角色的文件里
         state = value['state']
         pose = state.get('after') or state['pose'] if state['pose'] == 'thinking' else state['pose']
-        cards[k] = {'pose': pose, 'event': state['event'], 'ts': state['ts'], 'client': CLIENT}
+        cards[k] = {'pose': pose, 'event': state['event'], 'ts': state['ts'], 'client': CLIENT,
+                    'source': CLIENT, 'turn': state.get('turn', '')}
     atomic(path, {**others, **cards})
 
 

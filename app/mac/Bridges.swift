@@ -25,6 +25,8 @@ final class DevBridge: NSObject, WKScriptMessageHandler {
     let kind: Kind
     init(app: App, kind: Kind) { self.app = app; self.kind = kind }
     func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
+        // 试跑页有自己的时钟和内存存档，不能经子框架调用控制台或真实桌宠。
+        guard message.frameInfo.isMainFrame else { return }
         switch kind {
         case .dev: app?.handleDev(message.body)
         case .settings: app?.handleSettings(message.body)

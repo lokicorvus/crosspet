@@ -608,6 +608,25 @@ class DeepSeekPatchTests(unittest.TestCase):
             integrate.deepseek(install)
         return out.getvalue()
 
+    def test_fresh_profile_with_empty_array_stays_readable(self):
+        # Harness 新建的 cordis.patch.yml 是几行注释加一个 []：直接在后面接条目，整个文件读不了，Harness 启动不了
+        fresh = '# Your patch layer\n[]\n'
+        broken = fresh + integrate.DSH_BLOCK   # 1.4.4 及以前写坏的，再点一次接入要能修好
+        for before in (fresh, broken):
+            self.patch.write_text(before, encoding='utf-8')
+            self.run_dsh(True)
+            text = self.patch.read_text(encoding='utf-8')
+            self.assertNotIn('[]', text)
+            self.assertEqual(text.count('- id: crosspet'), 1)
+            self.run_dsh(False)
+            self.assertEqual(self.patch.read_text(encoding='utf-8'), fresh)
+
+    def test_empty_array_inside_user_config_is_kept(self):
+        mine = "- id: x\n  config:\n    list:\n      []\n"
+        self.patch.write_text(mine, encoding='utf-8')
+        self.run_dsh(True)
+        self.assertIn(mine, self.patch.read_text(encoding='utf-8'))
+
     def test_install_never_writes_an_invalid_plugin_version(self):
         # package.json 的版本号写错，Harness 装别的插件时会被拦住（1.3.8-beta.2 的 "1.3.8.1"）
         self.run_dsh(True)
@@ -772,6 +791,108 @@ class WindowsSetupTests(unittest.TestCase):
         self.assertEqual(order, sorted(order))
 
 
+class DeepSeekWebBundleTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.dsh_home = self.root / '.dsh'
+        self.web = self.dsh_home / 'profiles' / 'web'
+        self.desktop = self.dsh_home / 'profiles' / 'desktop'
+        for name, p in (('web', self.web), ('desktop', self.desktop)):
+            p.mkdir(parents=True)
+            integrate.save_json(p / 'package.json', {
+                'name': f'dsh-profile-{name}',
+                'private': True,
+                'dependencies': {'dsh-whale-widget': '1.0.0'},
+                'dsh': {'profile': {'bundles': ['@deepseek-ai/dsh-base', 'dsh-whale-widget'], 'patchReload': 'live'}},
+            })
+            (p / 'cordis.patch.yml').write_text(DSH_USER, encoding='utf-8')
+        self.plugin_dir = self.root / 'support' / 'dsh-plugin-crosspet'
+        self.patches = [
+            mock.patch.object(integrate, 'DSH_PLUGIN_DIR', self.plugin_dir),
+            mock.patch.object(integrate, 'DSH_RESTORED', self.root / 'support' / 'dsh-patch-restored'),
+            mock.patch.object(integrate, 'DSH_PROFILE', integrate._INITIAL_DSH_PROFILE),
+            mock.patch.dict(integrate.os.environ, {'DSH_HOME': str(self.dsh_home)}, clear=False),
+        ]
+        for pt in self.patches:
+            pt.start()
+        for k in ('DSH_PROFILE', 'DSH_PROFILE_DIR'):
+            integrate.os.environ.pop(k, None)
+
+    def tearDown(self):
+        for pt in reversed(self.patches):
+            pt.stop()
+        # Windows 清理前先拆掉 junction，避免 shutil.rmtree 跨目录
+        for p in (self.web, self.desktop):
+            integrate.remove_link(p / 'node_modules/@local/dsh-plugin-crosspet')
+        self.tmp.cleanup()
+
+    def run_dsh(self, install):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            integrate.deepseek(install)
+        return out.getvalue()
+
+    def test_install_both_desktop_and_web_as_bundles_and_migrates_old_patch(self):
+        # 模拟 web 之前用旧版 patch 接入过：升级后应切到 bundle 并清掉旧 cordis.patch.yml 条目防止双实例
+        (self.web / 'cordis.patch.yml').write_text(DSH_USER + integrate.DSH_BLOCK, encoding='utf-8')
+        out = self.run_dsh(True)
+        self.assertIn('Web 版', out)
+        self.assertIn('桌面版', out)
+        self.assertIn('deepseek', integrate.installed())
+        for p in (self.desktop, self.web):
+            pkg = integrate.load_json(p / 'package.json')
+            bundles = pkg['dsh']['profile']['bundles']
+            self.assertEqual(bundles.count(integrate.DSH_PLUGIN_NAME), 1)
+            self.assertIn('dsh-whale-widget', bundles)
+            self.assertEqual((p / 'cordis.patch.yml').read_text(encoding='utf-8'), DSH_USER)
+            self.assertEqual(integrate.dsh_profile_mode(p), 'bundle')
+            self.assertTrue((p / 'node_modules/@local/dsh-plugin-crosspet').exists())
+        # 幂等：再装一次不会重复追加 bundle
+        self.run_dsh(True)
+        self.assertEqual(integrate.load_json(self.web / 'package.json')['dsh']['profile']['bundles'].count(integrate.DSH_PLUGIN_NAME), 1)
+
+    def test_uninstall_single_profile_keeps_shared_plugin_dir_for_other(self):
+        self.run_dsh(True)
+        with mock.patch.dict(integrate.os.environ, {'DSH_PROFILE': 'web'}, clear=False):
+            self.run_dsh(False)
+        self.assertFalse(integrate.dsh_is_installed(self.web))
+        self.assertTrue(integrate.dsh_is_installed(self.desktop))
+        self.assertTrue(self.plugin_dir.exists())
+        # 再卸载全部后，共享插件目录被清除
+        self.run_dsh(False)
+        self.assertFalse(integrate.has_deepseek())
+        self.assertFalse(self.plugin_dir.exists())
+
+    def test_bundle_migration_never_writes_empty_or_comment_only_patch_yml(self):
+        (self.web / 'cordis.patch.yml').write_text(integrate.DSH_BLOCK, encoding='utf-8')
+        (self.desktop / 'cordis.patch.yml').write_text('# header only\n' + integrate.DSH_BLOCK, encoding='utf-8')
+        self.run_dsh(True)
+        self.assertEqual((self.web / 'cordis.patch.yml').read_text(encoding='utf-8'), '[]\n')
+        self.assertEqual((self.desktop / 'cordis.patch.yml').read_text(encoding='utf-8'), '# header only\n[]\n')
+
+    def test_dsh_restore_recovers_backups_for_all_profiles_before_marking_done(self):
+        web_prov = DSH_PROVIDER.replace('openai', 'web-only')
+        for p, prov in ((self.desktop, DSH_PROVIDER), (self.web, web_prov)):
+            bak = p / 'cordis.patch.yml.bak-crosspet-20261010-205029'
+            bak.write_text(DSH_USER + integrate.DSH_BLOCK.replace(integrate.DSH_BLOCK_END, prov + integrate.DSH_BLOCK_END), encoding='utf-8')
+            (p / 'cordis.patch.yml').write_text(DSH_USER + integrate.DSH_BLOCK, encoding='utf-8')
+        self.run_dsh(True)
+        self.assertIn('dsh-provider-openai', (self.desktop / 'cordis.patch.yml').read_text(encoding='utf-8'))
+        self.assertIn('dsh-provider-web-only', (self.web / 'cordis.patch.yml').read_text(encoding='utf-8'))
+        self.assertTrue(integrate.DSH_RESTORED.exists())
+
+    def test_bundle_migration_preserves_user_config_as_top_level_override(self):
+        cfg = "      config:\n        officialProviders:\n          - magpie\n"
+        old = "[]\n" + integrate.DSH_BLOCK.replace(integrate.DSH_BLOCK_END, cfg + integrate.DSH_BLOCK_END)
+        (self.web / 'cordis.patch.yml').write_text(old, encoding='utf-8')
+        out = self.run_dsh(True)
+        self.assertIn('保留了插件配置', out)
+        after = (self.web / 'cordis.patch.yml').read_text(encoding='utf-8')
+        self.assertIn('- id: crosspet\n  config:\n    officialProviders:\n      - magpie\n', after)
+        self.assertNotIn('[]', after)
+        self.assertNotIn(integrate.DSH_PLUGIN_NAME, after)
+
+
 class AntigravityCliIntegrationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -808,6 +929,53 @@ class AntigravityCliIntegrationTests(unittest.TestCase):
             integrate.antigravity(True)
         self.assertIn('antigravity-cli', out.getvalue())
         self.assertFalse(integrate.has_antigravity())
+
+    def t3_instance(self, name, root=None):
+        d = (root or self.home / '.t3') / 'userdata/providers/antigravity' / name
+        d.mkdir(parents=True)
+        return d / 'config/hooks.json'
+
+    def run_quiet(self, install):
+        with contextlib.redirect_stdout(io.StringIO()) as out:
+            integrate.antigravity(install)
+        return out.getvalue()
+
+    def test_t3_code_instances_get_hooks_too(self):
+        """T3 Code 给每个 Antigravity 实例单独的配置目录，不读 ~/.gemini（#88）"""
+        (self.gemini_dir / 'antigravity').mkdir(parents=True)
+        a, b = self.t3_instance('aaa'), self.t3_instance('bbb')
+        a.parent.mkdir()
+        a.write_text(json.dumps({'mine': {'Stop': []}}), encoding='utf-8')
+        with mock.patch.dict(os.environ, {'T3CODE_HOME': ''}):
+            self.run_quiet(True)
+            ours = json.loads(self.hooks.read_text(encoding='utf-8'))['crosspet']
+            for f in (a, b):
+                self.assertEqual(json.loads(f.read_text(encoding='utf-8'))['crosspet'], ours)
+            self.run_quiet(False)
+            self.assertEqual(json.loads(a.read_text(encoding='utf-8')), {'mine': {'Stop': []}})
+            self.assertFalse(integrate.has_antigravity())
+
+    def test_t3_code_only_with_custom_home(self):
+        """只装了 T3 Code、数据目录挪过：照样能接，不凭空建 ~/.gemini"""
+        root = self.home / 'elsewhere'
+        f = self.t3_instance('ccc', root)
+        with mock.patch.dict(os.environ, {'T3CODE_HOME': str(root)}):
+            self.run_quiet(True)
+            self.assertIn('crosspet', json.loads(f.read_text(encoding='utf-8')))
+            self.assertIn('antigravity', integrate.installed())
+            self.assertFalse(self.gemini_dir.exists())
+
+    def test_broken_t3_code_config_does_not_stop_the_rest(self):
+        (self.gemini_dir / 'antigravity').mkdir(parents=True)
+        bad, good = self.t3_instance('aaa'), self.t3_instance('bbb')
+        bad.parent.mkdir()
+        bad.write_text('{ 写坏了', encoding='utf-8')
+        with mock.patch.dict(os.environ, {'T3CODE_HOME': ''}):
+            out = self.run_quiet(True)
+            self.assertIn('没接上', out)
+            self.assertEqual(bad.read_text(encoding='utf-8'), '{ 写坏了')
+            self.assertIn('crosspet', json.loads(good.read_text(encoding='utf-8')))
+            self.assertTrue(integrate.has_antigravity())
 
     def test_agy_cli_path_finds_windows_localappdata_agy_bin(self):
         exe = self.home / 'agy' / 'bin' / 'agy.exe'

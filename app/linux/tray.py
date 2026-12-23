@@ -85,8 +85,14 @@ class TrayIcon:
         menu.prepend(Gtk.SeparatorMenuItem())
         menu.prepend(front_item)
         menu.show_all()
-        self._menu = menu
+        # Ayatana 换菜单时会检查旧的中键目标。先解绑，否则销毁旧菜单后会引用失效的 GtkWidget。
+        if self._menu is not None:
+            try:
+                self._indicator.set_secondary_activate_target(None)
+            except (AttributeError, TypeError):
+                pass
         self._indicator.set_menu(menu)
+        self._menu = menu
         try:
             self._indicator.set_secondary_activate_target(front_item)
         except Exception:

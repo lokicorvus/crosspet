@@ -63,7 +63,9 @@ namespace CrossPet
         public void Recenter()
         {
             Undock();
-            Store.Settings.Remove("position"); Store.SaveSettings();
+            Store.Settings.Remove("position");
+            foreach (var key in CompanionPlace.GatherSpotKeys(Store.Settings.Keys)) Store.Settings.Remove(key);
+            Store.SaveSettings();
             RestorePosition();
             // 第一次移动让窗口进入主屏，再按主屏缩放计算尺寸、距右下角的偏移。
             ResizeHost(shownScale > 0 ? shownScale : Scale);

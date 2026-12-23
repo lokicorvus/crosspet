@@ -17,6 +17,8 @@ sealed class Fixture : IDisposable
         Store.Settings = new System.Collections.Generic.Dictionary<string, object> { ["followApps"] = true, ["followEvents"] = true };
         File.WriteAllText(Store.AppMap, "{\"cursor.exe\":\"cursor\"}");
         Native.Exe = "terminal.exe";
+        Native.Title = "";
+        Native.Alive = (_, __) => true;
     }
     public void Host(string role)
     {
@@ -154,6 +156,140 @@ static class Program
                 f.State("claude"); f.Pet.Tick(); Store.Settings["soloPet"] = "gpt";
                 await Complete(f.Pet, 0); Equal("gpt", f.Pet.Selected);
             }
+        });
+        await Check("browser switching to DeepSeek Harness web tab follows its routed model and sets frontIsAI", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, url = "http://127.0.0.1:8877/", title = "DeepSeek Harness", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "GitHub - Microsoft Edge";
+                f.Pet.Activate();
+                Equal("gpt", f.Pet.Selected);
+                if (f.Pet.FrontIsAI) throw new Exception("ordinary web tab should not be frontIsAI");
+                // 同窗口切到 DeepSeek Harness 标签页（不换 hwnd，仅靠 Poll）
+                Native.Title = "DeepSeek Harness - Microsoft Edge";
+                f.Pet.Tick();
+                Equal("deepseek", f.Pet.Selected);
+                if (!f.Pet.FrontIsAI) throw new Exception("DeepSeek web tab should be frontIsAI");
+                // 切回普通标签页后清除 frontIsAI
+                Native.Title = "Bilibili - Microsoft Edge";
+                f.Pet.Tick();
+                if (f.Pet.FrontIsAI) throw new Exception("leaving DeepSeek web tab should clear frontIsAI");
+            } return Task.CompletedTask;
+        });
+        await Check("soloPet keeps fixed character on DeepSeek Harness web tab while preserving frontIsAI", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                Store.Settings["soloPet"] = "gpt";
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, url = "http://127.0.0.1:3080/", title = "DeepSeek Harness", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "DeepSeek Harness - Microsoft Edge";
+                f.Pet.Tick();
+                Equal("gpt", f.Pet.Selected);
+                if (!f.Pet.FrontIsAI) throw new Exception("DeepSeek web tab should still mark frontIsAI when soloPet is set");
+            } return Task.CompletedTask;
+        });
+        await Check("deepseek-web-focus.json update switches role even without title match and ignores dead pid", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "claude", surface = "web", pid = 5151, url = "http://127.0.0.1:3080/", ts = now }));
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-web-focus.json"),
+                    Store.Json.Serialize(new { focused = true, pid = 5151, url = "http://127.0.0.1:3080/", clientUrl = "http://127.0.0.1:8877/", title = "DeepSeek Harness", ts = now }));
+                Native.Exe = "chrome.exe";
+                Native.Title = "自定义标题";
+                f.Pet.Tick();
+                Equal("claude", f.Pet.Selected);
+                if (!f.Pet.FrontIsAI) throw new Exception("focused probe should mark frontIsAI");
+                // 进程退出后失效
+                Native.Alive = (_, __) => false;
+                f.Pet.Tick();
+                if (f.Pet.FrontIsAI) throw new Exception("dead pid should clear frontIsAI");
+            } return Task.CompletedTask;
+        });
+        await Check("FollowTo receives raw browser exe (not '(web)' label) so multi-pet verification succeeds", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, startedAt = now - 5, url = "http://127.0.0.1:3080/", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "DeepSeek Harness - Microsoft Edge";
+                f.Pet.Activate();
+                Equal("deepseek", f.Pet.Selected);
+                Equal("msedge.exe", f.Pet.LastFollowExe);
+                Equal("msedge.exe (web)", f.Pet.LastFollowVia);
+            } return Task.CompletedTask;
+        });
+        await Check("15s focus heartbeat does not override manual character selection while PID and match stay unchanged", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var focusPath = Path.Combine(f.Root, "deepseek-web-focus.json");
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 5151, startedAt = now - 10, url = "http://127.0.0.1:3080/", ts = now }));
+                File.WriteAllText(focusPath,
+                    Store.Json.Serialize(new { focused = true, pid = 5151, startedAt = now - 10, url = "http://127.0.0.1:3080/", title = "DeepSeek Harness", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "DeepSeek Harness - Microsoft Edge";
+                f.Pet.Tick();
+                Equal("deepseek", f.Pet.Selected);
+                f.Pet.Choose("claude");
+                // 模拟 15 秒心跳刷新 ts 和 mtime
+                File.WriteAllText(focusPath,
+                    Store.Json.Serialize(new { focused = true, pid = 5151, startedAt = now - 10, url = "http://127.0.0.1:3080/", title = "DeepSeek Harness", ts = now + 15 }));
+                File.SetLastWriteTimeUtc(focusPath, DateTime.UtcNow.AddSeconds(2));
+                f.Pet.Tick();
+                Equal("claude", f.Pet.Selected);
+                // 切换到另一 PID 的 DSH Web 实例时应重新触发跟随
+                File.WriteAllText(focusPath,
+                    Store.Json.Serialize(new { focused = true, pid = 6262, startedAt = now - 5, url = "http://127.0.0.1:8877/", title = "DeepSeek Harness", ts = now + 16 }));
+                File.SetLastWriteTimeUtc(focusPath, DateTime.UtcNow.AddSeconds(4));
+                f.Pet.Tick();
+                Equal("deepseek", f.Pet.Selected);
+            } return Task.CompletedTask;
+        });
+        await Check("tutorial video title does not trigger web match and reused PID is ignored", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, startedAt = now - 10, url = "http://127.0.0.1:3080/", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "DeepSeek Harness 教程 - bilibili - Microsoft Edge";
+                f.Pet.Activate();
+                Equal("gpt", f.Pet.Selected);
+                if (f.Pet.FrontIsAI) throw new Exception("tutorial video should not be treated as AI");
+                Native.Title = "DeepSeek Harness - Microsoft Edge";
+                Native.Alive = (pid, started) => pid == 4242 && Math.Abs(started - (now - 500)) <= 15;
+                f.Pet.Tick();
+                Equal("gpt", f.Pet.Selected);
+                if (f.Pet.FrontIsAI) throw new Exception("reused PID with mismatched startedAt must be ignored");
+            } return Task.CompletedTask;
+        });
+        await Check("explicit empty mapping for browser in apps.json disables web follow for that browser", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Store.AppMap, "{\"msedge.exe\":\"\"}");
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, url = "http://127.0.0.1:8877/", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "DeepSeek Harness - Microsoft Edge";
+                f.Pet.Activate();
+                Equal("gpt", f.Pet.Selected);
+                if (f.Pet.FrontIsAI) throw new Exception("explicit empty app map entry must win");
+            } return Task.CompletedTask;
+        });
+        await Check("Edge multi-tab conversation window title with zero-width space matches DeepSeek web", () => {
+            using (var f = new Fixture()) {
+                var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                File.WriteAllText(Path.Combine(f.Root, "deepseek-host.json"),
+                    Store.Json.Serialize(new { character = "deepseek", surface = "web", pid = 4242, url = "http://127.0.0.1:3080/", title = "项目代码审计 — DeepSeek Harness", ts = now }));
+                Native.Exe = "msedge.exe";
+                Native.Title = "项目代码审计 — DeepSeek Harness 和另外 5 个页面 - Profile 1 - Microsoft\u200B Edge";
+                f.Pet.Activate();
+                Equal("deepseek", f.Pet.Selected);
+                if (!f.Pet.FrontIsAI) throw new Exception("Edge multi-tab conversation title should be recognized");
+            } return Task.CompletedTask;
         });
         Console.WriteLine("RESULT passed=" + passed + " failed=" + failed);
         return failed == 0 ? 0 : 1;

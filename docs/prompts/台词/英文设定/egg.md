@@ -22,6 +22,8 @@
 | egg-deepseek | GLM | 来偷看 DeepSeek 的作业，死不承认抄，说是「致敬」（homage） |
 | egg-glm-winter | GLM | 装成雪人，冒充冬天的 DeepSeek |
 | egg-gemini-yarn | Gemini | 玩 DeepSeek 毛衣的线头，把毛衣拆了，自己缠住了 |
+| egg-deepseek-santa | DeepSeek | 戴红帽子和假白胡子假扮圣诞老人（Santa），骗留给他的夜宵白米饭；被识破就说自己是来代班的 |
+| egg-glm-heist | GLM | 趁 DeepSeek 不在顺走她的礼物袋，客客气气说是代为保管，礼盒从尾巴里往外掉 |
 
 说话人的口吻：
 

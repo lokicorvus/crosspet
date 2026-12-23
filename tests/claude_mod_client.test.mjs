@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile, stat } from 'node:fs/promises'
+import { mkdir, readdir, readFile, writeFile, stat } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { register } from '../integrations/claude-code/mod/hooks/register.ts'
@@ -26,6 +26,7 @@ function engine(sid, entrypoint) {
       read: async (p) => readFile(p, 'utf8'),
       exists: async (p) => existsSync(p),
       stat: async (p) => stat(p),
+      list: async (p) => (await readdir(p)).map(name => ({ name })),
     },
     process: { run: async () => ({ stdout: '', exitCode: 1 }) },
   }
@@ -43,6 +44,10 @@ test('ENTRYPOINT=claude-desktop：会话条目带 client，另写 claude@claude-
   assert.equal(extra.event, 'PostToolUse')
   const main = json('claude-state.json')
   assert.equal(main.pose, 'thinking')
+  assert.equal(main.source,'claude-mod')
+  assert.equal(main.originClient,'claude-desktop')
+  assert.equal(main.session,'s-desktop')
+  assert.equal(json('claude-sessions.json')[main.session].source,main.source)
   assert.ok(!('client' in main), JSON.stringify(main))
 })
 
@@ -74,4 +79,48 @@ test('turn.step 按模型换角色：kimi / moonshot 认成 kimi，没装 kimi �
   const dm = join(root, 'Library', 'Application Support', 'CrossPet', 'characters', 'minimax')
   await mkdir(dm, { recursive: true }); await writeFile(join(dm, 'character.json'), '{}')
   assert.equal(await step('s-m1', 'MiniMax-M2.5'), 'minimax')
+})
+
+test('用户在 model-characters.json 里指定的先算，角色没装就照内置规则', async () => {
+  const data = join(root, 'mine')
+  for (const id of ['grok', 'glm']) {
+    await mkdir(join(data, 'characters', id), { recursive: true })
+    await writeFile(join(data, 'characters', id, 'character.json'), '{}')
+  }
+  await writeFile(join(data, 'model-characters.json'), '{"My-Gateway": "grok", "glm": "nobody"}')
+  for (const [model, want] of [['my-gateway/x1', 'grok'], ['glm-4.6', 'glm'], ['claude-opus-5', 'claude']]) {
+    const $ = engine('s-mine', 'cli'), get = $.env.get
+    $.env.get = async (k) => k === 'CROSSPET_DATA_DIR' ? data : get(k)
+    for await (const _ of handlers['turn.step']($, { model }, async function* () { return {} })) {}
+    assert.equal(json('claude-host.json').character, want, model)
+  }
+})
+
+test('子任务做完不算主对话做完；并行的开始、结束都记进会话卡', async () => {
+  const $ = engine('s-agents', 'cli'), next = async () => ({})
+  await handlers['prompt.submit']($, {}, next)
+  for (let i = 0; i < 9; i++) await handlers['tool.call']($, { tool: 'Read' }, async () => ({ isError: false }))
+  await Promise.all([1, 2, 3].map(() => handlers['classic.SubagentStart']($, {}, next)))
+  await handlers['tool.call']($, { tool: 'Read', agentId: 'a1' }, async () => ({ isError: false }))
+  assert.equal(json('claude-state.json').child, true)
+  assert.equal(json('claude-sessions.json')['s-agents'].child, true)
+  await handlers['turn.complete']($, { reason: 'answer', agentId: 'a1' }, next)
+  assert.equal(json('claude-state.json').event, 'PostToolUse')   // 没有变成 Stop
+  await handlers['classic.SubagentStop']($, {}, next)
+  const card = json('claude-sessions.json')['s-agents']
+  assert.deepEqual(card.recent.map(r => r.event), ['SubagentStart', 'SubagentStart', 'SubagentStart', 'SubagentStop'])
+  assert.equal(new Set(card.recent.map(r => r.ts)).size, 4)
+  await handlers['turn.complete']($, { reason: 'answer' }, next)
+  const done = json('claude-state.json')
+  assert.deepEqual([done.event, done.pose, 'child' in done], ['Stop', 'proud', false])   // 工具数没被子任务清掉
+})
+
+test('压缩：主状态和会话卡里是同一笔，手动压完收尾是 Stop 也记着压完了', async () => {
+  const $ = engine('s-compact', 'cli')
+  await handlers['session.compact']($, { trigger: 'manual' }, async () => {
+    assert.deepEqual(json('claude-state.json').recent, json('claude-sessions.json')['s-compact'].recent)
+    return {}
+  })
+  const card = json('claude-sessions.json')['s-compact']
+  assert.deepEqual([card.event, card.recent.map(r => r.event)], ['Stop', ['PreCompact', 'PostCompact']])
 })

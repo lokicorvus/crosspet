@@ -147,6 +147,12 @@ extension App {
         return out
     }
 
+    /// 集合 / 叫出来的（<角色>@gather）拖过之后记下的位置和贴边：「回到右下角」时一起清掉，下次叫出来重新排在主桌宠旁边（#111）。
+    /// 干活那几只（<角色>@<客户端>）的位置不动。三端一致
+    static func gatherSpotKeys<S: Sequence>(_ keys: S) -> [String] where S.Element == String {
+        keys.filter { ($0.hasPrefix("origin-") || $0.hasPrefix("dock-")) && $0.hasSuffix("@gather") }
+    }
+
     /// 新开的那只放哪：记过位置（origin-<key>，还在某块屏幕上）就回到那里；没记过就挑主桌宠旁边第一个空着的格子
     /// 记过的位置夹进那块屏幕的可见区；压着站着的窗口（主桌宠或别的额外那只），或者占了后面几只要用的格子（剩下的不够放），就不用它，改挑格子。
     /// 格子按这一轮一共要站几只（companionTarget）排：以前按已经站着几只排，前几只排在主桌宠那一排、后几只换成贴屏幕底边的排法，两套格子对不上就叠在一起了（11-02）
@@ -228,6 +234,7 @@ extension App {
             if companionsForwarding && !was { startForwarding() }
         }
         if let call = d["companionCall"] as? [String: Any] { companionCall(call) }
+        if let label = d["gatherLabel"] as? String { gatherLabel = label }   // 节日集合：页面按日期给
         if let ok = d["eggAllowed"] as? Bool { eggAllowed = ok }
         if let rows = d["friendship"] as? [Any] { friendshipRows = rows; pushSettings() }
         if let store = d["friendshipStore"] as? [String: Any] { saveFriendshipFile(store) }
@@ -278,14 +285,17 @@ extension App {
     /// 主桌宠页面让某只额外的桌宠做的事：额度庆祝（celebrate）、每对台词里她那句（chat）、集合时答到（answerRoll）、送礼那一幕（miniGift）、头顶冒卡包（showPackGift）；别的不认。
     /// 名单要和页面（index.html 里 companionCall 那几处，送礼在 playGift）、Windows（CompanionCallRule.cs）对齐：页面新加一种，两边都要加
     func companionCall(_ call: [String: Any]) {
-        guard let id = call["id"] as? String, let fn = call["fn"] as? String, ["celebrate", "chat", "answerRoll", "miniGift", "showPackGift"].contains(fn), let args = call["args"] as? [Any],
+        guard let id = call["id"] as? String, let fn = call["fn"] as? String, ["celebrate", "chat", "answerRoll", "miniGift", "showPackGift", "pluginPeerCommand"].contains(fn), let args = call["args"] as? [Any],
               let c = companions[id], let data = try? JSONSerialization.data(withJSONObject: args),
               let json = String(data: data, encoding: .utf8) else { return }
         c.js("\(fn).apply(null, \(json))")
     }
 
     func companionClosed(_ c: Companion) {
-        if companions[c.id] === c { companions.removeValue(forKey: c.id) }
+        if companions[c.id] === c {
+            companions.removeValue(forKey: c.id)
+            js("pluginPeerMessage(\(quote(c.id)),{state:null})")
+        }
         leavingCompanions.removeAll { $0 === c }
     }
 

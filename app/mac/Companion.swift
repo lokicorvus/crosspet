@@ -150,9 +150,13 @@ final class Companion: NSObject, WKNavigationDelegate {
     /// 她的页面发来的消息：摸头记给主桌宠页面（友谊记账只在那里做）；道别演完了关窗口
     func handleMessage(_ body: Any) {
         guard let d = body as? [String: Any] else { return }
-        if d["patted"] as? Bool == true { app.js("notePat(\(app.quote(character)))") }
+        if let payload = d["pluginPeer"] as? String, payload.utf8.count <= 16384,
+           app.companions[id] === self {
+            app.js("pluginPeerMessage(\(app.quote(id)),\(app.quote(payload)))")
+        }
+        if d["patted"] as? Bool == true { app.js("notePat(\(app.quote(character)),true)") }
         // 戳一下、惹她生气：记进小本子（同摸头，只在主桌宠页面记）
-        if d["poked"] as? Bool == true { app.js("notePoke(\(app.quote(character)))") }
+        if d["poked"] as? Bool == true { app.js("notePoke(\(app.quote(character)),true)") }
         if d["angered"] as? Bool == true { app.js("noteAngry(\(app.quote(character)))") }
         if d["slept"] as? Bool == true { app.js("friendEvent(\(app.quote(character)), 'sleep')") }   // 她睡着了：旁边的朋友小声说一句
         if d["openCards"] as? Bool == true { app.openCards() }   // 点了她头顶的卡包

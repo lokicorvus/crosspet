@@ -166,6 +166,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 /* 多桌宠（角色页）：开关下面的两个选项缩进一点；单选按钮 */
 .item.indent { padding-left: 28px; }
 #appTargetRow { flex-wrap: wrap; }
+#cardFolderPath { overflow-wrap: anywhere; }
 #appTargetRow .label { flex: 1 1 172px; }
 #appTargetRow .choices { margin-left: auto; max-width: 100%; flex-wrap: nowrap; color: var(--muted); }
 #appTargetPet { max-width: 101px; } #appTarget { width: 168px; max-width: 100%; }
@@ -208,6 +209,15 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 @media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
+#userPluginList { overflow-wrap: anywhere }
+#userPluginList [hidden] { display:none }
+.plugin-conflict { padding:8px; color:var(--warn); font-size:12px }
+.plugin-conflict button { margin-left:6px }
+#userPluginList .plugin-entry { border-top: 1px solid var(--line); padding: 6px 0 }
+#userPluginList small { display:block; margin:4px 0; line-height:1.5 }
+#userPluginList summary { cursor:pointer; font-size:12px }
+#userPluginList input:not([type="checkbox"]), #userPluginList select { max-width:48%; min-width:0 }
+#userPluginActions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 }
 </style></head>
 <body>
 <header class="hero">
@@ -262,6 +272,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <div class="card" data-tab="character" id="rosterCard">
   <h2>换角色</h2>
   <div class="roster" id="roster"></div>
+  <div class="item hidden" id="skinAllRow"><div class="label"><span id="skinAllLabel">皮肤包</span><small id="skinAllNote"></small></div>
+    <div class="ctl"><button id="skinAllBtn" type="button"></button></div></div>
 </div>
 
 <div class="card" data-tab="character" id="outfitCard">
@@ -410,9 +422,21 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 </div>
 
 <div class="card" data-tab="general">
+  <h2>本地插件</h2>
+  <div class="label"><small>只启用你信任的代码。插件和桌宠页面权限相同，能访问页面数据和系统接口。启用后代码有变化会先停下，等你重新确认。</small></div>
+  <div id="userPluginActions">
+    <button data-plugin-op="folder">插件文件夹</button><button data-plugin-op="guide">开发文档</button>
+    <button data-plugin-op="refresh">刷新</button><button data-plugin-op="off" id="userPluginStop" disabled>全部停用</button>
+  </div>
+  <div id="userPluginList" aria-live="polite"></div>
+</div>
+
+<div class="card" data-tab="general">
   <h2>高级</h2>
   <div class="item"><div class="label">文件夹<small>换立绘、加角色看「自定义角色」文档</small></div>
     <div class="ctl"><button data-action="openCharacters">角色</button><button data-action="openData">数据和状态</button></div></div>
+  <div class="item" data-only="cardFolder"><div class="label">卡图放在哪<small id="cardFolderPath"></small><small id="cardFolderNote" aria-live="polite"></small></div>
+    <div class="ctl"><button data-action="openCardFolder" id="cardFolderOpen">打开</button><button data-action="resetCardFolder" id="cardFolderReset">恢复默认</button><button data-action="changeCardFolder" id="cardFolderChange">更改…</button></div></div>
   <div class="item"><div class="label">开发者控制台<small>逐个检查姿态、跑场景演练</small></div>
     <div class="ctl"><button data-action="devConsole">打开</button></div></div>
 </div>
@@ -448,11 +472,14 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="lang.js"></script>
 <script src="text-size.js"></script>
 <script src="plugin-update.js"></script>
+<script src="plugin-fields.js"></script>
+<script src="plugin-settings.js"></script>
 <script src="whats-new.js"></script>
 <script src="qq-group.js"></script>
 <script src="peak-hours.js"></script>
 <script src="character-cards.js"></script>
 <script src="skin-packs.js"></script>
+<script src="card-folder.js"></script>
 <script src="friendship.js"></script>
 <script src="mini-helper.js"></script>
 <script src="feedback-plan.js"></script>
@@ -554,7 +581,31 @@ function renderWardrobe(s, c) {
     const d = b.querySelector('.dl'); if (d.textContent !== text) d.textContent = text
   }
   for (const b of $('outfits').children) { const on = cards.some(o => o.on && o.id === b.dataset.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)) }
+  renderSkinAll(s)
   renderPeakOutfits(s)
+}
+function renderSkinAll(s) {
+  const row = $('skinAllRow'), btn = $('skinAllBtn'), note = $('skinAllNote')
+  if (!row || !btn || !note) return
+  const { ids, totalSize } = SkinPacks.missing(s.characters, s.skinPacks)
+  const rows = s.skinRows || {}
+  const busy = Object.values(rows).filter(r => r?.state && r.state !== 'failed')
+  const spaceErr = Object.values(rows).some(r => r?.state === 'failed' && r.error === 'space')
+  const show = ids.length > 0 || busy.length > 0
+  row.classList.toggle('hidden', !show)
+  if (!show) return
+  if (busy.length > 0) {
+    note.textContent = `正在下载（剩余 ${busy.length} 套）…`
+    note.classList.remove('warn')
+    btn.textContent = '取消全部'
+    btn.onclick = () => post({ cmd: 'skinCancel', skin: '*' })
+    return
+  }
+  const mb = (Math.round(totalSize / 1e5) / 10).toFixed(1)
+  note.textContent = spaceErr ? '硬盘空间不够，已暂停批量下载' : `还有 ${ids.length} 套未下载（约 ${mb} MB）`
+  note.classList.toggle('warn', spaceErr)
+  btn.textContent = '下载全部皮肤'
+  btn.onclick = () => post({ cmd: 'skinGet', skin: '*' })
 }
 // 按时段换衣服：当前角色有峰谷规则、又有别的衣服时一组「高峰穿 / 空闲穿」。「不换」= 这一边不管（存的时候删掉）；
 // 改了不会马上换，等下一次时段切换（判断在桌宠页面，peak-hours.js）
@@ -656,6 +707,13 @@ function setState(s) {
   renderAppTarget()
   for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
+  if (s.cardFolder) {
+    const v = CardFolder.view(s.cardFolder)
+    $('cardFolderPath').textContent = v.path
+    $('cardFolderNote').textContent = v.note; $('cardFolderNote').classList.toggle('warn', v.bad)
+    $('cardFolderChange').disabled = !v.change; $('cardFolderOpen').disabled = !v.open
+    $('cardFolderReset').classList.toggle('hidden', !v.reset)
+  }
   for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
   for (const b of $('peakStyle').children) b.classList.toggle('on', b.dataset.v === s.peakStyle)
   // 久坐、喝水提醒的间隔（外壳没给就是默认的 45 / 60 分钟）；正在选的时候不改
@@ -979,7 +1037,7 @@ const NEVER_SEEN = {
   'claude-hooks': '新开一个 Claude Code 会话、让它干点活试试',
   'claude-mod': '新开一个会话试试；终端里的 Claude Code 要 2.1.287 以上，公司账号可能禁了 mod，可以改用标准钩子',
   codex: '在 Codex 里用 /hooks 把 CrossPet 的钩子「信任」一次；如果 Codex 在 WSL 里跑、或者改过 CODEX_HOME，暂时接不上',
-  deepseek: '完全退出 DeepSeek Harness（Windows 包括托盘图标）再打开',
+  deepseek: '桌面版：完全退出 DeepSeek Harness（Windows 包括托盘图标）再打开；Web 版：重启 dsh web 进程再试',
   gemini: '新开一个 Gemini CLI 会话试试',
   antigravity: '重开 Antigravity 或新开一次 agy 命令行试试（需要 2.0 以上）',
   workbuddy: '重开 WorkBuddy、开个新对话试试',
@@ -1120,6 +1178,8 @@ $('soloPetSelect').onchange = () => post({ cmd: 'set', key: 'soloPet', value: $(
 for (const r of document.querySelectorAll('input[name=petsRest]')) r.onchange = () => post({ cmd: 'set', key: 'petsRest', value: r.value })
 
 // 标签页：记住上次看的是哪一页（每个人自己的小习惯，存不下也没关系）
+for (const button of document.querySelectorAll('[data-plugin-op]'))
+  button.onclick=()=>post({cmd:'userPlugins',op:button.dataset.pluginOp})
 function showTab(tab) {
   if (!document.querySelector(`.card[data-tab="${tab}"]`)) tab = 'look'
   for (const el of document.querySelectorAll('[data-tab]')) el.classList.toggle('on', el.dataset.tab === tab)
@@ -1127,6 +1187,7 @@ function showTab(tab) {
   document.body.classList.toggle('wardrobe', tab === 'character')
   $('heroGo').classList.toggle('hidden', tab === 'character')
   showRename(false); stopPeek(); closeMiniPick(); if (state) renderStage()
+  if (tab === 'general') post({cmd:'userPlugins',op:'list'})
   if (tab === 'feedback') feedback.open()
   if (tab === 'character') post({ cmd: 'listApps' })   // 「打开哪个应用」的列表：每次打开都重扫，刚装的也在
   // 滚下去之后换页，从新页的开头看起（外观、角色页要露出上面的大图）

@@ -18,6 +18,7 @@
     <Compile Include="../../../app/windows/src/PackagedState.cs" />
     <Compile Include="../../../app/windows/src/DesktopApps.cs" />
     <Compile Include="../../../app/windows/src/RunningClient.cs" />
+    <Compile Include="../../../app/windows/src/WebApps.cs" />
     <Reference Include="System.Web.Extensions" />
     <Reference Include="System.Net.Http" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3537.50" />

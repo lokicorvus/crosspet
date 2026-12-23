@@ -212,9 +212,12 @@ namespace CrossPet
                 return;
             }
             if (m.TryGetValue("openCards", out var oc) && oc is bool ocb && ocb) { pet.OpenCards(false); return; }   // 点了她头顶的卡包
-            if (m.TryGetValue("patted", out var p) && p is bool pb && pb) pet.Js($"notePat({Pet.Q(Character)})");
+            if (m.TryGetValue("pluginPeer", out var data) && data is string payload && payload.Length <= 16384
+                && pet.companions.TryGetValue(Id, out var current) && current == this)
+                pet.Js($"pluginPeerMessage({Pet.Q(Id)},{Pet.Q(payload)})");
+            if (m.TryGetValue("patted", out var p) && p is bool pb && pb) pet.Js($"notePat({Pet.Q(Character)},true)");
             // 戳一下、惹她生气：记进小本子（同摸头，只在主桌宠页面记）
-            if (m.TryGetValue("poked", out var pk) && pk is bool pkb && pkb) pet.Js($"notePoke({Pet.Q(Character)})");
+            if (m.TryGetValue("poked", out var pk) && pk is bool pkb && pkb) pet.Js($"notePoke({Pet.Q(Character)},true)");
             if (m.TryGetValue("angered", out var an) && an is bool anb && anb) pet.Js($"noteAngry({Pet.Q(Character)})");
             if (m.TryGetValue("slept", out var sl) && sl is bool slb && slb) pet.Js($"friendEvent({Pet.Q(Character)}, 'sleep')");   // 她睡着了：旁边的朋友小声说一句
             // 不能在这个网页控件自己的消息回调里同步 Dispose 它：排到回调返回之后再关（和 ProcessFailed 一样）

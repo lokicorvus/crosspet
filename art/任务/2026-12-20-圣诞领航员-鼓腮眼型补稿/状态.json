@@ -1,0 +1,32 @@
+{
+ "about": "原版眼型补画，在原版同姿态上换回皮肤服饰与动作，v1、v2 留给作者比较，补稿为 v3。",
+ "items": [
+  {
+   "char": "gemini-navigator",
+   "pose": "puffed",
+   "state": "已导入",
+   "version": 3,
+   "rejected": 2,
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "notes": [
+    "补一版，直接沿用原版瞳孔和视线，保留叉腰跺脚。"
+   ],
+   "references": [
+    {
+     "path": "characters/gemini/puffed.webp",
+     "role": "角色原版同姿态。以此为编辑底图，锁住眼型、脸和比例。"
+    },
+    {
+     "path": "art/任务/2026-12-20-圣诞领航员-选图返修/成品/gemini-navigator__puffed__v2.png",
+     "role": "圣诞服装、道具及手势参考，不采用其五官。"
+    }
+   ],
+   "pick": 3
+  }
+ ]
+}

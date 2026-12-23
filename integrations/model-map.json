@@ -1,0 +1,15 @@
+{
+  "说明": "模型名 → 角色。从上往下，先中先算；都按小写比。改完跑 python3 tools/sync_ai_maps.py，写进各处代码。contains 含有、prefix 开头、equals 完全一样；also 只给某一处多认的（mod：Claude Code 增强版；harness：DeepSeek Harness，它连服务商名一起认）；first 在那一处排最前",
+  "rules": [
+    {"character": "glm", "contains": ["glm", "zhipu", "chatglm", "z.ai", "zai-"], "also": {"harness": {"contains": ["bigmodel", "z-ai"]}}},
+    {"character": "qwen", "contains": ["qwen", "dashscope", "bailian", "tongyi"], "equals": ["coder-model"], "note": "coder-model：Qwen Code 用千问账号登录时报的别名"},
+    {"character": "kimi", "contains": ["kimi", "moonshot"]},
+    {"character": "doubao", "contains": ["doubao"], "note": "火山方舟的 doubao-seed-…、doubao-1.5-pro-…"},
+    {"character": "minimax", "contains": ["minimax"], "prefix": ["abab"], "note": "abab6.5s-chat 是它的老模型"},
+    {"character": "grok", "contains": ["grok"], "also": {"harness": {"contains": ["x-ai", "xai"]}}},
+    {"character": "deepseek", "contains": ["deepseek"], "first": ["harness"]},
+    {"character": "claude", "contains": ["claude", "anthropic"], "also": {"mod": {"contains": ["opus", "sonnet", "haiku"]}}},
+    {"character": "gemini", "contains": ["gemini"], "also": {"harness": {"contains": ["google", "vertex"]}}},
+    {"character": "gpt", "contains": ["openai"], "prefix": ["gpt", "o1", "o3", "o4", "codex", "chatgpt"], "also": {"mod": {"regex": ["^o[1-9]"]}, "harness": {"contains": ["gpt", "codex"], "regex": ["(^|[^a-z])o[1-9]"]}}}
+  ]
+}

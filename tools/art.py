@@ -702,7 +702,10 @@ def cmd_import(args):
         keep = d / f"v{v}.png"
         shutil.copy2(src, keep)
         env = dict(os.environ)
-        for kv in read_pose(pose, cid)["import"].split():
+        # 这个角色这个姿态单独的参数写在角色说明里，一行一个：「导入 pat: FIGURE_SCALE=0.9」
+        own = ART / "角色" / f"{cid}.md"
+        mine = re.search(rf"^导入 {re.escape(pose)}: *(.+)$", own.read_text(), re.M) if own.exists() else None
+        for kv in (read_pose(pose, cid)["import"] + " " + (mine[1] if mine else "")).split():
             k, _, val = kv.partition("=")
             env[k] = val
         subprocess.run([sys.executable, str(ROOT / "tools" / "prepare.py"), str(keep), cid, pose], check=True, env=env)

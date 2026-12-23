@@ -1,0 +1,507 @@
+{
+ "about": "annoyed：annoyed · 红温①不耐烦；asking：asking · 等你回答；busy_left：busy_left · 忙碌（朝左）；busy_right：busy_right · 忙碌（朝右）；bye：bye · 道别；coaxed：coaxed · 红温⑤被哄；compact：compact · 压缩上下文；deepthink：deepthink · 深度思考（DeepSeek）；delegating：delegating · 派小帮手；dizzy：dizzy · 红温·晕；drawing：drawing · 画图；drink：drink · 喝水；eat：eat · 吃饭（DeepSeek）；edge_left：edge_left · 贴边（左）；edge_left_peek：edge_left_peek · 探头（左）；edge_right：edge_right · 贴边（右）；edge_right_peek：edge_right_peek · 探头（右）；feast：feast · 大餐（DeepSeek）；fest_christmas：fest_christmas · 圣诞节；fest_dragonboat：fest_dragonboat · 端午节；fest_halloween：fest_halloween · 万圣节；fest_lantern：fest_lantern · 元宵节；fest_midautumn：fest_midautumn · 中秋节；fest_national：fest_national · 国庆出游；fest_newyear：fest_newyear · 元旦；fest_spring：fest_spring · 春节；forgiven：forgiven · 红温⑥原谅；greet_afternoon：greet_afternoon · 下午好；greet_dawn：greet_dawn · 凌晨问候；greet_evening：greet_evening · 晚上好；greet_morning：greet_morning · 早安；greet_night：greet_night · 晚安；greet_noon：greet_noon · 午安；happy：happy · 完成；hum：hum · 哼歌；idle-2：idle-2 · 待机第二张；idle-3：idle-3 · 待机第三张；idle-blink：idle-blink · 待机·眨眼；listening：listening · 倾听；oops：oops · 出错；pat：pat · 摸头；portrait：portrait · 选角色页场景展示图；pout：pout · 被叫胖（DeepSeek）；proud：proud · 大活完成；puffed：puffed · 红温②鼓腮；reading：reading · 读文件；redhot：redhot · 红温③红温；roll_call：roll_call · 集合点名「到！」；running：running · 跑命令；searching：searching · 搜索；slack：slack · 摸鱼（DeepSeek）；sleeping：sleeping · 睡着；stretch：stretch · 伸懒腰；sulk：sulk · 红温④闹别扭；surprised：surprised · 吓一跳；swamped_left：swamped_left · 手忙脚乱（朝左）；swamped_right：swamped_right · 手忙脚乱（朝右）；swim：swim · 游泳（DeepSeek）；thinking：thinking · 思考；tired：tired · 额度快用完；update：update · 有更新；writing：writing · 写代码；yawn：yawn · 打哈欠；friend_up：friend_up · 关系升级",
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "annoyed",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "asking",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "busy_left",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "bye",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "coaxed",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "compact",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "deepthink",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "delegating",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "dizzy",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "drawing",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "drink",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "eat",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_left",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "feast",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_christmas",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_dragonboat",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_halloween",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_lantern",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_midautumn",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_national",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_newyear",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "fest_spring",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "forgiven",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_afternoon",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_dawn",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_evening",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_morning",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_night",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_noon",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "happy",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "hum",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-2",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-3",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "idle-blink",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "listening",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "oops",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "pat",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "portrait",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "pout",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "proud",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "puffed",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "reading",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "redhot",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "roll_call",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "running",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "searching",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "slack",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "sleeping",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "stretch",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "sulk",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "surprised",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "swamped_left",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "swim",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "thinking",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "tired",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "update",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "writing",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "yawn",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "friend_up",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "busy_right",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_left_peek",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_right",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_right_peek",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "swamped_right",
+   "state": "待画",
+   "notes": [],
+   "checks": []
+  }
+ ]
+}

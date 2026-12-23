@@ -85,6 +85,40 @@ const cases = [
     const values = p.$('peakOutfits').querySelectorAll('option').map(o => o.value)
     assert.ok(values.includes('have') && !values.includes('a'), values.join())
   }],
+  ['桌宠页面：skinCommand({ get: "*" }) 批量入队不抢换装，cancel: "*" 取消全部', async () => {
+    const two = { tag: 'packs', skins: [catalog.skins[0], { ...catalog.skins[0], id: 'b', file: 'b-v1.zip' }] }
+    const e = petPage()
+    e.run(`setSkinPacks(${JSON.stringify({ catalog: two, installed: {} })}); skinCommand({ get: '*' })`)
+    const gets = e.shellMsgs.filter(x => x.msg.packGet).map(x => x.msg.packGet.id)
+    assert.deepStrictEqual(gets, ['a'])
+    e.run(`packState({ kind: 'skin', id: 'a', state: 'done' }); packState({ kind: 'skin', id: 'b', state: 'done' })`)
+    assert.ok(!e.shellMsgs.some(x => x.msg.wear))
+    e.run(`skinCommand({ get: '*' }); skinCommand({ cancel: '*' })`)
+    assert.ok(e.shellMsgs.some(x => x.msg.packCancel?.kind === 'skin' && x.msg.packCancel?.id === 'a'))
+    e.run(`packState({ kind: 'skin', id: 'a', state: 'cancelled' })`)
+    assert.deepStrictEqual(e.shellMsgs.filter(x => x.msg.skinRows).at(-1).msg, { skinRows: {} })
+  }],
+  ['设置页：一键下载全部皮肤显示、隐藏、进度与取消全部', () => {
+    const p = settingsPage()
+    p.push({ ...base, skinPacks: null })
+    assert.ok(p.$('skinAllRow').classList.contains('hidden'))
+    p.push(base)
+    assert.ok(!p.$('skinAllRow').classList.contains('hidden'))
+    assert.equal(p.$('skinAllBtn').textContent, '下载全部皮肤')
+    assert.equal(p.$('skinAllNote').textContent, '还有 1 套未下载（约 4.4 MB）')
+    click(p.$('skinAllBtn'))
+    assert.deepStrictEqual(p.posted.at(-1), { cmd: 'skinGet', skin: '*' })
+    p.push({ ...base, skinRows: { a: { state: 'downloading', pct: 30, error: null }, b: { state: 'queued', pct: null, error: null } } })
+    assert.equal(p.$('skinAllBtn').textContent, '取消全部')
+    assert.equal(p.$('skinAllNote').textContent, '正在下载（剩余 2 套）…')
+    click(p.$('skinAllBtn'))
+    assert.deepStrictEqual(p.posted.at(-1), { cmd: 'skinCancel', skin: '*' })
+    p.push(row('failed', { error: 'space' }))
+    assert.equal(p.$('skinAllNote').textContent, '硬盘空间不够，已暂停批量下载')
+    assert.ok(p.$('skinAllNote').classList.contains('warn'))
+    p.push({ ...base, skinPacks: { catalog, installed: { a: 'v1' } }, characters: [{ ...GPT, skin: '', skins: [{ id: '', name: '原版', images: GPT.images }, { id: 'a', name: '群星', images: { portrait: 'a.webp' } }] }] })
+    assert.ok(p.$('skinAllRow').classList.contains('hidden'))
+  }],
 ]
 
 ;(async () => {

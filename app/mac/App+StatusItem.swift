@@ -150,5 +150,6 @@ extension App {
         guard let screen = NSScreen.main?.visibleFrame else { return }
         panel.setFrameOrigin(NSPoint(x: screen.maxX - panel.frame.width - 40, y: screen.minY + 100))
         defaults.removeObject(forKey: "origin")
+        for key in Self.gatherSpotKeys(defaults.dictionaryRepresentation().keys) { defaults.removeObject(forKey: key) }
     }
 }

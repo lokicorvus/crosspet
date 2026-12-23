@@ -1,0 +1,193 @@
+{
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "edge_right_peek",
+   "rejected": 2,
+   "version": 3,
+   "state": "已导入",
+   "notes": [
+    "表情、画风",
+    "发饰戴反了边：大红蝴蝶结（冬青）要在画面左边，浅蓝小蝴蝶结在画面右边，和待机图一样。脸还是朝着看的人，转身不会让发饰换边。其他照旧稿。先画好「原版画风」批次的 edge_right 新版，再拿它当底图画这张"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 61 像素：导入时自动裁到边框"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__edge_right__vN.png",
+     "role": "同侧贴边底图，用重画后的最新版（v2 起），v1 发饰戴反不能用。沿用切口、头身、衣饰和发饰"
+    },
+    {
+     "path": "characters/deepseek/edge_right_peek.webp",
+     "role": "原版对应姿态，脸型、画风和头身比例"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "定下来的短腿待机图，只看服装、道具设计"
+    }
+   ],
+   "pick": 3
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "reading",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__reading__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/deepseek/reading.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "drawing",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情、画风"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__drawing__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/deepseek/drawing.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "annoyed",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情，眼睛"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__annoyed__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/deepseek/annoyed.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "greet_dawn",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情"
+   ],
+   "checks": [
+    {
+     "level": "warn",
+     "msg": "人物比待机图小 11%（桌面上会忽大忽小）"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__greet_dawn__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/deepseek/greet_dawn.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "pout",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "表情、动作"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__pout__v1.png",
+     "role": "本次退回的 v1，在这张图上改指定部分"
+    },
+    {
+     "path": "characters/deepseek/pout.webp",
+     "role": "原版同动作，脸型、眼距、瞳孔画法和比例。不要照搬表情、道具或衣服"
+    }
+   ]
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "slack",
+   "rejected": 1,
+   "version": 2,
+   "state": "待验收",
+   "notes": [
+    "动作、表情，需要重新设计"
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风-主待机候选/成品/deepseek-gift__idle__v1.png",
+     "role": "留用的送礼小鲸主待机，人物、圣诞服装及鲸袋设计"
+    },
+    {
+     "path": "characters/deepseek/idle.webp",
+     "role": "原版人物画风比例，不画女仆服饰"
+    }
+   ]
+  }
+ ],
+ "about": "本批只处理本次点名的 v1，原稿留作对照，新图从 v2 起。"
+}

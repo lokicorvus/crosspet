@@ -7,7 +7,7 @@
     python3 crosspet-hook.py workbuddy          # 一个程序里能用好几家模型（WorkBuddy、ZCode、Hermes Agent）：按模型选角色
     python3 crosspet-hook.py trae               # TRAE（字节）：事件里没有模型名，默认由豆包来演
     python3 crosspet-hook.py qoder              # Qoder（阿里）：按当前模型选角色，认不出的由千问来演
-    python3 crosspet-hook.py minimax            # MiniMax Code（桌面版）：按当前模型选角色，默认由 MiniMax 来演
+    python3 crosspet-hook.py minimax            # MiniMax Code（桌面版）：按当前模型选角色，认不出的由 MiniMax 来演
     python3 crosspet-hook.py --ensure           # 只确保桌宠在跑（没开着就打开；用户手动退出过或关了这个功能就不管）
 钩子事件 JSON 从 stdin 传入。认得 Claude Code、Codex、DeepSeek Harness、Gemini CLI、Antigravity 的事件。
 
@@ -636,8 +636,8 @@ try:
 except Exception:
     pass
 
-# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型（混元、Kimi、GLM……）
-# 写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
+# 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型：
+# 宿主有自家模型的（HOST_DEFAULT_MODEL）由自家角色来演；没有的（WorkBuddy、Hermes、OpenCode、CC GUI）写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
 MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax")
 # ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
@@ -655,30 +655,47 @@ QODER_MODEL_KEYS = {"gmodel": "glm", "gfmodel": "glm", "gm51model": "glm", "kmod
                     "auto": "qwen", "lite": "qwen", "fast": "qwen", "efficient": "qwen", "performance": "qwen", "ultimate": "qwen"}
 
 
-def character_for_model(model: str):
-    m = model.lower()
-    if "glm" in m or "zhipu" in m or "chatglm" in m or "z.ai" in m or "zai-" in m:
+# >>> model-map.json 生成的，别手改；改 integrations/model-map.json 再跑 tools/sync_ai_maps.py >>>
+def model_rules(m):
+    if any(k in m for k in ("glm", "zhipu", "chatglm", "z.ai", "zai-")):
         return "glm"
-    # coder-model：Qwen Code 用千问账号登录时报的模型别名（实为 Qwen 3.7 Max）
-    if "qwen" in m or "dashscope" in m or "bailian" in m or "tongyi" in m or m == "coder-model":
+    if any(k in m for k in ("qwen", "dashscope", "bailian", "tongyi")) or m in ("coder-model",):
         return "qwen"
-    if "kimi" in m or "moonshot" in m:
+    if any(k in m for k in ("kimi", "moonshot")):
         return "kimi"
-    if "doubao" in m:   # 火山方舟的 doubao-seed-…、doubao-1.5-pro-…
+    if any(k in m for k in ("doubao",)):
         return "doubao"
-    if "minimax" in m or m.startswith("abab"):   # MiniMax-M2.5、minimax/minimax-m2（OpenRouter）；abab6.5s-chat 是它的老模型
+    if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
         return "minimax"
-    if "grok" in m:   # xAI 的 grok-4.7、OpenRouter 的 x-ai/grok-…
+    if any(k in m for k in ("grok",)):
         return "grok"
-    if "deepseek" in m:
+    if any(k in m for k in ("deepseek",)):
         return "deepseek"
-    if "claude" in m or "anthropic" in m:
+    if any(k in m for k in ("claude", "anthropic")):
         return "claude"
-    if "gemini" in m:
+    if any(k in m for k in ("gemini",)):
         return "gemini"
-    if m.startswith(("gpt", "o1", "o3", "o4", "codex", "chatgpt")) or "openai" in m:
+    if any(k in m for k in ("openai",)) or m.startswith(("gpt", "o1", "o3", "o4", "codex", "chatgpt")):
         return "gpt"
     return None
+# <<< model-map.json <<<
+
+
+def character_for_model(model: str):
+    """用户自己指定的：数据目录里的 model-characters.json，{"模型名里的一段": "角色 id"}，先于内置规则；中了好几条时字最长的算。更新不会动这个文件。
+    这个文件是手写的，写成什么样都不能影响接入：有问题就照内置规则。角色 id 要和 characters 里的文件夹名一字不差（多一个斜杠、大小写不对都不算）"""
+    m = model.lower()
+    try:
+        path = app_data / "model-characters.json"
+        mine = json.loads(path.read_text(encoding="utf-8-sig")) if path.stat().st_size <= 65536 else None
+        hits = [(k, c) for k, c in mine.items() if k and k.lower() in m and isinstance(c, str)] if isinstance(mine, dict) else []
+        folders = set(os.listdir(app_data / "characters")) if hits else ()
+        for _, cid in sorted(hits, key=lambda hit: (-len(hit[0]), hit[0])):
+            if cid in folders and cid != "current" and "@" not in cid and installed(cid):
+                return cid
+    except Exception:
+        pass
+    return model_rules(m)
 
 
 def qoder_character(model: str):
@@ -823,16 +840,14 @@ if character in MULTI_MODEL_HOSTS:
         event["model"] = qoder_transcript_model()
     model = remember_session_model(host)
     mapped = qoder_character(model) if host == "qoder" else character_for_model(model)
-    # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型，由当前角色来演
+    # 对应的角色还没装（比如还没画立绘的新角色）：当成认不出的模型
     if host == "hermes" and not mapped:
         mapped = hermes_fallback()
     elif mapped and not installed(mapped):
         mapped = None
-    # Qoder 认不出的模型（促销期把匿名模型 HungerG 放首位等）由千问来演，状态记在千问名下。
-    # 只限 Qoder：ZCode、Qwen Code、Kimi Code 等认不出的模型照旧由当前角色来演（设置页的说明就是这么写的）
-    if not mapped and host == "qoder":
-        default_model = HOST_DEFAULT_MODEL.get(host, None)
-        own = character_for_model(default_model) if default_model else None
+    # 认不出的模型（促销期的匿名模型等），宿主有自家模型的由自家角色来演（2026-12-22 loki 定，#108）；自家角色没装就还是当前角色
+    if not mapped and host in HOST_DEFAULT_MODEL:
+        own = model_rules(HOST_DEFAULT_MODEL[host])
         mapped = own if installed(own) else None
     character = mapped or "current"
     event["model"] = model
@@ -847,6 +862,12 @@ if character in MULTI_MODEL_HOSTS:
 
 call = event.get("toolCall") if isinstance(event.get("toolCall"), dict) else {}  # Antigravity
 tool = str(event.get("tool_name") or call.get("name", "")).lower()
+# 给本地插件报的「压缩上下文、子任务」开始和结束（app/web/plugin-tasks.js）。下面会把手动压缩的 PostCompact 改名成 Stop，先记原来的。
+# Claude Code 没登记 SubagentStart，派活看 Agent / Task 工具；它的 SubagentStop 是登记了的
+noted = {"PreCompact": "PreCompact", "PreCompress": "PreCompact", "PostCompact": "PostCompact",
+         "SubagentStart": "SubagentStart", "SubagentStop": "SubagentStop"}.get(name, "")
+if source_host == "claude" and name == "PreToolUse" and tool in ("agent", "task"):
+    noted = "SubagentStart"
 tool_input = json.dumps(event.get("tool_input") or call.get("args", ""), ensure_ascii=False).lower()
 
 
@@ -871,8 +892,6 @@ ANTIGRAVITY_IGNORE = ("task_boundary", "notify_user", "planner_response", "ask_q
 # AI 停下来问你问题、让你选选项的工具：Claude Code 的 AskUserQuestion、Codex 的 request_user_input、
 # DeepSeek Harness 的 ask_user_question 等
 ASYNC_ASKING_TOOLS = ("request_user_input_async", "functions.request_user_input_async")
-ASKING_TOOLS = ("askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question",
-                "ask_user", "ask_question", "clarify") + ASYNC_ASKING_TOOLS
 # Notification 里表示「在等你授权 / 等你填」的类型（Claude Code、Gemini CLI、WorkBuddy；
 # TRAE 另有等你回答、等你看方案文档、等你在浏览器里操作）；idle_prompt 是一轮做完后闲着，不算
 ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermission", "agent_needs_input",
@@ -921,27 +940,23 @@ def antigravity_compacting() -> bool:
     return False
 
 
+# >>> pose-map.json 生成的，别手改；改 integrations/pose-map.json 再跑 tools/sync_ai_maps.py >>>
 def pose_for_tool(t: str) -> str:
-    if t in ASKING_TOOLS:
+    if t in ("askuserquestion", "request_user_input", "functions.request_user_input", "ask_user_question", "ask_user", "ask_question", "clarify", "request_user_input_async", "functions.request_user_input_async"):
         return "asking"
-    # 画图：Codex 内置 image_gen 工具，或用脚本 image_gen.py 生成
-    if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or "image_gen" in tool_input:
+    if any(k in t for k in ("image_gen", "imagegen", "generate_image", "video_gen", "draw", "paint")) or any(k in tool_input for k in ("image_gen",)):
         return "drawing"
-    # MiniMax Code 自带的生图、生视频（image_synthesize、gen_videos、batch_text_to_video……）
     if t in ("image_synthesize", "gen_videos", "submit_video_generation", "batch_image_to_video", "batch_text_to_video"):
         return "drawing"
-    # MiniMax Code：看图 / 看视频 / 听音频（images_understand……）、在本地代码里语义搜索、代码审查，都算看资料；
-    # 派给别的智能体的活（assignment_create……）算派小帮手（名字里的 create 别当成写文件）
-    if t.endswith("_understand") or t in ("workspace_semantic_search", "code_review"):
+    if t.endswith(("_understand",)) or t in ("workspace_semantic_search", "code_review"):
         return "reading"
-    if t.startswith("assignment_"):
+    if t.startswith(("assignment_",)):
         return "delegating"
-    # Hermes Agent：在本地找文件 / 翻历史会话 / 看终端输出 / 看图，都算看资料（名字里带 search，别当成上网搜）
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"
-    if "view_image" in t or t in ("find_by_name", "zoom_image", "ls"):   # zoom_image：Qwen Code 放大看图；LS：TRAE 列目录
+    if any(k in t for k in ("view_image",)) or t in ("find_by_name", "zoom_image", "ls"):
         return "reading"
-    if t in ("read_url_content",) or t.startswith("browser"):
+    if t.startswith(("browser",)) or t in ("read_url_content",):
         return "searching"
     if any(k in t for k in ("read", "grep", "glob", "list", "view", "cat")):
         return "reading"
@@ -952,6 +967,7 @@ def pose_for_tool(t: str) -> str:
     if any(k in t for k in ("agent", "task", "subagent", "delegate")):
         return "delegating"
     return "running"
+# <<< pose-map.json <<<
 
 
 def tool_failed() -> bool:
@@ -1076,19 +1092,24 @@ elif name in ("BeforeModel", "PreInvocation"):
         name = "PreCompact"
 elif name in ("SessionEnd",):
     pose = "sleeping"
+if name == "PreCompact":
+    noted = name   # Antigravity 的压缩是上面推出来的
 
 # 按客户端的状态文件 <角色>@<客户端>-state.json：角色用按模型换过之后的（和主文件同名同角色）。
 # 客户端名要拼进文件名：只认小写字母、数字和连字符，别的（理论上不会有）不写这份，免得拼出奇怪路径
 client_state = state_dir / f"{character}@{client}-state.json" if re.fullmatch(r"[a-z0-9-]+", client) else None
 
 state = {"pose": pose, "event": name, "tool": tool, "ts": time.time(),
-         "host": source_host, "session": turn_sid, "turn": effective_turn}
-if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
-    state["asyncAskTs"] = state["ts"]
-# 没有会话号就不会写会话表。主桌宠也要拿到退出通知使用的客户端名，
-# 才能在关闭桌面应用时只清掉它的任务，保留仍在工作的命令行。
+         "host": source_host, "session": turn_sid, "turn": effective_turn,
+         "source": integration_name([sys.argv[0], source_host, *sys.argv[2:]]), "originClient": client}
 if not turn_sid:
     state["client"] = client
+if noted:
+    state["recent"] = [{"event": noted, "ts": state["ts"], "turn": effective_turn}]
+if event.get("agent_id"):
+    state["child"] = True   # 子任务自己在干活：主对话还在压缩，不能因此当成压完了
+if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
+    state["asyncAskTs"] = state["ts"]
 borrowed = False
 if pose == "thinking" and name in ("PreInvocation", "PostToolUse", "AfterTool"):
     # 快的工具（ls、读文件、grep）从开始到结束常常不到 0.3 秒，桌宠每 0.3 秒才读一次，
@@ -1172,6 +1193,14 @@ def update_sessions(sid: str, entry, who: str = "") -> None:
             asked = known.get(sid, {}).get("asyncAskTs")
             if entry["event"] not in ("Stop", "AfterAgent", "UserPromptSubmit", "BeforeAgent") and isinstance(asked, (int, float)) and 0 <= now - asked < 5:
                 entry.setdefault("asyncAskTs", asked)
+            # 压缩、子任务的开始和结束连着来时（一次派好几个），后一条会盖掉前一条。最近 5 秒的都留着，桌宠下次来读能补齐
+            recent = known.get(sid, {}).get("recent")
+            recent = [r for r in recent if isinstance(r, dict) and isinstance(r.get("ts"), (int, float)) and 0 <= now - r["ts"] < 5] \
+                if isinstance(recent, list) else []
+            recent = (recent + entry.get("recent", []))[-32:]
+            entry.pop("recent", None)
+            if recent:
+                entry["recent"] = recent
             known[sid] = entry
         known = {k: v for k, v in known.items() if now - float(v.get("ts", 0)) < SESSION_KEEP}
         tmp = state_dir / f".{who}-sessions.json"
@@ -1209,7 +1238,12 @@ session_id = str(event.get("session_id") or event.get("sessionId") or event.get(
 if session_id and (pose or name == "SessionEnd"):
     try:
         entry = {"pose": state.get("after") or pose if pose == "thinking" and not borrowed else pose,
-                 "event": name, "ts": state["ts"], "client": client}
+                 "event": name, "ts": state["ts"], "client": client, "source": state["source"],
+                 "turn": effective_turn}
+        if "child" in state:
+            entry["child"] = True
+        if noted:
+            entry["recent"] = state["recent"]
         if "asyncAskTs" in state:
             entry["asyncAskTs"] = state["asyncAskTs"]
         update_sessions(session_id, None if name == "SessionEnd" else entry)

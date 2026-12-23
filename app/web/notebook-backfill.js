@@ -4,22 +4,22 @@
 ;(function (root) {
   const Notebook = root.Notebook || (typeof require === 'function' ? require('./notebook.js') : null)
 
-  // 模型名 → 角色：逐条照搬 integrations/crosspet-hook.py 的 character_for_model（同顺序、同关键字），改这里也要改钩子
-  function characterForModel(model) {
-    const m = String(model || '').toLowerCase()
-    if (!m) return null
-    if (m.includes('glm') || m.includes('zhipu') || m.includes('chatglm') || m.includes('z.ai') || m.includes('zai-')) return 'glm'
-    if (m.includes('qwen') || m.includes('dashscope') || m.includes('bailian') || m.includes('tongyi') || m === 'coder-model') return 'qwen'
-    if (m.includes('kimi') || m.includes('moonshot')) return 'kimi'
-    if (m.includes('doubao')) return 'doubao'
-    if (m.includes('minimax') || m.startsWith('abab')) return 'minimax'
-    if (m.includes('grok')) return 'grok'
-    if (m.includes('deepseek')) return 'deepseek'
-    if (m.includes('claude') || m.includes('anthropic')) return 'claude'
-    if (m.includes('gemini')) return 'gemini'
-    if (['gpt', 'o1', 'o3', 'o4', 'codex', 'chatgpt'].some(p => m.startsWith(p)) || m.includes('openai')) return 'gpt'
+  // >>> model-map.json 生成的，别手改；改 integrations/model-map.json 再跑 tools/sync_ai_maps.py >>>
+  function modelRules(m) {
+    if (['glm', 'zhipu', 'chatglm', 'z.ai', 'zai-'].some(k => m.includes(k))) return 'glm'
+    if (['qwen', 'dashscope', 'bailian', 'tongyi'].some(k => m.includes(k)) || ['coder-model'].includes(m)) return 'qwen'
+    if (['kimi', 'moonshot'].some(k => m.includes(k))) return 'kimi'
+    if (['doubao'].some(k => m.includes(k))) return 'doubao'
+    if (['minimax'].some(k => m.includes(k)) || ['abab'].some(k => m.startsWith(k))) return 'minimax'
+    if (['grok'].some(k => m.includes(k))) return 'grok'
+    if (['deepseek'].some(k => m.includes(k))) return 'deepseek'
+    if (['claude', 'anthropic'].some(k => m.includes(k))) return 'claude'
+    if (['gemini'].some(k => m.includes(k))) return 'gemini'
+    if (['openai'].some(k => m.includes(k)) || ['gpt', 'o1', 'o3', 'o4', 'codex', 'chatgpt'].some(k => m.startsWith(k))) return 'gpt'
     return null
   }
+  // <<< model-map.json <<<
+  function characterForModel(model) { return modelRules(String(model || '').toLowerCase()) }
 
   // 认不出模型（或对应的角色没装）时由程序自己的角色来演，同钩子的 SELF_HOSTS
   const SOURCE_CHARACTER = { 'claude-code': 'claude', codex: 'gpt' }

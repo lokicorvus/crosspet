@@ -214,13 +214,22 @@ body { background: none; }   /* 不然会盖住 #desk */
 .lift .front { transform: rotateY(180deg); }
 .lift .front .face { width: 100%; height: 100%; }
 .veil button.primary { min-width: 120px; }
-</style></head>
+</style>
+<link rel="stylesheet" href="cards-community.css">
+</head>
 <body>
 <div id="desk" aria-hidden="true"></div>
 <header class="top">
   <h1>卡册</h1><span class="sub" id="sub"></span>
   <select id="setSel" class="hidden" aria-label="哪一弹"></select>
   <nav class="tabs" id="tabs"><button data-go="packs" class="on">卡包</button><button data-go="album">图鉴</button></nav>
+  <button id="createEntry" type="button" aria-haspopup="dialog" aria-controls="createDialog">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4.2 14.8 16.6 2.4a1.4 1.4 0 0 1 2 0l2.9 2.9a1.4 1.4 0 0 1 0 2L9.1 19.7l-6.6 1.7zM14.3 4.8l4.8 4.8M4.3 15.2l4.5 4.4"/>
+      <path d="M5.5 2v6M2.5 5h6M18.7 14.3v6.4M15.5 17.5h6.4"/>
+    </svg>
+    <span>社区创作</span>
+  </button>
   <span id="dust"></span>
 </header>
 
@@ -273,6 +282,96 @@ body { background: none; }   /* 不然会盖住 #desk */
   <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
 <button id="skipFx" class="hidden">跳过演出</button>
 
+<dialog id="createDialog" aria-labelledby="createTitle" aria-describedby="createInvite promptText">
+  <button type="button" id="createClose" aria-label="关闭社区创作">
+   <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m4 4 10 10M14 4 4 14"/></svg>
+  </button>
+ <div class="createInner" id="createIntro">
+  <img id="blankCard" alt="" src="img/community-card.svg">
+  <div class="createCopy">
+   <h2 id="createTitle">社区创作</h2>
+   <p id="createInvite" class="invite">把这段话加在你的画面描述后面就好。</p>
+   <div id="promptText" role="textbox" aria-label="图片比例提示词" aria-readonly="true" tabindex="0"></div>
+   <div class="createActions">
+    <button class="primary" id="copyPrompt" type="button" autofocus>
+     <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round">
+       <g class="doCopy"><rect x="6.5" y="6.5" width="11" height="11" rx="2.35"/><path d="M12.5 4V3.8A1.8 1.8 0 0 0 10.7 2H4.2A2.2 2.2 0 0 0 2 4.2v6.5a1.8 1.8 0 0 0 1.8 1.8H4"/></g>
+       <path class="doneCopy" d="M3 10.4 7.5 15 17 5"/>
+     </svg>
+     <span id="copyLabel" aria-live="polite">复制提示词</span>
+    </button>
+    <button id="createGo" type="button">
+     <span>去投稿</span>
+     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.65" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l5 5-5 5"/></svg>
+    </button>
+   </div>
+  </div>
+  <div id="copyNotice" role="status" aria-live="polite"></div>
+ </div>
+ <section id="submission" class="hidden">
+  <div class="submissionHeader">
+   <button type="button" id="submitBack" aria-label="返回上一步">
+    <svg aria-hidden="true" width="17" height="17" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M15 9H3m6 6L3 9l6-6"/></svg>
+   </button>
+   <h2 id="submissionTitle" tabindex="-1" aria-describedby="reviewNotice">社区投稿</h2>
+   <span id="reviewNotice">我们会逐张审核投稿，作品不一定会入选社区卡包。</span>
+  </div>
+  <div class="submissionGrid">
+   <div class="pictureColumn">
+    <input type="file" id="submissionFile" class="hidden" multiple accept="image/png,image/jpeg,image/webp">
+    <div id="artBoard">
+     <button type="button" id="chooseArt" aria-describedby="imageDetails">
+      <svg aria-hidden="true" width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+       <path d="M42 23v12a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6V14a6 6 0 0 1 6-6h13"/>
+       <path d="m7 33 10-10 7 7 5-5 12 12M36 3v14m-7-7h14"/><circle cx="17" cy="16" r="2.6"/>
+      </svg>
+      <b>选择卡面</b>
+      <span>也可以拖入图片</span>
+      <small>PNG · JPG · WebP</small>
+     </button>
+     <img class="hidden" alt="当前卡面" id="artPreview">
+    </div>
+    <div id="imageDetails" aria-live="polite">2:3 竖图 · 1024 × 1536</div>
+   </div>
+   <div class="submissionContent">
+    <div class="batchHead">
+     <b>卡面</b>
+     <span id="artCount" aria-live="polite" data-no-lang></span>
+     <button id="removeArt" type="button" class="hidden">移除这张</button>
+     <button type="button" id="addArt">添加图片</button>
+    </div>
+    <div id="thumbs" role="group" aria-label="已选卡面"></div>
+    <form id="submissionForm" novalidate autocomplete="off">
+     <label for="creatorName">署名</label>
+     <input type="text" required maxlength="16" id="creatorName" placeholder="这批卡面共用的署名">
+     <label for="workNote">备注 <small>选填</small></label>
+     <textarea maxlength="120" id="workNote" rows="2" placeholder="有什么想告诉我们的？"></textarea>
+     <div class="submissionActions">
+      <span role="alert" id="submissionError"></span>
+      <button class="primary" type="submit" id="previewBatch">预览投稿</button>
+     </div>
+    </form>
+    <div id="submissionReview" class="hidden">
+     <dl>
+      <dt>署名</dt><dd id="reviewAuthor" data-no-lang></dd>
+      <dt>备注</dt><dd id="reviewNote" data-no-lang></dd>
+     </dl>
+     <div class="rightsSummary">点击提交即确认你有权投稿，同意入选后按 CC BY-NC-SA 4.0 署名分享。请先清除图片中的敏感信息。</div>
+     <div id="sendStatus" role="status" aria-live="polite"></div>
+     <div class="submissionActions">
+      <button id="editSubmission" type="button">继续编辑</button>
+      <button id="submitFeishu" class="primary" type="button" disabled aria-describedby="reviewNotice localNotice">提交到飞书</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <div id="localNotice">
+   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="2.5" y="7" width="11" height="8" rx="2"/><path d="M5 7V4a3 3 0 1 1 6 0v3m-3 3v2"/></svg>
+   <span id="localNoticeText">每天限 20 张。原图、署名和备注经 Render 新加坡转交飞书，使用随机标识和网络地址限流。</span>
+  </div>
+ </section>
+</dialog>
+
 <script src="zh-hant.js"></script>
 <script src="en.js"></script>
 <script src="lang.js"></script>
@@ -281,6 +380,8 @@ body { background: none; }   /* 不然会盖住 #desk */
 <script src="cards-download.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
+<script src="cards-submit.js"></script>
+<script src="cards-community.js"></script>
 <script src="cards-fx.js"></script>
 <script src="vendor/three/three.js"></script>
 <script src="vendor/three/RoomEnvironment.js"></script>
@@ -373,10 +474,12 @@ $('bonusOk').onclick = () => { bonusNote = null; render() }
 // ---- 外壳给数据 ----
 function setCards(p) {
   gotCards = true
+  if (p.communityLocal && !p.test) configureIntake?.(p.communityLocal)
   sets = (p.sets || []).filter(s => s && s.id && s.data && typeof s.data === 'object')
   spriteBase = p.spriteBase || ''
   names = p.names || {}
   installed = p.installed && typeof p.installed === 'object' ? p.installed : {}
+  folderMissing = !!p.folderMissing
   appVersion = p.app || ''
   if (/^#[0-9a-f]{6}$/i.test(p.accent || '')) document.documentElement.style.setProperty('--c', p.accent)
   if (p.lang && window.setLanguage) setLanguage(p.lang)
@@ -629,6 +732,7 @@ function buildChips() {
 // ---- 下载卡图（卡包页最上面那一栏；判断在 cards-download.js，下载、校验、装好在外壳）----
 // 一弹一行，只有要做点什么时才显示：没下 / 有新卡 / 程序太旧 / 下载中 / 失败。一弹都没装时它代替「还没有卡包」
 // 外壳在窗口重新打开时会补发每一弹最后一条状态：队列没在下的弹，只认还在下的（窗口关着时接着下的那种），过期的 done / failed / cancelled 不管
+let folderMissing = false   // 卡图放在自己选的文件夹里、现在又不在（只有 Windows 会给）
 let index, installed = {}, appVersion = ''   // index：undefined 还没回来，null 取不到
 let dl = {}        // 队列报上来的：{ [弹]: { state, pct, error } }
 let outside = {}   // 不是这个页面的队列在下的（窗口打开前就开始了）：{ [弹]: { state, pct, error } }
@@ -660,7 +764,7 @@ function cancelSet(id) {
 }
 const mb = n => Math.max(1, Math.round((n || 0) / 1e6))
 const mbUp = n => Math.max(1, Math.ceil((n || 0) / 1e6))   // 还差多少：往上取整，免得说少了
-const ERRORS = { network: '没下完，网断了', checksum: '下坏了', install: '没装上' }
+const ERRORS = { network: '没下完，网断了', checksum: '下坏了', install: '没装上', folder: '找不到放卡图的文件夹' }
 function dlLine(text, btn, onclick, { note, name, bad, primary } = {}) {
   const el = document.createElement('div')
   el.className = 'dl'
@@ -701,7 +805,8 @@ function setLine(r, first) {
 }
 function renderDl() {
   const none = !sets.length, lines = []
-  if (gotCards && none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
+  if (gotCards && none && folderMissing) lines.push(dlLine('找不到放卡图的文件夹。硬盘没插上的话，插好再打开卡册', '去设置', () => post({ cardFolder: true })))   // Windows 可以换位置：别让人重下几百 MB
+  else if (gotCards && none && index === undefined) lines.push(dlLine('正在看有哪些卡…'))
   else if (gotCards && none && index === null) lines.push(dlLine('连不上，稍后再试', '重试', () => { index = undefined; askIndex(); renderDl() }))
   else if (gotCards) for (const r of CardsDownload.rows(index, installed, appVersion)) {
     const el = setLine(r, none)
@@ -1241,7 +1346,21 @@ $('view').onmousemove = e => {
   const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
   f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeView() })
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('view').classList.contains('show')) closeView() })
+// Windows：选图片的窗口关掉后，键盘焦点可能留在外壳上，网页收不到按键。请外壳把焦点交回来
+for (const t of ['change', 'cancel']) $('submissionFile').addEventListener(t, () => post({ cardsFocus: true }))
+// 焦点还是没回来时，外壳把它收到的 Esc 转过来。网页自己也收到了同一下就不重复处理
+let escAt = -1e9
+addEventListener('keydown', e => { if (e.key === 'Escape' && e.isTrusted) escAt = performance.now() }, true)
+function shellEscape() {
+  const at = performance.now()
+  setTimeout(() => {
+    if (escAt > at - 150) return
+    const open = document.querySelector('dialog[open]')
+    if (!open) (document.activeElement || document.body).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+    else if (open.dispatchEvent(new Event('cancel', { cancelable: true }))) open.close()
+  }, 120)
+}
 
 // 到了能领的时间按钮自己亮：每 30 秒、窗口重新可见时刷新
 setInterval(() => { if (current) renderShop(); syncBonus() }, 30_000)
@@ -1252,6 +1371,7 @@ addEventListener('storage', e => { if (e.key === 'crosspet-notebook') syncBonus(
 
 // ---- 启动 ----
 let gotCards = false
+const configureIntake = window.CardsCommunity?.mount(() => !busy && !$('stage').classList.contains('show') && !$('view').classList.contains('show'))
 render()
 post({ cardsReady: true })
 function askIndex() { if (!DL) post({ cardsIndex: true }) }

@@ -23,7 +23,7 @@
 - **声音提醒**：在「设置 → 通用 → 声音」里分别开启和试听。AI 顺利完成一轮时，轻响两声。等你选择、回答或授权时，会轻敲两下再上扬。抽卡音效可以单独开关，旁边的下拉框能试听各档翻牌声。
 - **同时干好几件事**：同一个 AI 开着两个以上对话一起干活时，她左右来回转着忙，每个对话一张小卡片演它在做什么；三个以上直接崩溃。干完的打绿勾、出错的变红、等你回答的那张会跳。
 - **几个 AI 各来一只**：在「设置… → 角色」里打开「几个 AI 各显示一只」，同时开着 Claude 桌面、Codex 终端这样的几个 AI 时，各出来一只陪着你；右键「叫她出来」「集合！」还能把角色叫出来排排站。一起待久了她们会处出友谊，偶尔还会聊两句（见下面[「多桌宠」](#多桌宠几个-ai-各来一只)）。
-- **用别家模型也换装**：Claude Code 走 DeepSeek、智谱的兼容接口，Codex 换成别家模型，DeepSeek Harness、WorkBuddy、ZCode、Hermes、Qwen Code 里换模型时，她都换成对应的角色来演（按实际用的模型名判断，认不出的由当前角色来演）。
+- **用别家模型也换装**：Claude Code 走 DeepSeek、智谱的兼容接口，Codex 换成别家模型，DeepSeek Harness、WorkBuddy、ZCode、Hermes、Qwen Code 里换模型时，她都换成对应的角色来演（按实际用的模型名判断，认不出的，软件有自家角色就由自家角色来演，没有的由当前角色来演）。
 - **谁来演，你来定**：不想让她跟着 AI 换人，就在「设置… → 角色」里把「谁来演」固定为一个角色，哪个 AI 干活都由她来演。也可以打开「随机换衣服」（默认关）：她退场后悄悄换一套，下次出来就是新的，只从已经下载的衣服里挑。
 - **看着额度**：名牌下面显示 Claude 的 5 小时 / 每周额度、GPT 的 Codex 额度、DeepSeek 的账户余额、Gemini 的 Antigravity 额度。快用完时她会露出累了的样子。「设置…」里打开「合并显示各家额度」后，小窗里会把各家的额度排在一起，每行前面标名字（默认只显示当前角色自己的）。额度也可以换成进度条（「额度显示样式：额度条」）：每个额度一条，剩得越少颜色越暖（蓝 → 橙 → 红）。还可以打开「Codex 重置提醒」：官方提前宣布重置时 GPT 的额度下方多一行，右键「会重置吗？」可以问她（数据来自第三方网站 [codex-resets.com](https://codex-resets.com)，默认关）。「Gemini 重置提醒」也一样：官方重置了 Antigravity 的 Gemini 额度时告诉你（Data from [Gemini Resets](https://gemini-resets.com/)，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，默认关）。DeepSeek、GLM 的额度下面还有一条今天的峰谷时间条（红色高峰、绿色空闲，也可以换成一行文字），设置里可以选高峰、空闲各穿哪件衣服，到点她自己换。
 - **自己待着**：闲着会哼歌、伸懒腰、打哈欠，十分钟没动静就睡着（不想让她睡，在「设置… → 通用」打开「不睡觉」）。单击摸摸头，右键能戳她一下。有新版本时，她会举着礼物来告诉你。
@@ -40,7 +40,7 @@
   - **Claude**：闲着会抱着 Clawd 发呆；刚出错就被你纠正时，会先来一句「You're absolutely right!」
   - **GPT**：Codex 额度在该重置之前突然满血（reset）时，平时冷静的她会难得地笑出来
   - **DeepSeek**：闲着会扒白饭、摸鱼、游泳，被戳会生气，想得太久会揉太阳穴；余额变多时抱着比脑袋还大的饭碗开吃
-  - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有魔术师、反重力两套皮肤（见下面）
+  - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有魔术师、反重力、圣诞领航员三套皮肤（见下面）
   - **GLM**：笑眯眯的「心机涨价狐」，戳她会被抓到偷偷改价签；闲着会拉下眼罩假装自己是「神秘新模型」，或者抱着一摞售罄的会员卡得意；大活干完时掀开眼罩揭晓真身
   - **Qwen（千问）**：温柔大方的富家千金，拿扇子表达情绪；大活干完请你喝奶茶，额度快用完时掏出金卡「再买就是了～」，闲着会从手提包里掏小礼物分给大家。彩蛋：DeepSeek 把你交代的活偷偷外包给她，自己抱着枕头睡大觉。目前只在 Qwen Code 里能跟着干活（见下表）
   - **Kimi**：月亮上来的音乐少女小女仆，银白长发、拉小提琴。话多、有点爱做梦，干活时把资料当乐谱翻，大活干完谢幕鞠躬，闲着会拉一小段曲子。彩蛋：DeepSeek 借了她的发夹和小提琴、举着自己剪的纸板月亮来冒充她，头发和鲸鱼尾巴一点没藏
@@ -76,7 +76,7 @@ CC GUI 在「设置… → 接入 AI」里点击「CC GUI → 接入」，完全
 
 Grok Build（xAI 的命令行编程工具）运行 `python3 tools/integrate.py install grok` 接入，写的是它自己的 `~/.grok/hooks/crosspet.json`；在一个文件夹里第一次用时，要先在 Grok 里用 `/hooks-trust` 信任这个文件夹，钩子才会跑。Grok Build 也会读 Claude Code 的钩子：只接了 Claude 钩子的话，Grok 干活时由 Grok 来演，不会算到 Claude 头上；两边都接了，Claude 那份会自动跳过，不会演两遍。Grok 和 Cursor 的额度都只能拿登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。
 
-DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型默认由当前角色来演。可以在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。「等你回答」目前认 Claude Code、DeepSeek Harness、ZCode、Hermes Agent 和 OpenCode：Codex 提问时不触发钩子，Antigravity 没有提问的信号。
+DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型，ZCode、Qwen Code、Qoder、Kimi Code、TRAE、MiniMax Code 由自家角色来演（比如 ZCode 是 GLM），别的默认由当前角色来演。可以在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。「等你回答」目前认 Claude Code、DeepSeek Harness、ZCode、Hermes Agent 和 OpenCode：Codex 提问时不触发钩子，Antigravity 没有提问的信号。
 
 「等你回答」和选择提示音依赖 AI 发来的提问或授权事件。Claude Code、DeepSeek Harness、ZCode、Hermes Agent、OpenCode 等支持。Codex 通过钩子发出选项时也能提醒，异步提问后会继续干活。普通聊天里的问句和没有上报的弹窗不会触发提示。
 
@@ -156,8 +156,8 @@ cd crosspet
 
 以后**更新**进入源码目录运行 `./update.sh`，**卸载**运行 `./uninstall.sh`；详细依赖、快捷键绑定、窗口规则与压缩包更新方式见 [Linux 使用说明](docs/linux.md)。
 
-> **测试情况**：实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护。已在 **Arch Linux + Hyprland 真机**，以及 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
-> **还没测过**：Sway、Niri、i3 等其他窗口管理器，以及 Ubuntu、Fedora 等发行版尚未实测。
+> **测试情况**：实验性支持，由社区（[@msksbr515](https://github.com/msksbr515)）维护。真机实测 **Arch Linux + Hyprland**、**Fedora 44 KDE Plasma + Wayland**，另在 **Arch Linux 虚拟机（XFCE、LXQt、labwc、KWin Wayland）** 上实测。
+> **还没测过**：Sway、Niri、i3 等其他窗口管理器，Fedora 的其他桌面环境及 Ubuntu 等发行版。
 
 ### 接入 AI 改了什么
 
@@ -176,7 +176,7 @@ cd crosspet
   - **干活时出来，程序关了才走**：干完活也留着，直到 AI 程序关掉或你让她先回去
   - **程序开着就在，关了才走**：AI 程序一打开就出来，不用等它干活。Cursor 这类能用好几个模型的程序，出上次在里面的那个角色；终端里的命令行 AI 有会话就在，10 分钟没动静先去休息
 - **主桌宠**：默认谁先来谁当，也可以固定成某个角色。把主桌宠换成正站在旁边的那个角色时，两只对调，不会出现两只一样的
-- **叫她出来、集合**：不用几个 AI 同时干活也能热闹——主桌宠右键「叫她出来 ▸ 某个角色」只叫一个来陪着；「集合！」每个角色各叫出来一只，在她旁边一只只排开、挨个举手答「到！」；「解散」再一只只送回去。叫出来、集合来的会记住，重启后一只接一只回来。开关关着也能用
+- **叫她出来、集合**：不用几个 AI 同时干活也能热闹——主桌宠右键「叫她出来 ▸ 某个角色」只叫一个来陪着；「集合！」每个角色各叫出来一只，在她旁边一只只排开、挨个举手答「到！」；「解散」再一只只送回去。叫出来、集合来的会记住，重启后一只接一只回来。开关关着也能用。节日当天「集合！」会变成「🎄 圣诞集合！」这样的节日按钮，大家穿节日装出来。
 - **右键旁边那只**：摸摸头、戳一下、我们的小本子（她的那本）、换衣服（她有几套衣服时）、让她先回去、设置。每只各自拖动、各自贴边，位置各记一份
 - **她们的友谊**：两个角色一起站在桌面上、同时干活、前后脚干完、你先后摸了两只的头，都会攒好感（每天有上限、不会往下掉）。「设置… → 角色 → 她们的友谊」里每对一行，关系从刚见面、认识了、好朋友到挚友，10 颗像素心，正在攒的那颗按 ¼、½、¾ 涂。两只都闲着时偶尔聊几句（有时拿今天谁干得多、一起站了多久这些真数字说），心越多聊得越亲近；三只以上站着时偶尔几个人接一个话题；朋友干完大活、被甩红温、睡着、被戳、出错，旁边那只会接一句，你只摸一只时好朋友会吃醋；气泡按字数停 12–20 秒，错过的对话在小本子第二页能翻到。升到新的关系时两只各说一句、身边飘一圈心
 
@@ -198,11 +198,12 @@ Claude 要分出桌面和终端两只，需要在「设置… → 接入 AI」�
 | 右键旁边那只（多桌宠） | 精简菜单：摸摸头、戳一下、我们的小本子、换衣服、让她先回去、设置… |
 | 托盘图标（Windows） | 右键是同一个菜单，双击让她回到右下角（藏着、全屏时收着也会叫出来） |
 | 菜单栏爪印图标（macOS） | 单击把她叫到最前面（被挡住、拖到看不见的地方、藏着、全屏时收着都能叫出来），右键是同一个菜单 |
+| 社区卡牌投稿 | 右键桌宠 →「卡册」→ 右上角「社区创作」→「去投稿」，在卡册里选图并提交。旧版本没有入口时可用[网页投稿](https://crosspet-intake.onrender.com/)。无需登录。每批最多 10 张 2:3 竖图，建议 1024 × 1536 像素。填写署名，备注选填。作品逐张审核，不保证入选。 |
 | 遇到问题 | 右键「反馈问题…」，点选遇到了什么（她不见了、AI 干活时她没反应、角色换得不对……）、问题还在不在，写一句话，就能直接发给作者（也可以来 QQ 群 1106613980 聊）。只附这一类排查要用的信息（比如这个 AI 最近发来的消息每条是演了还是被跳过了，只有名字、开关和时间，不含对话和密钥），发之前能预览 |
 
 ## 卡册
 
-右键她 →「卡册」。第一次打开先下载卡图（约 400 MB，中途断了可以接着下），不玩就不用下载。
+右键她 →「卡册」。第一次打开先下载卡图（约 400 MB，中途断了可以接着下），不玩就不用下载。Windows 上可以在「设置 → 通用 → 卡图放在哪」换到别的盘，已经下载的会一起搬过去。
 
 - **第 1 弹**：298 张卡，分 N、R、SR、SSR、UR、LR 六档，越稀有，卡面的光和揭晓演出越特别。
 - **卡包从哪来**：每小时能领一次，一次 3 个，一天最多 8 次。和她一起干活，每满 1 小时送一个综合包（一天最多 3 个）；达成小成就，送那个角色的专包。
@@ -249,6 +250,13 @@ Claude 换上了「圣女」的长袍：白色长裙、带回纹边的黑披风�
 - **Claude · 驯鹿暖冬**：小鹿角发箍、挂着金铃铛的红格子围巾、牛角扣毛绒大衣，还是抱着那本书。被摸头时要扶一下歪掉的鹿角，闹别扭时把围巾拉高挡住嘴。
 - **GPT · 圣诞奇迹**：白龙女王的红绿金礼服和小金冠，手里的礼盒住着一只小白龙。小龙什么都爱学她，还会踩到回车键；话少的她嘴上嫌弃，其实很宠它。脚边的迷你小帮手也是这只小龙。
 
+## 皮肤：送礼小鲸 DeepSeek、圣诞领航员 Gemini
+
+两套圣诞新衣服，性格不变，各有整套立绘、自己的迷你小帮手和一套新台词。右键「换角色」就能换上。
+
+- **DeepSeek · 送礼小鲸**：酒红色小披肩、挂金铃铛的蝴蝶结、镶着浪花边的奶白裙子，头上的大红蝴蝶结别着冬青。DeepSeek-V3 是在圣诞第二天开源的，所以她是睡过头、迟到一天的送礼人，礼物人人有份。旁边的鲸鱼礼物袋闭着眼打瞌睡，她累了就靠着它睡，偷懒时趴在上面啃饭团。
+- **Gemini · 圣诞领航员**：奶白飞行外套、金边飞行镜，长燕尾的里衬是一张星图。她给圣诞老人的雪橇领航，手里的水晶雪球就是雷达，小金雪橇在里面沿着航线飞；干完大活举着雪球炫耀，出错时雪球里只剩一团乱雪。
+
 ## 彩蛋
 
 用 Claude、GPT 或 Gemini 的时候，偶尔会「噗」地冒出一条穿着她们衣服的 DeepSeek，装模作样地学人说话。**单击她就能揪出来**，她会慌慌张张地溜走；没人理的话，她会得意地自己走掉。
@@ -257,12 +265,15 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 
 三套冬日新皮肤各有一位访客：GPT 穿「圣诞奇迹」时，豆包来找回头套，里面却多了一条白尾巴；Claude 穿「驯鹿暖冬」时，Kimi 借围巾上的铃铛给小提琴伴奏；Gemini 穿「反重力」时，DeepSeek 戴着她的猫耳耳机上秤，指针居然是零。
 
+两套圣诞皮肤的彩蛋是连着的：Gemini 穿「圣诞领航员」时，会找到一个「圣诞老人」，其实是戴着假胡子来骗夜宵的 DeepSeek；DeepSeek 穿「送礼小鲸」时，没人看着的礼物袋被 GLM 顺走了，礼盒从她的大尾巴里一个个往外掉。
+
 等不及的话，右键「召唤彩蛋」。不想被打扰，可以在「设置…」里关掉「随机彩蛋」。
 
 ![DeepSeek 分别 cos 成 Claude、GPT、Gemini；DeepSeek 和 GLM 互相上门捣乱](docs/images/eggs.webp)
 
 ## 自定义
 
+- **本地插件**（开发分支）：在「设置 → 通用 → 本地插件」打开文件夹。把[插件开发文档](docs/插件.md)交给 AI，说明想改的行为，在单独的文件夹中生成一份 `plugin.js`。点「刷新」，读过并信任代码后再启用。启用后代码有变化会先停下，等你重新确认；自己在写的可以打开「开发中，自动重载」。停用就撤掉插件登记的规则。插件可以按会话和轮次跟踪任务，给指定桌宠添加可点击的角标或送去提醒。提供面板的插件可以从主桌宠右键菜单的「插件」打开，关掉面板仍可在后台工作。按住 Shift 右键打开「开发者控制台 → 本地插件」，可用空白存档试跑任务、互动和跨日提醒。插件与桌宠页面同权，能访问页面数据和系统接口。只启用你信任的文件。
 - **改名、调大小、关掉名字**：右键 →「设置…」（分成外观 / 角色 / 额度 / 接入 AI / 通用五页）。名字留空就恢复默认；大小可以在 60%–160% 之间调。「文字大小」默认跟着人物一起变，单独拖它就分开：把人调小、字照样看得清。
 - **省电**：她闲着超过 30 秒，身边的小特效会淡出停下（闲着时约占 1% CPU）；笔记本用电池时可以在「设置…」里打开「省电模式」，特效每秒 30 帧（平时 60 帧）、闲 10 秒就停，人物动作照旧。
 - **换立绘、改台词、加新角色**：看 [自定义角色](docs/自定义角色.md)。改完可以**按住 Shift 再右键**打开「开发者控制台」，把每个姿态和场景挨个过一遍。一个文件夹就是一个角色，放几张图、写个 `character.json` 就能用。
@@ -271,6 +282,7 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 
 ## 隐私
 
+- 社区投稿只在你点击提交后上传。原图、署名和备注经 Render 新加坡服务转交作者的飞书收稿表。图片可能带有位置等元数据，请在投稿前检查。收稿服务用随机生成的投稿标识和网络地址限制刷屏，用图片摘要查重。不要在署名或备注里留联系方式。
 - 钩子只拿到「哪个事件、用了哪个工具」，写到本机的状态目录（macOS 是 `/tmp/crosspet/`，Windows 是 `%LOCALAPPDATA%\CrossPet\state`），不保存任何对话内容。
 - GPT 额度默认关闭。打开后，CrossPet 定时（Codex 干活时每 1 分钟、闲着时每 2 分钟，以及每回完一轮时）让**你电脑上的 Codex 自己**向 OpenAI 查一次额度——和在 Codex 里看「使用情况」是同一件事，只是查用量，不对话、**不消耗额度**；CrossPet 不读你的登录凭据，只拿额度数字。问不到时（没装 Codex、没登录、断网）接着显示最后一次问到的数，并标上那是几点的数据；从没问到过就不显示。在 Windows 上，Windows 这边问不到、WSL 又开着时，会在 WSL 里问那边的 Codex。
 - Gemini 额度默认关闭。打开后向本机正在运行的 Antigravity 后台服务问一次额度（和它自己界面上显示额度的方式一样），用的是它每次启动随机生成、只在本机有效的令牌，不碰你的 Google 账号凭据。
@@ -319,6 +331,8 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **反重力 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤；造型和服装参考「谷歌gemini吧」的「Gemini 4 Carbon」设定图（作者同意非商用使用），感谢原作者。
 - **驯鹿暖冬 Claude**：CrossPet 在「Claude 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣诞奇迹 GPT**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **送礼小鲸 DeepSeek**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **圣诞领航员 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 
 感谢为 CrossPet 出过力的朋友：[@windyduan](https://github.com/windyduan) 在 [#7](https://github.com/lokicorvus/crosspet/pull/7) 里提出并仔细测量了桌宠常驻时的耗电问题，1.3.0 的省电改动就是顺着这个思路做的。[@SkywingJam](https://github.com/SkywingJam) 在 [#9](https://github.com/lokicorvus/crosspet/pull/9) 里发现 macOS 切换桌面后特效会闪，并录屏逐帧对照、写了 WebKit 回归测试，1.3.2 据此修好了特效时钟。他还贡献了额度小窗的「合并显示各家额度」（[#11](https://github.com/lokicorvus/crosspet/pull/11)），这是 CrossPet 第一份直接合并的外部代码；之后又修好了 macOS 重启后不记得角色的问题（[#13](https://github.com/lokicorvus/crosspet/pull/13)）、全屏后切换桌面她会消失的问题（[#15](https://github.com/lokicorvus/crosspet/pull/15)），还细致排查了 DeepSeek 双币种余额（[#10](https://github.com/lokicorvus/crosspet/issues/10)）。[@chin190](https://github.com/chin190) 在 [#16](https://github.com/lokicorvus/crosspet/issues/16) 里提出了 Codex 重置提醒，连跑通的演示、数据接口说明和几种呈现方案都准备好了，1.3.6 据此做出了这个功能；1.3.7 之前他又在 Windows 上实测，定位了预测窗口写法变成 `within 24h` 后她会说出英文的问题。多桌宠的思路来自 [@coco2listen](https://github.com/coco2listen) 的 [#33](https://github.com/lokicorvus/crosspet/pull/33)（认不出来源的会话怎么算、很久没动静的会话怎么处理）和 [@GongShun-123](https://github.com/GongShun-123) 在 Windows 上的 [#20](https://github.com/lokicorvus/crosspet/pull/20)。「我们的小本子」每个角色一套自己风格的样式，这个想法来自 [@OvCherryBlossomRain](https://github.com/OvCherryBlossomRain) 在 [#46](https://github.com/lokicorvus/crosspet/pull/46) 里给七个角色各做一套主题的悬停菜单。[@Ink-Stained-Clouds](https://github.com/Ink-Stained-Clouds) 在 [#45](https://github.com/lokicorvus/crosspet/pull/45) 里查出没装 Git Bash 时 Windows 钩子会拦住 Claude 读文件，并给出了直接调 Python、写记录不久等的修法。[@TianlinglingOvO](https://github.com/TianlinglingOvO) 在 [#44](https://github.com/lokicorvus/crosspet/issues/44) 里定位了 Claude Code 增强版 mod 一直显示「还没收到过它的消息」的原因。[@ShiningCrevice](https://github.com/ShiningCrevice) 在 [#48](https://github.com/lokicorvus/crosspet/issues/48) 里把 Windows 偶尔弹出 `git.exe` 0xc0000142 错误窗口的原因一路查到 CrossPet 强行结束 Codex，并给出了先让它自己退出的修法。[@msksbr515](https://github.com/msksbr515) 在 [#51](https://github.com/lokicorvus/crosspet/pull/51) 里把 CrossPet 搬到了 Linux，并负责维护。[@Julian-Yu](https://github.com/Julian-Yu) 在 [#57](https://github.com/lokicorvus/crosspet/pull/57) 里接入了 Qoder。
 

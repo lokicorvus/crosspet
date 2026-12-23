@@ -1,0 +1,74 @@
+{
+ "about": "bye：bye · 道别；delegating：delegating · 派小帮手；busy_right：busy_right · 忙碌（朝右）",
+ "items": [
+  {
+   "char": "deepseek-gift",
+   "pose": "bye",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__bye__v1.png",
+     "role": "本轮道别 v1，精确调整两只手和袋子位置"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "左侧鲸袋和衣服设计"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "delegating",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__delegating__v1.png",
+     "role": "本轮派小帮手 v1，保留主角，只改脚边两只鲸鱼"
+    },
+    {
+     "path": "art/原图/deepseek-gift/idle/v1.png",
+     "role": "小帮手必须是这个蓝发女孩的微缩人形，取其服装造型"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "deepseek-gift",
+   "pose": "busy_right",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-20-皮肤-送礼小鲸-原版画风/成品/deepseek-gift__busy_left__vN.png",
+     "role": "本轮左帧，锁定服装、道具及发饰位置"
+    },
+    {
+     "path": "characters/deepseek/raw/busy_right.png",
+     "role": "原版右帧，右转姿势、胸前双臂、蓝蝴蝶结和尾巴的方向"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

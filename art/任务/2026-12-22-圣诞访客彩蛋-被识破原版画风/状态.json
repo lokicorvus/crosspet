@@ -1,0 +1,59 @@
+{
+ "items": [
+  {
+   "char": "egg-deepseek-santa",
+   "pose": "caught",
+   "state": "待验收",
+   "rejected": 2,
+   "version": 3,
+   "notes": [
+    "表情不对。",
+    "更不对了，完全是另一种风格了。"
+   ],
+   "references": [
+    {
+     "path": "art/原图/deepseek-gift/surprised/v1.png",
+     "role": "编辑底图，保留已上线的吓一跳表情、脸型、眼神和颜色"
+    },
+    {
+     "path": "art/任务/2026-12-22-圣诞两套-访客彩蛋/成品/egg-deepseek-santa__caught__v1.png",
+     "role": "第一版，只看手势、道具和构图，不取面部和画风"
+    }
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ]
+  },
+  {
+   "char": "egg-glm-heist",
+   "pose": "caught",
+   "state": "待验收",
+   "rejected": 2,
+   "version": 3,
+   "notes": [
+    "表情不对。",
+    "更不对了，完全是另一种风格了。"
+   ],
+   "references": [
+    {
+     "path": "characters/glm/raw/surprised.png",
+     "role": "编辑底图，保留已上线的吓一跳表情、脸型、眼神和颜色"
+    },
+    {
+     "path": "art/任务/2026-12-22-圣诞两套-访客彩蛋/成品/egg-glm-heist__caught__v1.png",
+     "role": "第一版，只看手势、道具和构图，不取面部和画风"
+    }
+   ],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ]
+  }
+ ],
+ "about": "两张被识破使用各自原版受惊立绘作底图。第一版只看动作和道具，不附第二版。"
+}

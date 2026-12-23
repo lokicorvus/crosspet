@@ -108,6 +108,19 @@ extension App {
 
     /// 桌宠页面发来的消息：「新功能」卡片点了「去看看」→ 打开设置停在「新功能」页
     func handlePet(_ body: Any) {
+        if let d = body as? [String: Any] {
+            if let msg = d["pluginUI"] as? [String:Any] { pluginPanels.handle(msg); return }
+            if d["scanPlugins"] as? Bool == true { sendPlugins(); return }
+            if d["pluginRestore"] as? Bool == true { js(restorePluginsCode()); return }
+            if let text = d["pluginStore"] as? String { savePluginState(text); return }
+            if let view = d["userPluginView"] as? String {
+                settingsWeb?.evaluateJavaScript("setUserPlugins(\(quote(view)))", completionHandler: nil)
+                return
+            }
+            if let id = d["pluginCharacter"] as? String, characterIds.contains(id) {
+                switchTo(id, why: "plugin"); pushSettings(); return
+            }
+        }
         if let d = body as? [String: Any], d["taskAsk"] as? Bool == true || d["taskDone"] as? Bool == true {
             if ready && !pauseRealEvents && !screensAsleep && !userHidden && !hiddenForFullscreen {
                 sounds.play(d["taskAsk"] as? Bool == true ? .ask : .done, at: root)

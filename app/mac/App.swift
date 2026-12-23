@@ -24,6 +24,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         super.init()
     }
 
+    var pluginsDir: URL { root.appendingPathComponent("plugins", isDirectory: true) }
     var charactersDir: URL { root.appendingPathComponent("characters") }
 
     var characterIds: [String] = []           // 可切换的角色（不含彩蛋）
@@ -41,6 +42,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var manifestJSON = "{}"                    // 最近一次发给桌宠的角色清单，开发者控制台也要用
     var devWindow: NSWindow?
     var devWeb: WKWebView?
+    lazy var pluginPanels = PluginPanels(self)
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）
@@ -156,6 +158,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     // 多桌宠 用的（App+Companions.swift）：窗口按页面交来的 id 管
     var companions: [String: Companion] = [:]
     var leavingCompanions: [Companion] = []   // 收到 companionLeave、正在说 bye 的（等 gone 或 3 秒后关）
+    var gatherLabel = ""                      // 节日当天「集合！」换的名字（页面给，平常是空的）
     var pageGathering = false                 // 主桌宠页面里正集合着（菜单显示「解散」；开关关着时也转发前台 / 在跑的程序）
     var companionExpected = 0
     var companionTarget = 0                   // 这一轮主桌宠页面发来的列表里一共几只额外桌宠：新开的那只按这个数排格子（companionOrigin）
@@ -196,6 +199,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         syncBundledResources()
         markLaunched()
         try? FileManager.default.createDirectory(at: eventsDir, withIntermediateDirectories: true)   // 钩子 / 插件的事件记录写在这里（见 App+Log）
+        try? FileManager.default.createDirectory(at: pluginsDir, withIntermediateDirectories: true)   // 用户插件（docs/插件.md）：建好空文件夹方便放，不往里同步东西
         appLog("启动 \(currentVersion)，macOS \(ProcessInfo.processInfo.operatingSystemVersionString)")
 
         let size = NSSize(width: Self.baseSize.width * petScale, height: Self.baseSize.height * petScale)

@@ -1,5 +1,6 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
+<script src="plugin-simulation.js"></script>
 <style>
 @property --aura { syntax: '<color>'; inherits: true; initial-value: #ffd9b0; }
 /* --k：文字区域（气泡、名牌、额度）相对人物再放大多少，外壳调 setSizes 设；锁着时 1 */
@@ -20,6 +21,9 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
   background: rgba(255,255,255,.95); border: calc(1.5px * var(--k)) solid var(--accent, #e0b48a); color: #4a2418;
   font-size: calc(13px * var(--k)); line-height: 1.35; text-align: center; box-shadow: 0 2px 6px rgba(0,0,0,.12);
   transition: opacity .3s, transform .3s; }
+/* 仅插件文字保留手动换行。画布顶部留给气泡的高度最多三行。 */
+#bubble.plugin-text { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:var(--plugin-lines,3);
+  overflow:hidden; overflow-wrap:anywhere; white-space:pre-line; }
 #bubble.hide { opacity: 0; transform: translateY(4px); }
 /* 更新后的「新功能」卡片：放在气泡的位置（她头顶，挂在 #stage 上沿、和气泡一样往下压 10），不占排版、不改窗口大小 */
 #newsCard { position: absolute; z-index: 4; left: 50%; bottom: calc(100% - 10px * var(--k)); transform: translateX(-50%); width: max-content; max-width: calc(228px * var(--k));
@@ -28,6 +32,13 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
   box-shadow: 0 2px 6px rgba(0,0,0,.12); transition: opacity .3s; white-space: nowrap; }
 #newsCard.hidden { opacity: 0; visibility: hidden; }
 /* 和她一起挣到的卡包：冒在头顶右侧，点一下打开卡册（packGift）。不占排版、不盖住气泡 */
+/* 授权选择图和工具动效占右上角。左上角与气泡底边留开 2px。 */
+#pluginBadge { position:absolute; top:12px; left:3%; z-index:5; display:flex; align-items:flex-start; flex-direction:column; gap:3px; }
+#pluginBadge.hidden { display:none }
+#pluginBadge > div { --fraction:0%; box-sizing:border-box; max-width:190px; min-width:26px; height:26px;
+  font-size:13px; font-weight:600; text-align:center; padding:0 8px; line-height:22px; border-radius:12px;
+  color:#22374b; background:linear-gradient(to right,#50bba3 var(--fraction),transparent 0) center bottom/100% 4px no-repeat,#fff;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; border:1px solid #97cabd; box-shadow:0 2px 5px #25403525 }
 #packGift { position: absolute; z-index: 4; right: 0; top: 8%; width: calc(44px * var(--k)); aspect-ratio: 2 / 3; cursor: pointer;
   transition: opacity .3s; animation: float 2.6s ease-in-out infinite; }
 #packGift img { width: 100%; height: 100%; object-fit: cover; border-radius: calc(5px * var(--k)); box-shadow: 0 2px 8px rgba(0,0,0,.3); display: block; }
@@ -224,6 +235,7 @@ html.no-name #caption { display: none; }
 <div id="fit"><div id="wrap">
   <div id="bubble" class="hide"></div>
   <div id="stage">
+    <div id="pluginBadge" class="hidden"></div>
     <div id="aura"></div><div id="shadow"></div>
     <div id="figure"><div id="body"><img id="a" class="on"><img id="b"><img id="blink"></div></div>
     <div id="fx"></div>
@@ -240,7 +252,7 @@ html.no-name #caption { display: none; }
 var imageErrors = []
 addEventListener('error', e => {
   if (!(e.target && e.target.tagName === 'IMG' && e.target.src)) return
-  window.chrome?.webview?.postMessage({ imageError: e.target.src })
+  if (!window.pluginLab) window.chrome?.webview?.postMessage({ imageError: e.target.src })
   imageErrors.push({ file: decodeURIComponent(e.target.src.split(/[?#]/)[0].split('/').pop()), t: Math.round(Date.now() / 1000) })
   if (imageErrors.length > 5) imageErrors.shift()
 }, true)
@@ -276,6 +288,13 @@ addEventListener('error', e => {
 <script src="cards-rules.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
+<script src="plugin-panels.js"></script>
+<script src="plugins.js"></script>
+<script src="plugin-reminders.js"></script>
+<script src="plugin-tasks.js"></script>
+<script src="plugin-pets.js"></script>
+<script src="plugin-store.js"></script>
+<script src="plugin-host.js"></script>
 <script>
 // CrossPet 画面：由 CrossPet.app（Swift 外壳）调用这几个函数
 //   init(manifest)          角色清单（characters/*/character.json + 立绘）
@@ -340,11 +359,15 @@ let charId = null, pose = null, poseSince = 0, currentUrl = '', swappedAt = 0
 let active = document.getElementById('a'), spare = document.getElementById('b')
 let tucked = null   // 贴边缩着：'left' / 'right'（见「贴边」）
 let tuckedPeek = false   // 缩着时鼠标移上来：探出来、好奇地看着你
+let festive = null   // 正节日集合着：节日 id（见「节日集合」）
 let shownAt = 0, pending = null, thinkTimer = null, revertTimer = null
 let characterGeneration = 0, characterTimer = null, characterTarget = null
 // 这个页面是主桌宠（'main'，默认）还是额外那只（'companion'，外壳 setRole 交来）；roleInfo = { id, key, character, client, label }。
 // 放在最前面：下面不少函数开头要看它（额外那只不做只该做一次的事），有的在脚本加载时就会被调
 let role = 'main', roleInfo = null
+// 额外窗口不扫描。未启用插件时，所有选择点都直接走原来的路径。
+let pluginManager = null, mods = null
+addEventListener('pagehide', () => { pluginManager?.close(); pluginManager = null })
 function characterTimeout(fn, ms, owner = charId, generation = characterGeneration) {
   return setTimeout(() => { if (owner === charId && generation === characterGeneration) fn() }, ms)
 }
@@ -357,11 +380,17 @@ const char = () => manifest.characters[charId]
 // 是的话它的状态 / 多会话 / 庆祝也由她来演
 // 设置里「谁来演」固定了她（soloPet）：所有 AI 都算她的，和写了 "*" 一样；多桌宠开着时不生效
 const soloOn = () => role === 'main' && !multiPets.on && !!multiPets.soloPet && multiPets.soloPet === charId
-const standInSpec = () => soloOn() ? '*' : manifest?.characters?.[charId]?.reactTo
+const standInSpec = () => {
+  if (soloOn()) return '*'
+  const spec = manifest?.characters?.[charId]?.reactTo
+  return mods ? mods.pick('route.responders', {}, {ids:spec || []},
+    (_,v) => v === '*' || (Array.isArray(v) && v.every(x=>typeof x==='string'))).ids : spec
+}
 const standsIn = id => StandIn.covers(standInSpec(), charId, id)
 const linesOf = p => (char()?.lines && char().lines[p]) || LOCAL_LINES[p]
 function framesFor(p, c = char()) {
   if (!c) return []
+  if (p === 'fest_' + festive && !c.poses[p] && c.festPoses?.[p]) return c.festPoses[p]   // 节日集合：没画节日装的皮肤，借原版的
   for (let q = p, i = 0; q && i < 4; q = POSE_FALLBACK[q], i++) if (c.poses[q]) return c.poses[q]   // 没画的顺着替补往下找
   return c.poses.idle || c.poses.default || []
 }
@@ -436,20 +465,24 @@ function setFx(p, instant, as) {
   setTimeout(render, 220)
 }
 function setPose(p, instant) {
-  if (p === 'sleeping' && neverSleep) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
+  if (p === 'sleeping' && (neverSleep || festive)) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
   if (tucked) p = `edge_${tucked}${tuckedPeek ? '_peek' : ''}`   // 缩在边上：一直扒着，别的动作等她出来再演
   if (p === pose) return
+  const from = pose
+  const shown = lookOf(p, mods?.presentation(p,from)), dressed = shown !== p && shown === festiveLook(p)
   pose = p; poseSince = Date.now()
   if (p === 'sleeping') noteSlept()
-  const frames = framesFor(p)
+  const frames = framesFor(shown)
   showImage(instant ? frames[0] : pick(frames), instant)
-  $('body').className = MOTION[p] || 'm-bob'
+  $('body').className = MOTION[dressed ? p : shown] || 'm-bob'   // 节日装要站很久，只轻轻浮动
   noteRest(p)
-  const aura = (window.CrossFx && CrossFx.AURA[p]) || ['#ffd9b0', .35]
+  const aura = (window.CrossFx && CrossFx.AURA[dressed ? shown : p]) || ['#ffd9b0', .35]
   document.documentElement.style.setProperty('--aura', aura[0])
   document.documentElement.style.setProperty('--aura-o', Math.min(.75, aura[1] * 1.4))
-  setFx(p)
+  setFx(p,false,shown===p ? undefined : shown)
   syncMini()
+  mods?.poseChanged(from,p,shown)
+  globalThis.PluginPets?.changed()
 }
 // 迷你小帮手（mini-helper.js）：她自己的 + 好朋友送的（好感度到 2 级），最多 6 个，陪在脚边，跟着她的姿态换动作。
 // 谁出来按好感度记录算（MiniHelper.crew）；记录在共用的 localStorage 里，额外那只也照样读，每分钟重算一次（分数涨了、过了午夜轮换）。
@@ -491,7 +524,7 @@ function miniGift(from) {
   miniHelper?.gift(from)
 }
 // 名牌上的名字：设置里可以关掉（额度照常显示）
-function setShowName(on) { document.documentElement.classList.toggle('no-name', !on); renderQuota() }   // 名牌占底栏的高度：额度放不放得下要重新看
+function setShowName(on) { on = pluginManager?.setPref('showName',on) ?? on; document.documentElement.classList.toggle('no-name', !on); renderQuota() }   // 名牌占底栏的高度：额度放不放得下要重新看
 // 文字大小（设置里和人物大小分开调）：外壳交来人物大小、文字大小、锁没锁；这里定好文字区域放大多少（--k），
 // 把画布尺寸交回外壳去设窗口（窗口 = 画布 × 人物大小）。规则在 text-size.js；锁着时 k = 1，和以前一样
 function setSizes(size, textSize, linked) {
@@ -549,6 +582,7 @@ function setPointerBridge(on) { pointerBridge = !!on }
     swallow(e)
     if (e.button !== 0 || !down) return
     down = null
+    if (PluginPets.hit((e.clientX-fitX)/fit,(e.clientY-fitY)/fit)) return
     const client = role === 'main' ? clickedClient() : null
     toShell({ pointer: 'click', client, onPet: !e.target.closest?.('#newsCard, #packGift'), x: Math.round((e.clientX - fitX) / fit * 10) / 10, y: Math.round((e.clientY - fitY) / fit * 10) / 10 })
   }, true)
@@ -557,6 +591,7 @@ function setPointerBridge(on) { pointerBridge = !!on }
 }
 // 背景光晕：'auto'（跟着系统深浅色）/ 'on' / 'off'，由宿主调用
 function setAuraMode(mode) {
+  mode = pluginManager?.setPref('aura',mode) ?? mode
   const c = document.documentElement.classList
   c.toggle('aura-on', mode === 'on')
   c.toggle('aura-off', mode === 'off')
@@ -565,13 +600,57 @@ function setAuraMode(mode) {
 // 点到后面的窗口（窗口比桌宠大，是给动作、气泡留的空间）
 // 外壳调：让开（变透明，外壳同时让鼠标穿过窗口）/ 回来
 function setYield(on) { document.documentElement.classList.toggle('yield', !!on) }
-function hitRects() {
-  const out = []
+// Linux 把这些横条交给窗口管理器做输入区域。只缓存当前立绘，避免每次问鼠标位置都读像素。
+let spriteMask = null
+function spriteHitRects() {
+  const b = shownRect()
+  if (!b || !active.complete) return null
+  const w = Math.round(b.width), h = Math.round(b.height)
+  if (!w || !h || w * h > 1000000) return null
+  const key = [active.src, w, h].join('|')
+  if (spriteMask?.key !== key) {
+    spriteMask = { key, rows: null }
+    try {
+      const canvas = document.createElement('canvas')
+      canvas.width = w; canvas.height = h
+      const ctx = canvas.getContext('2d')
+      ctx.drawImage(active, 0, 0, w, h)
+      const pixels = ctx.getImageData(0, 0, w, h).data
+      const rows = []
+      for (let y = 0; y < h; y++) {
+        let start = -1
+        for (let x = 0; x <= w; x++) {
+          if (x < w && pixels[(y * w + x) * 4 + 3] >= 16) {
+            if (start < 0) start = x
+          } else if (start >= 0) {
+            rows.push([start, y, x - start])
+            if (rows.length > 4096) return null  // 过于碎片化的自定义立绘退回矩形
+            start = -1
+          }
+        }
+      }
+      if (rows.length) spriteMask.rows = rows
+    } catch { /* 图片不可读时仍能拖动和打开菜单 */ }
+  }
+  const left = Math.round(b.left), top = Math.round(b.top)
+  return spriteMask.rows?.map(([x, y, width]) => [left + x, top + y, width, 1]) || null
+}
+function hitRects(byAlpha = false) {
+  const mask = byAlpha && spriteHitRects()
+  const out = mask || []
+  globalThis.PluginPets?.visibility()
+  const badge=$('pluginBadge')
+  if (!tucked && badge && !badge.classList.contains('hidden')) for (const node of badge.children) {
+    const r=toCanvas(node.getBoundingClientRect())
+    out.push([r.left,r.top,r.width,r.height].map(Math.round))
+  }
   if (tucked) {   // 缩在边上：只有露出来的那截能点 / 能让她探出来
+    if (mask) return JSON.stringify(mask)
     const b = shownRect()
     return JSON.stringify(b ? [[b.left - 4, b.top - 4, b.width + 8, b.height + 8].map(Math.round)] : [])
   }
   for (const id of ['body', 'bubble', 'caption', 'quota', 'newsCard', 'packGift']) {
+    if (mask && id === 'body') continue
     const el = $(id)
     if (!el || (id === 'bubble' && el.classList.contains('hide')) || el.classList.contains('hidden')) continue
     const cs = getComputedStyle(el)
@@ -601,17 +680,36 @@ function farewell(line, ms = 2000) {
     $('body').className = 'm-bob'   // 先挥着手轻轻晃，别一上来就走（bye 的动作是彩蛋访客的「走开」）
     setTimeout(() => { $('body').className = 'm-leave' }, Math.max(0, ms - 1100))
   }
+  globalThis.PluginPets?.changed()
   farewellLine = line || pick(linesOf('bye') || ['']) || ''
   say(farewellLine)
 }
 // 气泡里现在还是不是这句（繁体显示时，气泡里的字已经转过）
-const bubbleSays = line => { const now = $('bubble').textContent; return now === line || now === globalThis.Lang?.t(line) }
-function say(line) {
+const bubbleSays = line => { if (mods?.timedBubble) return false; const now = $('bubble').textContent; return now === line || now === globalThis.Lang?.t(line) }
+// 同一短动作可以有自己的台词。后来另发的气泡有独立编号，旧动作到期不能把它清掉。
+let bubbleRevision = 0
+function finishPose(ms) {
+  const revision = bubbleRevision
+  return characterTimeout(() => {
+    setPose(restPose())
+    if (revision === bubbleRevision && !mods?.timedBubble) say('')
+  }, ms)
+}
+function say(line, options) {
   if (farewellLine !== null && line !== farewellLine) return
+  if (!options?.forPose) ++bubbleRevision
   const b = $('bubble')
-  if (!line) { b.classList.add('hide'); return }
+  b.classList.remove('plugin-text')
+  if (mods) line = mods.line(line,options)
+  if (!line) {
+    const visible = !b.classList.contains('hide')
+    b.classList.add('hide')
+    if (visible) mods?.emit('pet.bubbleHidden')
+    return
+  }
   b.textContent = line
   b.classList.remove('hide')
+  mods?.emit('pet.bubbleShown', {text:window.Lang?.t(line) || line, pose})
 }
 // ---- 久坐、喝水提醒（设置里默认关；计时规则在 break-reminders.js）----
 // 只按时间算；到点主桌宠伸个懒腰（久坐）或开心一下（喝水，以后画了 drink 就用上），说一句，半分钟后自己收起，不用点。
@@ -637,11 +735,14 @@ function remindBreak(kind) {
   lastActive = Date.now(); shownAt = Date.now()
   setPose(kind === 'sit' ? 'stretch' : 'drink', true)
   say(pick(linesOf(kind === 'sit' ? 'remindSit' : 'remindWater') || ['']))
-  revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, BREAK_SHOW_MS)
+  revertTimer = finishPose(BREAK_SHOW_MS)
 }
 setInterval(() => {
   if (role !== 'main' || pageHidden || !charId || char()?.egg) return
-  const r = BreakReminders.tick(breaks, breakCfg, Date.now(), breakBusy())
+  mods?.minute()
+  const cfg = mods?.pick('reminder.schedule',{},breakCfg,
+    (key,v)=>breakCfg[key]>0 && Number.isFinite(v) && v>=0 && v<=1440) || breakCfg
+  const r = BreakReminders.tick(breaks, cfg, Date.now(), breakBusy())
   breaks = r.state
   if (r.say) remindBreak(r.say)
 }, 60000)
@@ -739,7 +840,7 @@ function tellReset(data = resets[charId]?.data) {
   show(a.pose, true)
   say(pickLine(a.key, a.vars))
   clearTimeout(revertTimer)
-  revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, 8000)
+  revertTimer = finishPose(8000)
 }
 // 右键「会重置吗？」：先想一下，每次都现查（是你点的、不常点，查一次不费事）；这次没查到就照实说连不上，不拿旧结果顶替
 async function askReset() {
@@ -908,6 +1009,7 @@ function checkPeakOutfits(startup) {
     if (!c) continue
     const d = PeakHours.decide(rule, peakNow(), peakSkins[id], peakApplied(id))
     if (d.skin === null) { if (d.key !== peakApplied(id)) peakApplied(id, d.key); continue }   // 这一段没设要穿什么
+    if (mods) d.skin = mods.skin(id,d.skin,'peak')
     if ((c.skin || '') === d.skin) { peakApplied(id, d.key); continue }   // 已经穿着了
     const showing = id === charId && !startup
     const pend = peakPend[id]
@@ -935,7 +1037,7 @@ function setRandomOutfit(on) {
 function rollOutfit(id) {
   if (peakSkins?.[id] && Object.keys(peakSkins[id]).length) return
   const skin = RandomOutfit.choose(manifest?.characters?.[id])
-  if (skin !== null) toShell({ wear: { id, skin } })
+  if (skin !== null) toShell({ wear: { id, skin:mods?.skin(id,skin,'random') ?? skin } })
 }
 setInterval(() => {
   if (role !== 'main' || !randomOutfit || !manifest || egg || characterTimer || devActive) return
@@ -1033,17 +1135,20 @@ function show(p, urgent) {
   if (p !== pose) {
     setPose(p)
     const lines = linesOf(p)
-    say(lines ? pick(lines) : '')
+    say(lines ? pick(lines) : '', {idle:p==='idle'})
   }
-  if (TRANSIENT[p]) revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, TRANSIENT[p])
+  if (TRANSIENT[p]) revertTimer = finishPose(mods?.timing(p,TRANSIENT[p]) ?? TRANSIENT[p])
 }
 
 // ---- 由 Swift 调用 ----
 function init(m) {
   // 换装会重新发整份清单。正在登场或表演的访客只属于换装前的皮肤。
   const previous = egg?.host
+  const oldSkin=charId && manifest?.characters?.[charId]?.skin
   const changedSkin = previous && manifest.characters[previous]?.skin !== m.characters[previous]?.skin
   manifest = m
+  applyFestive(readFestive())
+  if (role === "main" && !pluginManager) pluginManager = createPluginHost()
   if (changedSkin && m.characters[previous]) setCharacter(previous, true)
   // 没有当前角色时取 id 排序后的第一个：macOS 的清单是 Swift 字典序列化出来的，key 顺序每次启动都不同（Windows 本来就是排好序的）
   // 正在换角色、要换上的那个还在新清单里：让它换完（换衣服时外壳会重新 init）
@@ -1058,7 +1163,13 @@ function init(m) {
     if (want && manifest.characters[want] && !manifest.characters[want].egg) setCharacter(want, !!roleInfo?.parked)
     else setCharacter(Object.keys(m.characters).sort().find(k => !m.characters[k].egg), true)
   } else { $('caption').textContent = char().name; syncMini() }   // 换衣服时外壳重新 init：小帮手也换成这套的
+  if (mods && charId) mods.caption()
+  if (charId && manifest.characters[charId]?.skin!==oldSkin) {
+    pluginManager?.characterChanged()
+    globalThis.PluginPets?.changed()
+  }
   sendStoredFriendship()
+  sendGatherLabel()
   askNotebookBackfill()
   restoreGathered()
 }
@@ -1089,13 +1200,23 @@ function arrivalGreeting(id, c, busy) {
   else if (!timeGreet(id, busy)) say(greetDue(id) ? (c.greeting || `${c.name} 在这儿～`) : '')
 }
 // 举手答到：有专属图就用（art/姿态/roll_call.md），没有用 proud；show 会按 TRANSIENT 回到常态。正在干活不换图、只说
-function rollCall(c, busy) { if (!busy) show(hasPose('roll_call') ? 'roll_call' : 'proud', true); say(`${c.name}到！`) }
+function rollCall(c, busy) {
+  const line = festive && pick(c.lines?.['fest_' + festive] || [])
+  if (line) {   // 节日集合：直接换成节日装站着，说节日那句
+    if (!busy) { clearTimeout(pending); clearTimeout(revertTimer); shownAt = Date.now(); redress(restPose()) }
+    say(line)
+    characterTimeout(() => { if (bubbleSays(line)) say('') }, TRANSIENT['fest_' + festive])
+    return
+  }
+  if (!busy) show(hasPose('roll_call') ? 'roll_call' : 'proud', true); say(`${c.name}到！`,{forPose:!busy})
+}
 function busyNow(id = charId) {
   const s = charState[id]
   return !!(s && Date.now() / 1000 - s.ts < 60 && !TRANSIENT[s.pose] && s.pose !== 'idle')
 }
 // 由主桌宠调（companionCall）：集合时她已经站着（干活冒出来的、程序开着就在的），不另开窗口，就地答到。演彩蛋、道别、更新时不答
-function answerRoll() {
+function answerRoll(fest) {
+  if (role !== 'main' && fest) festive = fest
   const c = char()
   if (!c || egg || farewellLine !== null || updatingNow || leavingNow) return
   rollCall(c, busyNow() || aiActivity())
@@ -1111,6 +1232,7 @@ function arriveNow() {
   stage.style.transition = ''
   holdForArrival()
   document.body.classList.remove('parked')
+  globalThis.PluginPets?.changed()
   applyFxRate()
   const p = $('poof'); p.classList.remove('go'); void p.offsetWidth; p.classList.add('go')
   setTimeout(() => {
@@ -1144,6 +1266,7 @@ function setCharacter(id, quiet) {
   if (!manifest.characters[id] || manifest.characters[id].egg || id === characterTarget) return
   if (id === charId && !characterTimer) return
   const generation = ++characterGeneration
+  globalThis.PluginPets?.changed()
   clearTimeout(characterTimer)
   // 上一个角色还没跑完的定时动作（听完转思考、工具结束回思考、排队等着换的动作、演完回待机）全部作废：
   // 不然会落到换上来的角色身上——她明明闲着，却突然开始思考 / 写东西（PR #26 @KQYaili 报的「串台」）
@@ -1198,6 +1321,8 @@ function setCharacter(id, quiet) {
     if (pend && Date.now() - pend.at < 10 * 60 * 1000) characterTimeout(() => celebrate(id, pend.ev), 1200)
     // 新立绘加载好再淡入，避免先看到空白（名字、气泡一起出来）
     whenImagesReady(() => { if (charId === id && generation === characterGeneration) revealStage() })
+    pluginManager?.characterChanged()
+    globalThis.PluginPets?.changed()
   }, 330)
 }
 
@@ -1233,6 +1358,47 @@ function festivalOf(d) {
   if (md >= '10-01' && md <= '10-07') return 'national'
   return null
 }
+// ---- 节日集合 ----
+// 节日当天，外壳菜单里的「集合！」换成这里的名字；按下后大家穿节日装站着，说节日那句。干活、被摸时照常，演完换回节日装。
+// 姿态仍是 idle / tired，只换显示的图（festiveLook）。解散、过了当天就结束。
+// 主桌宠存在 localStorage，额外那几只读（answerRoll 也会带过去）；重启后还是同一天就接着穿
+const FEST_GATHER = { halloween: '🎃 万圣节集合！', christmas: '🎄 圣诞集合！', newyear: '🎆 元旦集合！', spring: '🧧 春节集合！',
+  lantern: '🏮 元宵集合！', dragonboat: '🐉 端午集合！', midautumn: '🥮 中秋集合！', national: '🎉 国庆集合！' }
+const FESTIVE_KEY = 'crosspet-festive-gather'
+function readFestive() {
+  try {
+    const s = JSON.parse(localStorage.getItem(FESTIVE_KEY))
+    return s && s.day === ymd(new Date()) && Object.hasOwn(FEST_GATHER, s.fest) ? s.fest : null
+  } catch { return null }
+}
+function festiveLook(p) {
+  if (!festive || devHeld() || (p !== 'idle' && p !== 'tired')) return null
+  const k = 'fest_' + festive, c = char()
+  return c?.poses?.[k] || c?.festPoses?.[k] ? k : null
+}
+// 插件换了图就听插件的
+function lookOf(p, byMod) { return byMod && byMod !== p ? byMod : festiveLook(p) || p }
+function redress(p) { pose = null; setPose(p, $('stage').classList.contains('swap')) }
+function applyFestive(f) {
+  if (f === festive) return
+  festive = f
+  if ((pose === 'idle' || pose === 'tired') && !egg && !multi && farewellLine === null && !updatingNow && !devHeld()) redress(pose)
+}
+// 只有主桌宠页面调：fest 为 null 时结束
+function setFestive(fest) {
+  try {
+    if (fest) localStorage.setItem(FESTIVE_KEY, JSON.stringify({ fest, day: ymd(new Date()) }))
+    else localStorage.removeItem(FESTIVE_KEY)
+  } catch {}
+  applyFestive(fest)
+}
+let sentGatherLabel = null
+function sendGatherLabel() {
+  if (role !== 'main') return
+  const label = FEST_GATHER[festivalOf(new Date())] || ''
+  if (label !== sentGatherLabel) toShell({ gatherLabel: sentGatherLabel = label })
+}
+setInterval(() => { applyFestive(readFestive()); if (manifest) sendGatherLabel() }, 3000)
 function greetMemory(update) {
   let m = {}
   try { m = JSON.parse(localStorage.getItem('crosspet-greeted')) || {} } catch {}
@@ -1248,16 +1414,23 @@ function timeGreet(id, busy) {
   const day = ymd(new Date(now - 5 * 3600000))   // 凌晨 5 点前还算前一天：深夜 23–2 点是同一个时段
   const slotKey = `slot:${day}:${slot}`, festKey = `fest:${ymd(now)}:${fest}`
   const done = greetMemory()[id] || []
+  const custom = mods?.calendar(id,ymd(now),done)
   const has = p => !!(c.poses?.[p] || c.lines?.[p])
   let p = null
-  if (fest && !done.includes(festKey) && has('fest_' + fest)) p = 'fest_' + fest
+  if (custom) p = custom.pose
+  else if (fest && !done.includes(festKey) && has('fest_' + fest)) p = 'fest_' + fest
   else if (!done.includes(slotKey) && has('greet_' + slot)) p = 'greet_' + slot
   if (!p) return false
-  greetMemory(m => { m[id] = [...(m[id] || []).filter(k => k.includes(day) || k.includes(ymd(now))), slotKey, ...(fest ? [festKey] : [])] })
+  const choice = mods?.pick('greeting.choice',{slot,festival:fest || null},{pose:p,skip:false},
+    (k,v)=>k==='skip'?typeof v==='boolean':typeof v==='string' && has(v))
+  greetMemory(m => { m[id] = [...(m[id] || []).filter(k => k.includes(day) || k.includes(ymd(now))), slotKey, ...(custom?[custom.key]:fest ? [festKey] : [])] })
+  if (choice?.skip) return true
+  if (choice) p = choice.pose
   greetedAt[id] = Date.now()
   const line = pick(c.lines?.[p] || [c.greeting || ''])
-  if (!busy && c.poses?.[p]) { show(p, true); say(line) }   // 正在干活时不打断，只说一句
+  if (!busy && c.poses?.[p]) { show(p, true); say(line,{forPose:true}) }   // 正在干活时不打断，只说一句
   else say(line)
+  mods?.fireGreeting(id,p,slot,fest)
   return true
 }
 // 一直开着的时候，进入新的时段 / 节日也打个招呼：只在闲着、最近有人在（没睡着）的时候
@@ -1273,6 +1446,7 @@ let updatingNow = false
 function setUpdateProgress(pct, line) {
   if (role !== 'main') return
   updatingNow = true
+  globalThis.PluginPets?.changed()
   if (egg) endEgg()
   clearTimeout(pending); clearTimeout(revertTimer)
   const shown = window.CrossFx?.updateProgress
@@ -1284,6 +1458,7 @@ function setUpdateProgress(pct, line) {
 function endUpdate() {
   if (!updatingNow) return
   updatingNow = false
+  globalThis.PluginPets?.changed()
   if (window.CrossFx) CrossFx.updateProgress = null
   setPose(restPose()); say('')
 }
@@ -1320,6 +1495,7 @@ function setTucked(side, peek = false) {
   preloadEdges()
   const before = shownRect()
   tucked = side; tuckedPeek = !!side && !!peek
+  globalThis.PluginPets?.changed()
   const cl = document.documentElement.classList
   cl.toggle('tucked', !!side)
   applyFxRate()
@@ -1364,7 +1540,7 @@ function preloadSprites(urls) {
     if (!url) continue
     const image = new Image()
     // 离开 DOM 的预读错误不会冒到页面上的监听器。
-    image.onerror = () => window.chrome?.webview?.postMessage({ imageError: url })
+    image.onerror = () => !window.pluginLab && window.chrome?.webview?.postMessage({ imageError: url })
     image.src = url
   }
 }
@@ -1406,7 +1582,7 @@ function justUpdated(version, last) {
     setTimeout(() => {
       if (egg || farewellLine !== null) return
       show('happy', true)
-      say(`更新好啦～现在是 ${version}`)
+      say(`更新好啦～现在是 ${version}`,{forPose:true})
     }, 6000)
     return
   }
@@ -1420,7 +1596,7 @@ function justRecovered() {
     show('oops', true)
     say('刚才画面出错了，我重启了一下～')
     clearTimeout(revertTimer)
-    revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, 8000)
+    revertTimer = finishPose(8000)
   }, 2500)
 }
 // 等她闲下来再弹：不在彩蛋、AI 没在干活、没在道别 / 更新、没缩在边上；等不到就过一会儿再看，最多等 10 分钟（设置里的小红点还在）
@@ -1442,12 +1618,14 @@ function showNews(n) {
   show('happy', true)
   say('')   // 放在 show 后面：show 会说一句开心的台词（「完成！」之类），留在卡片底下，卡片一收起就露出来
   $('newsCard').classList.remove('hidden')
+  globalThis.PluginPets?.visibility()
   clearTimeout(newsTimer)
   newsTimer = setTimeout(hideNews, 30000)   // 不点也会自己收起
 }
-function hideNews() { clearTimeout(newsTimer); $('newsCard').classList.add('hidden') }
+function hideNews() { clearTimeout(newsTimer); $('newsCard').classList.add('hidden'); globalThis.PluginPets?.visibility() }
 // 网页 → 外壳：macOS 走 pet 消息通道，Windows 走 WebView2 的 postMessage
 function toShell(msg) {
+  if (window.pluginLab) return
   try { if (window.chrome?.webview) window.chrome.webview.postMessage(msg); else window.webkit?.messageHandlers?.pet?.postMessage(msg) } catch {}
 }
 
@@ -1459,7 +1637,13 @@ const skinQueue = SkinPacks.createQueue({
   report: rows => toShell({ skinRows: rows }),
 })
 function setSkinPacks(p) { skinQueue.setPacks(p) }
-function skinCommand(c) { if (c.get) skinQueue.get(c.get); else if (c.cancel) skinQueue.cancel(c.cancel); else if (c.manual) skinQueue.manual() }
+function skinCommand(c) {
+  if (c.get === '*') skinQueue.getAll()
+  else if (c.get) skinQueue.get(c.get)
+  else if (c.cancel === '*') skinQueue.cancelAll()
+  else if (c.cancel) skinQueue.cancel(c.cancel)
+  else if (c.manual) skinQueue.manual()
+}
 function packState(m) { skinQueue.onState(m) }
 
 // Claude 的配置被别的工具改掉了（比如 CC Switch 3.x 切换服务商会整个重写 settings.json），外壳已经接回去了：说一声
@@ -1487,7 +1671,7 @@ function refreshLook(id) {
 function setName(id, name) {
   if (!manifest.characters[id]) return
   manifest.characters[id].name = name
-  if (id === charId) $('caption').textContent = name
+  if (id === charId) { $('caption').textContent = name; mods?.caption() }
 }
 
 // 兜底：干活的样子（思考、读写、跑命令……）停了 3 分钟没有任何新事件，就当这一轮已经停了，回去待机。
@@ -1584,8 +1768,11 @@ function applyFxRate() {
   miniHelper?.setPaused(hidden)
   for (const clock of terminals.values()) clock.setPaused(hidden || fxResting)
   const suspended = hidden || !timedEffects.length
-  const fps = suspended ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
+  const limit = suspended ? 0 : fxResting ? (pose === 'sleeping' ? 5 : 0) : powerSave ? 30 : 60
+  const fps = mods?.pick('effects.budget',{powerSave,hidden},{fps:limit},(_,v)=>Number.isInteger(v)&&v>=0&&v<=limit).fps ?? limit
   $('fx').classList.toggle('rest', fxResting && pose !== 'sleeping' && !pageHidden)
+  // Linux 的透明窗口还需要停下持续重绘的 CSS 循环，睡着时也保留低帧率的 zZz。
+  document.documentElement.classList.toggle('fx-resting', fxResting)
   document.documentElement.classList.toggle('frozen', pageHidden)
   if (fps === fxFps && (fps === 0 || fxClock)) return
   // 停过表（藏起来、闲着歇了）再开：从停下时的那一帧接着走，不一下子跳过停着的那段
@@ -1617,14 +1804,18 @@ function noteRest(p) {
   if (RESTING.has(p)) restTimer = setTimeout(() => { if (RESTING.has(pose)) { fxResting = true; applyFxRate() } }, powerSave ? 10000 : 30000)
 }
 function setPowerSave(on) {
+  const changed = powerSave !== !!on
   powerSave = !!on
+  if (changed) mods?.emit('settings.changed',{key:'powerSave',value:powerSave})
   if (window.chrome?.webview) $('fx').classList.toggle('save', powerSave)
   fxFps = -1; noteRest(pose); applyFxRate()
 }
 // 不睡觉（设置里，默认关）：闲着太久、AI 会话结束都不睡；正睡着时打开就醒过来
 let neverSleep = false
 function setNeverSleep(on) {
+  const changed = neverSleep !== !!on
   neverSleep = !!on
+  if (changed) mods?.emit('settings.changed',{key:'noSleep',value:neverSleep})
   if (neverSleep && pose === 'sleeping') setPose('sleeping')
 }
 function setPageHidden(h) {
@@ -1632,7 +1823,10 @@ function setPageHidden(h) {
   if (h && !pageHidden) hiddenSince = Date.now()
   // 藏了够久（屏幕睡着、被你藏起来）算起来过了：久坐重新计时
   if (!h && pageHidden && hiddenSince) { breaks = BreakReminders.back(breaks, Date.now() - hiddenSince, Date.now()); hiddenSince = 0 }
+  const changed = pageHidden !== h
   pageHidden = h; applyFxRate()
+  globalThis.PluginPets?.changed()
+  if (changed) mods?.emit(h?'app.suspended':'app.resumed')
 }
 applyFxRate()
 
@@ -1713,6 +1907,8 @@ function setSessions(id, map) {
   if (agentVisibility.enabled) syncAgentVisibility()
   updateCompanions()   // 先算主桌宠占着哪个客户端，refreshMulti 只演那个客户端的会话
   refreshMulti()
+  globalThis.PluginPets?.changed()
+  mods?.sessionsChanged(id)
 }
 function sessionKind(e, now) {
   const age = now - Number(e.ts || 0)
@@ -1870,7 +2066,7 @@ function diagnoseDisplay() {
     img: { file: file(active), complete: active.complete, w: active.naturalWidth, h: active.naturalHeight },
     spare: { file: file(spare), complete: spare.complete },
     swapping: $('stage').classList.contains('swap'), tucked, egg: egg ? egg.host || true : false, pageHidden,
-    imageErrors: imageErrors.slice(), verdicts: petVerdicts.slice(),
+    imageErrors: imageErrors.slice(), verdicts: petVerdicts.slice(), plugins: pluginManager?.core.diagnose(),
   }
 }
 // 反馈「几只桌宠不对」附的多桌宠状态（FeedbackPlan.formatPets 排版）：设置、主桌宠占着谁、开着的程序、会话、网页算出来的那几只；
@@ -1896,10 +2092,11 @@ function freshSound(ts) {
   const now = Date.now(), ms = ts * 1000
   return Number.isFinite(ts) && ms >= soundPageStart && now - ms <= 5000 && ms <= now + 500
 }
-function notifyTask(kind, key) {
+function notifyTask(kind, key, id, state, ts) {
   if (sounded.has(key)) return
   sounded.add(key)
   if (sounded.size > 128) sounded.delete(sounded.values().next().value)
+  if (mods?.overlay[kind==='taskAsk'?'muteAsk':'muteDone']) return
   // 遮挡时 macOS 也会让页面休眠。隐藏、锁屏和独立开关由外壳判断。两种提示各自合并。
   const now = Date.now()
   if (now - lastSound[kind] < 1000) return
@@ -1917,12 +2114,12 @@ function noteTaskSound(id, s, session = null) {
   } else if (!pending || (s.ts - pending.ts) * 1000 > Companions.stuckAfter(s) || (s.turn && pending.turn && s.turn !== pending.turn)) {
     waitingForInput.set(source, { ts: s.ts, turn: s.turn })
     if (waitingForInput.size > 64) waitingForInput.delete(waitingForInput.keys().next().value)
-    notifyTask('taskAsk', JSON.stringify(['ask', source, s.ts]))
+    notifyTask('taskAsk', JSON.stringify(['ask', source, s.ts]), id,s,s.ts)
   }
   // 异步选择工具返回只表示问题已发出。同步工具的 PostToolUse 则表示已经回答，不能补响。
   if (s.event !== 'SessionEnd' && freshSound(s.asyncAskTs))
-    notifyTask('taskAsk', JSON.stringify(['ask', source, s.asyncAskTs]))
-  // 会话表没有轮次号，完成提示只认主状态。没有轮次号的接入用原始时间戳去重。
+    notifyTask('taskAsk', JSON.stringify(['ask', source, s.asyncAskTs]), id,s,s.asyncAskTs)
+  // 完成提示音只认主状态。没有轮次号的接入用原始时间戳去重。
   if (session === null && (s.event === 'Stop' || s.event === 'AfterAgent') && (s.pose === 'happy' || s.pose === 'proud'))
     notifyTask('taskDone', JSON.stringify(['done', s.host || id, sid, s.turn || s.ts]))
 }
@@ -1933,10 +2130,12 @@ function applyCharState(id, s) {
   trackAgentState(id, s)
   // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）
-  if (id === 'current') { playCharState(charId, s); return }
+  if (id === 'current') playCharState(charId, s)
   // 多桌宠打开、这个角色有按客户端的状态：主桌宠改由 applyClientState 只演她占着的那个客户端（按角色的这份谁最后写就是谁的）
-  if (playsByClient(id)) { noteVerdict(id, s, 'by-client'); return }
-  playCharState(id, s)
+  else if (playsByClient(id)) noteVerdict(id, s, 'by-client')
+  else playCharState(id, s)
+  mods?.activity(id,s)
+  if (mods || role==='companion') globalThis.PluginPets?.changed()
 }
 function playCharState(id, s) {
   const own = id                      // 事件原本属于哪家 AI：先按它记下状态，切回那家的角色时看到的才是最新的
@@ -2027,6 +2226,7 @@ const GATHERED_KEY = 'crosspet-gathered'
 function setGathered(list) {
   gathered = list
   if (role === 'main') { try { localStorage.setItem(GATHERED_KEY, JSON.stringify(gathered)) } catch {} }
+  if (role === 'main' && festive && !gatheringNow()) setFestive(null)   // 都回去了：节日集合结束
 }
 let sentCompanions = null        // 上次发出去的列表（JSON）；null = 还没发过，所以页面重载后第一次一定发完整列表
 let gatherPending = 0, sentGathering = false   // 集合 / 解散还没轮到的那几步；上次告诉外壳的 gathering
@@ -2083,6 +2283,7 @@ function companionLabel(p, pets, main) {
 function setRole(r, info) {
   role = r === 'companion' ? 'companion' : 'main'
   roleInfo = info || null
+  globalThis.PluginPets?.changed()
   $('caption').dataset.label = role === 'companion' && roleInfo?.label ? String(roleInfo.label) : ''
   refitQuota()   // 小字占底栏的高度：额度放不放得下要重新看
 }
@@ -2092,6 +2293,7 @@ let leavingNow = false
 function leaveNow() {
   if (leavingNow) return
   leavingNow = true
+  globalThis.PluginPets?.changed()
   clearTimeout(pending); clearTimeout(revertTimer)
   // 和从菜单退出一样：收起多会话卡片、挥手（bye 姿态）、最后转身走开，再冒烟。道别时别的话盖不掉（见 say）
   farewell(pick(linesOf('bye') || ['拜拜～']) || '拜拜～', LEAVE_BYE_MS)
@@ -2119,6 +2321,7 @@ function setMultiPets(o) {
 function stopCompanions() {
   gatherTimers.forEach(clearTimeout); gatherTimers = []; prepareWaits.clear(); setGathered([]); gatherPending = 0
   claim = null; companionsState = null; companionsReadyAt = 0
+  globalThis.PluginPets?.changed()
   for (const k of Object.keys(clientStateSeen)) delete clientStateSeen[k]
   toShell({ companions: [], gathering: false }); sentCompanions = null; sentGathering = false
   if (!eggAllowedSent) { eggAllowedSent = true; toShell({ eggAllowed: true }) }
@@ -2131,6 +2334,7 @@ function clientQuit(client) {
   if (!client) return
   clientQuitAt[client] = Date.now() / 1000
   for (const id of Object.keys(sessions)) sessions[id] = Companions.endSessionsByQuit(sessions[id], clientQuitAt)
+  for (const id of Object.keys(sessions)) mods?.sessionsChanged(id)
   untrackedAgents.delete(client)
   if (agentVisibility.enabled) syncAgentVisibility()
   let mine = false
@@ -2161,19 +2365,19 @@ function gather() {
   const main = mainCharacter(), chars = manifest.characters || {}
   const all = Object.keys(chars).sort().filter(id => !chars[id].egg && id !== main)
   const todo = all.filter(id => !gathered.includes(id))
+  // 节日当天：先记下，后面来的、站着的都穿节日装。人都到齐了再按一次，也挨个换装
+  const fest = all.length ? festivalOf(new Date()) : null
+  if (fest) setFestive(fest)
   gatherPending = todo.length
   // 主桌宠先答「到！」（她不是新出场的，以前只有出场的那几只答）；别的照常一只接一只来，新窗口加载要一会儿，她的「到！」自然在前面。
   // 正在干活不换举手的图、只说；演彩蛋、道别、更新时不说
-  if (todo.length && !egg && farewellLine === null && !updatingNow) {
-    if (!aiActivity()) show(hasPose('roll_call') ? 'roll_call' : 'proud', true)
-    say(`${char().name}到！`)
-  }
+  if ((todo.length || fest) && !egg && farewellLine === null && !updatingNow) rollCall(char(), !!aiActivity())
   if (todo.length) updateCompanions()   // gatherPending 变了：先让外壳菜单有「解散」
   // 按顺序点名：已经叫出来站着的（「叫她出来」的、上次集合留下的）轮到时就地答到（answerRoll），没来的一只只叫来
-  if (todo.length) prepareThen(todo, () => all.forEach((id, i) => gatherTimers.push(setTimeout(() => {
+  if (todo.length || fest) prepareThen(todo, () => all.forEach((id, i) => gatherTimers.push(setTimeout(() => {
     if (!todo.includes(id)) {
       const p = companionsState?.pets.find(x => x.via === 'gather' && x.character === id)
-      if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: [] } })
+      if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: fest ? [fest] : [] } })
       return
     }
     gatherPending = Math.max(0, gatherPending - 1)
@@ -2241,8 +2445,9 @@ function sendHome(k) {
   updateCompanions()
 }
 // 额外那只被摸了头（外壳转来；主桌宠自己被摸也记）：记下时间。5 分钟内摸了两个不同的角色就 +2（记过的那几下清掉，不重复算）
-function notePat(character) {
+function notePat(character, local = false) {
   if (role !== 'main' || !character) return
+  if (!local) mods?.interaction('pat',character,true)
   noteBump(character, 'pats')
   const nowMs = Date.now()
   patAt[character] = nowMs
@@ -2269,6 +2474,7 @@ function windDownCompanions() {
   sentGathering = false
   if (!eggAllowedSent) { eggAllowedSent = true; toShell({ eggAllowed: true }) }
   companionsState = null; sentCompanions = null; claim = null
+  globalThis.PluginPets?.changed()
   resetFriendship()
 }
 // 主桌宠的角色有没有会话（占着客户端）：外壳问「跟随前台」换不换时一起带上（FollowPolicy.foregroundTarget）
@@ -2317,9 +2523,10 @@ function updateCompanions() {
     r.state.pets[i].id = p.id
   })
   companionsState = r.state
+  globalThis.PluginPets?.changed()
   for (const key of r.leaving) toShell({ companionLeave: prevPets.find(x => x.key === key)?.id || key })
   // 集合点到已经站着的那只：她不是新开的窗口，没有登场招呼，叫她就地答到
-  for (const key of r.answered || []) { const p = r.pets.find(x => x.key === key); if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: [] } }) }
+  for (const key of r.answered || []) { const p = r.pets.find(x => x.key === key); if (p) toShell({ companionCall: { id: p.id, fn: 'answerRoll', args: festive ? [festive] : [] } }) }
   const list = r.pets.map(p => ({ id: p.id, key: p.key, character: p.character, client: p.client, quota: !!p.quota, label: companionLabel(p, r.pets, main) }))
   const json = JSON.stringify(list), first = sentCompanions === null
   const gathering = gatheringNow()
@@ -2549,7 +2756,7 @@ function noteBump(ch, kind) {
   const nowMs = Date.now()
   noteCommit(Notebook.bump(noteStore(), ch, kind, nowMs), ch, nowMs)
 }
-function notePoke(character) { noteBump(character, 'pokes'); friendEvent(character, 'poke') }
+function notePoke(character, local = false) { if (!local) mods?.interaction('poke',character,true); noteBump(character, 'pokes'); friendEvent(character, 'poke') }
 function noteAngry(character) { noteBump(character, 'angry'); friendEvent(character, 'redhot') }
 // 在桌面上：主桌宠和站着的额外那几只，页面没藏起来（外壳藏起来 / 屏幕睡了会 setPageHidden）每分钟记一分钟
 setInterval(() => {
@@ -2588,10 +2795,11 @@ function showPackGift(art) {
   img.onerror = () => { img.onerror = null; img.src = PACK_BACK }
   img.src = typeof art === 'string' && art ? art : PACK_BACK
   $('packGift').classList.remove('hidden')
+  globalThis.PluginPets?.visibility()
   clearTimeout(packGiftTimer)
   packGiftTimer = setTimeout(hidePackGift, 30000)
 }
-function hidePackGift() { clearTimeout(packGiftTimer); $('packGift').classList.add('hidden') }
+function hidePackGift() { clearTimeout(packGiftTimer); $('packGift').classList.add('hidden'); globalThis.PluginPets?.visibility() }
 // 外壳建右键菜单时问：卡册现在能领包吗、有没有一起挣到还没收下的包（「卡册 ●」）。存档在卡册页的 localStorage，同一个来源读得到
 function cardsBadge() {
   try { return CardsView.badge(CardsStore.merge(JSON.parse(localStorage.getItem('crosspet-cards') || 'null'), null) || CardsStore.empty(), Date.now(), Rewards.totals(noteStoreRead()?.rewards)) } catch { return false }
@@ -2816,11 +3024,15 @@ function celebrate(id, ev) {
   if (aiActivity() === 'work') { pendingCelebration[id] = { ev, at: Date.now(), afterWork: true }; return }
   delete pendingCelebration[id]
   const [own, fallback] = CELEBRATE[ev]
-  const p = hasPose(own) ? own : fallback
+  const initial = hasPose(own) ? own : fallback
+  const decision = mods?.pick('quota.reaction',{reason:ev},{pose:initial,skip:false},
+    (k,v)=>k==='skip'?typeof v==='boolean':typeof v==='string'&&hasPose(v))
+  if (decision?.skip) return
+  const p = decision?.pose || initial
   show(p, true)
   say(pick(linesOf(own) || linesOf(p) || ['']))
   clearTimeout(revertTimer)
-  revertTimer = characterTimeout(() => { setPose(restPose()); say('') }, 6500)
+  revertTimer = finishPose(6500)
 }
 
 // GPT 额度：外壳交来问 Codex 服务得到的原始额度（见 codex-quota.js），排好版再走 setQuota
@@ -2835,8 +3047,10 @@ function setQuota(id, q) {
 }
 function showQuota(id, q) {
   const wasLow = quota[id]?.low
+  if (mods) q = mods.adjustQuota(id,q)
   quota[id] = q
   const ev = quotaEvent(id, q)
+  mods?.quotaChanged(id,q,ev)
   // 官方宣布之后真的重置了：额度下方那一行收起。开发者控制台演「额度提前 reset」用的是假额度，不算（不然真实的宣布会被当成已经执行了）
   if (ev === 'reset' && resets[id] && !devActive) { resets[id].seenAt = Date.now() / 1000; shareResets() }
   if (ev) celebrate(id, ev)
@@ -2859,6 +3073,7 @@ function onPackGift(x, y) {
 let packClickAt = -1e9
 const justClickedPack = () => Date.now() - packClickAt < 600
 function handleClick(kind, x, y) {
+  if (kind==='pat' && PluginPets.hit(x,y)) return
   if (onPackGift(x, y)) { packClickAt = Date.now(); hidePackGift(); toShell({ openCards: true }); return }
   if (justClickedPack()) return
   const card = $('newsCard')
@@ -2872,16 +3087,24 @@ function handleClick(kind, x, y) {
     }
   }
   if (egg) { catchEgg(); return }
+  const clicked = mainCharacter()
+  petClick(kind)
+  if (role==='companion') PluginPets.interaction(kind)
+  mods?.interaction(kind,clicked)
+}
+function petClick(kind) {
   lastActive = Date.now()
   // 摸头记给友谊：主桌宠自己记；额外那只告诉外壳，外壳转给主桌宠页面 notePat(角色)
-  if (kind === 'pat') { if (role === 'main') notePat(mainCharacter()); else toShell({ patted: true }) }
+  if (kind === 'pat') { if (role === 'main') notePat(mainCharacter(),true); else toShell({ patted: true }) }
   // 戳一下记进小本子：同摸头，额外那只交给外壳转给主桌宠（notePoke）
-  if (kind === 'poke') { if (role === 'main') notePoke(mainCharacter()); else toShell({ poked: true }) }
+  if (kind === 'poke') { if (role === 'main') notePoke(mainCharacter(),true); else toShell({ poked: true }) }
   if (eggsEnabled && kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
-  if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦'); return }
+  if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦',{forPose:true}); return }
   if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
   const pokePose = char()?.pokePose && hasPose(char().pokePose) ? char().pokePose : 'surprised'
-  show(kind === 'poke' ? pokePose : 'pat', true)
+  const reaction = kind === 'poke' ? pokePose : 'pat'
+  if (mods) mods.ordinary(kind,reaction)
+  else show(reaction,true)
 }
 
 // 双击主桌宠开哪个客户端：固定了她演所有 AI 时，开最近有动静的那个
@@ -2889,6 +3112,7 @@ const clickedClient = () => soloOn() ? Companions.soloClient(sessions, Date.now(
 // macOS 点她打开对应应用（App+AppClick.swift）：外壳数好了是第几下，这里看点没点在「新功能」卡片上。
 // 点在卡片上照卡片办；点在她身上告诉外壳开哪个：主桌宠带上她占着的客户端，额外那只外壳自己知道
 function appClick(x, y) {
+  if (PluginPets.hit(x,y)) return
   // 单击开应用也能点破彩蛋，双击的第二下不应穿透到原角色。
   if (egg || char()?.egg) { catchEgg(); return }
   if (onPackGift(x, y) || justClickedPack()) return handleClick('pat', x, y)
@@ -2906,7 +3130,7 @@ function appClick(x, y) {
 // 生气时摸她就是哄（coaxed）：赌气时摸三下原谅你（forgiven），没到红温时摸一下降一档。红温值不管它会慢慢降
 let anger = 0, angerAt = Date.now(), sulking = false, coax = 0, sulkTimer = null, shakeEndTimer = null
 // 已经是这个动作时 show 不会换台词：哄她时每下都说一句
-const showSay = p => { const was = pose; show(p, true); if (was === p) say(pick(linesOf(p) || [''])) }
+const showSay = p => { const was = pose; show(p, true); if (was === p) say(pick(linesOf(p) || ['']),{forPose:true}) }
 const ANGER_DECAY = 2   // 每秒降多少（赌气时不降，要哄）
 function angerNow() {
   anger = Math.max(0, anger - (sulking ? 0 : (Date.now() - angerAt) / 1000 * ANGER_DECAY))
@@ -3055,7 +3279,7 @@ function devRelease() {
 }
 function devStatus() {
   const frames = framesFor(pose)
-  return { charId, pose, egg: egg ? { host: egg.host, waiting: egg.waiting } : null, held: devHeld(),
+  return { userPlugins:pluginManager?.core.debug(), charId, pose, egg: egg ? { host: egg.host, waiting: egg.waiting } : null, held: devHeld(),
     image: currentUrl.split('?')[0].split('/').slice(-2).join('/'), usesFallback: !!(pose && !char()?.poses?.[pose]),
     fx: (char()?.fx || {})[pose] || null, quota: quota, bubble: $('bubble').classList.contains('hide') ? '' : $('bubble').textContent,
     frames: frames.length, fallback: POSE_FALLBACK, transient: TRANSIENT }
@@ -3063,14 +3287,21 @@ function devStatus() {
 
 // ---- 闲着的时候：偶尔哼歌 / 伸懒腰 / 打哈欠，太久没动静就睡 ----
 setInterval(() => {
-  if (devHeld() || egg || (pose !== 'idle' && pose !== 'tired')) return
+  if (devHeld() || egg || festive || (pose !== 'idle' && pose !== 'tired')) return   // 节日集合时一直站着，不睡、不做小动作
   const quiet = Date.now() - lastActive
-  if (quiet > SLEEP_AFTER && !neverSleep) { setPose('sleeping'); say(pick(linesOf('sleeping') || [''])); return }
-  if (Math.random() > .42) return
+  const sleep = mods?.pick('sleep.policy',{quietMs:quiet},{afterMs:SLEEP_AFTER},
+    (_,v)=>Number.isFinite(v)&&v>=1000)
+  if (quiet > (sleep?.afterMs ?? SLEEP_AFTER) && !neverSleep) { setPose('sleeping'); say(pick(linesOf('sleeping') || [''])); return }
+  const schedule = mods?.pick('idle.schedule',{quietMs:quiet},{chance:.42},
+    (_,v)=>Number.isFinite(v)&&v>=0&&v<=1)
+  if (Math.random() > (schedule?.chance ?? .42)) return
   const builtin = ['hum', 'stretch', ...(quiet > 3 * 60 * 1000 ? ['yawn'] : [])]
   const own = (char()?.idleActions || []).filter(hasPose)
   const pool = own.length ? [...own, ...own, ...builtin] : builtin  // 有专属动作时优先用专属的
-  const a = pick(pool)
+  const actions = mods?.pick('idle.pool',{quietMs:quiet},{poses:pool},(_,v)=>
+    Array.isArray(v)&&v.length<=64&&v.every(x=>typeof x==='string'&&hasPose(x))).poses || pool
+  if (!actions.length) return
+  const a = pick(actions)
   if (!TRANSIENT[a]) TRANSIENT[a] = 4000
   show(a, true)
 }, 20000)
@@ -3192,7 +3423,7 @@ setInterval(() => { if (eggsEnabled && !devHeld() && !devActive && !egg && Math.
 
 // ---- 生动一点：同一状态有多张图时停留久了换一张；有眨眼帧就偶尔眨眼 ----
 setInterval(() => {
-  const frames = framesFor(pose)
+  const frames = framesFor(lookOf(pose, mods?.shown))
   if (!devHeld() && frames.length > 1 && Date.now() - poseSince > 8000) {
     poseSince = Date.now()
     showImage(pick(frames.filter(u => u !== currentUrl)))

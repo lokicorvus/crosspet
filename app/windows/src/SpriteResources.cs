@@ -24,10 +24,11 @@ namespace CrossPet
                 try
                 {
                     if (e.Request.Method != "GET" && e.Request.Method != "HEAD") { e.Response = Reply(core, 405, "Method Not Allowed"); return; }
-                    // /characters/… 是立绘，/cards/… 是卡册的卡图（CardPath）；别的一律不给
+                    // /characters/… 是立绘，/cards/… 是卡图，/plugins/… 只接受入口和包内资源
                     string file, mime;
                     if (!SpritePath.TryResolve(Store.Characters, uri.AbsolutePath, out file, out mime)
-                        && !CardPath.TryResolve(Store.Data, uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
+                        && !SpritePath.TryResolvePlugin(Store.Plugins, uri.AbsolutePath, out file, out mime)
+                        && !CardPath.TryResolve(Store.CardsRoot, uri.AbsolutePath, out file, out mime)) { e.Response = Reply(core, 403, "Forbidden"); return; }
                     if (!File.Exists(file)) { e.Response = Reply(core, 404, "Not Found"); return; }
                     // 整个文件读进内存再交出去：WebView2 在这个回调结束后才异步读流，不能交一个马上要关掉的文件流
                     var bytes = await Task.Run(() => File.ReadAllBytes(file));
