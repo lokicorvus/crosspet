@@ -124,6 +124,8 @@ html.creatingCard { overflow:hidden; }
 .submissionActions { display:flex; gap:10px; align-items:center; justify-content:flex-end; margin-top:auto; padding-top:13px; }
 .submissionActions button { flex:none; padding:7px 16px; font-weight:600; border-radius:9px; }
 #submissionError { color:#ffaba0; font-size:12px; margin-right:auto; }
+#warmStatus { color:var(--muted); font-size:12px; margin-right:auto; }
+#submissionError:empty, #submissionError:not(:empty) + #warmStatus, #warmStatus:empty { display:none; }
 #submissionReview dl { margin:0; }
 #submissionReview dt { color:var(--muted); margin-bottom:4px; font-size:12px; }
 #submissionReview dd { margin:0 0 13px; font-size:15px; white-space:pre-wrap; overflow-wrap:anywhere; }
@@ -143,4 +145,11 @@ html.creatingCard { overflow:hidden; }
 }
 #sendStatus:not(:empty) { color:var(--bad); font-size:12px; margin-top:6px; }
 #sendStatus.received { color:var(--ok); }
-#sendStatus.sending { color:var(--muted); }
+#sendStatus.sending { color:var(--accent); font-variant-numeric:tabular-nums; }
+#sendStatus.sending::before {
+  content:""; display:inline-block; width:9px; height:9px; margin-right:7px; vertical-align:-1px;
+  border:1.5px solid currentColor; border-right-color:transparent; border-radius:50%;
+  animation:submissionSpin .9s linear infinite;
+}
+@keyframes submissionSpin { to { transform:rotate(360deg) } }
+@media (prefers-reduced-motion:reduce) { #sendStatus.sending::before { animation:none; } }

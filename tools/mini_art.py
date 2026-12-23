@@ -86,7 +86,10 @@ def write_prompt(batch, st, item):
     if not pose["pose"].startswith("mini"):
         return _write_prompt(batch, st, item)
     out = art.done_pattern(batch, ch["id"], pose["pose"])
-    if ch["base"] and not own_mini(ch["id"]):   # 皮肤：拿原版同一张改衣服
+    # 原角色没有专属移动时，沿用本皮肤 mini_more 的地面步态，避免套用雪藏的试画。
+    ground = (pose["pose"] == "mini_move" and ch["base"]
+              and not art.read_character(ch["base"])["lines"].get("mini_move"))
+    if ch["base"] and not ground and not own_mini(ch["id"]):   # 皮肤：拿原版同一张改衣服
         src, in_batch = art.base_source(batch, st, ch["base"], pose["pose"])
         if in_batch:
             src = art.done_pattern(batch, ch["base"], pose["pose"])

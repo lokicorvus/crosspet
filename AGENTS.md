@@ -10,6 +10,7 @@
 | 做新角色、新皮肤（从设定到上线） | [docs/制作流程.md](docs/制作流程.md)，先跑 `python3 tools/character.py check <id>` 看做到哪步 |
 | 画图、出题、验收、导入，彩蛋的图 | [art/README.md](art/README.md)；画师另读 [art/AGENTS.md](art/AGENTS.md) |
 | 改程序 | [docs/架构.md](docs/架构.md) |
+| 查看飞书反馈、追踪已修问题 | [反馈查询技能](.agents/skills/crosspet-feedback/SKILL.md) |
 | character.json 的字段、姿态名 | [docs/自定义角色.md](docs/自定义角色.md) |
 
 ## 给 CrossPet 投稿（外部贡献者和你的 AI）

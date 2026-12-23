@@ -1,6 +1,6 @@
 {
  "批次": "CP-01-N卡",
- "说明": "CP-01 的 N 卡：不画图，用桌宠现成立绘放在铅笔背景（art/抽卡/N卡背景/成品/N卡背景__v1.png）上由程序拼。每个 pet 本体挑 6 张有特色的（专属动作、大表情、好认的姿态），8 套皮肤各 2 张，共 76 张。节日立绘留给对应季节的弹，彩蛋立绘不做 N 卡。Claude 挑的，loki 可增删。",
+ "说明": "CP-01 的 N 卡：不画图，用桌宠现成立绘放在铅笔背景（art/抽卡/N卡背景/成品/N卡背景__v1.png）上由程序拼。每个 pet 本体挑 6 张有特色的（专属动作、大表情、好认的姿态），8 套皮肤各 2 张，共 76 张。节日立绘留给对应季节的弹（圣诞混进 CP-01，2026-12-11 loki 定，所以加了 11 张圣诞立绘，排在最后，共 87 张），彩蛋立绘不做 N 卡。Claude 挑的，loki 可增删。",
  "卡": [
   {
    "编号": "N-claude-clawd",
@@ -381,6 +381,61 @@
    "编号": "N-gpt-onesie-reset_bell",
    "角色": "gpt-onesie",
    "立绘": "characters/gpt-onesie/reset_bell.webp"
+  },
+  {
+   "编号": "N-claude-fest_christmas",
+   "角色": "claude",
+   "立绘": "characters/claude/fest_christmas.webp"
+  },
+  {
+   "编号": "N-deepseek-fest_christmas",
+   "角色": "deepseek",
+   "立绘": "characters/deepseek/fest_christmas.webp"
+  },
+  {
+   "编号": "N-doubao-fest_christmas",
+   "角色": "doubao",
+   "立绘": "characters/doubao/fest_christmas.webp"
+  },
+  {
+   "编号": "N-gemini-fest_christmas",
+   "角色": "gemini",
+   "立绘": "characters/gemini/fest_christmas.webp"
+  },
+  {
+   "编号": "N-glm-fest_christmas",
+   "角色": "glm",
+   "立绘": "characters/glm/fest_christmas.webp"
+  },
+  {
+   "编号": "N-gpt-fest_christmas",
+   "角色": "gpt",
+   "立绘": "characters/gpt/fest_christmas.webp"
+  },
+  {
+   "编号": "N-grok-fest_christmas",
+   "角色": "grok",
+   "立绘": "characters/grok/fest_christmas.webp"
+  },
+  {
+   "编号": "N-kimi-fest_christmas",
+   "角色": "kimi",
+   "立绘": "characters/kimi/fest_christmas.webp"
+  },
+  {
+   "编号": "N-minimax-fest_christmas",
+   "角色": "minimax",
+   "立绘": "characters/minimax/fest_christmas.webp"
+  },
+  {
+   "编号": "N-qwen-fest_christmas",
+   "角色": "qwen",
+   "立绘": "characters/qwen/fest_christmas.webp"
+  },
+  {
+   "编号": "N-gpt-astra-fest_christmas",
+   "角色": "gpt-astra",
+   "立绘": "characters/gpt-astra/fest_christmas.webp"
   }
  ]
 }

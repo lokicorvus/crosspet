@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>CrossPet 卡册</title>
 <meta name="color-scheme" content="dark">
 <link rel="preload" as="image" href="img/cards-bg.webp">
@@ -348,6 +349,7 @@ body { background: none; }   /* 不然会盖住 #desk */
      <textarea maxlength="120" id="workNote" rows="2" placeholder="有什么想告诉我们的？"></textarea>
      <div class="submissionActions">
       <span role="alert" id="submissionError"></span>
+      <span role="status" id="warmStatus"></span>
       <button class="primary" type="submit" id="previewBatch">预览投稿</button>
      </div>
     </form>

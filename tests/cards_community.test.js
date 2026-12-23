@@ -123,7 +123,7 @@ test('公开版先唤醒再分张传，续传时跳过已收的原图，全批�
   const batch = crypto.randomUUID()
   const draft = {author:'小满',note:'同一组',images:Array.from({length:10},(_,i)=>({file:png(i)}))}
   const paths=[], steps=[]
-  const send = async (url,opts) => {
+  const send = async (url,opts,uploaded) => {
     const path = new URL(url).pathname
     paths.push(path)
     assert.equal(opts.credentials,'omit')
@@ -148,12 +148,14 @@ test('公开版先唤醒再分张传，续传时跳过已收的原图，全批�
     if (path==='/v1/finish') return reply({ok:true,count:10,batch})
     const index=Number(path.split('/').at(-1))
     assert.equal(opts.body,draft.images[index].file)
+    uploaded()
     return reply({batch,next:index+1})
   }
   const result=await Submission.submit(publicRoute,draft,batch,send,(...args)=>steps.push(args))
   assert.equal(result.count,10)
   assert.deepEqual(paths,['/healthz','/v1/start','/v1/image/8','/v1/image/9','/v1/finish'])
-  assert.deepEqual(steps,[['wake'],['image',9,10],['image',10,10],['finish']])
+  assert.deepEqual(steps,[['wake'],['prepare'],['start'],['image',9,10],['check',9,10],
+    ['image',10,10],['check',10,10],['finish']])
 })
 
 test('服务未开放、错误回执或数量不符都不报成功；已确认批次不用再传',async()=>{
@@ -165,4 +167,135 @@ test('服务未开放、错误回执或数量不符都不报成功；已确认�
   }
   const ack={ok:true,count:1,batch}
   assert.deepEqual(await submit(async url=>reply(url.endsWith('healthz')?sampleHealth:ack)),ack)
+})
+
+const one = {author:'作者',note:'测试备注',images:[{file:png(1)}]}
+const gateway = status => ({ok:false,status,json:async()=>{throw new SyntaxError('HTML')}})
+const flush = () => new Promise(resolve => setImmediate(resolve))
+
+test('去投稿只预热公开服务，未提交不带作品、标识或凭据，提交复用在途请求', async () => {
+  assert.equal(Submission.warmup(pair, assert.fail), null)
+  const batch = crypto.randomUUID()
+  let release
+  const pending = new Promise(resolve => { release=resolve })
+  const calls = []
+  const send = async (url,opts) => {
+    calls.push(new URL(url).pathname)
+    if (opts.method==='GET') {
+      assert.equal(url,'https://crosspet-intake.onrender.com/healthz')
+      assert.deepEqual(opts.headers,{})
+      assert.equal(opts.body,undefined)
+      assert.equal(opts.credentials,'omit')
+      assert.equal(opts.referrerPolicy,'no-referrer')
+      assert.equal(opts.redirect,'error')
+      return pending
+    }
+    return reply({batch,count:1,ok:true})
+  }
+  const warmup = Submission.warmup(publicRoute,send)
+  await flush()
+  assert.deepEqual(calls,['/healthz'])
+  const submit = Submission.submit(publicRoute,one,batch,send,undefined,{warmup})
+  await flush()
+  assert.deepEqual(calls,['/healthz'])
+  release(reply(sampleHealth))
+  await submit
+  assert.deepEqual(calls,['/healthz','/v1/start'])
+})
+
+test('唤醒遇到 502、503 加载页及 WebKit 超时会退避重试，准备好前不发内容', async t => {
+  t.mock.timers.enable({apis:['setTimeout','Date']})
+  const batch = crypto.randomUUID(), steps=[], times=[]
+  const send = async (url,{method}) => {
+    if (method==='POST') return reply({batch,ok:true,count:1})
+    times.push(Date.now())
+    if (times.length===1) return gateway(502)
+    if (times.length===2) return gateway(503)
+    if (times.length===3) throw new TypeError('Load failed')
+    return reply(sampleHealth)
+  }
+  const result = Submission.submit(publicRoute,one,batch,send,(...args)=>steps.push(args))
+  for (const ms of [2000,4000,8000]) { await flush(); t.mock.timers.tick(ms) }
+  assert.equal((await result).ok,true)
+  assert.deepEqual(times,[0,2000,6000,14000])
+  assert.deepEqual(steps.filter(s=>s[0]==='wakeRetry').map(s=>s[1]),[1,2,3])
+})
+
+test('收稿一直离线会停止等待，取消唤醒或退避后也不会再发请求', async t => {
+  t.mock.timers.enable({apis:['setTimeout','Date']})
+  let calls=0
+  const send = async (url,opts) => {
+    calls++
+    assert.equal(opts.method,'GET')
+    return new Promise((_,reject)=>opts.signal.addEventListener('abort',()=>reject(new DOMException('','AbortError'))))
+  }
+  const warmup = Submission.warmup(publicRoute,send)
+  warmup.cancel()
+  await assert.rejects(warmup.ready,/cancelled/)
+  const controller = new AbortController()
+  const stopped = Submission.submit(publicRoute,one,'test',async()=>{calls++;return gateway(502)},undefined,{signal:controller.signal})
+  await flush()
+  controller.abort()
+  await assert.rejects(stopped,/cancelled/)
+  t.mock.timers.tick(120000)
+  assert.equal(calls,2)
+  const timeout = assert.rejects(Submission.submit(publicRoute,one,'test',send),/wakeTimeout/)
+  for (let i=0;i<25;i++) { t.mock.timers.tick(5000); await flush() }
+  await timeout
+  assert.ok(calls>3 && calls<=9)
+})
+
+test('暂停、超额、重复及回执错误不自动重试', async () => {
+  for (const [status,error] of [[200,'paused'],[503,'closed'],[429,'daily'],[409,'duplicate'],[502,'receipt']]) {
+    let calls=0
+    await assert.rejects(Submission.submit(publicRoute,one,'test',async url=>{
+      if (url.endsWith('healthz') && error!=='paused') return reply(sampleHealth)
+      calls++
+      if (error==='paused') return reply({...sampleHealth,mode:'paused'})
+      return {ok:false,status,json:async()=>({error})}
+    }),{message:error})
+    assert.equal(calls,1)
+  }
+})
+
+test('连续网关错误有上限，唤醒用完 6 次重试不发内容，投稿最多自动恢复 2 次', async t => {
+  t.mock.timers.enable({apis:['setTimeout','Date']})
+  for (const phase of ['wake','submit']) {
+    const paths=[]
+    const send = async url => {
+      paths.push(new URL(url).pathname)
+      if (phase==='submit' && url.endsWith('healthz')) return reply(sampleHealth)
+      return gateway(502)
+    }
+    await assert.rejects(Submission.submit(publicRoute,one,'test',send,(step,n)=>{
+      if (step==='resume' || step==='wakeRetry') setImmediate(()=>t.mock.timers.tick([0,2000,4000,8000,12000,16000,20000][n]))
+    }),phase==='wake' ? /wakeTimeout/ : /connection/)
+    assert.deepEqual(paths,phase==='wake' ? Array(7).fill('/healthz') : ['/healthz',...Array(3).fill('/v1/start')])
+  }
+})
+
+test('原图和飞书回执分别丢失时用原批次查进度，跳过已收原图和已写入的整批', async t => {
+  t.mock.timers.enable({apis:['setTimeout']})
+  const batch = crypto.randomUUID(), calls=[], recovery=[]
+  let starts=0
+  const send = async (url,opts) => {
+    if (url.endsWith('healthz')) return reply(sampleHealth)
+    assert.equal(opts.headers['X-CrossPet-Batch'],batch)
+    calls.push(new URL(url).pathname)
+    if (url.endsWith('start')) {
+      starts++
+      return reply(starts===3 ? {batch,ok:true,count:1} : {batch,next:starts-1})
+    }
+    if (url.endsWith('image/0')) throw new TypeError('Load failed')
+    return gateway(502)
+  }
+  const result=await Submission.submit(publicRoute,one,batch,send,(step,n)=>{
+    if (step==='resume') {
+      recovery.push(n)
+      setImmediate(()=>t.mock.timers.tick(5000))
+    }
+  })
+  assert.equal(result.ok,true)
+  assert.deepEqual(recovery,[1,2])
+  assert.deepEqual(calls,['/v1/start','/v1/image/0','/v1/start','/v1/finish','/v1/start'])
 })

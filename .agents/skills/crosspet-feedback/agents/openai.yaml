@@ -1,0 +1,4 @@
+interface:
+  display_name: "CrossPet 飞书反馈"
+  short_description: "同步飞书反馈卡片，查询新增问题、修复历史和疑似复现记录"
+  default_prompt: "用 $crosspet-feedback 看最近两天有哪些反馈，重点检查已修复问题是否再次出现。"

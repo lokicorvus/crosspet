@@ -4,6 +4,7 @@
 参考图: art/原图/minimax/idle/v3.png
 锁定来源: docs/prompts/ref-minimax.webp（全身设定稿，非 Q 版）；Q 版定妆见 art/交接-API生图/MiniMax-定妆.md（2026-11-27 定稿，原图 art/原图/minimax/idle/v3.png）
 允许文字: the "MINIMAX" already printed on her coat, her ID badge and her tote bag
+卡图补充: in card illustrations THE TOTE BAG is part of her everyday look: draw it on her shoulder as described above, unless the scene says she has put it down.
 道具参考图: art/交接-API生图/minimax__道具参考.png
 道具参考姿态: reading, writing, running, oops, asking, delegating, proud, tired, hum, drawing, compact, bye, redhot, busy_left, busy_right, swamped_left, swamped_right, greet_evening, greet_dawn, portrait
 

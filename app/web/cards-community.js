@@ -67,10 +67,30 @@
     const images = [], thumbs = el('thumbs')
     let page = 'intro', selected = 0, loading = false, copyRound = 0, copyTimer
 
-    const send = el('submitFeishu'), status = el('sendStatus')
+    const send = el('submitFeishu'), status = el('sendStatus'), edit = el('editSubmission')
+    const warmStatus = el('warmStatus')
     let pair = null, batch = null, sending = false, sent = false
+    let warming = null, waiting = null
+    function stopWarmup() {
+      warming?.cancel()
+      warming = null
+      warmStatus.textContent = ''
+    }
+    function startWarmup() {
+      if (warming || pair !== 'public') return
+      const request = warming = CardsSubmit.warmup(pair)
+      warmStatus.textContent = '正在唤醒收稿服务…'
+      function done(message) {
+        if (request !== warming) return
+        warming = null
+        warmStatus.textContent = message
+      }
+      // 选图、预览不等网络。提交时再次确认服务是否开放。
+      request.ready.then(() => done('收稿服务已连接'), () => done('提交时将重新连接'))
+    }
     function configure(value) {
       if ((value !== 'public' && !CardsSubmit.localTarget(value)) || sending) return
+      if (pair !== value) stopWarmup()
       pair = value
       el('localNoticeText').textContent = value === 'public'
         ? '每天限 20 张。原图、署名和备注经 Render 新加坡转交飞书，使用随机标识和网络地址限流。'
@@ -85,7 +105,7 @@
     }
     function lock(on) {
       sending = on
-      el('createClose').disabled = el('submitBack').disabled = el('editSubmission').disabled = on
+      el('createClose').disabled = el('submitBack').disabled = edit.disabled = on
       send.disabled = !pair || sent || on
       send.textContent = on ? '正在提交…' : sent ? '已提交' : '提交到飞书'
     }
@@ -95,7 +115,7 @@
       while (images.length) removeImage(images, 0)
       form.reset()
       el('reviewAuthor').textContent = el('reviewNote').textContent = ''
-      el('editSubmission').textContent = '继续编辑'
+      edit.textContent = '继续编辑'
       dirty()
       renderImages(0)
       lock(false)
@@ -110,20 +130,32 @@
       status.textContent = ''
       let current = 0
       lock(true)
+      if (pair === 'public') waiting = new AbortController()
       try {
         await CardsSubmit.submit(pair, draft, batch, undefined, (step, i, n) => {
-          current = step === 'image' ? i : 0
+          const waking = step === 'wake' || step === 'wakeRetry'
+          if (!waking) waiting = null
+          edit.disabled = !waking
+          edit.textContent = waking ? '取消等待' : '继续编辑'
+          current = step === 'image' || step === 'check' ? i : 0
           status.classList.add('sending')
-          status.textContent = step === 'wake' ? '正在连接收稿服务，首次可能要等约一分钟。'
-            : step === 'image' ? Lang.t('正在上传卡面') + ' ' + i + ' / ' + n
-            : '正在等待飞书确认，请勿关闭卡册。'
-        })
+          const label = {
+            wake:'正在唤醒收稿服务，首次可能要等约一分钟。',
+            wakeRetry:'正在唤醒收稿服务，自动重试',
+            prepare:'正在读取卡面…', start:'正在登记投稿…',
+            image:'正在上传卡面', check:'正在等待卡面检查结果',
+            resume:'正在恢复投稿，自动重试',
+            finish:'正在写入飞书，请勿关闭卡册。'
+          }[step]
+          status.textContent = n ? Lang.t(label) + ' ' + i + ' / ' + n : label
+        }, {warmup:warming, signal:waiting?.signal})
         sent = true
         status.classList.add('received')
         status.textContent = Lang.t('已收到，等待逐张审核。') + '  ' + batch.slice(0,8)
-        el('editSubmission').textContent = '再投一批'
       } catch (e) {
         const messages = {
+          cancelled:'已取消等待，投稿内容还在本机。',
+          wakeTimeout:'收稿服务暂时连不上，尚未发送投稿。请稍后重试。',
           busy:'收稿服务正忙，请稍后重试。', limit:'投稿过于频繁，请稍后重试。',
           quota:'免费额度即将用完，已暂停收稿。', paused:'当前暂停收稿，请保留原图，稍后再试。',
           daily:'这批会超过每天 20 张的上限，请减少图片或明天再试。',
@@ -139,7 +171,13 @@
         }
         const message = messages[e.message] || '尚未收到提交回执，请重试。本批内容已保留。'
         status.textContent = current ? current + ' / ' + images.length + ' · ' + Lang.t(message) : message
-      } finally { status.classList.remove('sending'); lock(false) }
+      } finally {
+        waiting = null
+        stopWarmup()
+        edit.textContent = sent ? '再投一批' : '继续编辑'
+        status.classList.remove('sending')
+        lock(false)
+      }
     }
     dialog.oncancel = e => { if (sending) e.preventDefault() }
 
@@ -221,12 +259,25 @@
       document.documentElement.classList.add('creatingCard')
       show('intro')
     }
-    el('createGo').onclick = () => show('edit')
-    el('submitBack').onclick = () => { clearSent(); show(page === 'review' ? 'edit' : 'intro') }
-    el('editSubmission').onclick = () => { clearSent(); show('edit') }
+    el('createGo').onclick = () => { show('edit'); startWarmup() }
+    el('submitBack').onclick = () => {
+      if (page === 'edit') stopWarmup()
+      clearSent()
+      show(page === 'review' ? 'edit' : 'intro')
+    }
+    edit.onclick = () => {
+      if (waiting) {
+        waiting.abort()
+        stopWarmup()
+        return
+      }
+      clearSent()
+      show('edit')
+    }
     el('createClose').onclick = () => dialog.close()
     dialog.onclick = e => { if (e.target === dialog && !sending) dialog.close() }
     dialog.onclose = () => {
+      stopWarmup()
       clearSent()
       resetCopy()
       document.documentElement.classList.remove('creatingCard')

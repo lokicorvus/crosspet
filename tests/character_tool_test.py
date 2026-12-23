@@ -26,33 +26,46 @@ PROFILE = """# 测试
 """
 
 
+# 已上线但还在等画师、等 Gemini 的（2026-12-07 补漏）。补完一项删一项，别往里加新角色
+WAITING = {"doubao": {"idle-2", "idle-3", "starspin", "台词 starspin"}, "minimax": {"idle-2", "idle-3", "filming", "台词 filming"},
+           "gpt-astra": {"character.json 的 greeting"} | {f"台词 {k}" for k in character.OUTFIT_LINES}}
+
+
 class Check(unittest.TestCase):
     def test_new_character_misses_every_step(self):
         for title, miss in character.check("nobody-yet"):
             self.assertTrue(miss, title)
 
     def test_shipped_characters_are_complete(self):
-        out = io.StringIO()
-        with contextlib.redirect_stdout(out):
-            code = character.cmd_check(character.bases())
-        self.assertEqual(code, 0, out.getvalue())
+        for cid in character.bases():
+            for title, miss in character.check(cid):
+                if cid in character.LEGACY:
+                    miss = [m for m in miss if not (title.startswith("2") or "对外说明" in title or m.startswith("台词 "))]
+                self.assertEqual(sorted(set(miss) - WAITING.get(cid, set())), [], f"{cid} {title}")
+
+    def test_own_idle_action_is_required(self):
+        real = character.config
+        with mock.patch.object(character, "config", lambda cid: {**real(cid), "idleActions": []}):
+            self.assertTrue(any("idleActions" in m for m in dict(character.check("minimax"))["2 整套立绘"]))
 
     def test_shipped_skins_are_complete(self):
         for cid in character.skins():
             for title, miss in character.check(cid):
                 if "对外说明" in title or cid in character.LEGACY and (title.startswith("2") or title.startswith("4")):
                     miss = [m for m in miss if "pair-chat" in m or "pet-talk" in m]
-                self.assertEqual(miss, [], f"{cid} {title}")
+                self.assertEqual(sorted(set(miss) - WAITING.get(cid, set())), [], f"{cid} {title}")
 
     def test_new_skin(self):
         with mock.patch.object(character, "base_of", lambda cid: "gemini"):
             steps = dict(character.check("gemini-new"))
-            self.assertIn("pair-chat OUTFITS", steps["4 台词和对话（换装）"])
+            for m in ("pair-chat OUTFITS", "character.json 的 greeting", "台词 idle", "台词 float"):
+                self.assertIn(m, steps["4 台词和对话（换装）"])
             self.assertEqual(steps["5 小本子（换装不用做）"], [])
             with mock.patch.object(character, "has_personality", lambda cid: True):
                 steps = dict(character.check("gemini-new"))
         self.assertIn("和 grok 的对话", steps["4 台词和对话（性格皮肤）"])
         self.assertIn("留言 grok>gemini-new", steps["5 小本子"])
+        self.assertIn("idle-2", steps["2 整套立绘"])
         self.assertIn("fest_spring", steps["2 整套立绘"])
         self.assertIn("float", steps["2 整套立绘"])      # Gemini 的专属动作
         self.assertNotIn("avatar", steps["2 整套立绘"])
@@ -117,6 +130,7 @@ class Brief(unittest.TestCase):
         self.assertEqual((bad, len(out)), ([], 1))
         t = next(iter(out.values()))
         self.assertIn("outfit", t)
+        self.assertIn("| swamped | 同时干太多事、手忙脚乱 |", t)
         self.assertNotIn("{{", t)
 
     def test_personality_skin_gets_everything(self):

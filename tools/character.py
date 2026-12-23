@@ -6,7 +6,7 @@
     python3 tools/character.py poses [皮肤]      一套要画的姿态（给 art.py new 用）；写了皮肤就加上原角色的专属姿态
     python3 tools/character.py brief <id>        生成给 Gemini 的说明 → docs/prompts/台词/
 
-皮肤分两种：写进 docs/prompts/台词/口吻表.md「性格不一样的皮肤」的是性格皮肤，要写全套文字；没写的是换装，只写几句。
+皮肤分两种：写进 docs/prompts/台词/口吻表.md「性格不一样的皮肤」的是性格皮肤，要写全套文字；没写的是换装，写常用台词和几句对话。
     python3 tools/character.py pack <批次>       把出好题的批次打成给 API 画师的交接包 → output/画师交接/<批次>/
 
 交接说明都从模板和当前规则现拼，不从上一个角色的成品改。台词内容够不够、超没超字数由 tests/ 查，这里只查有没有。
@@ -68,7 +68,7 @@ def sprites(cid):
 
 def skin_poses(base):
     """皮肤要画的：一套里除了头像（换角色窗口用原角色的），加上原角色的专属姿态。
-    穿上皮肤是整套换图，没画的不会退回原角色的图。「键-2」是同一姿态的第二张，不要求"""
+    穿上皮肤是整套换图，没画的不会退回原角色的图。除了待机，「键-2」是同一姿态的第二张，不要求"""
     own = {p for p in sprites(base) if not re.search(r"-\d+$", p)} - {"idle", "mini", "portrait-card", "friend_up"}
     return sorted((set(required_poses()) | own) - {"avatar"})
 
@@ -140,7 +140,11 @@ def make_briefs(cid):
     file = re.sub(r"\s*[·/]\s*", "-", name)
     common = {"id": cid, "名字": name, "一句话": sec["一句话"].strip(), "设定": sec["设定"].strip(), "不要写": sec["不要写"]}
     if base and not has_personality(cid):
-        return {f"{file}-给Gemini.md": fill("换装", {**common, "原名": me[2], "原口吻": me[3]}, True)}, []
+        when = dict(re.findall(r"^\| (\w+) \| (.+?) \|$", (TALK / "模板" / "台词.md").read_text(encoding="utf-8"), re.M))
+        old = config(base)["lines"]
+        rows = [[k, when.get(k, "闲着时的专属小动作"), " / ".join(old.get(k, [])[:2])] for k in outfit_lines(base)]
+        return {f"{file}-给Gemini.md": fill("换装", {**common, "原名": me[2], "原口吻": me[3],
+                                                   "台词表": table(["键", "什么时候说", "平时怎么说"], rows)}, True)}, []
 
     others = [r for r in chars if r[0] != me[0]]
     skin_rows = [] if base else all_skins
@@ -225,6 +229,7 @@ def cmd_pack(batch):
         lines = [f"## {item['char']}__{item['pose']}", "", "附件（按顺序）：", ""]
         for n, path, note in re.findall(r"^  (\d+)\. `(.+?)`（(.*?)）", t, re.M):
             f = ROOT / path
+            note = note.split("（")[0]      # 括号里是仓库内部的选版说明，画师用不着
             if f.is_file():
                 # 不同角色的参考图都叫 v1.png，带上目录名才不会互相盖掉
                 name = path.replace("/", "__")
@@ -293,7 +298,15 @@ EXTRA_LINES = ["idle", "busy", "swamped", "shakeWork", "shakeAsk", "shakeMulti",
 # 这套流程之前做的角色：立绘、自己的台词不全是历史原因（程序有兜底），只列出来，不算没做完。新角色不要加进来
 LEGACY = {"claude", "deepseek", "gemini", "glm", "gpt", "grok", "kimi", "qwen",
           "claude-saint", "deepseek-hoodie", "deepseek-knit", "deepseek-pajamas", "deepseek-winter", "gemini-magician", "gpt-onesie"}
-NO_LINES = {"idle-blink", "portrait", "avatar", "roll_call"}
+# 换装皮肤自己要写的台词，其余用原角色的；原角色的专属小动作也要写
+OUTFIT_LINES = ["idle", "listening", "thinking", "reading", "writing", "running", "searching", "delegating", "happy", "proud", "oops",
+                "surprised", "pat", "sleeping", "tired", "hum", "stretch", "yawn", "compact", "asking", "bye", "busy", "swamped",
+                "annoyed", "puffed", "redhot", "sulk", "dizzy", "coaxed", "forgiven"]
+NO_LINES = {"idle-blink", "idle-2", "idle-3", "portrait", "avatar", "roll_call"}
+
+
+def outfit_lines(base):
+    return OUTFIT_LINES + config(base).get("idleActions", [])
 
 
 def text_tables(cid, base=""):
@@ -325,11 +338,12 @@ def check_skin(cid, base):
     steps = check_look(cid, skin_poses(base), base)
     t = text_tables(cid, base)
     miss = [f"character.json 的 {k}" for k in ("skinOf", "skinName", "name") if not c.get(k)]
+    miss += [] if c.get("greeting") else ["character.json 的 greeting"]
     if has_personality(cid):
-        miss += [] if c.get("greeting") else ["character.json 的 greeting"]
         miss += [f"台词 {k}" for k in config(base)["lines"] if k not in c.get("lines", {})]
         steps += [("4 台词和对话（性格皮肤）", miss + t["对话"]), ("5 小本子", t["小本子"])]
     else:
+        miss += [f"台词 {k}" for k in outfit_lines(base) if k not in c.get("lines", {})]
         steps += [("4 台词和对话（换装）", miss + t["换装"]), ("5 小本子（换装不用做）", [])]
     name = c.get("skinName") or cid
     steps.append(("6 对外说明", [f"{f} 没提到「{name}」" for f in ("README.md", "CHANGELOG.md", "app/web/whats-new.js") if name not in read(f)]))
@@ -344,11 +358,14 @@ def check(cid):
     c = config(cid) or {}
     name = c.get("name") or cid
     poses = required_poses()
-    steps = check_look(cid, poses)
+    own = c.get("idleActions", [])
+    steps = check_look(cid, poses + own)
+    if not own:
+        steps[1][1].append("专属小动作（character.json 的 idleActions）")
 
     lines = c.get("lines", {})
     # 编号是同一姿态的轮换图，台词共用姿态名，立绘仍按文件名逐张检查。
-    keys = [re.sub(r"-\d+$", "", p) for p in poses] + EXTRA_LINES
+    keys = [re.sub(r"-\d+$", "", p) for p in poses] + EXTRA_LINES + own
     want = [k for k in dict.fromkeys(keys) if k not in NO_LINES and not k.startswith(("edge_", "busy_", "swamped_"))]
     miss = [k for k in ("name", "accent", "apps", "greeting") if k not in c] if c else [f"characters/{cid}/character.json"]
     miss += [f"台词 {k}" for k in want if c and not lines.get(k)]
