@@ -121,3 +121,38 @@ test('badge：没看过的送的包也标点', () => {
   assert.equal(V.badge(s, now, { all: 0, pets: {} }), false)
   assert.equal(V.badge(s, now, { all: 1, pets: {} }), true)
 })
+
+test('大图缩放：clampPan 在 1× 归零，放大后按视口尺寸限制平移边界', () => {
+  assert.deepEqual(V.clampPan(1, 50, -30, 380, 570, 960, 700), { x: 0, y: 0 })
+  // 1.5× 竖卡宽 570 < 880 保持水平居中，高 855 > 580 允许竖向拖到上下边
+  const p1 = V.clampPan(1.5, 120, 999, 380, 570, 960, 700)
+  assert.equal(p1.x, 0)
+  assert.equal(p1.y, (570 * 1.5 - 700) / 2 + 60)
+  // 3× 宽高都超出视口：四向均可拖到边缘
+  const p2 = V.clampPan(3, -9999, -9999, 380, 570, 960, 700)
+  assert.equal(p2.x, -((380 * 3 - 960) / 2 + 40))
+  assert.equal(p2.y, -((570 * 3 - 700) / 2 + 60))
+})
+
+test('大图缩放：zoomAt 保持指针下方图像点不动，接近 1× 自动吸附归零', () => {
+  const cx = 480, cy = 350, boxW = 380, boxH = 570, viewW = 960, viewH = 700
+  // 指针在中心偏右下 (580, 450)：缩放到 3× 时，未超边界前的平移应把该点留在原位
+  const z = V.zoomAt({ scale: 1, x: 0, y: 0 }, 3, 580, 450, cx, cy, boxW, boxH, viewW, viewH)
+  assert.equal(z.scale, 3)
+  assert.equal(z.x, -130) // maxX = (1140-960)/2 + 40 = 130，dx - dx*3 = -200 被夹紧至 -130
+  assert.equal(z.y, -200) // maxY = (1710-700)/2 + 60 = 565，dy - dy*3 = -200 精准锚定
+  assert.deepEqual(V.zoomAt(z, 1.01, 580, 450, cx, cy, boxW, boxH, viewW, viewH), { scale: 1, x: 0, y: 0 })
+  assert.equal(V.zoomAt(z, 9, cx, cy, cx, cy, boxW, boxH, viewW, viewH).scale, V.ZOOM_MAX)
+})
+
+test('大图缩放：panBy 与 stepZoom 档位切换', () => {
+  assert.deepEqual(V.panBy({ scale: 1, x: 0, y: 0 }, 40, 40, 380, 570, 960, 700), { scale: 1, x: 0, y: 0 })
+  const moved = V.panBy({ scale: 3, x: 0, y: 0 }, 50, -80, 380, 570, 960, 700)
+  assert.deepEqual(moved, { scale: 3, x: 50, y: -80 })
+  assert.equal(V.stepZoom(1, 1), 1.5)
+  assert.equal(V.stepZoom(1.5, 1), 2)
+  assert.equal(V.stepZoom(2.5, 1), 3)
+  assert.equal(V.stepZoom(4, 1), 4)
+  assert.equal(V.stepZoom(2.5, -1), 2)
+  assert.equal(V.stepZoom(1, -1), 1)
+})

@@ -250,3 +250,38 @@ test('选好弹时留下卡包封面的地址，给桌宠头顶那个卡包用',
   p.run("render=()=>{}; setBackground=()=>{}; sets=[{id:'CP-T',base:'../cards/CP-T/',data:{卡:[],卡包:{claude:'img/p.webp'}}}]; pick('CP-T')")
   assert.deepEqual(JSON.parse(p.stored['crosspet-card-art']), { all: 'img/card-back.webp', pets: { claude: '../cards/CP-T/img/p.webp' } })
 })
+
+test('看大图：缩放、纯净看图、左右切卡时重置缩放且保留纯净状态', () => {
+  const p = page()
+  const faceEl = { style: { transform: 'rotateY(5deg)' } }
+  const big = p.ctx.document.getElementById('big')
+  big.append = () => { big.firstChild = faceEl }
+  big.querySelector = () => faceEl
+  big.getBoundingClientRect = () => ({ left: 290, top: 65, width: 380, height: 570 })
+  big.offsetWidth = 380
+  big.offsetHeight = 570
+  p.ctx.innerWidth = 960
+  p.ctx.innerHeight = 700
+  p.run(`face = () => ({ style: { transform: '' } }); current = null`)
+  p.ctx.openView({ key: 'c1', wide: false, have: 1 })
+  assert.equal(p.els.viewPct.textContent, '100%')
+  assert.equal(p.els.viewOut.disabled, true)
+  assert.equal(p.els.viewIn.disabled, false)
+  assert.equal(p.els.viewPrev.classList.contains('hidden'), true)
+  // 放大到 150%：清掉 3D 倾斜、启用缩小与复位按钮
+  p.els.viewIn.onclick()
+  assert.equal(p.els.viewPct.textContent, '150%')
+  assert.equal(p.els.view.classList.contains('zoomed'), true)
+  assert.equal(faceEl.style.transform, '')
+  assert.equal(p.els.viewOut.disabled, false)
+  // 开启纯净看图，再切到下一张卡：缩放重置回 100%，纯净看图保持开启
+  p.els.viewClean.onclick()
+  assert.equal(p.els.view.classList.contains('clean'), true)
+  p.run(`viewList = [{ key: 'c1', wide: false, have: 1 }, { key: 'c2', wide: true, have: 2 }]; viewIdx = 0; syncViewNav()`)
+  assert.equal(p.els.viewNext.classList.contains('hidden'), false)
+  p.els.viewNext.onclick()
+  assert.equal(p.run('viewIdx'), 1)
+  assert.equal(p.els.viewPct.textContent, '100%')
+  assert.equal(p.els.view.classList.contains('zoomed'), false)
+  assert.equal(p.els.view.classList.contains('clean'), true)
+})
