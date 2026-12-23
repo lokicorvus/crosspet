@@ -347,3 +347,12 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - 本项目有权授权的角色立绘、文字设定与提示词（`characters/`、`docs/prompts/`、`docs/images/`）：[CC BY-NC-SA 4.0](characters/LICENSE.md)。转载和改编须署名、**不得商用**；公开分享改编素材时按同一协议发布。社区既有设定及第三方作品的权利以各自来源为准。
 
 README 里的配图由 `python3 tools/readme_images.py` 按 App 的真实布局生成，顶部横幅和宣传图由 `python3 tools/promo_images.py` 生成。
+
+## Star 变化
+
+<a href="https://star-history.com/#lokicorvus/crosspet&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lokicorvus/crosspet&amp;type=Date&amp;theme=dark">
+    <img alt="CrossPet 的 star 数变化折线图" src="https://api.star-history.com/svg?repos=lokicorvus/crosspet&amp;type=Date" width="700">
+  </picture>
+</a>

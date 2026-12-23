@@ -122,3 +122,12 @@ Many of the character designs come from the Chinese fan community. The original 
 - **Character art, character writing and prompts:** [CC BY-NC-SA 4.0](characters/LICENSE.md). Credit is required and commercial use is not allowed.
 
 Product names and trademarks belong to their respective owners. If you're an original artist and have a concern about how your work is used, please open an issue.
+
+## Star history
+
+<a href="https://star-history.com/#lokicorvus/crosspet&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lokicorvus/crosspet&amp;type=Date&amp;theme=dark">
+    <img alt="Line chart of CrossPet stars over time" src="https://api.star-history.com/svg?repos=lokicorvus/crosspet&amp;type=Date" width="700">
+  </picture>
+</a>
