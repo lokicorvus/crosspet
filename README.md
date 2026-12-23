@@ -1,5 +1,7 @@
 # CrossPet · 跨 AI 桌宠
 
+**中文** | [English](README.en.md)
+
 ![CrossPet 跨 AI 桌宠：Claude、GPT、DeepSeek、Gemini 四个角色](docs/images/cover.webp)
 
 [![最新版本](https://img.shields.io/github/v/release/lokicorvus/crosspet?label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC)](https://github.com/lokicorvus/crosspet/releases/latest)
@@ -76,7 +78,7 @@ CC GUI 在「设置… → 接入 AI」里点击「CC GUI → 接入」，完全
 
 Grok Build（xAI 的命令行编程工具）运行 `python3 tools/integrate.py install grok` 接入，写的是它自己的 `~/.grok/hooks/crosspet.json`；在一个文件夹里第一次用时，要先在 Grok 里用 `/hooks-trust` 信任这个文件夹，钩子才会跑。Grok Build 也会读 Claude Code 的钩子：只接了 Claude 钩子的话，Grok 干活时由 Grok 来演，不会算到 Claude 头上；两边都接了，Claude 那份会自动跳过，不会演两遍。Grok 和 Cursor 的额度都只能拿登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。
 
-DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型，ZCode、Qwen Code、Qoder、Kimi Code、TRAE、MiniMax Code 由自家角色来演（比如 ZCode 是 GLM），别的默认由当前角色来演。可以在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。「等你回答」目前认 Claude Code、DeepSeek Harness、ZCode、Hermes Agent 和 OpenCode：Codex 提问时不触发钩子，Antigravity 没有提问的信号。
+DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型，ZCode、Qwen Code、Qoder、Kimi Code、TRAE、MiniMax Code 由自家角色来演（比如 ZCode 是 GLM），别的默认由当前角色来演。可以在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。
 
 「等你回答」和选择提示音依赖 AI 发来的提问或授权事件。Claude Code、DeepSeek Harness、ZCode、Hermes Agent、OpenCode 等支持。Codex 通过钩子发出选项时也能提醒，异步提问后会继续干活。普通聊天里的问句和没有上报的弹窗不会触发提示。
 
@@ -319,6 +321,7 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **GLM 娘（黑狐狸女仆）**：形象出自 B 站 **ZipZipPipe**；「心机涨价狐」的性格和专属动作是 CrossPet 在此基础上的二创，取自社区对智谱的印象。
 - **千问娘（国风千金）**：形象出自 B 站 **ZipZipPipe**；「温柔大方的千金」的性格和专属动作（请喝奶茶、分礼盒、掏金卡）是 CrossPet 在此基础上的二创。
 - **Grok 娘（哥特小恶魔女王）**：形象出自 B 站 **ZipZipPipe**；「爱查证、爱抬杠的小恶魔」的性格和专属动作（查证、怼老板、举奖杯）是 CrossPet 在此基础上的二创。
+- **Kimi 娘（月亮音乐小女仆）**：形象出自 B 站 **ZipZipPipe**；「拉小提琴的音乐少女」的性格和专属动作是 CrossPet 在此基础上的二创。
 - **豆包娘（抱头套的生活小帮手）**：形象出自 B 站 **ZipZipPipe**；「嘴甜认错快的生活小帮手」的性格和专属动作（抱头套、戴头套躲起来、派小豆包）是 CrossPet 在此基础上的二创，取自社区对豆包的印象。
 - **MiniMax 娘（片场小导演）**：形象出自 B 站 **ZipZipPipe** 的设定稿；Q 版造型、「点子多的片场小导演」的性格和专属动作（海螺听声、打板、喊卡、拉帽檐）是 CrossPet 在此基础上的二创。
 - **Gemini 娘**、**Claude 娘**：参考社区流行的 AI 娘设定（如 [ai-school-op](https://github.com/lshhhhhhh/ai-school-op)、[openpet-ai-girls](https://github.com/AwesomeHou/openpet-ai-girls)）。
@@ -344,3 +347,12 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - 本项目有权授权的角色立绘、文字设定与提示词（`characters/`、`docs/prompts/`、`docs/images/`）：[CC BY-NC-SA 4.0](characters/LICENSE.md)。转载和改编须署名、**不得商用**；公开分享改编素材时按同一协议发布。社区既有设定及第三方作品的权利以各自来源为准。
 
 README 里的配图由 `python3 tools/readme_images.py` 按 App 的真实布局生成，顶部横幅和宣传图由 `python3 tools/promo_images.py` 生成。
+
+## Star 变化
+
+<a href="https://star-history.com/#lokicorvus/crosspet&amp;Date">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=lokicorvus/crosspet&amp;type=Date&amp;theme=dark">
+    <img alt="CrossPet 的 star 数变化折线图" src="https://api.star-history.com/svg?repos=lokicorvus/crosspet&amp;type=Date" width="700">
+  </picture>
+</a>
