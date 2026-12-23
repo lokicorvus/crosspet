@@ -22,6 +22,8 @@ BG_MIN = int(os.environ.get("BG_MIN", 215))
 BG_SPREAD = int(os.environ.get("BG_SPREAD", 28))
 # 配合严格的 BG_MIN / BG_SPREAD 用：先只抠很白的底（保住没描边的白花边、白围裙），再把紧贴着底、几像素以内的浅色光晕也去掉
 BG_HALO = int(os.environ.get("BG_HALO", 0))
+# 人物占画面多高：呆毛塌下来的动作（摸头）裁完比站姿矮，拉到同样高人就变大了。写 0.9 就缩到九成、上面留空
+FIGURE_SCALE = float(os.environ.get("FIGURE_SCALE", 1))
 
 
 def background_mask(im: Image.Image) -> Image.Image:
@@ -230,6 +232,10 @@ def prepare(src: str, character: str, name: str) -> Path:
         im = hairgap.clean(im)[0]
     else:
         print("  没有 isnet-anime 模型，跳过抠头发缝（见 tools/hairgap.py）")
+    if FIGURE_SCALE != 1:
+        small = im.resize((round(im.width * FIGURE_SCALE), round(TARGET_H * FIGURE_SCALE)), Image.LANCZOS)
+        im = Image.new("RGBA", (small.width, TARGET_H), (0, 0, 0, 0))
+        im.paste(small, (0, TARGET_H - small.height))
     im.save(out, "WEBP", quality=92, method=6)
     return out
 
