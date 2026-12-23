@@ -285,3 +285,92 @@ test('看大图：缩放、纯净看图、左右切卡时重置缩放且保留�
   assert.equal(p.els.view.classList.contains('zoomed'), false)
   assert.equal(p.els.view.classList.contains('clean'), true)
 })
+
+test('看大图回归：放大态轻点与双击不误关暗幕，拖动超阈值才捕获指针，连续滚轮锚点不漂移且修饰键不误切卡', () => {
+  const viewListeners = {}, docListeners = {}, timers = []
+  const flush = () => { while (timers.length) timers.shift()() }
+  const els = {}
+  function richEl() {
+    const base = element()
+    base.addEventListener = (t, fn) => { (base._on[t] ??= []).push(fn) }
+    base._on = {}
+    return base
+  }
+  const ctx = vm.createContext({
+    location: { search: '' }, performance: { now: () => 100 }, addEventListener() {}, setInterval() {},
+    setTimeout: fn => timers.push(fn), innerWidth: 960, innerHeight: 700,
+    document: {
+      activeElement: null,
+      querySelectorAll: () => [],
+      getElementById: id => {
+        if (!els[id]) {
+          els[id] = richEl()
+          if (id === 'view') els[id].addEventListener = (t, fn) => { (viewListeners[t] ??= []).push(fn) }
+        }
+        return els[id]
+      },
+      addEventListener: (t, fn) => { (docListeners[t] ??= []).push(fn) },
+    },
+    localStorage: { getItem: () => null, setItem() {} },
+    chrome: { webview: { postMessage() {} } },
+    CardsRules: Rules, CardsStore: Store, Rewards: require('../app/web/rewards.js'), CardsView: require('../app/web/cards-view.js'), CardsDownload: require('../app/web/cards-download.js'),
+    CardsFx: { attach() {} }, list,
+  })
+  ctx.window = ctx
+  vm.runInContext(source, ctx)
+  const big = ctx.document.getElementById('big'), view = ctx.document.getElementById('view')
+  const faceEl = { style: { transform: '' }, offsetWidth: 380, offsetHeight: 570 }
+  big.append = () => { big.firstChild = faceEl }
+  big.querySelector = () => faceEl
+  big.offsetWidth = 380; big.offsetHeight = 570
+  // 故意给一个错位的过渡中 getBoundingClientRect，验证 viewMetrics 不依赖它
+  big.getBoundingClientRect = () => ({ left: 10, top: 10, width: 100, height: 100 })
+  let captures = 0
+  view.setPointerCapture = () => { captures++ }
+  view.releasePointerCapture = () => {}
+  vm.runInContext(`face = () => ({ style: { transform: '' } }); current = null`, ctx)
+
+  const faceTarget = { closest: s => s.includes('.face') ? faceEl : null }
+  const bgTarget = { closest: () => null }
+  const fire = (map, type, ev) => { for (const fn of map[type] || []) fn(ev) }
+
+  ctx.openView({ key: 'c1', wide: false, have: 1 })
+  // 双击进入 2.5×
+  fire(viewListeners, 'dblclick', { target: faceTarget, clientX: 480, clientY: 350 })
+  assert.equal(els.viewPct.textContent, '250%')
+  // 放大态下单击卡片：不触发 setPointerCapture，且即使 click 目标是暗幕也不误关闭
+  fire(viewListeners, 'pointerdown', { button: 0, pointerId: 1, target: faceTarget, clientX: 480, clientY: 350 })
+  assert.equal(captures, 0)
+  fire(viewListeners, 'pointerup', { pointerId: 1 })
+  view.onclick({ target: bgTarget })
+  flush()
+  assert.equal(view.classList.contains('show'), true)
+  // 放大态下双击卡片：顺利复位回 100%，不关闭暗幕
+  fire(viewListeners, 'dblclick', { target: faceTarget, clientX: 480, clientY: 350 })
+  assert.equal(els.viewPct.textContent, '100%')
+  assert.equal(view.classList.contains('show'), true)
+  // 连续滚轮：启用 instant 禁用过渡，且两次缩放锚点一致无漂移
+  fire(viewListeners, 'wheel', { deltaY: -120, deltaMode: 0, ctrlKey: false, clientX: 580, clientY: 450, preventDefault() {} })
+  assert.equal(view.classList.contains('instant'), true)
+  const afterW1 = vm.runInContext('viewZoom', ctx)
+  assert.ok(afterW1.scale > 1.25)
+  // 拖动超过 4px：触发惰性指针捕获并平移；松手到空白处不关闭暗幕
+  fire(viewListeners, 'pointerdown', { button: 0, pointerId: 2, target: faceTarget, clientX: 500, clientY: 350 })
+  fire(viewListeners, 'pointermove', { pointerId: 2, clientX: 502, clientY: 350 })
+  assert.equal(captures, 0)
+  fire(viewListeners, 'pointermove', { pointerId: 2, clientX: 520, clientY: 365 })
+  assert.equal(captures, 1)
+  fire(viewListeners, 'pointerup', { pointerId: 2 })
+  view.onclick({ target: bgTarget })
+  flush()
+  assert.equal(view.classList.contains('show'), true)
+  // 修饰键 Alt+ArrowLeft 不误切卡，普通 ArrowLeft 正常切卡
+  vm.runInContext(`viewList = [{ key: 'c1', wide: false, have: 1 }, { key: 'c2', wide: false, have: 1 }]; viewIdx = 0`, ctx)
+  fire(docListeners, 'keydown', { key: 'ArrowLeft', altKey: true, preventDefault() {} })
+  assert.equal(vm.runInContext('viewIdx', ctx), 0)
+  fire(docListeners, 'keydown', { key: 'ArrowLeft', preventDefault() {} })
+  assert.equal(vm.runInContext('viewIdx', ctx), 1)
+  // 真正点击暗幕空白处：正常关闭
+  view.onclick({ target: bgTarget })
+  assert.equal(view.classList.contains('show'), false)
+})

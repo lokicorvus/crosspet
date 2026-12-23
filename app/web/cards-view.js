@@ -150,8 +150,18 @@
     return s
   }
 
+  // 滚轮与触控板双指捏合（ctrlKey）统一按像素折算，兼容按行/按页滚动的鼠标驱动
+  function wheelZoom(scale, deltaY, deltaMode = 0, ctrlKey = false) {
+    const s = clamp(Number(scale) || ZOOM_MIN, ZOOM_MIN, ZOOM_MAX)
+    const raw = Number(deltaY) || 0
+    if (!raw) return s
+    const px = clamp(deltaMode === 1 ? raw * 32 : deltaMode === 2 ? raw * 300 : raw, -180, 180)
+    const rate = ctrlKey ? 0.01 : 0.0022
+    return s * Math.exp(-px * rate)
+  }
+
   const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge, slipStart, slipClick,
-    ZOOM_MIN, ZOOM_MAX, ZOOM_DBL, clampPan, zoomAt, panBy, stepZoom }
+    ZOOM_MIN, ZOOM_MAX, ZOOM_DBL, clampPan, zoomAt, panBy, stepZoom, wheelZoom }
   root.CardsView = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

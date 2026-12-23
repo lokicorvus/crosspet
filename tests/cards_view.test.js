@@ -156,3 +156,17 @@ test('大图缩放：panBy 与 stepZoom 档位切换', () => {
   assert.equal(V.stepZoom(2.5, -1), 2)
   assert.equal(V.stepZoom(1, -1), 1)
 })
+
+test('大图缩放：wheelZoom 归一化按行/按页滚动并提高触控板捏合灵敏度', () => {
+  assert.equal(V.wheelZoom(1.5, 0, 0, false), 1.5)
+  // 按行滚动（deltaMode=1，-3 行 = -96px）应有明显放大而非几乎不动
+  const byLine = V.wheelZoom(1, -3, 1, false)
+  assert.ok(byLine > 1.2 && byLine < 1.3, `expected ~1.235, got ${byLine}`)
+  // 按页滚动（deltaMode=2）同样受单次上限保护
+  const byPage = V.wheelZoom(1, -1, 2, false)
+  assert.ok(byPage > 1.4 && byPage < 1.55, `expected ~1.486, got ${byPage}`)
+  // 触控板双指捏合（ctrlKey=true）小幅度 deltaY 灵敏度高于普通滚轮
+  const pinch = V.wheelZoom(1, -10, 0, true)
+  const normal = V.wheelZoom(1, -10, 0, false)
+  assert.ok(pinch > normal + 0.05)
+})

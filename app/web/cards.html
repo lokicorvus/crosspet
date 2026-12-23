@@ -144,10 +144,10 @@ body { background: none; }   /* 不然会盖住 #desk */
 /* 暗幕：看大图、开包 */
 .veil { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(12, 10, 14, .82); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .veil.show { opacity: 1; pointer-events: auto; }
-#view { overflow: hidden; user-select: none; -webkit-user-select: none; }
+#view { overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; }
 #view .big { height: min(82vh, 760px); perspective: 900px; transform-origin: center center; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
-#view .big.wide { height: auto; width: min(86vw, 1100px); }
-#view.panning .big { transition: none; }
+#view .big.wide { height: auto; width: min(86vw, calc(82vh * 1.5), 1100px); }
+#view.panning .big, #view.instant .big { transition: none; }
 #view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; cursor: zoom-in; touch-action: none; }
 #view .face > img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
 #view.zoomed .face { cursor: grab; }
@@ -167,6 +167,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 #viewBar .vsep { width: 1px; height: 14px; margin: 0 2px; background: var(--line); }
 #view .vnav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 2; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: rgba(16, 14, 20, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 #view .vnav:hover { background: var(--hover); border-color: var(--accent); }
+#view .vnav:active { transform: translateY(-50%) scale(.96); }
 #viewPrev { left: 18px; }
 #viewNext { right: 18px; }
 /* 开包：卡背一张张摊开，点一张翻一张 */
@@ -294,7 +295,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 </section>
 <div class="card empty hidden" id="empty">还没有卡包</div>
 
-<div class="veil" id="view" role="dialog" aria-label="看大图">
+<div class="veil" id="view" role="dialog" aria-label="看大图" tabindex="-1">
   <div class="big" id="big"></div>
   <button type="button" class="vnav hidden" id="viewPrev" aria-label="上一张">‹</button>
   <button type="button" class="vnav hidden" id="viewNext" aria-label="下一张">›</button>
@@ -1362,24 +1363,25 @@ async function reveal(slot, card) {
 // ---- 看大图：1× 跟着鼠标倾斜，放大后支持滚轮/双击/按钮缩放、拖拽平移、纯净看图与左右切卡 ----
 let viewZoom = { scale: 1, x: 0, y: 0 }
 let viewList = [], viewIdx = -1, viewClean = false
-let viewDrag = null, viewSuppressClose = false
+let viewDrag = null, viewSuppressClose = false, viewDownOnFace = false
+let viewGestureStart = 1, viewOpener = null
 
 function viewMetrics() {
   const big = $('big'), view = $('view')
-  const r = big.getBoundingClientRect ? big.getBoundingClientRect() : { left: 0, top: 0, width: 0, height: 0 }
+  const box = big.querySelector?.('.face') || big
   const viewW = window.innerWidth || view.clientWidth || 960
   const viewH = window.innerHeight || view.clientHeight || 700
-  const boxW = big.offsetWidth || (viewZoom.scale ? r.width / viewZoom.scale : 0)
-  const boxH = big.offsetHeight || (viewZoom.scale ? r.height / viewZoom.scale : 0)
-  const cx = r.width ? r.left + r.width / 2 - viewZoom.x : viewW / 2
-  const cy = r.height ? r.top + r.height / 2 - viewZoom.y : viewH / 2
-  return { boxW, boxH, viewW, viewH, cx, cy }
+  const boxW = box.offsetWidth || big.offsetWidth || 0
+  const boxH = box.offsetHeight || big.offsetHeight || 0
+  // #view 内除 #big 外全部为 position: fixed 脱流元素，1× 中心恒为视口正中，避免过渡动画中读 getBoundingClientRect 漂移
+  return { boxW, boxH, viewW, viewH, cx: viewW / 2, cy: viewH / 2 }
 }
 
-function applyViewZoom(next) {
+function applyViewZoom(next, instant = false) {
   viewZoom = next || { scale: CardsView.ZOOM_MIN, x: 0, y: 0 }
   const zoomed = viewZoom.scale > CardsView.ZOOM_MIN + 0.001
   const big = $('big'), view = $('view')
+  view.classList.toggle('instant', !!instant)
   big.style.transform = zoomed ? `translate3d(${viewZoom.x}px, ${viewZoom.y}px, 0) scale(${viewZoom.scale})` : ''
   view.classList.toggle('zoomed', zoomed)
   const f = big.querySelector?.('.face')
@@ -1402,9 +1404,9 @@ function syncViewNav() {
   $('viewNext').classList.toggle('hidden', !multi)
 }
 
-function zoomViewTo(nextScale, cursorX, cursorY) {
+function zoomViewTo(nextScale, cursorX, cursorY, instant = false) {
   const m = viewMetrics()
-  applyViewZoom(CardsView.zoomAt(viewZoom, nextScale, cursorX ?? m.cx, cursorY ?? m.cy, m.cx, m.cy, m.boxW, m.boxH, m.viewW, m.viewH))
+  applyViewZoom(CardsView.zoomAt(viewZoom, nextScale, cursorX ?? m.cx, cursorY ?? m.cy, m.cx, m.cy, m.boxW, m.boxH, m.viewW, m.viewH), instant)
 }
 
 function showViewCard(c) {
@@ -1415,18 +1417,24 @@ function showViewCard(c) {
   big.append(f)
   viewDrag = null
   viewSuppressClose = false
-  $('view').classList.remove('panning')
-  applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 })
+  viewDownOnFace = false
+  $('view').classList.remove('panning', 'instant')
+  applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }, true)
   syncViewClean()
   syncViewNav()
 }
 
 function openView(c) {
+  if (!$('view').classList.contains('show')) {
+    const active = document.activeElement
+    viewOpener = active && !active.closest?.('#view') ? active : null
+  }
   viewList = current ? CardsView.album(current.m, state, filter).filter(x => x.have) : [c]
   viewIdx = viewList.findIndex(x => x.key === c.key)
   if (viewIdx < 0) { viewList = [c]; viewIdx = 0 }
   showViewCard(c)
   $('view').classList.add('show')
+  $('view').focus?.({ preventScroll: true })
 }
 
 function stepViewCard(delta) {
@@ -1436,10 +1444,15 @@ function stepViewCard(delta) {
 }
 
 function closeView() {
+  if (viewDrag?.captured) { try { $('view').releasePointerCapture?.(viewDrag.id) } catch {} }
   viewDrag = null
   viewSuppressClose = false
-  $('view').classList.remove('panning', 'zoomed')
-  dismiss($('view'), $('big'), () => { $('big').replaceChildren(); applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }) })
+  viewDownOnFace = false
+  $('view').classList.remove('panning', 'zoomed', 'instant')
+  const opener = viewOpener
+  viewOpener = null
+  dismiss($('view'), $('big'), () => { $('big').replaceChildren(); applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }, true) })
+  opener?.focus?.({ preventScroll: true })
 }
 
 $('viewOut').onclick = () => zoomViewTo(CardsView.stepZoom(viewZoom.scale, -1))
@@ -1450,46 +1463,69 @@ $('viewPrev').onclick = () => stepViewCard(-1)
 $('viewNext').onclick = () => stepViewCard(1)
 
 $('view').onclick = e => {
+  const fromFace = viewDownOnFace
+  viewDownOnFace = false
   if (viewSuppressClose) { viewSuppressClose = false; return }
-  if (!e.target.closest?.('.face, #viewBar, .vnav')) closeView()
+  if (fromFace || e.target.closest?.('.face, #viewBar, .vnav')) return
+  closeView()
 }
 $('view').addEventListener('wheel', e => {
   if (!$('view').classList.contains('show')) return
   e.preventDefault()
-  const dy = Math.max(-180, Math.min(180, e.deltaY || 0))
-  if (!dy) return
-  zoomViewTo(viewZoom.scale * Math.exp(-dy * 0.0022), e.clientX, e.clientY)
+  const next = CardsView.wheelZoom(viewZoom.scale, e.deltaY, e.deltaMode, e.ctrlKey)
+  if (next === viewZoom.scale) return
+  zoomViewTo(next, e.clientX, e.clientY, true)
 }, { passive: false })
+// macOS WKWebView 双指捏合：拦截整页缩放并直接缩放卡片
+$('view').addEventListener('gesturestart', e => {
+  if (!$('view').classList.contains('show')) return
+  e.preventDefault()
+  viewGestureStart = viewZoom.scale
+})
+$('view').addEventListener('gesturechange', e => {
+  if (!$('view').classList.contains('show')) return
+  e.preventDefault()
+  if (typeof e.scale === 'number' && e.scale > 0) zoomViewTo(viewGestureStart * e.scale, e.clientX, e.clientY, true)
+})
 $('view').addEventListener('dblclick', e => {
-  if (!e.target.closest?.('.face')) return
+  if (!$('view').classList.contains('show') || !e.target.closest?.('.face')) return
   if (viewZoom.scale > CardsView.ZOOM_MIN + 0.05) applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 })
   else zoomViewTo(CardsView.ZOOM_DBL, e.clientX, e.clientY)
 })
+// 惰性指针捕获：仅在真正拖动超过 4px 后才对 #view 调用 setPointerCapture，
+// 避免单击 / 双击放大态卡片时 click 目标被重定向到 #view 而误关闭大图
 $('view').addEventListener('pointerdown', e => {
-  if (e.button !== 0 || viewZoom.scale <= CardsView.ZOOM_MIN + 0.001 || !e.target.closest?.('.face')) return
-  e.preventDefault()
-  viewDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: 0 }
-  $('view').classList.add('panning')
-  try { $('view').setPointerCapture?.(e.pointerId) } catch {}
+  if (!$('view').classList.contains('show') || e.button !== 0) return
+  const onFace = !!e.target.closest?.('.face')
+  viewDownOnFace = onFace
+  if (!onFace || viewZoom.scale <= CardsView.ZOOM_MIN + 0.001) return
+  viewDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, captured: false }
 })
 $('view').addEventListener('pointermove', e => {
   if (!viewDrag || e.pointerId !== viewDrag.id) return
+  if (!viewDrag.captured) {
+    if (Math.hypot(e.clientX - viewDrag.startX, e.clientY - viewDrag.startY) <= 4) return
+    viewDrag.captured = true
+    $('view').classList.add('panning')
+    try { $('view').setPointerCapture?.(e.pointerId) } catch {}
+  }
   const dx = e.clientX - viewDrag.x, dy = e.clientY - viewDrag.y
   viewDrag.x = e.clientX
   viewDrag.y = e.clientY
-  viewDrag.moved += Math.hypot(dx, dy)
   const m = viewMetrics()
-  applyViewZoom(CardsView.panBy(viewZoom, dx, dy, m.boxW, m.boxH, m.viewW, m.viewH))
+  applyViewZoom(CardsView.panBy(viewZoom, dx, dy, m.boxW, m.boxH, m.viewW, m.viewH), true)
 })
 function endViewDrag(e) {
-  if (!viewDrag || (e && e.pointerId !== undefined && e.pointerId !== viewDrag.id)) return
-  if (viewDrag.moved > 4) {
-    viewSuppressClose = true
-    setTimeout(() => { viewSuppressClose = false }, 0)
+  if (viewDrag && (!e || e.pointerId === undefined || e.pointerId === viewDrag.id)) {
+    if (viewDrag.captured) {
+      viewSuppressClose = true
+      setTimeout(() => { viewSuppressClose = false }, 0)
+      try { $('view').releasePointerCapture?.(viewDrag.id) } catch {}
+    }
+    viewDrag = null
+    $('view').classList.remove('panning')
   }
-  try { $('view').releasePointerCapture?.(viewDrag.id) } catch {}
-  viewDrag = null
-  $('view').classList.remove('panning')
+  if (viewDownOnFace) setTimeout(() => { viewDownOnFace = false }, 0)
 }
 $('view').addEventListener('pointerup', endViewDrag)
 $('view').addEventListener('pointercancel', endViewDrag)
@@ -1509,16 +1545,24 @@ $('view').addEventListener('mouseleave', () => {
 addEventListener('resize', () => {
   if (!$('view').classList.contains('show') || viewZoom.scale <= CardsView.ZOOM_MIN + 0.001) return
   const m = viewMetrics()
-  applyViewZoom(CardsView.panBy(viewZoom, 0, 0, m.boxW, m.boxH, m.viewW, m.viewH))
+  applyViewZoom(CardsView.panBy(viewZoom, 0, 0, m.boxW, m.boxH, m.viewW, m.viewH), true)
 })
 document.addEventListener('keydown', e => {
   if (!$('view').classList.contains('show')) return
   if (e.key === 'Escape') { closeView(); return }
-  if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomViewTo(CardsView.stepZoom(viewZoom.scale, 1)); return }
-  if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomViewTo(CardsView.stepZoom(viewZoom.scale, -1)); return }
-  if (e.key === '0') { e.preventDefault(); applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }); return }
-  if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewCard(-1); return }
-  if (e.key === 'ArrowRight') { e.preventDefault(); stepViewCard(1) }
+  if (!e.altKey) {
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomViewTo(CardsView.stepZoom(viewZoom.scale, 1)); return }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomViewTo(CardsView.stepZoom(viewZoom.scale, -1)); return }
+    if (e.key === '0') { e.preventDefault(); applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }); return }
+  }
+  if (!(e.altKey || e.ctrlKey || e.metaKey)) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewCard(-1); return }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepViewCard(1); return }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault(); return
+    }
+    if (e.key === ' ' && !document.activeElement?.closest?.('#viewBar, .vnav')) e.preventDefault()
+  }
 })
 // Windows：选图片的窗口关掉后，键盘焦点可能留在外壳上，网页收不到按键。请外壳把焦点交回来
 for (const t of ['change', 'cancel']) $('submissionFile').addEventListener(t, () => post({ cardsFocus: true }))
