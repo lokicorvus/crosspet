@@ -505,6 +505,7 @@ globalThis.EN =
 "毛衣": "Sweater",
 "睡衣": "Pajamas",
 "冬装": "Winter",
+"贺岁冬装": "Festive Winter",
 "女仆装": "Maid",
 "魔术师": "Magician",
 "群星": "Stargazer",
