@@ -373,6 +373,7 @@ class AppAndCompanionV143Tests(unittest.TestCase):
         inst.hidden_for_fullscreen = False
         inst.egg_allowed = True
         inst.page_gathering = False
+        inst.gather_label = ""
         inst.companions = {}
         inst.leaving_companions = []
         inst.settings_win = None
