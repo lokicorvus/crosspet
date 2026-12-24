@@ -28,7 +28,7 @@ Palette: festive crimson red, warm cream white, antique gold, and Gemini's signa
 - edge_left_peek: Leaning out further from the LEFT border like a curious cat in her crimson fur-trimmed capelet, ears perked straight forward, head tilted, one paw-hand raised from the fur-trimmed sleeve as if about to bat at the cursor, playful ":3" mouth, golden frog-button tassels swaying and fluffy tail curled up.
 - edge_right: Same as edge_left but she is hiding beyond the RIGHT border and peeking in toward the left: the right border cuts through her body, the near paw-hand gripping the right border with white fur cuffs visible. Same festive capelet, expression, and curling tail.
 - edge_right_peek: Leaning out further from the RIGHT border like a curious cat in her crimson fur-trimmed capelet, ears perked straight forward, head tilted, one paw-hand raised from the fur-trimmed sleeve as if about to bat at the cursor, playful ":3" mouth, golden frog-button tassels swaying and fluffy tail curled up.
-- idle-3: Sitting with legs crossed in a folding camp chair, holding a single warm mug. Beside her a lantern and a steaming kettle on a blue-flame camping stove.
+- idle-3: Sitting with legs crossed in a folding camp chair, holding a single warm mug. Steam rises from the mug beside a glowing camping lantern on a folding table.
 - hum: Eyes closed, sitting and holding her warm drink with both hands.
 - greet_night: Dozing off with her head resting on a large travel backpack, no floating letters.
 - forgiven: Enjoying a skewer of dango with eyes closed, rosy cheeks.
