@@ -3688,21 +3688,25 @@ class CrossPetApp:
             return None
 
     def _cloud_sync_connected(self) -> bool:
-        st = self.cloud_sync_state.data
-        gid = st.get("gistId")
-        return bool(self.cloud_sync_tokens.read()) and isinstance(gid, str) and bool(gid.strip())
+        st_obj = getattr(self, "cloud_sync_state", None)
+        tok_obj = getattr(self, "cloud_sync_tokens", None)
+        if st_obj is None or tok_obj is None:
+            return False
+        gid = st_obj.data.get("gistId")
+        return bool(tok_obj.read()) and isinstance(gid, str) and bool(gid.strip())
 
     def cloud_sync_status(self) -> dict[str, Any]:
-        st = self.cloud_sync_state.data
+        st_obj = getattr(self, "cloud_sync_state", None)
+        st = st_obj.data if st_obj is not None else {}
         return {
             "connected": self._cloud_sync_connected(),
             "gistId": st.get("gistId"),
             "lastSyncAt": st.get("lastSyncAt"),
             "syncSettings": bool(st.get("syncSettings", False)),
-            "syncing": bool(self.cloud_sync_running),
-            "error": self.cloud_sync_error,
-            "message": self.cloud_sync_message,
-            "preview": self.cloud_sync_preview,
+            "syncing": bool(getattr(self, "cloud_sync_running", False)),
+            "error": getattr(self, "cloud_sync_error", None),
+            "message": getattr(self, "cloud_sync_message", None),
+            "preview": getattr(self, "cloud_sync_preview", None),
         }
 
     def _init_cloud_sync_timers(self) -> None:
