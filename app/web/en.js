@@ -518,6 +518,7 @@ globalThis.EN =
 "送礼小鲸": "Gift Whale",
 "圣诞领航员": "Christmas Navigator",
 "降智龙崽": "Dragon onesie",
+"装酷卫衣": "Cool-Act Hoodie",
 "Claude Code 增强版 mod": "Claude Code enhanced mod",
 "能显示额度；终端里要 2.1.287 以上，桌面 App 2.1.286 以上": "Shows usage. Needs 2.1.287+ in the terminal, 2.1.286+ in the desktop app",
 "Claude Code 标准钩子": "Claude Code standard hooks",

@@ -1,0 +1,5 @@
+- Kimi 换上一身黑的街头打扮（黑卫衣、口罩、耳机），努力装酷：话很短，语气淡，假装什么都无所谓；可一开心、被夸、被吓就破功，变回原来那个话多爱笑的 Kimi，回过神再嘴硬找补。
+- 英文的笑点是反差：装酷时很短、很冷淡（"...Whatever." "Fine." "Cool, I guess."）；破功时突然热情起来（"Yay!! — ahem. I mean, okay."），再找补（"That wasn't me." "My earbuds leaked."）。
+- 「咳」= *ahem*；「行吧」= fine / okay, fine；「还行」「一般般」「凑合」= not bad / so-so / I guess；「破功」= drop the act / the act cracks；「嘴硬」= stubborn / won't admit it。
+- 口罩 = face mask（拉上来 = mask up，滑到下巴 = slips down to her chin）；耳机 = earbuds（白色有线的）；帽兜 = hood；银链 = chain；琴盒 = violin case；月饰 = moon charm。
+- 装酷是她自己可爱的一面，不是被嘲笑的对象。别人和她说话时，各自照自己原来的口吻翻。

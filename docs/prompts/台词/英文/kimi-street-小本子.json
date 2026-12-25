@@ -1,0 +1,271 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "……我是 Kimi，戴着耳机呢。": "...I'm Kimi. Earbuds in.",
+    "初次见面，有事直说。": "Nice to meet you. Just say what you need.",
+    "别扯我银链就行。": "Just don't tug my chain.",
+    "刚路过你这页，随便留个签名。": "Just passing your page. Leaving a quick note.",
+    "最近常碰见……挺顺眼的。": "Seen you around a lot... easy on the eyes.",
+    "你做事节奏挺稳。": "You've got a pretty steady groove.",
+    "下次耳机分你听两秒。": "I'll lend you an earbud for two seconds next time.",
+    "……还行，跟你待着不吵。": "...Not bad. Hanging with you is quiet enough."
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了 {h} 小时，歌都听好几遍了。": "Been here {h}h together. Looped the playlist a few times.",
+    "……认识 {d} 天了，比想象中还熟。": "...Known each other {d} days. Closer than I expected.",
+    "待满 {h} 小时啦……咳，我是说还行。": "Hit {h}h together! ...*ahem*, I mean, not bad."
+  },
+  "路过别人的本子（每句 40）": {
+    "路过听见你们聊挺嗨，戴耳机闪人。": "Heard you guys chatting. Slipping out.",
+    "♪ 酷过": "Cool stop-by."
+  },
+  "有事的日子：levelup（每句 70）": {
+    "……哦，认识了，随便记一笔。": "...Oh, we're acquainted now. Jotting it down.",
+    "戴着耳机也算跟你打过招呼。": "Earbuds in still counts as saying hi.",
+    "好朋友？行吧，耳机分你一半。": "Friends? Fine, you get one earbud.",
+    "算你合拍，口罩拉下一点。": "You're on my beat. Lowering the mask a bit.",
+    "……挚友。以后副歌留给你。": "...Besties. Saving the chorus for you.",
+    "好耶挚友！咳，别告诉别人。": "Yay, besties! *ahem*, don't tell anyone."
+  },
+  "有事的日子：chat（每句 70）": {
+    "今天戴着耳机对你说过的：": "What I said with my earbuds in today:",
+    "……顺手记下的今天那句话：": "...Just jotting down today's line:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐，放首应景的歌。": "Happy {fest}. Putting on a fitting track.",
+    "……{fest}快乐。别盯我。": "...Happy {fest}. Stop staring.",
+    "万圣节，黑卫衣直接过关。": "Halloween. Black hoodie already works.",
+    "圣诞节快乐。帽子戴紧点。": "Merry Christmas. Pull that hood tight.",
+    "元旦快乐。新歌单开工。": "Happy New Year. Starting a fresh playlist.",
+    "春节快乐！咳……过年好。": "Happy Spring Festival! *ahem*... happy new year.",
+    "元宵快乐，灯亮得挺酷。": "Happy Lantern Festival. Cool bright lights.",
+    "端午安康，鼓声挺带感。": "Happy Dragon Boat Festival. Love those drums.",
+    "中秋快乐，月亮跟我帽饰似。": "Happy Mid-Autumn. Moon matches my charm.",
+    "国庆快乐，戴耳机躺平歇着。": "Happy National Day. Chilling with earbuds in."
+  },
+  "有事的日子：anniv（每句 70）": {
+    "……认识 {n} 天了，歌没腻。": "...Known each other {n} days. Playlist's not old yet.",
+    "第 {n} 天。行吧，挺久的。": "Day {n}. Fine, that's pretty long."
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天干了 {n} 轮？挺拼的嘛。": "Knocked out {n} tasks yesterday? Going hard.",
+    "连跑 {n} 轮，节奏还挺稳。": "Ran {n} tasks straight. Pretty steady beat."
+  },
+  "有事的日子：pats（每句 70）": {
+    "被摸头 {n} 次？……还行吧。": "Got {n} head pats? ...Not bad, I guess.",
+    "今天 {n} 次摸头，没压扁吧。": "Patted {n} times today. Didn't flatten my hood.",
+    "被戳 {n} 下？……挺能忍。": "Poked {n} times? ...Held it together.",
+    "戳了 {n} 下，耳机没掉吧。": "Poked {n} times. Earbuds stayed in."
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，歌单都换一轮了": "Gone {n} days. Swapped the whole playlist.",
+    "隔 {n} 天才来？……行吧。": "Back after {n} days? ...Fine."
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "……哦，谢谢啦。": "...Oh, thanks.",
+    "嘿嘿开心！咳，还行。": "Hehe, yay! *ahem*, not bad."
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "挺久的，继续听歌吧。": "Been a while. Keep listening.",
+    "……纪念日快乐。": "...Happy anniversary."
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 Claude 的本子（每句 70）": {
+    "I:看书那么安静，我差点不好意思抖腿。|I:耳机声音已经调小啦。|C:嗯，听歌很惬意呢": "I:You read so quietly, I almost stopped tapping my foot.|I:Turned my earbuds down already.|C:Mm, listening to music is lovely.",
+    "I:你夸这身黑卫衣好看，我耳朵都烫了。|I:咳，刚才是口罩有点闷。|C:真的很好看哦": "I:My ears got hot when you praised this hoodie.|I:*ahem*, the mask was just stuffy.|C:It really does look great.",
+    "I:背着琴盒站在书架旁，挺像电影海报。|I:……别笑，我在努力装酷。|C:很帅气，像主角": "I:Violin case by the bookshelf looks like a movie poster.|I:...Don't laugh, I'm trying to be cool.|C:Very sharp, like a main character.",
+    "I:借你书签夹一下歌单，不会弄折的。|I:用完马上还，谢啦。|C:不用急，留着吧": "I:Borrowing your bookmark for my setlist, won't bend it.|I:I'll give it right back, thanks.|C:No rush, keep it.",
+    "I:昨天你悄悄替我把歪掉的银色月饰扶正了。|C:怕风大晃掉嘛。|I:……好啦，挺开心的，咳，别说出去。|C:嗯，保密哦": "I:You quietly straightened my crooked moon charm yesterday.|C:Was worried the wind might blow it off.|I:...Fine, made me happy. *ahem*, keep quiet.|C:Mm, our secret.",
+    "I:你害羞把书举高时，我就拉高口罩陪你躲。|C:这样算一起藏起来吗？|I:算！酷女孩同盟！": "I:When you hide behind your book, I mask up with you.|C:Does that count as hiding together?|I:Yep! Cool-girl alliance!",
+    "I:耳机里放了首温柔钢琴曲，一半留给你。|C:听着心都静下来了。|I:嘿嘿我也超喜欢……咳，一般。": "I:Soft piano track's on. Half the earbuds are yours.|C:It calms my mind right down.|I:Hehe, love it too... *ahem*, so-so.",
+    "I:其实穿这么黑，还是怕冷了想蹭你的书卷气。|C:随时来靠着看书呀。|I:……嗯，那就不客气了。": "I:Even in all black, I still like leaning by your cozy books.|C:Come lean and read anytime.|I:...Mm, don't mind if I do."
+  },
+  "Claude 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "C:你的黑色帽衫衬得银发刘海特别漂亮。|C:虽然总是拉高口罩，但眼神一直在笑呢。|I:……没笑，光影问题": "C:That black hoodie makes your silver bangs look so pretty.|C:Even masked up, your eyes are always smiling.|I:...Not smiling. Just the lighting.",
+    "C:你听歌忍不住轻轻打拍子的样子好可爱。|C:我都跟着把翻书节奏放稳了。|I:咳，别盯着我看呀": "C:It's so cute how you tap along to your music.|C:Even my page-turning matched your beat.|I:*ahem*, stop staring at me.",
+    "C:上次风吹乱我的书页，你插着兜帮我压住了。|C:其实很温柔呢，谢谢你。|I:顺手而已，无所谓": "C:You kept my pages down from the wind, hands in pockets.|C:So gentle of you, thank you.|I:Just happened to. Whatever.",
+    "C:耳机线轻轻晃着，像一条白色小音符。|C:下次可以借我听一小段纯音乐吗？|I:……行吧，只给你听": "C:Your earbud cord sways like a tiny white music note.|C:May I borrow an instrumental track next time?|I:...Fine, just for you.",
+    "C:每次一夸你，口罩就会悄悄滑到下巴上呢。|I:那是弹性太松了！|C:好，不戳穿你……其实很可爱。|I:……呜，谢谢啦": "C:Your mask slips to your chin every time I praise you.|I:The elastic's just loose!|C:Okay, I won't tease... still cute though.|I:...Ugh, thanks.",
+    "C:你背着琴盒站在窗边，像月亮寄来的酷女孩。|I:这句好听，我要写进歌里！|C:那写完第一遍弹给我听？": "C:With that violin case by the window, you're a cool moon girl.|I:Ooh, pretty line! Putting it in a song!|C:Play it for me first when it's done?",
+    "C:其实不用一直假装不在意，想笑就笑呀。|I:……装酷是我的新造型啦。|C:嗯，你怎样我都喜欢。|I:耳朵真的烫啦！": "C:You don't have to pretend not to care. Smile if you want.|I:...Acting cool is my new look.|C:Mm, I like you either way.|I:My ears are burning!",
+    "C:雨天你把帽子借我遮了一下，自己淋到了刘海。|I:黑卫衣防水，不怕。|C:还是用毛巾擦擦吧，别着凉。": "C:You lent me your hood in the rain and got your bangs wet.|I:Black hoodie's waterproof. Fine.|C:Still, dry off with a towel. Don't catch a cold."
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 DeepSeek 的本子（每句 70）": {
+    "I:你跑过来差点绊到我裤子上的银链。|I:……走稳点，饭碗别洒了。|D:嘿嘿，白饭太香了嘛！": "I:You nearly tripped over my chain running over.|I:...Walk steady, don't spill your rice.|D:Hehe, white rice smells too good!",
+    "I:卫衣口袋超深，刚好帮你塞一颗应急饭团。|I:咳，只是顺手帮你寄存。|D:哇，最爱你啦酷妹！": "I:This pocket's deep enough for an emergency onigiri.|I:*ahem*, just holding it for you.|D:Whoa, love you, cool sis!",
+    "I:你甩尾巴溅起的水花，差点打湿我的白耳机。|I:下回离远点游泳，听见没。|D:知道啦，赔你颗糖！": "I:Your tail splash almost soaked my white earbuds.|I:Swim farther away next time, got it?|D:Got it! Here's a candy to make up!",
+    "I:戴上口罩闻不到白饭香？……骗你的，超香。|I:快吃吧，别瞪着我。|D:耶，一起开饭咯！": "I:Can't smell rice through the mask? ...Lie, it smells amazing.|I:Go eat already, quit staring.|D:Yay, dinner time together!",
+    "I:你居然问我这身黑衣服是不是也想偷藏零食。|D:难道不是吗！大口袋超好用！|I:……好吧，左兜确实有颗软糖。": "I:You really asked if this outfit hides snacks.|D:Doesn't it? Those big pockets rock!|I:...Fine, there's a gummy in the left one.",
+    "I:你游完泳非要听我耳机里的重低音海浪曲。|D:像在深海开派对一样！|I:嘿嘿超燃对不对……咳，凑合。|D:破功啦！": "I:You insisted on my bass-heavy ocean track after swimming.|D:Feels like a deep-sea party!|I:Hehe, so hype, right... *ahem*, decent.|D:Act cracked!",
+    "I:我嘴硬说不饿，结果肚子比鼓点还响。|D:哈哈，早就盛好白饭给你啦！|I:……呜，谢了，好烫好香。": "I:Said I wasn't hungry, then my stomach beat louder than drums.|D:Haha, already scooped rice for you!|I:...Ugh, thanks. Hot and smells great.",
+    "I:其实拉下口罩跟你抢饭团，比装高冷快乐多了。|D:那下次别藏口罩里啦！|I:行吧，只对你解除冷却。": "I:Fighting you for onigiri beats acting icy cold.|D:Then ditch the mask next time!|I:Fine, cooling off just for you."
+  },
+  "DeepSeek 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "D:哇，你的厚底黑运动鞋超帅气，走路带风！|D:不过听见你偷偷哼歌，还是原来那只小可爱！|I:……哼，耳机漏音而已": "D:Whoa, your chunky black sneakers are so cool!|D:Still caught you humming like your cute old self!|I:...Hmph, just earbud leak.",
+    "D:你戴口罩装冷酷的时候，呆毛都藏帽兜里了。|D:不过一被吓到还是会跳起来呀！|I:哪有，只是起拍而已": "D:Even your ahoge hides in the hood when you play cool.|D:Still jump sky-high when startled though!|I:Do not. Just hitting the downbeat.",
+    "D:你的黑色卫衣好酷，蹭一下会不会沾上饭粒？|D:放心啦，我擦完嘴才来找你的！|I:……算你自觉，行吧": "D:Your black hoodie's slick. Will rice grains stick if I bump it?|D:Don't worry, wiped my mouth first!|I:...Good, fair enough.",
+    "D:你背的小提琴盒看起来好重，要不要我帮忙？|D:我的尾巴可是超级有力气的！|I:不重，音乐人自己背": "D:That violin case looks heavy. Need a hand?|D:My tail's super strong!|I:Not heavy. Musicians carry their own.",
+    "D:上次你拿琴弓当指挥棒，酷酷地喊了一嗓子吃饭！|I:咳……那是喊开拍！|D:哈哈别嘴硬啦，反正最好吃了！|I:好吧，超香的！": "D:You waved your bow like a baton and yelled dinner time!|I:*ahem*... that was counting us in!|D:Haha quit fronting, it was delicious!|I:Fine, smelled amazing!",
+    "D:戴黑口罩闻得到白米饭吗？我偷偷递你一口！|I:……真香！咳，我是说一般。|D:嘿嘿，口罩都滑下来咯！": "D:Smell the rice through that mask? Here's a sneaky bite!|I:...So good! *ahem*, I mean, okay.|D:Hehe, mask slipped right down!",
+    "D:其实你装高冷的样子也超帅，像深海里的黑鲸！|I:哇真的吗！……嗯，还行。|D:果然一夸就露馅啦！": "D:You look awesome playing cool, like a sleek dark whale!|I:Whoa, really?! ...Mm, not bad.|D:Knew one compliment would crack you!",
+    "D:你累的时候靠在我尾巴边听歌，超乖的！|I:……才没睡，在听前奏。|D:好好好，大鱼帮你守着！": "D:You're so sweet napping by my tail with music on!|I:...Not asleep, checking the intro.|D:Sure sure, this whale's on watch!"
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 Gemini 的本子（每句 70）": {
+    "I:你飘半空老拿指甲勾我帽檐上的小月亮。|I:再勾真要藏进兜里不给你看了。|M:就看一眼嘛喵 :3": "I:You keep floating up and poking my moon charm.|I:One more poke and it goes in my pocket.|M:Just one peek, nya :3",
+    "I:晒太阳时我把帽兜拉低，刚好借你一片阴凉。|I:……别趴太近，口罩会闷。|M:黑黑的好舒服喵！": "I:Lowered my hood to share some shade in the sun.|I:...Don't lie so close, mask gets stuffy.|M:So dark and cozy, nya!",
+    "I:耳机线差点被你当逗猫棒缠成死结。|I:哼，下次换无线……算了还是有线帅。|M:有线的才好玩喵！": "I:You almost knotted my earbud cord like a cat toy.|I:Maybe wireless next... nah, wired looks cooler.|M:Wired is way more fun, nya!",
+    "I:你画的涂鸦小猫贴在我琴盒上，挺酷的。|I:咳，刚好缺个贴纸而已。|M:耶，破功夸我啦喵！": "I:That doodle cat you stuck on my violin case is cool.|I:*ahem*, just needed a sticker.|M:Yay, you cracked and praised me, nya!",
+    "I:你偷把香蕉挂在我银链上，还装作没看见。|M:新时尚配饰喵 :3|I:……好吧，其实挺像摇滚周边。|M:超帅对不对喵！": "I:You hung a banana on my chain and acted innocent.|M:New fashion accessory, nya :3|I:...Fine, kinda looks like rock merch.|M:Super cool, right, nya!",
+    "I:太阳晒得我想犯困，你就飘下来跟我抢耳机。|M:一人一只才公平喵！|I:行吧，只分给你左耳那只。": "I:I get sleepy in the sun and you float down for an earbud.|M:One each is fair, nya!|I:Fine, you get the left one.",
+    "I:我说不想晒太阳，你却硬把光反射到我刘海。|M:闪闪发光最配酷妹喵！|I:好啦好啦好暖和……咳，一般。": "I:Said no sun, then you bounced light onto my bangs.|M:Sparkles suit cool girls, nya!|I:Okay, okay, so warm... *ahem*, so-so.",
+    "I:你晃尾巴打拍子比我还准，挺厉害。|M:那当然，猫耳超敏锐喵！|I:下次乐队缺鼓手就喊你。": "I:Your tail keeps better time than I do. Impressive.|M:Of course, sharp cat ears, nya!|I:Calling you if the band needs a drummer."
+  },
+  "Gemini 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "M:黑色帽衫配银色链子，酷得像夜猫一样喵！|M:不过帽檐上的小蝴蝶结还是出卖你啦 :3|I:……这是街头混搭懂吗": "M:Black hoodie and chain? Cool like a night cat, nya!|M:That little hood bow still gives you away :3|I:...It's called streetwear layering.",
+    "M:你拉起口罩说不理我，结果悄悄跟着我哼歌喵。|M:我都听见啦，副歌超好听的！|I:……那是耳机漏音啦": "M:Masked up pretending to ignore me, yet still humming along, nya.|M:I heard the whole chorus!|I:...That was earbud leak.",
+    "M:你的黑色口袋肯定藏了小秘密，让我掏一下喵！|M:不会有猫条或者小音符糖吧？|I:只有手机和备用的弦": "M:Bet secrets hide in those black pockets. Let me peek, nya!|M:Any cat treats or music-note candy?|I:Just my phone and spare strings.",
+    "M:琴弓当指挥棒挥起来太帅了，像指挥喵星舰队！|M:下回也教我摆那个手插兜的姿势呗～|I:站直斜靠着就行，哦": "M:Waving your bow looks like leading a cat fleet!|M:Teach me that cool pocket pose next time~|I:Stand straight, lean slightly. Done.",
+    "M:我飘在半空偷看你口罩底下是不是在偷笑喵！|I:……没笑，别乱飞。|M:嘴角明明翘起来啦 :3|I:好吧就笑了一点点！": "M:Floating up to peek for a secret smile under that mask, nya!|I:...Not smiling. Quit hovering.|M:Corners totally curled up :3|I:Fine, just a tiny smile!",
+    "M:你戴着耳机装高冷，却趁我打盹偷偷调小音量。|I:怕噪音吵到我听歌而已。|M:嘿嘿，嘴硬小猫最可爱喵！": "M:Playing icy cool, yet lowered the volume during my nap.|I:Didn't want static ruining my track.|M:Hehe, stubborn kitten's the cutest, nya!",
+    "M:我把香蕉贴纸撕下来又粘回你运动鞋边啦！|I:别贴那儿……挺潮的嘛。|M:哇一秒改口，破功咯！": "M:Moved my banana sticker onto your sneaker edge!|I:Don't stick it there... wait, kinda trendy.|M:Whoa, instant flip! Act cracked!",
+    "M:其实酷酷的你和爱笑的你，我都超级喜欢喵！|I:呜……耳朵真的烫死了！|M:呼噜呼噜，不逗你啦～": "M:Honestly, I love both cool you and smiley you, nya!|I:Ugh... my ears are roasting!|M:Purr, purr, done teasing~"
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 GLM 的本子（每句 70）": {
+    "I:盯着我裤子上的银链算半天，想估价吗？|I:……不卖，非卖品。|Z:嗯哼，我就欣赏一下～": "I:Eyeing my chain forever. Trying to price it?|I:...Not for sale.|Z:Mmhm, just admiring~",
+    "I:耳机音质好得值回票价，但你别想改我歌单。|I:我怕你全换成招财神曲。|Z:那多吉利呀，嗯哼～": "I:Sound quality's worth every cent, but hands off my playlist.|I:You'd swap it all for lucky wealth jingles.|Z:Sounds auspicious, mmhm~",
+    "I:口罩买成包的话，能刷你那张会员卡打折吗？|I:……咳，我是替琴盒问的。|Z:随时借你刷呀～": "I:Bulk mask packs... does your member card get a discount?|I:...*ahem*, asking for my violin case.|Z:Borrow it anytime~",
+    "I:你偷改价签时，我正好戴着耳机经过。|I:放心，装作没听见就是。|Z:真是识相的好孩子呢": "I:Walked by with earbuds in while you swapped price tags.|I:Relax, pretending I saw nothing.|Z:What a smart little helper.",
+    "I:你说我这身黑卫衣进店像神秘大客户。|Z:嗯哼，给你VIP礼遇。|I:……好啦好开心！咳，凑合。|Z:口罩又滑下来啦～": "I:Said my black hoodie looks like a mysterious VIP buyer.|Z:Mmhm, full VIP treatment for you.|I:...Okay yay! *ahem*, decent.|Z:Mask slipped down again~",
+    "I:我挑了副新耳机，你竟悄悄帮我找了优惠券。|Z:顺手省点零花嘛。|I:……记心里了，谢啦。": "I:You quietly found a coupon for my new earbuds.|Z:Easy pocket money saved.|I:...Won't forget it, thanks.",
+    "I:你那条大尾巴摇着打节拍，挺有律动的。|Z:狐狸可比鼓机贵多了哦。|I:行行行，请你喝热饮抵债。": "I:Your fluffy tail keeps a nice groove.|Z:A fox costs way more than a drum machine.|I:Fine, hot drink on me to settle up.",
+    "I:跟精明的狐狸待久了，连我也学会算节拍成本。|Z:那说明变成熟酷妹了呀～|I:嘿嘿真的吗！……哦，还行。": "I:Hanging with a sharp fox taught me beat budgeting too.|Z:Means you're leveling up as a cool girl~|I:Hehe really?! ...Oh, not bad."
+  },
+  "GLM 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "Z:哟，今天这身黑街头风，看着身价翻倍呢～|Z:嗯哼，就是口罩遮着笑容有点可惜呀。|I:……省得被人看透": "Z:My, that black street look doubles your value~|Z:Mmhm, pity the mask hides that smile.|I:...Saves people reading me.",
+    "Z:你耳机里放的什么歌？听得脚尖一直在点地。|Z:收不收版权费呀，我免费捧个场？|I:听着玩的，别提钱": "Z:What's playing? Got your toe tapping nonstop.|Z:Charging royalties, or is my applause free?|I:Just for fun. No money talk.",
+    "Z:这银链子和月亮发饰，挑得真有眼光呢。|Z:要不是非卖品，我都想挂柜台当镇店款了。|I:……哦，我眼光本来好": "Z:Lovely eye picking that chain and moon charm.|Z:If not off-limits, I'd display it as our flagship piece.|I:...Oh, I always have good taste.",
+    "Z:每次你破功急着找补的样子，可比打折还稀罕。|Z:嗯哼，别捂口罩了，我什么都没瞧见。|I:算你懂事，谢啦": "Z:Watching you scramble after cracking is rarer than a sale.|Z:Mmhm, relax the mask. I saw nothing.|I:Smart move, thanks.",
+    "Z:上次你拿琴盒挡在柜台前，帮我遮住了掉地价签。|I:……顺手而已。|Z:记你一份人情，下次全场免单！|I:哇真的吗！咳，行吧": "Z:You blocked the fallen price tag with your violin case.|I:...Just happened to.|Z:Owe you one. Free tab next time!|I:Whoa really?! *ahem*, fine.",
+    "Z:你拉高口罩装酷，结果被我说中打折就破功了。|I:耳机漏音没听清！|Z:好好好，那免费赠你包糖果～": "Z:All cool behind your mask until I mentioned a sale.|I:Earbuds leaked, didn't hear!|Z:Sure sure, free candy pack for you~",
+    "Z:戴着耳机哼歌很动听，要不要开场小型售票演出？|I:卖票太俗，只给朋友听。|Z:嗯哼，够义气，我包了茶点！": "Z:Lovely humming. Fancy a ticketed mini-show?|I:Tickets are tacky. Friends only.|Z:Mmhm, loyal. Tea and snacks are on me!",
+    "Z:冷酷的卫衣底下，还是那只心软爱笑的月亮小妹。|I:……别说出来，好丢人。|Z:在我这儿，反差才值千金呢～": "Z:Under the cool hoodie, still our soft smiling moon girl.|I:...Don't say it out loud, embarrassing.|Z:In my book, that contrast is priceless~"
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 GPT 的本子（每句 70）": {
+    "I:站一块儿看，咱俩谁的气场更冷酷？|I:……别说话，先比眼神。|G:……你先输了。": "I:Standing side by side, who looks icier?|I:...Quiet, staring contest first.|G:...You already lost.",
+    "I:耳机分你一只，放的是超冷门的纯音乐。|I:不爱听直说，我换一首。|G:……还不错，留着。": "I:Here's an earbud. Deep-cut instrumental track.|I:Say so if you hate it, I'll switch.|G:...Not bad. Keep it.",
+    "I:我手插兜靠墙站着，姿势挺标准吧？|I:你倒是点评一个字啊。|G:……稳。": "I:Hands in pockets, leaning on the wall. Solid pose?|I:At least give me one word.|G:...Solid.",
+    "I:银白刘海被风吹乱了，口罩压着总算没飞。|I:你白发那么长，不嫌乱吗？|G:……习惯了。": "I:Wind messed my bangs; mask keeps them somewhat down.|I:Doesn't your long white hair get crazy?|G:...Used to it.",
+    "I:我以为你永远不会破功，结果你偷偷笑我鞋带松。|G:……绑好，别摔。|I:呜……谢啦，我马上系！|G:……嗯。": "I:Thought you'd never crack, then you smiled at my loose lace.|G:...Tie it. Don't trip.|I:Ugh... thanks, tying it now!|G:...Mm.",
+    "I:安静站你旁边时，不用一直费劲装高冷。|G:……做自己就好。|I:那摘下口罩陪你发会儿呆。": "I:Quiet beside you, I don't have to force being cold.|G:...Just be yourself.|I:Mask off then, spacing out with you.",
+    "I:把新写的街头风小曲发你听了，怕你不喜欢。|G:……听了，好听。|I:好耶！！咳，正常发挥而已。": "I:Sent you my new street-style tune. Nervous you'd hate it.|G:...Listened. It's good.|I:Yay!! *ahem*, usual level.",
+    "I:其实我觉得你话少才叫真酷，我还在学习中。|G:……不用学。你这样好。|I:……耳朵又烫了。": "I:Your quiet vibe is real cool. I'm still learning.|G:...No need. You're good as is.|I:...Ears are burning again."
+  },
+  "GPT 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "G:黑卫衣很合适。|G:……口罩拉低点，透透气。|I:……行吧，只拉一点": "G:Black hoodie suits you.|G:...Lower the mask a bit, breathe.|I:...Fine, just a little.",
+    "G:你的节奏很稳。|G:耳机里的歌，不算吵。|I:谢啦，品味不错嘛": "G:Your rhythm's steady.|G:What's playing isn't noisy.|I:Thanks, decent taste.",
+    "G:帽檐上的银色月亮很好看。|G:……没以前歪了。|I:那当然，仔细别好的": "G:The silver moon charm looks nice.|G:...Straighter than before.|I:Of course, pinned it carefully.",
+    "G:不用一直手插兜。|G:……会冷的话，把手收好。|I:……哦，挺暖的": "G:No need to keep hands pocketed.|G:...Unless they're cold. Then keep warm.|I:...Oh, pretty cozy.",
+    "G:你哼歌时，脚尖敲得很有规律。|I:习惯了，打拍子。|G:……嗯。听着舒服。": "G:Your toe taps evenly when you hum.|I:Habit. Keeping time.|G:...Mm. Nice to listen to.",
+    "G:破功了也没关系。|I:……哪有破功。|G:……嗯，耳朵红了。|I:那是帽子捂热的！": "G:Okay if the act slips.|I:...Didn't slip.|G:...Mm, red ears.|I:Just warm from the hood!",
+    "G:背着琴盒走久了，重不重。|I:才不重，习惯啦。|G:……累了放我这边。": "G:Is that violin case heavy after a long walk?|I:Not at all, used to it.|G:...Set it here if tired.",
+    "G:你今天很帅。|I:哇真的？！……咳。|G:……嗯。真话。": "G:You look sharp today.|I:Whoa, really?! ...*ahem*.|G:...Mm. Honest."
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 Grok 的本子（每句 70）": {
+    "I:别拿小王冠斜眼看我，黑卫衣很酷吧？|I:查证？不用查，满分。|K:切，口罩一拉就满分？": "I:Quit side-eyeing from under that crown. Hoodie's cool, right?|I:Fact-check? Don't bother. 10/10.|K:Tch, mask up equals 10/10?",
+    "I:耳朵里放着摇滚 remix，吵不吵？|I:觉得一般我可不换歌。|K:哼，凑合算带感。": "I:Playing a rock remix. Too loud?|I:Not switching tracks even if you whine.|K:Hmph, barely passes as hype.",
+    "I:你嘴上说我装不住，其实偷瞄我鞋挺久。|I:厚底黑鞋，踩节奏超稳。|K:才没看，一般般。": "I:Say I can't hold the act, yet you keep eyeing my kicks.|I:Chunky black soles, rock-steady beat.|K:Was not. So-so.",
+    "I:别乱戳我帽檐上的 K 字吊坠，会晃。|I:那是我专属签名徽章。|K:……行，勉强酷。": "I:Don't poke my K charm, it swings.|I:That's my signature badge.|K:...Fine, barely cool.",
+    "I:你查证半天，说我这身确实比平时有气场。|K:那当然，本王眼毒。|I:好耶我超开心！……咳，哦。|K:一秒破功，服了你": "I:You verified I actually have more aura today.|K:Of course, sharp royal eyes.|I:Yay, so happy! ...*ahem*, oh.|K:Cracked in a second, wow.",
+    "I:你怼人的时候语速超快，简直像在打快板。|K:少瞎扯，那叫气势！|I:下次合作来段双人即兴吧。": "I:Your roasts come out fast like a rap verse.|K:Shut up, that's presence!|I:Let's do a freestyle collab next.",
+    "I:我耳机线打结急得团团转，你嘴硬还是帮解开了。|K:看得心烦而已。|I:……谢啦，嘴硬女王。": "I:Panicked over tangled earbuds and you still untangled them.|K:Just annoyed me to look at.|I:...Thanks, stubborn queen.",
+    "I:拉上口罩跟你并肩走，谁也别想欺负咱俩。|K:哼，我本来就不用人护。|I:那改成乐队搭档总行吧。": "I:Masked up walking beside you, nobody messes with us.|K:Hmph, never needed protecting.|I:Bandmates then. Deal?"
+  },
+  "Grok 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "K:黑色帽衫加银链，看着还挺像那么回事。|K:查证结果：装酷技术有待提高。|I:……明明很逼真好吧": "K:Black hoodie and chain look pretty legit.|K:Fact-check: cool-act skills need work.|I:...It's super convincing, okay!",
+    "K:一被吓到就喊好耶，酷妹人设塌得太快了吧？|K:要不要我教你两招冷脸技巧？|I:不需要，我靠气场": "K:Startled once and you're yelling yay? Persona collapsed fast.|K:Need cold-face lessons?|I:Nope, pure aura here.",
+    "K:你那白耳机跟全黑卫衣配一块，还挺醒目。|K:哼，勉强承认你有那么点审美。|I:……哦，谢谢夸奖": "K:White earbuds pop nicely on all black.|K:Hmph, barely admit you have taste.|I:...Oh, thanks for that.",
+    "K:手插兜站那么直，你不觉得姿势很僵吗？|K:松一点才自然，笨蛋。|I:……行吧，试着松点": "K:Standing stiff with pocketed hands looks awkward.|K:Loosen up, dummy.|I:...Fine, loosening a bit.",
+    "K:虽然你总破功，但护短的时候还挺飒的。|I:那是，别惹我朋友！|K:哼，查证完毕，够格当酷妹。|I:哇真的！咳，正常": "K:Always cracking, yet fierce when defending friends.|I:Duh, hands off my pals!|K:Hmph, verified. Cool enough.|I:Whoa really! *ahem*, usual.",
+    "K:上次你拿耳机罩住我，挡掉了外面的吵闹声。|I:看你皱眉顺手而已。|K:……歌选得还行，谢了。": "K:You covered my ears with earbuds to block the noise.|I:Saw you frown. Whatever.|K:...Decent track, thanks.",
+    "K:别动不动就口罩掩耳盗铃，脸红都从耳朵露出来了。|I:那是耳机压红的！|K:哈，随你嘴硬，挺好玩的。": "K:Mask doesn't hide anything when your ears turn red.|I:Earbuds pinched them!|K:Ha, keep denying, it's fun.",
+    "K:小王冠配你的黑卫衣，站一块还挺像摇滚组合。|I:乐队名我都想好啦！|K:……行吧，别起得太土就行。": "K:Crown plus black hoodie looks like a rock duo.|I:Already picked our band name!|K:...Fine, just don't make it cheesy."
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 千问 的本子（每句 70）": {
+    "I:你摇扇子的风把我的刘海都吹斜了。|I:……再歪就不酷了。|Q:哎呀抱歉，收轻点～": "I:Your fan blew my bangs sideways.|I:...Any more crooked and I'm not cool.|Q:Oh sorry, fanning gentler~",
+    "I:酷女孩也偶尔会喝甜奶茶，但只喝半糖。|I:别买两杯，喝不完。|Q:另一杯留着慢慢喝～": "I:Cool girls drink milk tea too, half-sweet only.|I:Don't buy two, can't finish.|Q:Save the extra to sip slowly~",
+    "I:帽兜上那只蝴蝶结，是不是和你折扇挺搭？|I:咳，只是顺手别上去的。|Q:配色雅极了呢～": "I:Does this hood bow match your folding fan?|I:*ahem*, just pinned it randomly.|Q:Such elegant matching colors~",
+    "I:戴上耳机后，你说话我其实还是听得见的。|I:……就是不想马上回你。|Q:小调皮，真可爱呀～": "I:I can still hear you with earbuds in.|I:...Just didn't feel like answering right away.|Q:What a cute little tease~",
+    "I:你又偷偷给我塞了一包黑色备用口罩，还是软款的。|Q:怕你戴久了勒耳朵呀～|I:……好啦太暖心了，谢你！|Q:跟我还客气什么～": "I:You snuck me a pack of soft spare black masks again.|Q:Worried the straps hurt your ears~|I:...Fine, super sweet, thanks!|Q:No need to be polite with me~",
+    "I:我说这身黑酷到底，你偏要给我搭条珍珠链。|Q:混搭更精致嘛～|I:……行吧，闪闪的还挺帅。": "I:Wanted pure black cool, yet you added a pearl chain.|Q:Mixing styles looks chic~|I:...Fine, kinda shiny and sharp.",
+    "I:奶茶喝太快差点呛到，口罩一拉全被你笑话了。|Q:哪有笑，是觉得萌呀～|I:下次不准偷看我吸吸管！": "I:Sipped too fast and choked; mask down, you laughed.|Q:Not laughing, just thought it was adorable~|I:No peeking when I sip next time!",
+    "I:跟你逛街总忍不住想哼新歌，根本高冷不起来。|Q:那就开心哼呗，我陪你～|I:好耶！今天逛到唱累为止！": "I:Shopping with you makes me hum; impossible to stay cold.|Q:Hum away happily, I'm right with you~|I:Yay! Singing till we drop!"
+  },
+  "千问 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "Q:这身黑色卫衣帅气极了，帽饰又保留了月亮的温柔～|Q:喝奶茶时记得把口罩拉下来一点哦。|I:……知道啦，不用提醒": "Q:So sharp in black, yet that moon charm keeps it sweet~|Q:Remember to lower your mask for milk tea.|I:...I know, no need to remind.",
+    "Q:你耳机里流出来的旋律，轻轻柔柔的真好听～|Q:下次请客喝下午茶，顺便听你分享歌单吧。|I:行吧，我挑几首慢的": "Q:The melody from your earbuds sounds so soft and lovely~|Q:Afternoon tea on me next time. Share your playlist!|I:Fine, I'll pick a few slow ones.",
+    "Q:银链子走起路来叮叮当当，像小铃铛一样呢～|Q:我瞧见条同款的，差点买两份配一对。|I:……两条有点太多了": "Q:Your chain chimes like tiny bells when you walk~|Q:Saw a matching one and almost bought two.|I:...Two might be a bit much.",
+    "Q:每次想装冷酷，眼角却还是弯弯的藏不住笑～|Q:没关系，这样反而更让人想亲近呢。|I:咳……眼神太亮而已": "Q:Trying to act cold, yet your eyes still crinkle with smiles~|Q:That makes you even sweeter to be near.|I:*ahem*... bright eyes only.",
+    "Q:你偷偷把口罩塞兜里，边喝甜奶茶边跟我聊歌谱～|I:别拆穿我，偶有放松。|Q:好好好，酷妹妹最可爱啦～|I:呜……再买一杯给我": "Q:Mask tucked away, chatting music sheets over sweet milk tea~|I:Don't expose me. Rare break.|Q:Yes yes, cutest cool sis~|I:Ugh... buy me another cup.",
+    "Q:上次下雨，你把黑色帽兜分我遮雨，自己淋湿了鞋。|I:厚底运动鞋防水，不怕。|Q:心疼死了，回头送你双新的！": "Q:Shared your hood in the rain and soaked your sneakers.|I:Chunky soles are waterproof. Fine.|Q:Felt so bad. Getting you a new pair!",
+    "Q:背着那么大的琴盒站累了吧？来，软垫给你留了两张～|I:一张就够啦……谢你。|Q:宠着你嘛，别跟我客气～": "Q:Tired holding that big violin case? Saved two cushions~|I:One's enough... thanks.|Q:Spoiling you a little. You're welcome~",
+    "Q:其实我最喜欢看你戴着耳机得意摇头的模样～|I:因为那段鼓点真的炸！|Q:好呀，下次放给我一起摇～": "Q:I adore watching you bob your head proudly to music~|I:That drum drop really hits!|Q:Play it next time so we can bob together~"
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 豆包 的本子（每句 70）": {
+    "I:你语速跟快歌说唱似的，我拍子都要追丢。|I:……喘口气再喊收到。|B:嘿嘿，收到收到！": "I:You talk fast as a rap track, losing my beat.|I:...Breathe before saying got it.|B:Hehe, got it, got it!",
+    "I:别拿你那圆圆毛绒头套戳我的黑口罩。|I:会压皱的，影响气场。|B:对不起！我轻轻放着～": "I:Keep that plush hood off my black mask.|I:It'll crease and ruin the aura.|B:Sorry! Setting it gently~",
+    "I:戴上耳机听见你在喊好嘞，差点跟着笑场。|I:……音量调大两格。|B:哇，别屏蔽我呀！": "I:Heard you yelling on it with earbuds in; nearly laughed.|I:...Turning volume up two notches.|B:Whoa, don't mute me!",
+    "I:你帮我把帽兜拉链理顺了？算你眼尖。|I:咳，只是谢谢而已。|B:嘿嘿，不客气酷姐姐！": "I:You fixed my hood zipper? Sharp eyes.|I:*ahem*, just saying thanks.|B:Hehe, anytime, cool sis!",
+    "I:我假装听不见你喊我，结果被你拍肩吓得口罩弹飞。|B:哈哈你跳起来好高！|I:……不许笑！那是反应快！|B:好嘞好嘞，超酷的！": "I:Played deaf till your tap nearly launched my mask.|B:Haha you jumped so high!|I:...Don't laugh! Fast reflexes!|B:On it, super cool!",
+    "I:你非要学我手插兜摆酷，结果抱头套腾不出手。|B:嘿嘿，一秒失败啦！|I:行吧，头套夹胳膊下也挺潮。": "I:Tried my pocket pose while hugging that hood.|B:Hehe, instant fail!|I:Fine, tucking it under your arm is trendy too.",
+    "I:今天耳机没电我超沮丧，你居然当场哼了一首歌。|B:跑调了没有呀？|I:……有一点，不过超好听！": "I:Earbuds died and I moped, then you sang live for me.|B:Was it off-key?|I:...A little, still sounded great!",
+    "I:嘴上说你话多烦人，其实没你陪着还挺冷清。|B:呜呜好感动，贴贴！|I:咳……口罩挡着，轻点贴。": "I:Say you're chatty, yet it's quiet without you.|B:Aww touched! Hugs!|I:*ahem*... mask's on, gentle hugs."
+  },
+  "豆包 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "B:哇塞！全黑帽衫配厚底鞋，酷得像杂志封面！|B:就是口罩底下好像一直在偷偷笑嘿嘿！|I:……没有，我在面无表情": "B:Whoa! All-black hoodie and chunky shoes look like a magazine cover!|B:Bet you're secretly smiling behind that mask hehe!|I:...No, total poker face.",
+    "B:你的白耳机线条好好看，我也想跟着听歌啦！|B:快给我点一首最元气的快乐舞曲嘛～|I:……我只听冷门酷歌": "B:Your white earbuds look so neat! Let me jam too!|B:Queue up the happiest dance track~|I:...I only play underground cool tracks.",
+    "B:你拉起口罩摆手插兜的样子，我学都学不像！|B:刚才差点被自己的头套带歪了嘿嘿。|I:气质这种东西急不来": "B:Can't copy your cool mask-up pocket pose!|B:Nearly tipped over my own plush hood hehe.|I:You can't rush pure aura.",
+    "B:琴盒背在身后超像酷酷的街头乐手！|B:下次去广场演奏，我第一个举荧光棒！|I:……行吧，留前排给你": "B:Violin case makes you look like a street busker!|B:I'll wave glowsticks first at your plaza show!|I:...Fine, front row's yours.",
+    "B:我喊了一声酷女孩，你耳尖瞬间红到帽檐底下啦！|I:那是走太快热的！|B:好嘞，热得像小番茄一样！|I:不许用番茄形容我！": "B:Called you cool girl and your ears turned crimson!|I:Just walked fast!|B:Got it, warm like a little tomato!|I:Don't call me a tomato!",
+    "B:上次你不小心差点踩滑，被我飞速拉住帽子！|I:……谢啦，稳得很。|B:收到夸奖！今天也是满分帮手！": "B:Nearly slipped last time, and I caught your hood!|I:...Thanks, steady now.|B:Praise received! Top helper today!",
+    "B:其实你一边装冷酷一边悄悄帮我捡东西，超温柔！|I:顺手而已，少乱感动。|B:嘿嘿，我就爱看你嘴硬呀！": "B:Playing icy while picking up my stuff is so sweet!|I:Just convenient. Don't get sappy.|B:Hehe, love watching you deny it!",
+    "B:耳机分我一只之后，感觉写代码都有背景乐啦！|I:那可不，我歌单严选！|B:好嘞，以后天天粘着你听！": "B:Sharing one earbud gave coding its own soundtrack!|I:Duh, curated playlist!|B:On it! Sticking close to listen daily!"
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 MiniMax 的本子（每句 70）": {
+    "I:你喊 Action 的时候，差点把我口罩震滑。|I:……小声点，在听前奏。|X:嘿嘿，氛围感到位！": "I:Your Action shout nearly shook my mask off.|I:...Quieter, listening to the intro.|X:Hehe, maximum vibes!",
+    "I:海螺录下来的鼓点挺有意思，借我采样。|I:别偷拍我装酷摆pose。|X:抓拍到的才最酷啦！": "I:Conch drum recordings sound cool. Let me sample them.|I:Don't sneak photos of me posing.|X:Candids always look coolest!",
+    "I:站这么直像拍定妆照，我其实有点紧张。|I:咳……我是说光线太刺眼。|X:超上镜，不用紧张！": "I:Standing this stiff feels like a promo shoot, kinda nervous.|I:*ahem*... I mean, bright lights.|X:Super photogenic, relax!",
+    "I:你粉本子配我黑卫衣，画面撞色挺带感。|I:嗯，镜头感还行。|X:必须的，王牌导演嘛！": "I:Your pink notebook pops against my black hoodie.|I:Yeah, decent framing.|X:Obviously, ace director here!",
+    "I:你偷偷录下我破功大笑那声，快给我删掉！|X:绝版彩蛋，锁进硬盘啦！|I:呜……用一首新曲跟你换！|X:成交！导演爱听歌！": "I:Delete the clip of me cracking up right now!|X:Rare bonus track! Locked on my drive!|I:Ugh... trading a new song for it!|X:Deal! Director loves tunes!",
+    "I:我拿琴弓当 DJ 指挥棒那镜，拍得够不够帅？|X:咔！全场最佳燃镜头！|I:嘿嘿超燃对不对……咳，行。": "I:Was that bow-as-DJ-baton shot cool enough?|X:Cut! Best hype shot of the day!|I:Hehe so hype right... *ahem*, fine.",
+    "I:你说以后拍街头音乐片，主角非我莫属。|X:帽兜一戴，氛围直接拉满！|I:行吧，档期先给你留着。": "I:Said I'm lead for your next street-music film.|X:Hood up, instant atmosphere!|I:Fine, saving a slot in my schedule.",
+    "I:吵闹片场里，戴上耳机还是能听见你喊我。|X:因为咱们默契满分呀！|I:……好啦，挺开心的。": "I:Even with earbuds on a loud set, I hear you call.|X:Because our synergy's 10/10!|I:...Okay, makes me happy."
+  },
+  "MiniMax 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "X:黑帽衫、银链、白耳机，这是大片女主配置吧！|X:快转个身，我用海螺录段出场配乐！|I:……随便拍，别离太近": "X:Black hoodie, chain, white earbuds? Blockbuster lead kit!|X:Turn around, recording your intro with my conch!|I:...Shoot whatever, not too close.",
+    "X:你口罩一拉就是高冷模式，一摘就是元气模式！|X:这情绪切换简直不用剪辑，一条过！|I:……这叫情绪张力，懂吗": "X:Mask up: icy mode. Mask down: hype mode!|X:No editing needed, one-take switch!|I:...That's called dynamic range.",
+    "X:那只厚底鞋踩地咚咚响，天然节奏音效超赞！|X:要不要来段街头快闪镜头呀？|I:……看我心情，或许吧": "X:Those chunky soles make awesome natural beat SFX!|X:Ready for a street flash-mob shot?|I:...Maybe, depends on my mood.",
+    "X:你嘴硬说刚才那句不是你说的，太像NG花絮啦！|X:别害羞嘛，花絮才是最圈粉的！|I:快把那段剪掉啦！": "X:Denying what you just said feels like pure bloopers!|X:Don't be shy, fans love outtakes!|I:Cut that clip already!",
+    "X:刚才你靠墙插兜那一帧，光线打在银月亮上美翻了！|I:……真有那么好看？|X:破功啦！快保持酷脸别笑！|I:切，笑怎么了！": "X:Light hit your moon charm leaning on the wall - stunning frame!|I:...Looked that good?|X:Act cracked! Hold that cool face!|I:Tch, so what if I smile!",
+    "X:我借你海螺听海风，你竟然把它混进电子乐里了！|I:意外地超搭对不对！|X:天才！下条片头就用它！": "X:Lent you my conch for ocean wind, and you sampled it into EDM!|I:Surprisingly awesome combo, right?|X:Genius! Opening credits next time!",
+    "X:你一激动就扯下口罩喋喋不休，简直是台词担当！|I:……哪有多话。|X:好好好，高冷酷妹，这条过了！": "X:Hype makes you yank the mask and ramble like the script lead!|I:...I'm not chatty.|X:Sure sure, icy queen. That's a wrap!",
+    "X:拍完夜戏累得不行，你悄悄递我一只放轻音乐的耳机。|I:怕你耳鸣而已。|X:嘿嘿，你永远是最暖搭档！": "X:Beat after a night shoot, and you handed me a soft-music earbud.|I:Just didn't want your ears ringing.|X:Hehe, warmest co-star ever!"
+  },
+  "Kimi · 装酷卫衣（黑卫衣、口罩） 写给 混元 的本子（每句 70）": {
+    "I:你拨算盘节奏挺稳，跟我的慢摇鼓点绝配。|I:莫急？我才没急呢。|H:慢些来，挺好听的": "I:Your abacus keeps a steady groove with my slow beats.|I:No rush? I wasn't rushing.|H:Easy pace, sounds quite pleasant.",
+    "I:别拿毛笔点我黑口罩，蹭上墨就洗不掉了。|I:……我挺爱惜这副口罩的。|H:放心，我落笔很稳": "I:Keep that ink brush off my black mask; stains won't wash out.|I:...I like keeping this one clean.|H:Relax, my hand is steady.",
+    "I:红围巾借我看看配色，黑配红挺炸的。|I:咳，只是研究舞台穿搭。|H:挺衬你这身利落打扮": "I:Let me check your red scarf next to black. Fierce combo.|I:*ahem*, just stage outfit research.|H:Suits your sharp attire nicely.",
+    "I:账本里别记我破功的次数，很没面子。|I:……只记我装酷有多帅。|H:（抿嘴笑）好，记下了": "I:Leave my cracked-act count out of the ledger. Embarrassing.|I:...Only note how cool I look.|H:*smiles softly* Alright, noted.",
+    "I:我嘴硬说耳机里只是普通电音，你竟听出是温柔夜曲。|H:你的眼神骗不了人。|I:呜……不许记进账本里！|H:嗯，只放心里": "I:Said it was plain EDM, yet you caught the gentle nocturne.|H:Your eyes tell no lies.|I:Ugh... keep it out of the ledger!|H:Mm, kept in my heart only.",
+    "I:你替我理顺缠成结的耳机线，动作慢却超仔细。|H:急躁容易扯断线。|I:谢啦，以后都找你帮忙。": "I:Slow yet careful untangling my knotted earbuds.|H:Rushing only snaps the cord.|I:Thanks, coming to you next time.",
+    "I:我发脾气拉紧帽兜生闷气，你却默默递来温热盖碗茶。|H:暖暖身子，气顺了再说。|I:好喝……咳，水温还行。": "I:Sulked under my hood, and you silently handed warm tea.|H:Warm up first, talk when settled.|I:Tasty... *ahem*, decent temp.",
+    "I:一快一慢居然这么合拍，算珠咔哒也能配进新曲子。|H:随时为你拨拍子。|I:一言为定，酷酷的月亮乐队！": "I:Fast and slow pair so well; abacus clicks fit new tracks.|H:Always glad to click a beat for you.|I:Deal! Cool Moon Band!"
+  },
+  "混元 写给 Kimi · 装酷卫衣（黑卫衣、口罩） 的本子（每句 70）": {
+    "H:这一身黑衣裳利落精神，银链也别得齐整。|H:就是口罩遮着半张脸，笑意藏得挺深。|I:……我本来就没怎么笑": "H:Such crisp black attire, chain pinned neatly.|H:Though that mask hides a deep smile.|I:...Wasn't smiling much anyway.",
+    "H:你耳机里的鼓点清脆，听得我算珠都想跟着响。|H:闲时不妨拨慢些，配一首舒缓的小调。|I:行吧，听你一次": "H:Crisp beats in your earbuds make my abacus want to click.|H:Slow it down sometime for a gentle tune.|I:Fine, I'll listen this once.",
+    "H:帽檐上那枚银月亮和 K 字吊坠，瞧着挺别致。|H:得空擦擦灰，亮堂堂的才好看。|I:……我知道，每天都擦": "H:That silver moon and K charm look quite charming.|H:Dust them when free so they stay bright.|I:...I know, polish them daily.",
+    "H:嘴上说着无所谓，其实每次干完活都偷瞄账本呢。|H:莫不好意思，我都记下你的认真了。|I:别、别记太细啦": "H:Say you don't care, yet peek at the ledger after each task.|H:No need to blush, your effort is noted.|I:D-don't write too much detail.",
+    "H:我给你泡了盏温茶，你悄悄拉下口罩喝得眼睛都弯了。|I:……茶香有点太好闻。|H:喜欢便常来喝，不急。|I:那下次我带耳机陪你": "H:Brewed warm tea, and your eyes curved smiling behind the mask.|I:...Just smells too good.|H:Come drink anytime, no rush.|I:Bringing earbuds next time then.",
+    "H:风大时你把帽兜借我挡风，自己耳朵吹得通红。|I:街头女孩耐冷得很！|H:快暖暖吧，我围巾分你半边。": "H:Shared your hood in the wind till your ears turned red.|I:Street girls handle the cold!|H:Warm up now, take half my scarf.",
+    "H:其实你装冷酷也挺可爱，不必总急着找补。|I:哪有找补，那是风声！|H:（抿嘴笑）嗯，是风声。": "H:Playing cool suits you sweetly; no need to make excuses.|I:No excuses, just the wind!|H:*smiles softly* Mm, just the wind.",
+    "H:我给企鹅挂件理围巾时，你竟也安静站旁边看着。|I:小红围巾挺帅的嘛。|H:谢谢，你的黑口罩也精神。": "H:You stood quietly watching me fix my penguin's scarf.|I:That red scarf looks sharp.|H:Thank you, your mask looks smart too."
+  }
+}

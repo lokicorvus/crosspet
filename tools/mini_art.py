@@ -81,6 +81,24 @@ def own_mini(cid):
     return p.exists() and bool(art.re.search(r"^迷你: *自己画\s*$", p.read_text(), art.re.M))
 
 
+def sheet_source(cid, pose):
+    """原版的迷你格子图：只在当初画它的批次 成品/ 里（mini_cut 只出切好的长条 characters/<id>/mini.webp，
+    那张不能当底图）。先找通过、已导入的，再找画了但没走验收的；同样状态取最新的一批，用那批选中的版本"""
+    best = None
+    for d in sorted((art.ART / "任务").iterdir()):
+        if not (d / "状态.json").exists():
+            continue
+        st = art.load(d.name)
+        for i in st["items"]:
+            if i["char"] == cid and i["pose"] == pose:
+                p = art.done_path(d.name, st, cid, pose)
+                if p and p.exists():
+                    rank = 1 if i["state"] in ("通过", "已导入") else 0
+                    if not best or rank >= best[0]:
+                        best = (rank, p)
+    return best[1] if best else None
+
+
 def write_prompt(batch, st, item):
     ch, pose = art.read_character(item["char"]), read_pose(item["pose"], item["char"])
     if not pose["pose"].startswith("mini"):
@@ -93,6 +111,8 @@ def write_prompt(batch, st, item):
         src, in_batch = art.base_source(batch, st, ch["base"], pose["pose"])
         if in_batch:
             src = art.done_pattern(batch, ch["base"], pose["pose"])
+        else:
+            src = sheet_source(ch["base"], pose["pose"])
         attach = [(src, f"底图：原版 {ch['base']} 的 {pose['pose']}"
                    + ("（本批画好的那张：loki 在验收页选了哪版就用哪版，没选用版本号最大的）" if in_batch else "") + "，要改的就是它")]
         attach += [(art.ROOT / r, "换装参考：只看衣服、发饰和道具，不要照它画脸和姿势") for r in ch["refs"]]

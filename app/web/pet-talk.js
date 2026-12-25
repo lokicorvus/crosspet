@@ -349,6 +349,39 @@
     return { speaker, key, marks: ['*', `${kind}:${key}`], lines }
   }
 
+  // ---- 皮肤：Kimi · 装酷卫衣（2026-12-26，Gemini 写）：努力装酷，一开心就破功，回过神再嘴硬 ----
+  const KS = 'kimi-street'
+  DATA.rounds[KS] = ['我{n}你{m}。行吧。', '我{n}轮，你{m}。']
+  DATA.pats[KS] = ['你{m}我{n}。随便。', '你{m}次，我{n}。']
+  DATA.together[KS] = ['站{h}小时了。还行。']
+  DATA.known[KS] = ['……认识{d}天了。']
+  DATA_REPLY.rounds[KS] = ['哦，挺拼的嘛。', '……随你，下次追上。']
+  DATA_REPLY.pats[KS] = ['……哼，我才不羡慕。']
+  DATA_REPLY.together[KS] = ['挺久的，歌都听好几遍了']
+  DATA_REPLY.known[KS] = ['哦，比想象中还顺眼。']
+  const KS_TOPICS = {
+    lunch: ['中午了，吃点啥……随便。', '有热面就行，别问太多。', '行吧，吃完戴耳机歇会儿'],
+    late: ['都这么晚了……还不睡？', '耳机里放着夜曲，凑合熬', '……快去睡啦，熬夜伤身'],
+    boss: ['今天心情？……看不出来。', '敲键盘挺快的，大概还行', '无所谓，我戴耳机陪着。'],
+    weather: ['今天风大，帽兜戴好了。', '阴天挺酷，正好穿黑卫衣', '不管晴雨，耳机别淋湿。'],
+    newmodel: ['哦，又来新的了？随便。', '实力咋样，听两拍就知道', '行吧，舞台大着呢。'],
+    bug: ['……这行跑偏了，像走音。', '别慌，倒回去重听一遍。', '搞定啦！……咳，小意思。'],
+    weekend: ['周末？……宅着听歌。', '去街角唱片店晃晃也行。', '好呀一起去！……我是说哦'],
+    pats: ['……刚被摸头，帽子歪了。', '才没开心呢，耳尖烫而已', '行吧，下回轻点摸。'],
+  }
+  for (const t of TOPICS) if (KS_TOPICS[t.id]) [t.open[KS], t.follow[KS], t.close[KS]] = KS_TOPICS[t.id]
+  REACT.done[KS] = R(null, '……还行，节奏挺稳。|搞定啦！咳……辛苦。|哦，挺能干的嘛。', '好帅！……我是说不错。|（摘耳机鼓掌）……稳。|下首副歌送给你啦！')
+  REACT.redhot[KS] = R('……气成这样，耳朵嗡嗡。|别吵了，耳机都盖不住。|行吧，深呼吸降降噪。', '喂，消消气，听首歌？|（递耳机）戴上就不烦了|谁惹你的，别理他就是。', '气鼓鼓的……别气坏啦。|快躲我帽子后面缓口气！|行吧，替你瞪他一眼。')
+  REACT.jealous[KS] = R(null, null, '……哼，戴耳机假装没看。|无所谓……我也想被摸嘛|（拉高口罩）……偏心。')
+  REACT.sleep[KS] = R(null, '……睡着了？音量调小点。|嘘……别吵醒她。|（手插兜轻走）……晚安。', '（拉低帽兜）……睡好。|我放首轻点的歌陪着她。|睡得挺香嘛，嘿嘿……嘘')
+  REACT.poke[KS] = R(null, '……又被戳了，真闹。|别理他，戴耳机屏蔽。|哇吓一跳！……咳，站稳。', '敢戳她？我琴盒不轻哦。|快过来，口罩分你藏一下|没疼吧？哼，记一笔。')
+  REACT.oops[KS] = R(null, '……走音了而已，没事。|重来一条，小翻车。|行吧，我陪你倒带找。', '别懊恼啦！……我是说哦。|错一拍而已，副歌照样炸|（递耳机）听会儿再改。')
+  REACT_BACK.done[KS] = B('……哦，正常发挥而已。|嘿嘿谢啦！……咳，随便。')
+  REACT_BACK.redhot[KS] = B('……晃得我耳机都要掉了。|哼，刚才真不是装生气。')
+  REACT_BACK.jealous[KS] = B('……下次叫他先摸你就是。|别醋啦，月饰蹭你一下。')
+  REACT_BACK.poke[KS] = B('……没吓到，风刮的。|不许笑！刚才只是手滑！')
+  REACT_BACK.oops[KS] = B('……耳机漏音，刚那句不算|谢啦，马上调回节拍！')
+
   const api = { DATA, DATA_REPLY, TOPICS, GROUP_CHANCE, dataExchanges, groupPick, REACT, REACT_PAIR, REACT_BACK, MIN_LEVEL, react }
   root.PetTalk = api
   if (typeof module !== 'undefined') module.exports = api
