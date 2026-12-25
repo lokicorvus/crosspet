@@ -108,7 +108,60 @@
     return { blocked: what !== guard.what, guard: { ...guard, at: nowMs } }
   }
 
-  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge, slipStart, slipClick }
+  // 看大图缩放与拖拽平移（纯数学，cards.html 检视卡片用）
+  const ZOOM_MIN = 1, ZOOM_MAX = 4, ZOOM_DBL = 2.5
+  const ZOOM_STOPS = [1, 1.5, 2, 2.5, 3, 4]
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+
+  // 按缩放后的卡面与视口大小限制平移范围：卡比视口小的时候保持居中，超出时可一直拖到四角并留出少量呼吸边距
+  function clampPan(scale, x, y, boxW, boxH, viewW, viewH) {
+    if (!(scale > ZOOM_MIN + 0.001)) return { x: 0, y: 0 }
+    const sw = (boxW || 0) * scale, sh = (boxH || 0) * scale
+    const vw = viewW || 0, vh = viewH || 0
+    const maxX = sw > vw - 80 ? Math.max(0, (sw - vw) / 2 + 40) : 0
+    const maxY = sh > vh - 120 ? Math.max(0, (sh - vh) / 2 + 60) : 0
+    return { x: clamp(x || 0, -maxX, maxX), y: clamp(y || 0, -maxY, maxY) }
+  }
+
+  // 以指针位置 (cursorX, cursorY) 为锚点缩放到 nextScale，(cx, cy) 为卡片 1× 时的中心坐标
+  function zoomAt(state, nextScale, cursorX, cursorY, cx, cy, boxW, boxH, viewW, viewH) {
+    const curScale = state?.scale || ZOOM_MIN
+    let s = clamp(Number(nextScale) || ZOOM_MIN, ZOOM_MIN, ZOOM_MAX)
+    if (s < 1.02) return { scale: ZOOM_MIN, x: 0, y: 0 }
+    const dx = (cursorX ?? cx) - cx, dy = (cursorY ?? cy) - cy
+    const px = (dx - (state?.x || 0)) / curScale
+    const py = (dy - (state?.y || 0)) / curScale
+    const p = clampPan(s, dx - px * s, dy - py * s, boxW, boxH, viewW, viewH)
+    return { scale: Math.round(s * 1000) / 1000, x: p.x, y: p.y }
+  }
+
+  function panBy(state, dx, dy, boxW, boxH, viewW, viewH) {
+    const s = state?.scale || ZOOM_MIN
+    if (!(s > ZOOM_MIN + 0.001)) return { scale: ZOOM_MIN, x: 0, y: 0 }
+    const p = clampPan(s, (state?.x || 0) + (dx || 0), (state?.y || 0) + (dy || 0), boxW, boxH, viewW, viewH)
+    return { scale: s, x: p.x, y: p.y }
+  }
+
+  // 按钮 / 快捷键按档位增减缩放
+  function stepZoom(scale, dir) {
+    const s = clamp(Number(scale) || ZOOM_MIN, ZOOM_MIN, ZOOM_MAX)
+    if (dir > 0) return ZOOM_STOPS.find(v => v > s + 0.04) ?? ZOOM_MAX
+    if (dir < 0) return [...ZOOM_STOPS].reverse().find(v => v < s - 0.04) ?? ZOOM_MIN
+    return s
+  }
+
+  // 滚轮与触控板双指捏合（ctrlKey）统一按像素折算，兼容按行/按页滚动的鼠标驱动
+  function wheelZoom(scale, deltaY, deltaMode = 0, ctrlKey = false) {
+    const s = clamp(Number(scale) || ZOOM_MIN, ZOOM_MIN, ZOOM_MAX)
+    const raw = Number(deltaY) || 0
+    if (!raw) return s
+    const px = clamp(deltaMode === 1 ? raw * 32 : deltaMode === 2 ? raw * 300 : raw, -180, 180)
+    const rate = ctrlKey ? 0.01 : 0.0022
+    return s * Math.exp(-px * rate)
+  }
+
+  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge, slipStart, slipClick,
+    ZOOM_MIN, ZOOM_MAX, ZOOM_DBL, clampPan, zoomAt, panBy, stepZoom, wheelZoom }
   root.CardsView = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

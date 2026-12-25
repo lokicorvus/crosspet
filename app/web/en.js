@@ -856,5 +856,11 @@ globalThis.EN =
 "还没有下载卡图。约 400 MB，可以先换到别的盘再下": "No card images yet. They take about 400 MB, so you can pick another drive first",
 "找不到放卡图的文件夹": "Card image folder not found",
 "找不到放卡图的文件夹。硬盘没插上的话，插好再打开卡册": "Card image folder not found. If the drive is unplugged, connect it and reopen Cards",
-"去设置": "Open settings"
+"去设置": "Open settings",
+"上一张": "Previous card",
+"下一张": "Next card",
+"缩小": "Zoom out",
+"放大": "Zoom in",
+"还原大小": "Reset zoom",
+"纯净看图": "Clean view"
 }
