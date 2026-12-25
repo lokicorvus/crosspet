@@ -101,7 +101,7 @@
 .fb-done b { font-size: 16px; }
 .fb-done p { margin: 3px 0 14px; color: var(--muted); }
 .item { position: relative; display: flex; align-items: center; gap: 14px; padding: 10px 16px; min-height: 46px; }
-.item + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
+.item + .item::before, .save-pick + .item::before, #soloPetRow:not(.hidden) + #followRows > .item:first-child::before { content: ''; position: absolute; left: 16px; right: 16px; top: 0; border-top: 1px solid var(--line); }
 /* 行收起时先留着，脚本播完再藏 */
 .item.hidden.leaving { display: flex !important; }
 .more.hidden.leaving { display: block !important; }
@@ -220,6 +220,13 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 #userPluginList summary { cursor:pointer; font-size:12px }
 #userPluginList input:not([type="checkbox"]), #userPluginList select { max-width:48%; min-width:0 }
 #userPluginActions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 16px }
+.save-pick { padding: 10px 0 12px; margin: 0 16px; border-top: 1px solid var(--line) }
+.save-pick small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45 }
+.save-pick table { width: 100%; border-collapse: collapse; margin-bottom: 8px; font-variant-numeric: tabular-nums }
+.save-pick th, .save-pick td { padding: 5px 0; text-align: right; font-weight: 400 }
+.save-pick th:first-child, .save-pick td:first-child { text-align: left }
+.save-pick td:last-child { font-weight: 600 }
+.save-btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px }
 </style></head>
 <body>
 <header class="hero">
@@ -437,6 +444,15 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
   <h2>高级</h2>
   <div class="item"><div class="label">文件夹<small>换立绘、加角色看「自定义角色」文档</small></div>
     <div class="ctl"><button data-action="openCharacters">角色</button><button data-action="openData">数据和状态</button></div></div>
+  <div class="item"><div class="label">存档<small>换电脑时把进度带过去：小本子、卡册、好感度，还有改的名字和穿的衣服</small></div>
+    <div class="ctl"><button data-action="exportSave">导出…</button><button data-action="importSave">导入…</button></div></div>
+  <div class="save-pick hidden" id="savePick" aria-live="polite">
+    <table><thead><tr><th></th><th>现在</th><th>这份存档</th></tr></thead><tbody id="saveRows"></tbody></table>
+    <small>现在的进度会整个换掉，换之前会自动备份。</small>
+    <div class="save-btns"><button id="saveCancel">取消</button><button class="primary" id="saveApply">换成这份</button></div>
+  </div>
+  <div class="save-pick hidden" id="saveNote" aria-live="polite"><small id="saveNoteText"></small>
+    <div class="save-btns"><button data-action="openBackups" id="saveBackups">打开备份文件夹</button></div></div>
   <div class="item" data-only="cardFolder"><div class="label">卡图放在哪<small id="cardFolderPath"></small><small id="cardFolderNote" aria-live="polite"></small></div>
     <div class="ctl"><button data-action="openCardFolder" id="cardFolderOpen">打开</button><button data-action="resetCardFolder" id="cardFolderReset">恢复默认</button><button data-action="changeCardFolder" id="cardFolderChange">更改…</button></div></div>
   <div class="item"><div class="label">开发者控制台<small>逐个检查姿态、跑场景演练</small></div>
@@ -483,6 +499,12 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="skin-packs.js"></script>
 <script src="card-folder.js"></script>
 <script src="friendship.js"></script>
+<script src="rewards.js"></script>
+<script src="notebook-diary.js"></script>
+<script src="notebook.js"></script>
+<script src="cards-rules.js"></script>
+<script src="cards-store.js"></script>
+<script src="save-file.js"></script>
 <script src="mini-helper.js"></script>
 <script src="feedback-plan.js"></script>
 <script src="feedback-form.js"></script>
@@ -1103,6 +1125,36 @@ function renderIntegrations(list) {
     return card
   }))
 }
+
+// 导入存档：外壳选好文件交过来，先列两边对比，点「换成这份」才让外壳动手
+let pickedSave = null
+function saveNote(text, backups = false) {
+  $('saveNoteText').textContent = text
+  $('saveBackups').classList.toggle('hidden', !backups)
+  $('saveNote').classList.toggle('hidden', !text)
+}
+function savePicked({ text, current }) {
+  const { save, error } = SaveFile.check(text, state?.appVersion)
+  pickedSave = save || null
+  $('savePick').classList.toggle('hidden', !save)
+  saveNote(error || '')
+  if (!save) return
+  const now = SaveFile.summary(current), next = SaveFile.summary(save)
+  $('saveRows').replaceChildren(...[['一起干活', 'rounds', '轮'], ['卡牌', 'cards', '种'], ['星屑', 'dust', ''], ['好感', 'pairs', '对']].map(([label, key, unit]) => {
+    const tr = document.createElement('tr')
+    for (const t of [label, `${now[key]} ${unit}`.trim(), `${next[key]} ${unit}`.trim()]) { const td = document.createElement('td'); td.textContent = t; tr.append(td) }
+    return tr
+  }))
+  $('saveApply').disabled = false
+}
+// 外壳做完了：导入成功 / 没成（原因）
+function saveDone({ ok, error }) {
+  pickedSave = null
+  $('savePick').classList.add('hidden')
+  saveNote(ok ? '换好了。原来的进度备份好了，想换回来就导入备份里的文件。' : error, ok)
+}
+$('saveCancel').onclick = () => { pickedSave = null; $('savePick').classList.add('hidden') }
+$('saveApply').onclick = () => { if (pickedSave) { $('saveApply').disabled = true; post({ cmd: 'importSave', save: pickedSave }) } }
 
 // 宿主做完一件事后的提示（接入结果、检查更新结果等）
 function notice(text) { toast(text) }

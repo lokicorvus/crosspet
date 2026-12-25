@@ -668,6 +668,7 @@ static class Program
         PetPollingTests.Run(Check);
         PackTests.Run(Check);
         CardFolderTests.Run(Check);
+        SaveFileTests.Run(Check);
 
         // DeepSeek Harness Web（dsh web）：零硬编码端口、本机反代 clientUrl、多实例选择、安全校验、标题兜底与 ClientSnapshot.AddWeb
         {

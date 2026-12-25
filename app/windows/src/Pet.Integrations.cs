@@ -342,6 +342,9 @@ namespace CrossPet
                         IntegrationTargets.Any(x => x.id == target) && (action == "install" || action == "uninstall"))
                         Integrate(action, target, IntegrationTargets.First(x => x.id == target).label);
                     break;
+                case "importSave":   // 对比完点了「换成这份」
+                    if (msg.TryGetValue("save", out var sv) && sv is Dictionary<string, object> save) ImportSave(save);
+                    break;
                 case "feedback":   // 反馈页的 get / collect / send（Pet.Feedback.cs）；和设置状态无关，不用往回推
                     if (msg.TryGetValue("msg", out var fm) && fm is Dictionary<string, object> fmsg) HandleFeedback(fmsg);
                     return;
@@ -357,6 +360,9 @@ namespace CrossPet
                         case "openCodexResets": Open("https://codex-resets.com"); break;
                         case "openGeminiResets": Open("https://gemini-resets.com"); break;
                         case "openData": Open(Store.Data); break;
+                        case "exportSave": ExportSave(); break;
+                        case "importSave": PickSave(); break;
+                        case "openBackups": OpenBackups(); break;
                         case "openCardFolder": case "changeCardFolder": case "resetCardFolder": CardFolderAction((string)an); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;

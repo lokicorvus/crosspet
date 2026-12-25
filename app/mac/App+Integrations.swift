@@ -326,6 +326,8 @@ extension App {
             js("setName(\(quote(id)), \(quote(displayNames[id] ?? id)))")
             companionsJS("setName(\(quote(id)), \(quote(displayNames[id] ?? id)))")
             pushSettings()
+        case "importSave":   // 对比完点了「换成这份」
+            if let save = msg["save"] as? [String: Any] { importSave(save) }
         case "feedback":   // 反馈页的 get / collect / send（App+Feedback.swift）
             if let m = msg["msg"] { handleFeedback(m) }
         case "action":
@@ -339,6 +341,9 @@ extension App {
             case "openCodexResets": NSWorkspace.shared.open(URL(string: "https://codex-resets.com")!)
             case "openGeminiResets": NSWorkspace.shared.open(URL(string: "https://gemini-resets.com")!)
             case "openData": NSWorkspace.shared.open(root)
+            case "exportSave": exportSave()
+            case "importSave": pickSave()
+            case "openBackups": openBackups()
             case "openReleases": NSWorkspace.shared.open(URL(string: "https://github.com/lokicorvus/crosspet/releases")!)
             case "devConsole": openDevConsole()
             default: break

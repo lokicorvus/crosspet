@@ -180,6 +180,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var notebookMonitors: [Any] = []         // 点外面收起的监听
     var notebookClosing = false
     var notebookBackfilling = false
+    var importingSave = false   // 正在导入存档：旧页面发来的进度不收（App+Save.swift）
     var clientStateSeen: Set<String> = []     // 读到过按客户端状态（<角色>@<客户端>-state.json）的角色
     var clientStates: [String: (text: String, at: Date)] = [:]   // key → 最后一次按客户端的状态（新开的窗口先演上）
     var charStates: [String: (text: String, at: Date)] = [:]     // 角色 → 最后一次按角色的状态（旧钩子没有按客户端的那份时给额外那只）
@@ -226,6 +227,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         web.autoresizingMask = [.width, .height]
         web.navigationDelegate = self
         web.pageZoom = petScale
+        applyPendingSave()   // 上次导入存档到一半断电的：接着做完
         web.loadFileURL(root.appendingPathComponent("web/index.html"), allowingReadAccessTo: root)
         container.addSubview(web)
 

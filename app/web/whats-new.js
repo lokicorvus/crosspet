@@ -6,6 +6,7 @@
   const LIST = [
     { version: '1.4.6', items: [
       { icon: '🫖', title: '贺岁冬装 Gemini（社区创作）', text: '换上梅花红斗篷，和 Gemini 坐在露营灯旁喝杯热茶。如果她长出了一条蓝色鲸尾，点一下看看是谁。', en: ['Festive Winter Gemini (Community)', 'Join Gemini in her plum-blossom cape for tea by lantern light. If you spot a blue whale tail, tap to see who’s visiting.'], go: { tab: 'character' } },
+      { icon: '💾', title: '导出存档、导入存档', text: '换电脑时可以把进度带过去了：小本子、卡册、好感度，还有改的名字和穿的衣服。在「通用」页最下面「高级」里导出一个文件，到新电脑上导入就行。', en: ['Export and import your save', 'Take your progress to a new computer: notebook, card album, friendship, custom names and outfits. Export a file under Advanced at the bottom of the General page, then import it on the new one.'] },
     ] },
     { version: '1.4.5', items: [
       { icon: '🐳', title: '送礼小鲸 DeepSeek', text: 'DeepSeek 的新皮肤：酒红小披肩、大红蝴蝶结，带着一只打瞌睡的鲸鱼礼物袋。她睡过头迟到了一天，礼物人人有份。穿着它时，GLM 会来打礼物袋的主意……在「角色」页点一下就能下载。', en: ['Gift Whale DeepSeek', 'A new DeepSeek outfit: a crimson cape, a big red bow and a sleepy whale gift sack. She overslept and is a day late, but there are gifts for everyone. GLM may have her eye on that sack… Click it under Characters to download.'], go: { tab: 'character' } },

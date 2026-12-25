@@ -28,6 +28,7 @@ extension App {
     var cardsFile: URL { root.appendingPathComponent("cards.json") }
 
     func saveCardsFile(_ store: [String: Any]) {
+        guard !importingSave else { return }
         guard let data = try? JSONSerialization.data(withJSONObject: store, options: [.sortedKeys]) else { return }
         try? data.write(to: cardsFile, options: .atomic)
     }
@@ -166,7 +167,7 @@ extension App {
         if let name = d["cardSound"] as? String { sounds.card(name, at: root); return }
         if d["cardsReady"] as? Bool == true {
             let states = cardsPackStates.keys.sorted().compactMap { cardsPackStates[$0] }.map { "packState(\(Self.json($0)))" }
-            v.evaluateJavaScript((["restoreCards(\(savedCardsJSON()))", "setCards(\(Self.json(cardsPayload())))"] + states).joined(separator: "; "), completionHandler: nil)
+            v.evaluateJavaScript(([adoptSaveCode() + "restoreCards(\(savedCardsJSON()))", "setCards(\(Self.json(cardsPayload())))"] + states).joined(separator: "; "), completionHandler: nil)
         }
         if !cardsTest, let store = d["cardsStore"] as? [String: Any] { saveCardsFile(store) }   // 测试模式不写真存档（网页本来也不发，这里再拦一道）
         if d["cardsIndex"] as? Bool == true { fetchCardsIndex() }

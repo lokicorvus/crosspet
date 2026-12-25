@@ -365,6 +365,41 @@ class AppV144IntegrationTests(unittest.TestCase):
         inst.is_login_autostart = lambda: False
         return inst
 
+    def test_import_save_replaces_everything(self):
+        """导入存档：先备份、换文件和名字、重载；重载完之前旧页面写不进来，载入时带上编号"""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inst = self._make_stub_app(root)
+            inst.surface = mock.MagicMock()
+            inst.settings_web = object()  # type: ignore[assignment]
+            inst.close_notebook = mock.MagicMock()  # type: ignore[method-assign]
+            inst.config.set("names", {"gpt": "旧"})
+            inst.save_cards_file({"dust": 1})
+            self.assertEqual(inst.adopt_save_code(), "")
+            save = {"notebook": {"n": 2}, "cards": {"dust": 2}, "friendship": {}, "names": {"gpt": "新"}, "skins": {}}
+            said: list[str] = []
+            with mock.patch("app.linux.app.eval_js", side_effect=lambda _wv, code: said.append(code)):
+                inst.import_save(save)
+            inst.surface.reload.assert_called_once()
+            self.assertIn('"ok": true', said[-1])
+            self.assertEqual(inst.config.get_dict("names"), {"gpt": "新"})
+            inst.save_cards_file({"dust": 99})   # 旧页面还在记账
+            self.assertEqual(json.loads(inst.cards_file.read_text(encoding="utf-8")), {"dust": 2})
+            self.assertIn('cards: {"dust": 2}', inst.adopt_save_code())
+            backup = next((root / "backups").iterdir())
+            self.assertEqual(json.loads(backup.read_text(encoding="utf-8"))["cards"], {"dust": 1})
+            inst.importing_save = False
+            inst.save_cards_file({"dust": 3})
+            self.assertEqual(json.loads(inst.cards_file.read_text(encoding="utf-8")), {"dust": 3})
+
+            # 备份写不成：什么都不动
+            shutil.rmtree(root / "backups")
+            (root / "backups").write_text("", encoding="utf-8")
+            with mock.patch("app.linux.app.eval_js", side_effect=lambda _wv, code: said.append(code)):
+                inst.import_save(save)
+            self.assertIn("没能备份", said[-1])
+            self.assertEqual(json.loads(inst.cards_file.read_text(encoding="utf-8")), {"dust": 3})
+
     def test_cards_bridge_menu_layer_and_companion_call(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

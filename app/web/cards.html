@@ -411,6 +411,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 <script src="rewards.js"></script>
 <script src="cards-download.js"></script>
 <script src="cards-store.js"></script>
+<script src="save-file.js"></script>
 <script src="cards-view.js"></script>
 <script src="cards-submit.js"></script>
 <script src="cards-community.js"></script>
@@ -459,6 +460,8 @@ function save(next) {
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
   post({ cardsStore: state })
 }
+// 导入过存档：外壳在 restore 之前调，编号没见过就整份换掉（save-file.js）
+function adoptSave(saved) { SaveFile.adopt(localStorage, saved) }
 function restoreCards(saved) {
   if (TEST) return
   const merged = CardsStore.merge(readStore(), saved) || CardsStore.empty()

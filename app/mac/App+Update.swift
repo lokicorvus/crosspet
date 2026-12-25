@@ -226,6 +226,8 @@ extension App {
         // 辅助窗口刚打开就关闭时，迟到的导航完成回调不能重新初始化主桌宠。
         guard webView === web else { return }
         ready = true
+        importingSave = false
+        js(adoptSaveCode())   // 导入过存档：编号没见过就整份换掉，要在合并备份之前
         js("restoreFriendship(\(savedFriendshipJSON()))")   // 在 init（loadCharacters 里）之前：init 发给设置页的友谊行就是并好的
         js("restoreNotebook(\(savedNotebookJSON()))")       // 小本子同上（init 完页面看要不要补算）
         js(restorePluginsCode())   // 插件启用名单和数据同上，要在 init 建插件管理器之前

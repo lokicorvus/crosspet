@@ -141,6 +141,18 @@ namespace CrossPet
             return window.IsVisible && dialog.ShowDialog(window) == true ? dialog.FileName : null;
         }
 
+        /// <summary>存档：选一个 .json / 选导出到哪；取消了是 null</summary>
+        public string ChooseSave()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Title = Lang.T("导入…"), Filter = "JSON (*.json)|*.json", CheckFileExists = true, RestoreDirectory = true };
+            return window.IsVisible && dialog.ShowDialog(window) == true ? dialog.FileName : null;
+        }
+        public string ChooseSaveTarget(string name)
+        {
+            var dialog = new Microsoft.Win32.SaveFileDialog { Title = Lang.T("导出…"), Filter = "JSON (*.json)|*.json", FileName = name, DefaultExt = ".json", RestoreDirectory = true };
+            return window.IsVisible && dialog.ShowDialog(window) == true ? dialog.FileName : null;
+        }
+
         /// <summary>选一个文件夹；取消了是 null</summary>
         public string ChooseFolder(string at)
         {

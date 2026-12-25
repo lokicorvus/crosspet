@@ -249,6 +249,7 @@ extension App {
     var friendshipFile: URL { root.appendingPathComponent("friendship.json") }
 
     func saveFriendshipFile(_ store: [String: Any]) {
+        guard !importingSave else { return }
         guard let data = try? JSONSerialization.data(withJSONObject: store, options: [.sortedKeys]) else { return }
         try? data.write(to: friendshipFile, options: .atomic)
     }

@@ -287,6 +287,7 @@ addEventListener('error', e => {
 <script src="skin-packs.js"></script>
 <script src="cards-rules.js"></script>
 <script src="cards-store.js"></script>
+<script src="save-file.js"></script>
 <script src="cards-view.js"></script>
 <script src="plugin-panels.js"></script>
 <script src="plugins.js"></script>
@@ -2574,6 +2575,8 @@ function friendStoreWrite(store) {
 }
 // 外壳载入完、init 之前调：saved 是 friendship.json 的内容（没有就是 null）。并进网页的存储；
 // 网页这边有备份里没有的（或更高的）也回写一次，备份跟上
+// 导入过存档：外壳在 restore 之前调，编号没见过就整份换掉（save-file.js）
+function adoptSave(saved) { SaveFile.adopt(localStorage, saved) }
 function restoreFriendship(saved) {
   const local = friendStoreRead(), merged = Friendship.merge(local, saved)
   if (merged !== local) { try { localStorage.setItem(FRIEND_KEY, JSON.stringify(merged)) } catch {} }

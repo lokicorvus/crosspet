@@ -1,0 +1,21 @@
+{
+  "app": "CrossPet", "kind": "save", "v": 1, "appVersion": "1.4.6", "exportedAt": "2026-12-25T10:00:00Z",
+  "notebook": {
+    "v": 1, "installedAt": 1791180483377, "liveSince": 1791180483377, "backfilled": true,
+    "chars": {
+      "claude": { "firstMet": 1791180483377, "minutes": 600, "rounds": 120, "workMs": 7200000, "longestMs": 900000, "busiest": { "date": "2026-12-01", "rounds": 30 }, "days": { "2026-12-01": 30 }, "pats": 12, "pokes": 3, "angry": 1, "before": 5, "lastTs": 1795000000, "lastEnd": 1795000000000, "nightHour": 2, "milestones": { "round1": "2026-10-05", "round100": "2026-12-01" } },
+      "gpt": { "firstMet": 1791280483377, "minutes": 60, "rounds": 10, "workMs": 600000, "longestMs": 90000, "busiest": null, "days": {}, "pats": 0, "pokes": 0, "angry": 0, "before": 0, "lastTs": 0, "lastEnd": 0, "nightHour": null, "milestones": { "round1": "2026-10-06" } }
+    },
+    "pairs": { "claude+gpt": { "first": 1791280483377, "minutes": 55, "last": 1795000000000, "lv": 1 } },
+    "chats": [{ "t": 1795000000000, "lines": [["claude", "今天也辛苦了 <3"], ["gpt", "嗯！"]] }],
+    "rewards": { "work": { "ms": 1000, "got": 4, "day": "2026-12-20", "n": 1 }, "pets": { "claude": ["round100"] } }
+  },
+  "cards": {
+    "v": 1, "packs": { "got": 9, "used": 6 }, "petPacks": { "claude": { "got": 2, "used": 1 } }, "dust": { "got": 100, "used": 56 }, "gift": 500,
+    "bonus": { "all": 4, "pets": { "claude": 1 } }, "claims": { "day": "2026-12-20", "n": 2, "last": 1795000000000 },
+    "sets": { "s1": { "owned": { "001": 2, "002": 1, "003": 1 } } }
+  },
+  "friendship": { "claude+gpt": { "points": 105, "giftShown": true } },
+  "names": { "claude": "小克" },
+  "skins": { "gpt": "gpt-winter" }
+}

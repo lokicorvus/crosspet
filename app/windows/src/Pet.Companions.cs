@@ -157,6 +157,7 @@ namespace CrossPet
         static string FriendshipFile => Path.Combine(Store.Data, "friendship.json");
         static void SaveFriendshipFile(Dictionary<string, object> store)
         {
+            if (importingSave) return;
             try { Store.WriteJson(FriendshipFile, store); } catch (Exception e) { Store.Log("保存友谊备份失败: " + e.Message); }
         }
         /// <summary>交给 restoreFriendship 的参数：文件里的 JSON 对象，没有 / 坏了就是 null</summary>
