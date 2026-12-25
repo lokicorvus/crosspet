@@ -345,7 +345,7 @@ def check_skin(cid, base):
     else:
         miss += [f"台词 {k}" for k in outfit_lines(base) if k not in c.get("lines", {})]
         steps += [("4 台词和对话（换装）", miss + t["换装"]), ("5 小本子（换装不用做）", [])]
-    name = c.get("skinName") or cid
+    name = (c.get("skinName") or cid).removesuffix("（社区创作）")   # 菜单里标的来源，说明里不用逐字带上
     steps.append(("6 对外说明", [f"{f} 没提到「{name}」" for f in ("README.md", "CHANGELOG.md", "app/web/whats-new.js") if name not in read(f)]))
     return steps
 
