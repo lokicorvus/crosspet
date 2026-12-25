@@ -198,6 +198,22 @@
     "干活的时候晃了我一路喵！！": "You shook me the entire task nya!!",
     "哈——！（炸毛）活干完了，现在挠你！": "Hisss! *poofs up* Done! Now scratch time!"
   },
+  "穿「贺岁冬装」：被夸、关系升级（每句 45）": {
+    "红裘加身，暖和极了喵！": "Cozy in this crimson fur cloak nya!",
+    "冬日也别忘了小鱼干喵～": "Don't forget dried fish in winter~",
+    "添衣见客，幸会大号猫猫喵": "Warm coat on! Hi there, big kitty nya",
+    "好朋友！借你一角斗篷取暖": "Besties! Share my warm cloak corner?",
+    "挚友！围炉烤鱼一起过冬喵": "Soulmates! Fireside grilled fish nya!"
+  },
+  "穿「贺岁冬装」：greet_night（每句 45）": {
+    "外面好冷，靠着大背包眯一会儿 :3": "So cold out, curling up on my bag :3",
+    "夜深了喵，钻进暖斗篷小睡一下～": "Past midnight, snuggling in my cloak~"
+  },
+  "穿「贺岁冬装」：闲着哼歌（每句 45）": {
+    "♪ 捧着热可可，呼——真暖和喵～": "Sipping hot cocoa, so toasty nya~",
+    "热茶冒着白气，哼着小曲好惬意 :3": "Steaming tea and a cozy little hum :3",
+    "♪ 暖乎乎的冬日热饮，啦啦喵～": "Warm winter drink, la la la nya~"
+  },
   "别人换了新衣服，她夸一句（每句 45）": {
     "新衣服！借我穿喵！": "New outfit! Let me borrow it nya!"
   },

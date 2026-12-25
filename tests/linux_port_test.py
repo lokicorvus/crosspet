@@ -1370,6 +1370,7 @@ class V142SyncTests(unittest.TestCase):
         inst.latest_release = None
         inst.egg_allowed = True
         inst.page_gathering = False
+        inst.gather_label = ""
         inst.character_ids = ["claude"]
         inst.current_id = "claude"
         inst.config = mock.Mock()
@@ -1464,6 +1465,7 @@ class V142SyncTests(unittest.TestCase):
         inst.latest_release = None
         inst.egg_allowed = True
         inst.page_gathering = False
+        inst.gather_label = ""
         inst.character_ids = ["gpt", "deepseek"]
         inst.current_id = "deepseek"
         inst.display_names = {"gpt": "GPT", "deepseek": "DeepSeek"}

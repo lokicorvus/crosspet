@@ -331,6 +331,7 @@ class AppV144IntegrationTests(unittest.TestCase):
         inst.agent_standby = False
         inst.egg_allowed = True
         inst.page_gathering = False
+        inst.gather_label = ""
         inst.pause_real_events = False
         inst.companions = {}
         inst.leaving_companions = []
