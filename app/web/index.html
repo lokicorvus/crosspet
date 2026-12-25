@@ -288,6 +288,7 @@ addEventListener('error', e => {
 <script src="cards-rules.js"></script>
 <script src="cards-store.js"></script>
 <script src="cards-view.js"></script>
+<script src="cloud-sync.js"></script>
 <script src="plugin-panels.js"></script>
 <script src="plugins.js"></script>
 <script src="plugin-reminders.js"></script>
@@ -2669,6 +2670,22 @@ function restoreNotebook(saved) {
   const json = JSON.stringify(merged)
   if (json !== JSON.stringify(local)) { try { localStorage.setItem(NOTE_KEY, json) } catch {} }
   if (json !== JSON.stringify(saved)) toShell({ notebookStore: merged })
+}
+// 云同步（GitHub Secret Gist）：纯计算交给 cloud-sync.js；应用同步结果时只写 localStorage 不回发保存消息，避免死循环
+function computeCloudSync(args) {
+  const input = typeof args === 'string' ? JSON.parse(args) : (args || {})
+  return JSON.stringify(CloudSync.computeSync(input))
+}
+function applySyncedProgress(payload) {
+  if (role !== 'main' || !payload || typeof payload !== 'object') return false
+  if (payload.notebook && typeof payload.notebook === 'object') {
+    try { localStorage.setItem(NOTE_KEY, JSON.stringify(payload.notebook)) } catch {}
+  }
+  if (payload.friendship && typeof payload.friendship === 'object') {
+    try { localStorage.setItem(FRIEND_KEY, JSON.stringify(payload.friendship)) } catch {}
+    sendFriendship(payload.friendship)
+  }
+  return true
 }
 // init 完：还没补算过就请外壳扫一次 AI 程序的记录（只要一次；外壳扫完调 applyNotebookBackfill）
 function askNotebookBackfill() {

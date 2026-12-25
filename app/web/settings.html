@@ -184,6 +184,13 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 .fold-mark { font-size: 9px; }
 #friendZeroToggle { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 8px 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; cursor: pointer; }
 #friendZeroToggle:hover { background: var(--hover); }
+.sync-fields { display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 4px; }
+.sync-fields input[type="password"], .sync-fields input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); font: inherit; }
+.sync-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sync-preview { margin: 8px 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--hover); }
+.sync-preview table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 8px; }
+.sync-preview th, .sync-preview td { text-align: right; padding: 3px 6px; border-bottom: 1px solid var(--line); }
+.sync-preview th:first-child, .sync-preview td:first-child { text-align: left; }
 #friendZeroToggle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #friendZero > .item:first-child { border-top: 1px solid var(--line); }
 .friend { gap: 12px; }
@@ -431,6 +438,33 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
   <div id="userPluginList" aria-live="polite"></div>
 </div>
 
+<div class="card" data-tab="general" id="cloudSyncCard" data-only="cloudSync">
+  <h2>云同步（GitHub Gist）</h2>
+  <div id="cloudSyncSetup" class="sync-fields">
+    <input type="password" id="cloudSyncToken" placeholder="GitHub Token（仅需 gist 权限）" aria-label="GitHub Token">
+    <input type="text" id="cloudSyncGistId" placeholder="Gist ID（可选，留空自动查找或创建）" aria-label="Gist ID">
+    <div class="sync-actions">
+      <button class="primary" id="cloudSyncConnect" type="button">连接并检查</button>
+      <small>仅含 gist 权限的个人 Token，存在本机安全凭据库，不写入日志</small>
+    </div>
+  </div>
+  <div id="cloudSyncConnected" class="hidden">
+    <div class="item"><div class="label"><span id="cloudSyncStateLabel">已连接</span><small id="cloudSyncMeta"></small></div>
+      <div class="ctl"><button id="cloudSyncNow" type="button">立即同步</button><button id="cloudSyncDisconnect" type="button">断开连接</button></div></div>
+  </div>
+  <div class="item" id="cloudSyncSettingsRow"><div class="label">同时同步偏好设置<small>同步改名、皮肤穿戴与界面偏好，不同步本机路径与窗口位置</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" id="cloudSyncSettingsToggle"><span></span></label></div></div>
+  <div class="item" id="cloudSyncNoteRow"><div class="label"><small id="cloudSyncNote" aria-live="polite"></small></div></div>
+  <div id="cloudSyncPreview" class="sync-preview hidden">
+    <table><thead><tr><th>项目</th><th>本机</th><th>云端</th><th>合并后</th></tr></thead><tbody id="cloudSyncPreviewBody"></tbody></table>
+    <div class="sync-actions">
+      <button class="primary" id="cloudSyncConfirm" type="button">确认合并并同步</button>
+      <button id="cloudSyncCancel" type="button">取消</button>
+      <small>合并前会自动备份本地存档到 backups 目录</small>
+    </div>
+  </div>
+</div>
+
 <div class="card" data-tab="general">
   <h2>高级</h2>
   <div class="item"><div class="label">文件夹<small>换立绘、加角色看「自定义角色」文档</small></div>
@@ -480,6 +514,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <script src="character-cards.js"></script>
 <script src="skin-packs.js"></script>
 <script src="card-folder.js"></script>
+<script src="cloud-sync.js"></script>
 <script src="friendship.js"></script>
 <script src="mini-helper.js"></script>
 <script src="feedback-plan.js"></script>
@@ -707,6 +742,7 @@ function setState(s) {
   renderAppTarget()
   for (const el of document.querySelectorAll('input[data-key]')) el.checked = !!s[el.dataset.key]
   for (const el of document.querySelectorAll('[data-only]')) el.classList.toggle('hidden', s[el.dataset.only] === undefined || s[el.dataset.only] === null)
+  renderCloudSync(s.cloudSync)
   if (s.cardFolder) {
     const v = CardFolder.view(s.cardFolder)
     $('cardFolderPath').textContent = v.path
@@ -1195,6 +1231,53 @@ function showTab(tab) {
   try { localStorage.setItem('crosspet-settings-tab', tab) } catch {}
   if (tab === 'news') markNewsSeen()
 }
+
+function renderCloudSync(cs) {
+  if (!cs || typeof cs !== 'object') return
+  const connected = !!cs.connected
+  $('cloudSyncSetup').classList.toggle('hidden', connected)
+  $('cloudSyncConnected').classList.toggle('hidden', !connected)
+  if (connected) {
+    const shortId = cs.gistId ? String(cs.gistId).slice(0, 8) : ''
+    const last = cs.lastSyncAt ? new Date(cs.lastSyncAt).toLocaleString() : '尚未同步'
+    $('cloudSyncStateLabel').textContent = cs.syncing ? '正在同步…' : '已连接'
+    $('cloudSyncMeta').textContent = shortId ? `Gist ${shortId} · ${last}` : last
+  }
+  $('cloudSyncNow').disabled = !!cs.syncing
+  $('cloudSyncConnect').disabled = !!cs.syncing
+  if (document.activeElement !== $('cloudSyncSettingsToggle')) $('cloudSyncSettingsToggle').checked = !!cs.syncSettings
+  const note = cs.error || cs.message || ''
+  $('cloudSyncNote').textContent = note
+  $('cloudSyncNote').classList.toggle('warn', !!cs.error)
+  $('cloudSyncNoteRow').classList.toggle('hidden', !note)
+  const pv = cs.preview
+  $('cloudSyncPreview').classList.toggle('hidden', !pv)
+  if (pv && pv.local && pv.remote && pv.merged) {
+    const rows = [
+      ['小本子轮数', pv.local.rounds, pv.remote.rounds, pv.merged.rounds],
+      ['卡册图鉴', pv.local.cardsUnique, pv.remote.cardsUnique, pv.merged.cardsUnique],
+      ['未开卡包', pv.local.packsLeft, pv.remote.packsLeft, pv.merged.packsLeft],
+      ['星屑余额', pv.local.dust, pv.remote.dust, pv.merged.dust],
+      ['好友对数', pv.local.friendPairs, pv.remote.friendPairs, pv.merged.friendPairs],
+    ]
+    $('cloudSyncPreviewBody').replaceChildren(...rows.map(([label, a, b, c]) => {
+      const tr = document.createElement('tr')
+      for (const v of [label, a, b, c]) { const td = document.createElement('td'); td.textContent = String(v ?? 0); tr.append(td) }
+      return tr
+    }))
+  }
+}
+$('cloudSyncConnect').onclick = () => {
+  const token = $('cloudSyncToken').value.trim()
+  const gistId = $('cloudSyncGistId').value.trim()
+  if (!token) { $('cloudSyncNote').textContent = '请先输入 GitHub Token'; $('cloudSyncNote').classList.add('warn'); $('cloudSyncNoteRow').classList.remove('hidden'); return }
+  post({ cmd: 'cloudSyncConnect', token, gistId, syncSettings: $('cloudSyncSettingsToggle').checked })
+}
+$('cloudSyncConfirm').onclick = () => post({ cmd: 'cloudSyncConfirm', syncSettings: $('cloudSyncSettingsToggle').checked })
+$('cloudSyncCancel').onclick = () => post({ cmd: 'cloudSyncCancelPreview' })
+$('cloudSyncNow').onclick = () => post({ cmd: 'cloudSyncNow' })
+$('cloudSyncDisconnect').onclick = () => post({ cmd: 'cloudSyncDisconnect' })
+$('cloudSyncSettingsToggle').onchange = () => post({ cmd: 'cloudSyncSet', syncSettings: $('cloudSyncSettingsToggle').checked })
 
 // ---- 「新功能」页：最近 5 版的新功能（文案在 whats-new.js）；有没看过的标签亮小红点，打开就记为看过 ----
 const newsOpen = new Set()   // 展开着的旧版本（外壳每次推状态都会重画，记住展开了哪些）

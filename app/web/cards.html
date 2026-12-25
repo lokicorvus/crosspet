@@ -438,6 +438,14 @@ function restoreCards(saved) {
   if (json !== JSON.stringify(saved)) post({ cardsStore: merged })
   render()
 }
+function applySyncedCards(saved) {
+  if (TEST) return false
+  const next = CardsStore.merge(saved, null) || CardsStore.empty()
+  state = next
+  try { localStorage.setItem(KEY, JSON.stringify(next)) } catch {}
+  render()
+  return true
+}
 
 // 见面礼：有卡包能买了才送（这时已经和备份合并过），送的这次在最上面说一声
 let giftNote = false
