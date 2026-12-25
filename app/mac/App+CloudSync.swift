@@ -329,7 +329,7 @@ extension App {
                             if let cd = merged["cards"] as? [String: Any] { self.saveCardsFile(cd) }
                             if let fr = merged["friendship"] as? [String: Any] { self.saveFriendshipFile(fr) }
                             if self.cloudSyncSettingsOn, let ms = merged["settings"] as? [String: Any] {
-                                for (k, v) in ms { self.defaults.set(v, forKey: k) }
+                                for (k, v) in ms { defaults.set(v, forKey: k) }
                             }
                             let prog: [String: Any] = ["notebook": merged["notebook"] ?? [:], "friendship": merged["friendship"] ?? [:]]
                             self.js("applySyncedProgress(\(Self.json(prog)))")
