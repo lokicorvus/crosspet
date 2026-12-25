@@ -167,6 +167,7 @@ namespace CrossPet
                 ["appClick"] = Store.AppClick, ["appTargets"] = VisibleAppTargets(), ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
                 ["cardFolder"] = CardFolderState(),
+                ["cloudSync"] = CloudSyncStatus(),
                 ["skinPacks"] = skinPacks, ["skinRows"] = skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
                 ["characters"] = Characters().Select(c =>
                 {
@@ -317,6 +318,14 @@ namespace CrossPet
                     if (msg.TryGetValue("skin", out var sc) && sc is string cancelSkin) Js($"skinCommand({{ cancel: {Q(cancelSkin)} }})");
                     break;
                 case "listApps": SendInstalledApps(); return;   // 「打开哪个应用」的列表（Pet.Mouse.cs）
+                case "cloudSyncConnect":
+                case "cloudSyncConfirm":
+                case "cloudSyncCancelPreview":
+                case "cloudSyncNow":
+                case "cloudSyncDisconnect":
+                case "cloudSyncSet":
+                    HandleCloudSyncCommand(cmd, msg);
+                    return;
                 case "pickApp":
                     if (msg.TryGetValue("character", out var who) && who is string pickId)
                         ui.BeginInvoke(new Action(() => PickApp(pickId)));

@@ -76,7 +76,7 @@ namespace CrossPet
         /// <summary>主桌宠页面的 notebookStore（备份）、notebookBackfill（第一次 init 完、还没补算过）</summary>
         void HandleNotebookMessage(Dictionary<string, object> m)
         {
-            if (m.TryGetValue("notebookStore", out var ns) && ns is Dictionary<string, object> store) SaveNotebookFile(store);
+            if (m.TryGetValue("notebookStore", out var ns) && ns is Dictionary<string, object> store) { SaveNotebookFile(store); MarkCloudSyncDirty(); }
             if (m.TryGetValue("notebookBackfill", out var nb) && nb is bool b && b) RunNotebookBackfill();
         }
 

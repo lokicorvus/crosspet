@@ -189,6 +189,7 @@ namespace CrossPet
                         if (last != null && VersionRule.Newer(Store.Version, last)) Js($"justUpdated({Q("v" + Store.Version)}, {Q(last)})");
                     }
                     ready = true;
+                    InitCloudSyncTimers();
                     // 多桌宠：开关关着时页面不会再发列表，额外的窗口直接关掉；开着时等页面热身完发完整列表再对齐（崩溃恢复、渲染出错重启后也一样）
                     StartSkinPacks();
                     CompanionsMainReloaded();

@@ -51,6 +51,7 @@ namespace CrossPet
 
         public void Quit()
         {
+            FlushCloudSyncOnQuit();
             Store.FlushSettings();
             foreground?.Dispose();
             tray.Visible = false; tray.Dispose();

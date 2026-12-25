@@ -39,5 +39,6 @@
     <Compile Include="../../../app/windows/src/PluginState.cs" />
     <Compile Include="../../../app/windows/src/VersionRule.cs" />
     <Compile Include="../../../app/windows/src/WebApps.cs" />
+    <Compile Include="../../../app/windows/src/CloudSync.cs" />
   </ItemGroup>
 </Project>

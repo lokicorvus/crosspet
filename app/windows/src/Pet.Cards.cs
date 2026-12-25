@@ -133,7 +133,7 @@ namespace CrossPet
                 var states = cardsPackStates.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => $"; packState({Store.Json.Serialize(cardsPackStates[k])})");
                 run($"restoreCards({SavedCardsJson()}); setCards({Store.Json.Serialize(CardsPayload())})" + string.Concat(states));
             }
-            if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);   // 测试模式不写真存档
+            if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) { SaveCardsFile(store); MarkCloudSyncDirty(); }   // 测试模式不写真存档
             if (m.TryGetValue("cardsIndex", out var ci) && ci is bool index && index) FetchCardsIndex();
             if (m.TryGetValue("cardsFocus", out var fo) && fo is true) After(100, () => cards?.FocusWeb());   // 等选图片的窗口收完尾
             if (m.TryGetValue("cardFolder", out var cf) && cf is true) OpenSettings("general");

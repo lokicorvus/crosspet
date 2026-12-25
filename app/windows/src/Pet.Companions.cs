@@ -147,7 +147,7 @@ namespace CrossPet
             if (m.TryGetValue("gatherLabel", out var gl) && gl is string label) gatherLabel = label;   // 节日集合：页面按日期给
             if (m.TryGetValue("eggAllowed", out var ea) && ea is bool ok) eggAllowed = ok;
             if (m.TryGetValue("friendship", out var fr) && fr is object[] rows) { friendshipRows = rows; PushSettings(); }
-            if (m.TryGetValue("friendshipStore", out var fs) && fs is Dictionary<string, object> store) SaveFriendshipFile(store);
+            if (m.TryGetValue("friendshipStore", out var fs) && fs is Dictionary<string, object> store) { SaveFriendshipFile(store); MarkCloudSyncDirty(); }
             HandleNotebookMessage(m);   // 小本子：notebookStore、notebookBackfill（Pet.Notebook.cs）
         }
 
