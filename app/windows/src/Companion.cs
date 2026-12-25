@@ -41,10 +41,12 @@ namespace CrossPet
         double pageW, pageH, pageFoot, shownFootPx;
         // 贴边
         string dock;
-        bool dockOut, dockHover, dockTucked;
+        bool dockOut, dockHover, dockTucked, reportedTucked;
         DateTime? dockLeaveAt, dockEnterAt;
         DateTime dockedAt = DateTime.MinValue;
+        DateTime dockHoldUntil = DateTime.MinValue;
         readonly Dictionary<string, double> dockCut = new Dictionary<string, double>();
+        public bool IsTucked => dockTucked && !closed && !leaving;
         bool concealedShown;   // 现在是不是跟着主桌宠藏着
         Forms.ContextMenuStrip openMenu;
 
@@ -211,6 +213,14 @@ namespace CrossPet
                 else if (pointer == "menu") ui.BeginInvoke(new Action(ShowMenu));
                 return;
             }
+            if (m.TryGetValue("dockHold", out var dh) && dh is Dictionary<string, object> d)
+            {
+                int ms = 5000;
+                if (d.TryGetValue("ms", out var mv)) try { ms = Convert.ToInt32(mv); } catch { }
+                var extendOnly = d.TryGetValue("extendOnly", out var ev) && ev is bool eb && eb;
+                HoldDockOut(ms, extendOnly);
+                return;
+            }
             if (m.TryGetValue("openCards", out var oc) && oc is bool ocb && ocb) { pet.OpenCards(false); return; }   // 点了她头顶的卡包
             if (m.TryGetValue("pluginPeer", out var data) && data is string payload && payload.Length <= 16384
                 && pet.companions.TryGetValue(Id, out var current) && current == this)
@@ -260,6 +270,7 @@ namespace CrossPet
         {
             if (leaving || closed) return;
             leaving = true;
+            NotifyTucked(false);
             Js("leaveNow()");
             Pet.After(3000, Close);
         }
@@ -269,6 +280,7 @@ namespace CrossPet
             if (closed) return;
             closed = true;
             ready = false;
+            NotifyTucked(false);
             slideTimer?.Stop();
             openMenu?.Close();
             if (pet.NotebookOwner == Id) pet.CloseNotebook();   // 她的小本子跟着收起
@@ -496,10 +508,17 @@ namespace CrossPet
 
         // ---------------- 贴边（规则同主桌宠，见 Pet.Dock.cs；跑不跑出来只看她自己的状态） ----------------
 
+        void NotifyTucked(bool on)
+        {
+            if (on == reportedTucked) return;
+            reportedTucked = on;
+            pet.Js($"setCompanionTucked({Pet.Q(Id)}, {(on ? "true" : "false")})");
+        }
         public void Undock()
         {
             if (dock == null) return;
-            dock = null; dockOut = dockHover = dockTucked = false;
+            dock = null; dockOut = dockHover = dockTucked = false; dockHoldUntil = DateTime.MinValue;
+            NotifyTucked(false);
             Store.Settings.Remove(DockKey); Store.SaveSettings();
             Js("setTucked(null)");
         }
@@ -515,11 +534,24 @@ namespace CrossPet
             if (closed) return;
             dock = side;
             dockedAt = DateTime.UtcNow;
+            dockHoldUntil = DateTime.MinValue;
             Store.Settings[DockKey] = side; Store.SaveSettings();
             dockOut = DockBusy();
             ApplyDock();
         }
-        bool DockBusy() => Pet.DockBusy(LastPose.HasValue ? new[] { LastPose.Value } : new (string, DateTime)[0], dockedAt, DateTime.UtcNow);
+        bool DockBusy() => DockRule.HoldActive(Pet.EdgeDockInteract, dockHoldUntil, DateTime.UtcNow)
+            || Pet.DockBusy(LastPose.HasValue ? new[] { LastPose.Value } : new (string, DateTime)[0], dockedAt, DateTime.UtcNow);
+        public void HoldDockOut(int ms, bool extendOnly = false)
+        {
+            if (closed || leaving || !Pet.EdgeDockInteract || dock == null) return;
+            if (extendOnly && !dockOut) return;
+            ms = DockRule.ClampHoldMs(ms);
+            var until = DateTime.UtcNow.AddMilliseconds(ms);
+            if (until > dockHoldUntil) dockHoldUntil = until;
+            UpdateDock();
+            Pet.After(ms + 120, UpdateDock);
+        }
+        public void ClearDockHold() { dockHoldUntil = DateTime.MinValue; UpdateDock(); }
         public void UpdateDock()
         {
             if (dock == null || closed) return;
@@ -537,7 +569,7 @@ namespace CrossPet
             var wa = Forms.Screen.FromHandle(hwnd).WorkingArea;
             int y = Pet.DockClampY(r.Top, h, wa);
             int edgeX = Pet.DockEdgeX(side, w, wa);
-            if (dockOut) { dockTucked = false; Js("setTucked(null)"); Slide(edgeX, y); return; }
+            if (dockOut) { dockTucked = false; NotifyTucked(false); Js("setTucked(null)"); Slide(edgeX, y); return; }
             // 先整个滑到屏幕边缘，滑完再缩进去（同主桌宠）
             if (!dockTucked && (Math.Abs(r.Left - edgeX) > 1 || Math.Abs(r.Top - y) > 1))
             {
@@ -546,6 +578,7 @@ namespace CrossPet
                 if (dock != side || dockOut || closed) return;
             }
             dockTucked = true;
+            NotifyTucked(true);
             var peek = dockHover;
             Js($"setTucked({Pet.Q(side)}, {(peek ? "true" : "false")})");
             var key = side + (peek ? "-peek" : "");

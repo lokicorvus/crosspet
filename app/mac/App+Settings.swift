@@ -131,6 +131,7 @@ extension App {
             if ready && followAgentVisibility { setAgentStandby(standby) }
             return
         }
+        if let d = body as? [String: Any], handleDockHold(d) { return }
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
         if let d = body as? [String: Any], d["openCards"] as? Bool == true { openCards() }   // 点了头顶的卡包
@@ -185,7 +186,7 @@ extension App {
             "size": Double(petScale), "textSize": textScale, "textLinked": textLinked, "showName": showName, "showMinis": showMinis, "minisFrom": minisFrom, "miniSlots": miniSlots, "miniSkip": miniSkip, "eggs": eggsEnabled, "hideFullscreen": hideInFullscreen, "aura": auraMode, "followApps": followApps, "followEvents": followEvents, "appClick": appClickMode, "appTargets": appTargets.mapValues { $0.filter { $0.key != "path" } },
             "gptQuota": defaults.bool(forKey: "gptQuota"), "agyQuota": defaults.bool(forKey: "agyQuota"), "agyQuotaMode": agyQuotaMode, "gptQuotaNote": codexNote,
             "login": SMAppService.mainApp.status == .enabled,
-            "edgeDock": edgeDockEnabled, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "geminiResets": geminiResets, "randomOutfit": randomOutfit, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
+            "edgeDock": edgeDockEnabled, "edgeDockInteract": edgeDockInteract, "dsQuota": dsQuotaEnabled, "quotaAggregate": quotaAggregate, "codexResets": codexResets, "geminiResets": geminiResets, "randomOutfit": randomOutfit, "peakStyle": peakStyle, "quotaStyle": quotaStyle, "peakSkins": peakSkins, "language": Lang.choice, "lang": Lang.current, "powerSave": powerSave, "noSleep": noSleep,
             "cardSounds": sounds.cardSounds, "taskSound": defaults.bool(forKey: "taskSound"), "askSound": defaults.bool(forKey: "askSound"),
             "sitRemind": defaults.bool(forKey: "sitRemind"), "sitEvery": breakEvery("sitEvery", 45), "waterRemind": defaults.bool(forKey: "waterRemind"), "waterEvery": breakEvery("waterEvery", 60),
             "hideHotkey": hideHotkey, "hotkeyFailed": hotkeyFailed, "hotkeys": [["id": "off", "label": "不用快捷键"]] + Self.hotkeyChoices.map { ["id": $0.id, "label": $0.label] },

@@ -30,9 +30,12 @@ final class Companion: NSObject, WKNavigationDelegate {
     // 贴边
     var dock: String?
     var dockOut = false, dockHover = false, dockTucked = false
+    private var reportedTucked = false
     var dockedAt = Date.distantPast
+    var dockHoldUntil = Date.distantPast
     var dockEnterAt: Date?, dockLeaveAt: Date?
     var dockCut: [String: Double] = [:]
+    var isTucked: Bool { dockTucked && !closed && !leaving }
     private var observers: [NSObjectProtocol] = []
     private var crashes = 0   // 网页进程崩了几次
 
@@ -159,6 +162,12 @@ final class Companion: NSObject, WKNavigationDelegate {
         if d["poked"] as? Bool == true { app.js("notePoke(\(app.quote(character)),true)") }
         if d["angered"] as? Bool == true { app.js("noteAngry(\(app.quote(character)))") }
         if d["slept"] as? Bool == true { app.js("friendEvent(\(app.quote(character)), 'sleep')") }   // 她睡着了：旁边的朋友小声说一句
+        if let h = d["dockHold"] as? [String: Any] {
+            let ms = (h["ms"] as? NSNumber)?.doubleValue ?? 5000
+            let extendOnly = h["extendOnly"] as? Bool ?? false
+            holdDockOut(ms: ms, extendOnly: extendOnly)
+            return
+        }
         if d["openCards"] as? Bool == true { app.openCards() }   // 点了她头顶的卡包
         if d["gone"] as? Bool == true { close() }
         if d["openApp"] as? Bool == true { app.openDesktopApp(character: character, client: client) { [weak self] in self?.js($0) } }   // 点她打开对应应用（App+AppClick）
@@ -194,6 +203,7 @@ final class Companion: NSObject, WKNavigationDelegate {
     func leave() {
         guard !leaving, !closed else { return }
         leaving = true
+        notifyTucked(false)
         if app.notebookOwner == id { app.closeNotebook() }   // 她的小本子跟着收起
         js("leaveNow()")
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in self?.close() }
@@ -203,6 +213,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         guard !closed else { return }
         closed = true
         ready = false
+        notifyTucked(false)
         observers.forEach { NotificationCenter.default.removeObserver($0) }
         observers = []
         web.stopLoading()
@@ -354,9 +365,15 @@ final class Companion: NSObject, WKNavigationDelegate {
 
     // MARK: 贴边（规则同主桌宠，见 App+Dock.swift；跑不跑出来只看她自己的状态）
 
+    private func notifyTucked(_ on: Bool) {
+        guard on != reportedTucked else { return }
+        reportedTucked = on
+        app.js("setCompanionTucked(\(app.quote(id)), \(on))")
+    }
     func undock() {
         guard dock != nil else { return }
-        dock = nil; dockOut = false; dockHover = false; dockTucked = false
+        dock = nil; dockOut = false; dockHover = false; dockTucked = false; dockHoldUntil = .distantPast
+        notifyTucked(false)
         defaults.removeObject(forKey: dockKey)
         js("setTucked(null)")
     }
@@ -368,11 +385,25 @@ final class Companion: NSObject, WKNavigationDelegate {
     func setDock(_ side: String) {
         dock = side
         dockedAt = Date()
+        dockHoldUntil = .distantPast
         defaults.set(side, forKey: dockKey)
         dockOut = dockBusy
         applyDock()
     }
-    var dockBusy: Bool { App.dockBusy(lastPose.map { [$0] } ?? [], since: dockedAt, now: Date()) }
+    var dockBusy: Bool {
+        App.dockHoldActive(app.edgeDockInteract, until: dockHoldUntil, now: Date())
+            || App.dockBusy(lastPose.map { [$0] } ?? [], since: dockedAt, now: Date())
+    }
+    func holdDockOut(ms: Double, extendOnly: Bool = false) {
+        guard !closed, !leaving, app.edgeDockInteract, dock != nil else { return }
+        if extendOnly && !dockOut { return }
+        let clamped = App.clampDockHoldMs(ms)
+        let until = Date().addingTimeInterval(clamped / 1000.0)
+        if until > dockHoldUntil { dockHoldUntil = until }
+        updateDock()
+        DispatchQueue.main.asyncAfter(deadline: .now() + (clamped + 120) / 1000.0) { [weak self] in self?.updateDock() }
+    }
+    func clearDockHold() { dockHoldUntil = .distantPast; updateDock() }
     func updateDock() {
         guard dock != nil, !closed else { return }
         let busy = dockBusy
@@ -386,6 +417,7 @@ final class Companion: NSObject, WKNavigationDelegate {
         var g = f; g.origin.x = App.dockEdgeX(side, width: f.width, vf)
         if dockOut {
             dockTucked = false
+            notifyTucked(false)
             js("setTucked(null)")
             slide(to: g)
             return
@@ -401,6 +433,7 @@ final class Companion: NSObject, WKNavigationDelegate {
     func tuck(_ side: String, _ vf: NSRect) {
         guard dock == side, !dockOut, !closed else { return }
         dockTucked = true
+        notifyTucked(true)
         var f = panel.frame
         let peek = dockHover
         js("setTucked(\(app.quote(side)), \(peek))")

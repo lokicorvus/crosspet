@@ -110,6 +110,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var dockHover = false
     var dockLeaveAt: Date?
     var dockedAt = Date.distantPast   // 刚拖到边上：之前就在进行的工作不算，先缩进去给个反应，AI 有新动作再跑出来
+    var dockHoldUntil = Date.distantPast   // 贴边时互动 / 关系升级临时探出到何时
     var screensAsleep = false
     var wasAway = false
     var dockTucked = false   // 现在是缩着的样子（之后换探出来不用先挪窗口）

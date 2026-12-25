@@ -281,6 +281,11 @@ extension App {
                 let on = value as? Bool ?? true
                 defaults.set(on, forKey: "edgeDock")
                 if !on { undock() }
+            case "edgeDockInteract":
+                let on = value as? Bool ?? true
+                defaults.set(on, forKey: "edgeDockInteract")
+                js("setEdgeDockInteract(\(on))")
+                if !on { clearDockHold() }
             case "hermesFallback":
                 if let id = value as? String, id.isEmpty || characterIds.contains(id) {
                     do { try JSONEncoder().encode(["character": id]).write(to: hermesFile, options: .atomic) }

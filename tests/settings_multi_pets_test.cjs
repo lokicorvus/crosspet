@@ -477,6 +477,19 @@ const cases = [
     p.push({})
     assert(p.$('sitEvery').value === '45' && p.$('waterEvery').value === '60', '默认值不对：' + p.$('sitEvery').value + ' ' + p.$('waterEvery').value)
   }],
+  ['贴边时互动与升级探出：跟在贴边开关下面，关贴边或老外壳时收起，切换发 set edgeDockInteract', p => {
+    const row = p.$('edgeDockInteractRow'), box = p.q('input[data-key=edgeDockInteract]')
+    assert(row && box, '没有贴边探出开关')
+    assert(row.closest('.card').dataset.tab === 'general', '不在「通用」页')
+    p.push({ edgeDock: true })
+    assert(hidden(row), '老外壳没推 edgeDockInteract 时应收起')
+    p.push({ edgeDock: false, edgeDockInteract: true })
+    assert(hidden(row), '贴边关着时应收起')
+    p.push({ edgeDock: true, edgeDockInteract: true })
+    assert(!hidden(row) && box.checked, '贴边开着时应显示且勾选')
+    click(box)
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'edgeDockInteract', value: false }), '应发 set edgeDockInteract false：' + JSON.stringify(p.posted.at(-1)))
+  }],
 ]
 
 if (require.main !== module) module.exports = { makePage, click, hidden }   // skin_packs_page_test.cjs 也用这套假页面
