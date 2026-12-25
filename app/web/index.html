@@ -364,9 +364,15 @@ let edgeDockInteract = true   // 设置「贴边时互动与升级探出」（�
 const tuckedCompanions = new Set()   // 当前贴边缩着的额外桌宠 id（外壳 setCompanionTucked 同步）
 let pendingDockAction = null   // 贴边互动请求滑出后，等 setTucked(null) 再演（免得被 restPose 盖掉）
 let levelUpTimer = null        // 关系升级等贴边参与者滑出桌面后再开演
+let levelUpGuardUntil = 0      // 420ms 滑出等待期间预占的 speakingUntil，取消时精确归零
+function cancelLevelUp() {
+  if (levelUpTimer != null) { clearTimeout(levelUpTimer); levelUpTimer = null }
+  if (levelUpGuardUntil && speakingUntil === levelUpGuardUntil) speakingUntil = 0
+  levelUpGuardUntil = 0
+}
 function setEdgeDockInteract(on) {
   edgeDockInteract = on !== false
-  if (!edgeDockInteract) { pendingDockAction = null; clearTimeout(levelUpTimer); levelUpTimer = null }
+  if (!edgeDockInteract) { pendingDockAction = null; cancelLevelUp() }
 }
 function setCompanionTucked(id, on) {
   if (!id) return
@@ -1534,7 +1540,8 @@ function setTucked(side, peek = false) {
   if (side) { if (!was) pendingDockAction = null; say(''); setPose(`edge_${side}${tuckedPeek ? '_peek' : ''}`, true) }
   else if (was) {
     pose = null
-    const act = pendingDockAction && Date.now() - pendingDockAction.at < 2000 ? pendingDockAction : null
+    const act = pendingDockAction && Date.now() - pendingDockAction.at < 2000
+      && pendingDockAction.owner === charId && pendingDockAction.gen === characterGeneration ? pendingDockAction : null
     pendingDockAction = null
     if (act) act.fn()
     else show(restPose(), true)
@@ -2355,6 +2362,7 @@ function setMultiPets(o) {
 // 关掉开关：发一次空列表让外壳把额外的全关掉，之后不再发
 function stopCompanions() {
   gatherTimers.forEach(clearTimeout); gatherTimers = []; prepareWaits.clear(); setGathered([]); gatherPending = 0
+  cancelLevelUp()
   claim = null; companionsState = null; companionsReadyAt = 0; tuckedCompanions.clear()
   globalThis.PluginPets?.changed()
   for (const k of Object.keys(clientStateSeen)) delete clientStateSeen[k]
@@ -2750,7 +2758,7 @@ function noteCommit(store, ch, nowMs, gift = null) {
   for (const id of r.reached) {
     const rec = r.store.chars[ch]
     const line = String(manifest.characters?.[ch]?.milestones?.[id] ?? Notebook.MILESTONES[id].line).replace('{h}', rec.nightHour ?? '')
-    if (ch === mainCharacter()) { if (!egg) say(line) }
+    if (ch === mainCharacter()) { if (!egg && !tucked) say(line) }
     else {
       const p = companionsState?.pets.find(x => x.character === ch)
       if (p) toShell({ companionCall: { id: p.id, fn: 'chat', args: [line, null] } })
@@ -2913,17 +2921,19 @@ function tryPairChat() {
       const guardUntil = nowMs + 420 + totalMs + 500
       const commitLevelUp = () => {
         levelUpTimer = null
-        if (role !== 'main' || !friendshipOn() || pageHidden || egg) { if (needSlide && speakingUntil === guardUntil) speakingUntil = 0; return }
+        const releaseGuard = () => { if (needSlide && speakingUntil === guardUntil) speakingUntil = 0; levelUpGuardUntil = 0 }
+        if (role !== 'main' || !friendshipOn() || pageHidden || egg) { releaseGuard(); return }
         const live = presentCharacters()
         if (!pair.every(ch => live.includes(ch) && !characterTucked(ch))) {
-          if (needSlide && speakingUntil === guardUntil) speakingUntil = 0
-          return   // 没能滑出（比如老外壳、刚关了开关或已离开）：绝不写 shown，留到回桌面再演
+          releaseGuard()
+          return   // 没能滑出（比如老外壳、刚关了开关或已离开）：绝不写 shown，也不误伤 pairChatAt，留到回桌面再演
         }
         const fresh = friendStoreRead()
         if (Friendship.level(fresh[up.key]?.points || 0) <= (fresh[up.key]?.shown || 0)) {
-          if (needSlide && speakingUntil === guardUntil) speakingUntil = 0
+          releaseGuard()
           return
         }
+        levelUpGuardUntil = 0
         const now2 = Date.now()
         pairChatAt = now2
         // 升到好朋友：送礼记号和 shown 一起写，对话说完半秒后两边演送礼；小帮手这会儿看不见就先不记，等补演
@@ -2935,10 +2945,10 @@ function tryPairChat() {
       }
       if (edgeDockInteract) for (const ch of pair) requestDockHold(ch, holdMs, !characterTucked(ch))
       if (needSlide) {
-        // 等外壳把贴边参与者滑出桌面（350ms 动画）后再开演；期间挡住别的对话插嘴
-        pairChatAt = nowMs
+        // 等外壳把贴边参与者滑出桌面（350ms 动画）后再开演；期间仅用 speakingUntil 挡住重入，绝不提前改写 pairChatAt
+        cancelLevelUp()
+        levelUpGuardUntil = guardUntil
         speakingUntil = guardUntil
-        clearTimeout(levelUpTimer)
         levelUpTimer = setTimeout(commitLevelUp, 420)
       } else {
         commitLevelUp()
@@ -2986,9 +2996,23 @@ function friendEvent(actor, kind, exclude = []) {
   const got = PetTalk.react({ kind, actor, present, busy, exclude, nowMs, last: reactLast,
                               levelOf: key => Friendship.level(store[key]?.points || 0), wear: ch => manifest.characters?.[ch]?.skin || '' })
   if (!got) return
+  const prevMarks = got.marks.map(m => [m, reactLast[m]])
   for (const m of got.marks) reactLast[m] = nowMs
-  speakingUntil = nowMs + REACT_DELAY + 1000
-  setTimeout(() => speak(got.lines), REACT_DELAY)
+  const plan = PairChat.schedule(got.lines)
+  const totalMs = plan.length ? plan[plan.length - 1].at + plan[plan.length - 1].ms : 0
+  if (edgeDockInteract) for (const who of new Set(got.lines.map(x => x[0]))) requestDockHold(who, REACT_DELAY + totalMs + 1500, true)
+  const reactGuard = nowMs + REACT_DELAY + 1000
+  speakingUntil = reactGuard
+  setTimeout(() => {
+    if (role !== 'main' || !friendshipOn() || pageHidden || egg || got.lines.some(x => characterTucked(x[0]))) {
+      if (speakingUntil === reactGuard) speakingUntil = 0
+      for (const [m, prev] of prevMarks) {
+        if (reactLast[m] === nowMs) { if (prev === undefined) delete reactLast[m]; else reactLast[m] = prev }
+      }
+      return
+    }
+    speak(got.lines)
+  }, REACT_DELAY)
 }
 // 她睡着了：主桌宠自己直接算；额外那只告诉外壳，外壳转给主桌宠页面 friendEvent(她, 'sleep')
 function noteSlept() {
@@ -3040,7 +3064,7 @@ let chatTimer = null
 function chat(line, look, fx, ms) {
   const CHAT_MS = Number.isFinite(ms) && ms > 0 ? ms : PairChat.bubbleMs(line)
   if (egg || tucked || farewellLine !== null || updatingNow || aiActivity() || typeof line !== 'string') return
-  if (typeof look === 'string' && MOTION[look] && !tucked) {
+  if (typeof look === 'string' && MOTION[look]) {
     clearTimeout(pending); clearTimeout(revertTimer)
     shownAt = Date.now()
     setPose(look)
@@ -3193,7 +3217,7 @@ function petClick(kind) {
   const holdMs = (TRANSIENT[reaction] || 4000) + 1800
   if (tucked) {
     if (!edgeDockInteract) return   // 关着「贴边时互动与升级探出」：保持安静，不滑出也不暗中写隐藏气泡
-    pendingDockAction = { fn: play, at: Date.now() }
+    pendingDockAction = { fn: play, at: Date.now(), owner: charId, gen: characterGeneration }
     requestDockHold(null, holdMs, false)
     return
   }

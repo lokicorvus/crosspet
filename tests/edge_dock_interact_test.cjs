@@ -147,7 +147,7 @@ const cases = [
     assert.ok(companionCalls(p, 'chat').length > 0, '额外桌宠应收到升级台词 companionCall')
   }],
 
-  ['关系升级对话安全网：若老外壳未响应 dockHold 导致仍贴边，绝不吞掉 shown 且不卡死 speakingUntil', async () => {
+  ['关系升级对话安全网：若老外壳未响应 dockHold 导致仍贴边，绝不吞掉 shown、不卡死 speakingUntil 且不误伤 pairChatAt', async () => {
     const p = makePage()
     await setupMain(p, ['gpt'])
     p.run(`localStorage.setItem('crosspet-friendship', JSON.stringify({ 'claude+gpt': { points: 20, shown: 0 } }))`)
@@ -156,10 +156,63 @@ const cases = [
 
     p.run('tryPairChat()')
     assert.equal(dockHolds(p).length, 2, '仍会尝试请求滑出/续期')
+    assert.equal(p.run('pairChatAt'), 0, '420ms 确认滑出前不应提前改写 pairChatAt')
     // 不调用 setTucked(null)，模拟未支持 dockHold 的旧外壳
     await p.advance(600)
     assert.equal(p.run("JSON.parse(localStorage.getItem('crosspet-friendship'))['claude+gpt'].shown"), 0, '未滑出时绝不能把 shown 标成已演')
     assert.equal(p.run('speakingUntil'), 0, '失败兜底后应清掉 speakingUntil，不挡住其他桌面桌宠')
+    assert.equal(p.run('pairChatAt'), 0, '滑出失败后绝不应误伤 pairChatAt 冷却')
+  }],
+
+  ['审计回归：升级滑出等待期间关闭开关，立刻释放 speakingUntil 且保留 shown', async () => {
+    const p = makePage()
+    await setupMain(p, ['gpt'])
+    p.run(`localStorage.setItem('crosspet-friendship', JSON.stringify({ 'claude+gpt': { points: 20, shown: 0 } }))`)
+    p.run("setTucked('right', false)")
+    p.run('tryPairChat()')
+    assert.ok(p.run('speakingUntil') > p.clk.now(), '等待期间应预占 speakingUntil')
+
+    // 420ms 到达前用户关掉开关
+    await p.advance(100)
+    p.run('setEdgeDockInteract(false)')
+    assert.equal(p.run('speakingUntil'), 0, '关闭开关取消 levelUpTimer 后必须清零 speakingUntil')
+    await p.advance(500)
+    assert.equal(p.run("JSON.parse(localStorage.getItem('crosspet-friendship'))['claude+gpt'].shown"), 0, 'shown 必须保留为 0')
+  }],
+
+  ['审计回归：friendEvent 提前续期；若 1.5s 延迟期间角色缩回贴边，干净放弃且不写小本子、回滚冷却', async () => {
+    const p = makePage()
+    await setupMain(p, ['gpt'])
+    p.run(`localStorage.setItem('crosspet-friendship', JSON.stringify({ 'claude+gpt': { points: 120, shown: 2, giftShown: true } }))`)
+    p.shellMsgs.length = 0
+
+    p.run("friendEvent('claude', 'done')")
+    const extHolds = dockHolds(p)
+    assert.ok(extHolds.length >= 2 && extHolds.every(h => h.extendOnly === true), 'friendEvent 应提前为已探出参与者发 extendOnly 续期')
+
+    // 1.5s REACT_DELAY 内主桌宠缩回贴边
+    await p.advance(500)
+    p.run("setTucked('right', false)")
+    await p.advance(1500)
+    assert.equal(p.run('noteStore().chats?.length || 0'), 0, '延迟期间贴边后绝不能写入未看见的聊天记录')
+    assert.equal(Object.keys(p.run('reactLast')).length, 0, '取消后应回滚 reactLast 冷却')
+    assert.equal(p.run('speakingUntil'), 0, '取消后应释放 speakingUntil')
+  }],
+
+  ['审计回归：贴边时小成就台词不写隐藏气泡；摸头等待滑出期间若换角则退回常态不错演旧姿态', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("setTucked('right', false)")
+    p.run("const st = noteStore(); st.chars = { ...(st.chars || {}), claude: { ...(st.chars?.claude || {}), rounds: 1 } }; noteCommit(st, 'claude', Date.now())")
+    assert.equal(p.state().bubble, '', '主桌宠贴边时小成就台词不应写入隐藏气泡')
+
+    p.run("handleClick('poke')")
+    // 滑出前角色被切走
+    p.run("setCharacter('gpt', true)")
+    await p.advance(500)
+    p.run('setTucked(null)')
+    assert.equal(p.state().charId, 'gpt')
+    assert.equal(p.state().pose, 'idle', '切角后过期的 pendingDockAction 应作废并退回 idle')
   }],
 
   ['关系升级对话（开关关）：贴边时不发 dockHold、不吞 shown，回到桌面立刻补演', async () => {

@@ -138,7 +138,7 @@ extension App {
         side == "left" ? vf.minX - CGFloat(cut) * zoom : vf.maxX - CGFloat(cut) * zoom
     }
     static func dockHoldActive(_ enabled: Bool, until: Date, now: Date) -> Bool { enabled && now < until }
-    static func clampDockHoldMs(_ ms: Double) -> Double { min(120_000, max(1_000, ms)) }
+    static func clampDockHoldMs(_ ms: Double) -> Double { ms.isFinite ? min(120_000, max(1_000, ms)) : 5_000 }
     func setDock(_ side: String) {
         dock = side
         dockedAt = Date()

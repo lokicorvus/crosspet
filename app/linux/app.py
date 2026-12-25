@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import platform
 import re
@@ -1723,7 +1724,8 @@ class CrossPetApp:
             return
         if extend_only and not self.dock_out:
             return
-        clamped = max(1000.0, min(120000.0, float(ms)))
+        val = float(ms)
+        clamped = max(1000.0, min(120000.0, val)) if math.isfinite(val) else 5000.0
         until = time.time() + clamped / 1000.0
         if until > self.dock_hold_until:
             self.dock_hold_until = until
