@@ -32,7 +32,7 @@ PLIST
 # 两种芯片各编一份，再合成一个通用二进制
 for arch in arm64 x86_64; do
   swiftc -O -target "$arch-apple-macos13.0" app/mac/*.swift -o "build/CrossPet-$arch" \
-    -framework Cocoa -framework WebKit -framework ServiceManagement -framework Carbon
+    -framework Cocoa -framework WebKit -framework ServiceManagement -framework Carbon -framework Security
 done
 lipo -create build/CrossPet-arm64 build/CrossPet-x86_64 -output "$APP/Contents/MacOS/CrossPet"
 rm build/CrossPet-arm64 build/CrossPet-x86_64

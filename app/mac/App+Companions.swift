@@ -237,8 +237,8 @@ extension App {
         if let label = d["gatherLabel"] as? String { gatherLabel = label }   // 节日集合：页面按日期给
         if let ok = d["eggAllowed"] as? Bool { eggAllowed = ok }
         if let rows = d["friendship"] as? [Any] { friendshipRows = rows; pushSettings() }
-        if let store = d["friendshipStore"] as? [String: Any] { saveFriendshipFile(store) }
-        if let store = d["notebookStore"] as? [String: Any] { saveNotebookFile(store) }   // 小本子的备份（App+Notebook.swift）
+        if let store = d["friendshipStore"] as? [String: Any] { saveFriendshipFile(store); markCloudSyncDirty() }
+        if let store = d["notebookStore"] as? [String: Any] { saveNotebookFile(store); markCloudSyncDirty() }   // 小本子的备份（App+Notebook.swift）
         if d["notebookBackfill"] as? Bool == true { runNotebookBackfill() }
     }
 

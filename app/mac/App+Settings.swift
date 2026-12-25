@@ -191,6 +191,7 @@ extension App {
             "hideHotkey": hideHotkey, "hotkeyFailed": hotkeyFailed, "hotkeys": [["id": "off", "label": "不用快捷键"]] + Self.hotkeyChoices.map { ["id": $0.id, "label": $0.label] },
             "followAgentVisibility": followAgentVisibility, "hermesFallback": hermesFallback,
             "aiAutostart": aiAutostart,
+            "cloudSync": cloudSyncStatus(),
             "multiPets": multiPetsOn, "petsRest": petsRest, "mainPet": mainPet, "soloPet": soloPet, "friendship": friendshipRows,
             "character": currentId ?? characterIds.first ?? "",
             "characters": characterIds.map { id -> [String: Any] in

@@ -43,6 +43,7 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var devWindow: NSWindow?
     var devWeb: WKWebView?
     lazy var pluginPanels = PluginPanels(self)
+    lazy var cloudSync = CloudSyncRuntime()
     var settingsWindow: NSWindow?
     var settingsWeb: WKWebView?
     var pendingSettingsTab: String?   // 设置窗口加载完后切到哪个标签页（从「新功能」卡片打开时是 news）

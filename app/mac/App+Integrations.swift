@@ -299,6 +299,8 @@ extension App {
             default: break
             }
             pushSettings()
+        case "cloudSyncConnect", "cloudSyncConfirm", "cloudSyncCancelPreview", "cloudSyncNow", "cloudSyncDisconnect", "cloudSyncSet":
+            handleCloudSyncCommand(cmd, msg: msg)
         case "integrate":
             if let target = msg["target"] as? String, let action = msg["action"] as? String { integrate(action, target) }
         case "skin":   // 换衣服：记下来，重新载入立绘；正在显示的就是她的话马上换上

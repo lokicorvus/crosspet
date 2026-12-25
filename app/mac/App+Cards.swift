@@ -168,7 +168,7 @@ extension App {
             let states = cardsPackStates.keys.sorted().compactMap { cardsPackStates[$0] }.map { "packState(\(Self.json($0)))" }
             v.evaluateJavaScript((["restoreCards(\(savedCardsJSON()))", "setCards(\(Self.json(cardsPayload())))"] + states).joined(separator: "; "), completionHandler: nil)
         }
-        if !cardsTest, let store = d["cardsStore"] as? [String: Any] { saveCardsFile(store) }   // 测试模式不写真存档（网页本来也不发，这里再拦一道）
+        if !cardsTest, let store = d["cardsStore"] as? [String: Any] { saveCardsFile(store); markCloudSyncDirty() }   // 测试模式不写真存档（网页本来也不发，这里再拦一道）
         if d["cardsIndex"] as? Bool == true { fetchCardsIndex() }
         if let m = d["packGet"] as? [String: Any], m["kind"] as? String == "cards" { cardPacks.get(m) }
         if let m = d["packCancel"] as? [String: Any], m["kind"] as? String == "cards", let id = m["id"] as? String { cardPacks.cancel(kind: "cards", id: id) }
