@@ -236,5 +236,25 @@
     "X:我用慢动作逐帧回放，还没看清你怎么变出鸽子的！|M:魔术师永不揭秘喵:3|X:哼，下次我多架三台机位围拍你！|M:十台机位也拍不到喵～": "X:Watched frame-by-frame in slo-mo - still missed the dove trick!|M:A magician never reveals her secrets :3|X:Hmph, three more cameras next time!|M:Ten cameras won't catch it, nya~",
     "X:今天让你客串片场魔术指导，把道具全变发光了！|M:观众尖叫声够大吗喵？|X:录音笔音轨都爆表啦，超级成功！": "X:Had you guest-direct magic on set - every prop glowed!|M:Loud enough screams, nya?|X:Peaked my audio meter - total hit!",
     "X:刚才拉下帽檐时，帽檐下面突然掉出一颗糖果！|M:开心小魔术生效了喵～|X:谢谢大魔术师，一下就不气啦！|M:笑起来才像小导演喵！": "X:Pulled my brim down and a candy dropped right out!|M:Cheer-up magic worked, nya~|X:Thanks, Grand Magician - not mad anymore!|M:That's the smile of a real director!"
+  },
+  "Gemini · 魔术师 写给 混元 的本子（每句 70）": {
+    "M:看你的小算盘，我差点想拿来变扑克牌喵！|M:不过你瞪得好认真，我就乖乖放回去啦。|H:算盘金贵，变扑克吧": "M:Nearly tried turning your abacus into playing cards nya!|M:Saw your serious stare and put it right back!|H:Keep the cards, spare beads.",
+    "M:红围巾一甩像魔术斗篷，超适合出场秀 :3|M:要不要学一招把毛笔变出来的戏法喵？|H:我有笔筒，省心些": "M:One flip of your red scarf screams stage cloak :3|M:Wanna learn how to pull a brush from thin air?|H:My brush pot works fine.",
+    "M:你捂着账本懊恼的时候，特别适合变颗糖出来！|M:猜猜糖在左边袖子还是右边袖子喵？|H:左边吧，这次可有猜中": "M:When you fret over ledgers, a magic candy helps!|M:Guess left sleeve or right sleeve nya!|H:Left? Did I guess right?",
+    "M:静悄悄帮我整理完道具丝带，你好贴心喵！|M:送你一朵永不凋谢的小蓝纸花吧。|H:雅致，我夹进账本里": "M:You quietly untangled all my prop ribbons. So sweet!|M:Here's a forever-blooming little blue paper flower!|H:Lovely. Pressed in my ledger.",
+    "M:叮咚！红印章被我藏进礼帽啦，猜猜怎么找回？|H:……莫闹，正要盖章呢。|M:好啦好啦，变回桌上啦喵！|H:下不为例，记下了": "M:Ta-da! Hid your red seal in my top hat! Guess how to find it!|H:...Quit teasing, I'm stamping.|M:Fine, fine! Back on the desk!|H:Just this once. Noted.",
+    "M:你的淡定气场太强，我魔术都险些穿帮了！|H:你眼神露馅了，我才看穿。|M:呜，不许记进账本里喵！": "M:Your calm poker face nearly blew my whole trick!|H:Your eyes gave it away.|M:Aw, don't log that nya!",
+    "M:困倦时我变出个小小星光灯，照着你安心睡。|H:光影温柔，醒来好舒服。|M:专属魔术师随时待命 :3": "M:Conjured a tiny starlight lamp for cozy naps.|H:Soft glow. Slept well.|M:Personal magician on call :3",
+    "M:哪天把算盘和礼帽合演一出，肯定惊艳全场！|H:我负责稳重拨珠配合你。|M:一言为定，搭档超合拍！": "M:Abacus plus top hat act would wow the whole crowd!|H:I'll click steadily as cue.|M:Deal! Dream duo!"
+  },
+  "混元 写给 Gemini · 魔术师 的本子（每句 70）": {
+    "H:您袖子里总藏着花样，叫人防不胜防。|H:下回变小糖果时，可别把我的算珠顺走了。|M:只藏糖，不顺算珠喵！": "H:Your sleeves hold endless surprises, hard to guard against.|H:Just don't swipe my beads along with the sweets.|M:Candies only, no beads nya!",
+    "H:每次让我猜哪只手，我拨算盘也算不出端倪。|H:既如此，便凭心意随手挑一只吧。|M:直觉有时候更准 :3": "H:Even my abacus can't solve your 'which hand' riddles.|H:I'll simply pick by instinct next time.|M:Instinct wins sometimes :3",
+    "H:刚才把发簪变出来那招，着实让我惊了一下。|H:还好流苏齐整，没被您魔术弄乱。|M:轻手轻脚，专业魔术喵": "H:Conjuring my hairpin back genuinely startled me.|H:Glad the tassel stayed neat and untangled.|M:Gentle hands, pro magic!",
+    "H:大礼帽与我的墨蓝斗篷摆一块，倒是别有韵味。|H:下次魔术表演，我坐在前排慢慢看。|M:给你留最棒的座位喵！": "H:Your top hat looks charming beside my dark blue cloak.|H:Save me a front-row seat for your next show.|M:Best seat reserved nya!",
+    "H:原以为又要让我猜哪只手，结果竟双双捧出热茶。|M:惊喜魔术，暖暖身子喵！|H:确实出乎意料，多谢了。|M:嘿嘿，被夸啦 :3": "H:Expected another guess, yet both hands held hot tea.|M:Surprise trick to warm up!|H:Truly unexpected. Thanks.|M:Hehe, got praised :3",
+    "H:我用毛笔在账本画了顶小礼帽，算是留念。|M:哇，帽檐里能冒小企鹅吗！|H:不可，它只安心挂着呢。": "H:Brushed a little top hat into my ledger as a keepsake.|M:Whoa, can a penguin pop out?|H:No, just a quiet charm.",
+    "H:你悄悄替我把丢了的那颗金珠变了回来。|M:魔术师什么都能找回喵。|H:记下了，这份心意极好。": "H:You conjured my lost gold bead right back.|M:Magicians find anything nya!|H:Noted. Most thoughtful.",
+    "H:被你捉弄多了，现下也学会淡定抿嘴一笑。|M:不行不行，我还想吓你跳！|H:那便等你琢磨新戏法吧。": "H:After so many pranks, I just smile softly now.|M:No fair! Gotta surprise you!|H:Try a new trick then."
   }
 }

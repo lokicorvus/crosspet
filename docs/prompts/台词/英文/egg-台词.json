@@ -514,5 +514,29 @@
   "egg-glm-heist · escape：得手走人（每句 60）": {
     "嗯哼，袋子先借走啦，会员积分加倍哦～": "Mm-hm, borrowing the sack! Double VIP points for you~",
     "多谢款待，回头再来光顾这位小鲸鱼哟～": "Much obliged! I'll drop by the little whale's again~"
+  },
+  "egg-hunyuan · pop：溜进来（每句 60）": {
+    "嘘——红围巾一围，今天换我坐班啦！": "Shh... one red scarf on, and I'm taking this shift!",
+    "（绕围巾）小声点，我来替混元值一会儿！": "*wraps scarf* Keep it quiet! Covering for Hunyuan a bit!",
+    "住同一屋檐下，切过来串个班很正常嘛！": "Under the same roof, swapping in for a shift is normal!"
+  },
+  "egg-hunyuan · pretend：装样子（每句 60）": {
+    "莫急莫急快点快点！那个，什么时候开饭？": "No rush, no rush, hurry up! Uh, when's dinner?",
+    "（拨珠子）容我算算，今儿吃了几碗白饭？": "*clicks beads* Tally it up... how many rice bowls today?",
+    "这晃来晃去的？那是红围巾的流苏啦！": "That wagging thing? Just my red scarf's tassel!",
+    "嗯……对上了！此乃上好大米之颗数！": "Mm... adds up! Verily, the exact count of fine rice!"
+  },
+  "egg-hunyuan · caught：被发现（每句 60）": {
+    "（捂算盘）哎呀，珠子上怎么粘着饭粒！": "*hides abacus* Whoa, why is rice stuck on the beads?!",
+    "哇，发簪怎么歪了？慢、慢工真的好难！": "Ah, my hairpin tilted! G-going slow is really hard!",
+    "记、记下了！被抓包这一笔不许入账！": "N-noted! Getting caught does NOT go in the ledger!"
+  },
+  "egg-hunyuan · bye：被发现后走（每句 60）": {
+    "（双手递回）围巾算盘发簪，物归原主！": "*hands back neatly* Scarf, abacus, hairpin - returned!",
+    "嘿嘿，切回来啦，别告诉混元我玩过算盘！": "Hehe, switching back! Don't tell Hunyuan I played with it!"
+  },
+  "egg-hunyuan · escape：得手走人（每句 60）": {
+    "哼哼，没被识破！本小姐先去扒白米饭啦！": "Heh, never caught! Off to shovel some white rice!",
+    "算盘借走一下，嗯……分内之事，拜拜！": "Borrowing the abacus! Mm... just my job! Bye-bye!"
   }
 }

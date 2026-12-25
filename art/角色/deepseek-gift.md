@@ -31,6 +31,15 @@ Palette: crimson, cream, navy and gold, with her own blues. No Santa hat, snowfl
 How she shows emotion: with her whole body. The tail wags, droops or flicks; the ahoge bends into shapes; arms and fists move a lot. Every action needs its own expression.
 ```
 
+## 易错点
+
+```text
+- Holly bow on the viewer's LEFT of her hair, light-blue bow on the viewer's RIGHT. No maid headdress.
+- Exactly ONE navy whale tail, curling out on the viewer's RIGHT.
+- The whale sack is a cloth bag, never alive, only ever one. Unless the action moves it, it sits on the ground at the viewer's LEFT touching her skirt, as in the reference. If the action says "no sack", leave it out.
+- The tip of the ahoge is the highest point; no hand or prop goes above it.
+```
+
 ## 动作
 
 没写的姿态用 DeepSeek 的。没写「no sack」的，鲸鱼袋都在原来的位置。
@@ -60,9 +69,9 @@ How she shows emotion: with her whole body. The tail wags, droops or flicks; the
 - hum: Humming happily: eyes closed in arcs, a small open singing mouth, both hands holding the sides of her skirt out a little as she sways, tail swinging. No music notes.
 - stretch: A big stretch after waking up late: both arms raised beside her head, hands no higher than her hair, back arched, one eye closed, a lazy open smile, tail stretched out.
 - yawn: A huge yawn: one hand in front of her wide open mouth, eyes closed with a tiny tear, her other arm leaning heavily on the sack, ahoge drooping.
-- sleeping: Asleep on the job, this pose overrides the standing rule: she sits on the ground leaning against the whale sack on the viewer's left, her cheek on it like a pillow and both arms around it. Eyes closed, a tiny open smile, tail wrapped around her legs. She and the sack keep their usual scale.
+- sleeping: Asleep on the job: she sits on the ground leaning against the whale sack on the viewer's left, her cheek on it like a pillow and both arms around it. Eyes closed, a tiny open smile, tail wrapped around her legs. She and the sack keep their usual scale.
 - tired: Worn out from deliveries: shoulders slumped, arms hanging, half-closed eyes, a small sighing mouth, ahoge and tail drooping on the ground.
-- slack: Slacking off, this pose overrides the standing rule: she lies on her front over the top of the closed whale sack like a beanbag, arms and legs dangling, chin on her folded hands, half-closed sleepy eyes toward the viewer, a tiny content smile. The sack is upright under her, no gifts showing.
+- slack: Slacking off: she lies on her front over the top of the closed whale sack like a beanbag, arms and legs dangling, chin on her folded hands, half-closed sleepy eyes toward the viewer, a tiny content smile. The sack is upright under her, no gifts showing.
 - swim: Swimming in mid-air: one arm stretched forward and one back like a breaststroke, a cheerful open smile, hair, skirt and tail flowing behind her. No sack. No floor.
 - eat: Happily eating: a small white bowl of rice in one hand and chopsticks in the other at chest height, cheeks puffed, eyes closed in bliss. No steam.
 - feast: Christmas feast, her way: holding a HUGE bowl heaped with a mountain of white rice, a holly leaf stuck on top like a cake decoration, all lower than the top of her hair. She shovels rice in with chopsticks, cheeks stuffed like a hamster, eyes squeezed shut in bliss, a few grains on her cheek. No sack.
@@ -74,7 +83,7 @@ How she shows emotion: with her whole body. The tail wags, droops or flicks; the
 - pout: Someone called her fat: cheeks puffed, blushing, face turned away but one eye glaring back at the viewer, both arms wrapped around her own tummy to cover it, ahoge bristling.
 - puffed: Both fists on her hips, cheeks round like balloons, brows down, stamping one foot, ahoge in an angry zigzag, tail slapping the ground. No sack.
 - redhot: Bright red face, mouth wide open in an angry shout, both arms flailing at her sides below her head, tail raised, stomping one foot. No sack.
-- sulk: Crouching and turned away, hugging her knees, half hidden behind the whale sack on the viewer's left. She glances back over her shoulder with teary eyes and a pout, ahoge and tail drooping. This pose overrides the standing rule.
+- sulk: Crouching and turned away, hugging her knees, half hidden behind the whale sack on the viewer's left. She glances back over her shoulder with teary eyes and a pout, ahoge and tail drooping.
 - coaxed: Being patted while still pretending to sulk: arms loosely crossed, head turned away, cheeks half deflated, one eye closed and the other peeking at the viewer, light blush. Her tail gives her away, wagging. No visible patting hand.
 - forgiven: A peace offering: she pushes the small light-blue gift box toward the viewer with both hands at chest height, face half turned away with pink cheeks and a shy crooked smile, eyes looking at the viewer.
 - bye: Off on her rounds: the full whale sack slung over her shoulder on the viewer's left, held by its cord, body turned slightly to one side. Her other hand waves big beside her head, a bright open smile, tail giving a wave too. No sack on the ground.

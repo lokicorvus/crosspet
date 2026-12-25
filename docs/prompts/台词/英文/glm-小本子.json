@@ -166,5 +166,25 @@
     "X:咱俩合开个影视工作室算了，你管账我拍片！|Z:先说好，收益我七你三。|X:喂喂，导演也要拿大头嘛，五五分！|Z:嗯哼，看在交情上勉强同意。": "X:Let's open a film studio! You do books, I shoot!|Z:Deal, 70/30 my way.|X:Hey, the director deserves half! 50/50!|Z:Heh, fine, just for old times' sake.",
     "X:海螺里不小心录到你数钱时开心笑出声那段了！|Z:快交出母带，开个价吧。|X:非卖品！用来换你下次帮我审合同！|Z:成交，你这小导演变精明了。": "X:My conch caught you giggling while counting cash!|Z:Hand over the master tape. Name your price.|X:Not for sale! Trade it for a contract review!|Z:Deal. You're getting shrewd, little director.",
     "X:杀青啦！今天我请掌柜喝最贵的特调，不准跟我抢单！|Z:那我就不客气咯，嗯哼。|X:谁让你平时总帮我省预算呢！": "X:That's a wrap! Priciest drink's on me, no fighting for the bill!|Z:Don't mind if I do, heh.|X:You're always saving my budget anyway!"
+  },
+  "GLM 写给 混元 的本子（每句 70）": {
+    "Z:你的蓝皮账本纸质真好，装帧也雅致呢。|Z:嗯哼，要是拿去记流水一定很有排面。|H:多谢，用来记正经事的": "Z:Fine paper on your blue ledger, lovely binding too.|Z:Mm-hm, keeping sales logs in this would look so classy.|H:Thanks. For earnest notes.",
+    "Z:上次你分我的蓝礼包，我可是珍藏起来了。|Z:难得遇上不跟我讨价还价的实在人呀。|H:一点心意，不必客气": "Z:I kept that blue gift box you shared safe and sound.|Z:Rare to meet someone who doesn't haggle!|H:Just a token. No trouble.",
+    "Z:你理企鹅围巾那股认真劲，真让人羡慕。|Z:我要是开店，肯定高薪请你当大掌柜。|H:莫打趣，我手脚慢些": "Z:The care you put into that penguin charm's scarf is sweet.|Z:If I opened a shop, I'd hire you as head keeper!|H:Don't tease, I'm slow.",
+    "Z:摇算盘发脾气的时候，声响比我铃铛还清脆。|Z:下次气顺了，教教我怎么拨得那么利落？|H:莫学那招，伤珠子呢": "Z:When you shake your abacus mad, it rings crisper than my bell.|Z:Show me how you flick it so fast sometime?|H:Don't. Hard on the beads.",
+    "Z:账本上你记我的那页，字迹工整得叫我不好意思。|H:都是实话，未曾修饰。|Z:嗯哼，那这杯上等茶算我回礼！": "Z:The page you wrote about me is neat enough to make me blush.|H:Plain truth, unembellished.|Z:Mm-hm, this fine tea's on me then!",
+    "Z:我悄悄帮你把散页边角抚平了，免得毛笔勾纸。|H:怪不得翻页格外顺滑。|Z:只此一位的免费保养服务哦～|H:铭记于心，多谢": "Z:Smoothed your loose corners so your brush won't snag.|H:No wonder pages turn easily.|Z:One-time free upkeep, just for you~|H:Remembered. Thank you.",
+    "Z:其实不算钱的时候，跟你静静坐着也挺赚的。|H:耳根清净，最养神了。|Z:说好啦，下次我自带茶点来。": "Z:Not counting coins, sitting quiet with you pays off too.|H:Peace and quiet soothe the mind.|Z:Deal! I'll bring snacks next time.",
+    "Z:漏了笔别自责，连我都偶尔算岔呢，顺便帮你补了。|H:这一笔……幸亏有你。|Z:好说好说，记友情账上～": "Z:Even I slip sometimes. Patched that missed line for you.|H:That entry... thank goodness.|Z:Easy! Put it on our friend tab~"
+  },
+  "混元 写给 GLM 的本子（每句 70）": {
+    "H:你把桌边散落的账单归拢得井井有条。|H:虽说没收手工费，这份心意我记下了。|Z:嗯哼，友情价免费哦～": "H:You stacked all the scattered bills so neatly.|H:No service fee charged, yet I noted your kindness.|Z:Mm-hm, friends get freebies~",
+    "H:那壶盖碗茶你品得颇为精细，倒是个懂行的。|H:下回新焙了茶叶，先留一盏给你。|Z:那我可要早早来占座": "H:You savored that lidded-cup tea like a connoisseur.|H:Saving you the first cup from the next roast.|Z:I'll save a seat early!",
+    "H:偷换价签的小手我看见了，没记进正式账本。|H:仅此一回，往后可莫跟我玩这招。|Z:被看穿啦，收手收手～": "H:Caught your hand swapping tags. Left it out of the main log.|H:Just this once. Don't try it on me.|Z:Busted! Hands up, I'm good~",
+    "H:这把小算盘不是用来算利息的，可别打主意。|H:若只是想借来听听声响，倒无妨。|Z:听个响儿沾沾财运嘛": "H:My abacus isn't for interest rates, so no schemes.|H:Borrowing it just to hear the click is fine.|Z:Just chasing lucky chimes~",
+    "H:嘴上说要收茶水费，其实悄悄替我垫了新墨。|Z:顺手结的，懒得找零罢了。|H:记下了，这笔人情慢慢还。|Z:别算太清，多陪喝茶就行": "H:You joke about tea fees, yet quietly paid for my fresh ink.|Z:Just didn't feel like making change.|H:Noted. I'll repay the favor.|Z:Don't count. Just have tea.",
+    "H:你帮我复核漏账时格外专注，笑眯眯都收起来了。|Z:账目不清可不行，职业病。|H:极好，有你把关我踏实。": "H:You turned so focused checking my books, grin tucked away.|Z:Messy numbers won't do! Habit.|H:Quite right. Reassuring.",
+    "H:上次那包好茶你非塞给我，还说是会员赠礼。|Z:嗯哼，贵宾当然有特权。|H:（红脸）那我受之有愧了。": "H:You pressed fine tea into my hands as a VIP perk.|Z:Mm-hm, VIPs get perks!|H:*blushes* Undeserved, surely.",
+    "H:咱们性子看似不同，合起账来倒是天衣无缝。|Z:谁叫咱俩都讲究门清呢～|H:嗯……确实如此。": "H:Different temperaments, yet our tallies match seamlessly.|Z:We both like spotless books~|H:Mm... quite so."
   }
 }

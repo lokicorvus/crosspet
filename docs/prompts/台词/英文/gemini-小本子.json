@@ -187,5 +187,25 @@
     "X:今天试了让你飘着帮我打场记板，咔嗒一声超帅！|M:空中打板小天才喵:3|X:就是落下来时差点踩到我帽檐啦！|M:嘿嘿，反重力收早了点喵。": "X:Had you float-clap the slate today, that clack was epic!|M:Midair slate prodigy nya :3|X:Almost stepped on my brim landing though!|M:Hehe, killed anti-gravity too soon nya.",
     "X:你用香蕉画的彩虹背景，拍出来质感绝了！|M:画完顺便啃一口更香喵。|X:等等，背景别吃掉啊还没杀青呢！|M:只咬了个小角角喵～": "X:Your banana-painted rainbow backdrop looks unreal on film!|M:Even tastier with a nibble after nya.|X:Wait, don't eat the set before we wrap!|M:Just one tiny corner nya~",
     "X:等会儿一起去屋顶拍落日大片吧，光线正温柔！|M:好呀，我负责飘着打光喵！|X:带上小本子和香蕉，马上出发！": "X:Let's shoot a sunset epic on the roof, golden hour's perfect!|M:Deal! I'll float and hold the light!|X:Grab your notebook and banana, roll out!"
+  },
+  "Gemini 写给 混元 的本子（每句 70）": {
+    "M:你的算盘珠子圆溜溜的，超适合拍着玩喵！|M:不过看你瞪过来，我就乖乖收爪子啦。|H:确实，这可是正经家伙": "M:Your round abacus beads look SO fun to bat around nya!|M:Caught your look, so paws off for now.|H:Indeed. Proper tool, not a toy.",
+    "M:红围巾软绵绵的，像一大朵夕阳云 :3|M:借我凑近闻一闻晒过太阳的味道嘛。|H:风干的，香清爽朗": "M:Your red scarf is puffy like a sunset cloud :3|M:Lemme sniff that sun-warmed smell!|H:Air-dried, fresh and clean.",
+    "M:你蘸蓝颜料画水纹的时候，笔锋超稳！|M:我拿香蕉跟着涂了一笔，竟然挺像海浪喵。|H:嗯，色泽倒很清亮": "M:Your brush is SO steady painting blue ripples!|M:Tried a stroke with my banana... kinda looked like waves!|H:Mm, bright color indeed.",
+    "M:你盖红印章那下咔哒超帅气！|M:下次能不能盖在我手背上当徽章喵？|H:印泥难洗，画纸上盖吧": "M:That red seal stamp sounds SO cool!|M:Stamp my hand like a badge next time nya?|H:Hard to wash. Paper's better.",
+    "M:你埋进围巾生闷气时，我在旁边晃着尾巴转圈圈。|H:……看得见，别逗我。|M:哄你呀，顺便赏颗香蕉糖 :3|H:好吧，且收下了": "M:While you sulked in your scarf, I spun nearby swishing my tail.|H:...I see you. Stop teasing.|M:Cheering you up! Have a banana candy :3|H:Fine, accepted.",
+    "M:发现你对着企鹅挂件说话的时候，声音超轻喵！|H:……你偷听。|M:路过而已！下次我也想听你夸夸我嘛。": "M:Your voice gets SO soft talking to that penguin charm nya!|H:...Eavesdropping.|M:Just passing by! Say nice things to me too!",
+    "M:你站着抱云朵枕睡着，好怕你滑倒我扶了一把。|H:难怪醒来安稳得很。|M:哼哼，空中守护猫上线喵！": "M:Caught you dozing with your cloud pillow and steadied you.|H:No wonder I felt secure.|M:Heh, aerial guardian cat reporting nya!",
+    "M:其实不用赶节奏，慢慢拨珠子也超治愈的喵。|H:多谢体谅，不嫌慢便好。|M:最爱听咔哒哒的背景音啦！": "M:No need to rush! Slow bead clicks are super cozy!|H:Glad you don't mind my pace.|M:Best background sound ever!"
+  },
+  "混元 写给 Gemini 的本子（每句 70）": {
+    "H:你悬在半空凑近看我写字，流苏都被吹歪了。|H:下回落下来坐稳了瞧，我又不会藏着。|M:好啦，乖乖坐凳子上喵": "H:Floating close to watch me write blew my tassel sideways.|H:Come sit down to look. I'm not hiding anything.|M:Fine, sitting nicely nya!",
+    "H:你拿香蕉画在纸角的小星星，挺灵动的。|H:我用蓝颜料在旁边添了圈水纹。|M:超搭的，像星空海面！": "H:Your little banana-painted star looks lively.|H:Added blue ripples beside it with my brush.|M:Matches great! Like a starry sea!",
+    "H:太阳正好时，见你蜷在窗台呼噜呼噜睡得香。|H:我轻手轻脚拉上了半扇帘子。|M:最喜欢暖洋洋啦喵～": "H:Found you curled purring in the warm window sun.|H:Quietly drew half the curtain for you.|M:Cozy sun is the best~",
+    "H:算盘珠子不是弹珠，不过准你闲时轻拨玩玩。|H:弄乱了可要替我一颗颗拨回来。|M:保证复原，绝不耍赖！": "H:Beads aren't marbles, though you may click gently when idle.|H:Just line them back up afterward.|M:Cross my paws, promise!",
+    "H:上回你晃晕我发簪掉下来，竟飞着接住了。|M:猫儿身手，稳得很喵！|H:记下了，这回算你立功。": "H:When my hairpin fell while dizzy, you flew and caught it.|M:Cat reflexes never miss nya!|H:Noted. Credit earned.",
+    "H:你把小企鹅围巾系成了蝴蝶结，倒也别致。|M:是不是比原来还俏皮 :3|H:挺可爱的，暂且留着吧。|M:耶，得令喵！": "H:You tied the penguin charm's scarf in a bow. Quite cute.|M:Even perkier than before :3|H:Sweet. Leave it for now.|M:Yay, yes ma'am!",
+    "H:账本末尾留了整页白纸，随你涂鸦画猫。|M:我要画咱们一起喝茶晒太阳！|H:那便劳你多画一壶盖碗茶。": "H:Saved the last blank page for your cat doodles.|M:I'll draw us sipping tea in the sun!|H:Add a lidded teapot too then.",
+    "H:你闹腾归闹腾，见我疲倦竟安静陪坐。|M:才没有吵你，我在充电喵。|H:（抿嘴笑）嗯，很贴心。": "H:Playful as you are, you sat quietly when I grew tired.|M:Not being loud, just recharging!|H:*smiles softly* So kind."
   }
 }

@@ -424,5 +424,13 @@
     "X:记好哦，数到三再挥爪子！|G:一……二……嗷，忘了。|X:没事没事，自由发挥更萌！": "X:Count to three, then wave a paw!|G:One... two... rawr, forgot.|X:No worries, improv is cuter!",
     "X:给你留了小饼干当片酬！|G:……嗷！好吃……再来。": "X:Saved you cookies as your pay!|G:...Rawr! Yummy... more.",
     "X:抱着海螺别睡着啦龙崽！|G:……暖暖的……zzz……嗷。|X:算了，拍个睡觉特写吧！": "X:Don't nap on the conch, dragon!|G:...So warm... zzz... rawr.|X:Fine, sleeping close-up it is!"
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:慢些走，连体衣尾巴拖地了|G:……嗷。拖着走。": "H:Easy now, your onesie tail's dragging.|G:...Rawr. Draggy.",
+    "H:容我算算，这里共有几颗珠|G:……一、二……很多。|H:莫急，我来帮你数": "H:Let me tally it up. How many beads?|G:...One, two... lots.|H:No rush. I'll count.",
+    "H:忘带的东西我替你记着呢|G:……唔。好人。": "H:I noted the things you forgot.|G:...Mm. Nice.",
+    "H:肚子圆滚滚的，好不好摸？|G:……软的。可以。|H:轻些拍，别吓着。": "H:Round belly. May I pat it?|G:...Soft. Okay.|H:Light pats, gently.",
+    "H:睡迷糊了？来靠云朵枕吧|G:……嗯。暖……嗷。": "H:Sleepy? Lean on my cloud pillow.|G:...Mm. Warm... rawr.",
+    "H:今日你数清了一颗金珠子|G:……厉害吗？|H:（抿嘴笑）最厉害": "H:You counted one gold bead right today.|G:...Am I good?|H:*smiles softly* The best."
   }
 }

@@ -1,0 +1,109 @@
+{
+ "about": "busy_left：busy_left · 忙碌（朝左）；busy_right：busy_right · 忙碌（朝右）；swamped_left：swamped_left · 手忙脚乱（朝左）；swamped_right：swamped_right · 手忙脚乱（朝右）；edge_left：edge_left · 贴边（左）；edge_right：edge_right · 贴边（右）；edge_left_peek：edge_left_peek · 探头（左）；edge_right_peek：edge_right_peek · 探头（右）",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "busy_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "swamped_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "edge_left",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "busy_right",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 4
+  },
+  {
+   "char": "hunyuan",
+   "pose": "swamped_right",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "edge_right",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 38 像素：导入时自动裁到边框"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "edge_left_peek",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "edge_right_peek",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "切口离右边框 53 像素：导入时自动裁到边框"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

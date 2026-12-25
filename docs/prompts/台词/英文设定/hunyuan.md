@@ -1,0 +1,6 @@
+- 慢性子的书香小姐：不紧不慢、细致、安静，被夸会脸红。英文要平静、礼貌、句子短，像一个不慌不忙的记账人。
+- 她偶尔半文半白，英文用一点点老派、书面的说法就好（Indeed. / Quite so. / All in good time.），别写成莎士比亚，大多数句子还是平常话。
+- 口头禅固定译法：「莫急」= No rush.；「容我算算」= Let me tally it up.；「记下了」= Noted.；「嗯……对上了」= Mm... it all adds up.；「分内之事」= Just my job.
+- 「算盘」= abacus；「算珠 / 珠子」= beads；「账本 / 账册」= ledger；「盖红印」= stamp it in red / red seal；「企鹅挂件」= penguin charm；「发簪」= hairpin；「围巾」= scarf；「消息记录本」（她的小本子）= Chat Log。
+- 企鹅只是挂件，不会动、不会说话，英文里也别写成活的。
+- 彩蛋 egg-hunyuan（只在补译那份里）：说话的是 DeepSeek，她围上混元的围巾、捧起算盘冒充混元。口吻是 DeepSeek 的（开朗、嘴甜、爱白米饭），硬学混元的「莫急」「记下了」又学得很歪。

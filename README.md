@@ -49,6 +49,7 @@
   - **Grok**：戴着小王冠、嘴最毒的哥特小恶魔女王，金发双马尾配蝙蝠蝴蝶结。说话短、直、不绕弯，闲着会把手机怼到你面前「@grok is this true? 真的」，或者斜眼坏笑「你浏览记录我可都看过」；大活干完举起小奖杯「就这？轻松」。彩蛋：DeepSeek 偷戴她的王冠冒充 Grok，手机还拿反了。别家程序里用 Grok 模型时换成她
   - **豆包**：抱着豆包头套的生活小帮手，紫到青的渐变长发、侧马尾。话多嘴甜、反应快、有点迷糊，出错了先嬉皮笑脸认错，闹别扭时把头套戴上躲起来。别家程序里用豆包模型时换成她，切到豆包客户端时也是她
   - **MiniMax**：戴白色贝雷帽、穿白大衣的片场小导演，橙到粉的蓬松短卷发，抱着一只大海螺（呼应「海螺 AI」）。活泼、点子多，听你说话时把海螺贴在耳边，跑命令时打板喊「Action！」，出错了喊「卡！」，闹别扭时拉下帽檐挡住眼睛。别家程序里用 MiniMax 模型时、在 MiniMax Code 里都是她。彩蛋：DeepSeek 趁她不在溜进片场，一人分饰导演和主角给自己拍「鲸鱼大明星」
+  - **混元**：围大红围巾、披黑斗篷的书香小姐，深色长卷发、别一支金发簪，腰上挂着小算盘和一只企鹅挂件。慢性子，被催也只说「莫急」，想事情先拨两下算盘，大活干完郑重地在账本上盖个红印；她的小本子是一扇老式聊天窗口。别家程序里用混元模型时换成她。彩蛋：DeepSeek 趁她不在，围上她的围巾、捧起算盘冒充她坐班，算着算着就数起了饭粒
 
 ## 支持的 AI
 
@@ -70,6 +71,7 @@
 | **Grok**（xAI Grok Build） | — | ✅ 钩子（待实测） | — |
 | **豆包**（TRAE；豆包客户端；别家程序里的豆包模型） | ✅ 按当前模型 | ✅ TRAE 钩子（默认由豆包来演）；豆包客户端没有接口，切过去只换形象 | — |
 | **MiniMax**（MiniMax Code 桌面版；别家程序里的 MiniMax 模型） | ✅ 按当前模型 | ✅ MiniMax Code 钩子（默认由 MiniMax 来演；Windows 未实测） | — |
+| **混元**（别家程序里的混元模型，比如 WorkBuddy） | ✅ 按当前模型 | 跟着所在的程序 | — |
 
 Cursor 里用哪家的模型，她就换成哪家的角色（每个对话各算各的）；Cursor 自家的 Composer、Auto 这类认不出的模型由当前角色来演，想固定成某个角色，可以在 `~/.cursor/hooks.json` 里本桥每条命令末尾加上角色 id，后续刷新会保留。运行 `python3 tools/integrate.py install cursor`，新开会话生效。使用前需要先打开 CrossPet，当前 Cursor 桥不会自动拉起已退出的桌宠。具体范围见[接入教程](docs/接入教程.md#cursor)。
 
@@ -327,8 +329,9 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **Kimi 娘（月亮音乐小女仆）**：形象出自 B 站 **ZipZipPipe**；「拉小提琴的音乐少女」的性格和专属动作是 CrossPet 在此基础上的二创。
 - **豆包娘（抱头套的生活小帮手）**：形象出自 B 站 **ZipZipPipe**；「嘴甜认错快的生活小帮手」的性格和专属动作（抱头套、戴头套躲起来、派小豆包）是 CrossPet 在此基础上的二创，取自社区对豆包的印象。
 - **MiniMax 娘（片场小导演）**：形象出自 B 站 **ZipZipPipe** 的设定稿；Q 版造型、「点子多的片场小导演」的性格和专属动作（海螺听声、打板、喊卡、拉帽檐）是 CrossPet 在此基础上的二创。
+- **混元娘（书香小姐）**：形象出自 B 站 **ZipZipPipe** 的设定稿；Q 版造型、「慢性子的书香小姐」的性格和专属动作（拨算盘、记账盖印、替企鹅挂件理围巾）是 CrossPet 在此基础上的二创。
 - **Gemini 娘**、**Claude 娘**：参考社区流行的 AI 娘设定（如 [ai-school-op](https://github.com/lshhhhhhh/ai-school-op)、[openpet-ai-girls](https://github.com/AwesomeHou/openpet-ai-girls)）。
-- 「Claude」「GPT」「ChatGPT」「Codex」「DeepSeek」「Gemini」「Antigravity」「GLM」「ZCode」「WorkBuddy」「Hermes」「Qwen」「Grok」「xAI」「Kimi」「豆包」「TRAE」「MiniMax」「海螺 AI」是各自公司的商标，本项目仅用于指代对应产品。
+- 「Claude」「GPT」「ChatGPT」「Codex」「DeepSeek」「Gemini」「Antigravity」「GLM」「ZCode」「WorkBuddy」「Hermes」「Qwen」「Grok」「xAI」「Kimi」「豆包」「TRAE」「MiniMax」「海螺 AI」「混元」「腾讯」是各自公司的商标，本项目仅用于指代对应产品。
 
 - **穿 Claude 卫衣的大肥鱼**、**睡衣 / 冬装 / 毛衣的大肥鱼**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **降智龙崽**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。

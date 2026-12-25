@@ -1,0 +1,31 @@
+{
+ "about": "avatar：avatar · 选角色页探头头像；portrait：portrait · 选角色页场景展示图",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "avatar",
+   "state": "通过",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "探头头像规格通过；脸、小手与左下角构图仍须视觉核对"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "portrait",
+   "state": "通过",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "场景展示图规格通过；人物、场景及裁切留白仍须视觉核对"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

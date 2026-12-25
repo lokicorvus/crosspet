@@ -1,0 +1,28 @@
+{
+ "about": "混元 Q 版全身待机试画，供 loki 看效果。",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "idle",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "characters/qwen/raw/idle.png",
+     "role": "画风与头身比例"
+    },
+    {
+     "path": "art/任务/2026-12-25-混元-Q版试画/参考图/混元.png",
+     "role": "混元造型"
+    }
+   ],
+   "version": 2
+  }
+ ]
+}

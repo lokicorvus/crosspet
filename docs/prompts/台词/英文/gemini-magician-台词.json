@@ -490,5 +490,13 @@
   "resetOffline（每句 80）": {
     "连不上网站，这回真查不到喵…": "Site's unreachable - I really can't check this time...",
     "网站打不开查不到，不是卖关子啦": "Site won't load so I can't check - not keeping you in suspense!"
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:袖子里藏的什么小玩意？|M:猜猜看，哪只手呀喵？": "H:What trick's hidden up your sleeve?|M:Guess! Which hand nya?",
+    "H:左还是右？容我算算|M:算盘算不出魔术喵！|H:那我猜左边吧。": "H:Left or right? Let me tally it up.|M:Abacus can't solve magic nya!|H:I'll guess left then.",
+    "H:我那支发簪怎在您袖中？|M:叮咚，变回来啦 :3": "H:Why is my hairpin up your sleeve?|M:Ta-da! Right back where it belongs :3",
+    "H:别把我的小算盘变没了|M:放心，只藏了颗糖喵！|H:那便谢过魔术师。": "H:Don't make my abacus vanish.|M:Relax, just hid a candy!|H:Thanks, magician.",
+    "H:今日这招障眼法我识破了|M:哇，眼力太好啦喵！": "H:Caught your sleight of hand today.|M:Whoa, sharp eyes nya!",
+    "H:不猜了，直接伸手讨糖吧|M:好啦，两手都是给你的|H:记下了，真大方。": "H:No guessing. One candy, please.|M:Okay, both hands are for you!|H:Noted. Generous."
   }
 }

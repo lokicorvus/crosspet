@@ -32,7 +32,7 @@ The app is available in English, including the characters' lines. It follows you
 
 ## Supported AIs
 
-There are ten characters: Claude, GPT, DeepSeek, Gemini, GLM, Qwen, Kimi, Grok, Doubao and MiniMax.
+There are eleven characters: Claude, GPT, DeepSeek, Gemini, GLM, Qwen, Kimi, Grok, Doubao, MiniMax and Hunyuan.
 
 | Works with | Shows usage or balance |
 |---|---|
@@ -116,7 +116,7 @@ Send pull requests to the `dev` branch. For a new character or outfit, open an i
 
 ## Credits and license
 
-Many of the character designs come from the Chinese fan community. The original DeepSeek character is by **上善无形**. The whale-maid DeepSeek and the GPT, GLM, Qwen, Kimi, Grok, Doubao and MiniMax designs are by **ZipZipPipe** on Bilibili. CrossPet's own artwork is made with AI image tools, based on these designs and other community sources. See the [full credits](characters/LICENSE.md) (in Chinese).
+Many of the character designs come from the Chinese fan community. The original DeepSeek character is by **上善无形**. The whale-maid DeepSeek and the GPT, GLM, Qwen, Kimi, Grok, Doubao, MiniMax and Hunyuan designs are by **ZipZipPipe** on Bilibili. CrossPet's own artwork is made with AI image tools, based on these designs and other community sources. See the [full credits](characters/LICENSE.md) (in Chinese).
 
 - **Code:** [MIT](LICENSE)
 - **Character art, character writing and prompts:** [CC BY-NC-SA 4.0](characters/LICENSE.md). Credit is required and commercial use is not allowed.

@@ -254,6 +254,22 @@
           ${sparkle4(116, 72, .45, '#8fd3dc', 'tw', .4)}${sparkle4(26, 18, .4, '#b9b2ea', 'tw', 1.2)}
         </svg>`,
     },
+    // 混元：老式聊天软件的窗口。顶上一条天蓝亮面标题栏，右上角挂个「在线」和小笑脸
+    hunyuan: {
+      icon: 'bubble', notes: ['莫急，慢慢来', null, null], sign: '记下了 · 混元',
+      bg: () => `<svg width="364" height="720" style="left:0;top:0">
+          <defs><linearGradient id="hybar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0fa"/><stop offset=".48" stop-color="#4fb0ee"/><stop offset=".5" stop-color="#2f97e2"/><stop offset="1" stop-color="#3aa2ea"/></linearGradient></defs>
+          <rect width="364" height="40" fill="url(#hybar)"/><rect y="40" width="364" height="1" fill="#2a7cc0"/><rect y="41" width="364" height="2" fill="#ffffff" opacity=".7"/></svg>`,
+      head: () => `<svg style="position:absolute;right:2px;top:20px;width:110px;height:60px" viewBox="0 0 110 60">
+          <defs><radialGradient id="hyface" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff6b0"/><stop offset=".6" stop-color="#ffd23a"/><stop offset="1" stop-color="#f0a818"/></radialGradient></defs>
+          <g transform="translate(70 30)"><circle r="17" fill="url(#hyface)" stroke="#c98a10" stroke-width="1.2"/>
+            <ellipse cx="-6" cy="-4" rx="2" ry="3" fill="#5a3a10"/><ellipse cx="6" cy="-4" rx="2" ry="3" fill="#5a3a10"/>
+            <path d="M-8 5q8 8 16 0" fill="none" stroke="#5a3a10" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="-11" cy="4" rx="3" ry="1.8" fill="#ff8a7a" opacity=".6"/><ellipse cx="11" cy="4" rx="3" ry="1.8" fill="#ff8a7a" opacity=".6"/></g>
+          <g transform="translate(4 40)"><rect width="42" height="16" rx="8" fill="#ffffff" stroke="#9cc7ea"/><circle cx="10" cy="8" r="4" fill="#3cc25a" stroke="#1f8a38" stroke-width=".8"/>
+            <text x="17" y="11.5" font-size="9.5" font-family="-apple-system, PingFang SC, Microsoft YaHei UI, sans-serif" fill="#2a6aa8">在线</text></g>
+        </svg>`,
+    },
     minimax: {
       icon: 'clapper', notes: ['第一镜，开拍！', null, null], sign: '今天也在认真收集好声音～',
       bg: () => {
@@ -339,6 +355,16 @@
         <rect x="14" y="14" width="336" height="572" rx="14" fill="none" stroke="#ffffff" stroke-width="1.2" stroke-dasharray="2 6" stroke-linecap="round" opacity=".7"/></svg>
         <div class="cv-label"><span class="cv-icon">${svg('bubble')}</span><span class="cv-title">备忘录</span><span class="cv-sub">DOUBAO · 收到收到</span></div>`
     },
+    // 混元：老式登录窗口那种蓝天白云，中间一块白底名牌
+    hunyuan: () => {
+      const cloud = (x, y, s, o) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#ffffff" opacity="${o}"><ellipse cx="0" cy="10" rx="34" ry="12"/><circle cx="-12" cy="2" r="13"/><circle cx="8" cy="-3" r="17"/><circle cx="24" cy="6" r="11"/></g>`
+      return `<svg class="cv-art" viewBox="0 0 364 600" preserveAspectRatio="xMidYMid slice">
+        <defs><linearGradient id="cvhybar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0fa"/><stop offset=".48" stop-color="#4fb0ee"/><stop offset=".5" stop-color="#2f97e2"/><stop offset="1" stop-color="#3aa2ea"/></linearGradient></defs>
+        <rect width="364" height="40" fill="url(#cvhybar)"/><rect y="40" width="364" height="2" fill="#ffffff" opacity=".7"/>
+        ${cloud(70, 120, 1.1, .9)}${cloud(290, 200, .8, .75)}${cloud(110, 470, 1.3, .85)}${cloud(300, 520, .9, .7)}
+        <rect x="14" y="54" width="336" height="532" rx="8" fill="none" stroke="#ffffff" stroke-width="1.2" opacity=".55"/></svg>
+        <div class="cv-label"><span class="cv-icon">${svg('bubble')}</span><span class="cv-title">消息记录本</span><span class="cv-sub">HUNYUAN · 在线</span></div>`
+    },
     minimax: () => {
       let holes = ''
       for (let x = 8; x < 364; x += 24) holes += `<rect x="${x}" y="8" width="12" height="9" rx="2"/><rect x="${x}" y="583" width="12" height="9" rx="2"/>`
@@ -365,7 +391,7 @@
   // 本子名；标题是「她的名字 + 的 + 本子名」，名字用用户在设置里改的（没改就是默认名），比如「白龙的冰晶匣」
   const BOOKS = {
     claude: '随身手册', deepseek: '潮汐日志', gpt: '冰晶匣', gemini: '星光小心愿',
-    glm: '掌柜流水账', grok: '毒舌批改本', qwen: '扇底春风录', kimi: '月光琴谱', doubao: '备忘录', minimax: '海螺场记本',
+    glm: '掌柜流水账', grok: '毒舌批改本', qwen: '扇底春风录', kimi: '月光琴谱', doubao: '备忘录', minimax: '海螺场记本', hunyuan: '消息记录本',
   }
   // 名字以英文字母或数字结尾时空一格（「Claude 的随身手册」），中文名紧挨着（「白龙的冰晶匣」）
   const bookTitle = (name, book) => { const n = String(name || '').trim(); return n ? `${n}${/[A-Za-z0-9]$/.test(n) ? ' ' : ''}的${book}` : book }

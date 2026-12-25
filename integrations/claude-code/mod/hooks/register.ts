@@ -42,6 +42,7 @@ function modelRules(m: string): string | undefined {
   if (['kimi', 'moonshot'].some(k => m.includes(k))) return 'kimi'
   if (['doubao'].some(k => m.includes(k))) return 'doubao'
   if (['minimax'].some(k => m.includes(k)) || ['abab'].some(k => m.startsWith(k))) return 'minimax'
+  if (['hunyuan'].some(k => m.includes(k))) return 'hunyuan'
   if (['grok'].some(k => m.includes(k))) return 'grok'
   if (['deepseek'].some(k => m.includes(k))) return 'deepseek'
   if (['claude', 'anthropic', 'opus', 'sonnet', 'haiku'].some(k => m.includes(k))) return 'claude'

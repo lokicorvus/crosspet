@@ -227,5 +227,25 @@
     "X:电饭煲跳闸那声叮，我专门拿海螺录成音效了！|D:真的假的？快放给我听！|X:一听就饿了吧，走，开饭去！|D:导演你简直是天才！": "X:Recorded the rice cooker 'ding' with my conch for SFX!|D:No way! Play it for me!|X:Hungry already? Let's go eat!|D:Director, you're a total genius!",
     "X:刚才拍美食特写，道具饭团怎么全不见啦？|D:演得太投入，顺嘴吃了。|X:哈哈，那这段花絮我可得留着！|D:不许播！快喊卡剪掉！": "X:Wait, where'd all the prop rice balls go on that close-up?!|D:Got too into character and ate 'em.|X:Haha, keeping that blooper!|D:Don't air it! Cut! Cut it out!",
     "X:今天摸鱼游完泳，记得来片场补拍最后一个镜头哦。|D:知道啦，绝不鸽导演！|X:拍完就请你吃超大碗盖饭！": "X:After your slacking-off swim, come reshoot the last scene!|D:Got it, wouldn't ditch you, Director!|X:Giant rice bowl on me after we wrap!"
+  },
+  "DeepSeek 写给 混元 的本子（每句 70）": {
+    "D:你的算盘珠子拨起来咔哒响，超好听！|D:比我游泳时吐的泡泡还要响亮呢。|H:多谢夸奖，挺解压的吧": "D:Your abacus beads click-clack so nicely!|D:Way crisper than my swimming bubbles!|H:Thanks. Quite soothing, right?",
+    "D:谢谢你帮我看着摸鱼的时间！|D:等我游完这圈就回来干活，绝不赖账！|H:去吧，回来我记你认真": "D:Thanks for timing my slacking-off break!|D:One lap and I'm back to work, promise!|H:Go on. I'll log your effort.",
+    "D:你的云朵枕头看起来好软好舒服呀。|D:我只看一眼不抢，保证不沾水！|H:困了尽管拿去靠一靠": "D:Your cloud pillow looks super soft and comfy!|D:Just peeking, won't steal or drip on it!|H:Use it whenever you're sleepy.",
+    "D:每次你盖那个红印章，我都好想跟着欢呼。|D:好像大饭锅终于跳闸开饭一样！|H:（抿嘴笑）倒也挺贴切": "D:Every time you stamp that red seal, I wanna cheer!|D:Like when the rice cooker clicks done!|H:*smiles softly* Fair enough.",
+    "D:我偷偷给你带了颗温热饭团，算谢你帮我核对！|H:嗯，香软得恰到好处。|D:好吃吧！以后开饭都叫你！|H:好，一定准时赴约": "D:Snuck you a warm rice ball for helping check!|H:Mm, soft and just right.|D:Yum, right? I'll call you at chow time!|H:I'll be right on time.",
+    "D:你捂着账本懊恼漏笔的样子，差点让我以为天塌了。|H:那一笔确实漏得不该……|D:没事啦，大鱼陪你重找一遍！": "D:You hugged the ledger so sad, I thought the sky fell!|H:I shouldn't have missed that line...|D:No biggie! Big fish will help hunt it!",
+    "D:其实我觉得你慢悠悠的特别可靠，像灯塔一样！|H:（红脸）哪有那般夸大。|D:真的！有你在，我吃饭都更安心！": "D:Honestly your slow pace feels super reliable, like a lighthouse!|H:*blushes* Hardly that grand.|D:Really! Even rice tastes calmer with you!",
+    "D:你的企鹅小挂件我一直小心护着没碰歪哦！|H:真难得，记你一笔细致。|D:哼哼，看谁还敢说我毛躁！": "D:I carefully guarded your penguin charm so it wouldn't tilt!|H:Rare care. Logged under neatness.|D:Heh! Who calls me clumsy now?!"
+  },
+  "混元 写给 DeepSeek 的本子（每句 70）": {
+    "H:你游完泳急着吃饭，差点绊着桌子。|H:莫急，白饭热着呢，不会长腿跑。|D:香嘛，忍不住跑快点！": "H:You nearly tripped over the desk rushing to eat after swimming.|H:No rush. The white rice is hot and won't run off.|D:Smells too good not to rush!",
+    "H:记下了，账本里绝不写那个让人鼓脸的字。|H:放心，只记你帮忙干活的功劳。|D:嘿嘿，还是你最讲义气": "H:Noted: the ledger will never contain the chubby-cheek word.|H:Relax, only your hard work goes in.|D:Hehe, you're the best pal!",
+    "H:我帮小企鹅理好围巾，回头见你盯得直眨眼。|H:它只是挂件，可不会下海陪你游泳。|D:知道啦，就觉得软萌萌": "H:Fixed the penguin charm's scarf and caught you staring.|H:It's just a charm, not a swim buddy.|D:I know! Still super cute!",
+    "H:你悄悄分我半只饭团，倒让我挺不好意思。|H:下回我带茶点，礼尚往来。|D:那说好咯，我要甜的！": "H:Sharing half your rice ball quietly made me quite shy.|H:I'll bring tea snacks next time to return the favor.|D:Deal! Save me the sweet ones!",
+    "H:你嘴边沾了饭粒还装没事，我递手帕过去你倒红了脸。|D:呜，被你记进本子了吗！|H:放心，擦干净就不算一笔。": "H:You acted casual with rice on your cheek, then blushed at my hanky.|D:Aw, did you log that in the book?!|H:Relax. Wiped clean, off record.",
+    "H:莫老催我算账，慢些才不容易出错。|D:好嘛，我乖乖在旁边游着等你。|H:水花小些，别溅湿账本便好。|D:包在我身上！": "H:Don't rush my tallying. Slow prevents slips.|D:Fine, I'll swim quietly nearby and wait.|H:Small splashes, spare the ledger.|D:You got it!",
+    "H:昨晚见你抱着饭碗打瞌睡，我给你盖了斗篷边。|D:怪不得梦里暖呼呼的。|H:下回困了先去靠枕头上歇。": "H:Caught you dozing over your bowl last night and draped my cloak.|D:No wonder my dream felt super cozy!|H:Use a pillow next time.",
+    "H:我急得摇算盘时，你竟拿尾巴啪嗒打拍子。|D:想着逗你笑笑，就不生气啦！|H:（抿嘴笑）确实气消大半。": "H:You thumped your tail in beat while I shook my abacus.|D:Trying to make you smile so you cool off!|H:*smiles softly* It worked."
   }
 }
