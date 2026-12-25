@@ -24,7 +24,7 @@ gi.require_version("Gdk", "3.0")
 gi.require_version("WebKit2", "4.1")
 from gi.repository import Gdk, GLib, Gtk, WebKit2
 
-from . import lang, user_plugins
+from . import cloud_sync, lang, user_plugins
 from .companion import Companion
 from .desktop_apps import ClickCounter, ai_targets, installed_apps, open_chosen_app, open_desktop_app as open_linux_desktop_app
 from .notebook_scan import scan_all as scan_notebook_history
@@ -294,6 +294,18 @@ class CrossPetApp:
 
         # Secondary windows & Notebook
         self.plugin_panels = user_plugins.PluginPanels(self, eval_js)
+        self.cloud_sync_tokens = cloud_sync.CloudSyncTokenStore(self.root / "cloud-sync-token")
+        self.cloud_sync_state = cloud_sync.CloudSyncState(self.root / "cloud-sync-state.json")
+        self.cloud_gist = cloud_sync.GistClient()
+        self.cloud_sync_running = False
+        self.cloud_sync_dirty = False
+        self.cloud_sync_error: str | None = None
+        self.cloud_sync_message: str | None = None
+        self.cloud_sync_preview: dict[str, Any] | None = None
+        self.pending_cloud_token: str | None = None
+        self.pending_cloud_gist_id: str | None = None
+        self._cloud_sync_debounce_id: int | None = None
+        self._cloud_sync_periodic_id: int | None = None
         self.settings_win: Gtk.Window | None = None
         self.settings_web: WebKit2.WebView | None = None
         self.offered_apps: list[dict[str, str]] = []  # 最近一次交给设置页的程序列表
@@ -1223,6 +1235,7 @@ class CrossPetApp:
 
     def _on_main_load_finished(self) -> None:
         self.ready = True
+        self._init_cloud_sync_timers()
         self.js(f"restoreFriendship({self._saved_friendship_json()})")
         self.js(f"restoreNotebook({self._saved_notebook_json()})")
         self.js(user_plugins.restore_code(self.root))   # 插件启用名单和数据，同上，要在 init 之前
@@ -1997,8 +2010,10 @@ class CrossPetApp:
             self.push_settings()
         if isinstance(d.get("friendshipStore"), dict):
             self._save_json_file(self.friendship_file, d["friendshipStore"])
+            self._mark_cloud_sync_dirty()
         if isinstance(d.get("notebookStore"), dict):
             self._save_json_file(self.notebook_file, d["notebookStore"])
+            self._mark_cloud_sync_dirty()
         if d.get("notebookBackfill") is True:
             self.run_notebook_backfill()
 
@@ -3461,6 +3476,7 @@ class CrossPetApp:
             eval_js(wv, "; ".join(parts))
         if not bool(getattr(self, "cards_test", False)) and isinstance(body.get("cardsStore"), dict):
             self.save_cards_file(body["cardsStore"])
+            self._mark_cloud_sync_dirty()
         if body.get("cardsIndex") is True:
             self.fetch_cards_index()
         pack_get = body.get("packGet")
@@ -3618,6 +3634,7 @@ class CrossPetApp:
             "hotkeyFailed": self.hotkey_failed,
             "hotkeys": hotkeys,
             "aiAutostart": self.ai_autostart,
+            "cloudSync": self.cloud_sync_status(),
             "multiPets": self.multi_pets_on,
             "petsRest": self.pets_rest,
             "appTargets": self.app_targets,
@@ -3663,12 +3680,308 @@ class CrossPetApp:
 
         self.js("charId", on_char_id)
 
+    def _read_json_dict(self, path: Path) -> dict[str, Any] | None:
+        try:
+            obj = json.loads(path.read_text(encoding="utf-8"))
+            return obj if isinstance(obj, dict) else None
+        except (OSError, ValueError):
+            return None
+
+    def _cloud_sync_connected(self) -> bool:
+        st = self.cloud_sync_state.data
+        gid = st.get("gistId")
+        return bool(self.cloud_sync_tokens.read()) and isinstance(gid, str) and bool(gid.strip())
+
+    def cloud_sync_status(self) -> dict[str, Any]:
+        st = self.cloud_sync_state.data
+        return {
+            "connected": self._cloud_sync_connected(),
+            "gistId": st.get("gistId"),
+            "lastSyncAt": st.get("lastSyncAt"),
+            "syncSettings": bool(st.get("syncSettings", False)),
+            "syncing": bool(self.cloud_sync_running),
+            "error": self.cloud_sync_error,
+            "message": self.cloud_sync_message,
+            "preview": self.cloud_sync_preview,
+        }
+
+    def _init_cloud_sync_timers(self) -> None:
+        if self._cloud_sync_periodic_id is None:
+            self._cloud_sync_periodic_id = GLib.timeout_add_seconds(
+                900,
+                lambda: ((self._run_cloud_sync(False, False) if self._cloud_sync_connected() else None), True)[1],
+            )
+        GLib.timeout_add_seconds(
+            8,
+            lambda: ((self._run_cloud_sync(False, False) if (self.ready and self._cloud_sync_connected()) else None), False)[1],
+        )
+
+    def _mark_cloud_sync_dirty(self) -> None:
+        if not self._cloud_sync_connected():
+            return
+        self.cloud_sync_dirty = True
+        if self._cloud_sync_debounce_id is not None:
+            try:
+                GLib.source_remove(self._cloud_sync_debounce_id)
+            except Exception:
+                pass
+        def _fire() -> bool:
+            self._cloud_sync_debounce_id = None
+            if self.cloud_sync_dirty and self._cloud_sync_connected():
+                self._run_cloud_sync(False, False)
+            return False
+        self._cloud_sync_debounce_id = GLib.timeout_add_seconds(30, _fire)
+
+    def _handle_cloud_sync_command(self, cmd: str, msg: dict[str, Any]) -> None:
+        st = self.cloud_sync_state.data
+        if cmd == "cloudSyncConnect":
+            tok = str(msg.get("token") or "").strip()
+            gid = str(msg.get("gistId") or "").strip()
+            if isinstance(msg.get("syncSettings"), bool):
+                st["syncSettings"] = msg["syncSettings"]
+                self.cloud_sync_state.save()
+            if not tok:
+                self.cloud_sync_error = "请先输入 GitHub Token"
+                self.push_settings()
+                return
+            self.pending_cloud_token = tok
+            self.pending_cloud_gist_id = gid or None
+            self._run_cloud_sync(True, True, override_token=tok, override_gist_id=self.pending_cloud_gist_id)
+        elif cmd == "cloudSyncConfirm":
+            if isinstance(msg.get("syncSettings"), bool):
+                st["syncSettings"] = msg["syncSettings"]
+                self.cloud_sync_state.save()
+            tok = self.pending_cloud_token or self.cloud_sync_tokens.read()
+            gid = self.pending_cloud_gist_id or st.get("gistId")
+            if not tok:
+                self.cloud_sync_error = "请先输入 GitHub Token"
+                self.push_settings()
+                return
+            self._run_cloud_sync(False, True, override_token=tok, override_gist_id=gid, persist_connection=True)
+        elif cmd == "cloudSyncCancelPreview":
+            self.cloud_sync_preview = None
+            self.pending_cloud_token = None
+            self.pending_cloud_gist_id = None
+            self.cloud_sync_error = None
+            self.cloud_sync_message = None
+            self.push_settings()
+        elif cmd == "cloudSyncNow":
+            self._run_cloud_sync(False, True)
+        elif cmd == "cloudSyncDisconnect":
+            self.cloud_sync_tokens.clear()
+            for k in ("gistId", "etag", "lastSyncAt", "cursor"):
+                st.pop(k, None)
+            self.cloud_sync_state.save()
+            self.cloud_sync_preview = None
+            self.pending_cloud_token = None
+            self.pending_cloud_gist_id = None
+            self.cloud_sync_error = None
+            self.cloud_sync_message = "已断开连接"
+            self.cloud_sync_dirty = False
+            self.push_settings()
+        elif cmd == "cloudSyncSet" and isinstance(msg.get("syncSettings"), bool):
+            st["syncSettings"] = msg["syncSettings"]
+            self.cloud_sync_state.save()
+            self.push_settings()
+
+    def _run_cloud_sync(
+        self,
+        preview_only: bool,
+        force: bool,
+        override_token: str | None = None,
+        override_gist_id: str | None = None,
+        persist_connection: bool = False,
+        is_retry: bool = False,
+    ) -> None:
+        if self.cloud_sync_running and not is_retry:
+            return
+        token = override_token or self.cloud_sync_tokens.read()
+        if not token:
+            return
+        st = self.cloud_sync_state.data
+        device_id = str(st.get("deviceId") or "linux")
+        gist_id = override_gist_id if override_gist_id is not None else st.get("gistId")
+        etag = None if (force or preview_only) else st.get("etag")
+        cursor_snap = st.get("cursor")
+        sync_settings = bool(st.get("syncSettings", False))
+        self.cloud_sync_running = True
+        self.cloud_sync_error = None
+        self.cloud_sync_message = None
+        self.push_settings()
+
+        def finish(err: str | None, msg: str | None) -> None:
+            def _ui() -> bool:
+                self.cloud_sync_running = False
+                if err is not None:
+                    self.cloud_sync_error = err
+                if msg is not None:
+                    self.cloud_sync_message = msg
+                self.push_settings()
+                return False
+            GLib.idle_add(_ui)
+
+        def _after_compute(raw_res: Any, final_gid: str | None, next_etag: str | None) -> None:
+            try:
+                res = json.loads(raw_res) if isinstance(raw_res, str) else None
+            except ValueError:
+                res = None
+            if not isinstance(res, dict):
+                finish("桌宠页面尚未就绪，请稍后再试", None)
+                return
+            if preview_only:
+                self.pending_cloud_gist_id = final_gid
+                self.cloud_sync_preview = res.get("preview") if isinstance(res.get("preview"), dict) else None
+                finish(None, "已找到云端存档，请核对合并摘要" if final_gid else "将创建新的私有 Gist 并上传本地存档")
+                return
+
+            def _upload() -> None:
+                cloud_sync.save_pre_sync_backup(self.root)
+                changed_remote = bool(res.get("changedRemote"))
+                files_map = res.get("nextRemoteFiles") if isinstance(res.get("nextRemoteFiles"), dict) else {}
+                out_gid = final_gid
+                out_etag = next_etag
+                if not out_gid:
+                    cr = self.cloud_gist.create_gist(token, "CrossPet Cloud Sync", files_map)
+                    if not cr.ok:
+                        finish(f"创建 Gist 失败：{cr.error}", None)
+                        return
+                    if isinstance(cr.data, dict) and isinstance(cr.data.get("id"), str):
+                        out_gid = cr.data["id"]
+                    out_etag = cr.etag
+                elif changed_remote:
+                    pr = self.cloud_gist.patch_gist(token, out_gid, files_map)
+                    if pr.status in (409, 412) and not is_retry:
+                        GLib.idle_add(lambda: (self._run_cloud_sync(False, True, token, out_gid, persist_connection, True), False)[1])
+                        return
+                    if not pr.ok:
+                        finish(f"上传 Gist 失败：{pr.error}", None)
+                        return
+                    out_etag = pr.etag
+
+                def _apply() -> bool:
+                    if persist_connection:
+                        self.cloud_sync_tokens.write(token)
+                        self.pending_cloud_token = None
+                        self.pending_cloud_gist_id = None
+                        self.cloud_sync_preview = None
+                    merged = res.get("mergedLocal") if isinstance(res.get("mergedLocal"), dict) else {}
+                    if isinstance(merged.get("notebook"), dict):
+                        self._save_json_file(self.notebook_file, merged["notebook"])
+                    if isinstance(merged.get("cards"), dict):
+                        self.save_cards_file(merged["cards"])
+                    if isinstance(merged.get("friendship"), dict):
+                        self._save_json_file(self.friendship_file, merged["friendship"])
+                    if sync_settings and isinstance(merged.get("settings"), dict):
+                        for k, v in merged["settings"].items():
+                            self.config.set(k, v)
+                    self.js(f"applySyncedProgress({json.dumps({'notebook': merged.get('notebook'), 'friendship': merged.get('friendship')}, ensure_ascii=False)})")
+                    if self.cards_web is not None and merged.get("cards") is not None:
+                        eval_js(self.cards_web, f"applySyncedCards({json.dumps(merged.get('cards'), ensure_ascii=False)})")
+                    cur = self.cloud_sync_state.data
+                    if "nextCursor" in res:
+                        cur["cursor"] = res["nextCursor"]
+                    if out_gid:
+                        cur["gistId"] = out_gid
+                    if out_etag:
+                        cur["etag"] = out_etag
+                    cur["lastSyncAt"] = int(time.time() * 1000)
+                    self.cloud_sync_state.save()
+                    self.cloud_sync_dirty = False
+                    finish(None, "同步完成")
+                    return False
+                GLib.idle_add(_apply)
+
+            threading.Thread(target=_upload, daemon=True).start()
+
+        def _fetch_worker() -> None:
+            try:
+                target_gid = gist_id
+                if not target_gid:
+                    lr = self.cloud_gist.list_gists(token)
+                    if not lr.ok:
+                        finish(f"读取 Gist 列表失败：{lr.error}", None)
+                        return
+                    gists = lr.data if isinstance(lr.data, list) else []
+                    for g in sorted(
+                        (x for x in gists if isinstance(x, dict) and x.get("public") is False and isinstance(x.get("files"), dict) and "crosspet-meta.json" in x["files"]),
+                        key=lambda x: str(x.get("updated_at") or x.get("created_at") or ""),
+                        reverse=True,
+                    ):
+                        target_gid = g.get("id")
+                        break
+                if not target_gid:
+                    def _compute_empty() -> bool:
+                        args = {
+                            "local": {
+                                "notebook": self._read_json_dict(self.notebook_file),
+                                "cards": self._read_json_dict(self.cards_file),
+                                "friendship": self._read_json_dict(self.friendship_file),
+                                "settings": {k: self.config.get(k) for k in cloud_sync.PORTABLE_SETTING_KEYS if self.config.get(k) is not None},
+                            },
+                            "remote": None,
+                            "cursor": cursor_snap,
+                            "device": {"id": device_id, "name": platform.node() or "Linux", "platform": "linux"},
+                            "syncSettings": sync_settings,
+                            "nowMs": int(time.time() * 1000),
+                        }
+                        self.js(f"computeCloudSync({json.dumps(args, ensure_ascii=False)})", lambda r: _after_compute(r, None, None))
+                        return False
+                    GLib.idle_add(_compute_empty)
+                    return
+
+                gr = self.cloud_gist.get_gist(token, target_gid, etag=etag)
+                if not gr.ok:
+                    finish(f"读取 Gist 失败：{gr.error}", None)
+                    return
+                if gr.not_modified and not self.cloud_sync_dirty:
+                    def _nm() -> bool:
+                        self.cloud_sync_state.data["lastSyncAt"] = int(time.time() * 1000)
+                        self.cloud_sync_state.save()
+                        finish(None, "已是最新")
+                        return False
+                    GLib.idle_add(_nm)
+                    return
+
+                def _compute_remote() -> bool:
+                    local_payload = {
+                        "notebook": self._read_json_dict(self.notebook_file),
+                        "cards": self._read_json_dict(self.cards_file),
+                        "friendship": self._read_json_dict(self.friendship_file),
+                        "settings": {k: self.config.get(k) for k in cloud_sync.PORTABLE_SETTING_KEYS if self.config.get(k) is not None},
+                    }
+                    gist_js = json.dumps(gr.data, ensure_ascii=False)
+                    ov_js = json.dumps(gr.overrides, ensure_ascii=False)
+                    def _after_parse(parsed_raw: Any) -> None:
+                        try:
+                            remote_obj = json.loads(parsed_raw) if isinstance(parsed_raw, str) else None
+                        except ValueError:
+                            remote_obj = None
+                        args = {
+                            "local": local_payload,
+                            "remote": remote_obj,
+                            "cursor": cursor_snap,
+                            "device": {"id": device_id, "name": platform.node() or "Linux", "platform": "linux"},
+                            "syncSettings": sync_settings,
+                            "nowMs": int(time.time() * 1000),
+                        }
+                        self.js(f"computeCloudSync({json.dumps(args, ensure_ascii=False)})", lambda r: _after_compute(r, target_gid, gr.etag))
+                    self.js(f"JSON.stringify(CloudSync.parseRemoteGist({gist_js}, {ov_js}))", _after_parse)
+                    return False
+                GLib.idle_add(_compute_remote)
+            except Exception as exc:
+                finish(f"同步出错：{exc}", None)
+
+        threading.Thread(target=_fetch_worker, daemon=True).start()
+
     def handle_settings(self, msg: Any) -> None:
         if not isinstance(msg, dict) or not isinstance(msg.get("cmd"), str):
             return
         cmd = msg["cmd"]
         if cmd == "userPlugins":
             user_plugins.handle_settings(self, msg)
+            return
+        if cmd in ("cloudSyncConnect", "cloudSyncConfirm", "cloudSyncCancelPreview", "cloudSyncNow", "cloudSyncDisconnect", "cloudSyncSet"):
+            self._handle_cloud_sync_command(cmd, msg)
             return
         if cmd == "set":
             key = msg.get("key")
