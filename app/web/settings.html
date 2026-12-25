@@ -209,7 +209,9 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 @media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
-#userPluginList { overflow-wrap: anywhere }
+#userPluginsCard > .label { padding: 4px 16px 0 }
+#userPluginsCard > .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45 }
+#userPluginList { padding: 0 16px 12px; overflow-wrap: anywhere }
 #userPluginList [hidden] { display:none }
 .plugin-conflict { padding:8px; color:var(--warn); font-size:12px }
 .plugin-conflict button { margin-left:6px }
@@ -217,7 +219,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 #userPluginList small { display:block; margin:4px 0; line-height:1.5 }
 #userPluginList summary { cursor:pointer; font-size:12px }
 #userPluginList input:not([type="checkbox"]), #userPluginList select { max-width:48%; min-width:0 }
-#userPluginActions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 }
+#userPluginActions { display:flex; gap:6px; flex-wrap:wrap; margin:10px 16px }
 </style></head>
 <body>
 <header class="hero">
@@ -421,7 +423,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><button data-action="checkUpdate">检查</button></div></div>
 </div>
 
-<div class="card" data-tab="general">
+<div class="card" data-tab="general" id="userPluginsCard">
   <h2>本地插件</h2>
   <div class="label"><small>只启用你信任的代码。插件和桌宠页面权限相同，能访问页面数据和系统接口。启用后代码有变化会先停下，等你重新确认。</small></div>
   <div id="userPluginActions">
