@@ -111,6 +111,8 @@
       return !field.disabled && typeof body.value==='string' && body.value.length<=2000 &&
         (field.allowEmpty || !!body.value.trim())
     if (body.field!=null) return false
+    if (b.type==='slider') return b.action===body.action && typeof body.value==='number'
+      && Number.isFinite(body.value) && body.value>=b.min && body.value<=b.max
     if (b.options) return b.action===body.action && b.options.some(o=>o.value===body.value)
     if (body.value!=null) return false
     return (b.type==='button'?[b]:target.actions||[]).some(a=>a.id===body.action && !a.disabled)

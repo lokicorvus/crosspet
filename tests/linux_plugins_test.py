@@ -82,8 +82,9 @@ class UserPluginTests(unittest.TestCase):
         self.app._open_secondary.side_effect = open_window
         panels = user_plugins.PluginPanels(self.app, self.evaluate)
         self.app.plugin_panels = panels
-        self.pet(pluginUI={"op":"menu", "entries":[{"key":"one", "label":"Test"}]})
-        self.assertEqual(panels.entries, [("one","Test")])
+        self.pet(pluginUI={"op":"menu", "entries":[{"key":"one", "label":"Test", "group":"G"},
+                                                  {"key":"two", "label":"Flat"}]})
+        self.assertEqual(panels.entries, [("one","Test","G"), ("two","Flat","")])
         self.app.tray.refresh_menu.assert_called_once()
         model = {"op":"open", "token":"t1", "title":"Test", "view":{"revision":1}}
         self.pet(pluginUI=model)
@@ -111,6 +112,24 @@ class UserPluginTests(unittest.TestCase):
         controllers[1][0].destroy.assert_called_once()
         self.assertFalse(panels.windows)
         self.assertFalse(panels.entries)
+
+    def test_menu_grouping(self):
+        from types import SimpleNamespace
+        panels = user_plugins.PluginPanels(self.app, self.evaluate)
+        panels.entries = [("one", "调试", "G"), ("two", "动作", "G"), ("three", "平铺", "")]
+        class Item:
+            def __init__(self, label): self.label = label; self.sub = None
+            def set_submenu(self, m): self.sub = m
+            def connect(self, *a): pass
+        class Menu:
+            def __init__(self): self.items = []
+            def append(self, x): self.items.append(x)
+        root = Menu()
+        panels.append_menu(root, SimpleNamespace(MenuItem=Item, Menu=Menu))
+        group = root.items[0]
+        self.assertEqual(group.label, "插件")
+        self.assertEqual([i.label for i in group.sub.items], ["G", "平铺"])
+        self.assertEqual([i.label for i in group.sub.items[0].sub.items], ["调试", "动作"])
 
     def test_panel_local_assets(self):
         folder = self.folder / "demo" / "assets"

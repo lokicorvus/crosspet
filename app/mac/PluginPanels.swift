@@ -88,9 +88,9 @@ final class PluginPanels: NSObject, NSWindowDelegate, WKScriptMessageHandler, WK
     func handle(_ msg: [String:Any]) {
         guard let app, let op = msg["op"] as? String else { return }
         if op == "menu" {
-            entries = (msg"entries" as? \[String:Any] ?? \]).compactMap \{ e in
-                guard let key \= e\["key" as? String, let label = e"label" as? String else { return nil }
-                return (key, label, e"group" as? String ?? "")
+            entries = (msg["entries"] as? [[String:Any]] ?? []).compactMap { e in
+                guard let key = e["key"] as? String, let label = e["label"] as? String else { return nil }
+                return (key, label, e["group"] as? String ?? "")
             }
             return
         }

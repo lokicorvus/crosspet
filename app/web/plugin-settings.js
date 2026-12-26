@@ -93,12 +93,16 @@ function setUserPlugins(text) {
 function pluginFieldControl(f,value,commit) {
   const input=document.createElement(f.type==='select'?'select':'input')
   input.dataset.pluginField=f.id
-  const toggle=f.type==='boolean', numeric=f.type==='integer'||f.type==='number'
+  const toggle=f.type==='boolean', range=f.type==='range',
+    numeric=f.type==='integer'||f.type==='number'||range
   if (toggle) input.type='checkbox'
+  else if (range) input.type='range'
   else if (numeric) input.type='number'
   else if (f.type==='text') { input.type='text'; input.maxLength=300 }
   let stored=value, composing=false, dirty=false, options='', conflict=false
-  const write=v=>{ if(toggle) input.checked=v; else input.value=v }
+  const val=range?document.createElement('span'):null
+  if (val) val.className='val'
+  const write=v=>{ if(toggle) input.checked=v; else input.value=v; if(val) val.textContent=v+(f.suffix||'') }
   const warn=on=>{
     conflict=on
     if (!input.parentNode) return
@@ -148,8 +152,26 @@ function pluginFieldControl(f,value,commit) {
   }
   input.oncompositionstart=()=>{composing=true}
   input.oncompositionend=()=>{composing=false;dirty=true}
-  input.oninput=()=>{dirty=true}
+  input.oninput=()=>{dirty=true; if(val) val.textContent=input.value+(f.suffix||'')}
   input.onchange=submit
   input.applyField(f,value)
-  return input
+  if (toggle) {
+    // 与设置页外观开关同款（ui-base.css .switch）
+    const sw=document.createElement('label')
+    sw.className='switch'
+    sw.append(input,document.createElement('span'))
+    sw.applyField=input.applyField
+    return sw
+  }
+  if (!range) return input
+  // 与设置页人物大小拉条同款：滑条 + 当前值 + 还原，紧凑靠右
+  const wrap=document.createElement('div')
+  wrap.className='ctl plugin-range'
+  const reset=document.createElement('button')
+  reset.type='button'
+  reset.textContent='还原'
+  reset.onclick=()=>{ if (f.default!==stored) commit(f.default) }
+  wrap.append(input,val,reset)
+  wrap.applyField=input.applyField
+  return wrap
 }

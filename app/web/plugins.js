@@ -28,6 +28,12 @@
         return Number.isFinite(steps) && Math.abs(steps-Math.round(steps)) < 1e-7
       }
       case 'select': return typeof v === 'string' && Array.isArray(field.options) && field.options.includes(v)
+      case 'range': {
+        if (!Number.isFinite(v) || v < field.min || v > field.max) return false
+        if (field.step == null) return true
+        const steps = (v - field.min) / field.step
+        return Number.isFinite(steps) && Math.abs(steps-Math.round(steps)) < 1e-7
+      }
       case 'text': return typeof v === 'string' && v.length <= 300
       default: return false
     }
@@ -35,7 +41,7 @@
   const labelOK = v => typeof v === 'string' || (object(v) && Object.keys(v).length>0 &&
     Object.entries(v).every(([k,x])=>['zh-Hans','zh-Hant','en'].includes(k) && typeof x==='string'))
   function settingOK(s) {
-    const numeric = s.type==='integer' || s.type==='number'
+    const numeric = s.type==='integer' || s.type==='number' || s.type==='range'
     const condition = s.visibleWhen
     if (!labelOK(s.label) || (s.description!=null && !labelOK(s.description)) ||
         (s.group!=null && !labelOK(s.group))) return false
@@ -45,6 +51,8 @@
       const number = s.type==='integer' ? Number.isSafeInteger : Number.isFinite
       if ([s.min,s.max,s.step].some(x=>x!=null && !number(x)) || (s.step!=null && s.step<=0)) return false
     }
+    if (s.type==='range' && (!Number.isFinite(s.min) || !Number.isFinite(s.max) || s.min>=s.max)) return false
+    if (s.suffix!=null && (typeof s.suffix!=='string' || s.suffix.length>8)) return false
     if (s.type==='select' && (!Array.isArray(s.options) || !s.options.every(x=>typeof x==='string'))) return false
     return valid(s,s.default)
   }
@@ -397,7 +405,7 @@
       const p=plugins.get(id)
       return p ? { instance:p.instance,status:p.active?'active':p.stopped?'failed':'starting',error:p.error,
         fields:displayFields(p),config:values(p),scenarios:[...p.items].filter(x=>x.kind==='dev.scenario').map(x=>x.spec.id),
-        panels:[...p.items].filter(x=>x.kind==='ui.panel'&&x.spec.menuLabel).map(x=>({id:x.spec.id,label:x.spec.menuLabel})),        
+        panels:[...p.items].filter(x=>x.kind==='ui.panel'&&x.spec.menuLabel).map(x=>({id:x.spec.id,label:x.spec.menuLabel})),
         rules:[...new Set([...p.rules].map(r=>r.point))],trace:trace.filter(t=>t.id===id).slice(-5) } : {status:'off'}
     }
     function debug() {
