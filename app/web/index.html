@@ -710,6 +710,7 @@ function say(line, options) {
   b.textContent = line
   b.classList.remove('hide')
   mods?.emit('pet.bubbleShown', {text:window.Lang?.t(line) || line, pose})
+  if (role !== 'main') globalThis.PluginPets?.bubble(window.Lang?.t(line) || line, pose)
 }
 // ---- 久坐、喝水提醒（设置里默认关；计时规则在 break-reminders.js）----
 // 只按时间算；到点主桌宠伸个懒腰（久坐）或开心一下（喝水，以后画了 drink 就用上），说一句，半分钟后自己收起，不用点。
