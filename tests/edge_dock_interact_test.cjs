@@ -52,10 +52,10 @@ const cases = [
     assert.ok(p.run("document.documentElement.classList.contains('tucked')"), '应仍处于贴边状态')
     assert.ok(p.run("document.documentElement.classList.contains('edge-interact')"), '应开启 edge-interact')
     assert.ok(p.run("document.documentElement.classList.contains('edge-bubble')"), '应显示边缘气泡')
-    assert.ok(p.run("$('body').classList.contains('edge-pat')"), '身体应挂上 edge-pat 原地动画')
-    assert.ok(p.run("$('bubble').classList.contains('edge-kind-pat') && $('bubble').classList.contains('edge-pop')"), '气泡应带边缘摸头样式与弹出动效')
+    assert.ok(p.run("$('body').classList.contains('ep-shy-nuzzle')"), 'Claude 身体应挂上专属 ep-shy-nuzzle 害羞微蹭动画')
+    assert.ok(p.run("$('bubble').classList.contains('edge-kind-pat') && $('bubble').classList.contains('edge-bub-soft') && $('bubble').classList.contains('edge-pop')"), 'Claude 气泡应带柔滑弹出样式')
     assert.equal(p.state().bubble, '摸摸头好开心', '应直接显示摸头台词')
-    assert.ok(p.run("$('edgeFx').children.length >= 3"), '应生成边缘摸头爱心/星光粒子')
+    assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '✿')"), 'Claude 摸头应生成专属雏菊粒子')
 
     // 0.3s 后鼠标移开导致外壳发 setTucked('right', false)：不得打断正在播的摸头气泡和动画
     await p.advance(300)
@@ -72,13 +72,13 @@ const cases = [
     assert.equal(p.state().pose, 'edge_right', '鼠标不在身上时应退回半探头 edge_right')
   }],
 
-  ['贴边原地戳一下（开关开）：演 edge-poke 动画与惊叹火花；鼠标仍在身上时结束后留在 edge_*_peek', async () => {
+  ['贴边原地戳一下（开关开）：演 Claude 专属害羞缩藏 ep-shy-hide；鼠标仍在身上时结束后留在 edge_*_peek', async () => {
     const p = makePage()
     await setupMain(p, [])
     p.run("setTucked('right', true)")
 
     p.run("handleClick('poke')")
-    assert.ok(p.run("$('body').classList.contains('edge-poke')"))
+    assert.ok(p.run("$('body').classList.contains('ep-shy-hide')"))
     assert.ok(p.run("$('bubble').classList.contains('edge-kind-poke')"))
     assert.equal(p.state().bubble, '别戳啦！')
     assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '!')"), '戳一下应出现惊叹号粒子')
@@ -86,6 +86,40 @@ const cases = [
     await p.advance(3200)
     assert.equal(p.state().bubble, '')
     assert.equal(p.state().pose, 'edge_right_peek', '鼠标仍悬停时应留在 edge_right_peek')
+  }],
+
+  ['不同角色专属贴边动作与粒子：Gemini 呼噜/炸毛、GLM 狐影匿藏+¥、自定义角色退回默认', async () => {
+    const p = makePage()
+    const m = {
+      characters: {
+        gemini: { name: 'Gemini', poses: { idle: ['i.png'], edge_right: ['e.png'], edge_right_peek: ['ep.png'] }, lines: { pat: ['呼噜呼噜…'], surprised: ['喵！？'] } },
+        glm: { name: 'GLM', poses: { idle: ['i.png'], edge_right: ['e.png'], edge_right_peek: ['ep.png'] }, lines: { pat: ['再摸要收费哦'], surprised: ['呜哇！'] } },
+        custompet: { name: 'Custom', poses: { idle: ['i.png'], edge_right: ['e.png'], edge_right_peek: ['ep.png'] }, lines: { pat: ['贴贴'] } },
+      },
+    }
+    p.run(`init(${JSON.stringify(m)})`)
+    p.run("setCharacter('gemini', true); setPageHidden(false)")
+    await p.advance(500)
+    p.run("setTucked('right', false)")
+    p.run("handleClick('pat')")
+    assert.ok(p.run("$('body').classList.contains('ep-cat-purr')"), 'Gemini 摸头应演 ep-cat-purr')
+    assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '✦')"), 'Gemini 应飘四角星')
+    p.run("handleClick('poke')")
+    assert.ok(p.run("$('body').classList.contains('ep-cat-poof')"), 'Gemini 被戳应演炸毛 ep-cat-poof')
+    assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '⚡')"))
+
+    p.run("setCharacter('glm', true)")
+    await p.advance(500)
+    p.run("handleClick('pat')")
+    assert.ok(p.run("$('body').classList.contains('ep-fox-sly')"), 'GLM 摸头应演狡黠 ep-fox-sly')
+    assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '¥')"), 'GLM 摸头应飘 ¥')
+    p.run("handleClick('poke')")
+    assert.ok(p.run("$('body').classList.contains('ep-fox-vanish')"), 'GLM 被戳应演狐影匿藏 ep-fox-vanish')
+
+    p.run("setCharacter('custompet', true)")
+    await p.advance(500)
+    p.run("handleClick('pat')")
+    assert.ok(p.run("$('body').classList.contains('edge-pat')"), '自定义角色应平滑退回默认 edge-pat')
   }],
 
   ['贴边互动（开关关）：保持极致安静，不冒气泡不演动画，但仍记摸头次数', async () => {
@@ -224,15 +258,15 @@ const cases = [
     assert.ok(p.msgs().some(m => m.poked === true), '应上报 poked 给主桌宠记账')
     assert.ok(!p.msgs().some(m => m && m.dockHold), '不应发 dockHold 拉窗')
     assert.equal(p.state().pose, 'edge_left_peek')
-    assert.ok(p.run("$('body').classList.contains('edge-poke')"))
+    assert.ok(p.run("$('body').classList.contains('ep-dragon-glare')"), 'GPT 被戳应演高冷白龙 ep-dragon-glare')
     assert.equal(p.state().bubble, '干嘛戳我')
 
-    // 收到关系升级 chat（带 friend_up / hearts）：切换为 edge-love 动画 + 粉色升级气泡 + 爱心微特效
+    // 收到关系升级 chat（带 friend_up / hearts）：切换为 GPT 专属 ep-proud-lift 动画 + 粉色升级气泡 + 菱晶与爱心微特效
     p.run("chat('以后就是好朋友啦！', 'friend_up', 'hearts', 5000)")
-    assert.ok(p.run("$('body').classList.contains('edge-love')"))
+    assert.ok(p.run("$('body').classList.contains('ep-proud-lift')"))
     assert.ok(p.run("$('bubble').classList.contains('edge-kind-love')"))
     assert.equal(p.state().bubble, '以后就是好朋友啦！')
-    assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '♥')"), '关系升级应飘边缘爱心')
+    assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '◇') && $('edgeFx').children.some(c => c.textContent === '♥')"), 'GPT 关系升级应飘菱晶与爱心')
   }],
 
   ['贴边互动中 AI 干活滑出桌面或切角色：干净收掉所有边缘类与微特效；贴边时小成就台词不写隐藏气泡', async () => {

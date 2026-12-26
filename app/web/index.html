@@ -127,6 +127,53 @@ html.tucked.edge-interact #body.edge-pat  { animation: edgePat 1.5s ease-in-out 
 html.tucked.edge-interact #body.edge-poke { animation: edgePoke .72s cubic-bezier(.25, 1.4, .5, 1) 1; }
 html.tucked.edge-interact #body.edge-love { animation: edgeHappy 1.3s ease-in-out infinite; }
 html.tucked.edge-interact #body.edge-talk { animation: edgeTalk 2.2s ease-in-out infinite; }
+/* ---- 角色专属贴边编舞（均锁在屏幕切口线上：旋转前先向屏外收进安全裕量，绝不露缝） ---- */
+/* Claude：书卷害羞——微缩再蹭 / 受惊缩进边里藏半拍再怯生生偷看 / 轻柔舒展摇 */
+html.tucked.edge-interact #body.ep-shy-nuzzle  { animation: epShyNuzzle 2.4s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-shy-hide    { animation: epShyHide 1.85s cubic-bezier(.25, .8, .25, 1) 1; }
+html.tucked.edge-interact #body.ep-gentle-sway { animation: epGentleSway 2.3s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-gentle-talk { animation: epGentleTalk 2.5s ease-in-out infinite; }
+/* GPT：高冷白龙大姐——先傲娇后撤半寸再勉强轻点 / 瞬间挺直冷光一闪随即镇定 / 优雅上浮 */
+html.tucked.edge-interact #body.ep-aloof-nod     { animation: epAloofNod 2.3s ease-in-out 1; }
+html.tucked.edge-interact #body.ep-dragon-glare  { animation: epDragonGlare 1.15s ease-out 1; }
+html.tucked.edge-interact #body.ep-proud-lift    { animation: epProudLift 2.2s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-composed-talk { animation: epComposedTalk 2.6s ease-in-out infinite; }
+/* Gemini：元气星辉猫娘——欢快探出＋高频呼噜猫震 / 瞬间炸毛弓背弹跳抖一下 / 元气连跳扑腾 */
+html.tucked.edge-interact #body.ep-cat-purr   { animation: epCatPurr 1.75s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-cat-poof   { animation: epCatPoof 1.05s cubic-bezier(.2, 1.35, .45, 1) 1; }
+html.tucked.edge-interact #body.ep-cat-pounce { animation: epCatPounce 1.25s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-cat-talk   { animation: epCatTalk 1.6s ease-in-out infinite; }
+/* DeepSeek：蓝发鲸鱼女仆——大幅度欢快甩尾摇摆 / 鼓脸放大气呼呼连跺两下 / 鲸跃水花弹跳 */
+html.tucked.edge-interact #body.ep-whale-wag    { animation: epWhaleWag 1.35s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-whale-pout   { animation: epWhalePout 1.25s cubic-bezier(.25, 1.2, .45, 1) 1; }
+html.tucked.edge-interact #body.ep-whale-splash { animation: epWhaleSplash 1.15s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-whale-talk   { animation: epWhaleTalk 1.7s ease-in-out infinite; }
+/* Kimi：月光小提琴少女——3/4拍华尔兹轻摇 / 琴弦崩响高频衰减震颤 / 欢快打节拍连跳 */
+html.tucked.edge-interact #body.ep-music-waltz  { animation: epMusicWaltz 1.8s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-string-twang { animation: epStringTwang 1.05s ease-out 1; }
+html.tucked.edge-interact #body.ep-music-encore { animation: epMusicEncore 1.3s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-music-talk   { animation: epMusicTalk 1.9s ease-in-out infinite; }
+/* Qwen：温婉大小姐——先半掩面轻笑再优雅福身点头 / 折扇轻合一怔回位 / 从容华丽绽放 */
+html.tucked.edge-interact #body.ep-lady-fan      { animation: epLadyFan 2.4s ease-in-out 1; }
+html.tucked.edge-interact #body.ep-lady-flutter  { animation: epLadyFlutter 1.15s ease-out 1; }
+html.tucked.edge-interact #body.ep-lady-flourish { animation: epLadyFlourish 2.2s ease-in-out infinite; }
+/* Grok：哥特毒舌辣妹——狂拽斜倚再挑眉探出 / 锐利向外一突连抖回怼 / 得意炫耀摇摆 */
+html.tucked.edge-interact #body.ep-cocky-lean  { animation: epCockyLean 2.0s cubic-bezier(.3, 1.15, .45, 1) 1; }
+html.tucked.edge-interact #body.ep-sassy-snap  { animation: epSassySnap .95s cubic-bezier(.2, 1.3, .4, 1) 1; }
+html.tucked.edge-interact #body.ep-devil-strut { animation: epDevilStrut 1.3s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-sassy-talk  { animation: epSassyTalk 1.5s ease-in-out infinite; }
+/* GLM：狡黠黑狐女仆——慢蹭突然精明停顿再狡黠微晃 / 狐影一闪嗖地藏进边里半秒再贼兮兮偷瞄 / 狐步微跳 */
+html.tucked.edge-interact #body.ep-fox-sly    { animation: epFoxSly 2.4s ease-in-out 1; }
+html.tucked.edge-interact #body.ep-fox-vanish { animation: epFoxVanish 1.95s cubic-bezier(.3, .85, .25, 1) 1; }
+html.tucked.edge-interact #body.ep-fox-gleam  { animation: epFoxGleam 1.6s ease-in-out infinite; }
+/* MiniMax：活力外景小导演——兴奋连点两下录夸奖 / 喜剧感大跳＋场记板定格帧 / 杀青欢呼大跳 */
+html.tucked.edge-interact #body.ep-director-nod  { animation: epDirectorNod 1.5s cubic-bezier(.25, 1.3, .45, 1) 1; }
+html.tucked.edge-interact #body.ep-clapper-snap  { animation: epClapperSnap 1.2s cubic-bezier(.2, 1.25, .4, 1) 1; }
+html.tucked.edge-interact #body.ep-action-bounce { animation: epActionBounce 1.15s ease-in-out infinite; }
+/* 豆包：元气邻家小助手——Q弹黏人三连蹦 / 像扣头套一样一头扎进边里抖两下再冒头 / 双马尾欢呼蹦 */
+html.tucked.edge-interact #body.ep-mascot-bounce { animation: epMascotBounce 1.35s ease-in-out infinite; }
+html.tucked.edge-interact #body.ep-mascot-duck   { animation: epMascotDuck 1.75s cubic-bezier(.3, .9, .25, 1) 1; }
+html.tucked.edge-interact #body.ep-mascot-cheer  { animation: epMascotCheer 1.1s ease-in-out infinite; }
 @keyframes edgePat {
   0%, 100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
   22%      { transform: scale(1.06, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.5deg)); }
@@ -151,6 +198,244 @@ html.tucked.edge-interact #body.edge-talk { animation: edgeTalk 2.2s ease-in-out
   0%, 100% { transform: scale(1.01, 1) translateY(0) skewY(0deg); }
   35%      { transform: scale(1.05, 1.01) translateY(-3px) skewY(calc(var(--edge-dir) * -1.6deg)); }
   70%      { transform: scale(1.02, .98) translateY(1px) skewY(calc(var(--edge-dir) * 1.1deg)); }
+}
+/* Claude */
+@keyframes epShyNuzzle {
+  0%, 100% { transform: translateX(0) scale(1, 1) skewY(0deg); }
+  20%      { transform: translateX(calc(var(--edge-dir) * -11px)) scale(.97, 1.01) skewY(calc(var(--edge-dir) * -1.5deg)); }
+  52%      { transform: translateX(0) scale(1.04, .97) translateY(1px) skewY(calc(var(--edge-dir) * 2.2deg)); }
+  76%      { transform: translateX(calc(var(--edge-dir) * -4px)) scale(1.02, .99) skewY(calc(var(--edge-dir) * 1deg)); }
+}
+@keyframes epShyHide {
+  0%   { transform: translateX(0) scale(1, 1); }
+  18%  { transform: translateX(calc(var(--edge-dir) * -32px)) scale(.94, 1.04) translateY(-4px); }
+  52%  { transform: translateX(calc(var(--edge-dir) * -30px)) scale(.95, 1.02) translateY(0); }
+  82%  { transform: translateX(calc(var(--edge-dir) * -6px)) scale(1.01, 1) skewY(calc(var(--edge-dir) * -1.5deg)); }
+  100% { transform: translateX(0) scale(1, 1) skewY(0deg); }
+}
+@keyframes epGentleSway {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -6px)) rotate(calc(var(--edge-dir) * -1.8deg)); }
+  50%      { transform: translateX(calc(var(--edge-dir) * -6px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.4deg)); }
+}
+@keyframes epGentleTalk {
+  0%, 100% { transform: translateX(0) skewY(0deg); }
+  45%      { transform: translateX(calc(var(--edge-dir) * -3px)) translateY(-2px) skewY(calc(var(--edge-dir) * 1.4deg)); }
+}
+/* GPT */
+@keyframes epAloofNod {
+  0%   { transform: translateX(0) scale(1, 1); }
+  18%  { transform: translateX(calc(var(--edge-dir) * -13px)) scale(.98, 1.02); }
+  44%  { transform: translateX(calc(var(--edge-dir) * -12px)) scale(.98, 1.01); }
+  66%  { transform: translateX(0) translateY(3px) scale(1.02, .98) skewY(calc(var(--edge-dir) * 2.2deg)); }
+  84%  { transform: translateX(0) translateY(-1px) scale(1, 1) skewY(0deg); }
+  100% { transform: translateX(0) scale(1, 1); }
+}
+@keyframes epDragonGlare {
+  0%   { transform: translateX(0) scale(1, 1); filter: none; }
+  14%  { transform: translateX(calc(var(--edge-dir) * -4px)) translateY(-6px) scale(.97, 1.05); filter: drop-shadow(0 0 8px rgba(185, 175, 230, .85)); }
+  36%  { transform: translateX(calc(var(--edge-dir) * -9px)) translateY(-2px) scale(.98, 1.03); filter: drop-shadow(0 0 4px rgba(185, 175, 230, .45)); }
+  100% { transform: translateX(0) scale(1, 1); filter: none; }
+}
+@keyframes epProudLift {
+  0%, 100% { transform: translateY(0) scale(1, 1); filter: none; }
+  48%      { transform: translateY(-6px) scale(1.03, 1.03) skewY(calc(var(--edge-dir) * -1.8deg)); filter: drop-shadow(0 0 7px rgba(196, 184, 235, .6)); }
+}
+@keyframes epComposedTalk {
+  0%, 100% { transform: translateY(0) skewY(0deg); }
+  40%      { transform: translateY(2px) skewY(calc(var(--edge-dir) * 1.2deg)); }
+}
+/* Gemini */
+@keyframes epCatPurr {
+  0%, 100% { transform: scale(1.02, 1) translateY(0) skewY(0deg); }
+  15%      { transform: scale(1.08, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.6deg)); }
+  25%      { transform: scale(1.06, .97) translateY(.5px) skewY(calc(var(--edge-dir) * 1.6deg)); }
+  35%      { transform: scale(1.08, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.8deg)); }
+  45%      { transform: scale(1.06, .97) translateY(.5px) skewY(calc(var(--edge-dir) * 1.4deg)); }
+  55%      { transform: scale(1.08, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.5deg)); }
+  72%      { transform: scale(1.04, 1.02) translateY(-3px) skewY(calc(var(--edge-dir) * -1.8deg)); }
+}
+@keyframes epCatPoof {
+  0%   { transform: scale(1, 1) translateY(0); filter: none; }
+  12%  { transform: scale(.91, 1.11) translateY(-13px) skewY(calc(var(--edge-dir) * -4.8deg)); filter: drop-shadow(0 0 7px rgba(232, 100, 180, .65)); }
+  24%  { transform: scale(1.07, .95) translateY(-9px) skewY(calc(var(--edge-dir) * 3.5deg)); }
+  36%  { transform: scale(.96, 1.05) translateY(-10px) skewY(calc(var(--edge-dir) * -3deg)); }
+  54%  { transform: scale(1.07, .94) translateY(2px) skewY(calc(var(--edge-dir) * 2.2deg)); filter: none; }
+  78%  { transform: scale(.99, 1.02) translateY(-2px) skewY(calc(var(--edge-dir) * -1deg)); }
+  100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+}
+@keyframes epCatPounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  20%      { transform: translateY(-9px) scale(1.06, 1.04) skewY(calc(var(--edge-dir) * -3deg)); }
+  40%      { transform: translateY(1px) scale(1.04, .95); }
+  62%      { transform: translateY(-11px) scale(1.08, 1.03) skewY(calc(var(--edge-dir) * -2.2deg)); }
+  82%      { transform: translateY(1px) scale(1.02, .97); }
+}
+@keyframes epCatTalk {
+  0%, 100% { transform: translateY(0) scale(1.02, 1) skewY(0deg); }
+  28%      { transform: translateY(-4px) scale(1.06, 1.01) skewY(calc(var(--edge-dir) * -2.2deg)); }
+  62%      { transform: translateY(1px) scale(1.03, .97) skewY(calc(var(--edge-dir) * 1.8deg)); }
+}
+/* DeepSeek */
+@keyframes epWhaleWag {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -11px)) rotate(calc(var(--edge-dir) * -4.2deg)) scale(1.04, .99); }
+  25%      { transform: translateX(calc(var(--edge-dir) * -11px)) translateY(-4px) rotate(calc(var(--edge-dir) * 4.5deg)) scale(1.06, .98); }
+  50%      { transform: translateX(calc(var(--edge-dir) * -11px)) rotate(calc(var(--edge-dir) * -4.2deg)) scale(1.04, .99); }
+  75%      { transform: translateX(calc(var(--edge-dir) * -11px)) translateY(-4px) rotate(calc(var(--edge-dir) * 4.5deg)) scale(1.06, .98); }
+}
+@keyframes epWhalePout {
+  0%   { transform: scale(1, 1) translateY(0); }
+  18%  { transform: scale(1.11, .92) translateY(2px) skewY(calc(var(--edge-dir) * 3deg)); }
+  36%  { transform: scale(.96, 1.05) translateY(-6px) skewY(calc(var(--edge-dir) * -2.5deg)); }
+  52%  { transform: scale(1.09, .93) translateY(3px) skewY(calc(var(--edge-dir) * 2.5deg)); }
+  68%  { transform: scale(.97, 1.04) translateY(-5px) skewY(calc(var(--edge-dir) * -2deg)); }
+  84%  { transform: scale(1.05, .96) translateY(2px); }
+  100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+}
+@keyframes epWhaleSplash {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  28%      { transform: translateY(-12px) scale(1.08, 1.05) skewY(calc(var(--edge-dir) * -3.2deg)); }
+  55%      { transform: translateY(3px) scale(1.07, .93) skewY(calc(var(--edge-dir) * 2deg)); }
+  78%      { transform: translateY(-5px) scale(1.03, 1.02); }
+}
+@keyframes epWhaleTalk {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -7px)) rotate(calc(var(--edge-dir) * -1.8deg)); }
+  45%      { transform: translateX(calc(var(--edge-dir) * -7px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.6deg)); }
+}
+/* Kimi */
+@keyframes epMusicWaltz {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(0) rotate(calc(var(--edge-dir) * -3.5deg)); }
+  33%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-6px) rotate(calc(var(--edge-dir) * 3.8deg)); }
+  66%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-2px) rotate(calc(var(--edge-dir) * -.8deg)); }
+}
+@keyframes epStringTwang {
+  0%   { transform: translateX(0) skewY(0deg); }
+  10%  { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-7px) skewY(calc(var(--edge-dir) * -5deg)); }
+  22%  { transform: translateX(calc(var(--edge-dir) * -2px)) translateY(-3px) skewY(calc(var(--edge-dir) * 4.2deg)); }
+  36%  { transform: translateX(calc(var(--edge-dir) * -6px)) translateY(-2px) skewY(calc(var(--edge-dir) * -3.2deg)); }
+  52%  { transform: translateX(calc(var(--edge-dir) * -2px)) translateY(-1px) skewY(calc(var(--edge-dir) * 2.1deg)); }
+  68%  { transform: translateX(calc(var(--edge-dir) * -4px)) translateY(0) skewY(calc(var(--edge-dir) * -1.2deg)); }
+  84%  { transform: translateX(0) skewY(calc(var(--edge-dir) * .6deg)); }
+  100% { transform: translateX(0) skewY(0deg); }
+}
+@keyframes epMusicEncore {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(0) rotate(calc(var(--edge-dir) * -2deg)); }
+  25%      { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-8px) rotate(calc(var(--edge-dir) * 3.2deg)); }
+  50%      { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(0) rotate(calc(var(--edge-dir) * -2.6deg)); }
+  75%      { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-7px) rotate(calc(var(--edge-dir) * 2.8deg)); }
+}
+@keyframes epMusicTalk {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -7px)) rotate(calc(var(--edge-dir) * -2deg)); }
+  50%      { transform: translateX(calc(var(--edge-dir) * -7px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.2deg)); }
+}
+/* Qwen */
+@keyframes epLadyFan {
+  0%   { transform: translateX(0) scale(1, 1); }
+  24%  { transform: translateX(calc(var(--edge-dir) * -16px)) scale(.97, 1.01) skewY(calc(var(--edge-dir) * -1.5deg)); }
+  46%  { transform: translateX(calc(var(--edge-dir) * -14px)) scale(.98, 1.01); }
+  72%  { transform: translateX(0) translateY(4px) scale(1.04, .97) skewY(calc(var(--edge-dir) * 2.2deg)); }
+  100% { transform: translateX(0) translateY(0) scale(1, 1) skewY(0deg); }
+}
+@keyframes epLadyFlutter {
+  0%   { transform: translateY(0) scale(1, 1); }
+  18%  { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-7px) scale(.96, 1.05); }
+  40%  { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-5px) scale(.97, 1.04); }
+  100% { transform: translateX(0) translateY(0) scale(1, 1); }
+}
+@keyframes epLadyFlourish {
+  0%, 100% { transform: translateY(0) scale(1, 1); filter: none; }
+  42%      { transform: translateY(-6px) scale(1.05, 1.02) skewY(calc(var(--edge-dir) * -2deg)); filter: drop-shadow(0 0 6px rgba(217, 164, 65, .45)); }
+  72%      { transform: translateY(2px) scale(1.02, .98) skewY(calc(var(--edge-dir) * 1.4deg)); filter: none; }
+}
+/* Grok */
+@keyframes epCockyLean {
+  0%   { transform: translateX(0) rotate(0deg); }
+  22%  { transform: translateX(calc(var(--edge-dir) * -13px)) rotate(calc(var(--edge-dir) * -4.2deg)) scale(1.02, 1); }
+  46%  { transform: translateX(calc(var(--edge-dir) * -13px)) rotate(calc(var(--edge-dir) * -4deg)) scale(1.02, 1); }
+  72%  { transform: translateX(calc(var(--edge-dir) * -9px)) rotate(calc(var(--edge-dir) * 3.8deg)) scale(1.06, .98); }
+  100% { transform: translateX(0) rotate(0deg) scale(1, 1); }
+}
+@keyframes epSassySnap {
+  0%   { transform: scale(1, 1) skewY(0deg); }
+  14%  { transform: scale(1.11, .96) translateY(-4px) skewY(calc(var(--edge-dir) * -4deg)); }
+  32%  { transform: scale(1.05, 1.01) translateY(1px) skewY(calc(var(--edge-dir) * 2.8deg)); }
+  50%  { transform: scale(1.09, .97) translateY(-3px) skewY(calc(var(--edge-dir) * -3deg)); }
+  74%  { transform: scale(1.03, 1) translateY(0) skewY(calc(var(--edge-dir) * 1deg)); }
+  100% { transform: scale(1, 1) skewY(0deg); }
+}
+@keyframes epDevilStrut {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -10px)) rotate(calc(var(--edge-dir) * -3.2deg)); }
+  35%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-5px) rotate(calc(var(--edge-dir) * 4deg)) scale(1.05, 1); }
+  70%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(1px) rotate(calc(var(--edge-dir) * -2.2deg)); }
+}
+@keyframes epSassyTalk {
+  0%, 100% { transform: scale(1.02, 1) skewY(0deg); }
+  30%      { transform: scale(1.08, .98) translateY(-2px) skewY(calc(var(--edge-dir) * -2.5deg)); }
+  62%      { transform: scale(1.03, 1) skewY(calc(var(--edge-dir) * 1.5deg)); }
+}
+/* GLM */
+@keyframes epFoxSly {
+  0%   { transform: translateX(0) scale(1, 1); }
+  28%  { transform: translateX(0) scale(1.06, .97) translateY(1px) skewY(calc(var(--edge-dir) * 2deg)); }
+  58%  { transform: translateX(0) scale(1.06, .97) translateY(1px) skewY(calc(var(--edge-dir) * 2deg)); }
+  76%  { transform: translateX(calc(var(--edge-dir) * -5px)) scale(1.02, 1.01) translateY(-2px) skewY(calc(var(--edge-dir) * -1.5deg)); }
+  100% { transform: translateX(0) scale(1, 1) skewY(0deg); }
+}
+@keyframes epFoxVanish {
+  0%   { transform: translateX(0) scale(1, 1); opacity: 1; }
+  16%  { transform: translateX(calc(var(--edge-dir) * -46px)) scale(.92, 1.04); opacity: .72; }
+  54%  { transform: translateX(calc(var(--edge-dir) * -44px)) scale(.92, 1.03); opacity: .72; }
+  84%  { transform: translateX(calc(var(--edge-dir) * -8px)) scale(1.03, .99) skewY(calc(var(--edge-dir) * -1.8deg)); opacity: 1; }
+  100% { transform: translateX(0) scale(1, 1) skewY(0deg); opacity: 1; }
+}
+@keyframes epFoxGleam {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  30%      { transform: translateY(-6px) scale(1.05, 1.02) skewY(calc(var(--edge-dir) * -2.4deg)); }
+  58%      { transform: translateY(-4px) scale(1.05, 1.01) skewY(calc(var(--edge-dir) * 1.6deg)); }
+}
+/* MiniMax */
+@keyframes epDirectorNod {
+  0%   { transform: translateY(0) scale(1, 1); }
+  16%  { transform: translateY(4px) scale(1.06, .95) skewY(calc(var(--edge-dir) * 3deg)); }
+  32%  { transform: translateY(-5px) scale(1.02, 1.03) skewY(calc(var(--edge-dir) * -1.5deg)); }
+  48%  { transform: translateY(4px) scale(1.06, .95) skewY(calc(var(--edge-dir) * 3deg)); }
+  66%  { transform: translateY(-6px) scale(1.05, 1.03) skewY(calc(var(--edge-dir) * -2deg)); }
+  100% { transform: translateY(0) scale(1, 1) skewY(0deg); }
+}
+@keyframes epClapperSnap {
+  0%   { transform: translateY(0) scale(1, 1); }
+  13%  { transform: translateY(-13px) scale(.94, 1.09) skewY(calc(var(--edge-dir) * -4.2deg)); }
+  34%  { transform: translateY(-13px) scale(.94, 1.09) skewY(calc(var(--edge-dir) * -4.2deg)); }
+  54%  { transform: translateY(3px) scale(1.08, .93) skewY(calc(var(--edge-dir) * 2.8deg)); }
+  76%  { transform: translateY(-3px) scale(.99, 1.02) skewY(calc(var(--edge-dir) * -1.2deg)); }
+  100% { transform: translateY(0) scale(1, 1) skewY(0deg); }
+}
+@keyframes epActionBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  25%      { transform: translateY(-11px) scale(1.08, 1.04) skewY(calc(var(--edge-dir) * -3deg)); }
+  50%      { transform: translateY(2px) scale(1.05, .94) skewY(calc(var(--edge-dir) * 1.8deg)); }
+  75%      { transform: translateY(-8px) scale(1.06, 1.03) skewY(calc(var(--edge-dir) * -2deg)); }
+}
+/* Doubao */
+@keyframes epMascotBounce {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  18%      { transform: translateY(-8px) scale(1.05, 1.04) skewY(calc(var(--edge-dir) * -2.6deg)); }
+  34%      { transform: translateY(2px) scale(1.07, .93) skewY(calc(var(--edge-dir) * 2deg)); }
+  54%      { transform: translateY(-10px) scale(1.06, 1.04) skewY(calc(var(--edge-dir) * -2.2deg)); }
+  72%      { transform: translateY(2px) scale(1.06, .94) skewY(calc(var(--edge-dir) * 1.8deg)); }
+}
+@keyframes epMascotDuck {
+  0%   { transform: translateX(0) translateY(0) scale(1, 1); }
+  18%  { transform: translateX(calc(var(--edge-dir) * -36px)) translateY(4px) scale(.95, .95); }
+  34%  { transform: translateX(calc(var(--edge-dir) * -32px)) translateY(2px) scale(.97, .97) skewY(calc(var(--edge-dir) * 2deg)); }
+  50%  { transform: translateX(calc(var(--edge-dir) * -36px)) translateY(4px) scale(.95, .95) skewY(calc(var(--edge-dir) * -2deg)); }
+  78%  { transform: translateX(0) translateY(-6px) scale(1.06, 1.03) skewY(calc(var(--edge-dir) * -2deg)); }
+  100% { transform: translateX(0) translateY(0) scale(1, 1) skewY(0deg); }
+}
+@keyframes epMascotCheer {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  24%      { transform: translateY(-11px) scale(1.08, 1.05) skewY(calc(var(--edge-dir) * -3deg)); }
+  48%      { transform: translateY(2px) scale(1.06, .93) skewY(calc(var(--edge-dir) * 2deg)); }
+  72%      { transform: translateY(-9px) scale(1.07, 1.04) skewY(calc(var(--edge-dir) * -2.4deg)); }
 }
 /* 贴边专属气泡：按左右边缘靠边对齐、带指向探头脑袋的小尾巴、从边缘弹簧弹出且保持鼠标穿透 */
 html.tucked.edge-bubble #bubble {
@@ -213,6 +498,8 @@ html.tucked.tucked-left.edge-bubble #bubble::after   { left: calc(23px * var(--k
 html.tucked.tucked-right.edge-bubble #bubble::before { right: calc(22px * var(--k)); }
 html.tucked.tucked-right.edge-bubble #bubble::after  { right: calc(23px * var(--k)); }
 html.tucked.edge-bubble #bubble.edge-pop { animation: edgeBubbleIn .34s cubic-bezier(.22, 1.35, .45, 1) both; }
+html.tucked.edge-bubble #bubble.edge-bub-soft.edge-pop { animation: edgeBubbleSoft .42s cubic-bezier(.22, 1, .36, 1) both; }
+html.tucked.edge-bubble #bubble.edge-bub-snap.edge-pop { animation: edgeBubbleSnap .24s cubic-bezier(.2, 1.4, .4, 1) both; }
 html.tucked.edge-bubble #bubble.edge-kind-pat { box-shadow: 0 3px 12px color-mix(in srgb, var(--accent, #e0b48a) 38%, rgba(74, 36, 24, .1)); }
 html.tucked.edge-bubble #bubble.edge-kind-poke.edge-pop { animation: edgeBubblePoke .38s cubic-bezier(.2, 1.45, .45, 1) both; }
 html.tucked.edge-bubble #bubble.edge-kind-love {
@@ -227,29 +514,33 @@ html.tucked.edge-bubble #bubble.edge-kind-love::after  { border-color: rgba(255,
   65%  { opacity: 1; transform: translate(calc(var(--edge-dir) * 2px), -2px) scale(1.03); }
   100% { opacity: 1; transform: translate(0, 0) scale(1); }
 }
+@keyframes edgeBubbleSoft {
+  0%   { opacity: 0; transform: translate(calc(var(--edge-dir) * -8px), 5px) scale(.93); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes edgeBubbleSnap {
+  0%   { opacity: 0; transform: translate(calc(var(--edge-dir) * -14px), 3px) scale(.86); }
+  60%  { opacity: 1; transform: translate(calc(var(--edge-dir) * 3px), -1px) scale(1.04); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
 @keyframes edgeBubblePoke {
   0%   { opacity: 0; transform: translate(calc(var(--edge-dir) * -12px), 10px) scale(.76) rotate(calc(var(--edge-dir) * -4deg)); }
   55%  { opacity: 1; transform: translate(calc(var(--edge-dir) * 3px), -4px) scale(1.06) rotate(calc(var(--edge-dir) * 2deg)); }
   100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
 }
-/* 边缘轻特效层：平时为空零开销，互动瞬间在探头附近飘爱心/星光/惊叹火花 */
-#edgeFx { position: absolute; top: 22%; width: 90px; height: 80px; pointer-events: none; z-index: 4; overflow: visible; }
+/* 边缘轻特效层：平时为空零开销，互动瞬间在探头附近飘角色专属粒子 */
+#edgeFx { position: absolute; top: 22%; width: 96px; height: 84px; pointer-events: none; z-index: 4; overflow: visible; }
 html:not(.tucked) #edgeFx { display: none; }
 html.tucked-left #edgeFx { left: 16px; }
 html.tucked-right #edgeFx { right: 16px; }
 #edgeFx .efx {
   position: absolute; top: 34px; font-weight: 700; line-height: 1; opacity: 0; user-select: none;
+  color: var(--ec, #f07b9a); font-size: var(--es, 15px);
   text-shadow: 0 1px 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.8);
-  animation: edgeFxFloat 1.35s ease-out var(--d, 0ms) forwards;
+  animation: edgeFxFloat var(--dur, 1.35s) ease-out var(--d, 0ms) forwards;
 }
 html.tucked-left #edgeFx .efx { left: 12px; }
 html.tucked-right #edgeFx .efx { right: 12px; }
-#edgeFx .efx-heart { color: #f07b9a; font-size: 16px; }
-#edgeFx .efx-love  { color: #f26b91; font-size: 17px; }
-#edgeFx .efx-star  { color: #f3b24c; font-size: 14px; }
-#edgeFx .efx-bang  { color: #e86b58; font-size: 16px; animation-duration: .95s; }
-#edgeFx .efx-spark { color: #f2a93b; font-size: 14px; animation-duration: .95s; }
-#edgeFx .efx.sm    { font-size: 12px; }
 @keyframes edgeFxFloat {
   0%   { opacity: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(.45); }
   22%  { opacity: 1; transform: translate(calc((var(--sx, 0px) + var(--dx, 0px)) * .45), calc((var(--sy, 0px) + var(--dy, 0px)) * .45)) scale(1.12); }
@@ -411,6 +702,7 @@ addEventListener('error', e => {
 <script src="plugin-update.js"></script>
 <script src="stand-in.js"></script>
 <script src="mini-helper.js"></script>
+<script src="edge-personas.js"></script>
 <script src="follow-policy.js"></script>
 <script src="codex-resets.js"></script>
 <script src="break-reminders.js"></script>
@@ -504,11 +796,11 @@ let charId = null, pose = null, poseSince = 0, currentUrl = '', swappedAt = 0
 let active = document.getElementById('a'), spare = document.getElementById('b')
 let tucked = null   // 贴边缩着：'left' / 'right'（见「贴边」）
 let tuckedPeek = false   // 缩着时鼠标移上来：探出来、好奇地看着你
-let edgeDockInteract = true   // 设置「贴边时允许互动与气泡」（默认开）：贴边原地演边缘互动动作、方向气泡和关系升级，不拉出窗口
+let edgeDockInteract = true   // 设置「贴边时允许互动与气泡」（默认开）：贴边原地演角色专属边缘动作、方向气泡和关系升级，不拉出窗口
 const tuckedCompanions = new Set()   // 当前贴边缩着的额外桌宠 id（外壳 setCompanionTucked 同步）
-let edgeInteract = null   // { kind, line, timer, fxTimer }：当前正在演的贴边原地互动
-const EDGE_BODY_CLS = ['edge-pat', 'edge-poke', 'edge-love', 'edge-talk']
-const EDGE_BUBBLE_CLS = ['edge-kind-pat', 'edge-kind-poke', 'edge-kind-love', 'edge-kind-talk', 'edge-pop']
+let edgeInteract = null   // { kind, motion, line, timer, fxTimer }：当前正在演的贴边原地互动
+const EDGE_BODY_CLS = globalThis.EdgePersonas?.ALL_MOTIONS || ['edge-pat', 'edge-poke', 'edge-love', 'edge-talk']
+const EDGE_BUBBLE_CLS = ['edge-kind-pat', 'edge-kind-poke', 'edge-kind-love', 'edge-kind-talk', 'edge-pop', ...(globalThis.EdgePersonas?.ALL_BUBBLES || [])]
 function setEdgeDockInteract(on) {
   edgeDockInteract = on !== false
   if (!edgeDockInteract) clearEdgeInteract(true)
@@ -523,40 +815,30 @@ function characterTucked(ch) {
   const p = companionsState?.pets.find(x => x.character === ch)
   return !!(p && tuckedCompanions.has(p.id))
 }
-function spawnEdgeFx(kind) {
+function spawnEdgeFx(specs) {
   const box = $('edgeFx')
   if (!box) return
   clearTimeout(edgeInteract?.fxTimer)
   box.replaceChildren()
-  if (pageHidden) return
-  const specs = kind === 'pat'
-    ? [{ t: '♥', cls: 'efx-heart', x: 0, y: 0, dx: 24, dy: -34, d: 0 },
-       { t: '✦', cls: 'efx-star', x: 16, y: 12, dx: 36, dy: -22, d: 140 },
-       { t: '♥', cls: 'efx-heart sm', x: 8, y: -4, dx: 16, dy: -46, d: 280 }]
-    : kind === 'poke'
-    ? [{ t: '!', cls: 'efx-bang', x: 6, y: -2, dx: 26, dy: -26, d: 0 },
-       { t: '✦', cls: 'efx-spark', x: 18, y: 12, dx: 38, dy: -10, d: 60 },
-       { t: '?', cls: 'efx-bang sm', x: 14, y: -10, dx: 32, dy: -36, d: 120 }]
-    : kind === 'love'
-    ? [{ t: '♥', cls: 'efx-love', x: 2, y: 4, dx: 20, dy: -38, d: 0 },
-       { t: '♥', cls: 'efx-love sm', x: 18, y: 10, dx: 34, dy: -28, d: 180 },
-       { t: '✦', cls: 'efx-star', x: 10, y: -4, dx: 28, dy: -46, d: 340 },
-       { t: '♥', cls: 'efx-love', x: 6, y: 14, dx: 14, dy: -52, d: 520 }]
-    : []
-  if (!specs.length) return
+  if (pageHidden || !Array.isArray(specs) || !specs.length) return
   const dir = tucked === 'right' ? -1 : 1
+  let maxEnd = 1500
   for (const s of specs) {
     const el = document.createElement('span')
-    el.className = 'efx ' + s.cls
+    el.className = 'efx'
     el.textContent = s.t
-    el.style.setProperty('--sx', (s.x * dir) + 'px')
-    el.style.setProperty('--sy', s.y + 'px')
-    el.style.setProperty('--dx', (s.dx * dir) + 'px')
-    el.style.setProperty('--dy', s.dy + 'px')
-    el.style.setProperty('--d', s.d + 'ms')
+    el.style.setProperty('--ec', s.c || '#f07b9a')
+    el.style.setProperty('--es', (s.s || 15) + 'px')
+    el.style.setProperty('--sx', ((s.x || 0) * dir) + 'px')
+    el.style.setProperty('--sy', (s.y || 0) + 'px')
+    el.style.setProperty('--dx', ((s.dx || 24) * dir) + 'px')
+    el.style.setProperty('--dy', (s.dy || -34) + 'px')
+    el.style.setProperty('--d', (s.d || 0) + 'ms')
+    if (s.dur) el.style.setProperty('--dur', s.dur + 'ms')
+    maxEnd = Math.max(maxEnd, (s.d || 0) + (s.dur || 1350) + 150)
     box.appendChild(el)
   }
-  if (edgeInteract) edgeInteract.fxTimer = setTimeout(() => { $('edgeFx')?.replaceChildren() }, 1900)
+  if (edgeInteract) edgeInteract.fxTimer = setTimeout(() => { $('edgeFx')?.replaceChildren() }, maxEnd)
 }
 function clearEdgeInteract(clearBubble = false) {
   const prev = edgeInteract
@@ -576,7 +858,8 @@ function playEdgeInteract(kind, line, ms) {
   const dur = Math.max(1200, Number(ms) || 4000)
   const prev = edgeInteract
   if (prev) { clearTimeout(prev.timer); clearTimeout(prev.fxTimer) }
-  edgeInteract = { kind, line: typeof line === 'string' ? line : '', timer: null, fxTimer: null }
+  const spec = globalThis.EdgePersonas ? EdgePersonas.resolve(charId, kind) : { motion: 'edge-' + kind, bubble: 'edge-bub-spring', fx: [] }
+  edgeInteract = { kind, motion: spec.motion, line: typeof line === 'string' ? line : '', timer: null, fxTimer: null }
   const cl = document.documentElement.classList
   cl.add('edge-interact')
   cl.toggle('edge-bubble', !!edgeInteract.line)
@@ -584,17 +867,17 @@ function playEdgeInteract(kind, line, ms) {
   const body = $('body')
   body.classList.remove(...EDGE_BODY_CLS)
   void body.offsetWidth
-  body.classList.add('edge-' + kind)
+  body.classList.add(spec.motion)
   const bubble = $('bubble')
   bubble.classList.remove(...EDGE_BUBBLE_CLS)
   if (edgeInteract.line) {
     say(edgeInteract.line)
     void bubble.offsetWidth
-    bubble.classList.add('edge-kind-' + kind, 'edge-pop')
+    bubble.classList.add('edge-kind-' + kind, spec.bubble, 'edge-pop')
   } else {
     say('')
   }
-  spawnEdgeFx(kind)
+  spawnEdgeFx(spec.fx)
   const cur = edgeInteract
   cur.timer = setTimeout(() => { if (edgeInteract === cur) clearEdgeInteract(true) }, dur)
   return true
@@ -714,7 +997,7 @@ function setPose(p, instant) {
   if (p === 'sleeping') noteSlept()
   const frames = framesFor(shown)
   showImage(instant ? frames[0] : pick(frames), instant)
-  $('body').className = (tucked && edgeInteract) ? ('edge-' + edgeInteract.kind) : (MOTION[dressed ? p : shown] || 'm-bob')   // 边缘互动时保住贴边动作类；节日装只轻轻浮动
+  $('body').className = (tucked && edgeInteract) ? edgeInteract.motion : (MOTION[dressed ? p : shown] || 'm-bob')   // 边缘互动时保住角色专属动作类；节日装只轻轻浮动
   noteRest(p)
   const aura = (window.CrossFx && CrossFx.AURA[dressed ? shown : p]) || ['#ffd9b0', .35]
   document.documentElement.style.setProperty('--aura', aura[0])
