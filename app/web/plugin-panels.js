@@ -60,6 +60,12 @@
       case 'progress':
         requireValue(Number.isFinite(x.value) && x.value>=0 && x.value<=1)
         return {...b,value:x.value,label:text(x.label??'',120)}
+      case 'slider':
+        requireValue(Number.isFinite(x.value) && Number.isFinite(x.min) && Number.isFinite(x.max)
+          && x.min<x.max && x.value>=x.min && x.value<=x.max)
+        return {...b,value:x.value,min:x.min,max:x.max,
+          step:Number.isFinite(x.step)&&x.step>0?x.step:1,
+          label:text(x.label??'',120),action:id(x.action??x.id)}
       case 'image':
         requireValue(!!x.asset!==!!x.character)
         return {...b,...(x.asset?{asset:id(x.asset)}:{character:id(x.character)}),alt:text(x.alt??'',120)}
