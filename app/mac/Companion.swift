@@ -32,7 +32,6 @@ final class Companion: NSObject, WKNavigationDelegate {
     var dockOut = false, dockHover = false, dockTucked = false
     private var reportedTucked = false
     var dockedAt = Date.distantPast
-    var dockHoldUntil = Date.distantPast
     var dockEnterAt: Date?, dockLeaveAt: Date?
     var dockCut: [String: Double] = [:]
     var isTucked: Bool { dockTucked && !closed && !leaving }
@@ -162,12 +161,6 @@ final class Companion: NSObject, WKNavigationDelegate {
         if d["poked"] as? Bool == true { app.js("notePoke(\(app.quote(character)),true)") }
         if d["angered"] as? Bool == true { app.js("noteAngry(\(app.quote(character)))") }
         if d["slept"] as? Bool == true { app.js("friendEvent(\(app.quote(character)), 'sleep')") }   // 她睡着了：旁边的朋友小声说一句
-        if let h = d["dockHold"] as? [String: Any] {
-            let ms = (h["ms"] as? NSNumber)?.doubleValue ?? 5000
-            let extendOnly = h["extendOnly"] as? Bool ?? false
-            holdDockOut(ms: ms, extendOnly: extendOnly)
-            return
-        }
         if d["openCards"] as? Bool == true { app.openCards() }   // 点了她头顶的卡包
         if d["gone"] as? Bool == true { close() }
         if d["openApp"] as? Bool == true { app.openDesktopApp(character: character, client: client) { [weak self] in self?.js($0) } }   // 点她打开对应应用（App+AppClick）
@@ -372,7 +365,7 @@ final class Companion: NSObject, WKNavigationDelegate {
     }
     func undock() {
         guard dock != nil else { return }
-        dock = nil; dockOut = false; dockHover = false; dockTucked = false; dockHoldUntil = .distantPast
+        dock = nil; dockOut = false; dockHover = false; dockTucked = false
         notifyTucked(false)
         defaults.removeObject(forKey: dockKey)
         js("setTucked(null)")
@@ -385,25 +378,11 @@ final class Companion: NSObject, WKNavigationDelegate {
     func setDock(_ side: String) {
         dock = side
         dockedAt = Date()
-        dockHoldUntil = .distantPast
         defaults.set(side, forKey: dockKey)
         dockOut = dockBusy
         applyDock()
     }
-    var dockBusy: Bool {
-        App.dockHoldActive(app.edgeDockInteract, until: dockHoldUntil, now: Date())
-            || App.dockBusy(lastPose.map { [$0] } ?? [], since: dockedAt, now: Date())
-    }
-    func holdDockOut(ms: Double, extendOnly: Bool = false) {
-        guard !closed, !leaving, app.edgeDockInteract, dock != nil else { return }
-        if extendOnly && !dockOut { return }
-        let clamped = App.clampDockHoldMs(ms)
-        let until = Date().addingTimeInterval(clamped / 1000.0)
-        if until > dockHoldUntil { dockHoldUntil = until }
-        updateDock()
-        DispatchQueue.main.asyncAfter(deadline: .now() + (clamped + 120) / 1000.0) { [weak self] in self?.updateDock() }
-    }
-    func clearDockHold() { dockHoldUntil = .distantPast; updateDock() }
+    var dockBusy: Bool { App.dockBusy(lastPose.map { [$0] } ?? [], since: dockedAt, now: Date()) }
     func updateDock() {
         guard dock != nil, !closed else { return }
         let busy = dockBusy

@@ -15,9 +15,5 @@ namespace CrossPet
             if (reactTo is string s) return s == "*" || s == id;
             return reactTo is IEnumerable list && list.OfType<string>().Contains(id);
         }
-
-        /// <summary>贴边互动 / 关系升级临时探出是否在有效期内</summary>
-        public static bool HoldActive(bool enabled, System.DateTime holdUntil, System.DateTime now) => enabled && now < holdUntil;
-        public static int ClampHoldMs(int ms) => System.Math.Max(1000, System.Math.Min(120000, ms));
     }
 }

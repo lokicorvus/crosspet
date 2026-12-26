@@ -105,18 +105,161 @@ html.frozen *, html.frozen *::before, html.frozen *::after { animation-play-stat
 #more { position: absolute; right: 2px; bottom: 6px; padding: 1px 7px; border-radius: 9px; background: rgba(255,255,255,.9); color: #4a2418;
   font: bold 11px/16px sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.15); opacity: 0; transition: opacity .3s; }
 #more.on { opacity: 1; }
-/* 贴边：缩在屏幕边上时只露半个身子（扒着边缘的立绘，没画时用平常的），额度、名牌、气泡、特效都藏起来 */
+/* 贴边：缩在屏幕边上时只露半个身子（扒着边缘的立绘，没画时用平常的），额度、名牌、气泡、特效默认藏起来 */
 html.tucked #bubble, html.tucked #fx, html.tucked #cards, html.tucked #aura, html.tucked #shadow { visibility: hidden; }
 /* 名牌、额度在最底下：直接拿出版面（只隐藏的话，透明窗口偶尔少擦它们底边那一行，缩进去那一下闪一条横线） */
 html.tucked #caption, html.tucked #quota { display: none !important; }   /* important：额度条、合并显示的 #quota.bars / .agg 写了 display: grid，选择器更具体，会盖过这条 */
 /* 有贴边立绘时：立绘贴着窗口那条边放，切口就是窗口的边、也就是屏幕边缘。贴边 / 探出来两张换图时窗口不用动，原地淡入淡出 */
+html.tucked-left { --edge-dir: 1; }
+html.tucked-right { --edge-dir: -1; }
 html.tucked-art.tucked-left #wrap { align-items: flex-start; }
 html.tucked-art.tucked-right #wrap { align-items: flex-end; }
 html.tucked-art #body { left: 0; width: 100%; }
 html.tucked-art #body img { left: 0; width: 100%; }
 html.tucked-art.tucked-left #body img { object-position: 0% 100%; }
 html.tucked-art.tucked-right #body img { object-position: 100% 100%; }
-html.tucked-art #body { animation: none !important; transform: none !important; }
+html.tucked-art:not(.edge-interact) #body { animation: none !important; transform: none !important; }
+/* 贴边原地互动：变形锚点锁在屏幕切口线上（只用 scale / translateY / skewY，保证切口绝不脱离屏幕边缘） */
+html.tucked-art.edge-interact.tucked-left #body { transform-origin: 0% 70%; }
+html.tucked-art.edge-interact.tucked-right #body { transform-origin: 100% 70%; }
+html.tucked:not(.tucked-art).edge-interact #body { transform-origin: 50% 70%; }
+html.tucked.edge-interact #body.edge-pat  { animation: edgePat 1.5s ease-in-out infinite; }
+html.tucked.edge-interact #body.edge-poke { animation: edgePoke .72s cubic-bezier(.25, 1.4, .5, 1) 1; }
+html.tucked.edge-interact #body.edge-love { animation: edgeHappy 1.3s ease-in-out infinite; }
+html.tucked.edge-interact #body.edge-talk { animation: edgeTalk 2.2s ease-in-out infinite; }
+@keyframes edgePat {
+  0%, 100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+  22%      { transform: scale(1.06, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.5deg)); }
+  48%      { transform: scale(1.03, 1.03) translateY(-3px) skewY(calc(var(--edge-dir) * -1.8deg)); }
+  74%      { transform: scale(1.05, .96) translateY(1px) skewY(calc(var(--edge-dir) * 2deg)); }
+}
+@keyframes edgePoke {
+  0%   { transform: scale(1, 1) translateY(0) skewY(0deg); }
+  14%  { transform: scale(.92, 1.08) translateY(-7px) skewY(calc(var(--edge-dir) * -4.2deg)); }
+  34%  { transform: scale(1.08, .94) translateY(2px) skewY(calc(var(--edge-dir) * 3.2deg)); }
+  56%  { transform: scale(.97, 1.03) translateY(-3px) skewY(calc(var(--edge-dir) * -1.8deg)); }
+  78%  { transform: scale(1.02, .99) translateY(0) skewY(calc(var(--edge-dir) * .8deg)); }
+  100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+}
+@keyframes edgeHappy {
+  0%, 100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+  25%      { transform: scale(1.07, 1.04) translateY(-8px) skewY(calc(var(--edge-dir) * -2.6deg)); }
+  50%      { transform: scale(1.02, .96) translateY(1px) skewY(calc(var(--edge-dir) * 1.4deg)); }
+  75%      { transform: scale(1.06, 1.03) translateY(-5px) skewY(calc(var(--edge-dir) * -2deg)); }
+}
+@keyframes edgeTalk {
+  0%, 100% { transform: scale(1.01, 1) translateY(0) skewY(0deg); }
+  35%      { transform: scale(1.05, 1.01) translateY(-3px) skewY(calc(var(--edge-dir) * -1.6deg)); }
+  70%      { transform: scale(1.02, .98) translateY(1px) skewY(calc(var(--edge-dir) * 1.1deg)); }
+}
+/* 贴边专属气泡：按左右边缘靠边对齐、带指向探头脑袋的小尾巴、从边缘弹簧弹出且保持鼠标穿透 */
+html.tucked.edge-bubble #bubble {
+  visibility: visible;
+  pointer-events: none;
+  margin-bottom: calc(-32px * var(--k));
+  padding: calc(6px * var(--k)) calc(12px * var(--k));
+  border-radius: calc(14px * var(--k));
+  box-shadow: 0 3px 10px rgba(74, 36, 24, .14);
+}
+html.tucked-art.tucked-left.edge-bubble #bubble {
+  align-self: flex-start;
+  margin-left: calc(8px * var(--k));
+  max-width: calc(218px * var(--k));
+  border-bottom-left-radius: calc(5px * var(--k));
+  transform-origin: 16% 100%;
+}
+html.tucked-art.tucked-right.edge-bubble #bubble {
+  align-self: flex-end;
+  margin-right: calc(8px * var(--k));
+  max-width: calc(218px * var(--k));
+  border-bottom-right-radius: calc(5px * var(--k));
+  transform-origin: 84% 100%;
+}
+/* 无贴边立绘的自定义角色：窗口一半在屏外，气泡贴在屏内半侧防止裁切 */
+html.tucked:not(.tucked-art).tucked-left.edge-bubble #bubble {
+  align-self: flex-end;
+  margin-right: calc(6px * var(--k));
+  max-width: calc(116px * var(--k));
+  border-bottom-left-radius: calc(5px * var(--k));
+  transform-origin: 0% 100%;
+}
+html.tucked:not(.tucked-art).tucked-right.edge-bubble #bubble {
+  align-self: flex-start;
+  margin-left: calc(6px * var(--k));
+  max-width: calc(116px * var(--k));
+  border-bottom-right-radius: calc(5px * var(--k));
+  transform-origin: 100% 100%;
+}
+html.tucked.edge-bubble #bubble::before,
+html.tucked.edge-bubble #bubble::after {
+  content: '';
+  position: absolute;
+  bottom: calc(-7px * var(--k));
+  width: 0; height: 0;
+  border-style: solid;
+  pointer-events: none;
+}
+html.tucked.edge-bubble #bubble::before {
+  border-width: calc(7px * var(--k)) calc(6px * var(--k)) 0 calc(6px * var(--k));
+  border-color: var(--accent, #e0b48a) transparent transparent transparent;
+}
+html.tucked.edge-bubble #bubble::after {
+  bottom: calc(-5px * var(--k));
+  border-width: calc(6px * var(--k)) calc(5px * var(--k)) 0 calc(5px * var(--k));
+  border-color: rgba(255,255,255,.95) transparent transparent transparent;
+}
+html.tucked.tucked-left.edge-bubble #bubble::before  { left: calc(22px * var(--k)); }
+html.tucked.tucked-left.edge-bubble #bubble::after   { left: calc(23px * var(--k)); }
+html.tucked.tucked-right.edge-bubble #bubble::before { right: calc(22px * var(--k)); }
+html.tucked.tucked-right.edge-bubble #bubble::after  { right: calc(23px * var(--k)); }
+html.tucked.edge-bubble #bubble.edge-pop { animation: edgeBubbleIn .34s cubic-bezier(.22, 1.35, .45, 1) both; }
+html.tucked.edge-bubble #bubble.edge-kind-pat { box-shadow: 0 3px 12px color-mix(in srgb, var(--accent, #e0b48a) 38%, rgba(74, 36, 24, .1)); }
+html.tucked.edge-bubble #bubble.edge-kind-poke.edge-pop { animation: edgeBubblePoke .38s cubic-bezier(.2, 1.45, .45, 1) both; }
+html.tucked.edge-bubble #bubble.edge-kind-love {
+  background: linear-gradient(180deg, rgba(255, 250, 252, .98), rgba(255, 241, 246, .96));
+  border-color: #ee86a4;
+  box-shadow: 0 3px 12px rgba(238, 134, 164, .32);
+}
+html.tucked.edge-bubble #bubble.edge-kind-love::before { border-color: #ee86a4 transparent transparent transparent; }
+html.tucked.edge-bubble #bubble.edge-kind-love::after  { border-color: rgba(255, 241, 246, .96) transparent transparent transparent; }
+@keyframes edgeBubbleIn {
+  0%   { opacity: 0; transform: translate(calc(var(--edge-dir) * -10px), 8px) scale(.82); }
+  65%  { opacity: 1; transform: translate(calc(var(--edge-dir) * 2px), -2px) scale(1.03); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+@keyframes edgeBubblePoke {
+  0%   { opacity: 0; transform: translate(calc(var(--edge-dir) * -12px), 10px) scale(.76) rotate(calc(var(--edge-dir) * -4deg)); }
+  55%  { opacity: 1; transform: translate(calc(var(--edge-dir) * 3px), -4px) scale(1.06) rotate(calc(var(--edge-dir) * 2deg)); }
+  100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
+}
+/* 边缘轻特效层：平时为空零开销，互动瞬间在探头附近飘爱心/星光/惊叹火花 */
+#edgeFx { position: absolute; top: 22%; width: 90px; height: 80px; pointer-events: none; z-index: 4; overflow: visible; }
+html:not(.tucked) #edgeFx { display: none; }
+html.tucked-left #edgeFx { left: 16px; }
+html.tucked-right #edgeFx { right: 16px; }
+#edgeFx .efx {
+  position: absolute; top: 34px; font-weight: 700; line-height: 1; opacity: 0; user-select: none;
+  text-shadow: 0 1px 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.8);
+  animation: edgeFxFloat 1.35s ease-out var(--d, 0ms) forwards;
+}
+html.tucked-left #edgeFx .efx { left: 12px; }
+html.tucked-right #edgeFx .efx { right: 12px; }
+#edgeFx .efx-heart { color: #f07b9a; font-size: 16px; }
+#edgeFx .efx-love  { color: #f26b91; font-size: 17px; }
+#edgeFx .efx-star  { color: #f3b24c; font-size: 14px; }
+#edgeFx .efx-bang  { color: #e86b58; font-size: 16px; animation-duration: .95s; }
+#edgeFx .efx-spark { color: #f2a93b; font-size: 14px; animation-duration: .95s; }
+#edgeFx .efx.sm    { font-size: 12px; }
+@keyframes edgeFxFloat {
+  0%   { opacity: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(.45); }
+  22%  { opacity: 1; transform: translate(calc((var(--sx, 0px) + var(--dx, 0px)) * .45), calc((var(--sy, 0px) + var(--dy, 0px)) * .45)) scale(1.12); }
+  100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.82); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.tucked.edge-interact #body,
+  html.tucked.edge-bubble #bubble.edge-pop,
+  #edgeFx .efx { animation: none !important; }
+}
 #fx.hide { opacity: 0; }
 #fx svg { width: 100%; height: 100%; overflow: visible; }
 #poof { position: absolute; left: 50%; top: 55%; width: 0; height: 0; pointer-events: none; }
@@ -239,6 +382,7 @@ html.no-name #caption { display: none; }
     <div id="aura"></div><div id="shadow"></div>
     <div id="figure"><div id="body"><img id="a" class="on"><img id="b"><img id="blink"></div></div>
     <div id="fx"></div>
+    <div id="edgeFx" aria-hidden="true"></div>
     <div id="cards"><div id="more"></div></div>
     <div id="newsCard" class="hidden"><div id="newsText"></div><div class="btns"><button class="go" data-action="news-open">去看看 ›</button><button data-action="news-close">知道了</button></div></div>
     <div id="packGift" class="hidden"><img id="packGiftImg" alt=""></div>
@@ -360,19 +504,14 @@ let charId = null, pose = null, poseSince = 0, currentUrl = '', swappedAt = 0
 let active = document.getElementById('a'), spare = document.getElementById('b')
 let tucked = null   // 贴边缩着：'left' / 'right'（见「贴边」）
 let tuckedPeek = false   // 缩着时鼠标移上来：探出来、好奇地看着你
-let edgeDockInteract = true   // 设置「贴边时互动与升级探出」（默认开）：摸头/戳/关系升级时临时滑出，普通闲聊照旧在贴边时跳过
+let edgeDockInteract = true   // 设置「贴边时允许互动与气泡」（默认开）：贴边原地演边缘互动动作、方向气泡和关系升级，不拉出窗口
 const tuckedCompanions = new Set()   // 当前贴边缩着的额外桌宠 id（外壳 setCompanionTucked 同步）
-let pendingDockAction = null   // 贴边互动请求滑出后，等 setTucked(null) 再演（免得被 restPose 盖掉）
-let levelUpTimer = null        // 关系升级等贴边参与者滑出桌面后再开演
-let levelUpGuardUntil = 0      // 420ms 滑出等待期间预占的 speakingUntil，取消时精确归零
-function cancelLevelUp() {
-  if (levelUpTimer != null) { clearTimeout(levelUpTimer); levelUpTimer = null }
-  if (levelUpGuardUntil && speakingUntil === levelUpGuardUntil) speakingUntil = 0
-  levelUpGuardUntil = 0
-}
+let edgeInteract = null   // { kind, line, timer, fxTimer }：当前正在演的贴边原地互动
+const EDGE_BODY_CLS = ['edge-pat', 'edge-poke', 'edge-love', 'edge-talk']
+const EDGE_BUBBLE_CLS = ['edge-kind-pat', 'edge-kind-poke', 'edge-kind-love', 'edge-kind-talk', 'edge-pop']
 function setEdgeDockInteract(on) {
   edgeDockInteract = on !== false
-  if (!edgeDockInteract) { pendingDockAction = null; cancelLevelUp() }
+  if (!edgeDockInteract) clearEdgeInteract(true)
 }
 function setCompanionTucked(id, on) {
   if (!id) return
@@ -384,15 +523,81 @@ function characterTucked(ch) {
   const p = companionsState?.pets.find(x => x.character === ch)
   return !!(p && tuckedCompanions.has(p.id))
 }
-function requestDockHold(character, ms, extendOnly = false) {
-  if (!edgeDockInteract) return
-  const dur = Math.max(1000, Math.min(120000, Math.round(ms)))
-  if (role === 'companion' || !character || character === mainCharacter()) {
-    toShell({ dockHold: { ms: dur, extendOnly: !!extendOnly } })
-    return
+function spawnEdgeFx(kind) {
+  const box = $('edgeFx')
+  if (!box) return
+  clearTimeout(edgeInteract?.fxTimer)
+  box.replaceChildren()
+  if (pageHidden) return
+  const specs = kind === 'pat'
+    ? [{ t: '♥', cls: 'efx-heart', x: 0, y: 0, dx: 24, dy: -34, d: 0 },
+       { t: '✦', cls: 'efx-star', x: 16, y: 12, dx: 36, dy: -22, d: 140 },
+       { t: '♥', cls: 'efx-heart sm', x: 8, y: -4, dx: 16, dy: -46, d: 280 }]
+    : kind === 'poke'
+    ? [{ t: '!', cls: 'efx-bang', x: 6, y: -2, dx: 26, dy: -26, d: 0 },
+       { t: '✦', cls: 'efx-spark', x: 18, y: 12, dx: 38, dy: -10, d: 60 },
+       { t: '?', cls: 'efx-bang sm', x: 14, y: -10, dx: 32, dy: -36, d: 120 }]
+    : kind === 'love'
+    ? [{ t: '♥', cls: 'efx-love', x: 2, y: 4, dx: 20, dy: -38, d: 0 },
+       { t: '♥', cls: 'efx-love sm', x: 18, y: 10, dx: 34, dy: -28, d: 180 },
+       { t: '✦', cls: 'efx-star', x: 10, y: -4, dx: 28, dy: -46, d: 340 },
+       { t: '♥', cls: 'efx-love', x: 6, y: 14, dx: 14, dy: -52, d: 520 }]
+    : []
+  if (!specs.length) return
+  const dir = tucked === 'right' ? -1 : 1
+  for (const s of specs) {
+    const el = document.createElement('span')
+    el.className = 'efx ' + s.cls
+    el.textContent = s.t
+    el.style.setProperty('--sx', (s.x * dir) + 'px')
+    el.style.setProperty('--sy', s.y + 'px')
+    el.style.setProperty('--dx', (s.dx * dir) + 'px')
+    el.style.setProperty('--dy', s.dy + 'px')
+    el.style.setProperty('--d', s.d + 'ms')
+    box.appendChild(el)
   }
-  const p = companionsState?.pets.find(x => x.character === character)
-  if (p) toShell({ dockHold: { id: p.id, ms: dur, extendOnly: !!extendOnly } })
+  if (edgeInteract) edgeInteract.fxTimer = setTimeout(() => { $('edgeFx')?.replaceChildren() }, 1900)
+}
+function clearEdgeInteract(clearBubble = false) {
+  const prev = edgeInteract
+  edgeInteract = null
+  if (prev) { clearTimeout(prev.timer); clearTimeout(prev.fxTimer) }
+  const cl = document.documentElement.classList
+  cl.remove('edge-interact', 'edge-bubble')
+  const body = $('body'), bubble = $('bubble'), fxBox = $('edgeFx')
+  if (body) body.classList.remove(...EDGE_BODY_CLS)
+  if (bubble) bubble.classList.remove(...EDGE_BUBBLE_CLS)
+  if (fxBox) fxBox.replaceChildren()
+  if (clearBubble && prev?.line && bubbleSays(prev.line)) say('')
+  if (tucked) setPose(`edge_${tucked}${tuckedPeek ? '_peek' : ''}`)
+}
+function playEdgeInteract(kind, line, ms) {
+  if (!tucked || !edgeDockInteract || egg || farewellLine !== null || updatingNow) return false
+  const dur = Math.max(1200, Number(ms) || 4000)
+  const prev = edgeInteract
+  if (prev) { clearTimeout(prev.timer); clearTimeout(prev.fxTimer) }
+  edgeInteract = { kind, line: typeof line === 'string' ? line : '', timer: null, fxTimer: null }
+  const cl = document.documentElement.classList
+  cl.add('edge-interact')
+  cl.toggle('edge-bubble', !!edgeInteract.line)
+  setPose(`edge_${tucked}_peek`)
+  const body = $('body')
+  body.classList.remove(...EDGE_BODY_CLS)
+  void body.offsetWidth
+  body.classList.add('edge-' + kind)
+  const bubble = $('bubble')
+  bubble.classList.remove(...EDGE_BUBBLE_CLS)
+  if (edgeInteract.line) {
+    say(edgeInteract.line)
+    void bubble.offsetWidth
+    bubble.classList.add('edge-kind-' + kind, 'edge-pop')
+  } else {
+    say('')
+  }
+  spawnEdgeFx(kind)
+  const cur = edgeInteract
+  cur.timer = setTimeout(() => { if (edgeInteract === cur) clearEdgeInteract(true) }, dur)
+  return true
 }
 let festive = null   // 正节日集合着：节日 id（见「节日集合」）
 let shownAt = 0, pending = null, thinkTimer = null, revertTimer = null
@@ -501,7 +706,7 @@ function setFx(p, instant, as) {
 }
 function setPose(p, instant) {
   if (p === 'sleeping' && (neverSleep || festive)) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
-  if (tucked) p = `edge_${tucked}${tuckedPeek ? '_peek' : ''}`   // 缩在边上：一直扒着，别的动作等她出来再演
+  if (tucked) p = `edge_${tucked}${tuckedPeek || edgeInteract ? '_peek' : ''}`   // 缩在边上：平时扒着，悬停或边缘互动时原地探头
   if (p === pose) return
   const from = pose
   const shown = lookOf(p, mods?.presentation(p,from)), dressed = shown !== p && shown === festiveLook(p)
@@ -509,7 +714,7 @@ function setPose(p, instant) {
   if (p === 'sleeping') noteSlept()
   const frames = framesFor(shown)
   showImage(instant ? frames[0] : pick(frames), instant)
-  $('body').className = MOTION[dressed ? p : shown] || 'm-bob'   // 节日装要站很久，只轻轻浮动
+  $('body').className = (tucked && edgeInteract) ? ('edge-' + edgeInteract.kind) : (MOTION[dressed ? p : shown] || 'm-bob')   // 边缘互动时保住贴边动作类；节日装只轻轻浮动
   noteRest(p)
   const aura = (window.CrossFx && CrossFx.AURA[dressed ? shown : p]) || ['#ffd9b0', .35]
   document.documentElement.style.setProperty('--aura', aura[0])
@@ -739,6 +944,7 @@ function say(line, options) {
   if (!line) {
     const visible = !b.classList.contains('hide')
     b.classList.add('hide')
+    document.documentElement.classList.remove('edge-bubble')
     if (visible) mods?.emit('pet.bubbleHidden')
     return
   }
@@ -1305,7 +1511,7 @@ function setCharacter(id, quiet) {
   clearTimeout(characterTimer)
   // 上一个角色还没跑完的定时动作（听完转思考、工具结束回思考、排队等着换的动作、演完回待机）全部作废：
   // 不然会落到换上来的角色身上——她明明闲着，却突然开始思考 / 写东西（PR #26 @KQYaili 报的「串台」）
-  const dropTimers = () => { clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer); clearTimeout(stuckTimer) }
+  const dropTimers = () => { clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer); clearTimeout(stuckTimer); if (edgeInteract) clearEdgeInteract(true) }
   const endMulti = () => {
     if (!multi) return
     const m = multi; multi = null
@@ -1527,24 +1733,26 @@ function setTucked(side, peek = false) {
   // 会一直停在那张图上直到超时；外壳这时量到的切口也是彩蛋的，记在原角色名下，之后贴边位置一直偏
   if (side && egg) quitEggNow()
   const was = tucked, edge = side || was
+  const sameSide = !!side && side === was
   preloadEdges()
   const before = shownRect()
   tucked = side; tuckedPeek = !!side && !!peek
+  if (!sameSide) clearEdgeInteract(false)   // 真正进入贴边或回到桌面时清理边缘互动；同边悬停切换不打断正在演的边缘互动
   globalThis.PluginPets?.changed()
   const cl = document.documentElement.classList
   cl.toggle('tucked', !!side)
   applyFxRate()
   cl.toggle('tucked-left', side === 'left'); cl.toggle('tucked-right', side === 'right')
   cl.toggle('tucked-art', !!side && !!char()?.poses?.[`edge_${side}`])
-  clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
-  if (side) { if (!was) pendingDockAction = null; say(''); setPose(`edge_${side}${tuckedPeek ? '_peek' : ''}`, true) }
-  else if (was) {
-    pose = null
-    const act = pendingDockAction && Date.now() - pendingDockAction.at < 2000
-      && pendingDockAction.owner === charId && pendingDockAction.gen === characterGeneration ? pendingDockAction : null
-    pendingDockAction = null
-    if (act) act.fn()
-    else show(restPose(), true)
+  if (side) {
+    if (!sameSide || !edgeInteract) {
+      clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
+      say('')
+      setPose(`edge_${side}${tuckedPeek ? '_peek' : ''}`, true)
+    }
+  } else if (was) {
+    clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
+    pose = null; show(restPose(), true)
   }
   slideFrom(before, edge)
   if (!!side !== !!was) { repaintNow(); repaintSoon() }
@@ -2362,7 +2570,6 @@ function setMultiPets(o) {
 // 关掉开关：发一次空列表让外壳把额外的全关掉，之后不再发
 function stopCompanions() {
   gatherTimers.forEach(clearTimeout); gatherTimers = []; prepareWaits.clear(); setGathered([]); gatherPending = 0
-  cancelLevelUp()
   claim = null; companionsState = null; companionsReadyAt = 0; tuckedCompanions.clear()
   globalThis.PluginPets?.changed()
   for (const k of Object.keys(clientStateSeen)) delete clientStateSeen[k]
@@ -2909,50 +3116,16 @@ function tryPairChat() {
   const wear = ch => manifest.characters?.[ch]?.skin || ''
   // 先看有没有升了级还没演的（不等 12 分钟、不掷骰子；和上一段至少隔半分钟）。演过的最高关系记在这一对的 shown 里
   if (nowMs - pairChatAt >= LEVEL_UP_GAP) {
-    // 开了「贴边时互动与升级探出」：关系升级允许把贴边的参与者临时滑出再演；关着时跳过贴边角色，保留 shown 等回桌面再演
+    // 开了「贴边时允许互动与气泡」：关系升级直接在屏幕边缘用边缘动作与气泡开演；关着时跳过贴边角色，保留 shown 等回桌面再演
     const up = PairChat.levelUp({ present, busy: edgeDockInteract ? busy : busyOrTucked, wear, levelOf: key => Friendship.level(store[key]?.points || 0), shownOf: key => store[key]?.shown || 0 })
     if (up) {
+      pairChatAt = nowMs
       const pair = up.key.split('+')
-      const plan = PairChat.schedule(up.lines)
-      const totalMs = plan.length ? plan[plan.length - 1].at + plan[plan.length - 1].ms : 0
-      const needSlide = pair.some(characterTucked)
-      const giftLikely = up.level >= 2 && store[up.key]?.giftShown !== true && showMinis && !egg
-      const holdMs = (needSlide ? 420 : 0) + totalMs + (giftLikely ? 9000 : 2500)
-      const guardUntil = nowMs + 420 + totalMs + 500
-      const commitLevelUp = () => {
-        levelUpTimer = null
-        const releaseGuard = () => { if (needSlide && speakingUntil === guardUntil) speakingUntil = 0; levelUpGuardUntil = 0 }
-        if (role !== 'main' || !friendshipOn() || pageHidden || egg) { releaseGuard(); return }
-        const live = presentCharacters()
-        if (!pair.every(ch => live.includes(ch) && !characterTucked(ch))) {
-          releaseGuard()
-          return   // 没能滑出（比如老外壳、刚关了开关或已离开）：绝不写 shown，也不误伤 pairChatAt，留到回桌面再演
-        }
-        const fresh = friendStoreRead()
-        if (Friendship.level(fresh[up.key]?.points || 0) <= (fresh[up.key]?.shown || 0)) {
-          releaseGuard()
-          return
-        }
-        levelUpGuardUntil = 0
-        const now2 = Date.now()
-        pairChatAt = now2
-        // 升到好朋友：送礼记号和 shown 一起写，对话说完半秒后两边演送礼；小帮手这会儿看不见就先不记，等补演
-        const canGift = pair.includes(mainCharacter()) ? minisVisible() : (showMinis && !egg && (minisFrom !== 'own' || pair.some(ch => !!miniSlots[ch])))
-        const gift = up.level >= 2 && fresh[up.key]?.giftShown !== true && canGift
-        friendStoreWrite({ ...fresh, [up.key]: { ...fresh[up.key], shown: up.level, ...(gift ? { giftShown: true } : {}) } })
-        speak(up.lines)
-        if (gift) setTimeout(() => playGift(up.key), Math.max(0, speakingUntil - now2) + 500)
-      }
-      if (edgeDockInteract) for (const ch of pair) requestDockHold(ch, holdMs, !characterTucked(ch))
-      if (needSlide) {
-        // 等外壳把贴边参与者滑出桌面（350ms 动画）后再开演；期间仅用 speakingUntil 挡住重入，绝不提前改写 pairChatAt
-        cancelLevelUp()
-        levelUpGuardUntil = guardUntil
-        speakingUntil = guardUntil
-        levelUpTimer = setTimeout(commitLevelUp, 420)
-      } else {
-        commitLevelUp()
-      }
+      // 升到好朋友：送礼小帮手只在两边都没贴边且小帮手可见时演；有贴边先不记 giftShown，等回桌面补演
+      const gift = up.level >= 2 && store[up.key]?.giftShown !== true && minisVisible() && pair.every(ch => !characterTucked(ch))
+      friendStoreWrite({ ...store, [up.key]: { ...store[up.key], shown: up.level, ...(gift ? { giftShown: true } : {}) } })
+      speak(up.lines)
+      if (gift) setTimeout(() => playGift(up.key), Math.max(0, speakingUntil - nowMs) + 500)
       return
     }
     // 老早就是好朋友、还没演过送礼的一对（更新前升的）：两只都在、都闲着且没贴边时补演一次，不说话；先写记号，只演一次
@@ -2961,7 +3134,6 @@ function tryPairChat() {
     if (owed) {
       pairChatAt = nowMs
       friendStoreWrite({ ...store, [owed]: { ...store[owed], giftShown: true } })
-      if (edgeDockInteract) for (const ch of owed.split('+')) requestDockHold(ch, 9000, true)
       playGift(owed)
       return
     }
@@ -2998,9 +3170,6 @@ function friendEvent(actor, kind, exclude = []) {
   if (!got) return
   const prevMarks = got.marks.map(m => [m, reactLast[m]])
   for (const m of got.marks) reactLast[m] = nowMs
-  const plan = PairChat.schedule(got.lines)
-  const totalMs = plan.length ? plan[plan.length - 1].at + plan[plan.length - 1].ms : 0
-  if (edgeDockInteract) for (const who of new Set(got.lines.map(x => x[0]))) requestDockHold(who, REACT_DELAY + totalMs + 1500, true)
   const reactGuard = nowMs + REACT_DELAY + 1000
   speakingUntil = reactGuard
   setTimeout(() => {
@@ -3035,10 +3204,7 @@ function speak(lines) {
   const plan = PairChat.schedule(lines)
   for (const x of plan) setTimeout(() => chatAs(x.who, x.text, x.pose, x.fx, x.ms), x.at)
   const last = plan[plan.length - 1]
-  const totalMs = last.at + last.ms
-  speakingUntil = Date.now() + totalMs
-  // 已经临时探出桌面的贴边角色正在说话：顺手续期直到说完，免得话讲一半缩回去（不会唤醒缩着的角色）
-  if (edgeDockInteract) for (const who of new Set(plan.map(x => x.who))) requestDockHold(who, totalMs + 1500, true)
+  speakingUntil = Date.now() + last.at + last.ms
   noteChat(lines)
 }
 function chatAs(character, line, pose, fx, ms) {
@@ -3063,7 +3229,15 @@ function playGift(key) {
 let chatTimer = null
 function chat(line, look, fx, ms) {
   const CHAT_MS = Number.isFinite(ms) && ms > 0 ? ms : PairChat.bubbleMs(line)
-  if (egg || tucked || farewellLine !== null || updatingNow || aiActivity() || typeof line !== 'string') return
+  if (egg || farewellLine !== null || updatingNow || aiActivity() || typeof line !== 'string') return
+  if (tucked) {
+    if (!edgeDockInteract) return
+    const kind = (fx === 'hearts' || look === 'friend_up' || look === 'happy' || look === 'proud') ? 'love'
+      : (look === 'surprised' || look === 'oops' || look === 'pout') ? 'poke'
+      : 'talk'
+    playEdgeInteract(kind, line, CHAT_MS)
+    return
+  }
   if (typeof look === 'string' && MOTION[look]) {
     clearTimeout(pending); clearTimeout(revertTimer)
     shownAt = Date.now()
@@ -3208,21 +3382,19 @@ function petClick(kind) {
   if (eggsEnabled && kind === 'pat' && Math.random() < EGG_CLICK_CHANCE && playEgg(true)) return
   const pokePose = char()?.pokePose && hasPose(char().pokePose) ? char().pokePose : 'surprised'
   const reaction = kind === 'poke' ? pokePose : 'pat'
-  const play = () => {
-    if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦',{forPose:true}); return }
-    if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
-    if (mods) mods.ordinary(kind,reaction)
-    else show(reaction,true)
-  }
-  const holdMs = (TRANSIENT[reaction] || 4000) + 1800
   if (tucked) {
-    if (!edgeDockInteract) return   // 关着「贴边时互动与升级探出」：保持安静，不滑出也不暗中写隐藏气泡
-    pendingDockAction = { fn: play, at: Date.now(), owner: charId, gen: characterGeneration }
-    requestDockHold(null, holdMs, false)
+    if (!edgeDockInteract) return   // 关着「贴边时允许互动与气泡」：保持安静，不冒气泡不演边缘动画
+    const edgeKind = kind === 'poke' ? 'poke' : 'pat'
+    const lines = linesOf(reaction) || linesOf(edgeKind === 'poke' ? 'surprised' : 'pat')
+    const line = lines ? pick(lines) : ''
+    const ms = mods?.timing(reaction, TRANSIENT[reaction] || 4000) ?? (TRANSIENT[reaction] || 4000)
+    playEdgeInteract(edgeKind, line, ms)
     return
   }
-  if (edgeDockInteract) requestDockHold(null, holdMs, true)   // 已临时探出时再摸一次：顺手续期
-  play()
+  if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦',{forPose:true}); return }
+  if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
+  if (mods) mods.ordinary(kind,reaction)
+  else show(reaction,true)
 }
 
 // 双击主桌宠开哪个客户端：固定了她演所有 AI 时，开最近有动静的那个

@@ -301,7 +301,7 @@ namespace CrossPet
                             if (!on) QuotaJS("deepseek", "setQuota('deepseek', null)");
                             break;
                         case "edgeDock": Store.Settings["edgeDock"] = on; Store.SaveSettings(); if (!on) Undock(); break;
-                        case "edgeDockInteract": Store.Settings["edgeDockInteract"] = on; Store.SaveSettings(); Js($"setEdgeDockInteract({(on ? "true" : "false")})"); if (!on) ClearDockHold(); break;
+                        case "edgeDockInteract": Store.Settings["edgeDockInteract"] = on; Store.SaveSettings(); Js($"setEdgeDockInteract({(on ? "true" : "false")})"); break;
                         case "login": if (on != LoginEnabled) ToggleLogin(); break;
                         case "character": if (value is string id) { PickedByHand(); SwitchTo(id, "manual", "settings"); } break;
                     }

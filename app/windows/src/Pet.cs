@@ -239,7 +239,6 @@ namespace CrossPet
                             return;
                         }
                         if (HandlePointer(m)) return;
-                        if (HandleDockHold(m)) return;
                         HandleCompanionMessage(m);   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
                         // 「新功能」卡片点了「去看看」：打开设置停在「新功能」页
                         if (m.TryGetValue("openSettings", out var tab) && tab is string t) { OpenSettings(t); return; }

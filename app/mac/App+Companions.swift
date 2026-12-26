@@ -408,9 +408,7 @@ extension App {
         case "textSize", "textLinked": companions.values.forEach { $0.applySizes(anchor: .feet) }
         case "showName", "showMinis", "minisFrom", "miniSlots", "miniSkip", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle": companionsJS(companionLookJS)
         case "edgeDock": if !edgeDockEnabled { companions.values.forEach { $0.undock() } }
-        case "edgeDockInteract":
-            companionsJS(companionLookJS)
-            if !edgeDockInteract { companions.values.forEach { $0.clearDockHold() } }
+        case "edgeDockInteract": companionsJS(companionLookJS)
         default: break
         }
     }

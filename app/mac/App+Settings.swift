@@ -131,7 +131,6 @@ extension App {
             if ready && followAgentVisibility { setAgentStandby(standby) }
             return
         }
-        if let d = body as? [String: Any], handleDockHold(d) { return }
         if let d = body as? [String: Any] { handleCompanionMessage(d) }   // 多桌宠：companions / companionLeave / companionCall / eggAllowed / friendship
         if let d = body as? [String: Any], let tab = d["openSettings"] as? String { openSettingsAt(tab: tab) }
         if let d = body as? [String: Any], d["openCards"] as? Bool == true { openCards() }   // 点了头顶的卡包

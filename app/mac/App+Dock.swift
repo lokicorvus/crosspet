@@ -83,7 +83,7 @@ extension App {
 
     func undock() {
         guard dock != nil else { return }
-        dock = nil; dockOut = false; dockHover = false; dockTucked = false; dockHoldUntil = .distantPast
+        dock = nil; dockOut = false; dockHover = false; dockTucked = false
         defaults.removeObject(forKey: "dock")
         js("setTucked(null)")
     }
@@ -137,42 +137,17 @@ extension App {
     static func tuckX(_ side: String, cut: Double, zoom: CGFloat, _ vf: NSRect) -> CGFloat {
         side == "left" ? vf.minX - CGFloat(cut) * zoom : vf.maxX - CGFloat(cut) * zoom
     }
-    static func dockHoldActive(_ enabled: Bool, until: Date, now: Date) -> Bool { enabled && now < until }
-    static func clampDockHoldMs(_ ms: Double) -> Double { ms.isFinite ? min(120_000, max(1_000, ms)) : 5_000 }
     func setDock(_ side: String) {
         dock = side
         dockedAt = Date()
-        dockHoldUntil = .distantPast
         defaults.set(side, forKey: "dock")
         dockOut = dockBusy
         applyDock()
     }
-    /// AI 在干活 / 等你回答 / 刚干完（10 秒内），或贴边互动临时探出未结束：跑出来
+    /// AI 在干活 / 等你回答 / 刚干完（10 秒内）：跑出来
     var dockBusy: Bool {
-        if Self.dockHoldActive(edgeDockInteract, until: dockHoldUntil, now: Date()) { return true }
         let mine = lastPose.filter { Self.dockCounts($0.key, current: currentId, multi: companionsForwarding, reactTo: soloPet.isEmpty ? currentId.flatMap { reactTo[$0] } : "*") }
         return Self.dockBusy(Array(mine.values), since: dockedAt, now: Date())
-    }
-    func holdDockOut(ms: Double, extendOnly: Bool = false) {
-        guard edgeDockInteract, dock != nil else { return }
-        if extendOnly && !dockOut { return }
-        let clamped = Self.clampDockHoldMs(ms)
-        let until = Date().addingTimeInterval(clamped / 1000.0)
-        if until > dockHoldUntil { dockHoldUntil = until }
-        updateDock()
-        DispatchQueue.main.asyncAfter(deadline: .now() + (clamped + 120) / 1000.0) { [weak self] in self?.updateDock() }
-    }
-    func clearDockHold() { dockHoldUntil = .distantPast; updateDock() }
-    func handleDockHold(_ d: [String: Any]) -> Bool {
-        guard let h = d["dockHold"] as? [String: Any] else { return false }
-        let ms = (h["ms"] as? NSNumber)?.doubleValue ?? 5000
-        let extendOnly = h["extendOnly"] as? Bool ?? false
-        if let id = h["id"] as? String, !id.isEmpty {
-            companions[id]?.holdDockOut(ms: ms, extendOnly: extendOnly)
-        } else {
-            holdDockOut(ms: ms, extendOnly: extendOnly)
-        }
-        return true
     }
     /// 哪些状态算「她的活」（算的才让她跑出来）。只有一只时谁干活都算；多桌宠时别的 AI 有自己那只，她只看自己的、
     /// 没有对应角色的模型（current，由她演）、她代演的（character.json 的 reactTo，见 web/stand-in.js）。

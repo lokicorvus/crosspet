@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 import time
 from typing import TYPE_CHECKING, Any
 
@@ -62,7 +61,6 @@ class Companion:
         self.dock_tucked = False
         self._reported_tucked = False
         self.docked_at = 0.0
-        self.dock_hold_until = 0.0
         self.dock_enter_at: float | None = None
         self.dock_leave_at: float | None = None
         self.dock_cut: dict[str, float] = {}
@@ -181,12 +179,6 @@ class Companion:
             self.app.js(f"friendEvent({_js_quote(self.character)}, 'sleep')")
         if d.get("openApp") is True:
             self.app.open_desktop_app(self.character, self.client, self.js)
-        dh = d.get("dockHold")
-        if isinstance(dh, dict):
-            raw_ms = dh.get("ms", 5000)
-            ms = float(raw_ms) if isinstance(raw_ms, (int, float)) and not isinstance(raw_ms, bool) else 5000.0
-            self.hold_dock_out(ms, extend_only=bool(dh.get("extendOnly", False)))
-            return
         if d.get("openCards") is True:
             self.app.open_cards()
         if d.get("gone") is True:
@@ -382,7 +374,6 @@ class Companion:
         self.dock_out = False
         self.dock_hover = False
         self.dock_tucked = False
-        self.dock_hold_until = 0.0
         self._notify_tucked(False)
         self.app.config.remove(self.dock_key)
         self.js("setTucked(null)")
@@ -411,34 +402,13 @@ class Companion:
     def set_dock(self, side: str) -> None:
         self.dock = side
         self.docked_at = time.time()
-        self.dock_hold_until = 0.0
         self.app.config.set(self.dock_key, side)
         self.dock_out = self._dock_busy()
         self.apply_dock()
 
     def _dock_busy(self) -> bool:
-        now = time.time()
-        if self.app.edge_dock_interact and now < self.dock_hold_until:
-            return True
         poses = [self.last_pose] if self.last_pose is not None else []
-        return dock_busy(poses, since=self.docked_at, now=now)
-
-    def hold_dock_out(self, ms: float, extend_only: bool = False) -> None:
-        if self.closed or self.leaving or not self.app.edge_dock_interact or self.dock is None:
-            return
-        if extend_only and not self.dock_out:
-            return
-        val = float(ms)
-        clamped = max(1000.0, min(120000.0, val)) if math.isfinite(val) else 5000.0
-        until = time.time() + clamped / 1000.0
-        if until > self.dock_hold_until:
-            self.dock_hold_until = until
-        self.update_dock()
-        GLib.timeout_add(int(clamped + 120), lambda: (self.update_dock(), False)[1])
-
-    def clear_dock_hold(self) -> None:
-        self.dock_hold_until = 0.0
-        self.update_dock()
+        return dock_busy(poses, since=self.docked_at, now=time.time())
 
     def update_dock(self) -> None:
         if self.dock is None or self.closed:

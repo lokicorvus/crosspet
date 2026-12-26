@@ -403,12 +403,6 @@ static class Program
         Check("贴边：多桌宠时自己干活、没有对应角色的模型（由她演）跑出来", DockRule.Counts("deepseek", "deepseek", true, null) && DockRule.Counts("current", "deepseek", true, null));
         Check("贴边：多桌宠时她代演的 AI 干活也跑出来", DockRule.Counts("gpt", "mine", true, "*") && DockRule.Counts("gpt", "mine", true, "gpt")
             && DockRule.Counts("gpt", "mine", true, new object[] { "claude", "gpt" }) && !DockRule.Counts("kimi", "mine", true, new object[] { "claude", "gpt" }));
-        var holdNow = new DateTime(2026, 12, 25, 12, 0, 0, DateTimeKind.Utc);
-        Check("贴边探出：开关开且在有效期内算忙，超时或关开关即收回", DockRule.HoldActive(true, holdNow.AddSeconds(5), holdNow)
-            && !DockRule.HoldActive(true, holdNow, holdNow)
-            && !DockRule.HoldActive(false, holdNow.AddSeconds(5), holdNow));
-        Check("贴边探出：时长夹在 1 秒到 2 分钟之间", DockRule.ClampHoldMs(200) == 1000
-            && DockRule.ClampHoldMs(5500) == 5500 && DockRule.ClampHoldMs(999999) == 120000);
         var rn = new DateTime(2026, 10, 21, 4, 0, 0, DateTimeKind.Utc);
         var r1 = new RenderRestartState(0, rn).Next(rn);
         Check("渲染恢复：首次失败允许第 1 次重启", r1?.Attempts == 1);

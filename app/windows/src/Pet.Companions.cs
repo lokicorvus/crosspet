@@ -343,10 +343,7 @@ namespace CrossPet
                 case "textSize": case "textLinked": foreach (var c in companions.Values) c.ApplySizes(Anchor.Feet); break;
                 case "showName": case "showMinis": case "minisFrom": case "miniSlots": case "miniSkip": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
                 case "edgeDock": if (!EdgeDockEnabled) foreach (var c in companions.Values) c.Undock(); break;
-                case "edgeDockInteract":
-                    CompanionsJs(CompanionLookJs);
-                    if (!EdgeDockInteract) foreach (var c in companions.Values) c.ClearDockHold();
-                    break;
+                case "edgeDockInteract": CompanionsJs(CompanionLookJs); break;
             }
         }
 

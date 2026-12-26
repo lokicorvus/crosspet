@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import math
 import os
 import platform
 import re
@@ -250,7 +249,6 @@ class CrossPetApp:
         self.dock_hover = False
         self.dock_tucked = False
         self.docked_at = 0.0
-        self.dock_hold_until = 0.0
         self.dock_enter_at: float | None = None
         self.dock_leave_at: float | None = None
         self.dock_cut: dict[str, float] = {}
@@ -1674,7 +1672,6 @@ class CrossPetApp:
         self.dock_out = False
         self.dock_hover = False
         self.dock_tucked = False
-        self.dock_hold_until = 0.0
         self.config.remove("dock")
         self.js("setTucked(null)")
 
@@ -1702,55 +1699,18 @@ class CrossPetApp:
     def set_dock(self, side: str) -> None:
         self.dock = side
         self.docked_at = time.time()
-        self.dock_hold_until = 0.0
         self.config.set("dock", side)
         self.dock_out = self._dock_busy()
         self.apply_dock()
 
     def _dock_busy(self) -> bool:
-        now = time.time()
-        if self.edge_dock_interact and now < self.dock_hold_until:
-            return True
         react = "*" if self.solo_pet else self.react_to.get(self.current_id) if self.current_id else None
         mine = [
             pose
             for k, pose in self.last_pose.items()
             if dock_counts(k, self.current_id, self.companions_forwarding, react)
         ]
-        return dock_busy(mine, since=self.docked_at, now=now)
-
-    def hold_dock_out(self, ms: float, extend_only: bool = False) -> None:
-        if not self.edge_dock_interact or self.dock is None:
-            return
-        if extend_only and not self.dock_out:
-            return
-        val = float(ms)
-        clamped = max(1000.0, min(120000.0, val)) if math.isfinite(val) else 5000.0
-        until = time.time() + clamped / 1000.0
-        if until > self.dock_hold_until:
-            self.dock_hold_until = until
-        self.update_dock()
-        GLib.timeout_add(int(clamped + 120), lambda: (self.update_dock(), False)[1])
-
-    def clear_dock_hold(self) -> None:
-        self.dock_hold_until = 0.0
-        self.update_dock()
-
-    def _handle_dock_hold(self, body: dict[str, Any]) -> bool:
-        dh = body.get("dockHold")
-        if not isinstance(dh, dict):
-            return False
-        raw_ms = dh.get("ms", 5000)
-        ms = float(raw_ms) if isinstance(raw_ms, (int, float)) and not isinstance(raw_ms, bool) else 5000.0
-        extend_only = bool(dh.get("extendOnly", False))
-        pid = dh.get("id")
-        if isinstance(pid, str) and pid:
-            comp = self.companions.get(pid)
-            if comp is not None:
-                comp.hold_dock_out(ms, extend_only=extend_only)
-        else:
-            self.hold_dock_out(ms, extend_only=extend_only)
-        return True
+        return dock_busy(mine, since=self.docked_at, now=time.time())
 
     def update_dock(self) -> None:
         if self.dock is None:
@@ -1998,8 +1958,6 @@ class CrossPetApp:
             if (self.ready and not self.pause_real_events and not self.screens_asleep
                     and not self.concealed and self.config.get_bool("askSound" if asking else "taskSound", False)):
                 self.play_task_sound(asking)
-            return
-        if self._handle_dock_hold(body):
             return
         self.handle_companion_message(body)
         if isinstance(body.get("agentStandby"), bool):
@@ -2338,9 +2296,6 @@ class CrossPetApp:
                 c.undock()
         elif key == "edgeDockInteract":
             self.companions_js(self.companion_look_js)
-            if not self.edge_dock_interact:
-                for c in self.companions.values():
-                    c.clear_dock_hold()
 
     @property
     def companion_look_js(self) -> str:
@@ -4009,8 +3964,6 @@ class CrossPetApp:
                 on = bool(val)
                 self.config.set("edgeDockInteract", on)
                 self.js(f"setEdgeDockInteract({str(on).lower()})")
-                if not on:
-                    self.clear_dock_hold()
             elif key == "aiAutostart":
                 self.set_ai_autostart(bool(val))
             elif key == "login":

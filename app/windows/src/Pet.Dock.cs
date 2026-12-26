@@ -29,7 +29,6 @@ namespace CrossPet
         bool dockOut, dockHover, dockTucked;   // dockTucked：现在是缩着的样子（之后换探出来不用先挪窗口）
         DateTime? dockLeaveAt, dockEnterAt;
         DateTime dockedAt = DateTime.MinValue;   // 刚拖到边上：之前就在进行的工作不算，先缩进去给个反应，AI 有新动作再跑出来
-        DateTime dockHoldUntil = DateTime.MinValue;   // 贴边时互动 / 关系升级临时探出到何时
         readonly Dictionary<string, double> dockCut = new Dictionary<string, double>();   // 切口位置（网页像素），按 边 + 角色 记
         /// <summary>DeepSeek 余额（默认开）：用别家订阅（OpenCode Go……）跑 DeepSeek 模型时官方账户没钱，她会一直没精神，可以关掉</summary>
         /// <summary>省电模式（默认关）：特效每秒 15 帧、闲着 10 秒就停（平时 30 帧、30 秒）</summary>
@@ -105,7 +104,7 @@ namespace CrossPet
         void Undock()
         {
             if (dock == null) return;
-            dock = null; dockOut = dockHover = dockTucked = false; dockHoldUntil = DateTime.MinValue;
+            dock = null; dockOut = dockHover = dockTucked = false;
             Store.Settings.Remove("dock"); Store.SaveSettings();
             Js("setTucked(null)");
         }
@@ -161,38 +160,12 @@ namespace CrossPet
         {
             dock = side;
             dockedAt = DateTime.UtcNow;
-            dockHoldUntil = DateTime.MinValue;
             Store.Settings["dock"] = side; Store.SaveSettings();
             dockOut = DockBusy();
             ApplyDock();
         }
-        /// <summary>AI 在干活 / 等你回答 / 刚干完（10 秒内），或贴边互动临时探出未结束：跑出来</summary>
-        bool DockBusy() => DockRule.HoldActive(EdgeDockInteract, dockHoldUntil, DateTime.UtcNow)
-            || DockBusy(lastPose.Where(kv => DockRule.Counts(kv.Key, current, CompanionsForwarding, SoloPet != "" ? "*" : ReactTo(current))).Select(kv => kv.Value), dockedAt, DateTime.UtcNow);
-        internal void HoldDockOut(int ms, bool extendOnly = false)
-        {
-            if (!EdgeDockInteract || dock == null) return;
-            if (extendOnly && !dockOut) return;
-            ms = DockRule.ClampHoldMs(ms);
-            var until = DateTime.UtcNow.AddMilliseconds(ms);
-            if (until > dockHoldUntil) dockHoldUntil = until;
-            UpdateDock();
-            After(ms + 120, UpdateDock);
-        }
-        internal void ClearDockHold() { dockHoldUntil = DateTime.MinValue; UpdateDock(); }
-        bool HandleDockHold(Dictionary<string, object> m)
-        {
-            if (!(m.TryGetValue("dockHold", out var dh) && dh is Dictionary<string, object> d)) return false;
-            int ms = 5000;
-            if (d.TryGetValue("ms", out var mv)) try { ms = Convert.ToInt32(mv); } catch { }
-            var extendOnly = d.TryGetValue("extendOnly", out var ev) && ev is bool eb && eb;
-            if (d.TryGetValue("id", out var iv) && iv is string id && id != "")
-            {
-                if (companions.TryGetValue(id, out var c)) c.HoldDockOut(ms, extendOnly);
-            }
-            else HoldDockOut(ms, extendOnly);
-            return true;
-        }
+        /// <summary>AI 在干活 / 等你回答 / 刚干完（10 秒内）：跑出来</summary>
+        bool DockBusy() => DockBusy(lastPose.Where(kv => DockRule.Counts(kv.Key, current, CompanionsForwarding, SoloPet != "" ? "*" : ReactTo(current))).Select(kv => kv.Value), dockedAt, DateTime.UtcNow);
         void UpdateDock()
         {
             if (dock == null) return;
