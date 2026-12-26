@@ -9,6 +9,7 @@ extension App {
     // AI 干活时（或在等你回答）自己跑出来，干完过约 10 秒缩回去；鼠标移到露出来的那截上她会探出来一点。
     // 拖离边缘就不贴了。另一块屏幕接在这边时不算边缘
     var edgeDockEnabled: Bool { defaults.object(forKey: "edgeDock") as? Bool ?? true }
+    var edgeDockInteract: Bool { defaults.object(forKey: "edgeDockInteract") as? Bool ?? true }
     /// DeepSeek 余额（默认开）：用别家订阅（OpenCode Go……）跑 DeepSeek 模型时官方账户没钱，她会一直没精神，可以关掉
     var dsQuotaEnabled: Bool { defaults.object(forKey: "dsQuota") as? Bool ?? true }
     /// 额度合并显示（默认关）：小窗把各家 AI 的额度排成几行，而不是只显示当前角色的。怎么排在网页里（quota-aggregate.js）

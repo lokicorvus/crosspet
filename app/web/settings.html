@@ -390,6 +390,8 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="hideFullscreen"><span></span></label></div></div>
   <div class="item"><div class="label">拖到屏幕边缘时贴边<small>缩到边上只露半个身子<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">拖到屏幕左右边缘松手就行；AI 干活时自己跑出来，干完缩回去</small></div>
     <div class="ctl"><label class="switch"><input type="checkbox" data-key="edgeDock"><span></span></label></div></div>
+  <div class="item indent hidden" id="edgeDockInteractRow"><div class="label">贴边时允许互动与气泡<small>贴边原地演边缘互动动作、方向气泡和关系升级<button class="q" type="button" aria-expanded="false" aria-label="详细说明">?</button></small><small class="more hidden">关着时贴边全程保持安静、不冒气泡；关系升级和闲聊会等回到桌面再演，不会白白跳过</small></div>
+    <div class="ctl"><label class="switch"><input type="checkbox" data-key="edgeDockInteract"><span></span></label></div></div>
   <div class="item hidden" data-only="hotkeys"><div class="label">隐藏 / 显示的快捷键<small id="hotkeyNote">按一下藏起来，再按一下出来；也可以点菜单栏的爪印（Windows 双击托盘图标）叫她出来</small></div>
     <div class="ctl"><select id="hideHotkey" aria-label="隐藏快捷键"></select></div></div>
 </div>
@@ -747,6 +749,7 @@ function setState(s) {
   renderMiniSlots()
   for (const b of $('agyQuotaMode').children) b.classList.toggle('on', b.dataset.v === (s.agyQuotaMode === 'cg' ? 'cg' : 'week'))
   $('agyQuotaModeRow').classList.toggle('hidden', s.agyQuota === false)
+  $('edgeDockInteractRow').classList.toggle('hidden', s.edgeDock === false || s.edgeDockInteract === undefined)
   if (s.loginNote) $('loginLabel').innerHTML = `登录时自动启动<small>${s.loginNote}</small>`
   if (s.hotkeys) {
     $('hideHotkey').replaceChildren(...s.hotkeys.map(h => new Option(h.label, h.id, false, h.id === s.hideHotkey)))

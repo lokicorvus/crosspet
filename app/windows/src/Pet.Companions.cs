@@ -174,7 +174,7 @@ namespace CrossPet
                 if (!(item is Dictionary<string, object> info) || !(info.TryGetValue("id", out var iv) && iv is string id) || id == "" || seen.Contains(id)
                     || !(info.TryGetValue("character", out var chv) && chv is string ch) || !Characters().Any(c => c.id == ch)) continue;
                 seen.Add(id);
-                if (companions.TryGetValue(id, out var c)) { c.Update(info); continue; }   // 同一个 id 换了角色（主桌宠换成她的角色，对调）：就地换
+                if (companions.TryGetValue(id, out var c)) { c.Update(info); if (c.IsTucked) Js($"setCompanionTucked({Q(id)}, true)"); continue; }   // 同一个 id 换了角色（主桌宠换成她的角色，对调）：就地换
                 if (parkedCompanions.TryGetValue(ch, out var p))
                 {
                     parkedCompanions.Remove(ch);
@@ -209,7 +209,7 @@ namespace CrossPet
             if (companions.TryGetValue(c.Id, out var cur) && cur == c)
             {
                 companions.Remove(c.Id);
-                Js($"pluginPeerMessage({Q(c.Id)},{{state:null}})");
+                Js($"pluginPeerMessage({Q(c.Id)},{{state:null}}); setCompanionTucked({Q(c.Id)}, false)");
             }
             if (parkedCompanions.TryGetValue(c.Character, out var pk) && pk == c) parkedCompanions.Remove(c.Character);
             leavingCompanions.Remove(c);
@@ -343,12 +343,13 @@ namespace CrossPet
                 case "textSize": case "textLinked": foreach (var c in companions.Values) c.ApplySizes(Anchor.Feet); break;
                 case "showName": case "showMinis": case "minisFrom": case "miniSlots": case "miniSkip": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
                 case "edgeDock": if (!EdgeDockEnabled) foreach (var c in companions.Values) c.Undock(); break;
+                case "edgeDockInteract": CompanionsJs(CompanionLookJs); break;
             }
         }
 
         /// <summary>额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着</summary>
         internal string CompanionLookJs =>
-            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
+            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setEdgeDockInteract({(EdgeDockInteract ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
 
         void CompanionsJs(string code) { foreach (var c in AllCompanions) c.Js(code); }
 

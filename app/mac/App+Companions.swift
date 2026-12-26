@@ -271,7 +271,7 @@ extension App {
             guard let id = pet["id"] as? String, !id.isEmpty, !seen.contains(id),
                   let ch = pet["character"] as? String, characterIds.contains(ch) else { continue }
             seen.insert(id)
-            if let c = companions[id] { c.update(pet); continue }   // 同一个 id 换了角色（主桌宠换成她的角色，对调）：就地换
+            if let c = companions[id] { c.update(pet); if c.isTucked { js("setCompanionTucked(\(quote(id)), true)") }; continue }   // 同一个 id 换了角色（主桌宠换成她的角色，对调）：就地换
             companions[id] = Companion(app: self, pet: pet)
         }
         for (id, c) in companions where !seen.contains(id) { c.close() }
@@ -295,7 +295,7 @@ extension App {
     func companionClosed(_ c: Companion) {
         if companions[c.id] === c {
             companions.removeValue(forKey: c.id)
-            js("pluginPeerMessage(\(quote(c.id)),{state:null})")
+            js("pluginPeerMessage(\(quote(c.id)),{state:null}); setCompanionTucked(\(quote(c.id)), false)")
         }
         leavingCompanions.removeAll { $0 === c }
     }
@@ -408,13 +408,14 @@ extension App {
         case "textSize", "textLinked": companions.values.forEach { $0.applySizes(anchor: .feet) }
         case "showName", "showMinis", "minisFrom", "miniSlots", "miniSkip", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle": companionsJS(companionLookJS)
         case "edgeDock": if !edgeDockEnabled { companions.values.forEach { $0.undock() } }
+        case "edgeDockInteract": companionsJS(companionLookJS)
         default: break
         }
     }
 
     /// 额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着
     var companionLookJS: String {
-        "setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(false); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle)))"
+        "setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setEdgeDockInteract(\(edgeDockInteract)); setQuotaAggregate(false); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle)))"
     }
 
     func companionsJS(_ code: String) { (Array(companions.values) + leavingCompanions).forEach { $0.js(code) } }

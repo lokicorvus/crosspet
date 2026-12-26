@@ -646,6 +646,10 @@ class CrossPetApp:
         return self.config.get_bool("edgeDock", True)
 
     @property
+    def edge_dock_interact(self) -> bool:
+        return self.config.get_bool("edgeDockInteract", True)
+
+    @property
     def ds_quota_enabled(self) -> bool:
         return self.config.get_bool("dsQuota", True)
 
@@ -1252,6 +1256,7 @@ class CrossPetApp:
             f"setEggsEnabled({str(self.eggs_enabled).lower()}); "
             f"setPowerSave({str(self.power_save).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
+            f"setEdgeDockInteract({str(self.edge_dock_interact).lower()}); "
             f"setQuotaAggregate({str(self.quota_aggregate).lower()}); "
             f"setCodexResets({str(self.codex_resets).lower()}); "
             f"setGeminiResets({str(self.gemini_resets).lower()}); "
@@ -2163,6 +2168,8 @@ class CrossPetApp:
             seen.add(pid)
             if pid in self.companions:
                 self.companions[pid].update(pet)
+                if self.companions[pid].is_tucked:
+                    self.js(f"setCompanionTucked({_js_quote(pid)}, true)")
             else:
                 self.companions[pid] = Companion(self, pet)
         for pid, comp in list(self.companions.items()):
@@ -2194,7 +2201,7 @@ class CrossPetApp:
     def companion_closed(self, comp: Companion) -> None:
         if self.companions.get(comp.id) is comp:
             del self.companions[comp.id]
-            self.js(f"pluginPeerMessage({json.dumps(comp.id)},{{state:null}})")
+            self.js(f"pluginPeerMessage({json.dumps(comp.id)},{{state:null}}); setCompanionTucked({_js_quote(comp.id)}, false)")
         self.leaving_companions = [c for c in self.leaving_companions if c is not comp]
         self.tray.refresh_menu()
 
@@ -2287,6 +2294,8 @@ class CrossPetApp:
         elif key == "edgeDock" and not self.edge_dock_enabled:
             for c in self.companions.values():
                 c.undock()
+        elif key == "edgeDockInteract":
+            self.companions_js(self.companion_look_js)
 
     @property
     def companion_look_js(self) -> str:
@@ -2301,6 +2310,7 @@ class CrossPetApp:
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setPowerSave({str(self.power_save).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
+            f"setEdgeDockInteract({str(self.edge_dock_interact).lower()}); "
             f"setQuotaAggregate(false); "
             f"setPeakStyle({_js_quote(self.peak_style)}); "
             f"setQuotaStyle({_js_quote(self.quota_style)})"
@@ -3716,6 +3726,7 @@ class CrossPetApp:
             "gptQuotaNote": self.codex_note,
             "login": self.is_login_autostart(),
             "edgeDock": self.edge_dock_enabled,
+            "edgeDockInteract": self.edge_dock_interact,
             "dsQuota": self.ds_quota_enabled,
             "quotaAggregate": self.quota_aggregate,
             "codexResets": self.codex_resets,
@@ -3949,6 +3960,10 @@ class CrossPetApp:
                 self.config.set("edgeDock", on)
                 if not on:
                     self.undock()
+            elif key == "edgeDockInteract":
+                on = bool(val)
+                self.config.set("edgeDockInteract", on)
+                self.js(f"setEdgeDockInteract({str(on).lower()})")
             elif key == "aiAutostart":
                 self.set_ai_autostart(bool(val))
             elif key == "login":
