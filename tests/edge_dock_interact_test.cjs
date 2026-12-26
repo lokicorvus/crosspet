@@ -294,13 +294,53 @@ const cases = [
     assert.ok(!p.run("document.documentElement.classList.contains('edge-bubble')"))
     assert.equal(p.run("$('edgeFx').children.length"), 0)
 
-    // 再次贴边后摸头，中途换角色 -> 同样清理旧角色边缘气泡与动画
+    // 再次贴边后摸头，中途换角色 -> 同样清理旧角色边缘气泡与动画，且无贴边图的新角色正确同步 tucked-art=false
     p.run("setTucked('right', false)")
     p.run("handleClick('pat')")
-    p.run("setCharacter('gpt', true)")
+    p.run("setCharacter('deepseek', true)")
     await p.advance(500)
     assert.ok(!p.run("document.documentElement.classList.contains('edge-interact')"))
-    assert.equal(p.state().charId, 'gpt')
+    assert.equal(p.state().charId, 'deepseek')
+    assert.ok(!p.run("document.documentElement.classList.contains('tucked-art')"), '切到无贴边图角色应同步关闭 tucked-art')
+  }],
+
+  ['审计边界回归：副桌宠贴边里程碑不顶摸头、退出/更新/开发预览清 edgeInteract、悬停类不残留、按需懒预读', async () => {
+    const p = makePage()
+    p.run('var __loaded = []; Image = class { set src(u) { __loaded.push(u) } }')
+    await setupMain(p, ['gpt'])
+    // 桌面未贴边时 preloadEdges 只预读基础 6 组，不应提前把 pat/surprised 表现立绘全部拉进来
+    assert.ok(!p.run("__loaded.includes('c-pat.png')"), '未贴边时不应预读贴边表现立绘')
+
+    // 贴边副桌宠达成小成就：不得向副桌宠发 chat 顶掉其本地摸头互动
+    p.run("setCompanionTucked('gpt@gather', true)")
+    p.shellMsgs.length = 0
+    p.run("const st = noteStore(); st.chars = { ...(st.chars || {}), gpt: { ...(st.chars?.gpt || {}), rounds: 1 } }; noteCommit(st, 'gpt', Date.now())")
+    assert.equal(companionCalls(p, 'chat').length, 0, '贴边副桌宠达成里程碑不应下发 chat 顶掉摸头')
+
+    // 进入贴边后才懒预读表现立绘
+    p.run("setTucked('right', false)")
+    assert.ok(p.run("__loaded.includes('c-pat.png')"), '进入贴边后应懒预读表现立绘')
+
+    // 悬停后点摸头：清掉 edge-hover-go；互动中 devShow / setUpdateProgress / farewell 均立即清理 edgeInteract
+    p.run("setTucked('right', true)")
+    assert.ok(p.run("$('body').classList.contains('edge-hover-go')"))
+    p.run("handleClick('pat')")
+    assert.ok(!p.run("$('body').classList.contains('edge-hover-go')"), '开始边缘互动后应移除 edge-hover-go')
+    p.run("devShow('claude', 'idle', '')")
+    assert.ok(!p.run("document.documentElement.classList.contains('edge-interact')"), 'devShow 应清理 edgeInteract')
+    p.run('devRelease()')
+
+    p.run("handleClick('pat')")
+    assert.ok(p.run("document.documentElement.classList.contains('edge-interact')"))
+    p.run("setUpdateProgress(50, '更新中')")
+    assert.ok(!p.run("document.documentElement.classList.contains('edge-interact')"), 'setUpdateProgress 应清理 edgeInteract')
+    p.run('endUpdate()')
+
+    p.run("handleClick('pat')")
+    assert.ok(p.run("document.documentElement.classList.contains('edge-interact')"))
+    p.run("farewell('拜拜', 1500)")
+    assert.ok(!p.run("document.documentElement.classList.contains('edge-interact')"), 'farewell 应清理 edgeInteract')
+    assert.equal(p.run("$('edgeFx').children.length"), 0)
   }],
 ]
 

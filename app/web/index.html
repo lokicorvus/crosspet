@@ -977,7 +977,7 @@ function playEdgeInteract(kind, line, ms, preferredPose = null) {
   cl.toggle('edge-bubble', !!edgeInteract.line)
   setPose(usePose)
   const body = $('body')
-  body.classList.remove(...EDGE_BODY_CLS)
+  body.classList.remove('edge-hover-go', ...EDGE_BODY_CLS)
   void body.offsetWidth
   body.classList.add(spec.motion)
   const bubble = $('bubble')
@@ -1271,7 +1271,7 @@ function spriteHitRects() {
   return spriteMask.rows?.map(([x, y, width]) => [left + x, top + y, width, 1]) || null
 }
 function hitRects(byAlpha = false) {
-  const mask = byAlpha && spriteHitRects()
+  const mask = byAlpha && !(tucked && edgeInteract) && spriteHitRects()
   const out = mask || []
   globalThis.PluginPets?.visibility()
   const badge=$('pluginBadge')
@@ -1307,6 +1307,7 @@ let farewellLine = null
 // 从菜单退出：挥手道别（没画 bye 立绘的先用 happy），最后一秒转身走开。
 // line 为空时说一句她自己的道别台词；ms 是外壳多久之后退出
 function farewell(line, ms = 2000) {
+  if (edgeInteract) clearEdgeInteract(false)
   hidePackGift()
   if (multi) { const m = multi; multi = null; clearInterval(m.flipTimer); clearTimeout(m.recheck); clearTimeout(m.chatter); clearTimeout(m.sayTimer); for (const c of m.cards.values()) c.el.remove(); $('more').classList.remove('on') }
   if (!egg) {
@@ -1938,6 +1939,7 @@ function setCharacter(id, quiet) {
     charId = id; pose = null; currentUrl = ''; shownAt = 0
     const c = char()
     applyLook(c)
+    if (tucked) document.documentElement.classList.toggle('tucked-art', !!c.poses?.[`edge_${tucked}`])
     setBlinkSrc(c.blink)
     $('caption').textContent = c.name
     const s = charState[id]
@@ -2081,6 +2083,7 @@ setInterval(() => {
 let updatingNow = false
 function setUpdateProgress(pct, line) {
   if (role !== 'main') return
+  if (edgeInteract) clearEdgeInteract(false)
   updatingNow = true
   globalThis.PluginPets?.changed()
   if (egg) endEgg()
@@ -2130,6 +2133,7 @@ function setTucked(side, peek = false) {
   const was = tucked, wasPeek = tuckedPeek, edge = side || was
   const sameSide = !!side && side === was
   preloadEdges()
+  if (side) preloadEdgeInteractPoses()
   const before = shownRect()
   tucked = side; tuckedPeek = !!side && !!peek
   if (!sameSide) clearEdgeInteract(false)   // 真正进入贴边或回到桌面时清理边缘互动；同边悬停切换不打断正在演的边缘互动
@@ -2140,22 +2144,20 @@ function setTucked(side, peek = false) {
   cl.toggle('tucked-left', side === 'left'); cl.toggle('tucked-right', side === 'right')
   cl.toggle('tucked-art', !!side && !!char()?.poses?.[`edge_${side}`])
   cl.toggle('edge-hover', !!side && tuckedPeek)
+  if (!side || !tuckedPeek) $('body').classList.remove('edge-hover-go')
   if (side) {
     if (!sameSide || !edgeInteract) {
       clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
       say('')
       setPose(`edge_${side}${tuckedPeek ? '_peek' : ''}`, true)
-      const body = $('body')
       if (sameSide && tuckedPeek && !wasPeek) {
+        const body = $('body')
         body.classList.remove('edge-hover-go')
         void body.offsetWidth
         body.classList.add('edge-hover-go')
-      } else if (!tuckedPeek) {
-        body.classList.remove('edge-hover-go')
       }
     }
   } else if (was) {
-    $('body').classList.remove('edge-hover-go')
     clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
     pose = null; show(restPose(), true)
   }
@@ -2204,14 +2206,19 @@ function preloadArrival(id) {
   const target = busyNow(id) ? charState[id].pose : quota[id]?.low ? 'tired' : 'idle'
   preloadSprites([framesFor(target, c)[0], c.blink])
 }
-// 贴边、探出来、待机的图先载入好：换图时不会有一两帧空白（闪一下）
-let preloaded = null
+// 贴边、探出来、待机的图先载入好：换图时不会有一两帧空白（闪一下）；贴边表现立绘仅在真正贴边时懒预读
+let preloaded = null, preloadedEdgeExpr = null
 function preloadEdges() {
   if (preloaded === charId) return
   preloaded = charId
-  const extra = globalThis.EdgePersonas ? EdgePersonas.preloadPoses(charId) : ['pat', 'surprised', 'happy']
-  const poses = ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired', ...extra]
+  const poses = ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired']
   preloadSprites(poses.flatMap(p => framesFor(p)).filter(url => url !== currentUrl))
+}
+function preloadEdgeInteractPoses() {
+  if (!charId || preloadedEdgeExpr === charId) return
+  preloadedEdgeExpr = charId
+  const extra = globalThis.EdgePersonas ? EdgePersonas.preloadPoses(charId) : ['pat', 'surprised', 'happy']
+  preloadSprites(extra.flatMap(p => framesFor(p)).filter(url => url !== currentUrl))
 }
 // 正在显示的立绘实际画出来的范围（object-fit: contain，按 object-position 对齐）
 function shownRect() {   // 画布坐标
@@ -2317,7 +2324,7 @@ function configHealed() {
 function refreshLook(id) {
   const ol = outfitLine; outfitLine = null
   if (charId !== id || egg || (characterTarget && characterTarget !== id)) return
-  charId = null; preloaded = null
+  charId = null; preloaded = null; preloadedEdgeExpr = null
   setCharacter(id, true)
   // 按时段换的衣服：换好（setCharacter 里冒烟、换图约 0.4 秒）再说换装台词——台词按换上之后的衣服取；
   // 换上的不是要的那件（外壳没换成、这期间你手动换了别的）就不说
@@ -3374,7 +3381,8 @@ function noteCommit(store, ch, nowMs, gift = null) {
   for (const id of r.reached) {
     const rec = r.store.chars[ch]
     const line = String(manifest.characters?.[ch]?.milestones?.[id] ?? Notebook.MILESTONES[id].line).replace('{h}', rec.nightHour ?? '')
-    if (ch === mainCharacter()) { if (!egg && !tucked) say(line) }
+    if (characterTucked(ch)) continue
+    if (ch === mainCharacter()) { if (!egg) say(line) }
     else {
       const p = companionsState?.pets.find(x => x.character === ch)
       if (p) toShell({ companionCall: { id: p.id, fn: 'chat', args: [line, null] } })
@@ -3949,6 +3957,7 @@ function forgive() {
 let devHoldUntil = 0, devActive = false
 const devHeld = () => Date.now() < devHoldUntil || updatingNow
 function devShow(id, p, line, frameUrl, holdMs = 10 * 60 * 1000) {
+  if (edgeInteract) clearEdgeInteract(false)
   devActive = true
   if (egg) { clearEggTimers(); egg = null; charId = null }
   if (charId !== id) {
@@ -4110,6 +4119,7 @@ function endEgg() {
     charId = host; pose = null; currentUrl = ''
     const c = char()
     applyLook(c)
+    if (tucked) document.documentElement.classList.toggle('tucked-art', !!c.poses?.[`edge_${tucked}`])
     setBlinkSrc(c.blink)
     $('caption').textContent = c.name
     setPose(restPose(), true); say('')
