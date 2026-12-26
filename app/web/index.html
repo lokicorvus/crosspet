@@ -118,324 +118,382 @@ html.tucked-art #body { left: 0; width: 100%; }
 html.tucked-art #body img { left: 0; width: 100%; }
 html.tucked-art.tucked-left #body img { object-position: 0% 100%; }
 html.tucked-art.tucked-right #body img { object-position: 100% 100%; }
-html.tucked-art:not(.edge-interact) #body { animation: none !important; transform: none !important; }
-/* 贴边原地互动：变形锚点锁在屏幕切口线上（只用 scale / translateY / skewY，保证切口绝不脱离屏幕边缘） */
-html.tucked-art.edge-interact.tucked-left #body { transform-origin: 0% 70%; }
-html.tucked-art.edge-interact.tucked-right #body { transform-origin: 100% 70%; }
-html.tucked:not(.tucked-art).edge-interact #body { transform-origin: 50% 70%; }
-html.tucked.edge-interact #body.edge-pat  { animation: edgePat 1.5s ease-in-out infinite; }
-html.tucked.edge-interact #body.edge-poke { animation: edgePoke .72s cubic-bezier(.25, 1.4, .5, 1) 1; }
-html.tucked.edge-interact #body.edge-love { animation: edgeHappy 1.3s ease-in-out infinite; }
-html.tucked.edge-interact #body.edge-talk { animation: edgeTalk 2.2s ease-in-out infinite; }
-/* ---- 角色专属贴边编舞（均锁在屏幕切口线上：旋转前先向屏外收进安全裕量，绝不露缝） ---- */
-/* Claude：书卷害羞——微缩再蹭 / 受惊缩进边里藏半拍再怯生生偷看 / 轻柔舒展摇 */
-html.tucked.edge-interact #body.ep-shy-nuzzle  { animation: epShyNuzzle 2.4s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-shy-hide    { animation: epShyHide 1.85s cubic-bezier(.25, .8, .25, 1) 1; }
-html.tucked.edge-interact #body.ep-gentle-sway { animation: epGentleSway 2.3s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-gentle-talk { animation: epGentleTalk 2.5s ease-in-out infinite; }
-/* GPT：高冷白龙大姐——先傲娇后撤半寸再勉强轻点 / 瞬间挺直冷光一闪随即镇定 / 优雅上浮 */
-html.tucked.edge-interact #body.ep-aloof-nod     { animation: epAloofNod 2.3s ease-in-out 1; }
-html.tucked.edge-interact #body.ep-dragon-glare  { animation: epDragonGlare 1.15s ease-out 1; }
-html.tucked.edge-interact #body.ep-proud-lift    { animation: epProudLift 2.2s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-composed-talk { animation: epComposedTalk 2.6s ease-in-out infinite; }
-/* Gemini：元气星辉猫娘——欢快探出＋高频呼噜猫震 / 瞬间炸毛弓背弹跳抖一下 / 元气连跳扑腾 */
-html.tucked.edge-interact #body.ep-cat-purr   { animation: epCatPurr 1.75s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-cat-poof   { animation: epCatPoof 1.05s cubic-bezier(.2, 1.35, .45, 1) 1; }
-html.tucked.edge-interact #body.ep-cat-pounce { animation: epCatPounce 1.25s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-cat-talk   { animation: epCatTalk 1.6s ease-in-out infinite; }
-/* DeepSeek：蓝发鲸鱼女仆——大幅度欢快甩尾摇摆 / 鼓脸放大气呼呼连跺两下 / 鲸跃水花弹跳 */
-html.tucked.edge-interact #body.ep-whale-wag    { animation: epWhaleWag 1.35s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-whale-pout   { animation: epWhalePout 1.25s cubic-bezier(.25, 1.2, .45, 1) 1; }
-html.tucked.edge-interact #body.ep-whale-splash { animation: epWhaleSplash 1.15s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-whale-talk   { animation: epWhaleTalk 1.7s ease-in-out infinite; }
-/* Kimi：月光小提琴少女——3/4拍华尔兹轻摇 / 琴弦崩响高频衰减震颤 / 欢快打节拍连跳 */
-html.tucked.edge-interact #body.ep-music-waltz  { animation: epMusicWaltz 1.8s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-string-twang { animation: epStringTwang 1.05s ease-out 1; }
-html.tucked.edge-interact #body.ep-music-encore { animation: epMusicEncore 1.3s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-music-talk   { animation: epMusicTalk 1.9s ease-in-out infinite; }
-/* Qwen：温婉大小姐——先半掩面轻笑再优雅福身点头 / 折扇轻合一怔回位 / 从容华丽绽放 */
-html.tucked.edge-interact #body.ep-lady-fan      { animation: epLadyFan 2.4s ease-in-out 1; }
-html.tucked.edge-interact #body.ep-lady-flutter  { animation: epLadyFlutter 1.15s ease-out 1; }
-html.tucked.edge-interact #body.ep-lady-flourish { animation: epLadyFlourish 2.2s ease-in-out infinite; }
-/* Grok：哥特毒舌辣妹——狂拽斜倚再挑眉探出 / 锐利向外一突连抖回怼 / 得意炫耀摇摆 */
-html.tucked.edge-interact #body.ep-cocky-lean  { animation: epCockyLean 2.0s cubic-bezier(.3, 1.15, .45, 1) 1; }
-html.tucked.edge-interact #body.ep-sassy-snap  { animation: epSassySnap .95s cubic-bezier(.2, 1.3, .4, 1) 1; }
-html.tucked.edge-interact #body.ep-devil-strut { animation: epDevilStrut 1.3s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-sassy-talk  { animation: epSassyTalk 1.5s ease-in-out infinite; }
-/* GLM：狡黠黑狐女仆——慢蹭突然精明停顿再狡黠微晃 / 狐影一闪嗖地藏进边里半秒再贼兮兮偷瞄 / 狐步微跳 */
-html.tucked.edge-interact #body.ep-fox-sly    { animation: epFoxSly 2.4s ease-in-out 1; }
-html.tucked.edge-interact #body.ep-fox-vanish { animation: epFoxVanish 1.95s cubic-bezier(.3, .85, .25, 1) 1; }
-html.tucked.edge-interact #body.ep-fox-gleam  { animation: epFoxGleam 1.6s ease-in-out infinite; }
-/* MiniMax：活力外景小导演——兴奋连点两下录夸奖 / 喜剧感大跳＋场记板定格帧 / 杀青欢呼大跳 */
-html.tucked.edge-interact #body.ep-director-nod  { animation: epDirectorNod 1.5s cubic-bezier(.25, 1.3, .45, 1) 1; }
-html.tucked.edge-interact #body.ep-clapper-snap  { animation: epClapperSnap 1.2s cubic-bezier(.2, 1.25, .4, 1) 1; }
-html.tucked.edge-interact #body.ep-action-bounce { animation: epActionBounce 1.15s ease-in-out infinite; }
-/* 豆包：元气邻家小助手——Q弹黏人三连蹦 / 像扣头套一样一头扎进边里抖两下再冒头 / 双马尾欢呼蹦 */
-html.tucked.edge-interact #body.ep-mascot-bounce { animation: epMascotBounce 1.35s ease-in-out infinite; }
-html.tucked.edge-interact #body.ep-mascot-duck   { animation: epMascotDuck 1.75s cubic-bezier(.3, .9, .25, 1) 1; }
-html.tucked.edge-interact #body.ep-mascot-cheer  { animation: epMascotCheer 1.1s ease-in-out infinite; }
+html.tucked-art:not(.edge-interact):not(.edge-hover) #body { animation: none !important; transform: none !important; }
+/* 贴边悬停探头：从边缘弹簧探出 + 轻微好奇呼吸，不再只是静态换贴图 */
+html.tucked-art.edge-hover:not(.edge-interact).tucked-left #body  { transform-origin: 0% 78%; }
+html.tucked-art.edge-hover:not(.edge-interact).tucked-right #body { transform-origin: 100% 78%; }
+html.tucked-art.edge-hover:not(.edge-interact) #body { animation: edgeHoverIdle 2.4s ease-in-out infinite; }
+html.tucked-art.edge-hover:not(.edge-interact) #body.edge-hover-go { animation: edgeHoverIn .42s cubic-bezier(.2, 1.4, .45, 1) 1, edgeHoverIdle 2.4s ease-in-out .42s infinite; }
+@keyframes edgeHoverIn {
+  0%   { transform: translateX(calc(var(--edge-dir) * -22px)) scale(.95, 1.04) rotate(calc(var(--edge-dir) * -2deg)); }
+  58%  { transform: translateX(calc(var(--edge-dir) * -2px)) translateY(-4px) scale(1.05, .97) rotate(calc(var(--edge-dir) * 3deg)); }
+  100% { transform: translateX(calc(var(--edge-dir) * -6px)) translateY(0) scale(1, 1) rotate(calc(var(--edge-dir) * 1deg)); }
+}
+@keyframes edgeHoverIdle {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * -6px)) translateY(0) rotate(calc(var(--edge-dir) * 1deg)); }
+  50%      { transform: translateX(calc(var(--edge-dir) * -5px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.6deg)); }
+}
+/* 贴边原地互动：真实表现立绘从屏幕切口斜身探出（--ep-bx 压进屏边防悬空，--ep-br 斜探角度），无贴边图或无表现图自动平滑退回 */
+html.tucked.edge-interact #body img { transition: opacity .15s ease; }
+html.tucked-art.edge-interact.edge-pose        { --ep-bx: -42px; --ep-br: 15deg; }
+html.tucked-art.edge-interact:not(.edge-pose)  { --ep-bx: -10px; --ep-br: 0deg; }
+html.tucked:not(.tucked-art).edge-interact     { --ep-bx: 0px;   --ep-br: 0deg; }
+html.tucked-art.edge-interact.tucked-left #body  { transform-origin: 0% 82%; }
+html.tucked-art.edge-interact.tucked-right #body { transform-origin: 100% 82%; }
+html.tucked:not(.tucked-art).edge-interact #body { transform-origin: 50% 82%; }
+html.tucked.edge-interact #body.edge-pat  { animation: epPopIn .36s cubic-bezier(.2, 1.4, .45, 1) 1, edgePat 1.35s ease-in-out .36s infinite; }
+html.tucked.edge-interact #body.edge-poke { animation: edgePoke .78s cubic-bezier(.22, 1.4, .45, 1) 1, edgePokeHold 1.1s ease-in-out .78s infinite; }
+html.tucked.edge-interact #body.edge-love { animation: epPopIn .36s cubic-bezier(.2, 1.4, .45, 1) 1, edgeHappy 1.15s ease-in-out .36s infinite; }
+html.tucked.edge-interact #body.edge-talk { animation: epPopIn .34s ease-out 1, edgeTalk 1.85s ease-in-out .34s infinite; }
+/* ---- 10 位角色专属贴边编舞（大幅度斜探 + 入场衔接持续节奏，绝不播完一秒就僵成贴图） ---- */
+/* Claude：害羞微缩再暖暖斜蹭 / 受惊猛地缩进屏边藏半拍再怯生生探头轻抖 / 抱紧 Clawd 温柔摇 */
+html.tucked.edge-interact #body.ep-shy-nuzzle  { animation: epPopIn .42s ease-out 1, epShyNuzzle 2.1s ease-in-out .42s infinite; }
+html.tucked.edge-interact #body.ep-shy-hide    { animation: epShyHide 1.65s cubic-bezier(.25, .8, .25, 1) 1, epShyHold 1.4s ease-in-out 1.65s infinite; }
+html.tucked.edge-interact #body.ep-gentle-sway { animation: epPopIn .42s ease-out 1, epGentleSway 2.0s ease-in-out .42s infinite; }
+html.tucked.edge-interact #body.ep-gentle-talk { animation: epPopIn .38s ease-out 1, epGentleTalk 2.2s ease-in-out .38s infinite; }
+/* GPT：高冷白龙大姐——先傲娇退回屏边半拍再勉强斜身轻点 / 凌厉挺直冷光一闪随即高傲审视 / 优雅浮升 */
+html.tucked.edge-interact #body.ep-aloof-nod     { animation: epAloofNod 1.85s ease-in-out 1, epAloofHold 2.2s ease-in-out 1.85s infinite; }
+html.tucked.edge-interact #body.ep-dragon-glare  { animation: epDragonGlare 1.1s ease-out 1, epGlareHold 1.8s ease-in-out 1.1s infinite; }
+html.tucked.edge-interact #body.ep-proud-lift    { animation: epPopIn .4s ease-out 1, epProudLift 1.9s ease-in-out .4s infinite; }
+html.tucked.edge-interact #body.ep-composed-talk { animation: epPopIn .38s ease-out 1, epComposedTalk 2.2s ease-in-out .38s infinite; }
+/* Gemini：元气星辉猫娘——欢快探出＋大幅呼噜蹭蹭 / 炸毛蓬尾大幅惊跳＋连抖哈气 / 零重力欢呼扑腾 */
+html.tucked.edge-interact #body.ep-cat-purr   { animation: epPopIn .36s cubic-bezier(.2, 1.45, .45, 1) 1, epCatPurr 1.45s ease-in-out .36s infinite; }
+html.tucked.edge-interact #body.ep-cat-poof   { animation: epCatPoof .98s cubic-bezier(.18, 1.4, .42, 1) 1, epCatPoofHold .85s ease-in-out .98s infinite; }
+html.tucked.edge-interact #body.ep-cat-pounce { animation: epPopIn .34s cubic-bezier(.2, 1.45, .45, 1) 1, epCatPounce 1.1s ease-in-out .34s infinite; }
+html.tucked.edge-interact #body.ep-cat-talk   { animation: epPopIn .34s ease-out 1, epCatTalk 1.45s ease-in-out .34s infinite; }
+/* DeepSeek：蓝发鲸鱼女仆——大幅欢快甩尾斜摇 / 鼓脸抱臂气呼呼跺脚连震 / 鲸跃水花弧线跳 */
+html.tucked.edge-interact #body.ep-whale-wag    { animation: epPopIn .36s cubic-bezier(.2, 1.4, .45, 1) 1, epWhaleWag 1.15s ease-in-out .36s infinite; }
+html.tucked.edge-interact #body.ep-whale-pout   { animation: epWhalePout 1.15s cubic-bezier(.22, 1.3, .45, 1) 1, epWhalePoutHold 1.05s ease-in-out 1.15s infinite; }
+html.tucked.edge-interact #body.ep-whale-splash { animation: epPopIn .34s cubic-bezier(.2, 1.4, .45, 1) 1, epWhaleSplash 1.05s ease-in-out .34s infinite; }
+html.tucked.edge-interact #body.ep-whale-talk   { animation: epPopIn .36s ease-out 1, epWhaleTalk 1.55s ease-in-out .36s infinite; }
+/* Kimi：月光指挥家少女——3/4拍指挥华尔兹大摆 / 琴弦崩响高频衰减震颤＋轻晃 / 欢快返场打拍连跳 */
+html.tucked.edge-interact #body.ep-music-waltz  { animation: epPopIn .38s ease-out 1, epMusicWaltz 1.55s ease-in-out .38s infinite; }
+html.tucked.edge-interact #body.ep-string-twang { animation: epStringTwang 1.05s ease-out 1, epShyHold 1.4s ease-in-out 1.05s infinite; }
+html.tucked.edge-interact #body.ep-music-encore { animation: epPopIn .36s cubic-bezier(.2, 1.4, .45, 1) 1, epMusicEncore 1.15s ease-in-out .36s infinite; }
+html.tucked.edge-interact #body.ep-music-talk   { animation: epPopIn .38s ease-out 1, epMusicTalk 1.65s ease-in-out .38s infinite; }
+/* Qwen：温婉千问大小姐——半掩面退一步再盈盈斜出福身 / 轻怔微退端庄回位 / 捧礼绽放金光 */
+html.tucked.edge-interact #body.ep-lady-fan      { animation: epLadyFan 1.95s ease-in-out 1, epGentleSway 2.1s ease-in-out 1.95s infinite; }
+html.tucked.edge-interact #body.ep-lady-flutter  { animation: epLadyFlutter 1.1s ease-out 1, epAloofHold 2.0s ease-in-out 1.1s infinite; }
+html.tucked.edge-interact #body.ep-lady-flourish { animation: epPopIn .4s ease-out 1, epLadyFlourish 1.9s ease-in-out .4s infinite; }
+/* Grok：哥特毒舌辣妹——扛斧狂拽后仰再嚣张探出 / 锐利猛突连抖回怼 / 得意魔性摇摆 */
+html.tucked.edge-interact #body.ep-cocky-lean  { animation: epCockyLean 1.55s cubic-bezier(.28, 1.25, .45, 1) 1, epDevilStrut 1.35s ease-in-out 1.55s infinite; }
+html.tucked.edge-interact #body.ep-sassy-snap  { animation: epSassySnap .92s cubic-bezier(.2, 1.35, .4, 1) 1, epSassyHold 1.1s ease-in-out .92s infinite; }
+html.tucked.edge-interact #body.ep-devil-strut { animation: epPopIn .32s cubic-bezier(.2, 1.4, .4, 1) 1, epDevilStrut 1.2s ease-in-out .32s infinite; }
+html.tucked.edge-interact #body.ep-sassy-talk  { animation: epPopIn .32s ease-out 1, epSassyTalk 1.35s ease-in-out .32s infinite; }
+/* GLM：狡黠黑狐女仆——慢蹭精明定格再晃价签 / 狐影一闪嗖地彻底遁入屏边再贼兮兮举 ¥↑ 冒头 / 狐步炫闪 */
+html.tucked.edge-interact #body.ep-fox-sly    { animation: epFoxSly 1.85s ease-in-out 1, epFoxHold 1.5s ease-in-out 1.85s infinite; }
+html.tucked.edge-interact #body.ep-fox-vanish { animation: epFoxVanish 1.65s cubic-bezier(.28, .9, .24, 1) 1, epFoxHold 1.45s ease-in-out 1.65s infinite; }
+html.tucked.edge-interact #body.ep-fox-gleam  { animation: epPopIn .36s cubic-bezier(.2, 1.4, .45, 1) 1, epFoxGleam 1.35s ease-in-out .36s infinite; }
+/* MiniMax：活力外景小导演——举海螺兴奋连点喊 Action / 喜剧大跳＋场记板啪嗒定格帧 / 杀青狂欢连跳 */
+html.tucked.edge-interact #body.ep-director-nod  { animation: epDirectorNod 1.35s cubic-bezier(.22, 1.35, .45, 1) 1, epActionBounce 1.25s ease-in-out 1.35s infinite; }
+html.tucked.edge-interact #body.ep-clapper-snap  { animation: epClapperSnap 1.15s cubic-bezier(.2, 1.3, .4, 1) 1, epDirectorHold 1.15s ease-in-out 1.15s infinite; }
+html.tucked.edge-interact #body.ep-action-bounce { animation: epPopIn .34s cubic-bezier(.2, 1.45, .45, 1) 1, epActionBounce 1.05s ease-in-out .34s infinite; }
+/* 豆包：元气邻家小助手——Q弹黏人三连蹦 / 一头扎进屏边连抖两下再猛然冒头 / 双环星转欢呼蹦 */
+html.tucked.edge-interact #body.ep-mascot-bounce { animation: epPopIn .34s cubic-bezier(.2, 1.45, .45, 1) 1, epMascotBounce 1.15s ease-in-out .34s infinite; }
+html.tucked.edge-interact #body.ep-mascot-duck   { animation: epMascotDuck 1.55s cubic-bezier(.28, .95, .25, 1) 1, epMascotBounce 1.2s ease-in-out 1.55s infinite; }
+html.tucked.edge-interact #body.ep-mascot-cheer  { animation: epPopIn .34s cubic-bezier(.2, 1.45, .45, 1) 1, epMascotCheer 1.0s ease-in-out .34s infinite; }
+
+/* 通用弹簧出边入场 */
+@keyframes epPopIn {
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 30px))) translateY(8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))) scale(.92, 1.04); }
+  62%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))) scale(1.06, .96); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+}
 @keyframes edgePat {
-  0%, 100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
-  22%      { transform: scale(1.06, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.5deg)); }
-  48%      { transform: scale(1.03, 1.03) translateY(-3px) skewY(calc(var(--edge-dir) * -1.8deg)); }
-  74%      { transform: scale(1.05, .96) translateY(1px) skewY(calc(var(--edge-dir) * 2deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  28%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.06, .95); }
+  64%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(-9px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.02, 1.04); }
 }
 @keyframes edgePoke {
-  0%   { transform: scale(1, 1) translateY(0) skewY(0deg); }
-  14%  { transform: scale(.92, 1.08) translateY(-7px) skewY(calc(var(--edge-dir) * -4.2deg)); }
-  34%  { transform: scale(1.08, .94) translateY(2px) skewY(calc(var(--edge-dir) * 3.2deg)); }
-  56%  { transform: scale(.97, 1.03) translateY(-3px) skewY(calc(var(--edge-dir) * -1.8deg)); }
-  78%  { transform: scale(1.02, .99) translateY(0) skewY(calc(var(--edge-dir) * .8deg)); }
-  100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 36px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); }
+  20%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-20px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(.94, 1.1); }
+  45%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 4px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 5deg))) scale(1.08, .92); }
+  74%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))) scale(.98, 1.03); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+}
+@keyframes edgePokeHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))); }
 }
 @keyframes edgeHappy {
-  0%, 100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
-  25%      { transform: scale(1.07, 1.04) translateY(-8px) skewY(calc(var(--edge-dir) * -2.6deg)); }
-  50%      { transform: scale(1.02, .96) translateY(1px) skewY(calc(var(--edge-dir) * 1.4deg)); }
-  75%      { transform: scale(1.06, 1.03) translateY(-5px) skewY(calc(var(--edge-dir) * -2deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  25%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-16px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.06, 1.04); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))) scale(1.04, .95); }
+  75%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 11px))) translateY(-12px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))) scale(1.05, 1.03); }
 }
 @keyframes edgeTalk {
-  0%, 100% { transform: scale(1.01, 1) translateY(0) skewY(0deg); }
-  35%      { transform: scale(1.05, 1.01) translateY(-3px) skewY(calc(var(--edge-dir) * -1.6deg)); }
-  70%      { transform: scale(1.02, .98) translateY(1px) skewY(calc(var(--edge-dir) * 1.1deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  38%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 9px))) translateY(-7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))); }
+  72%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))); }
 }
 /* Claude */
 @keyframes epShyNuzzle {
-  0%, 100% { transform: translateX(0) scale(1, 1) skewY(0deg); }
-  20%      { transform: translateX(calc(var(--edge-dir) * -11px)) scale(.97, 1.01) skewY(calc(var(--edge-dir) * -1.5deg)); }
-  52%      { transform: translateX(0) scale(1.04, .97) translateY(1px) skewY(calc(var(--edge-dir) * 2.2deg)); }
-  76%      { transform: translateX(calc(var(--edge-dir) * -4px)) scale(1.02, .99) skewY(calc(var(--edge-dir) * 1deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  24%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 18px))) translateY(3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))) scale(.97, 1.02); }
+  58%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.05, .97); }
+  80%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(-2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))) scale(1.02, .99); }
 }
 @keyframes epShyHide {
-  0%   { transform: translateX(0) scale(1, 1); }
-  18%  { transform: translateX(calc(var(--edge-dir) * -32px)) scale(.94, 1.04) translateY(-4px); }
-  52%  { transform: translateX(calc(var(--edge-dir) * -30px)) scale(.95, 1.02) translateY(0); }
-  82%  { transform: translateX(calc(var(--edge-dir) * -6px)) scale(1.01, 1) skewY(calc(var(--edge-dir) * -1.5deg)); }
-  100% { transform: translateX(0) scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  18%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 68px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 14deg))) scale(.93, 1.06); }
+  52%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 64px))) translateY(2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 12deg))) scale(.94, 1.02); }
+  82%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 8px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))) scale(1.01, 1); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+}
+@keyframes epShyHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))); }
 }
 @keyframes epGentleSway {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -6px)) rotate(calc(var(--edge-dir) * -1.8deg)); }
-  50%      { transform: translateX(calc(var(--edge-dir) * -6px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.4deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 5deg))); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-9px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))); }
 }
 @keyframes epGentleTalk {
-  0%, 100% { transform: translateX(0) skewY(0deg); }
-  45%      { transform: translateX(calc(var(--edge-dir) * -3px)) translateY(-2px) skewY(calc(var(--edge-dir) * 1.4deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  48%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))); }
 }
 /* GPT */
 @keyframes epAloofNod {
-  0%   { transform: translateX(0) scale(1, 1); }
-  18%  { transform: translateX(calc(var(--edge-dir) * -13px)) scale(.98, 1.02); }
-  44%  { transform: translateX(calc(var(--edge-dir) * -12px)) scale(.98, 1.01); }
-  66%  { transform: translateX(0) translateY(3px) scale(1.02, .98) skewY(calc(var(--edge-dir) * 2.2deg)); }
-  84%  { transform: translateX(0) translateY(-1px) scale(1, 1) skewY(0deg); }
-  100% { transform: translateX(0) scale(1, 1); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 44px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); }
+  22%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 26px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 7deg))); }
+  44%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 24px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))); }
+  70%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.03, .97); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+}
+@keyframes epAloofHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 5px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))); }
 }
 @keyframes epDragonGlare {
-  0%   { transform: translateX(0) scale(1, 1); filter: none; }
-  14%  { transform: translateX(calc(var(--edge-dir) * -4px)) translateY(-6px) scale(.97, 1.05); filter: drop-shadow(0 0 8px rgba(185, 175, 230, .85)); }
-  36%  { transform: translateX(calc(var(--edge-dir) * -9px)) translateY(-2px) scale(.98, 1.03); filter: drop-shadow(0 0 4px rgba(185, 175, 230, .45)); }
-  100% { transform: translateX(0) scale(1, 1); filter: none; }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 42px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); filter: none; }
+  18%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-16px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))) scale(.98, 1.07); filter: drop-shadow(0 0 12px rgba(185, 175, 240, .95)); }
+  44%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))) scale(.99, 1.04); filter: drop-shadow(0 0 7px rgba(185, 175, 240, .6)); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(-2px) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); filter: none; }
+}
+@keyframes epGlareHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(-2px) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); filter: drop-shadow(0 0 5px rgba(185, 175, 240, .4)); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 2deg))); filter: drop-shadow(0 0 8px rgba(185, 175, 240, .65)); }
 }
 @keyframes epProudLift {
-  0%, 100% { transform: translateY(0) scale(1, 1); filter: none; }
-  48%      { transform: translateY(-6px) scale(1.03, 1.03) skewY(calc(var(--edge-dir) * -1.8deg)); filter: drop-shadow(0 0 7px rgba(196, 184, 235, .6)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); filter: none; }
+  48%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-15px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))) scale(1.04, 1.04); filter: drop-shadow(0 0 10px rgba(196, 184, 240, .75)); }
 }
 @keyframes epComposedTalk {
-  0%, 100% { transform: translateY(0) skewY(0deg); }
-  40%      { transform: translateY(2px) skewY(calc(var(--edge-dir) * 1.2deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  45%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))); }
 }
 /* Gemini */
 @keyframes epCatPurr {
-  0%, 100% { transform: scale(1.02, 1) translateY(0) skewY(0deg); }
-  15%      { transform: scale(1.08, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.6deg)); }
-  25%      { transform: scale(1.06, .97) translateY(.5px) skewY(calc(var(--edge-dir) * 1.6deg)); }
-  35%      { transform: scale(1.08, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.8deg)); }
-  45%      { transform: scale(1.06, .97) translateY(.5px) skewY(calc(var(--edge-dir) * 1.4deg)); }
-  55%      { transform: scale(1.08, .95) translateY(2px) skewY(calc(var(--edge-dir) * 2.5deg)); }
-  72%      { transform: scale(1.04, 1.02) translateY(-3px) skewY(calc(var(--edge-dir) * -1.8deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  16%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.07, .94); }
+  30%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 2deg))) scale(1.03, 1.02); }
+  44%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))) scale(1.08, .94); }
+  58%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))) scale(1.02, 1.03); }
+  76%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-11px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))) scale(1.04, 1.03); }
 }
 @keyframes epCatPoof {
-  0%   { transform: scale(1, 1) translateY(0); filter: none; }
-  12%  { transform: scale(.91, 1.11) translateY(-13px) skewY(calc(var(--edge-dir) * -4.8deg)); filter: drop-shadow(0 0 7px rgba(232, 100, 180, .65)); }
-  24%  { transform: scale(1.07, .95) translateY(-9px) skewY(calc(var(--edge-dir) * 3.5deg)); }
-  36%  { transform: scale(.96, 1.05) translateY(-10px) skewY(calc(var(--edge-dir) * -3deg)); }
-  54%  { transform: scale(1.07, .94) translateY(2px) skewY(calc(var(--edge-dir) * 2.2deg)); filter: none; }
-  78%  { transform: scale(.99, 1.02) translateY(-2px) skewY(calc(var(--edge-dir) * -1deg)); }
-  100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 36px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); filter: none; }
+  14%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 18px))) translateY(-28px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 12deg))) scale(.92, 1.13); filter: drop-shadow(0 0 11px rgba(232, 100, 180, .85)); }
+  28%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-18px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 5deg))) scale(1.08, .94); }
+  42%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 15px))) translateY(-22px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))) scale(.96, 1.06); }
+  62%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.09, .91); filter: none; }
+  82%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))) scale(.99, 1.03); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+}
+@keyframes epCatPoofHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(-2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 2deg))); }
+  25%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))) scale(1.03, .98); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(-3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))); }
+  75%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 9px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))); }
 }
 @keyframes epCatPounce {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  20%      { transform: translateY(-9px) scale(1.06, 1.04) skewY(calc(var(--edge-dir) * -3deg)); }
-  40%      { transform: translateY(1px) scale(1.04, .95); }
-  62%      { transform: translateY(-11px) scale(1.08, 1.03) skewY(calc(var(--edge-dir) * -2.2deg)); }
-  82%      { transform: translateY(1px) scale(1.02, .97); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  24%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-20px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))) scale(1.06, 1.05); }
+  46%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))) scale(1.05, .94); }
+  70%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 18px))) translateY(-22px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.07, 1.04); }
 }
 @keyframes epCatTalk {
-  0%, 100% { transform: translateY(0) scale(1.02, 1) skewY(0deg); }
-  28%      { transform: translateY(-4px) scale(1.06, 1.01) skewY(calc(var(--edge-dir) * -2.2deg)); }
-  62%      { transform: translateY(1px) scale(1.03, .97) skewY(calc(var(--edge-dir) * 1.8deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  30%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 11px))) translateY(-9px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.04, 1.02); }
+  65%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 3px))) translateY(2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))) scale(1.03, .97); }
 }
 /* DeepSeek */
 @keyframes epWhaleWag {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -11px)) rotate(calc(var(--edge-dir) * -4.2deg)) scale(1.04, .99); }
-  25%      { transform: translateX(calc(var(--edge-dir) * -11px)) translateY(-4px) rotate(calc(var(--edge-dir) * 4.5deg)) scale(1.06, .98); }
-  50%      { transform: translateX(calc(var(--edge-dir) * -11px)) rotate(calc(var(--edge-dir) * -4.2deg)) scale(1.04, .99); }
-  75%      { transform: translateX(calc(var(--edge-dir) * -11px)) translateY(-4px) rotate(calc(var(--edge-dir) * 4.5deg)) scale(1.06, .98); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 7deg))) scale(1.03, .99); }
+  25%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.06, .97); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 7deg))) scale(1.03, .99); }
+  75%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.06, .97); }
 }
 @keyframes epWhalePout {
-  0%   { transform: scale(1, 1) translateY(0); }
-  18%  { transform: scale(1.11, .92) translateY(2px) skewY(calc(var(--edge-dir) * 3deg)); }
-  36%  { transform: scale(.96, 1.05) translateY(-6px) skewY(calc(var(--edge-dir) * -2.5deg)); }
-  52%  { transform: scale(1.09, .93) translateY(3px) skewY(calc(var(--edge-dir) * 2.5deg)); }
-  68%  { transform: scale(.97, 1.04) translateY(-5px) skewY(calc(var(--edge-dir) * -2deg)); }
-  84%  { transform: scale(1.05, .96) translateY(2px); }
-  100% { transform: scale(1, 1) translateY(0) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 36px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); }
+  18%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 15px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.12, .9); }
+  36%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-15px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(.95, 1.07); }
+  52%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.11, .9); }
+  68%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-13px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))) scale(.96, 1.06); }
+  84%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))) scale(1.06, .95); }
+  100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 2deg))) scale(1, 1); }
+}
+@keyframes epWhalePoutHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 2deg))) scale(1, 1); }
+  45%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))) scale(1.06, .95); }
 }
 @keyframes epWhaleSplash {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  28%      { transform: translateY(-12px) scale(1.08, 1.05) skewY(calc(var(--edge-dir) * -3.2deg)); }
-  55%      { transform: translateY(3px) scale(1.07, .93) skewY(calc(var(--edge-dir) * 2deg)); }
-  78%      { transform: translateY(-5px) scale(1.03, 1.02); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  28%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 18px))) translateY(-24px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.08, 1.06); }
+  58%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.09, .91); }
+  80%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))) scale(1.03, 1.03); }
 }
 @keyframes epWhaleTalk {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -7px)) rotate(calc(var(--edge-dir) * -1.8deg)); }
-  45%      { transform: translateX(calc(var(--edge-dir) * -7px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.6deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))); }
+  48%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))); }
 }
 /* Kimi */
 @keyframes epMusicWaltz {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(0) rotate(calc(var(--edge-dir) * -3.5deg)); }
-  33%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-6px) rotate(calc(var(--edge-dir) * 3.8deg)); }
-  66%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-2px) rotate(calc(var(--edge-dir) * -.8deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); }
+  33%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-14px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))); }
+  66%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 1deg))); }
 }
 @keyframes epStringTwang {
-  0%   { transform: translateX(0) skewY(0deg); }
-  10%  { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-7px) skewY(calc(var(--edge-dir) * -5deg)); }
-  22%  { transform: translateX(calc(var(--edge-dir) * -2px)) translateY(-3px) skewY(calc(var(--edge-dir) * 4.2deg)); }
-  36%  { transform: translateX(calc(var(--edge-dir) * -6px)) translateY(-2px) skewY(calc(var(--edge-dir) * -3.2deg)); }
-  52%  { transform: translateX(calc(var(--edge-dir) * -2px)) translateY(-1px) skewY(calc(var(--edge-dir) * 2.1deg)); }
-  68%  { transform: translateX(calc(var(--edge-dir) * -4px)) translateY(0) skewY(calc(var(--edge-dir) * -1.2deg)); }
-  84%  { transform: translateX(0) skewY(calc(var(--edge-dir) * .6deg)); }
-  100% { transform: translateX(0) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 34px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); }
+  12%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-18px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 12deg))); }
+  25%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 6px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); }
+  40%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))); }
+  56%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 2px))) translateY(-3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 5deg))); }
+  74%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
 }
 @keyframes epMusicEncore {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(0) rotate(calc(var(--edge-dir) * -2deg)); }
-  25%      { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-8px) rotate(calc(var(--edge-dir) * 3.2deg)); }
-  50%      { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(0) rotate(calc(var(--edge-dir) * -2.6deg)); }
-  75%      { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-7px) rotate(calc(var(--edge-dir) * 2.8deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 5deg))); }
+  25%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 15px))) translateY(-18px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))); }
+  75%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-15px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))); }
 }
 @keyframes epMusicTalk {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -7px)) rotate(calc(var(--edge-dir) * -2deg)); }
-  50%      { transform: translateX(calc(var(--edge-dir) * -7px)) translateY(-3px) rotate(calc(var(--edge-dir) * 2.2deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))); }
 }
 /* Qwen */
 @keyframes epLadyFan {
-  0%   { transform: translateX(0) scale(1, 1); }
-  24%  { transform: translateX(calc(var(--edge-dir) * -16px)) scale(.97, 1.01) skewY(calc(var(--edge-dir) * -1.5deg)); }
-  46%  { transform: translateX(calc(var(--edge-dir) * -14px)) scale(.98, 1.01); }
-  72%  { transform: translateX(0) translateY(4px) scale(1.04, .97) skewY(calc(var(--edge-dir) * 2.2deg)); }
-  100% { transform: translateX(0) translateY(0) scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 46px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); }
+  28%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 22px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))) scale(.98, 1.02); }
+  50%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 18px))) translateY(-3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))); }
+  78%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.05, .96); }
+  100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 2deg))) scale(1, 1); }
 }
 @keyframes epLadyFlutter {
-  0%   { transform: translateY(0) scale(1, 1); }
-  18%  { transform: translateX(calc(var(--edge-dir) * -8px)) translateY(-7px) scale(.96, 1.05); }
-  40%  { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-5px) scale(.97, 1.04); }
-  100% { transform: translateX(0) translateY(0) scale(1, 1); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 34px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); }
+  20%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 16px))) translateY(-16px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))) scale(.96, 1.07); }
+  46%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 12px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))) scale(.97, 1.05); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
 }
 @keyframes epLadyFlourish {
-  0%, 100% { transform: translateY(0) scale(1, 1); filter: none; }
-  42%      { transform: translateY(-6px) scale(1.05, 1.02) skewY(calc(var(--edge-dir) * -2deg)); filter: drop-shadow(0 0 6px rgba(217, 164, 65, .45)); }
-  72%      { transform: translateY(2px) scale(1.02, .98) skewY(calc(var(--edge-dir) * 1.4deg)); filter: none; }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); filter: none; }
+  42%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-14px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.06, 1.03); filter: drop-shadow(0 0 10px rgba(217, 164, 65, .65)); }
+  74%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))) scale(1.03, .97); filter: none; }
 }
 /* Grok */
 @keyframes epCockyLean {
-  0%   { transform: translateX(0) rotate(0deg); }
-  22%  { transform: translateX(calc(var(--edge-dir) * -13px)) rotate(calc(var(--edge-dir) * -4.2deg)) scale(1.02, 1); }
-  46%  { transform: translateX(calc(var(--edge-dir) * -13px)) rotate(calc(var(--edge-dir) * -4deg)) scale(1.02, 1); }
-  72%  { transform: translateX(calc(var(--edge-dir) * -9px)) rotate(calc(var(--edge-dir) * 3.8deg)) scale(1.06, .98); }
-  100% { transform: translateX(0) rotate(0deg) scale(1, 1); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 46px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 12deg))); }
+  26%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 18px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 9deg))) scale(1.02, 1); }
+  52%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 18px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 11deg))) scale(1.08, .96); }
+  78%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 6deg))) scale(1.04, .99); }
+  100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
 }
 @keyframes epSassySnap {
-  0%   { transform: scale(1, 1) skewY(0deg); }
-  14%  { transform: scale(1.11, .96) translateY(-4px) skewY(calc(var(--edge-dir) * -4deg)); }
-  32%  { transform: scale(1.05, 1.01) translateY(1px) skewY(calc(var(--edge-dir) * 2.8deg)); }
-  50%  { transform: scale(1.09, .97) translateY(-3px) skewY(calc(var(--edge-dir) * -3deg)); }
-  74%  { transform: scale(1.03, 1) translateY(0) skewY(calc(var(--edge-dir) * 1deg)); }
-  100% { transform: scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 38px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); }
+  16%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 20px))) translateY(-12px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 12deg))) scale(1.1, .94); }
+  34%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))) scale(1.03, 1.02); }
+  54%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 18px))) translateY(-9px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.09, .95); }
+  78%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))); }
+  100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))) scale(1, 1); }
+}
+@keyframes epSassyHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))); }
+  45%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 15px))) translateY(-6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))); }
 }
 @keyframes epDevilStrut {
-  0%, 100% { transform: translateX(calc(var(--edge-dir) * -10px)) rotate(calc(var(--edge-dir) * -3.2deg)); }
-  35%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(-5px) rotate(calc(var(--edge-dir) * 4deg)) scale(1.05, 1); }
-  70%      { transform: translateX(calc(var(--edge-dir) * -10px)) translateY(1px) rotate(calc(var(--edge-dir) * -2.2deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 6deg))); }
+  38%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-13px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.06, .98); }
+  72%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))); }
 }
 @keyframes epSassyTalk {
-  0%, 100% { transform: scale(1.02, 1) skewY(0deg); }
-  30%      { transform: scale(1.08, .98) translateY(-2px) skewY(calc(var(--edge-dir) * -2.5deg)); }
-  62%      { transform: scale(1.03, 1) skewY(calc(var(--edge-dir) * 1.5deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  34%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))); }
+  66%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 5px))) translateY(2px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))); }
 }
 /* GLM */
 @keyframes epFoxSly {
-  0%   { transform: translateX(0) scale(1, 1); }
-  28%  { transform: translateX(0) scale(1.06, .97) translateY(1px) skewY(calc(var(--edge-dir) * 2deg)); }
-  58%  { transform: translateX(0) scale(1.06, .97) translateY(1px) skewY(calc(var(--edge-dir) * 2deg)); }
-  76%  { transform: translateX(calc(var(--edge-dir) * -5px)) scale(1.02, 1.01) translateY(-2px) skewY(calc(var(--edge-dir) * -1.5deg)); }
-  100% { transform: translateX(0) scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 48px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); }
+  26%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.05, .97); }
+  56%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.05, .97); }
+  78%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 6px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.02, 1.02); }
+  100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 3deg))) scale(1, 1); }
 }
 @keyframes epFoxVanish {
-  0%   { transform: translateX(0) scale(1, 1); opacity: 1; }
-  16%  { transform: translateX(calc(var(--edge-dir) * -46px)) scale(.92, 1.04); opacity: .72; }
-  54%  { transform: translateX(calc(var(--edge-dir) * -44px)) scale(.92, 1.03); opacity: .72; }
-  84%  { transform: translateX(calc(var(--edge-dir) * -8px)) scale(1.03, .99) skewY(calc(var(--edge-dir) * -1.8deg)); opacity: 1; }
-  100% { transform: translateX(0) scale(1, 1) skewY(0deg); opacity: 1; }
+  0%   { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); opacity: 1; }
+  18%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 82px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 16deg))) scale(.9, 1.06); opacity: .42; }
+  52%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 80px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 14deg))) scale(.91, 1.04); opacity: .45; }
+  80%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))) scale(1.06, .97); opacity: 1; }
+  100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))) scale(1, 1); opacity: 1; }
+}
+@keyframes epFoxHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(0) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 4deg))); }
+  45%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))); }
+  75%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(-3px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 1deg))); }
 }
 @keyframes epFoxGleam {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  30%      { transform: translateY(-6px) scale(1.05, 1.02) skewY(calc(var(--edge-dir) * -2.4deg)); }
-  58%      { transform: translateY(-4px) scale(1.05, 1.01) skewY(calc(var(--edge-dir) * 1.6deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  32%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-15px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.06, 1.03); }
+  62%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 6px))) translateY(-9px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.04, 1); }
 }
 /* MiniMax */
 @keyframes epDirectorNod {
-  0%   { transform: translateY(0) scale(1, 1); }
-  16%  { transform: translateY(4px) scale(1.06, .95) skewY(calc(var(--edge-dir) * 3deg)); }
-  32%  { transform: translateY(-5px) scale(1.02, 1.03) skewY(calc(var(--edge-dir) * -1.5deg)); }
-  48%  { transform: translateY(4px) scale(1.06, .95) skewY(calc(var(--edge-dir) * 3deg)); }
-  66%  { transform: translateY(-6px) scale(1.05, 1.03) skewY(calc(var(--edge-dir) * -2deg)); }
-  100% { transform: translateY(0) scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 44px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 10deg))); }
+  20%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.07, .94); }
+  38%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 8px))) translateY(-14px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 2deg))) scale(1.02, 1.05); }
+  56%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 18px))) translateY(6px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 11deg))) scale(1.08, .93); }
+  76%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-14px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))) scale(1.05, 1.04); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
 }
 @keyframes epClapperSnap {
-  0%   { transform: translateY(0) scale(1, 1); }
-  13%  { transform: translateY(-13px) scale(.94, 1.09) skewY(calc(var(--edge-dir) * -4.2deg)); }
-  34%  { transform: translateY(-13px) scale(.94, 1.09) skewY(calc(var(--edge-dir) * -4.2deg)); }
-  54%  { transform: translateY(3px) scale(1.08, .93) skewY(calc(var(--edge-dir) * 2.8deg)); }
-  76%  { transform: translateY(-3px) scale(.99, 1.02) skewY(calc(var(--edge-dir) * -1.2deg)); }
-  100% { transform: translateY(0) scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 38px))) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))); }
+  15%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-26px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 11deg))) scale(.94, 1.11); }
+  38%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-26px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 11deg))) scale(.94, 1.11); }
+  58%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(7px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 5deg))) scale(1.1, .9); }
+  80%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 10px))) translateY(-8px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 5deg))) scale(.99, 1.03); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+}
+@keyframes epDirectorHold {
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  40%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 12px))) translateY(-10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))); }
 }
 @keyframes epActionBounce {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  25%      { transform: translateY(-11px) scale(1.08, 1.04) skewY(calc(var(--edge-dir) * -3deg)); }
-  50%      { transform: translateY(2px) scale(1.05, .94) skewY(calc(var(--edge-dir) * 1.8deg)); }
-  75%      { transform: translateY(-8px) scale(1.06, 1.03) skewY(calc(var(--edge-dir) * -2deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  26%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-22px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))) scale(1.08, 1.05); }
+  52%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.07, .92); }
+  76%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-16px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 7deg))) scale(1.06, 1.04); }
 }
 /* Doubao */
 @keyframes epMascotBounce {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  18%      { transform: translateY(-8px) scale(1.05, 1.04) skewY(calc(var(--edge-dir) * -2.6deg)); }
-  34%      { transform: translateY(2px) scale(1.07, .93) skewY(calc(var(--edge-dir) * 2deg)); }
-  54%      { transform: translateY(-10px) scale(1.06, 1.04) skewY(calc(var(--edge-dir) * -2.2deg)); }
-  72%      { transform: translateY(2px) scale(1.06, .94) skewY(calc(var(--edge-dir) * 1.8deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  20%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 14px))) translateY(-18px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.05, 1.06); }
+  38%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.09, .91); }
+  58%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-22px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 9deg))) scale(1.07, 1.05); }
+  78%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 4px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 3deg))) scale(1.07, .93); }
 }
 @keyframes epMascotDuck {
-  0%   { transform: translateX(0) translateY(0) scale(1, 1); }
-  18%  { transform: translateX(calc(var(--edge-dir) * -36px)) translateY(4px) scale(.95, .95); }
-  34%  { transform: translateX(calc(var(--edge-dir) * -32px)) translateY(2px) scale(.97, .97) skewY(calc(var(--edge-dir) * 2deg)); }
-  50%  { transform: translateX(calc(var(--edge-dir) * -36px)) translateY(4px) scale(.95, .95) skewY(calc(var(--edge-dir) * -2deg)); }
-  78%  { transform: translateX(0) translateY(-6px) scale(1.06, 1.03) skewY(calc(var(--edge-dir) * -2deg)); }
-  100% { transform: translateX(0) translateY(0) scale(1, 1) skewY(0deg); }
+  0%   { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))); }
+  18%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 70px))) translateY(10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 14deg))) scale(.94, .94); }
+  35%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 62px))) translateY(4px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 8deg))) scale(.97, .98); }
+  52%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) - 70px))) translateY(10px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 16deg))) scale(.94, .94); }
+  80%  { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-16px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.07, 1.04); }
+  100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
 }
 @keyframes epMascotCheer {
-  0%, 100% { transform: translateY(0) scale(1, 1); }
-  24%      { transform: translateY(-11px) scale(1.08, 1.05) skewY(calc(var(--edge-dir) * -3deg)); }
-  48%      { transform: translateY(2px) scale(1.06, .93) skewY(calc(var(--edge-dir) * 2deg)); }
-  72%      { transform: translateY(-9px) scale(1.07, 1.04) skewY(calc(var(--edge-dir) * -2.4deg)); }
+  0%, 100% { transform: translateX(calc(var(--edge-dir) * var(--ep-bx, 0px))) translateY(0) rotate(calc(var(--edge-dir) * var(--ep-br, 0deg))) scale(1, 1); }
+  25%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 16px))) translateY(-22px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 10deg))) scale(1.08, 1.06); }
+  50%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 2px))) translateY(5px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) - 4deg))) scale(1.08, .91); }
+  75%      { transform: translateX(calc(var(--edge-dir) * (var(--ep-bx, 0px) + 15px))) translateY(-18px) rotate(calc(var(--edge-dir) * (var(--ep-br, 0deg) + 8deg))) scale(1.07, 1.05); }
 }
 /* 贴边专属气泡：按左右边缘靠边对齐、带指向探头脑袋的小尾巴、从边缘弹簧弹出且保持鼠标穿透 */
 html.tucked.edge-bubble #bubble {
@@ -528,28 +586,66 @@ html.tucked.edge-bubble #bubble.edge-kind-love::after  { border-color: rgba(255,
   55%  { opacity: 1; transform: translate(calc(var(--edge-dir) * 3px), -4px) scale(1.06) rotate(calc(var(--edge-dir) * 2deg)); }
   100% { opacity: 1; transform: translate(0, 0) scale(1) rotate(0deg); }
 }
-/* 边缘轻特效层：平时为空零开销，互动瞬间在探头附近飘角色专属粒子 */
-#edgeFx { position: absolute; top: 22%; width: 96px; height: 84px; pointer-events: none; z-index: 4; overflow: visible; }
+/* 边缘道具与微特效层：平时为空零开销，互动瞬间在探头内侧弹出手绘风 SVG 角色道具 + 飘动粒子 */
+#edgeFx { position: absolute; top: 20%; width: 108px; height: 108px; pointer-events: none; z-index: 4; overflow: visible; }
 html:not(.tucked) #edgeFx { display: none; }
-html.tucked-left #edgeFx { left: 16px; }
-html.tucked-right #edgeFx { right: 16px; }
+html.tucked-art.tucked-left.edge-pose #edgeFx        { left: 96px; }
+html.tucked-art.tucked-right.edge-pose #edgeFx       { right: 96px; }
+html.tucked-art.tucked-left:not(.edge-pose) #edgeFx  { left: 74px; }
+html.tucked-art.tucked-right:not(.edge-pose) #edgeFx { right: 74px; }
+html.tucked:not(.tucked-art).tucked-left #edgeFx     { right: 6px; }
+html.tucked:not(.tucked-art).tucked-right #edgeFx    { left: 6px; }
+#edgeFx .efx-wrap { position: absolute; inset: 0; pointer-events: none; }
+#edgeFx .efx-svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 2px 4px rgba(74, 36, 24, .18)); animation: esvgIn .32s cubic-bezier(.2, 1.45, .45, 1) both; }
+#edgeFx .efx-svg [class^="esvg-"] { transform-box: fill-box; transform-origin: center; }
+#edgeFx .efx-svg .esvg-bob   { animation: esvgBob 1.3s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-sway  { animation: esvgSway 1.55s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-pulse { animation: esvgPulse 1.1s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-spin  { animation: esvgSpin 4.5s linear infinite; }
+#edgeFx .efx-svg .esvg-wave  { animation: esvgWave 1.05s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-jolt  { animation: esvgJolt .38s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-throb { animation: esvgThrob .62s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-glint { animation: esvgGlint 1.15s ease-out infinite; }
+#edgeFx .efx-svg .esvg-fan   { transform-origin: 50% 100%; animation: esvgFan 1.4s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-swing { transform-origin: 50% 0%; animation: esvgSwing 1.25s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-pop   { animation: esvgPop 1.25s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-blink { animation: esvgBlink .9s steps(2, start) infinite; }
+#edgeFx .efx-svg .esvg-clap  { animation: esvgBob 1.3s ease-in-out infinite; }
+#edgeFx .efx-svg .esvg-clap-top { transform-origin: 0% 100%; animation: esvgClapTop 1.2s cubic-bezier(.2, 1.3, .4, 1) infinite; }
+@keyframes esvgIn      { 0% { opacity: 0; transform: scale(.35) translateY(14px); } 65% { opacity: 1; transform: scale(1.1) translateY(-3px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes esvgBob     { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes esvgSway    { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(7deg); } }
+@keyframes esvgPulse   { 0%, 100% { transform: scale(.92); } 50% { transform: scale(1.14); } }
+@keyframes esvgSpin    { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes esvgWave    { 0%, 100% { transform: translateX(0) scale(.95); opacity: .75; } 50% { transform: translateX(calc(var(--edge-dir) * 5px)) scale(1.1); opacity: 1; } }
+@keyframes esvgJolt    { 0%, 100% { transform: translate(0, 0) rotate(0deg); } 25% { transform: translate(-3px, -4px) rotate(-6deg); } 75% { transform: translate(3px, 2px) rotate(6deg); } }
+@keyframes esvgThrob   { 0%, 100% { transform: scale(.88) rotate(-4deg); } 50% { transform: scale(1.18) rotate(5deg); } }
+@keyframes esvgGlint   { 0% { transform: scale(.65) rotate(-18deg); opacity: .45; } 35% { transform: scale(1.18) rotate(8deg); opacity: 1; } 100% { transform: scale(.85) rotate(24deg); opacity: .65; } }
+@keyframes esvgFan     { 0%, 100% { transform: rotate(-9deg) scale(.96); } 50% { transform: rotate(9deg) scale(1.05); } }
+@keyframes esvgSwing   { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+@keyframes esvgPop     { 0%, 100% { transform: scale(.94) translateY(0); } 40% { transform: scale(1.12) translateY(-6px); } }
+@keyframes esvgBlink   { 0%, 100% { opacity: 1; } 50% { opacity: .2; } }
+@keyframes esvgClapTop { 0%, 24% { transform: rotate(-28deg); } 36%, 82% { transform: rotate(0deg); } 100% { transform: rotate(-24deg); } }
 #edgeFx .efx {
-  position: absolute; top: 34px; font-weight: 700; line-height: 1; opacity: 0; user-select: none;
-  color: var(--ec, #f07b9a); font-size: var(--es, 15px);
-  text-shadow: 0 1px 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.8);
-  animation: edgeFxFloat var(--dur, 1.35s) ease-out var(--d, 0ms) forwards;
+  position: absolute; top: 38px; font-weight: 700; line-height: 1; opacity: 0; user-select: none;
+  color: var(--ec, #f07b9a); font-size: var(--es, 16px);
+  text-shadow: 0 1px 3px rgba(255,255,255,.95), 0 0 6px rgba(255,255,255,.85);
+  animation: edgeFxFloat var(--dur, 1.45s) ease-out var(--d, 0ms) forwards;
 }
-html.tucked-left #edgeFx .efx { left: 12px; }
-html.tucked-right #edgeFx .efx { right: 12px; }
+html.tucked-left #edgeFx .efx { left: 16px; }
+html.tucked-right #edgeFx .efx { right: 16px; }
 @keyframes edgeFxFloat {
   0%   { opacity: 0; transform: translate(var(--sx, 0px), var(--sy, 0px)) scale(.45); }
-  22%  { opacity: 1; transform: translate(calc((var(--sx, 0px) + var(--dx, 0px)) * .45), calc((var(--sy, 0px) + var(--dy, 0px)) * .45)) scale(1.12); }
+  22%  { opacity: 1; transform: translate(calc((var(--sx, 0px) + var(--dx, 0px)) * .45), calc((var(--sy, 0px) + var(--dy, 0px)) * .45)) scale(1.16); }
   100% { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 0px)) scale(.82); }
 }
 @media (prefers-reduced-motion: reduce) {
   html.tucked.edge-interact #body,
+  html.tucked.edge-hover #body,
   html.tucked.edge-bubble #bubble.edge-pop,
-  #edgeFx .efx { animation: none !important; }
+  #edgeFx .efx,
+  #edgeFx .efx-svg,
+  #edgeFx .efx-svg * { animation: none !important; }
 }
 #fx.hide { opacity: 0; }
 #fx svg { width: 100%; height: 100%; overflow: visible; }
@@ -815,37 +911,46 @@ function characterTucked(ch) {
   const p = companionsState?.pets.find(x => x.character === ch)
   return !!(p && tuckedCompanions.has(p.id))
 }
-function spawnEdgeFx(specs) {
+function spawnEdgeFx(specs, svgMarkup) {
   const box = $('edgeFx')
   if (!box) return
   clearTimeout(edgeInteract?.fxTimer)
   box.replaceChildren()
-  if (pageHidden || !Array.isArray(specs) || !specs.length) return
+  if (pageHidden) return
+  if (svgMarkup) {
+    const wrap = document.createElement('div')
+    wrap.className = 'efx-wrap'
+    wrap.innerHTML = svgMarkup
+    box.appendChild(wrap)
+  }
+  if (!Array.isArray(specs) || !specs.length) return
   const dir = tucked === 'right' ? -1 : 1
-  let maxEnd = 1500
+  let maxEnd = 1550
+  const glyphs = []
   for (const s of specs) {
     const el = document.createElement('span')
     el.className = 'efx'
     el.textContent = s.t
     el.style.setProperty('--ec', s.c || '#f07b9a')
-    el.style.setProperty('--es', (s.s || 15) + 'px')
+    el.style.setProperty('--es', (s.s || 16) + 'px')
     el.style.setProperty('--sx', ((s.x || 0) * dir) + 'px')
     el.style.setProperty('--sy', (s.y || 0) + 'px')
-    el.style.setProperty('--dx', ((s.dx || 24) * dir) + 'px')
-    el.style.setProperty('--dy', (s.dy || -34) + 'px')
+    el.style.setProperty('--dx', ((s.dx || 28) * dir) + 'px')
+    el.style.setProperty('--dy', (s.dy || -42) + 'px')
     el.style.setProperty('--d', (s.d || 0) + 'ms')
     if (s.dur) el.style.setProperty('--dur', s.dur + 'ms')
-    maxEnd = Math.max(maxEnd, (s.d || 0) + (s.dur || 1350) + 150)
+    maxEnd = Math.max(maxEnd, (s.d || 0) + (s.dur || 1450) + 150)
     box.appendChild(el)
+    glyphs.push(el)
   }
-  if (edgeInteract) edgeInteract.fxTimer = setTimeout(() => { $('edgeFx')?.replaceChildren() }, maxEnd)
+  if (edgeInteract) edgeInteract.fxTimer = setTimeout(() => { for (const el of glyphs) el.remove() }, maxEnd)
 }
 function clearEdgeInteract(clearBubble = false) {
   const prev = edgeInteract
   edgeInteract = null
   if (prev) { clearTimeout(prev.timer); clearTimeout(prev.fxTimer) }
   const cl = document.documentElement.classList
-  cl.remove('edge-interact', 'edge-bubble')
+  cl.remove('edge-interact', 'edge-bubble', 'edge-pose')
   const body = $('body'), bubble = $('bubble'), fxBox = $('edgeFx')
   if (body) body.classList.remove(...EDGE_BODY_CLS)
   if (bubble) bubble.classList.remove(...EDGE_BUBBLE_CLS)
@@ -853,17 +958,23 @@ function clearEdgeInteract(clearBubble = false) {
   if (clearBubble && prev?.line && bubbleSays(prev.line)) say('')
   if (tucked) setPose(`edge_${tucked}${tuckedPeek ? '_peek' : ''}`)
 }
-function playEdgeInteract(kind, line, ms) {
+function playEdgeInteract(kind, line, ms, preferredPose = null) {
   if (!tucked || !edgeDockInteract || egg || farewellLine !== null || updatingNow) return false
   const dur = Math.max(1200, Number(ms) || 4000)
   const prev = edgeInteract
   if (prev) { clearTimeout(prev.timer); clearTimeout(prev.fxTimer) }
-  const spec = globalThis.EdgePersonas ? EdgePersonas.resolve(charId, kind) : { motion: 'edge-' + kind, bubble: 'edge-bub-spring', fx: [] }
-  edgeInteract = { kind, motion: spec.motion, line: typeof line === 'string' ? line : '', timer: null, fxTimer: null }
+  const spec = globalThis.EdgePersonas
+    ? EdgePersonas.resolve(charId, kind)
+    : { motion: 'edge-' + kind, bubble: 'edge-bub-spring', poses: [kind === 'poke' ? 'surprised' : kind === 'love' ? 'happy' : 'pat'], fx: [], svg: '' }
+  const candidates = [...(preferredPose ? [preferredPose] : []), ...(spec.poses || [])]
+  const exprPose = candidates.find(p => p && hasPose(p)) || null
+  const usePose = exprPose || `edge_${tucked}_peek`
+  edgeInteract = { kind, motion: spec.motion, pose: usePose, expr: !!exprPose, line: typeof line === 'string' ? line : '', timer: null, fxTimer: null }
   const cl = document.documentElement.classList
   cl.add('edge-interact')
+  cl.toggle('edge-pose', !!exprPose)
   cl.toggle('edge-bubble', !!edgeInteract.line)
-  setPose(`edge_${tucked}_peek`)
+  setPose(usePose)
   const body = $('body')
   body.classList.remove(...EDGE_BODY_CLS)
   void body.offsetWidth
@@ -877,7 +988,7 @@ function playEdgeInteract(kind, line, ms) {
   } else {
     say('')
   }
-  spawnEdgeFx(spec.fx)
+  spawnEdgeFx(spec.fx, spec.svg)
   const cur = edgeInteract
   cur.timer = setTimeout(() => { if (edgeInteract === cur) clearEdgeInteract(true) }, dur)
   return true
@@ -989,7 +1100,7 @@ function setFx(p, instant, as) {
 }
 function setPose(p, instant) {
   if (p === 'sleeping' && (neverSleep || festive)) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
-  if (tucked) p = `edge_${tucked}${tuckedPeek || edgeInteract ? '_peek' : ''}`   // 缩在边上：平时扒着，悬停或边缘互动时原地探头
+  if (tucked) p = edgeInteract?.pose || `edge_${tucked}${tuckedPeek ? '_peek' : ''}`   // 缩在边上：平时扒着，悬停探头，边缘互动时斜探出真实表现立绘
   if (p === pose) return
   const from = pose
   const shown = lookOf(p, mods?.presentation(p,from)), dressed = shown !== p && shown === festiveLook(p)
@@ -2015,7 +2126,7 @@ function setTucked(side, peek = false) {
   // 演彩蛋时被拖到边上：彩蛋直接收场、换回原角色再缩进去——彩蛋角色没有贴边立绘，缩着又演不了下一步，
   // 会一直停在那张图上直到超时；外壳这时量到的切口也是彩蛋的，记在原角色名下，之后贴边位置一直偏
   if (side && egg) quitEggNow()
-  const was = tucked, edge = side || was
+  const was = tucked, wasPeek = tuckedPeek, edge = side || was
   const sameSide = !!side && side === was
   preloadEdges()
   const before = shownRect()
@@ -2027,13 +2138,23 @@ function setTucked(side, peek = false) {
   applyFxRate()
   cl.toggle('tucked-left', side === 'left'); cl.toggle('tucked-right', side === 'right')
   cl.toggle('tucked-art', !!side && !!char()?.poses?.[`edge_${side}`])
+  cl.toggle('edge-hover', !!side && tuckedPeek)
   if (side) {
     if (!sameSide || !edgeInteract) {
       clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
       say('')
       setPose(`edge_${side}${tuckedPeek ? '_peek' : ''}`, true)
+      const body = $('body')
+      if (sameSide && tuckedPeek && !wasPeek) {
+        body.classList.remove('edge-hover-go')
+        void body.offsetWidth
+        body.classList.add('edge-hover-go')
+      } else if (!tuckedPeek) {
+        body.classList.remove('edge-hover-go')
+      }
     }
   } else if (was) {
+    $('body').classList.remove('edge-hover-go')
     clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
     pose = null; show(restPose(), true)
   }
@@ -2087,7 +2208,8 @@ let preloaded = null
 function preloadEdges() {
   if (preloaded === charId) return
   preloaded = charId
-  const poses = ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired']
+  const extra = globalThis.EdgePersonas ? EdgePersonas.preloadPoses(charId) : ['pat', 'surprised', 'happy']
+  const poses = ['edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'idle', 'tired', ...extra]
   preloadSprites(poses.flatMap(p => framesFor(p)).filter(url => url !== currentUrl))
 }
 // 正在显示的立绘实际画出来的范围（object-fit: contain，按 object-position 对齐）
@@ -2099,6 +2221,9 @@ function shownRect() {   // 画布坐标
   return { left: r.left + (r.width - w) * (isNaN(px) ? 0.5 : px), top: r.top + r.height - h, width: w, height: h }
 }
 function dockCut(side) {
+  if (edgeInteract && char()?.poses?.[`edge_${side}`]) {
+    return side === 'left' ? 0 : Math.round($('stage').offsetWidth || 250)
+  }
   const b = shownRect()
   if (!b) return null
   if (!char()?.poses?.[`edge_${side}`]) return Math.round(b.left + b.width / 2)
@@ -3518,7 +3643,8 @@ function chat(line, look, fx, ms) {
     const kind = (fx === 'hearts' || look === 'friend_up' || look === 'happy' || look === 'proud') ? 'love'
       : (look === 'surprised' || look === 'oops' || look === 'pout') ? 'poke'
       : 'talk'
-    playEdgeInteract(kind, line, CHAT_MS)
+    const pref = (typeof look === 'string' && look !== 'friend_up' && hasPose(look)) ? look : null
+    playEdgeInteract(kind, line, CHAT_MS, pref)
     return
   }
   if (typeof look === 'string' && MOTION[look]) {
@@ -3671,7 +3797,7 @@ function petClick(kind) {
     const lines = linesOf(reaction) || linesOf(edgeKind === 'poke' ? 'surprised' : 'pat')
     const line = lines ? pick(lines) : ''
     const ms = mods?.timing(reaction, TRANSIENT[reaction] || 4000) ?? (TRANSIENT[reaction] || 4000)
-    playEdgeInteract(edgeKind, line, ms)
+    playEdgeInteract(edgeKind, line, ms, edgeKind === 'poke' && reaction !== 'surprised' ? reaction : null)
     return
   }
   if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦',{forPose:true}); return }

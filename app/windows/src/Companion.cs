@@ -540,7 +540,10 @@ namespace CrossPet
         {
             var side = dock;
             if (side == null || hwnd == IntPtr.Zero || closed) return;
-            Host.ClearHitRects(); lastHitRects = null;
+            // 已经在贴边态只切换悬停探头时不清空 hitRects，避免刚悬停点击摸头被鼠标穿透吃掉
+            bool hoverOnly = dockTucked && !dockOut;
+            if (!hoverOnly) { Host.ClearHitRects(); lastHitRects = null; }
+            else { lastHitRects = null; Pet.After(180, () => { lastHitRects = null; _ = UpdateHitRects(); }); }
             Pet.After(500, () => { lastHitRects = null; _ = UpdateHitRects(); });
             Native.GetWindowRect(hwnd, out var r);
             int w = r.Right - r.Left, h = r.Bottom - r.Top;

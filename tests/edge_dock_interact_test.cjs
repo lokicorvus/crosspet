@@ -48,14 +48,17 @@ const cases = [
 
     p.run("handleClick('pat')")
     assert.ok(!p.msgs().some(m => m && m.dockHold), '不应再发 dockHold 拉出窗口')
-    assert.equal(p.state().pose, 'edge_right_peek', '应保持在贴边探头姿态')
+    assert.equal(p.state().pose, 'pat', '有表现立绘时应原地斜探切换为真实摸头立绘')
     assert.ok(p.run("document.documentElement.classList.contains('tucked')"), '应仍处于贴边状态')
     assert.ok(p.run("document.documentElement.classList.contains('edge-interact')"), '应开启 edge-interact')
+    assert.ok(p.run("document.documentElement.classList.contains('edge-pose')"), '应开启 edge-pose 斜探定位')
     assert.ok(p.run("document.documentElement.classList.contains('edge-bubble')"), '应显示边缘气泡')
     assert.ok(p.run("$('body').classList.contains('ep-shy-nuzzle')"), 'Claude 身体应挂上专属 ep-shy-nuzzle 害羞微蹭动画')
     assert.ok(p.run("$('bubble').classList.contains('edge-kind-pat') && $('bubble').classList.contains('edge-bub-soft') && $('bubble').classList.contains('edge-pop')"), 'Claude 气泡应带柔滑弹出样式')
     assert.equal(p.state().bubble, '摸摸头好开心', '应直接显示摸头台词')
+    assert.ok(p.run("$('edgeFx').children.some(c => c.className === 'efx-wrap' && c.innerHTML.includes('<svg'))"), '应渲染角色专属手绘 SVG 道具')
     assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '✿')"), 'Claude 摸头应生成专属雏菊粒子')
+    assert.equal(p.run("dockCut('right')"), 250, '边缘斜探期间 dockCut 必须保持窗口切口不变，不带偏窗口定位')
 
     // 0.3s 后鼠标移开导致外壳发 setTucked('right', false)：不得打断正在播的摸头气泡和动画
     await p.advance(300)
@@ -67,6 +70,7 @@ const cases = [
     await p.advance(4000)
     assert.equal(p.state().bubble, '', '结束后应清空边缘气泡')
     assert.ok(!p.run("document.documentElement.classList.contains('edge-interact')"))
+    assert.ok(!p.run("document.documentElement.classList.contains('edge-pose')"))
     assert.ok(!p.run("document.documentElement.classList.contains('edge-bubble')"))
     assert.equal(p.run("$('edgeFx').children.length"), 0, '结束后应清空边缘微特效')
     assert.equal(p.state().pose, 'edge_right', '鼠标不在身上时应退回半探头 edge_right')
@@ -102,6 +106,8 @@ const cases = [
     await p.advance(500)
     p.run("setTucked('right', false)")
     p.run("handleClick('pat')")
+    assert.equal(p.state().pose, 'edge_right_peek', '极简角色没有 pat 立绘时应优雅退回 edge_*_peek')
+    assert.ok(!p.run("document.documentElement.classList.contains('edge-pose')"))
     assert.ok(p.run("$('body').classList.contains('ep-cat-purr')"), 'Gemini 摸头应演 ep-cat-purr')
     assert.ok(p.run("$('edgeFx').children.some(c => c.textContent === '✦')"), 'Gemini 应飘四角星')
     p.run("handleClick('poke')")
@@ -118,6 +124,9 @@ const cases = [
 
     p.run("setCharacter('custompet', true)")
     await p.advance(500)
+    p.run("setTucked('right', true)")
+    assert.ok(p.run("document.documentElement.classList.contains('edge-hover')"), '贴边悬停应开启 edge-hover 动效')
+    assert.ok(p.run("$('body').classList.contains('edge-hover-go')"), '首次探头应触发弹簧入场动画')
     p.run("handleClick('pat')")
     assert.ok(p.run("$('body').classList.contains('edge-pat')"), '自定义角色应平滑退回默认 edge-pat')
   }],
@@ -257,7 +266,8 @@ const cases = [
     p.run("handleClick('poke')")
     assert.ok(p.msgs().some(m => m.poked === true), '应上报 poked 给主桌宠记账')
     assert.ok(!p.msgs().some(m => m && m.dockHold), '不应发 dockHold 拉窗')
-    assert.equal(p.state().pose, 'edge_left_peek')
+    assert.equal(p.state().pose, 'surprised', 'GPT 无 annoyed 时应顺着候选链切到 surprised 表现立绘')
+    assert.ok(p.run("document.documentElement.classList.contains('edge-pose')"))
     assert.ok(p.run("$('body').classList.contains('ep-dragon-glare')"), 'GPT 被戳应演高冷白龙 ep-dragon-glare')
     assert.equal(p.state().bubble, '干嘛戳我')
 

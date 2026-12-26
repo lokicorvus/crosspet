@@ -176,7 +176,10 @@ namespace CrossPet
         {
             var side = dock;
             if (side == null || hwnd == IntPtr.Zero) return;
-            Host?.ClearHitRects(); lastHitRects = null;   // 换了样子，可点区域重新量（旧的范围会让她误以为鼠标在身上，来回闪）
+            // 已经在贴边态只切换悬停探头时不要清空 hitRects（清空会短暂把窗口切回鼠标穿透，刚悬停就点摸头会被吃掉）
+            bool hoverOnly = dockTucked && !dockOut;
+            if (!hoverOnly) { Host?.ClearHitRects(); lastHitRects = null; }   // 桌面↔贴边切换时清旧区域防误触闪动
+            else { lastHitRects = null; After(180, () => { lastHitRects = null; _ = UpdateHitRects(); }); }
             After(500, () => { lastHitRects = null; _ = UpdateHitRects(); });   // 新图换好后再量一次
             Native.GetWindowRect(hwnd, out var r);
             int w = r.Right - r.Left, h = r.Bottom - r.Top;
