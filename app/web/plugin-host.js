@@ -153,6 +153,7 @@ function createPluginHost() {
     if (p?.active && op==='config') core.configure(p,msg.key,msg.value)
     if (p?.active && op==='reset') core.reset(p)
     if (p?.active && op==='preview') request('dev.preview',{id:msg.key},p)
+    if (p?.active && op==='panel') panels.request(p,'panel.open',{id:msg.panel})
     view(true)
   }
   function detach(p) {

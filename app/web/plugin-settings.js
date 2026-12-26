@@ -70,11 +70,12 @@ function setUserPlugins(text) {
       input.applyField(f,row.config[f.id])
     }
     const buttons=active?row.scenarios.map(key=>({key:'preview:'+key,label:'预览 · '+key,op:'preview',scenario:key})):[]
+    if (active) for (const pn of row.panels||[]) buttons.push({key:'panel:'+pn.id,label:'打开 · '+pn.label,op:'panel',panel:pn.id})
     if (active && Object.keys(row.config).length) buttons.unshift({key:'reset',label:'恢复插件默认设置',op:'reset'})
     if (changed) buttons.unshift({key:'drop',label:'停用',op:'toggle',enabled:false})
     else if (enabled && row.status!=='missing') buttons.unshift(row.dev?{key:'dev-off',label:'改回每次确认',op:'dev',enabled:false}:
       {key:'dev-on',label:'开发中，自动重载',op:'dev',enabled:true})
-    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id,key:b.scenario,...('enabled' in b?{enabled:b.enabled}:{instance:row.instance})})),()=>{})
+    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id:row.id,key:b.scenario,panel:b.panel,...('enabled' in b?{enabled:b.enabled}:{instance:row.instance})})),()=>{})
     part.details.hidden=!active || !row.rules.length
     setText(part.rules,active?row.rules.join(' · '):'')
     if (active) setText(part.hits,row.trace.map(t=>t.point+' → '+t.fields.join(', ')).join(' · '))
@@ -92,12 +93,16 @@ function setUserPlugins(text) {
 function pluginFieldControl(f,value,commit) {
   const input=document.createElement(f.type==='select'?'select':'input')
   input.dataset.pluginField=f.id
-  const toggle=f.type==='boolean', numeric=f.type==='integer'||f.type==='number'
+  const toggle=f.type==='boolean', range=f.type==='range',
+    numeric=f.type==='integer'||f.type==='number'||range
   if (toggle) input.type='checkbox'
+  else if (range) input.type='range'
   else if (numeric) input.type='number'
   else if (f.type==='text') { input.type='text'; input.maxLength=300 }
   let stored=value, composing=false, dirty=false, options='', conflict=false
-  const write=v=>{ if(toggle) input.checked=v; else input.value=v }
+  const val=range?document.createElement('span'):null
+  if (val) val.className='val'
+  const write=v=>{ if(toggle) input.checked=v; else input.value=v; if(val) val.textContent=v+(f.suffix||'') }
   const warn=on=>{
     conflict=on
     if (!input.parentNode) return
@@ -147,8 +152,26 @@ function pluginFieldControl(f,value,commit) {
   }
   input.oncompositionstart=()=>{composing=true}
   input.oncompositionend=()=>{composing=false;dirty=true}
-  input.oninput=()=>{dirty=true}
+  input.oninput=()=>{dirty=true; if(val) val.textContent=input.value+(f.suffix||'')}
   input.onchange=submit
   input.applyField(f,value)
-  return input
+  if (toggle) {
+    // 与设置页外观开关同款（ui-base.css .switch）
+    const sw=document.createElement('label')
+    sw.className='switch'
+    sw.append(input,document.createElement('span'))
+    sw.applyField=input.applyField
+    return sw
+  }
+  if (!range) return input
+  // 与设置页人物大小拉条同款：滑条 + 当前值 + 还原，紧凑靠右
+  const wrap=document.createElement('div')
+  wrap.className='ctl plugin-range'
+  const reset=document.createElement('button')
+  reset.type='button'
+  reset.textContent='还原'
+  reset.onclick=()=>{ if (f.default!==stored) commit(f.default) }
+  wrap.append(input,val,reset)
+  wrap.applyField=input.applyField
+  return wrap
 }

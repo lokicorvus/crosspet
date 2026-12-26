@@ -100,10 +100,20 @@ class PluginPanels:
             return
         group = gtk.MenuItem(label="插件")
         children = gtk.Menu()
-        for key, label in self.entries:
+        submenus: dict[str, Any] = {}
+        for key, label, g in self.entries:
             entry = gtk.MenuItem(label=label)
             entry.connect("activate", lambda _, k=key: self.send(op="menu", key=k))
-            children.append(entry)
+            if not g:
+                children.append(entry)
+                continue
+            if g not in submenus:
+                sub = gtk.Menu()
+                holder = gtk.MenuItem(label=g)
+                holder.set_submenu(sub)
+                children.append(holder)
+                submenus[g] = sub
+            submenus[g].append(entry)
         group.set_submenu(children)
         menu.append(group)
 
@@ -112,8 +122,9 @@ class PluginPanels:
         if op == "menu":
             entries = msg.get("entries")
             if isinstance(entries, list):
-                self.entries = [(e["key"], e["label"]) for e in entries if isinstance(e, dict)
-                                and isinstance(e.get("key"), str) and isinstance(e.get("label"), str)]
+                self.entries = [(e["key"], e["label"], e.get("group") or "") for e in entries
+                    if isinstance(e, dict)
+                    and isinstance(e.get("key"), str) and isinstance(e.get("label"), str)]
                 self.app.tray.refresh_menu()
             return
         token = msg.get("token")

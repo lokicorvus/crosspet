@@ -71,6 +71,14 @@ globalThis.PluginPets=(()=>{
     let msg
     try { msg=typeof body==='string'?JSON.parse(body):body } catch { return }
     if (!msg || typeof msg!=='object') return
+    // 伴宠气泡桥接，防止插件无法获取伴宠气泡状态
+    if (msg.bubble) {
+      const p=peers.get(id)
+      if (p && same(p.state,msg.bubble.target))
+        mods?.emit('pet.bubbleShown',{text:msg.bubble.text,pose:msg.bubble.pose,
+          target:p.state,character:p.state.character})
+      return
+    }
     if (Object.hasOwn(msg,'state')) {
       if (msg.state?.role==='companion' && matches(id,msg.state)) {
         const old=peers.get(id)
@@ -267,6 +275,8 @@ globalThis.PluginPets=(()=>{
   }
   return {target,valid,list,actor,changed,request,detach,receive,command,check,update,badges,hit,visibility,
     interaction(kind){ if (ready()) report({kind,target:target()}) },
+    // 伴宠气泡
+    bubble(text,pose){ if (role==='companion' && ready() && text) report({bubble:{text,pose,target:target()}}) },
     read:t=>!t || same(t,target())?state():peer(t)?.state||null}
 })()
 function pluginPeerMessage(id,body) { PluginPets.receive(id,body) }
