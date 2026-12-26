@@ -70,11 +70,12 @@ function setUserPlugins(text) {
       input.applyField(f,row.config[f.id])
     }
     const buttons=active?row.scenarios.map(key=>({key:'preview:'+key,label:'预览 · '+key,op:'preview',scenario:key})):[]
+    if (active) for (const pn of row.panels||[]) buttons.push({key:'panel:'+pn.id,label:'打开 · '+pn.label,op:'panel',panel:pn.id})
     if (active && Object.keys(row.config).length) buttons.unshift({key:'reset',label:'恢复插件默认设置',op:'reset'})
     if (changed) buttons.unshift({key:'drop',label:'停用',op:'toggle',enabled:false})
     else if (enabled && row.status!=='missing') buttons.unshift(row.dev?{key:'dev-off',label:'改回每次确认',op:'dev',enabled:false}:
       {key:'dev-on',label:'开发中，自动重载',op:'dev',enabled:true})
-    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id,key:b.scenario,...('enabled' in b?{enabled:b.enabled}:{instance:row.instance})})),()=>{})
+    keyed(part.actions,buttons,b=>b.key,b=>button(b.label,()=>send(b.op,{id:row.id,key:b.scenario,panel:b.panel,...('enabled' in b?{enabled:b.enabled}:{instance:row.instance})})),()=>{})
     part.details.hidden=!active || !row.rules.length
     setText(part.rules,active?row.rules.join(' · '):'')
     if (active) setText(part.hits,row.trace.map(t=>t.point+' → '+t.fields.join(', ')).join(' · '))

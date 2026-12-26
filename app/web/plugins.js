@@ -397,6 +397,7 @@
       const p=plugins.get(id)
       return p ? { instance:p.instance,status:p.active?'active':p.stopped?'failed':'starting',error:p.error,
         fields:displayFields(p),config:values(p),scenarios:[...p.items].filter(x=>x.kind==='dev.scenario').map(x=>x.spec.id),
+        panels:[...p.items].filter(x=>x.kind==='ui.panel'&&x.spec.menuLabel).map(x=>({id:x.spec.id,label:x.spec.menuLabel})),        
         rules:[...new Set([...p.rules].map(r=>r.point))],trace:trace.filter(t=>t.id===id).slice(-5) } : {status:'off'}
     }
     function debug() {
