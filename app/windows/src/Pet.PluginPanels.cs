@@ -26,7 +26,7 @@ namespace CrossPet
         }
 
         readonly Dictionary<string, PluginPanel> pluginWindows = new Dictionary<string, PluginPanel>();
-        readonly List<(string key, string label)> pluginMenu = new List<(string, string)>();
+        readonly List<(string key, string label, string group)> pluginMenu = new List<(string, string, string)>();
 
         void ResetPluginPanels()
         {
@@ -40,6 +40,7 @@ namespace CrossPet
         {
             if (pluginMenu.Count == 0) return;
             var group = new Forms.ToolStripMenuItem("插件");
+            var submenus = new Dictionary<string, Forms.ToolStripMenuItem>();
             foreach (var entry in pluginMenu)
             {
                 var item = new Forms.ToolStripMenuItem(entry.label.Replace("&", "&&"));
@@ -47,7 +48,14 @@ namespace CrossPet
                 {
                     if (pluginMenu.Contains(entry)) PluginMessage(new { op = "menu", key = entry.key });
                 };
-                group.DropDownItems.Add(item);
+                if (string.IsNullOrEmpty(entry.group)) { group.DropDownItems.Add(item); continue; }
+                if (!submenus.TryGetValue(entry.group, out var sub))
+                {
+                    sub = new Forms.ToolStripMenuItem(entry.group.Replace("&", "&&"));
+                    submenus[entry.group] = sub;
+                    group.DropDownItems.Add(sub);
+                }
+                sub.DropDownItems.Add(item);
             }
             menu.Items.Add(group);
         }
@@ -91,7 +99,7 @@ namespace CrossPet
                     foreach (var item in list.OfType<Dictionary<string, object>>())
                         if (item.TryGetValue("key", out var k) && k is string key &&
                             item.TryGetValue("label", out var l) && l is string label)
-                            pluginMenu.Add((key, label));
+                            pluginMenu.Add((key, label, item.TryGetValue("group", out var g) && g is string gs ? gs : ""));
                 return;
             }
             if (!msg.TryGetValue("token", out var id) || !(id is string token) || token.Length == 0) return;

@@ -29,11 +29,13 @@
     }
     if (kind==='ui.menu') {
       requireValue(!!s.command!==!!s.panel)
-      return {id:key,label:text(s.label,80),...(s.command?{command:id(s.command)}:{panel:id(s.panel)})}
+      return {id:key,label:text(s.label,80),menuGroup:s.menuGroup?text(s.menuGroup,80):null,
+        ...(s.command?{command:id(s.command)}:{panel:id(s.panel)})}
     }
     requireValue(typeof s.render==='function' && (s.onAction==null || typeof s.onAction==='function'))
     requireValue(s.title?.trim())
     return {id:key,title:text(s.title,80),menuLabel:s.menuLabel?text(s.menuLabel,80):null,
+      menuGroup:s.menuGroup?text(s.menuGroup,80):null,
       render:s.render,onAction:s.onAction}
   }
 
@@ -165,7 +167,7 @@
         if (!ids.has(s)) ids.set(s,serial())
         const key=ids.get(s)
         menu.set(key,{p,s,kind})
-        entries.push({key,label,plugin:p.id})
+        entries.push({key,label,plugin:p.id,group:s.menuGroup||null})
       }
       // 同名菜单标出来源；同名面板仍以各自的实例和令牌路由。
       const labels=new Set(), duplicates=new Set()
