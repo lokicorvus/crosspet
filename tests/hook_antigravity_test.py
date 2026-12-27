@@ -59,6 +59,7 @@ class AntigravityHookTests(unittest.TestCase):
 
     def test_near_limit_means_compacting(self):
         self.assertEqual(self.think(self.call(511000)), 'compact')
+        self.assertEqual(self.think(self.call(511000, 'gemini-helium-high')), 'compact')
         self.assertEqual(self.think(self.call(255500, 'gemini-3.8-flash-high')), 'compact')
         # 还差一点，但刚读进来一大段：加起来到了
         self.assertEqual(self.think(self.call(500000), {'type': 'GENERIC', 'content': 'x' * 60000}), 'compact')
@@ -69,6 +70,11 @@ class AntigravityHookTests(unittest.TestCase):
     def test_not_compacting(self):
         self.assertEqual(self.think(self.call(490000)), 'thinking')
         self.assertEqual(self.think(self.call(300000)), 'thinking')   # gemini-4 的上限是 51.2 万，不是 25.6 万
+        self.assertEqual(self.think(self.call(300000, 'gemini-helium-high')), 'thinking')   # gemini-helium 上限也是 51.2 万
+        self.assertEqual(self.think(self.call(345000, 'gemini-helium-high')), 'thinking')
+        self.assertEqual(self.think(self.call(300000, 'gemini-5-pro')), 'thinking')         # 未测过的 Gemini 新模型不猜
+        self.assertEqual(self.think(self.call(600000, 'gemini-carbon-high')), 'thinking')   # 未测过的 Gemini 新模型不猜
+        self.assertEqual(self.think(self.call(300000, '')), 'thinking')                     # 空模型名不猜
         self.assertEqual(self.think(self.call(511000), {'type': 'CHECKPOINT', 'content': ''}), 'thinking')   # 刚压完
         self.assertEqual(self.think(self.call(600000, 'claude-opus-5-5-high')), 'thinking')   # 别家模型不猜
         self.assertEqual(self.think({'type': 'USER_INPUT', 'content': 'hi'}, 7), 'thinking')
