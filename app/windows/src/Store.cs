@@ -22,10 +22,9 @@ namespace CrossPet
         /// <summary>立绘（characters）这一层放在哪：默认是数据目录。换了的话数据目录\characters 是指过去的目录链接，读立绘照旧走 Characters；
         /// 下载皮肤要用这里（临时文件和皮肤在同一个盘才能直接挪进去）。见 DataFolder</summary>
         public static string SkinsRoot => skinsRoot ?? Data;
-        /// <summary>WebView2 的网页缓存（小本子、卡册存档也在里面）放在哪一层：下面是 webview2\。只在启动时定，换了要重开</summary>
-        public static string WebRoot => webRoot ?? Data;
-        static volatile string skinsRoot, webRoot;
-        public static string WebView2Dir => Path.Combine(WebRoot, "webview2");
+        static volatile string skinsRoot, skinsChosen;
+        /// <summary>用户选的皮肤位置。盘没插上时和 SkinsRoot 不一样：那时先用数据目录</summary>
+        public static string SkinsChosen => skinsChosen ?? Data;
         public static string Characters => Path.Combine(Data, "characters");
         public static string Plugins => Path.Combine(Data, "plugins");
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
@@ -112,8 +111,8 @@ namespace CrossPet
         public static void ApplyCardsRoot()
         {
             cardsRoot = CardFolder.Root(Settings.TryGetValue("cardsFolder", out var v) ? v : null, Data);
-            skinsRoot = CardFolder.Root(Settings.TryGetValue("skinsFolder", out var s) ? s : null, Data);
-            webRoot = CardFolder.Root(Settings.TryGetValue("webFolder", out var w) ? w : null, Data);
+            skinsChosen = CardFolder.Root(Settings.TryGetValue("skinsFolder", out var s) ? s : null, Data);
+            skinsRoot = DataFolder.IsLink(Characters) ? skinsChosen : Data;   // 没接上链接（盘不在）就是数据目录
         }
         public static bool Flag(string key) => Settings.TryGetValue(key, out var v) && v is bool b && b;
         /// <summary>点她打开对应应用：double 双击（默认，单击摸头）/ single 单击 / off 关</summary>

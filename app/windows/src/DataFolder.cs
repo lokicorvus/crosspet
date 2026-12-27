@@ -1,20 +1,20 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 
 namespace CrossPet
 {
-    /// <summary>皮肤和网页缓存放哪：默认在数据目录，用户可以在设置里换到别的盘（卡图的那套在 CardFolder）。
-    /// 皮肤：数据目录\characters 钩子脚本、各家 AI 的插件也直接读，路径不能变，所以换了位置后那里留一个目录链接（junction）指过去；
-    ///   自己选的位置里是 characters（真的文件）和 downloads（下皮肤的临时文件，要和 characters 在同一个盘才能直接挪进去）。
-    /// 网页缓存：WebView2 开着时文件被占着，只能在下次启动、WebView2 起来之前搬（Program.cs）。
-    /// 都是先全部复制过去、逐个核对，换上并存好设置后才删旧的；中途哪步不成都继续用旧的。自己选的位置里只碰 CrossPet 建的那个文件夹（带记号）。
-    /// 不碰界面，测试 tests/windows/LogicTests/DataFolderTests.cs</summary>
+    /// <summary>皮肤放哪：默认在数据目录，用户可以在设置里换到别的盘（#125；卡图的那套在 CardFolder）。
+    /// 数据目录\characters 钩子脚本、各家 AI 的插件也直接读，路径不能变，所以换了位置后那里留一个目录链接（junction）指过去；
+    /// 自己选的位置里是 characters（真的文件）和 downloads（下皮肤的临时文件，要和 characters 在同一个盘才能直接挪进去）。
+    /// 先全部复制过去、逐个核对，换上并存好设置后才删旧的；中途哪步不成都继续用旧的。
+    /// 选的盘没插上：设置留着，数据目录里先用真文件夹顶着，盘回来了再接上（Start、Attach）。那边原有的角色一律不删、不盖。
+    /// 自己选的位置里只碰 CrossPet 建的那个文件夹（带记号）。不碰界面，测试 tests/windows/LogicTests/DataFolderTests.cs</summary>
     static class DataFolder
     {
         public const string SkinMarker = ".crosspet-skins", SkinFolderName = "CrossPet 皮肤";
-        public const string WebMarker = ".crosspet-webview", WebFolderName = "CrossPet 网页缓存";
         const long Spare = 50L << 20;   // 搬完至少还剩 50 MB
 
         static string Full(string p) => Path.GetFullPath(p).TrimEnd('\\', '/');
@@ -44,11 +44,13 @@ namespace CrossPet
         }
 
         // ---- 目录链接 ----
+        internal static Action<string, string> Linker = null;   // 只给测试用：macOS 上没有 junction，换成符号链接
         public static bool IsLink(string dir) { try { return (File.GetAttributes(dir) & FileAttributes.ReparsePoint) != 0; } catch { return false; } }
 
         /// <summary>建目录链接（junction）：不用管理员，也不用开发者模式；.NET Framework 没有现成的接口，借 cmd 的 mklink</summary>
         public static bool MakeLink(string link, string target)
         {
+            if (Linker != null) { Linker(link, target); return IsLink(link) && Directory.Exists(link); }
             using (var p = Process.Start(new ProcessStartInfo("cmd.exe", $"/d /c mklink /J \"{link}\" \"{target}\"")
                 { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true }))
             {
@@ -63,31 +65,22 @@ namespace CrossPet
         {
             if (!IsLink(link)) return;
             try { Directory.Delete(link, false); return; } catch { }
+            if (Linker != null) { File.Delete(link); return; }   // macOS：指向的地方没了的符号链接要当文件删
             using (var p = Process.Start(new ProcessStartInfo("cmd.exe", $"/d /c rmdir \"{link}\"") { UseShellExecute = false, CreateNoWindow = true }))
                 p.WaitForExit(10000);
             if (IsLink(link)) throw new IOException("删不掉目录链接 " + link);
         }
 
         // ---- 复制、核对 ----
-        /// <summary>网页缓存里浏览器自己的缓存不用搬（会重新生成），小本子、卡册这些网页存的东西要搬</summary>
-        public static bool BrowserCache(string rel) =>
-            rel.Split('\\', '/').Any(p => p == "Cache" || p == "Code Cache" || p == "GPUCache" || p == "ShaderCache" || p == "GrShaderCache" || p == "DawnCache" || p == "DawnWebGPUCache" || p == "Crashpad");
-
-        static string[] Files(string root, Func<string, bool> skip) =>
-            Directory.GetFiles(root, "*", SearchOption.AllDirectories).Where(f => skip == null || !skip(f.Substring(root.Length + 1))).ToArray();
-
         /// <summary>整个文件夹复制过去，再按相对路径和大小逐个核对；返回复制了多少字节</summary>
-        public static long CopyTree(string from, string to, Action<long, long> progress, Func<string, bool> skip = null)
+        public static long CopyTree(string from, string to, Action<long, long> progress)
         {
             var root = Full(from);
-            var files = Files(root, skip);
+            var files = Directory.GetFiles(root, "*", SearchOption.AllDirectories);
             var total = files.Sum(f => new FileInfo(f).Length);
             Directory.CreateDirectory(to);
             foreach (var d in Directory.GetDirectories(root, "*", SearchOption.AllDirectories))
-            {
-                var rel = d.Substring(root.Length + 1);
-                if (skip == null || !skip(rel)) Directory.CreateDirectory(Path.Combine(to, rel));
-            }
+                Directory.CreateDirectory(Path.Combine(to, d.Substring(root.Length + 1)));
             long done = 0;
             foreach (var f in files)
             {
@@ -140,9 +133,9 @@ namespace CrossPet
         }
 
         /// <summary>把皮肤从 fromRoot 搬到 toRoot（都是放 characters 的那一层，默认是数据目录）。
-        /// 返回 done / same，或者失败原因：write / space（need 是还差多少字节）/ copy / save。
+        /// 返回 done / same / attached（那边本来就有皮肤，接上了，见 Attach），或者失败原因：write / space（need 是还差多少字节）/ copy / save / used（那边有皮肤，但现在的也在自己选的位置，两份不好并）。
         /// commit：换好了，存设置；返回 false 就换回去。旧的这里就删（删不掉的留着，不影响用）</summary>
-        public static string MoveSkins(string data, string fromRoot, string toRoot, Action<int> report, Func<bool> commit, out long need, Action<string> log = null)
+        public static string MoveSkins(string data, string fromRoot, string toRoot, string install, Action<int> report, Func<bool> commit, out long need, Action<string> log = null)
         {
             need = 0;
             if (Same(fromRoot, toRoot)) return "same";
@@ -152,6 +145,9 @@ namespace CrossPet
             var toReal = toDefault ? link : Path.Combine(toRoot, "characters");
             var staging = (toDefault ? Path.Combine(data, "characters") : toReal) + ".moving";
             var aside = link + ".old";
+            var wasLink = IsLink(link);
+            if (Same(fromRoot, data) && wasLink) { log?.Invoke("数据目录里的 characters 已经是链接，设置里却没有位置，不搬"); return "copy"; }
+            if (!toDefault && HasAny(toReal)) return Same(fromRoot, data) ? Attach(data, toRoot, install, commit, out need, log) : "used";
             try { Prepare(toRoot, data, SkinMarker); }
             catch { Discard(toRoot, data, SkinMarker); return "write"; }
             try
@@ -165,7 +161,7 @@ namespace CrossPet
             catch (Exception e) { log?.Invoke("复制皮肤失败: " + e.Message); PackStore.TryDelete(staging); Discard(toRoot, data, SkinMarker); return "copy"; }
 
             // 换上：数据目录\characters 原来是真文件夹就先改名挪开，原来是链接就删掉链接
-            var wasLink = IsLink(link);
+            var placed = false;   // 新位置的 characters 是不是这次放上去的：不是就不能删
             void Undo()
             {
                 try
@@ -174,7 +170,7 @@ namespace CrossPet
                     else if (toDefault && wasLink && Directory.Exists(link)) PackStore.TryDelete(link);   // 刚挪进来的那份
                     if (wasLink) { if (!IsLink(link)) MakeLink(link, fromReal); }
                     else if (Directory.Exists(aside) && !Directory.Exists(link)) PackStore.Move(aside, link);
-                    if (!toDefault) PackStore.TryDelete(toReal);
+                    if (placed) PackStore.TryDelete(toReal);
                 }
                 catch (Exception e) { log?.Invoke("换回原来的皮肤文件夹失败: " + e.Message); }
                 PackStore.TryDelete(staging);
@@ -182,12 +178,12 @@ namespace CrossPet
             }
             try
             {
-                if (wasLink) RemoveLink(link); else { PackStore.TryDelete(aside); PackStore.Move(link, aside); }
+                if (wasLink) RemoveLink(link); else { Settle(aside, link, install, log); PackStore.Move(link, aside); }
                 if (toDefault) PackStore.Move(staging, link);
                 else
                 {
-                    PackStore.TryDelete(toReal);
-                    PackStore.Move(staging, toReal);
+                    RemoveEmpty(toReal);
+                    PackStore.Move(staging, toReal); placed = true;
                     if (!MakeLink(link, toReal)) throw new IOException("建不了目录链接");
                 }
             }
@@ -202,51 +198,119 @@ namespace CrossPet
             return "done";
         }
 
-        /// <summary>启动时：设置里说皮肤在别处，可那边不在了（盘没插上）或者链接坏了，就回到数据目录（内置角色马上会重新放进去，
-        /// 下载的皮肤要重下）。返回 true = 回退了，调用的人把设置改回默认。皮肤搬到一半断电留下的 characters.old 也在这里挪回来</summary>
-        public static bool RepairSkins(string data, string root, Action<string> log)
-        {
-            var link = Path.Combine(data, "characters"); var aside = link + ".old";
-            if (!Directory.Exists(link) && !IsLink(link) && Directory.Exists(aside)) { try { PackStore.Move(aside, link); log("皮肤文件夹：上次没换完，挪回原来的"); } catch { } }
-            if (Same(root, data))
-            {
-                if (IsLink(link) && !Directory.Exists(link)) { try { RemoveLink(link); } catch { } log("皮肤文件夹：数据目录里是个坏掉的链接，删了"); }
-                return false;
-            }
-            if (IsLink(link) && Directory.Exists(link) && Directory.Exists(Path.Combine(root, "characters"))) return false;
-            log($"皮肤文件夹 {root} 不在了或者链接坏了，回到数据目录");
-            try { RemoveLink(link); } catch { }
-            return true;
-        }
+        static bool HasAny(string dir) => Directory.Exists(dir) && Directory.EnumerateFileSystemEntries(dir).Any();
 
-        /// <summary>搬网页缓存（WebView2 还没起来时调）。返回 done / same / write / space / copy。旧的由调用的人存好设置后用 CleanWeb 删</summary>
-        public static string MoveWeb(string data, string fromRoot, string toRoot, out long need, Action<string> log = null)
+        /// <summary>那边本来就有皮肤（盘插回来了、重装后选回原来的位置）：那边的全留着，只把这边有、那边没有的角色复制过去，再换成链接。
+        /// 返回 attached / space / copy / save；没成就还用数据目录里的</summary>
+        public static string Attach(string data, string root, string install, Func<bool> commit, out long need, Action<string> log = null)
         {
             need = 0;
-            if (Same(fromRoot, toRoot)) return "same";
-            var from = Path.Combine(fromRoot, "webview2"); var to = Path.Combine(toRoot, "webview2"); var staging = to + ".moving";
-            try { Prepare(toRoot, data, WebMarker); }
-            catch { Discard(toRoot, data, WebMarker); return "write"; }
+            var link = Path.Combine(data, "characters"); var aside = link + ".old"; var real = Path.Combine(root, "characters");
+            var added = new List<string>();
+            void Undo()
+            {
+                try
+                {
+                    if (IsLink(link)) RemoveLink(link);
+                    if (!Directory.Exists(link) && Directory.Exists(aside)) PackStore.Move(aside, link);
+                    foreach (var d in added) PackStore.TryDelete(d);
+                }
+                catch (Exception e) { log?.Invoke("换回数据目录的皮肤失败: " + e.Message); }
+            }
             try
             {
-                if (Directory.Exists(from))
+                Prepare(root, data, SkinMarker);
+                var missing = Directory.Exists(link) ? Directory.GetDirectories(link).Where(d => !Directory.Exists(Path.Combine(real, Path.GetFileName(d)))).ToArray() : new string[0];
+                if (missing.Length > 0 && (need = Short(root, missing.Sum(Size))) > 0) return "space";
+                foreach (var d in missing)
                 {
-                    need = Short(toRoot, Files(Full(from), BrowserCache).Sum(f => new FileInfo(f).Length));
-                    if (need > 0) { Discard(toRoot, data, WebMarker); return "space"; }
-                    PackStore.TryDelete(staging);
-                    CopyTree(from, staging, null, BrowserCache);
-                    PackStore.TryDelete(to);
-                    PackStore.Move(staging, to);
+                    // 先放 downloads 再挪进去：断在一半不会留下缺图的角色，downloads 启动时会清（PackStore.Recover）
+                    var temp = Path.Combine(root, "downloads", "attach", Path.GetFileName(d)); var target = Path.Combine(real, Path.GetFileName(d));
+                    PackStore.TryDelete(temp); CopyTree(d, temp, null);
+                    PackStore.Move(temp, target); added.Add(target);
                 }
+                PackStore.TryDelete(Path.Combine(root, "downloads", "attach"));
+                if (Directory.Exists(link))
+                {
+                    Settle(aside, link, install, log);
+                    PackStore.Move(link, aside);
+                }
+                if (!MakeLink(link, real)) throw new IOException("建不了目录链接");
             }
-            catch (Exception e) { log?.Invoke("复制网页缓存失败: " + e.Message); PackStore.TryDelete(staging); Discard(toRoot, data, WebMarker); return "copy"; }
-            return "done";
+            catch (Exception e) { log?.Invoke("接上皮肤文件夹失败: " + e.Message); Undo(); return "copy"; }
+            bool saved;
+            try { saved = commit(); } catch { saved = false; }
+            if (!saved) { Undo(); return "save"; }
+            Settle(aside, real, install, log);
+            return "attached";
         }
 
-        public static void CleanWeb(string data, string oldRoot)
+        /// <summary>收拾换下来的那份：内置角色、下载的皮肤（能重来的），和 real 里一模一样的，删掉；
+        /// 剩下的是用户自己的、和那边同名但内容不同，不能替他选，改名留在数据目录</summary>
+        static void Settle(string aside, string real, string install, Action<string> log)
         {
-            PackStore.TryDelete(Path.Combine(oldRoot, "webview2"));
-            RemoveOwn(oldRoot, data, WebMarker);
+            if (!Directory.Exists(aside)) return;
+            foreach (var d in Directory.GetDirectories(aside))
+            {
+                var name = Path.GetFileName(d); var there = Path.Combine(real, name);
+                if (!Directory.Exists(there)) continue;
+                if (File.Exists(Path.Combine(install, "characters", name, "character.json")) || PackStore.StampedVersion(d) != null || SameTree(d, there)) PackStore.TryDelete(d);
+            }
+            foreach (var junk in new[] { "Thumbs.db", "desktop.ini" }) try { File.Delete(Path.Combine(aside, junk)); } catch { }
+            RemoveEmpty(aside);
+            if (!Directory.Exists(aside)) return;
+            var kept = Path.Combine(Path.GetDirectoryName(aside), "characters-kept-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
+            PackStore.Move(aside, kept);
+            log?.Invoke("有同名但不一样的角色，没有覆盖，数据目录那份留在 " + kept);
+        }
+
+        static bool SameTree(string a, string b)
+        {
+            try
+            {
+                var root = Full(a);
+                return Directory.GetFiles(root, "*", SearchOption.AllDirectories).All(f =>
+                {
+                    var other = Path.Combine(b, f.Substring(root.Length + 1));
+                    return File.Exists(other) && new FileInfo(other).Length == new FileInfo(f).Length && File.ReadAllBytes(other).SequenceEqual(File.ReadAllBytes(f));
+                });
+            }
+            catch { return false; }
+        }
+
+        static bool PointsTo(string link, string real)
+        {
+            var name = ".crosspet-link-" + Guid.NewGuid().ToString("N");
+            try { File.WriteAllText(Path.Combine(real, name), ""); return File.Exists(Path.Combine(link, name)); }
+            catch { return Directory.Exists(link); }   // 写不进去，看不出来：能读就当是
+            finally { try { File.Delete(Path.Combine(real, name)); } catch { } }
+        }
+
+        /// <summary>启动时，读立绘之前。root 是设置里存的位置。返回 false = 那边现在不在，先用数据目录里的真文件夹（设置不要动，下次启动再接）。
+        /// 上次换到一半断电的也在这里收拾：设置还没存上就换回原来的，存上了就接着用新的</summary>
+        public static bool Start(string data, string root, string install, Action<string> log)
+        {
+            var link = Path.Combine(data, "characters"); var aside = link + ".old"; var real = Path.Combine(root, "characters");
+            void PutBack() { if (!IsLink(link) && !Directory.Exists(link) && Directory.Exists(aside)) { PackStore.Move(aside, link); log("皮肤文件夹：上次没换完，挪回原来的"); } }
+            if (Same(root, data))
+            {
+                if (IsLink(link) && (Directory.Exists(aside) || !Directory.Exists(link))) RemoveLink(link);
+                PutBack();
+                return true;
+            }
+            if (Missing(root, data, SkinMarker) || !Directory.Exists(real))
+            {
+                log($"皮肤文件夹 {root} 不在（硬盘没插上？），这次先用数据目录");
+                if (IsLink(link)) RemoveLink(link);
+                PutBack();
+                return false;
+            }
+            if (IsLink(link) && !PointsTo(link, real)) RemoveLink(link);
+            if (IsLink(link)) { Settle(aside, real, install, log); return true; }
+            PutBack();
+            var end = Attach(data, root, install, () => true, out _, log);
+            log("皮肤文件夹回来了，重新接上：" + end);
+            return end == "attached";
         }
     }
 }

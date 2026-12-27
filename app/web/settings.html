@@ -168,7 +168,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 /* 多桌宠（角色页）：开关下面的两个选项缩进一点；单选按钮 */
 .item.indent { padding-left: 28px; }
 #appTargetRow { flex-wrap: wrap; }
-#cardFolderPath, #skinFolderPath, #webFolderPath { overflow-wrap: anywhere; }
+#cardFolderPath, #skinFolderPath { overflow-wrap: anywhere; }
 #appTargetRow .label { flex: 1 1 172px; }
 #appTargetRow .choices { margin-left: auto; max-width: 100%; flex-wrap: nowrap; color: var(--muted); }
 #appTargetPet { max-width: 101px; } #appTarget { width: 168px; max-width: 100%; }
@@ -461,8 +461,6 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
     <div class="ctl"><button data-action="openCardFolder" id="cardFolderOpen">打开</button><button data-action="resetCardFolder" id="cardFolderReset">恢复默认</button><button data-action="changeCardFolder" id="cardFolderChange">更改…</button></div></div>
   <div class="item" data-only="skinFolder"><div class="label">皮肤放在哪<small id="skinFolderPath"></small><small id="skinFolderNote" aria-live="polite"></small></div>
     <div class="ctl"><button data-action="openSkinFolder" id="skinFolderOpen">打开</button><button data-action="resetSkinFolder" id="skinFolderReset">恢复默认</button><button data-action="changeSkinFolder" id="skinFolderChange">更改…</button></div></div>
-  <div class="item" data-only="webFolder"><div class="label">网页缓存放在哪<small id="webFolderPath"></small><small id="webFolderNote" aria-live="polite"></small></div>
-    <div class="ctl"><button data-action="openWebFolder" id="webFolderOpen">打开</button><button data-action="resetWebFolder" id="webFolderReset">恢复默认</button><button data-action="cancelWebFolder" id="webFolderCancel">取消</button><button data-action="restartForWeb" id="webFolderRestart">现在重开</button><button data-action="changeWebFolder" id="webFolderChange">更改…</button></div></div>
   <div class="item"><div class="label">开发者控制台<small>逐个检查姿态、跑场景演练</small></div>
     <div class="ctl"><button data-action="devConsole">打开</button></div></div>
 </div>
@@ -747,14 +745,12 @@ function setState(s) {
     $('cardFolderChange').disabled = !v.change; $('cardFolderOpen').disabled = !v.open
     $('cardFolderReset').classList.toggle('hidden', !v.reset)
   }
-  for (const [key, view] of [['skinFolder', DataFolder.skin], ['webFolder', DataFolder.web]]) {
-    if (!s[key]) continue
-    const v = view(s[key])
-    $(key + 'Path').textContent = v.path
-    $(key + 'Note').textContent = v.note; $(key + 'Note').classList.toggle('warn', v.bad)
-    $(key + 'Change').disabled = !v.change; $(key + 'Open').disabled = !v.open
-    $(key + 'Reset').classList.toggle('hidden', !v.reset)
-    if (key === 'webFolder') { $('webFolderRestart').classList.toggle('hidden', !v.restart); $('webFolderCancel').classList.toggle('hidden', !v.restart) }
+  if (s.skinFolder) {
+    const v = DataFolder.skin(s.skinFolder)
+    $('skinFolderPath').textContent = v.path
+    $('skinFolderNote').textContent = v.note; $('skinFolderNote').classList.toggle('warn', v.bad)
+    $('skinFolderChange').disabled = !v.change; $('skinFolderOpen').disabled = !v.open
+    $('skinFolderReset').classList.toggle('hidden', !v.reset)
   }
   for (const b of $('aura').children) b.classList.toggle('on', b.dataset.v === s.aura)
   for (const b of $('peakStyle').children) b.classList.toggle('on', b.dataset.v === s.peakStyle)
