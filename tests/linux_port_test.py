@@ -584,6 +584,8 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
     def test_no_undefined_self_attributes_in_linux_shell(self):
         import ast
 
+        all_classes: dict[str, tuple[Path, ast.ClassDef, set[str], set[str]]] = {}
+        mixin_names: set[str] = set()
         for py_path in sorted((REPO / "app" / "linux").glob("*.py")):
             tree = ast.parse(py_path.read_text(encoding="utf-8"), str(py_path))
             for node in ast.walk(tree):
@@ -616,7 +618,22 @@ class LinuxIntegrateAndProbeTests(unittest.TestCase):
                     for sub in ast.walk(node)
                     if isinstance(sub, ast.Attribute) and isinstance(sub.value, ast.Name) and sub.value.id == "self"
                 }
-                self.assertEqual(sorted(used - defined), [], f"{py_path.name}:{node.name}")
+                all_classes[node.name] = (py_path, node, defined, used)
+                for base in node.bases:
+                    if isinstance(base, ast.Name):
+                        mixin_names.add(base.id)
+
+        for name, (py_path, node, defined, used) in all_classes.items():
+            if name in mixin_names:
+                continue
+            combined_defined = set(defined)
+            combined_used = set(used)
+            for base in node.bases:
+                if isinstance(base, ast.Name) and base.id in all_classes:
+                    _, _, b_def, b_use = all_classes[base.id]
+                    combined_defined |= b_def
+                    combined_used |= b_use
+            self.assertEqual(sorted(combined_used - combined_defined), [], f"{py_path.name}:{node.name}")
 
     def test_poll_states_and_timer_resilience(self):
         from app.linux import app as linux_app
