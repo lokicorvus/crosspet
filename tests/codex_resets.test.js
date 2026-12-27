@@ -31,12 +31,17 @@ test('notice：有宣布才有一行；带时间 / 不带时间', () => {
   assert.strictEqual(R.notice(R.parse(base({ scheduled_reset: sched({ scheduled_for: null }) })), 0), '🔔 官方已宣布重置，还没生效')
 })
 
-test('notice：宣布已执行就不显示（站点记为已执行，或我们在宣布之后看到额度重置）', () => {
+test('notice：宣布执行后收起预告', () => {
   const done = R.parse(base({ scheduled_reset: sched(), latest_reset: { id: '999', reset_type: 'regular', announced_at: '2026-10-14T13:00:00.000Z', text: 't', source: { type: 'x_post', author: 'thsottiaux', url: 'u' } } }))
   assert.strictEqual(R.notice(done, 0), '')
   const d = R.parse(base({ scheduled_reset: sched() }))
-  assert.strictEqual(R.notice(d, Date.parse('2026-10-14T13:00:00Z') / 1000), '')   // 宣布 12:00，13:00 我们看到重置
-  assert.notStrictEqual(R.notice(d, Date.parse('2026-10-14T11:00:00Z') / 1000), '') // 宣布之前的重置不算
+  assert.strictEqual(R.notice(d, d.announced.for, d.announced.for), '')
+  assert.notStrictEqual(R.notice(d, d.announced.at - 3600, NOW), '')
+  const seenAt = d.announced.at + 3600
+  const undated = R.parse(base({ scheduled_reset: sched({ scheduled_for: null }) }))
+  assert.strictEqual(R.notice(undated, seenAt, NOW), '')
+  const gemini = R.parse(base({ scheduled_reset: sched() }), 'gemini')
+  assert.strictEqual(R.notice(gemini, seenAt, NOW), '')
 })
 
 test('answer：各档的动作、台词键和填空', () => {
@@ -60,8 +65,9 @@ test('answer：宣布之后已经重置了（站点记为已执行，或我们�
   const done = R.parse(base({ scheduled_reset: sched(), latest_reset: { id: '999', reset_type: 'regular', announced_at: '2026-10-14T13:00:00.000Z', text: 't', source: { type: 'x_post', author: 'thsottiaux', url: 'u' } } }))
   assert.deepStrictEqual(R.answer(done, NOW, 0), { tier: 'done', pose: 'reset', key: 'resetDone', vars: {} })
   const seen = R.parse(base({ scheduled_reset: sched() }))
-  assert.strictEqual(R.answer(seen, NOW, Date.parse('2026-10-14T13:00:00Z') / 1000).tier, 'done')
-  assert.strictEqual(R.toAnnounce(seen, NOW, Date.parse('2026-10-14T13:00:00Z') / 1000, []), null)   // 已经重置了：不主动说
+  const seenAt = seen.announced.for + 60
+  assert.strictEqual(R.answer(seen, seenAt, seenAt).tier, 'done')
+  assert.strictEqual(R.toAnnounce(seen, seenAt, seenAt, []), null)   // 已经重置了：不主动说
 })
 
 test('answer：过期的预测按没有预测回答', () => {
@@ -131,10 +137,12 @@ test('刚重置过：额度下方的一行', () => {
   assert.strictEqual(R.notice(R.parse(base({ latest_reset: latestAt(NOW - 2 * 3600) })), 0, NOW), '✨ 2 小时前刚重置过')
   assert.strictEqual(R.notice(R.parse(base({ latest_reset: latestAt(NOW - 6 * 3600) })), 0, NOW), '')
 })
-test('刚重置过：新宣布优先于「刚重置过」', () => {
-  const d = R.parse(base({ latest_reset: latestAt(NOW - 3600), scheduled_reset: sched() }))
-  assert.strictEqual(R.answer(d, NOW, 0).tier, 'announced')
-  assert.ok(R.notice(d, 0, NOW).startsWith('🔔'))
+test('刚重置过：预定时间前才看到上一次重置，仍优先显示 Codex 预告', () => {
+  const d = R.parse(base({ latest_reset: latestAt(NOW - 4 * 3600), scheduled_reset: sched() }))
+  const seenAt = NOW - 3600
+  assert.strictEqual(R.notice(d, seenAt, NOW), '🔔 官方已宣布重置 · 预计 10/16 14:00')
+  assert.strictEqual(R.answer(d, NOW, seenAt).tier, 'announced')
+  assert.deepStrictEqual(R.toAnnounce(d, NOW, seenAt, []), { id: 'a:999' })
 })
 test('刚重置过：主动说一次；说过或我们自己已经看到重置就不说', () => {
   const d = R.parse(base({ latest_reset: latestAt(NOW - 3600) }))
