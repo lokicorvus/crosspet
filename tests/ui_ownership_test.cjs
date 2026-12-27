@@ -33,7 +33,7 @@ function makeEnv(html) {
     setInterval: t.set, clearInterval: t.clear, console })
   const setup = `
     let charId = 'gpt', pose = 'idle', poseSince = Date.now(), currentUrl = '', swappedAt = 0
-    let shownAt = 0, pending = null, thinkTimer = null, revertTimer = null, stuckTimer = null, edgeInteract = null, tucked = null
+    let shownAt = 0, pending = null, thinkTimer = null, revertTimer = null, stuckTimer = null, edgeInteract = null, tucked = null, clickFx = null
     let characterGeneration = 0, characterTimer = null, characterTarget = null
     let lastActive = Date.now(), egg = null, multi = null, shakingUntil = 0, updatingNow = false, farewellLine = null
     let sulking = false, codexBusyAt = null, arrivingTimer = null

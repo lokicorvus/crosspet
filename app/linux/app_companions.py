@@ -151,6 +151,8 @@ class AppCompanionsMixin:
             seen.add(pid)
             if pid in self.companions:
                 self.companions[pid].update(pet)
+                if self.companions[pid].is_tucked:
+                    self.js(f"setCompanionTucked({_js_quote(pid)}, true)")
             else:
                 self.companions[pid] = Companion(self, pet)
         for pid, comp in list(self.companions.items()):
@@ -182,7 +184,7 @@ class AppCompanionsMixin:
     def companion_closed(self, comp: Companion) -> None:
         if self.companions.get(comp.id) is comp:
             del self.companions[comp.id]
-            self.js(f"pluginPeerMessage({json.dumps(comp.id)},{{state:null}})")
+            self.js(f"pluginPeerMessage({json.dumps(comp.id)},{{state:null}}); setCompanionTucked({_js_quote(comp.id)}, false)")
         self.leaving_companions = [c for c in self.leaving_companions if c is not comp]
         self.tray.refresh_menu()
 
@@ -275,6 +277,8 @@ class AppCompanionsMixin:
         elif key == "edgeDock" and not self.edge_dock_enabled:
             for c in self.companions.values():
                 c.undock()
+        elif key == "edgeDockInteract":
+            self.companions_js(self.companion_look_js)
 
     @property
     def companion_look_js(self) -> str:
@@ -289,6 +293,7 @@ class AppCompanionsMixin:
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setPowerSave({str(self.power_save).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
+            f"setEdgeDockInteract({str(self.edge_dock_interact).lower()}); "
             f"setQuotaAggregate(false); "
             f"setPeakStyle({_js_quote(self.peak_style)}); "
             f"setQuotaStyle({_js_quote(self.quota_style)})"

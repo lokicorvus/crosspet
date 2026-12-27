@@ -526,6 +526,10 @@ class CrossPetApp(
         return self.config.get_bool("edgeDock", True)
 
     @property
+    def edge_dock_interact(self) -> bool:
+        return self.config.get_bool("edgeDockInteract", True)
+
+    @property
     def ds_quota_enabled(self) -> bool:
         return self.config.get_bool("dsQuota", True)
 

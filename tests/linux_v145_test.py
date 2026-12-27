@@ -314,6 +314,23 @@ class LocalPluginsAndUpdateTests(unittest.TestCase):
             inst._open_external.assert_any_call(str(root / "web" / "插件开发.md"))
             self.assertTrue(any(c.startswith("userPluginCommand(") for c in inst.js_calls))
 
+    def test_edge_dock_interact_setting_is_saved_and_sent_to_every_pet(self):
+        with tempfile.TemporaryDirectory() as td:
+            inst = _make_stub_app(Path(td))
+            self.assertTrue(inst.edge_dock_interact)
+            inst.handle_settings({"cmd": "set", "key": "edgeDockInteract", "value": False})
+            self.assertFalse(inst.edge_dock_interact)
+            self.assertIn("setEdgeDockInteract(false)", inst.js_calls)
+            self.assertIn("setEdgeDockInteract(false)", inst.companion_look_js)
+
+    def test_closed_companion_is_no_longer_counted_as_tucked(self):
+        with tempfile.TemporaryDirectory() as td:
+            inst = _make_stub_app(Path(td))
+            comp = types.SimpleNamespace(id="c1")
+            inst.companions, inst.leaving_companions = {"c1": comp}, [comp]
+            inst.companion_closed(comp)
+            self.assertTrue(any('setCompanionTucked("c1", false)' in c for c in inst.js_calls))
+
 
 class FestivalAndCommunitySkinTests(unittest.TestCase):
     def test_gather_label_refreshes_tray_only_on_change_and_shows_in_menu(self):

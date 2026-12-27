@@ -241,6 +241,7 @@ class AppSettingsMixin:
             "gptQuotaNote": self.codex_note,
             "login": self.is_login_autostart(),
             "edgeDock": self.edge_dock_enabled,
+            "edgeDockInteract": self.edge_dock_interact,
             "dsQuota": self.ds_quota_enabled,
             "quotaAggregate": self.quota_aggregate,
             "codexResets": self.codex_resets,
@@ -474,6 +475,10 @@ class AppSettingsMixin:
                 self.config.set("edgeDock", on)
                 if not on:
                     self.undock()
+            elif key == "edgeDockInteract":
+                on = bool(val)
+                self.config.set("edgeDockInteract", on)
+                self.js(f"setEdgeDockInteract({str(on).lower()})")
             elif key == "aiAutostart":
                 self.set_ai_autostart(bool(val))
             elif key == "login":

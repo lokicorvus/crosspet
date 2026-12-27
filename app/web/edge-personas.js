@@ -217,6 +217,18 @@
       `<svg class="ei ei-${move}" style="--x:${x}px;--y:${y}px;--w:${size}px;--in:${delay}ms" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${art}</svg>`).join('')
   }
 
+  // 站在桌面上摸头、戳一下：同一批道具，围着头摆。人站在正中间、头发往下变宽，只有左右上角有空，
+  // 所以主角放右上角，两件小的放左上角。没有专属道具的角色返回空，照旧用通用特效
+  const DESK = [['right', 12, 14, 1], ['left', 24, 26, 1.15], ['left', 54, 6, 1]]   // [靠哪边, 离那边 px, 从上往下 px, 放大]
+  function deskSvgOf(id, kind) {
+    const base = baseOf(id)
+    if (base === '_default' || (kind !== 'pat' && kind !== 'poke')) return ''
+    return PROPS[base][kind].map(([art, size, , , move, delay], i) => {
+      const [side, x, y, k] = DESK[i]
+      return `<svg class="ei ei-${move}" style="${side}:${x}px;top:${y}px;--w:${Math.round(size * k)}px;--in:${delay}ms" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">${art}</svg>`
+    }).join('')
+  }
+
   function preloadPoses(id) {
     const p = PROFILES[baseOf(id)] || PROFILES._default
     return [...new Set(Object.values(p.poses).flat())]
@@ -235,5 +247,5 @@
     }
   }
 
-  return { PROFILES, ALL_MOTIONS, ALL_BUBBLES, baseOf, svgOf, preloadPoses, resolve }
+  return { PROFILES, ALL_MOTIONS, ALL_BUBBLES, baseOf, svgOf, deskSvgOf, preloadPoses, resolve }
 })

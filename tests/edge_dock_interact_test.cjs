@@ -57,7 +57,7 @@ const cases = [
     assert.ok(p.run("$('bubble').classList.contains('edge-kind-pat') && $('bubble').classList.contains('edge-bub-soft') && $('bubble').classList.contains('edge-pop')"), 'Claude 气泡应带柔滑弹出样式')
     assert.equal(p.state().bubble, '摸摸头好开心', '应直接显示摸头台词')
     assert.ok(p.run("$('edgeFx').children.some(c => c.className === 'efx-wrap' && c.innerHTML.includes('<svg'))"), '应渲染角色专属手绘 SVG 道具')
-    assert.equal(p.run("dockCut('right')"), 250, '边缘斜探期间 dockCut 必须保持窗口切口不变，不带偏窗口定位')
+    assert.equal(p.run("dockCut('right')"), p.run("$('wrap').getBoundingClientRect().right"), '站出来时 dockCut 是窗口边，不带偏窗口定位')
 
     // 0.3s 后鼠标移开导致外壳发 setTucked('right', false)：不得打断正在播的摸头气泡和动画
     await p.advance(300)
@@ -85,9 +85,22 @@ const cases = [
     assert.ok(p.run("$('bubble').classList.contains('edge-kind-poke')"))
     assert.equal(p.state().bubble, '别戳啦！')
 
-    await p.advance(3200)
+    await p.advance(3450)
     assert.equal(p.state().bubble, '')
     assert.equal(p.state().pose, 'edge_right_peek', '鼠标仍悬停时应留在 edge_right_peek')
+  }],
+
+  ['站在桌面上点她用她自己的道具；AI 事件换来的惊讶照旧用通用特效', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("handleClick('poke')")
+    await p.advance(300)
+    assert.match(p.run("$('fx').innerHTML"), /ei ei-/)
+    await p.advance(6000)
+    assert.doesNotMatch(p.run("$('fx').innerHTML"), /ei ei-/, '演完要收掉')
+    p.run("show('surprised', true)")
+    await p.advance(300)
+    assert.doesNotMatch(p.run("$('fx').innerHTML"), /ei ei-/)
   }],
 
   ['不同角色专属贴边动作：Gemini 呼噜/炸毛、GLM 狐影匿藏、自定义角色退回默认', async () => {
@@ -137,6 +150,9 @@ const cases = [
     assert.ok(!p.run("document.documentElement.classList.contains('edge-interact')"))
     assert.equal(p.run("$('edgeFx').children.length"), 0)
     assert.equal(p.run('noteStore().chars.claude.pats'), 1, '摸头记账仍应生效')
+    p.run("setTucked('right', true)")
+    assert.equal(p.state().pose, 'edge_right_peek', '鼠标移上来还是会探头')
+    assert.ok(!p.run("document.documentElement.classList.contains('edge-hover')"), '关着时探头不晃')
   }],
 
   ['边缘互动中途关掉开关：立刻停止动画、收起气泡与微特效', async () => {

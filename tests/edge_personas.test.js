@@ -87,3 +87,18 @@ test('各角色的小道具互不相同，皮肤用本体的', () => {
     assert.equal(new Set(CHARS.map(id => EdgePersonas.svgOf(id, kind))).size, CHARS.length, kind)
   assert.equal(EdgePersonas.svgOf('kimi-street', 'pat'), EdgePersonas.svgOf('kimi', 'pat'))
 })
+
+test('站出来的整个人不会被屏幕边切掉：站位留的空比任何动作往墙里退的都多', () => {
+  const room = Number(INDEX_HTML.match(/edge-interact\.edge-pose\s*\{ --ep-bx: (\d+)px;\s*--ep-br: 0deg/)[1])
+  const back = [...INDEX_HTML.matchAll(/var\(--ep-bx, 0px\) - ([\d.]+)px/g)].map(m => Number(m[1]))
+  assert.ok(back.length > 10 && Math.max(...back) < room, `最多退 ${Math.max(...back)}，只留了 ${room}`)
+})
+
+test('站在桌面上摸头、戳一下也用各自的道具；没有专属道具的角色返回空，照旧用通用特效', () => {
+  for (const kind of ['pat', 'poke']) {
+    assert.equal(new Set(CHARS.map(id => EdgePersonas.deskSvgOf(id, kind))).size, CHARS.length, kind)
+    for (const id of CHARS) assert.match(EdgePersonas.deskSvgOf(id, kind), /class="ei ei-/)
+    assert.equal(EdgePersonas.deskSvgOf('my-own', kind), '')
+  }
+  assert.equal(EdgePersonas.deskSvgOf('claude', 'love'), '')
+})
