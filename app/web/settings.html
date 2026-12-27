@@ -146,6 +146,8 @@ button.qq-copy span { color: var(--muted); font-size: .9em; }
 button.qq-copy:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 20%, var(--panel)); }
 button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--panel)); color: var(--ok); }
 .val { width: 40px; text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+/* 插件 range 设置：与人物大小拉条同款（滑条+当前值+还原），紧凑靠右不拉伸 */
+.plugin-range input[type=range] { width: 130px; accent-color: var(--accent); }
 /* 文字大小旁边的锁：像 PS 改图像大小的锁链。锁着 = 文字跟着人物 */
 .link { padding: 2px 6px; line-height: 0; color: var(--muted); }
 /* 锁按钮和上一行的「还原」一样宽，两根滑块才对得齐（两个平台字体不同，用最小宽度） */

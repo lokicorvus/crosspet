@@ -145,6 +145,22 @@
       setText(node.firstChild,[b.label,Math.round(b.value*100)+'%'].filter(Boolean).join(' · '))
       node.lastChild.value=b.value
       node.lastChild.setAttribute('aria-label',b.label||b.id)
+    } else if (b.type==='slider') {
+      node.className='slider-field'
+      if (!node.control) {
+        node.caption=el('span')
+        node.control=el('input')
+        node.control.type='range'
+        node.append(node.caption,node.control)
+      }
+      setText(node.caption,b.label)
+      node.control.min=b.min
+      node.control.max=b.max
+      node.control.step=b.step
+      node.control.setAttribute('aria-label',b.label||b.id)
+      if (document.activeElement!==node.control) node.control.value=b.value
+      node.control.oninput=()=>setText(node.caption,b.label+' · '+node.control.value)
+      node.control.onchange=()=>submit({...where,action:b.action,value:Number(node.control.value)},b)
     } else if (b.type==='image') {
       node.className='thumbnail'
       if (!node.firstChild) node.append(el('img'),el('span'))

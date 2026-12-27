@@ -29,11 +29,13 @@
     }
     if (kind==='ui.menu') {
       requireValue(!!s.command!==!!s.panel)
-      return {id:key,label:text(s.label,80),...(s.command?{command:id(s.command)}:{panel:id(s.panel)})}
+      return {id:key,label:text(s.label,80),menuGroup:s.menuGroup?text(s.menuGroup,80):null,
+        ...(s.command?{command:id(s.command)}:{panel:id(s.panel)})}
     }
     requireValue(typeof s.render==='function' && (s.onAction==null || typeof s.onAction==='function'))
     requireValue(s.title?.trim())
     return {id:key,title:text(s.title,80),menuLabel:s.menuLabel?text(s.menuLabel,80):null,
+      menuGroup:s.menuGroup?text(s.menuGroup,80):null,
       render:s.render,onAction:s.onAction}
   }
 
@@ -60,6 +62,12 @@
       case 'progress':
         requireValue(Number.isFinite(x.value) && x.value>=0 && x.value<=1)
         return {...b,value:x.value,label:text(x.label??'',120)}
+      case 'slider':
+        requireValue(Number.isFinite(x.value) && Number.isFinite(x.min) && Number.isFinite(x.max)
+          && x.min<x.max && x.value>=x.min && x.value<=x.max)
+        return {...b,value:x.value,min:x.min,max:x.max,
+          step:Number.isFinite(x.step)&&x.step>0?x.step:1,
+          label:text(x.label??'',120),action:id(x.action??x.id)}
       case 'image':
         requireValue(!!x.asset!==!!x.character)
         return {...b,...(x.asset?{asset:id(x.asset)}:{character:id(x.character)}),alt:text(x.alt??'',120)}
@@ -103,6 +111,8 @@
       return !field.disabled && typeof body.value==='string' && body.value.length<=2000 &&
         (field.allowEmpty || !!body.value.trim())
     if (body.field!=null) return false
+    if (b.type==='slider') return b.action===body.action && typeof body.value==='number'
+      && Number.isFinite(body.value) && body.value>=b.min && body.value<=b.max
     if (b.options) return b.action===body.action && b.options.some(o=>o.value===body.value)
     if (body.value!=null) return false
     return (b.type==='button'?[b]:target.actions||[]).some(a=>a.id===body.action && !a.disabled)
@@ -159,7 +169,7 @@
         if (!ids.has(s)) ids.set(s,serial())
         const key=ids.get(s)
         menu.set(key,{p,s,kind})
-        entries.push({key,label,plugin:p.id})
+        entries.push({key,label,plugin:p.id,group:s.menuGroup||null})
       }
       // 同名菜单标出来源；同名面板仍以各自的实例和令牌路由。
       const labels=new Set(), duplicates=new Set()
