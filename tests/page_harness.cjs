@@ -68,6 +68,7 @@ function makePage(startMs = START) {
     appendChild(c) { if (c.parentNode) c.remove(); this.children.push(c); c.parentNode = this; return c }
     replaceChildren(...c) { this.children = []; c.forEach(x => this.appendChild(x)) }
     append(...c) { c.forEach(x => this.appendChild(x)) }
+    prepend(c) { this.appendChild(c); this.children.unshift(this.children.pop()) }
     remove() { if (this.parentNode) { const p = this.parentNode; p.children = p.children.filter(x => x !== this); this.parentNode = null } }
     querySelector(sel) {
       if (sel !== 'svg') return null
@@ -88,7 +89,7 @@ function makePage(startMs = START) {
   const store = new Map()
   const document = {
     getElementById: id => els[id] || null, documentElement: new El('html'), body: new El('body'),
-    createElement: tag => new El(tag), querySelectorAll: () => [], elementFromPoint: () => null,
+    createElement: tag => new El(tag), createElementNS: (_, tag) => { const s = new El(tag); s.getBBox = () => ({ x: 0, y: 0, width: 10, height: 10 }); return s }, querySelectorAll: () => [], elementFromPoint: () => null,
   }
   class FakeDate extends Date {
     constructor(...a) { super(...(a.length ? a : [clk.now()])) }

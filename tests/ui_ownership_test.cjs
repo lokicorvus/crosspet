@@ -46,13 +46,14 @@ function makeEnv(html) {
     const elements = new Map()
     function element(id) {
       if(elements.has(id)) return elements.get(id)
-      const classes=new Set(); const el={id, textContent:'',src:'',complete:true,style:{},removeAttribute(n){if(n==='src')this.src=''},classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)}}
+      const classes=new Set(); const el={id, children:[], textContent:'',src:'',complete:true,style:{},removeAttribute(n){if(n==='src')this.src=''},classList:{add:(...a)=>a.forEach(x=>classes.add(x)),remove:(...a)=>a.forEach(x=>classes.delete(x)),contains:x=>classes.has(x)}}
       let value='';Object.defineProperty(el,'innerHTML',{get:()=>value,set:v=>{value=v;if(id==='fx')effectHistory.push({at:Date.now(),charId,pose,html:v})}})
       elements.set(id,el);return el
     }
     const $=element, active=element('a'),spare=element('b')
     const document={documentElement:{style:{setProperty(){}}},body:element('body')}
     const CrossFx={CW:250,CH:300,surroundings:p=>'FX:'+p,named:{}},window={CrossFx}
+    const fxPool=new Map(),compositesStars=()=>false
     const char=()=>manifest.characters[charId]
     const pick=a=>a[0],linesOf=p=>[charId+':'+p]
     const standsIn=id=>id!==charId && (char()?.reactTo||[]).includes(id)
@@ -70,7 +71,7 @@ function makeEnv(html) {
     const agentVisibility = { enabled: false }, untrackedAgents = new Map(); function trackAgentState(){}
     function playsByClient(){return false}function updateCompanions(){}function noteNotebookEvent(){}function noteTaskSound(){}
   `
-  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','setFx','restPose','finishPose','show','arrivalGreeting','busyNow','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
+  const funcs = ['setBlinkSrc','characterTimeout','clearCharacterTimers','rewindFx','swapFx','drawFx','setFx','restPose','finishPose','show','arrivalGreeting','busyNow','setCharacter','whenImagesReady','revealStage','holdForArrival','watchStuck','applyCharState','playCharState','aiActivity','setSessions','noteVerdict'].map(n => fn(html,n,n==='setBlinkSrc'||n==='characterTimeout'||n==='clearCharacterTimers')).join('\n')
   vm.runInContext(setup + '\n' + funcs, context)
   const run = code => vm.runInContext(code, context)
   run(`hook('grok','idle','SessionStart');hook('claude','idle','SessionStart')`)

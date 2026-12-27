@@ -79,7 +79,7 @@ html.aura-off #aura, html.aura-off .aura-rings { display: none; }
 #body img#blink { transition: none; }
 #body img:not([src]), #body img[src=""] { visibility: hidden; }   /* 还没换上立绘：WebKit 会给没图的 img 画一圈灰框（额外那只刚开窗口时闪一下） */
 #fx { position: absolute; inset: 0; transition: opacity .3s; pointer-events: none; }
-/* WebView2 只合成星星所在图层的透明度。与原 SVG 同尺寸，避免单独合成带缩放的 path 时边缘移位。 */
+/* Windows、Mac 只合成星星所在图层的透明度。与原 SVG 同尺寸，避免单独合成带缩放的 path 时边缘移位。 */
 @keyframes twinkle { 0%, 100% { opacity: 0 } 50% { opacity: 1 } }
 .idle-star { position: absolute; inset: 0; animation: twinkle 3s linear infinite both; }
 /* 用户开启省电时沿用 30 帧。每半个闪烁周期为 1.5 秒，正常模式始终连续插值。 */
@@ -1064,8 +1064,9 @@ setInterval(() => {
   }
 }, 2000)
 
-// Windows 的默认待机只有两颗闪星。把原路径分到同一坐标系的两个 SVG，让浏览器直接合成，
-// 不再每帧调用 setCurrentTime。只接受原有的 3 秒线性闪烁，换成其他特效仍由 refreshEffects 接管。
+// Windows、Mac 的默认待机只有两颗闪星。把原路径分到同一坐标系的两个 SVG，让浏览器直接合成，
+// 不再每帧调用 setCurrentTime（Mac 实测：CPU 约 15% → 1.2%）。Linux 没实测过，照旧。只接受原有的 3 秒线性闪烁，换成其他特效仍由 refreshEffects 接管。
+const compositesStars = () => !!window.chrome?.webview || /^Mac/.test(globalThis.navigator?.platform || '')
 function compositeIdleStars(fx) {
   const svg = fx.firstElementChild
   if (!svg || svg.children.length !== 2) return
@@ -1082,6 +1083,31 @@ function compositeIdleStars(fx) {
   }
   svg.remove()
 }
+// 每种特效只建一次，换姿态时把节点换上去，从头播。每次都重建的话，WebKit 收不干净换下来的 SVG，
+// 每次留下约 30 KB，开着越久占得越多（2026-12-25 实测）。
+const fxPool = new Map()   // 特效内容（待机星星另加前缀）→ 节点
+// 换下特效之前一律先倒带：必须趁还在页面上时拨回开头。播到一半拆下来、装回去再拨，WebKit 会算错带延迟的动画
+//（45 种特效有 19 种画面不对），所以别直接对 #fx 用 innerHTML / replaceChildren。
+function rewindFx(fx) {
+  for (const s of fx.children) if (s.pauseAnimations) { s.pauseAnimations(); s.setCurrentTime(0) }
+}
+function swapFx(fx, nodes = []) {
+  rewindFx(fx)
+  fx.replaceChildren(...nodes)
+  restartFx(nodes)
+}
+function restartFx(nodes) {
+  const now = performance.now()
+  for (const s of nodes) if (s.pauseAnimations) { s.pauseAnimations(); s._fxT = s._fxLast = 0; s._fxS = now }
+}
+function drawFx(fx, inner, stars, keep) {
+  const key = (stars ? 'stars:' : '') + inner, kept = fxPool.get(key)
+  if (kept) { swapFx(fx, kept); return }
+  rewindFx(fx)
+  fx.innerHTML = inner ? `<svg viewBox="0 0 ${CrossFx.CW} ${CrossFx.CH}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : ''
+  if (stars) compositeIdleStars(fx)
+  if (keep && fx.children.length) fxPool.set(key, [...fx.children])
+}
 // 点她换来的姿态（摸头、戳一下）用她自己的小道具（edge-personas.js，和贴边时同一批）；AI 事件换来的同名姿态照旧
 let clickFx = null   // { kind, pose }
 // instant：同一个姿态里只是数字变了（比如更新进度），直接换掉，不淡出淡入；as：这个姿态改用别的特效（见 chat）
@@ -1091,17 +1117,29 @@ function setFx(p, instant, as) {
   const props = clickFx && !as && !char()?.fx?.[p] && globalThis.EdgePersonas?.deskSvgOf(owner, clickFx.kind)
   const render = () => {
     if (owner !== charId || generation !== characterGeneration || pose !== poseAt || multi) return
-    if (props) { fx.innerHTML = props; fx.classList.remove('hide'); return }
+    if (props) {   // 同样只建一次；这些图不用特效时钟，装回去时 CSS 动画自己从头播
+      const kept = fxPool.get(props)
+      if (kept) swapFx(fx, kept)
+      else { rewindFx(fx); fx.innerHTML = props; fxPool.set(props, [...fx.children]) }
+      fx.classList.remove('hide')
+      return
+    }
     // 角色可以在 character.json 的 fx 里把某个姿态的特效换成 effects.js 里的其他特效，比如 DeepSeek 思考时冒泡泡
     const named = char()?.fx?.[as || p]
     const inner = !window.CrossFx || as === 'none' ? '' : named && CrossFx.named?.[named] ? CrossFx.named[named] : CrossFx.surroundings(as || p)
-    fx.innerHTML = inner ? `<svg viewBox="0 0 ${CrossFx.CW} ${CrossFx.CH}" xmlns="http://www.w3.org/2000/svg">${inner}</svg>` : ''
-    if (window.chrome?.webview && !named && (as || p) === 'idle') compositeIdleStars(fx)
+    // 更新进度每个百分比都是新内容，不留
+    drawFx(fx, inner, compositesStars() && !named && (as || p) === 'idle', (as || p) !== 'update')
     fx.classList.remove('hide')
   }
   if (instant) { render(); return }
   fx.classList.add('hide')
   setTimeout(render, 220)
+}
+// 光晕颜色只写在光晕自己身上。写到 :root 会让整页重算样式，WebKit 每次留下约 80 KB 不还（2026-12-25 实测）
+function setAura(color, opacity) {
+  const st = $('aura').style
+  st.setProperty('--aura', color)
+  if (opacity !== undefined) st.setProperty('--aura-o', opacity)
 }
 function setPose(p, instant) {
   if (p === 'sleeping' && (neverSleep || festive)) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
@@ -1116,8 +1154,7 @@ function setPose(p, instant) {
   $('body').className = (tucked && edgeInteract) ? edgeInteract.motion : (MOTION[dressed ? p : shown] || 'm-bob')   // 边缘互动时保住角色专属动作类；节日装只轻轻浮动
   noteRest(p)
   const aura = (window.CrossFx && CrossFx.AURA[dressed ? shown : p]) || ['#ffd9b0', .35]
-  document.documentElement.style.setProperty('--aura', aura[0])
-  document.documentElement.style.setProperty('--aura-o', Math.min(.75, aura[1] * 1.4))
+  setAura(aura[0], Math.min(.75, aura[1] * 1.4))
   setFx(p,false,shown===p ? undefined : shown)
   syncMini()
   mods?.poseChanged(from,p,shown)
@@ -1313,7 +1350,7 @@ let farewellLine = null
 function farewell(line, ms = 2000) {
   if (edgeInteract) clearEdgeInteract(false)
   hidePackGift()
-  if (multi) { const m = multi; multi = null; clearInterval(m.flipTimer); clearTimeout(m.recheck); clearTimeout(m.chatter); clearTimeout(m.sayTimer); for (const c of m.cards.values()) c.el.remove(); $('more').classList.remove('on') }
+  if (multi) { const m = multi; multi = null; clearInterval(m.flipTimer); clearTimeout(m.recheck); clearTimeout(m.chatter); clearTimeout(m.sayTimer); for (const c of m.cards.values()) dropCard(c); $('more').classList.remove('on') }
   if (!egg) {
     clearTimeout(thinkTimer); clearTimeout(stuckTimer); updatingNow = false
     show('bye', true)
@@ -1917,7 +1954,7 @@ function setCharacter(id, quiet) {
     if (!multi) return
     const m = multi; multi = null
     clearInterval(m.flipTimer); clearTimeout(m.recheck); clearTimeout(m.chatter); clearTimeout(m.sayTimer)
-    for (const c of m.cards.values()) c.el.remove(); $('more').classList.remove('on')
+    for (const c of m.cards.values()) dropCard(c); $('more').classList.remove('on')
   }
   dropTimers()
   characterTarget = id
@@ -2368,7 +2405,7 @@ function watchStuck(ago = 0) {
 // 停掉特效只剩 1.5%；人物浮动、光晕是 CSS 变换，几乎不花钱。所以只管特效：
 // - 暂停 SVG 自己的时钟，跟着屏幕刷新按帧推进（#fx、多会话卡片都算）：平时 60 帧（干活时约 11%），省电模式 30 帧（约 8%）。
 //   15 帧时画笔、终端里的字明显一顿一顿，用户反馈过，所以省电模式也不再往下压
-// - 闲着（待机 / 累 / 睡着）超过 30 秒（省电模式 10 秒）：特效淡出并停下；睡着的 zZz 保留，每秒 5 帧
+// - 闲着（待机 / 累 / 睡着）超过 30 秒（省电模式 10 秒）：特效淡出并停下；睡着的 zZz 保留，每秒 5 帧（用定时器）
 // - 窗口看不见（被挡住、锁屏、屏幕休眠）：外壳调 setPageHidden(true)，全部暂停
 const RESTING = new Set(['idle', 'tired', 'sleeping'])
 let powerSave = false, fxResting = false, pageHidden = false, fxClock = null, fxFps = 0, restTimer = null
@@ -2451,12 +2488,15 @@ function applyFxRate() {
   if (fxFps <= 0 && fps > 0) { const now = performance.now(); for (const s of timedEffects) if (s._fxLast !== undefined) { s._fxT = s._fxLast; s._fxS = now } }
   fxFps = fps
   clearInterval(fxClock); fxClock = null
-  if (!fps && fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0 }
+  // 睡着的 zZz 每秒只画 5 帧，用定时器就够；跟着屏幕刷新等于每秒空转几十次
+  const slow = fps <= 10
+  if (slow && fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0 }
   if (fps > 0) {
     // 跟着屏幕刷新出帧（隔几帧出一帧），节拍均匀；单用定时器和屏幕刷新对不齐，一帧停得长一帧停得短，移动的文字、画笔看着一抖一抖
-    if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop)
+    if (!slow && !fxRaf) fxRaf = requestAnimationFrame(fxLoop)
     // 兜底：窗口在后台、刚从全屏回来时 requestAnimationFrame 可能不触发，这时按定时器走
     fxClock = setInterval(() => {
+      if (slow) { fxLast = performance.now(); fxTick(); return }
       if (performance.now() - fxLast > 250) { fxLast = performance.now(); fxTick(); if (!fxRaf) fxRaf = requestAnimationFrame(fxLoop) }
     }, 1000 / Math.min(fps, 10))
   }
@@ -2479,7 +2519,7 @@ function setPowerSave(on) {
   const changed = powerSave !== !!on
   powerSave = !!on
   if (changed) mods?.emit('settings.changed',{key:'powerSave',value:powerSave})
-  if (window.chrome?.webview) $('fx').classList.toggle('save', powerSave)
+  if (compositesStars()) $('fx').classList.toggle('save', powerSave)
   fxFps = -1; noteRest(pose); applyFxRate()
 }
 // 不睡觉（设置里，默认关）：闲着太久、AI 会话结束都不睡；正睡着时打开就醒过来
@@ -2614,13 +2654,12 @@ function refreshMulti() {
   multi.order = multi.order.filter(sid => live.some(x => x[0] === sid))
   const shown = multi.order.slice(0, 4)
   const slots = shown.length <= 2 ? [[-6, 92], [190, 92]] : [[-6, 34], [190, 34], [-6, 152], [190, 152]]
-  for (const [sid, c] of multi.cards) if (!shown.includes(sid)) { c.el.classList.remove('on'); setTimeout(() => c.el.remove(), 400); multi.cards.delete(sid) }
+  for (const [sid, c] of multi.cards) if (!shown.includes(sid)) { c.el.classList.remove('on'); setTimeout(() => dropCard(c), 400); multi.cards.delete(sid) }
   shown.forEach((sid, i) => {
     const [, e, kind] = live.find(x => x[0] === sid)
     let c = multi.cards.get(sid)
     if (!c) {
-      c = { el: document.createElement('div'), pose: null, shownAt: 0 }
-      c.el.className = 'scard'; c.el.innerHTML = '<svg></svg><div class="badge">✓</div>'
+      c = newCard()
       $('cards').appendChild(c.el); multi.cards.set(sid, c)
       requestAnimationFrame(() => c.el.classList.add('on'))
     }
@@ -2643,6 +2682,23 @@ function refreshMulti() {
   // 干完的卡片过几秒自己消失：到时候再看一遍
   clearTimeout(multi.recheck); multi.recheck = setTimeout(refreshMulti, 1000)
 }
+// 卡片上的道具图建好就留着反复用，原因同 fxPool（每重建一次留下约 35 KB，2026-12-27 实测）。
+// 两张卡片可能同时要同一种，所以留的是一摞闲着的；换下、撤掉之前也要先倒带
+const cardPool = new Map()   // 道具内容 → 闲着的 svg
+function newCard() {
+  const c = { el: document.createElement('div'), svg: null, pose: null, shownAt: 0 }, badge = document.createElement('div')
+  c.el.className = 'scard'; badge.className = 'badge'; badge.textContent = '✓'
+  c.el.appendChild(badge)
+  return c
+}
+function shelveCardSvg(c) {
+  if (!c.svg) return
+  rewindFx(c.el)
+  if (!cardPool.has(c.svg._prop)) cardPool.set(c.svg._prop, [])
+  cardPool.get(c.svg._prop).push(c.svg)
+  c.svg.remove(); c.svg = null
+}
+function dropCard(c) { clearTimeout(c.pending); shelveCardSvg(c); c.el.remove() }
 // 卡片换内容：同一张卡片至少停 1.2 秒，快的工具不会闪
 function setCardPose(c, p) {
   if (c.pose === p) return
@@ -2650,22 +2706,29 @@ function setCardPose(c, p) {
   const wait = c.shownAt + 1200 - Date.now()
   if (wait > 0) { c.pending = setTimeout(() => setCardPose(c, p), wait); return }
   c.pose = p; c.shownAt = Date.now()
-  const svg = c.el.querySelector('svg')
-  svg.setAttribute('viewBox', `0 0 ${CrossFx.CW} ${CrossFx.CH}`)
-  svg.innerHTML = CrossFx.cardProp(p)
-  try {   // 只留道具本身：按它实际占的范围裁。沿路径移动的小东西（画画的笔刷）原点在画布角上，量的时候先藏起来
-    const moving = [...svg.querySelectorAll('animateMotion')].map(a => a.parentNode)
-    moving.forEach(n => n.setAttribute('display', 'none'))
-    const b = svg.getBBox(), pad = 8
-    moving.forEach(n => n.removeAttribute('display'))
-    if (b.width > 0) svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`)
-  } catch {}
+  shelveCardSvg(c)
+  const prop = CrossFx.cardProp(p), kept = cardPool.get(prop)?.pop()
+  const svg = c.svg = kept || document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+  c.el.prepend(svg)
+  if (kept) restartFx([svg])
+  else {
+    svg._prop = prop
+    svg.setAttribute('viewBox', `0 0 ${CrossFx.CW} ${CrossFx.CH}`)
+    svg.innerHTML = prop
+    try {   // 只留道具本身：按它实际占的范围裁。沿路径移动的小东西（画画的笔刷）原点在画布角上，量的时候先藏起来
+      const moving = [...svg.querySelectorAll('animateMotion')].map(a => a.parentNode)
+      moving.forEach(n => n.setAttribute('display', 'none'))
+      const b = svg.getBBox(), pad = 8
+      moving.forEach(n => n.removeAttribute('display'))
+      if (b.width > 0) svg.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + pad * 2} ${b.height + pad * 2}`)
+    } catch {}
+  }
   flipCard(c)
 }
 // 思考云是画在她右上方的，小尾巴朝左下指向她：卡片在她左边时左右翻过来，小尾巴才朝着她（有字的卡片不翻）
 function flipCard(c) {
   const cloud = c.pose && CrossFx.cardProp(c.pose) === CrossFx.cardProp('thinking')
-  c.el.querySelector('svg').style.transform = cloud && c.side === 'left' ? 'scaleX(-1)' : ''
+  if (c.svg) c.svg.style.transform = cloud && c.side === 'left' ? 'scaleX(-1)' : ''
 }
 function startMulti() {
   clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer); clearTimeout(stuckTimer)
@@ -2673,7 +2736,7 @@ function startMulti() {
   $('fx').classList.add('hide')
   // 等 300ms 的淡出播完再清掉底图，避免多会话时在卡片后面一直播放看不见的特效。
   const owner = multi
-  setTimeout(() => { if (multi === owner) $('fx').replaceChildren() }, 300)
+  setTimeout(() => { if (multi === owner) swapFx($('fx')) }, 300)
   multi.flipTimer = setInterval(() => { if (multi && !multi.asking) { multi.side = multi.side === 'left' ? 'right' : 'left'; multiPose() } }, SESSION_FLIP)
   chatterLater()
 }
@@ -2710,7 +2773,7 @@ function multiPose() {
 function endMulti() {
   if (!multi) return
   clearInterval(multi.flipTimer); clearTimeout(multi.recheck); clearTimeout(multi.sayTimer); clearTimeout(multi.chatter)
-  for (const c of multi.cards.values()) { c.el.classList.remove('on'); setTimeout(() => c.el.remove(), 400) }
+  for (const c of multi.cards.values()) { c.el.classList.remove('on'); setTimeout(() => dropCard(c), 400) }
   $('more').classList.remove('on')
   multi = null
   shownAt = 0
@@ -3972,7 +4035,7 @@ function devShow(id, p, line, frameUrl, holdMs = 10 * 60 * 1000) {
     if (target?.egg) {  // 彩蛋角色不能直接切换，按彩蛋流程那样换上
       charId = id; pose = null; currentUrl = ''
       applyLook(target); $('caption').textContent = target.name
-      document.documentElement.style.setProperty('--aura', target.aura || '#bcd4ff')
+      setAura(target.aura || '#bcd4ff')
     } else {
       setCharacter(id, true)
       setTimeout(() => devShow(id, p, line, frameUrl, holdMs), 450)
@@ -4054,7 +4117,7 @@ function poof(then) {
 function eggLine(step) { return pick((char().lines && char().lines[step]) || ['']) }
 function eggStep(step) {
   setPose(step)
-  document.documentElement.style.setProperty('--aura', char().aura || '#bcd4ff')
+  setAura(char().aura || '#bcd4ff')
 }
 function playEgg(force) {
   if (role !== 'main') return false
@@ -4077,7 +4140,7 @@ function playEgg(force) {
     // cos 彩蛋装成别人（「Claude？」）；对手直接上门的彩蛋（DeepSeek × GLM）用自己的名字
     $('caption').textContent = c.caption || `${manifest.characters[host].name}？`
     renderQuota()
-    setPose('pop', true); document.documentElement.style.setProperty('--aura', c.aura || '#bcd4ff'); say(eggLine('pop'))
+    setPose('pop', true); setAura(c.aura || '#bcd4ff'); say(eggLine('pop'))
     egg.timers.push(setTimeout(() => {
       eggStep('pretend'); say(eggLine('pretend'))
       egg.waiting = true
