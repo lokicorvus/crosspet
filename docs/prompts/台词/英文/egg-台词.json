@@ -538,5 +538,27 @@
   "egg-hunyuan · escape：得手走人（每句 60）": {
     "哼哼，没被识破！本小姐先去扒白米饭啦！": "Heh, never caught! Off to shovel some white rice!",
     "算盘借走一下，嗯……分内之事，拜拜！": "Borrowing the abacus! Mm... just my job! Bye-bye!"
+  },
+  "egg-deepseek-cool · pop：溜进来（每句 60）": {
+    "Kimi这身太帅啦，我也试试！": "Kimi looks super cool! Gotta try it!",
+    "帽兜一戴，我就是最酷鲸鱼！": "Hood up, coolest whale in town!"
+  },
+  "egg-deepseek-cool · pretend：装样子（每句 60）": {
+    "……嗯。没事别盯着我看。": "...Yeah. Stop staring.",
+    "还行吧。尾巴？风吹的。": "Whatever. Tail wagging? Just the wind.",
+    "口罩鼓？……才不是饭团。": "Bumpy mask? ...Totally not a rice ball.",
+    "（憋不住摇尾巴）……挺饿。": "*tail wags* ...Kinda hungry."
+  },
+  "egg-deepseek-cool · caught：被发现（每句 60）": {
+    "唔！被发现了，饭粒没掉吧？": "Mmph! Busted! Did I drop any rice?",
+    "（捂住嘴）嚼嚼……真香！": "*covers mouth* Nom nom... SO good!"
+  },
+  "egg-deepseek-cool · bye：被发现后走（每句 60）": {
+    "口罩叠好还你啦，还是Kimi酷。": "Folded the mask back! Kimi's cooler.",
+    "嘿嘿，下次穿裙子陪你干活！": "Hehe, back in my maid dress next time!"
+  },
+  "egg-deepseek-cool · escape：得手走人（每句 60）": {
+    "没人发现吧？饭团归我啦！": "Nobody saw, right? Rice ball's mine!",
+    "（踮脚溜走）……回见，我饿了！": "*tiptoes away* ...Later, I'm starving!"
   }
 }

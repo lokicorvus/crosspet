@@ -24,6 +24,7 @@
 | egg-gemini-yarn | Gemini | 玩 DeepSeek 毛衣的线头，把毛衣拆了，自己缠住了 |
 | egg-deepseek-santa | DeepSeek | 戴红帽子和假白胡子假扮圣诞老人（Santa），骗留给他的夜宵白米饭；被识破就说自己是来代班的 |
 | egg-glm-heist | GLM | 趁 DeepSeek 不在顺走她的礼物袋，客客气气说是代为保管，礼盒从尾巴里往外掉 |
+| egg-deepseek-cool | DeepSeek | 偷穿 Kimi 同款的黑帽衫、口罩（hoodie, face mask）学她装酷（acting cool），话学得又短又淡；口罩里藏着饭团，尾巴一直在摇，装不了几句就喊饿 |
 
 说话人的口吻：
 
