@@ -84,6 +84,29 @@ namespace CrossPet
             }
         }
 
+        /// <summary>设置里换了网页缓存的位置（webFolderPending）：WebView2 开着时文件被占着，所以在这里、它起来之前搬。
+        /// 搬成了才改 webFolder；没成就继续用旧的，原因记在 webFolderError 给设置页看</summary>
+        static void MoveWebIfAsked()
+        {
+            if (!(Store.Settings.TryGetValue("webFolderPending", out var p) && p is string to && Path.IsPathRooted(to))) return;
+            Store.Settings.Remove("webFolderPending");
+            var from = Store.WebRoot;
+            Store.Log($"网页缓存开始从 {from} 搬到 {to}");
+            var end = DataFolder.MoveWeb(Store.Data, from, to, out var need, Store.Log);
+            Store.Log("搬网页缓存：" + end);
+            if (end == "done")
+            {
+                if (DataFolder.Same(to, Store.Data)) Store.Settings.Remove("webFolder"); else Store.Settings["webFolder"] = to;
+                Store.Settings.Remove("webFolderError");
+                if (Store.SaveSettings()) { Store.ApplyCardsRoot(); try { DataFolder.CleanWeb(Store.Data, from); } catch { } return; }
+                end = "save";
+                if (DataFolder.Same(from, Store.Data)) Store.Settings.Remove("webFolder"); else Store.Settings["webFolder"] = from;
+                try { DataFolder.CleanWeb(Store.Data, to); } catch { }
+            }
+            if (end != "same") { Store.Settings["webFolderError"] = end; if (end == "space") Store.Settings["webFolderNeed"] = need; }
+            Store.SaveSettings();
+        }
+
         // [STAThread] 必须紧挨着 Main：WPF 和 WebView2 都要求主线程是 STA（中间插了别的函数，Main 就成了 MTA，启动报 RPC_E_CHANGED_MODE）
         [STAThread]
         static void Main(string[] args)
@@ -127,6 +150,7 @@ namespace CrossPet
                 }
                 Store.Log("WebView2 运行时 " + version);
                 Store.LoadSettings();
+                MoveWebIfAsked();
                 // 不能做「软件渲染」兼容模式（#28 提过）：网页画面是 WebView2CompositionControl 用 D3DImage 贴进透明窗口的，
                 // RenderOptions.ProcessRenderMode = SoftwareOnly 时 D3DImage 不出画面，桌宠整个空白（1.3.8 test.10 实测）
 
@@ -134,7 +158,7 @@ namespace CrossPet
                 {
                     try
                     {
-                        var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Store.Data, "webview2"));
+                        var env = await CoreWebView2Environment.CreateAsync(null, Store.WebView2Dir);
                         var pet = new Pet(env);
                         pet.Start();
                         new Thread(() =>
