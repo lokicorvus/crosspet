@@ -902,10 +902,14 @@ ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermissi
 
 # Antigravity 没有「压缩上下文」的钩子，压缩时（20～100 秒）也不发别的事件。但压缩就发生在 PreInvocation 之后、
 # 下一次调用模型之前，对话记录里又记着上一次调用用了多少 token：快到上限了，这一次就是去压缩。
-# 上限是本机记录里量的（2026-12）：gemini-4 系列 51.2 万，别的 Gemini 25.6 万；回测 10 次压缩全认出来，
-# 2095 次普通调用误认 4 次（误认了也只演到下一个动作）。Claude 等别家模型没有数据，不猜。
+# 上限是本机记录里量的（2026-12）：gemini-4 / gemini-helium 系列 51.2 万，gemini-3 系列 25.6 万；
+# 只匹配已量过的模型前缀，空模型名、别家模型和未测过的新模型不猜（避免默认按 25.6 万把 51.2 万以上模型误判成压缩）。
 # 只取数字、类型、模型名和正文长度，不留、不写对话内容
 AGY_COMPACT_AT = 0.993
+AGY_COMPACT_LIMITS = (
+    (("gemini-4", "gemini-helium"), 512000),
+    (("gemini-3",), 256000),
+)
 AGY_TAIL = 1024 * 1024
 
 
@@ -934,9 +938,9 @@ def antigravity_compacting() -> bool:
             added += len(str(row.get("content") or ""))
             continue
         model = str(row.get("model") or "").lower()
-        if model and "gemini" not in model:
+        limit = next((cap for prefixes, cap in AGY_COMPACT_LIMITS if any(p in model for p in prefixes)), 0)
+        if not limit:
             return False
-        limit = 512000 if "gemini-4" in model else 256000
         used = sum(int(row.get(k) or 0) for k in ("input_tokens", "cache_read_tokens", "output_tokens"))
         return used + added / 4 >= limit * AGY_COMPACT_AT
     return False
