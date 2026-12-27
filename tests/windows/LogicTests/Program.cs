@@ -67,6 +67,7 @@ static class Program
     static int Main()
     {
         ResourceSyncTests.Run(Check);
+        DataFolderTests.Run(Check);
         var apps = new Dictionary<string, object> {
             ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
             ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",

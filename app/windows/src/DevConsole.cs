@@ -154,10 +154,10 @@ namespace CrossPet
         }
 
         /// <summary>选一个文件夹；取消了是 null</summary>
-        public string ChooseFolder(string at)
+        public string ChooseFolder(string at, string title = "选择卡图放在哪里")
         {
             if (!window.IsVisible) return null;
-            using (var dialog = new System.Windows.Forms.FolderBrowserDialog { Description = Lang.T("选择卡图放在哪里"), ShowNewFolderButton = true, SelectedPath = System.IO.Directory.Exists(at) ? at : "" })
+            using (var dialog = new System.Windows.Forms.FolderBrowserDialog { Description = Lang.T(title), ShowNewFolderButton = true, SelectedPath = System.IO.Directory.Exists(at) ? at : "" })
                 return dialog.ShowDialog(new Owner { Handle = new System.Windows.Interop.WindowInteropHelper(window).Handle }) == System.Windows.Forms.DialogResult.OK ? dialog.SelectedPath : null;
         }
         sealed class Owner : System.Windows.Forms.IWin32Window { public IntPtr Handle { get; set; } }

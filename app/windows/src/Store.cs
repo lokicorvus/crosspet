@@ -19,6 +19,13 @@ namespace CrossPet
         /// <summary>卡册卡图的根目录（下面是 cards\&lt;弹&gt;\）：默认就是数据目录，用户可以在设置里换（CardFolder）</summary>
         public static string CardsRoot => cardsRoot ?? Data;
         static volatile string cardsRoot;
+        /// <summary>立绘（characters）这一层放在哪：默认是数据目录。换了的话数据目录\characters 是指过去的目录链接，读立绘照旧走 Characters；
+        /// 下载皮肤要用这里（临时文件和皮肤在同一个盘才能直接挪进去）。见 DataFolder</summary>
+        public static string SkinsRoot => skinsRoot ?? Data;
+        /// <summary>WebView2 的网页缓存（小本子、卡册存档也在里面）放在哪一层：下面是 webview2\。只在启动时定，换了要重开</summary>
+        public static string WebRoot => webRoot ?? Data;
+        static volatile string skinsRoot, webRoot;
+        public static string WebView2Dir => Path.Combine(WebRoot, "webview2");
         public static string Characters => Path.Combine(Data, "characters");
         public static string Plugins => Path.Combine(Data, "plugins");
         public static string Feedback => Path.Combine(Data, "dev-feedback.md");
@@ -102,7 +109,12 @@ namespace CrossPet
             try { WriteJson(SettingsFile, Settings); return true; } catch (Exception e) { Log("保存设置失败: " + e.Message); return false; }
         }
         /// <summary>设置里的 cardsFolder 变了（或刚读出来）：之后读卡图、下卡图都用新位置</summary>
-        public static void ApplyCardsRoot() => cardsRoot = CardFolder.Root(Settings.TryGetValue("cardsFolder", out var v) ? v : null, Data);
+        public static void ApplyCardsRoot()
+        {
+            cardsRoot = CardFolder.Root(Settings.TryGetValue("cardsFolder", out var v) ? v : null, Data);
+            skinsRoot = CardFolder.Root(Settings.TryGetValue("skinsFolder", out var s) ? s : null, Data);
+            webRoot = CardFolder.Root(Settings.TryGetValue("webFolder", out var w) ? w : null, Data);
+        }
         public static bool Flag(string key) => Settings.TryGetValue(key, out var v) && v is bool b && b;
         /// <summary>点她打开对应应用：double 双击（默认，单击摸头）/ single 单击 / off 关</summary>
         public static string AppClick => Settings.TryGetValue("appClick", out var v) && v is string s && (s == "single" || s == "off") ? s : "double";

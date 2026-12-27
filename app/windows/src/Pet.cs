@@ -65,7 +65,10 @@ namespace CrossPet
         // ---------------- 启动 ----------------
         public void Start()
         {
+            StartSkinFolder();   // 皮肤换了位置：先确认那边还在，不在就回到数据目录
             try { PackStore.Recover(Store.Data); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }   // 上次换皮肤换到一半停了：先把旧的挪回来
+            if (Store.SkinsRoot != Store.Data)
+                try { PackStore.Recover(Store.SkinsRoot); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }
             StartCardFolder();
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
@@ -288,7 +291,7 @@ namespace CrossPet
                 var old = Host.ReplaceWeb();
                 web = Host.Web;
                 try { old.Dispose(); } catch { }
-                env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(Store.Data, "webview2"));
+                env = await CoreWebView2Environment.CreateAsync(null, Store.WebView2Dir);
                 await InitWeb();
                 Store.Log("WebView2 已恢复");
             }
