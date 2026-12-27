@@ -59,6 +59,7 @@ class Companion:
         self.dock_out = False
         self.dock_hover = False
         self.dock_tucked = False
+        self._reported_tucked = False
         self.docked_at = 0.0
         self.dock_enter_at: float | None = None
         self.dock_leave_at: float | None = None
@@ -224,6 +225,7 @@ class Companion:
         if self.leaving or self.closed:
             return
         self.leaving = True
+        self._notify_tucked(False)
         if self.app.notebook_owner == self.id:
             self.app.close_notebook()
         self.js("leaveNow()")
@@ -234,6 +236,7 @@ class Companion:
             return
         self.closed = True
         self.ready = False
+        self._notify_tucked(False)
         self.surface.close()
         self.app.companion_closed(self)
 
@@ -354,6 +357,16 @@ class Companion:
 
     # ---- Edge Docking ----
 
+    @property
+    def is_tucked(self) -> bool:
+        return self.dock_tucked and not self.closed and not self.leaving
+
+    def _notify_tucked(self, on: bool) -> None:
+        if on == self._reported_tucked:
+            return
+        self._reported_tucked = on
+        self.app.js(f"setCompanionTucked({_js_quote(self.id)}, {str(on).lower()})")
+
     def undock(self) -> None:
         if self.dock is None:
             return
@@ -361,6 +374,7 @@ class Companion:
         self.dock_out = False
         self.dock_hover = False
         self.dock_tucked = False
+        self._notify_tucked(False)
         self.app.config.remove(self.dock_key)
         self.js("setTucked(null)")
 
@@ -397,7 +411,7 @@ class Companion:
         return dock_busy(poses, since=self.docked_at, now=time.time())
 
     def update_dock(self) -> None:
-        if self.dock is None:
+        if self.dock is None or self.closed:
             return
         busy = self._dock_busy()
         if busy != self.dock_out:
@@ -418,6 +432,7 @@ class Companion:
         f = dock_clamp_y(self.surface.rect, vf)
         if self.dock_out:
             self.dock_tucked = False
+            self._notify_tucked(False)
             self.js("setTucked(null)")
             gx = dock_edge_x(side, f.w, vf)
             self.surface.slide_to(gx, f.y)
@@ -434,6 +449,7 @@ class Companion:
         if self.closed or self.dock != side or self.dock_out:
             return
         self.dock_tucked = True
+        self._notify_tucked(True)
         peek = self.dock_hover
         self.js(f"setTucked({_js_quote(side)}, {str(peek).lower()})")
         key = f"{side}{'-peek' if peek else ''}{self.character}"
