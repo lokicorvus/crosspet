@@ -159,7 +159,7 @@
       node.control.step=b.step
       node.control.setAttribute('aria-label',b.label||b.id)
       if (document.activeElement!==node.control) node.control.value=b.value
-      node.control.oninput=()=>setText(node.caption,b.label+' · '+node.control.value)
+      node.control.oninput=()=>setText(node.caption,[b.label,node.control.value].filter(Boolean).join(' · '))
       node.control.onchange=()=>submit({...where,action:b.action,value:Number(node.control.value)},b)
     } else if (b.type==='image') {
       node.className='thumbnail'

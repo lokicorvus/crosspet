@@ -122,3 +122,23 @@ test('E：boolean 渲染为宿主同款开关 label.switch', async () => {
   e.run("sw.children[0].checked=false;sw.children[0].onchange()")
   assert.equal(e.run('lastBool'), false)
 })
+
+test('E：滑条的冲突提示放在整行下面，不挤进行里', async () => {
+  const { e } = await setup()
+  e.run(fs.readFileSync(path.join(__dirname, '../app/web/plugin-settings.js'), 'utf8'))
+  e.run("window.f={id:'vol',label:'音量',type:'range',min:0,max:100,step:1,default:80};window.ctl=pluginFieldControl(f,80,()=>{})")
+  // 假 DOM 的 append 不收纯文字，这里跳过
+  e.run(`window.make=document.createElement.bind(document)
+    document.createElement=t=>{const n=make(t),add=n.append.bind(n);n.append=(...x)=>add(...x.filter(y=>typeof y!=='string'));return n}`)
+  // 真页面的层次：外框 > 这一行 > 控件
+  e.run(`window.placed=[]
+    window.row={name:'row',after:n=>placed.push(n.className)}
+    window.outer={name:'outer',querySelector:()=>null}
+    row.parentNode=outer
+    Object.defineProperty(ctl,'parentNode',{value:row})
+    ctl.after=()=>placed.push('行里')
+    ctl.querySelector=()=>null; row.querySelector=()=>null
+    if (ctl.children[0].parentNode!==ctl) Object.defineProperty(ctl.children[0],'parentNode',{value:ctl})
+    window.i=ctl.children[0];i.value='60';i.oninput();ctl.applyField(f,20)`)
+  assert.deepEqual(JSON.parse(e.run('JSON.stringify(placed)')), ['plugin-conflict'])
+})

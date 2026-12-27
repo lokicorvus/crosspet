@@ -105,8 +105,10 @@ function pluginFieldControl(f,value,commit) {
   const write=v=>{ if(toggle) input.checked=v; else input.value=v; if(val) val.textContent=v+(f.suffix||'') }
   const warn=on=>{
     conflict=on
-    if (!input.parentNode) return
-    let warning=input.parentNode.parentNode.querySelector('.plugin-conflict')
+    // 提示放在整行下面。滑条外面多包了一层
+    const row=range?input.parentNode?.parentNode:input.parentNode
+    if (!row) return
+    let warning=row.parentNode.querySelector('.plugin-conflict')
     if (on && !warning) {
       warning=document.createElement('div')
       warning.className='plugin-conflict'
@@ -119,7 +121,7 @@ function pluginFieldControl(f,value,commit) {
         b.onclick=()=>{ warn(false); if (keep) submit(); else { dirty=false; write(stored) } }
         warning.append(b)
       }
-      input.parentNode.after(warning)
+      row.after(warning)
     }
     if (!on) warning?.remove()
   }
