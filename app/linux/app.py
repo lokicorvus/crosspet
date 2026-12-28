@@ -212,6 +212,7 @@ class CrossPetApp(
         self.agy_unread_since: float | None = None   # 服务开着却读不到，从什么时候开始的
         self.agy_last: tuple[dict[str, Any], float] | None = None
         self._load_agy_last()
+        self.agy_launch_until = 0.0
         self.agy_live = False
         self.agy_live_at = 0.0
         self.agy_cli_at = -1e9
