@@ -25,7 +25,7 @@
 .mini-slots button.empty { border-style: dashed; border-color: color-mix(in srgb, var(--ink) 28%, transparent); background: color-mix(in srgb, var(--panel) 35%, transparent); color: color-mix(in srgb, var(--ink) 45%, transparent); font-size: 20px; }
 .mini-slots .s0, .mini-slots .s1 { top: 118px; } .mini-slots .s2, .mini-slots .s3 { top: 190px; } .mini-slots .s4, .mini-slots .s5 { top: 46px; }
 .mini-slots .s0 { right: 6px; } .mini-slots .s2, .mini-slots .s4 { right: 20px; } .mini-slots .s1 { left: 6px; } .mini-slots .s3, .mini-slots .s5 { left: 20px; }
-@media (max-width: 560px) { .look .hero-pet { right: 12px; } .mini-slots { width: 256px; } .mini-slots button { width: 50px; height: 50px; } }
+@media (max-width: 560px) { .look .hero-text { max-width: calc(100% - 236px) !important; } .look .hero-pet { right: 12px; } .mini-slots { width: 256px; } .mini-slots button { width: 50px; height: 50px; } }
 /* 小帮手的图是一条 20 格的横条，第一格是站着 */
 .mini-face { display: block; width: 46px; height: 50px; background-size: 2000% 100%; background-position: 0 0; background-repeat: no-repeat; }
 .mini-pick { position: absolute; z-index: 20; width: 252px; max-height: 380px; overflow-y: auto; padding: 8px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
@@ -59,6 +59,14 @@
 .wardrobe .hero-text { width: calc(100% - var(--art-w) + 22px); }
 #heroCredit { position: absolute; z-index: 1; left: 22px; bottom: 10px; max-width: calc(100% - 270px); font-size: 11.5px; opacity: .75; }   /* 社区皮肤的作者 */
 #heroCredit:empty, body:not(.look):not(.wardrobe) #heroCredit { display: none; }   /* 别的页顶部矮，放不下，会撞上按钮 */
+/* 角色页：作者自己占最下面一块，上面的名字和衣服用剩下的高度，不管窗口多宽、作者折成几行都压不到 */
+.wardrobe .hero { box-sizing: border-box; padding-top: 10px; flex-direction: column; align-items: flex-start; justify-content: center; }
+.wardrobe #heroCredit { position: relative; order: 1; left: 0; bottom: 0; flex: none; max-width: calc(100% - var(--art-w) + 22px); padding: 8px 0 10px; }
+.wardrobe .hero-text { flex: 0 1 auto; min-height: 0; margin: auto 0; display: flex; flex-direction: column; align-items: flex-start; }
+.wardrobe .hero-text > * { flex: none; max-width: 100%; }
+.wardrobe .hero-text > .outfits { flex: 0 1 auto; min-height: 0; max-width: min(224px, 100% + 8px); }   /* 比三列宽一条滚动条，Windows 上出滚动条也不会挤成两列 */
+/* 外观页：字别伸到小帮手的格子底下 */
+.look .hero-text { max-width: calc(100% - 300px); }
 .wardrobe .hero h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hero-text.renaming h1, .hero-text.renaming .sub { display: none; }
 .outfits { display: none; flex-wrap: wrap; max-width: 206px; gap: 7px; margin: 16px -4px 0; padding: 3px 4px; max-height: 216px; overflow-y: auto; }
@@ -212,7 +220,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; max-width: 90%; }
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
-@media (max-width: 470px) { .wardrobe #heroCredit { max-width: calc(100% - var(--art-w) + 22px); bottom: 6px; } .wardrobe #heroCredit:not(:empty) + .hero-text { padding-bottom: 38px; } .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
+@media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
 #userPluginsCard > .label { padding: 4px 16px 0 }
 #userPluginsCard > .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45 }
 #userPluginList { padding: 0 16px 12px; overflow-wrap: anywhere }
