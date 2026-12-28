@@ -8,6 +8,7 @@
     python3 crosspet-hook.py trae               # TRAE（字节）：事件里没有模型名，默认由豆包来演
     python3 crosspet-hook.py qoder              # Qoder（阿里）：按当前模型选角色，认不出的由千问来演
     python3 crosspet-hook.py minimax            # MiniMax Code（桌面版）：按当前模型选角色，认不出的由 MiniMax 来演
+    CROSSPET_CLIENT=my-ai python3 crosspet-hook.py <角色id>  # 第三方独立接入：按自定义客户端分开状态、计数和记录
     python3 crosspet-hook.py --ensure           # 只确保桌宠在跑（没开着就打开；用户手动退出过或关了这个功能就不管）
 钩子事件 JSON 从 stdin 传入。认得 Claude Code、Codex、DeepSeek Harness、Gemini CLI、Antigravity 的事件。
 
@@ -27,8 +28,27 @@ import time
 from pathlib import Path
 
 BIG_JOB_TOOLS = 8  # 一轮里用了这么多次工具，结束时「得意」一下
+# 已有内置客户端 / 接入名：第三方通过 CROSSPET_CLIENT 传了这些名字时当作没传，免得写进 Codex、Claude Code 等人的账本和状态
+RESERVED_CLIENTS = frozenset({
+    "claude", "claude-cli", "claude-desktop", "claude-hooks", "claude-mod",
+    "gpt", "codex",
+    "gemini", "antigravity",
+    "deepseek", "grok", "cursor",
+    "workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax",
+    "current",
+})
+
+
+def resolve_custom_client() -> str:
+    """第三方独立接入可选传 CROSSPET_CLIENT=<id>：只收小写字母、数字和 -，且不能与已有内置客户端重名"""
+    raw = os.environ.get("CROSSPET_CLIENT", "")
+    if raw and re.fullmatch(r"[a-z0-9-]+", raw) and raw not in RESERVED_CLIENTS:
+        return raw
+    return ""
+
 
 character = sys.argv[1] if len(sys.argv) > 1 else "claude"
+custom_client = resolve_custom_client()
 default_data = Path(os.environ.get("CROSSPET_DATA_DIR") or str(Path(os.environ.get("LOCALAPPDATA", str(Path.home() / "AppData/Local"))) / "CrossPet"))
 # 桌宠的数据目录（角色、退出记号）：设了 CROSSPET_DATA_DIR 就用它（测试也靠它），没设时 Windows 在 %LOCALAPPDATA%\CrossPet，Linux 在 XDG_DATA_HOME/crosspet，macOS 在 Application Support
 if os.name == "nt" or os.environ.get("CROSSPET_DATA_DIR"):
@@ -50,6 +70,8 @@ ledger_info = {"ev": "", "tool": "", "sid": "", "turn": False}
 
 def integration_name(argv) -> str:
     """接入名（和 integrate.py、反馈里「最近收到消息」用的一样）：钩子的第一个参数是角色 / 宿主名，不完全一样"""
+    if custom_client:
+        return custom_client
     host = argv[1] if len(argv) > 1 else "claude"
     if host == "claude":
         return "claude-hooks"
@@ -64,6 +86,8 @@ def detect_client(host: str) -> str:
     """这条事件来自哪个客户端（多桌宠按「角色 + 客户端」各站一只）。Claude Code 桌面 App 和终端用的是同一份钩子，
     只能看它给子进程的 CLAUDE_CODE_ENTRYPOINT 分：claude-desktop 是桌面，其他值（cli、sdk、IDE 插件）或没有都算终端。
     别的宿主一个程序就是一个客户端，用接入名（Codex 是 codex；Grok Build 借 Claude 钩子来的，host 已换成 grok）"""
+    if custom_client:
+        return custom_client
     if host == "claude":
         return "claude-desktop" if os.environ.get("CLAUDE_CODE_ENTRYPOINT") == "claude-desktop" else "claude-cli"
     return integration_name([sys.argv[0], host, *sys.argv[2:]])
@@ -383,7 +407,7 @@ if not isinstance(event, dict):
     ledger("dropped", "bad-json")
     sys.exit(0)
 
-if character == "ccgui":
+if not custom_client and character == "ccgui":
     try:
         enabled = json.loads((app_data / "ccgui-bridge.json").read_text(encoding="utf-8"))
         token = enabled.get("token") if isinstance(enabled, dict) else None
@@ -424,14 +448,14 @@ def cursor_bridge_installed() -> bool:
 
 
 # Cursor 会导入 Claude hooks；只在它另有独立桥接时去重，不能让未迁移的用户升级后断联。
-if event.get("cursor_version") and cursor_bridge_installed():
+if not custom_client and event.get("cursor_version") and cursor_bridge_installed():
     ledger("dropped", "cursor-imported-claude-hook")
     sys.exit(0)
 
 # Grok Build：每个钩子进程都带 GROK_HOOK_EVENT。它还会读 ~/.claude/settings.json 的钩子，那边的 CrossPet 钩子
 # 就会以 claude 的名义被它触发：单独接入了 Grok（~/.grok/hooks/crosspet.json）时丢掉，免得同一件事演两遍；
 # 没接入时改成 Grok 来演，不能让 Grok 的活算到 Claude 头上
-if os.environ.get("GROK_HOOK_EVENT") and character != "grok":
+if not custom_client and os.environ.get("GROK_HOOK_EVENT") and character != "grok":
     grok_home = Path(os.environ.get("GROK_HOME") or Path.home() / ".grok")
     if (grok_home / "hooks" / "crosspet.json").exists():
         ledger("dropped", "grok-imported-claude-hook")
@@ -451,18 +475,18 @@ def trae_hooks_installed() -> bool:
     return False
 
 
-if os.environ.get("TRAE_PROJECT_DIR") and character != "trae":
+if not custom_client and os.environ.get("TRAE_PROJECT_DIR") and character != "trae":
     if trae_hooks_installed():
         ledger("dropped", "trae-imported-claude-hook")
         sys.exit(0)
     character = "trae"
 # Grok Build 关闭会话时，在 SessionEnd 之后还会补发一个 reason=shutdown 的 Stop（不是一轮做完）：
 # 演了会把刚睡着的她拉回「开心」（10-27 实测）
-if os.environ.get("GROK_HOOK_EVENT") and event.get("hook_event_name") == "Stop" and event.get("reason") == "shutdown":
+if not custom_client and os.environ.get("GROK_HOOK_EVENT") and event.get("hook_event_name") == "Stop" and event.get("reason") == "shutdown":
     ledger("dropped", "grok-shutdown-stop")
     sys.exit(0)
 # Grok Build 的字段是驼峰写法；事件名（hook_event_name）已经是 Claude 的写法
-if os.environ.get("GROK_HOOK_EVENT"):
+if not custom_client and os.environ.get("GROK_HOOK_EVENT"):
     for camel, snake in (("toolName", "tool_name"), ("toolInput", "tool_input"), ("notificationType", "notification_type")):
         if camel in event and snake not in event:
             event[snake] = event[camel]
@@ -470,7 +494,7 @@ if os.environ.get("GROK_HOOK_EVENT"):
 # Codex 会在对话结束后自己在后台整理记忆（工作目录在 ~/.codex/memories），也会调工具，但不是你让它干的活，
 # 而且没有开始 / 结束事件，演了会一直停在思考：工作目录在 Codex 自己的配置目录里的事件都不管。
 # 例外：ChatGPT 桌面版的本地项目也放在这里（~/.codex/.chatgpt-projects/<项目>），那是你让它干的活，照常演（#38）
-if character == "gpt":
+if not custom_client and character == "gpt":
     try:
         codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").resolve()
         cwd = Path(str(event.get("cwd") or "")).resolve() if event.get("cwd") else None
@@ -485,7 +509,7 @@ if character == "gpt":
 # 不是你让它干的活，演了就是「啥都没输入她就开工」，还常常一次开两个、直接进手忙脚乱。
 # 这种临时对话不存档：你自己开的对话从一开始就有会话记录文件（事件里的 transcript_path），它们没有。
 # 刚开的对话记录文件可能晚一点点才写出来：开头两个事件等一下再判断
-if character == "gpt" and "transcript_path" in event:
+if not custom_client and character == "gpt" and "transcript_path" in event:
     tp = str(event.get("transcript_path") or "")
     tries = 6 if event.get("hook_event_name") in ("SessionStart", "UserPromptSubmit") else 1
     for i in range(tries):
@@ -502,7 +526,7 @@ if character == "gpt" and "transcript_path" in event:
 
 arg_event = sys.argv[2] if len(sys.argv) > 2 and sys.argv[2] != "--event-base64" else ""
 name = event.get("hook_event_name") or arg_event
-source_host = character  # 不能用按模型换过的角色来分会话 / 工具计数
+source_host = custom_client or character  # 不能用按模型换过的角色来分会话 / 工具计数
 client = detect_client(source_host)
 ledger_info["client"] = client   # 上面 Grok 可能把宿主换掉了，以这里为准
 
@@ -630,7 +654,7 @@ if turn_id and turn_sid:
 # 心跳：「最近一次收到这个 AI 的消息」，桌宠记下来，设置里能看出「接上了但从没收到过消息」，反馈里也带着。
 # 文件名按接入的是哪个 AI 分（Antigravity 和 Gemini CLI 都用 gemini 角色，Antigravity 多带一个事件名参数）
 try:
-    seen_key = "antigravity" if character == "gemini" and len(sys.argv) > 2 else character
+    seen_key = custom_client or ("antigravity" if character == "gemini" and len(sys.argv) > 2 else character)
     state_dir.mkdir(parents=True, exist_ok=True)
     (state_dir / f"seen-{seen_key}").write_text(str(int(time.time())))
 except Exception:
@@ -819,7 +843,7 @@ def installed(c) -> bool:
 SELF_HOSTS = ("claude", "gpt")
 # 宿主名同时也是角色名的：它们的 <名字>-sessions.json 被多会话状态占用，记模型要另开一个文件（见 remember_session_model）
 NAMED_HOSTS = SELF_HOSTS + ("qwen", "kimi", "minimax")
-if character in SELF_HOSTS:
+if not custom_client and character in SELF_HOSTS:
     host = character
     # 先看事件里的模型名（Claude Code 会话开始时给的、Codex 每条都给的，是实际要用的那个）；
     # 环境变量只在事件里没有时兜底：CC Switch 之类会把它们写进 settings.json，但 Claude 桌面 App 登录的账号照样走 Anthropic
@@ -839,7 +863,7 @@ if character in SELF_HOSTS:
     except Exception:
         pass
 
-if character in MULTI_MODEL_HOSTS:
+if not custom_client and character in MULTI_MODEL_HOSTS:
     host = character
     if host == "qoder" and event.get("hook_event_name") == "UserPromptSubmit" and not event.get("model"):
         event["model"] = qoder_transcript_model()
@@ -963,7 +987,7 @@ def pose_for_tool(t: str) -> str:
         return "delegating"
     if t in ("search_files", "session_search", "read_terminal", "vision_analyze"):
         return "reading"
-    if any(k in t for k in ("view_image",)) or t in ("find_by_name", "zoom_image", "ls"):
+    if any(k in t for k in ("view_image",)) or t in ("find_by_name", "find", "zoom_image", "ls"):
         return "reading"
     if t.startswith(("browser",)) or t in ("read_url_content",):
         return "searching"

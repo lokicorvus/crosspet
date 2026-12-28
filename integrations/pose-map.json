@@ -8,7 +8,7 @@
     {"pose": "reading", "suffix": ["_understand"], "equals": ["workspace_semantic_search", "code_review"], "note": "MiniMax Code：看图 / 看视频 / 听音频、在本地代码里语义搜索、代码审查"},
     {"pose": "delegating", "prefix": ["assignment_"], "note": "MiniMax Code 派给别的智能体的活，名字里的 create 别当成写文件"},
     {"pose": "reading", "equals": ["search_files", "session_search", "read_terminal", "vision_analyze"], "note": "Hermes Agent：在本地找东西，名字里带 search，别当成上网搜"},
-    {"pose": "reading", "contains": ["view_image"], "equals": ["find_by_name", "zoom_image", "ls"], "note": "zoom_image：Qwen Code 放大看图；LS：TRAE 列目录"},
+    {"pose": "reading", "contains": ["view_image"], "equals": ["find_by_name", "find", "zoom_image", "ls"], "note": "zoom_image：Qwen Code 放大看图；LS：TRAE 列目录；find：本地找文件"},
     {"pose": "searching", "prefix": ["browser"], "equals": ["read_url_content"]},
     {"pose": "reading", "contains": ["read", "grep", "glob", "list", "view", "cat"]},
     {"pose": "writing", "contains": ["write", "edit", "patch", "replace", "create"]},

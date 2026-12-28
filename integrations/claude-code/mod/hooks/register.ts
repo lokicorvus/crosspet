@@ -256,7 +256,7 @@ function poseRules(t: string): string {
   if (['_understand'].some(k => t.endsWith(k)) || ['workspace_semantic_search', 'code_review'].includes(t)) return 'reading'
   if (['assignment_'].some(k => t.startsWith(k))) return 'delegating'
   if (['search_files', 'session_search', 'read_terminal', 'vision_analyze'].includes(t)) return 'reading'
-  if (['view_image'].some(k => t.includes(k)) || ['find_by_name', 'zoom_image', 'ls'].includes(t)) return 'reading'
+  if (['view_image'].some(k => t.includes(k)) || ['find_by_name', 'find', 'zoom_image', 'ls'].includes(t)) return 'reading'
   if (['browser'].some(k => t.startsWith(k)) || ['read_url_content'].includes(t)) return 'searching'
   if (['read', 'grep', 'glob', 'list', 'view', 'cat'].some(k => t.includes(k))) return 'reading'
   if (['write', 'edit', 'patch', 'replace', 'create'].some(k => t.includes(k))) return 'writing'
