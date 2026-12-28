@@ -176,6 +176,20 @@ test('金包撕开前的蓄力和稀有卡翻开前的蓄力分别播放', async
   assert.deepEqual(sounds, ['rise', 'rise', 'rise'])
 })
 
+test('稀有卡演出中途出错：清掉特效、直接翻开，不把金光留在界面上', async () => {
+  const p = page()
+  p.ctx.console = { warn() {} }
+  let cleared = 0
+  p.ctx.cleared = () => cleared++
+  p.run('resetFx = cleared; revealSSR = async () => { throw new Error("试") }')
+  const slot = element()
+  slot.style.visibility = 'hidden'
+  await p.ctx.reveal(slot, { tier: 'SSR' })
+  assert.equal(cleared, 1)
+  assert.ok(slot.classList.contains('open'))
+  assert.equal(slot.style.visibility, '')
+})
+
 test('连开省略普通卡翻牌声，全部翻开用短翻牌声，单翻 SR 有闪光声', async () => {
   const p = page(), sounds = []
   p.ctx.chrome.webview.postMessage = msg => { if (msg.cardSound) sounds.push(msg.cardSound) }

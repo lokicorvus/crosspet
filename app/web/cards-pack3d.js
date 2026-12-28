@@ -3,6 +3,7 @@
 // 普通脚本，不是 ES 模块：macOS 的 WKWebView 用 file:// 打开页面，不放行模块。先载 vendor/three/three.js 和 RoomEnvironment.js
 // 用法：const p = CardsPack3D.createPack(canvas, { art, title, sub, hit }); p.onSwipe(() => …); await p.tear(); p.dispose()
 //   art：包面图地址；title / sub：包面上的字；hit：接鼠标的元素（默认 canvas 的父元素）
+//   live(true / false)：3D 画出来了 / 显卡把画面丢了。没画出来时页面垫一张平面包图，划开照常能用
 // 漏光、发牌由页面（cards.html）做；这里只管包本身
 (function () {
 const THREE = window.THREE, { RoomEnvironment } = THREE
@@ -31,7 +32,7 @@ function makeGeo(v0, v1, side) {
   return geo
 }
 
-function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
+function createPack(canvas, { art, title = 'CrossPet', sub = '', hit, live = () => {} } = {}) {
   const cw = canvas.clientWidth || 370, ch = canvas.clientHeight || 500
   const ren = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true })
   ren.setPixelRatio(Math.min(2, devicePixelRatio || 1))
@@ -104,6 +105,11 @@ function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
     grp.add(new THREE.Mesh(a, fm), new THREE.Mesh(b, bm))
   }
 
+  // 显卡进程重启、驱动重置：画面没了，就算上下文回来贴图也是空的。这一包改用平面图，不再画 3D
+  let lost = false, shown = false
+  const onLost = () => { lost = true; live(false) }
+  canvas.addEventListener('webglcontextlost', onLost)
+
   let tx = 0, ty = 0, rx = 0, ry = 0, capT = -1, capDone = null
   const t0 = performance.now()
   ren.setAnimationLoop(t => {
@@ -119,7 +125,9 @@ function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
       cap.visible = k < 1
       if (k >= 1 && capDone) { const d = capDone; capDone = null; d() }
     }
+    if (lost) return
     ren.render(scene, cam)
+    if (!shown) { shown = true; live(true) }
   })
 
   // ---- 划开的识别：包周围 40px 内按下都算；左右都行；划过包宽 3/4 撕开，松手时过了 60% 也算；
@@ -182,6 +190,7 @@ function createPack(canvas, { art, title = 'CrossPet', sub = '', hit } = {}) {
     },
     dispose() {
       img.onload = null
+      canvas.removeEventListener('webglcontextlost', onLost)
       swiped = null
       area.removeEventListener('pointerdown', down)
       area.removeEventListener('pointermove', move)

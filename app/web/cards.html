@@ -221,6 +221,9 @@ body { background: none; }   /* 不然会盖住 #desk */
 @keyframes float { from { translate: 0 -7px; } to { translate: 0 7px; } }
 #arena .tilt { position: absolute; inset: 0; }
 #arena canvas { position: absolute; left: -60px; top: -50px; width: 370px; height: 500px; pointer-events: none; }
+/* 平面包图：3D 画出来之前、显卡把 3D 画面丢了之后，都是它 */
+#arena .flat { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; pointer-events: none; }
+#pkTilt:not(.live) canvas, #pkTilt.live .flat { visibility: hidden; }
 #leak { position: absolute; left: 50%; width: 230px; margin-left: -115px; top: calc(50% - 444px); height: 300px; opacity: 0; transform-origin: 50% 100%; pointer-events: none; background: linear-gradient(to top, #fff 0, var(--lc) 18%, transparent 85%); mix-blend-mode: screen; -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, rgba(0, 0, 0, .25) 7px 19px); mask: repeating-linear-gradient(90deg, #000 0 7px, rgba(0, 0, 0, .25) 7px 19px); filter: blur(1.5px); }
 #swipe { position: absolute; left: 50%; top: calc(50% - 146px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none; background: #fff; box-shadow: 0 0 12px 5px rgba(255, 230, 160, .9); animation: swipe 1.8s ease-in-out infinite; transition: opacity .2s; }
 #arena.dragging #swipe { opacity: 0; }
@@ -230,6 +233,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 #fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #fx.on { pointer-events: auto; cursor: pointer; }
 #skipFx { position: fixed; right: 16px; top: 16px; z-index: 41; }   /* 在演出层上面，演到哪都点得到 */
+#fx.idle > :not(canvas) { display: none; }   /* 没在演：整层拿掉，不只是透明，免得有的显卡还留着上一帧 */
 #fxDim { position: absolute; inset: 0; background: #05060c; opacity: 0; }
 #fxRays { position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; opacity: 0; border-radius: 50%; -webkit-mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); }
 #fxRays.gold { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .5) 0 3deg, transparent 3deg 12deg); }
@@ -330,7 +334,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 </div>
 <div class="veil" id="stage" role="dialog" aria-label="开包"><div id="spread"></div><button class="primary" id="keep">收下</button>
   <div id="arena" class="hidden"><div id="leak"></div><div class="pk" id="pk"><div class="ground"></div><div class="float"><div class="tilt" id="pkTilt"></div></div></div><div id="swipe"></div><div id="tip">沿虚线划开（左右都行），或者点一下</div></div></div>
-<div id="fx" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
+<div id="fx" class="idle" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
   <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
 <button id="skipFx" class="hidden">跳过演出</button>
 
@@ -966,14 +970,18 @@ function showPack(kind, drawn) {
   holder.innerHTML = ''
   for (const el of [$('pk'), $('leak'), holder]) el.getAnimations().forEach(a => a.cancel())
   const canvas = document.createElement('canvas')   // 每包一张新画布：上一包的 WebGL 上下文已经放掉了
-  holder.append(canvas)
+  const art = kind === 'all' ? BACK : current.m.packArt[kind] || BACK, flat = new Image()
+  flat.className = 'flat'; flat.alt = ''; flat.src = art
+  holder.classList.remove('live')
+  holder.append(flat, canvas)
   clearSpread()
+  resetFx()
   $('keep').classList.add('hidden')
   arena.classList.remove('hidden', 'dragging')
   arena.style.setProperty('--lc', LEAK[best][0])
   $('stage').classList.add('show')
   try {
-    pack3d = CardsPack3D.createPack(canvas, { art: kind === 'all' ? BACK : current.m.packArt[kind] || BACK, title: 'CrossPet', sub: packText(kind), hit: arena })
+    pack3d = CardsPack3D.createPack(canvas, { art, live: on => holder.classList.toggle('live', on), title: 'CrossPet', sub: packText(kind), hit: arena })
   } catch (e) {
     console.warn('3D 卡包出错，直接摊开', e)
     holder.replaceChildren()
@@ -1182,6 +1190,7 @@ function resetFx() {
   const sp = $('fxSplash')
   sp.style.clipPath = sp.style.transform = sp.style.filter = sp.style.backgroundImage = ''
   sp.className = ''
+  $('fx').classList.add('idle')
 }
 function waitClick() {
   if (fast) return Promise.resolve()
@@ -1197,6 +1206,7 @@ function waitClick() {
 }
 // 把卡背从摊开的那排里「提起来」放到演出层上
 function lift(slot) {
+  $('fx').classList.remove('idle')
   const r = slot.querySelector('.both').getBoundingClientRect()
   const h = document.createElement('div')
   h.className = 'lift'
@@ -1394,9 +1404,17 @@ function widen(h, card) {
 async function reveal(slot, card) {
   const kind = CardsView.revealKind(card.tier)
   cardSound(kind === 'flip' || kind === 'sparkle' ? kind : 'rise')
-  if (kind === 'ssr') return revealSSR(slot, card)
-  if (kind === 'ur') return revealUR(slot, card)
-  if (kind === 'lr') return revealLR(slot, card)
+  const show = { ssr: revealSSR, ur: revealUR, lr: revealLR }[kind]
+  if (show) {
+    try { await show(slot, card) } catch (e) {   // 演到一半出错：清场、直接翻开，不把金光留在界面上
+      console.warn('翻卡演出出错，直接翻开', e)
+      if (card.tier === 'LR' && card.wide) widenSlot(slot, card)
+      slot.classList.add('open')
+      slot.style.visibility = ''
+      resetFx()
+    }
+    return
+  }
   slot.classList.add('open')
   if (kind === 'sparkle') {
     const b = slot.getBoundingClientRect()
