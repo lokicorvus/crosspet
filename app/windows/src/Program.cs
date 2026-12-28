@@ -100,18 +100,23 @@ namespace CrossPet
                 RenderRecovery.Started();
                 try { File.Delete(Pet.UserQuitFlag); } catch { }   // 自己打开了：恢复跟着 AI 出现
                 try { Directory.CreateDirectory(Store.State); File.WriteAllText(Path.Combine(Store.State, "pet.pid"), Process.GetCurrentProcess().Id.ToString()); } catch { }   // DSH 插件看它判断桌宠在不在跑
-                AppDomain.CurrentDomain.UnhandledException += (_, e) => Store.Log("崩溃: " + e.ExceptionObject);
+                AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+                {
+                    Store.Log((SessionEnd.Ending ? "关机时崩溃（不弹窗）: " : "崩溃: ") + e.ExceptionObject);
+                    if (SessionEnd.Ending) SessionEnd.Exit();   // 反正要关机了：记下来就走，别弹 0xe0434352 挡着关机
+                };
                 Store.Log($"启动 {Store.Version}，{Environment.OSVersion}，64 位进程 = {Environment.Is64BitProcess}");
                 if (!InstallComplete()) return;
                 System.Windows.Forms.Application.EnableVisualStyles();
 
                 var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
                 app.Exit += (_, __) => Store.FlushSettings();
+                app.SessionEnding += (_, e) => SessionEnd.Asked(e.ReasonSessionEnding.ToString());   // 之后 WPF 自己 Shutdown，走到 app.Run 后面
                 app.DispatcherUnhandledException += (_, e) =>
                 {
                     Store.Log("界面异常: " + e.Exception);
                     e.Handled = true;
-                    if (IsRenderThreadFailure(e.Exception)) RenderRecovery.Restart();
+                    if (IsRenderThreadFailure(e.Exception) && !SessionEnd.Ending) RenderRecovery.Restart();
                 };
 
                 // WebView2 运行时：Windows 11 自带；老的 Windows 10 可能没有，指引去微软官网装
@@ -145,12 +150,14 @@ namespace CrossPet
                     catch (Exception e)
                     {
                         Store.Log("启动失败: " + e);
+                        if (SessionEnd.Ending) { app.Shutdown(); return; }   // 刚打开就关机：不弹窗
                         MessageBox.Show("CrossPet 启动失败：\n" + e.Message, "CrossPet");
                         app.Shutdown();
                     }
                 };
                 app.Run();
                 try { File.Delete(Path.Combine(Store.State, "pet.pid")); } catch { }
+                if (SessionEnd.Ending) SessionEnd.Exit();   // 设置在 app.Exit 里存好了
             }
         }
     }

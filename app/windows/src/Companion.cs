@@ -137,7 +137,7 @@ namespace CrossPet
         /// （主桌宠页面下次发列表时会重开一只）。浏览器进程挂了：整个环境都废了，主桌宠那边会换新环境、关掉所有额外窗口再按列表重开</summary>
         void ProcessFailed(CoreWebView2ProcessFailedKind kind)
         {
-            if (closed || kind == CoreWebView2ProcessFailedKind.GpuProcessExited) return;
+            if (closed || kind == CoreWebView2ProcessFailedKind.GpuProcessExited || SessionEnd.Ending) return;
             ready = false;
             if (kind == CoreWebView2ProcessFailedKind.RenderProcessExited) pet.UseSeparatePages();
             if (kind == CoreWebView2ProcessFailedKind.BrowserProcessExited || ++crashes > 3) { Close(); return; }

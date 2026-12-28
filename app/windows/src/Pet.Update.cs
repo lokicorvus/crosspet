@@ -94,6 +94,17 @@ namespace CrossPet
                 if (manual) MessageBox.Show("检查更新失败：" + e.Message, "CrossPet");
             }
         }
+        /// <summary>新版正常跑起来以后，在后台清掉用过的安装包（留什么见 InstallCheck.CleanUpdates）</summary>
+        static void CleanUpdates() => Task.Run(() =>
+        {
+            try
+            {
+                var failed = InstallCheck.CleanUpdates(Path.Combine(Path.GetTempPath(), "CrossPet-update"), Store.Version, Store.SetupManaged, Store.Install);
+                if (failed > 0) Store.Log($"用过的安装包有 {failed} 项没删掉，下次启动再试");
+            }
+            catch (Exception e) { Store.Log("清理用过的安装包出错: " + e.Message); }
+        });
+
         /// <summary>
         /// 一键更新：下载新版安装包 → 解压到临时文件夹 → 运行新包里的 install.ps1（覆盖安装、按新版刷新已接入的 AI、重新打开）。
         /// 设置、角色、接入都在数据目录里，不受影响。失败了就打开下载页，旧版照常能用

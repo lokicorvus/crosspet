@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace CrossPet
 {
@@ -27,6 +28,37 @@ namespace CrossPet
                 .OrderByDescending(x => VersionKey(x.ver))
                 .Select(x => x.pkg)
                 .FirstOrDefault();
+        }
+
+        /// <summary>清掉一键更新用过的安装包：以前每更新一版就在临时文件夹里多留一份（安装版约 91 MB，压缩包版还有解压出来的整套文件）。
+        /// 只动不比 current 新的版本：更新的可能正在下载。当前版本里，安装版留安装日志；压缩包版留解压出来的那份，RepairPackage 要用。
+        /// 返回几项没删掉（被占用之类，下次启动再试）</summary>
+        public static int CleanUpdates(string updateRoot, string current, bool setup, string installDir)
+        {
+            if (!Directory.Exists(updateRoot)) return 0;
+            // 有人直接从解压出来的那份运行，删了就把自己删了
+            var root = Path.GetFullPath(updateRoot).TrimEnd('\\', '/') + Path.DirectorySeparatorChar;
+            if (Path.GetFullPath(installDir).StartsWith(root, StringComparison.OrdinalIgnoreCase)) return 0;
+            var failed = 0;
+            void Delete(string path)
+            {
+                try { if (Directory.Exists(path)) Directory.Delete(path, true); else File.Delete(path); }
+                catch { failed++; }
+            }
+            foreach (var dir in Directory.GetDirectories(updateRoot))
+            {
+                var ver = Path.GetFileName(dir);
+                if (!Regex.IsMatch(ver, @"^[vV]?\d+(\.\d+)+(-[\w.-]+)?$") || VersionRule.Newer(ver, current)) continue;
+                if (VersionRule.Newer(current, ver)) { Delete(dir); continue; }
+                var package = Path.Combine(dir, "CrossPet");
+                var keep = setup ? "setup.log"
+                    : File.Exists(Path.Combine(package, "install.ps1")) && Missing(package).Count == 0 ? "CrossPet" : null;
+                foreach (var item in Directory.GetFileSystemEntries(dir))
+                    if (!string.Equals(Path.GetFileName(item), keep, StringComparison.OrdinalIgnoreCase)) Delete(item);
+                if (!Directory.EnumerateFileSystemEntries(dir).Any()) Delete(dir);
+            }
+            if (!Directory.EnumerateFileSystemEntries(updateRoot).Any()) Delete(updateRoot);
+            return failed;
         }
 
         public enum Place { Installed, Package, InsideZip, Other }

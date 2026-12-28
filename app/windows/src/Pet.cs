@@ -148,6 +148,7 @@ namespace CrossPet
             var first = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
             first.Tick += (_, __) => { first.Stop(); _ = CheckForUpdate(); };
             first.Start();
+            After(60000, CleanUpdates);   // 等安装器收尾、新版稳定跑起来
         }
 
         static void Every(TimeSpan t, Action a)
@@ -265,6 +266,7 @@ namespace CrossPet
             catch (Exception e)
             {
                 Store.Log("WebView2 初始化失败: " + e);
+                if (SessionEnd.Ending) return;   // 关机时本来就开不起来；弹窗还会挡住退出
                 MessageBox.Show("桌宠画面启动失败：\n" + e.Message + "\n\n日志：" + Path.Combine(Store.Data, "windows.log"), "CrossPet");
             }
         }
@@ -276,6 +278,7 @@ namespace CrossPet
         {
             Store.Log("WebView2 进程崩溃: " + kind);
             if (kind == CoreWebView2ProcessFailedKind.GpuProcessExited) return;
+            if (SessionEnd.Ending) { Store.Log("正在关机，不重开网页"); return; }
             CompanionsMainCrashed();   // 多桌宠：额外那几只全部关掉，页面重新载入完按重新算的完整列表再开，不留残窗
             crashes.RemoveAll(t => (DateTime.UtcNow - t).TotalMinutes > 10);
             if (crashes.Count >= 3) { Store.Log("10 分钟内崩溃太多次，不再自动恢复"); return; }
