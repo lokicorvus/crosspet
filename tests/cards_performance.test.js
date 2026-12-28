@@ -374,3 +374,37 @@ test('看大图回归：放大态轻点与双击不误关暗幕，拖动超阈�
   view.onclick({ target: bgTarget })
   assert.equal(view.classList.contains('show'), false)
 })
+
+test('看大图的镭射反光：只给 SSR 以上；停下就淡掉、不再占帧；出卡、放大、只看画都会关', () => {
+  const p = page(), frames = []
+  let now = 1000, calm = false
+  Object.assign(p.ctx, {
+    performance: { now: () => now }, matchMedia: () => ({ matches: calm }),
+    requestAnimationFrame: fn => frames.push(fn),
+  })
+  p.run('glitter = () => {}')
+  const card = () => { const f = element(), html = []; f.html = html; f.isConnected = true; f.querySelector = () => ({ insertAdjacentHTML: (_, h) => html.push(h) }); return f }
+  const run = ms => { for (const end = now + ms; now < end && frames.length;) { now += 16; frames.shift()(now) } }
+  const open = tier => { p.ctx.f = card(); p.ctx.tier = tier; p.run('addFoil(f, tier)'); return p.ctx.f }
+  const on = f => Number(f.style['--on'] || 0)
+  const move = (x, y) => p.run(`foilMove(${x}, ${y})`)
+
+  for (const t of ['N', 'R', 'SR']) { const f = open(t); move(.5, .5); assert.equal(f.html.length + frames.length, 0, t) }
+  calm = true; assert.equal(open('UR').html.length, 0, '系统设了减少动态效果就不加'); calm = false
+  for (const t of ['SSR', 'UR', 'LR']) assert.equal(open(t).html.length, 1, t)
+
+  let f = open('UR')
+  move(.2, .8); run(500)
+  assert.ok(on(f) > .9); assert.equal(f.style['--mx'], '20.00', '从鼠标进来的地方亮起')
+  run(5000)
+  assert.equal(on(f), 0); assert.equal(frames.length, 0, '淡完就不再要下一帧')
+
+  for (const off of ['foilMove(1.2, .5)', 'foilOff()', 'viewClean = true; foilMove(.5, .5)']) {
+    move(.5, .5); run(300); assert.ok(on(f) > .5, off)
+    p.run(off); run(200); assert.ok(on(f) < .6 && p.run('foil.ton') === 0, off)
+    run(5000); assert.equal(on(f), 0, off)
+    p.run('viewClean = false')
+  }
+  move(.5, .5); f.isConnected = false; run(100)
+  assert.equal(frames.length, 0, '大图关了就停')
+})

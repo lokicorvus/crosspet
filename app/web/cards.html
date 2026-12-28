@@ -124,8 +124,26 @@ body { background: none; }   /* 不然会盖住 #desk */
 .face .count { position: absolute; right: 6px; top: 6px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); padding: 1px 6px; border-radius: 8px; }
 .face .new { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 800; color: #fff; background: #e0303f; padding: 1px 6px; border-radius: 8px; }
 .grid .face { --gs: .5; }
-/* 图鉴和大图是用来看画的：光只留在卡边和卡外，不盖在画面上（开包时照旧） */
+/* 图鉴和大图是用来看画的：光只留在卡边和卡外，不盖在画面上（开包时照旧）；大图另有跟着鼠标的镭射反光，见下面 .foil */
 :is(.grid, #view) .face :is(.inglow, .spark) { display: none; }
+/* 看大图的镭射反光（SSR、UR、LR，loki 2026-12-28 看样品定的弱档）：只在鼠标附近亮，停下就淡掉，不影响看画。
+   foil 彩色斜纹，glit 闪粉，glare 一团柔光；--on 是现在露多少，--mx/--my 是鼠标在卡上的位置（百分比），都由 foilStep 写 */
+.foil, .glit, .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; --at: calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%); }
+/* 颜色减淡不能用透明度、遮罩来调强弱：Mac（WebKit）和 Chromium 算法不同，Mac 上会亮一大截、脸冲白。
+   所以这层始终不透明，用盖上去的黑色调（减淡碰到黑色等于没有） */
+.foil { mix-blend-mode: color-dodge; opacity: 1; --dim: rgba(0, 0, 0, calc(1 - var(--on, 0) * var(--f))); background-color: #000;
+  background-image: radial-gradient(ellipse var(--mr) var(--mr) at var(--at), #0000 0, #0006 45%, #000 100%), linear-gradient(var(--dim), var(--dim)), var(--stripe);
+  background-size: 100% 100%, 100% 100%, 190% 190%; background-position: 0 0, 0 0, var(--at); }
+.glare { mix-blend-mode: soft-light; opacity: calc(var(--on, 0) * var(--g)); background: radial-gradient(circle at var(--at), #fff 0, #fff6 22%, transparent 55%); }
+.glit { mix-blend-mode: screen; opacity: calc(var(--on, 0) * var(--s)); background-image: var(--glit); background-size: 180px;
+  -webkit-mask-image: repeating-linear-gradient(115deg, #0003 0 4%, #000 8%, #0003 13%), radial-gradient(circle at var(--at), #000, transparent 55%); -webkit-mask-composite: source-in; -webkit-mask-size: 260% 260%, 100% 100%; -webkit-mask-position: var(--at), 0 0;
+  mask-image: repeating-linear-gradient(115deg, #0003 0 4%, #000 8%, #0003 13%), radial-gradient(circle at var(--at), #000, transparent 55%); mask-composite: intersect; mask-size: 260% 260%, 100% 100%; mask-position: var(--at), 0 0; }
+.t-SSR { --f: .44; --g: .39; --s: .19; --mr: 70%; }
+.t-SSR { --stripe: repeating-linear-gradient(115deg,#000 0 3%,#6b4310 6%,#c08a34 8%,#e8c680 9%,#c08a34 10%,#6b4310 12%,#000 15% 17%); }
+.t-UR { --f: .40; --g: .33; --s: .44; --mr: 78%; }
+.t-UR { --stripe: repeating-linear-gradient(115deg,#b0305e 0,#a8772a 3%,#2f8f68 6%,#2f68ad 9%,#7340b8 12%,#b0305e 15%); }
+.t-LR { --f: .44; --g: .41; --s: .55; --mr: 85%; }
+.t-LR { --stripe: repeating-linear-gradient(115deg,#000 0 1%,#6f6a86 4%,#b9b4cc 6%,#f2eefa 7.5%,#e2c27a 9%,#8a6a2c 11.5%,#000 14% 15%); }
 /* 只关掉屏外卡面的循环特效。翻牌、撕包和提到演出层的卡片不受影响。 */
 .offscreen .face, .offscreen .face * { animation-name: none !important; }
 :is(#grid, #spread) .motion .face, :is(#grid, #spread) .motion .face * { animation-delay: var(--elapsed); }
@@ -1412,6 +1430,7 @@ function applyViewZoom(next, instant = false) {
   view.classList.toggle('zoomed', zoomed)
   const f = big.querySelector?.('.face')
   if (f && zoomed) f.style.transform = ''
+  if (zoomed) foilOff()
   $('viewPct').textContent = `${Math.round(viewZoom.scale * 100)}%`
   $('viewOut').disabled = !zoomed
   $('viewPct').disabled = !zoomed
@@ -1435,11 +1454,58 @@ function zoomViewTo(nextScale, cursorX, cursorY, instant = false) {
   applyViewZoom(CardsView.zoomAt(viewZoom, nextScale, cursorX ?? m.cx, cursorY ?? m.cy, m.cx, m.cy, m.boxW, m.boxH, m.viewW, m.viewH), instant)
 }
 
+// 镭射反光：现在的位置和亮度慢慢追上目标；鼠标停下 0.6 秒就淡掉，全淡掉后不再占一帧
+const FOIL_IDLE = 600, FOIL_TIERS = ['SSR', 'UR', 'LR']
+let foil = null, foilRaf = 0, foilLast = 0
+function glitter() {   // 闪粉：随机小亮点，第一次用到时画一次
+  const root = document.documentElement
+  if (root.style.getPropertyValue('--glit')) return
+  const cv = document.createElement('canvas'); cv.width = cv.height = 180
+  const g = cv.getContext('2d')
+  for (let i = 0; i < 420; i++) {
+    const d = Math.random() < .15 ? 2.2 : 1.2
+    g.fillStyle = `hsla(${Math.random() * 360}, 70%, ${70 + Math.random() * 25}%, ${.25 + Math.random() * .75})`
+    g.fillRect(Math.random() * 180, Math.random() * 180, d, d)
+  }
+  root.style.setProperty('--glit', `url(${cv.toDataURL()})`)
+}
+function addFoil(f, tier) {
+  foil = null
+  if (!FOIL_TIERS.includes(tier) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  glitter()
+  f.querySelector('.edge').insertAdjacentHTML('beforebegin', '<i class="foil"></i><i class="glit"></i><i class="glare"></i>')
+  foil = { f, x: 50, y: 50, on: 0, tx: 50, ty: 50, ton: 0, moved: 0 }
+}
+function foilWake() {
+  if (!foilRaf) { foilLast = performance.now(); foilRaf = requestAnimationFrame(foilStep) }
+}
+function foilOff() { if (foil?.ton) { foil.ton = 0; foilWake() } }
+function foilMove(x, y) {   // x、y：鼠标在卡上的位置 0～1，出了卡就淡掉
+  if (!foil) return
+  if (viewClean || x < 0 || x > 1 || y < 0 || y > 1) { foilOff(); return }
+  foil.tx = x * 100; foil.ty = y * 100; foil.ton = 1; foil.moved = performance.now()
+  if (foil.on < .01) { foil.x = foil.tx; foil.y = foil.ty }   // 刚进来：从鼠标这里亮起，不从中间滑过来
+  foilWake()
+}
+function foilStep(t) {
+  foilRaf = 0
+  const c = foil
+  if (!c || !c.f.isConnected) return
+  const dt = Math.max(0, Math.min(50, t - foilLast)), ease = ms => 1 - Math.exp(-dt / ms)
+  foilLast = t
+  if (t - c.moved > FOIL_IDLE) c.ton = 0
+  c.x += (c.tx - c.x) * ease(90); c.y += (c.ty - c.y) * ease(90); c.on += (c.ton - c.on) * ease(c.ton ? 120 : 320)
+  if (!c.ton && c.on < .005) c.on = 0
+  c.f.style.setProperty('--mx', c.x.toFixed(2)); c.f.style.setProperty('--my', c.y.toFixed(2)); c.f.style.setProperty('--on', c.on.toFixed(3))
+  if (c.ton || c.on) foilRaf = requestAnimationFrame(foilStep)
+}
+
 function showViewCard(c) {
   const big = $('big')
   big.className = 'big' + (c.wide ? ' wide' : '')
   big.innerHTML = ''
   const f = face(c, { have: c.have, big: true, wide: c.wide })
+  addFoil(f, c.tier)
   big.append(f)
   viewDrag = null
   viewSuppressClose = false
@@ -1484,7 +1550,7 @@ function closeView() {
 $('viewOut').onclick = () => zoomViewTo(CardsView.stepZoom(viewZoom.scale, -1))
 $('viewIn').onclick = () => zoomViewTo(CardsView.stepZoom(viewZoom.scale, 1))
 $('viewPct').onclick = () => applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 })
-$('viewClean').onclick = () => { viewClean = !viewClean; syncViewClean() }
+$('viewClean').onclick = () => { viewClean = !viewClean; syncViewClean(); if (viewClean) foilOff() }
 $('viewPrev').onclick = () => stepViewCard(-1)
 $('viewNext').onclick = () => stepViewCard(1)
 
@@ -1562,8 +1628,10 @@ $('view').onmousemove = e => {
   const r = f.getBoundingClientRect()
   const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
   f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
+  foilMove(x + .5, y + .5)
 }
 $('view').addEventListener('mouseleave', () => {
+  foilOff()
   if (viewZoom.scale > CardsView.ZOOM_MIN + 0.001) return
   const f = $('big').querySelector?.('.face')
   if (f) f.style.transform = ''
