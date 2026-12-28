@@ -557,6 +557,7 @@ globalThis.EN =
 "按当前模型换角色，没有对应角色的模型由当前角色来演": "Character follows the current model; the current one plays any without a character",
 "按会话的模型换角色，认不出的模型由 Kimi 来演": "Character follows the session's model; Kimi plays unknown ones",
 "按会话的模型换角色，认不出的模型由 GLM 来演": "Character follows the session's model; GLM plays unknown ones",
+"按当前模型换角色，认不出的模型由混元来演": "Character follows the current model; Hunyuan plays unknown models",
 "按当前模型换角色，默认由 MiniMax 来演": "Character follows the current model, MiniMax by default",
 "新开的会话生效。Kimi 客户端没有接口，切到它时换成 Kimi": "Applies to new sessions. The Kimi app can't be connected, but switching to it shows Kimi",
 "新开的会话生效。Kimi 客户端没有接口": "Applies to new sessions. The Kimi app can't be connected",

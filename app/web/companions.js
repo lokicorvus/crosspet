@@ -157,9 +157,9 @@
 
   // 「AI 程序开着就在」（rest:'open'）：程序开着、还没会话时出哪个角色。
   // 上次在这个程序里的角色（rememberClients 记的）优先，没记过用程序默认的角色，客户端名本身是角色名（deepseek、gemini……）也算；
-  // Cursor、WorkBuddy、ZCode 这类多模型的程序没记过就不知道是谁，返回 null（开始对话后再出）。没装的角色不算
-  // trae、zcode、qoder 和外壳里宿主的默认角色一致（#60、#57）；qwen、kimi 客户端名就是角色名，不用写
-  const CLIENT_DEFAULT_CHARACTER = { 'claude-desktop': 'claude', 'claude-cli': 'claude', codex: 'gpt', antigravity: 'gemini', trae: 'doubao', zcode: 'glm', qoder: 'qwen' }
+  // Cursor、OpenCode 这类没有自家角色的多模型程序没记过就不知道是谁，返回 null（开始对话后再出）。没装的角色不算
+  // trae、zcode、qoder、workbuddy 和外壳里宿主的默认角色一致（#60、#57）；qwen、kimi 客户端名就是角色名，不用写
+  const CLIENT_DEFAULT_CHARACTER = { 'claude-desktop': 'claude', 'claude-cli': 'claude', codex: 'gpt', antigravity: 'gemini', trae: 'doubao', zcode: 'glm', qoder: 'qwen', workbuddy: 'hunyuan' }
   function clientCharacter(client, remembered, validCharacters) {
     for (const ch of [(remembered || {})[client], CLIENT_DEFAULT_CHARACTER[client], client]) if (ch && validCharacters.has(ch)) return ch
     return null

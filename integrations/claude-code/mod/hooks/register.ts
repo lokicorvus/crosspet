@@ -32,6 +32,7 @@ function characterForUrl(url: string): string | undefined {
   if (u.includes('bigmodel.cn') || u.includes('z.ai') || u.includes('zhipu')) return 'glm'
   if (u.includes('moonshot') || u.includes('kimi')) return 'kimi'
   if (u.includes('x.ai')) return 'grok'
+  if (u.includes('hunyuan')) return 'hunyuan'
   if (u.includes('minimax')) return 'minimax'   // api.minimaxi.com、api.minimax.io 的 Anthropic 兼容接口
   return undefined
 }

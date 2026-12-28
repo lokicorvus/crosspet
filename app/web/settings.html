@@ -1093,7 +1093,7 @@ const NEVER_SEEN = {
 const agoText = s => s < 60 ? '刚刚' : s < 3600 ? `${Math.floor(s / 60)} 分钟前` : s < 86400 ? `${Math.floor(s / 3600)} 小时前` : `${Math.floor(s / 86400)} 天前`
 
 // 哪个接入由谁来演（没写的按模型换角色，放名字的第一个字）
-const AI_FACE = { 'claude-mod': 'claude', 'claude-hooks': 'claude', codex: 'gpt', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini', zcode: 'glm', qwen: 'qwen', qoder: 'qwen', kimi: 'kimi', grok: 'grok', trae: 'doubao', minimax: 'minimax' }
+const AI_FACE = { 'claude-mod': 'claude', 'claude-hooks': 'claude', codex: 'gpt', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini', zcode: 'glm', qwen: 'qwen', qoder: 'qwen', kimi: 'kimi', grok: 'grok', trae: 'doubao', minimax: 'minimax', workbuddy: 'hunyuan' }
 function aiFace(i) {
   const box = document.createElement('div'); box.className = 'ai-face'
   const c = (state?.characters || []).find(c => c.id === AI_FACE[i.id])

@@ -20,9 +20,9 @@ extension App {
         }
     }
 
-    /// 这些包名就算没在跑也认得（宿主程序按前缀认的 WorkBuddy、Qoder 只在开着时找得到）
+    /// 这些包名就算没在跑也认得（按前缀认的 WorkBuddy 国际版、Qoder 只在开着时找得到）
     static let knownDesktopBundles = [claudeDesktopBundle, "com.openai.codex", "com.openai.chat", "com.google.antigravity",
-                                      "dev.zcode.app", "com.todesktop.230313mzl4w4u92", "cn.trae.app", "com.zhukunpenglinyutong.ccgui", "com.minimax.agent", "com.minimax.agent.cn"]
+                                      "dev.zcode.app", "com.tencent.workbuddy.mac", "com.todesktop.230313mzl4w4u92", "cn.trae.app", "com.zhukunpenglinyutong.ccgui", "com.minimax.agent", "com.minimax.agent.cn"]
 
     /// 有客户端归属时按客户端找（代表 Cursor 的 Claude 开 Cursor）；没有归属才用角色自己绑的应用，再加上默认由她演的宿主（hostDefaults，自己的排前面）。
     /// 在跑的排前面；Codex 和旧版 ChatGPT 共用客户端，优先新版
@@ -51,7 +51,7 @@ extension App {
     /// 只列桌面 AI。优先认已绑定的包名，补充没有自动跟随规则的独立客户端。
     static func isAITarget(_ id: String, name: String, mapped: Set<String>, names: Set<String>) -> Bool {
         if mapped.contains(id) || knownDesktopBundles.contains(id) { return true }
-        if isQoder(id) || (id.hasPrefix("com.workbuddy.") && !id.lowercased().contains("helper")) { return true }
+        if isQoder(id) || isWorkBuddy(id) { return true }
         return names.contains(name.trimmingCharacters(in: .whitespacesAndNewlines).lowercased())
     }
 

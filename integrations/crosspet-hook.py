@@ -784,6 +784,8 @@ def character_for_url(url: str):
         return "kimi"
     if "x.ai" in u:   # api.x.ai
         return "grok"
+    if "hunyuan" in u:
+        return "hunyuan"
     if "minimax" in u:   # api.minimaxi.com、api.minimax.io 的 Anthropic 兼容接口
         return "minimax"
     return None

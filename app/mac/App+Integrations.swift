@@ -13,7 +13,7 @@ extension App {
         ("deepseek", "DeepSeek Harness", "工作状态 + 余额；完全退出再打开 Harness 生效"),
         ("antigravity", "Antigravity", "桌面版和命令行都有效"),
         ("gemini", "Gemini CLI", "Gemini 桌面 App 没有接口"),
-        ("workbuddy", "WorkBuddy", "按当前模型换角色"),
+        ("workbuddy", "WorkBuddy", "按当前模型换角色，认不出的模型由混元来演"),
         ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),

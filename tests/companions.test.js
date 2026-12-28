@@ -614,6 +614,8 @@ test('clientCharacter：上次在里面的角色 > 程序默认的角色 > 客�
   assert.equal(C.clientCharacter('codex', { codex: 'deepseek' }, valid), 'deepseek')
   assert.equal(C.clientCharacter('claude-desktop', {}, valid), 'claude')
   assert.equal(C.clientCharacter('antigravity', {}, valid), 'gemini')
+  assert.equal(C.clientCharacter('workbuddy', {}, new Set([...valid, 'hunyuan'])), 'hunyuan')
+  assert.equal(C.clientCharacter('workbuddy', {}, valid), null)   // 混元没装
   assert.equal(C.clientCharacter('deepseek', {}, valid), 'deepseek')
   assert.equal(C.clientCharacter('cursor', { cursor: 'grok' }, valid), null)   // 记着的角色没装
   const more = new Set(['doubao', 'glm', 'gpt'])   // TRAE、Z Code 没记着角色时按宿主默认的出（#60）
