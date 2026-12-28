@@ -6,7 +6,7 @@ const { makePage, START, WEB } = require('./page_harness.cjs')
 const path = require('path')
 
 const POSES = ['idle', 'thinking', 'listening', 'reading', 'writing', 'running', 'delegating', 'happy', 'oops', 'asking', 'busy_left', 'busy_right',
-  'edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'sleeping', 'tired', 'surprised', 'pat']
+  'edge_left', 'edge_right', 'edge_left_peek', 'edge_right_peek', 'sleeping', 'tired', 'surprised', 'pat', 'dizzy']
 const frames = (id, list) => Object.fromEntries(list.map(p => [p, [`${id}/${p}.webp`]]))
 function manifest() {
   return { characters: {
@@ -41,6 +41,33 @@ const cases = [
     assert(e.state().bubble.includes('重启'), 'no recovery line: ' + e.state().bubble)
     await e.advance(9000)
     assert(e.state().bubble === '', 'recovery line stuck: ' + e.state().bubble)
+  }],
+  ['shaken_while_several_sessions_work_shows_dizzy_then_back_to_busy', async e => {
+    e.run(`setSessions('gpt', sess(['a','running'],['b','reading']))`)
+    await e.advance(2000)
+    assert(e.state().pose.startsWith('busy_'), 'not busy: ' + e.state().pose)
+    for (let i = 0; i < 8; i++) {   // 甩 3.2 秒，中间左右换图、新状态都不能打断
+      e.run('shaken()')
+      if (i % 3 === 1) e.run(`setSessions('gpt', sess(['a','writing'],['b','reading']))`)
+      await e.advance(400)
+      assert(e.state().pose === 'dizzy', `shake ${i}: ${e.state().pose}`)
+    }
+    await e.advance(1300)
+    assert(e.state().pose.startsWith('busy_'), 'did not go back to busy: ' + e.state().pose)
+  }],
+  ['shaken_while_one_session_works_shows_dizzy_then_back_to_work', async e => {
+    e.run(`hook('gpt','running','PreToolUse')`)
+    await e.advance(3000)
+    e.run('shaken()'); await e.advance(300)
+    assert(e.state().pose === 'dizzy', 'not dizzy: ' + e.state().pose)
+    await e.advance(1200)
+    assert(e.state().pose === 'running', 'did not go back to work: ' + e.state().pose)
+  }],
+  ['shaken_while_one_of_several_sessions_asks_keeps_asking', async e => {
+    e.run(`setSessions('gpt', sess(['a','running'],['b','asking']))`)
+    await e.advance(2000)
+    e.run('shaken()'); await e.advance(300)
+    assert(e.state().pose === 'asking', 'asking was hidden: ' + e.state().pose)
   }],
   ['async_reset_answer_is_cancelled_after_switching_away_and_back', async e => {
     e.run(`resets.gpt.on=true; devResetsSaved={id:'gpt'}; var __resetAnswers=0; tellReset=()=>{__resetAnswers++}; void askReset()`)

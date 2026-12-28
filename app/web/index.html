@@ -2764,7 +2764,7 @@ function multiPose() {
   if (level !== multi.said && (level !== 'busy' || !multi.said)) multiSay(level)   // 从太忙降回两个时不再说
   multi.said = level
   if (multi.asking) { if (pose !== 'asking') { setPose('asking'); $('fx').classList.add('hide') } }
-  else {
+  else if (Date.now() >= shakingUntil) {   // 正被甩着：晕完再接着左右忙
     const p = `${multi.busy >= 3 ? 'swamped' : 'busy'}_${multi.side}`
     if (pose !== p) { setPose(p, true); $('fx').classList.add('hide') }
   }
@@ -3941,12 +3941,20 @@ function react(afterWork) {
 }
 // 外壳检测到正在被甩（按住快速来回拖）时隔一会儿调一次；停下来就按红温值反应。
 // AI 正在干活时被甩：晕着抱怨一句，停手就回去干活；火憋着，干完不庆祝、直接按火气生气（见 applyCharState 的 Stop）。
-// 在等你回答：不切走提问的样子，只催你一句。多会话手忙脚乱：小卡片被甩得东倒西歪
+// 在等你回答：不切走提问的样子，只催你一句。多会话手忙脚乱：她也晕，小卡片被甩得东倒西歪，停手接着忙
 function shaken() {
   if (egg || tucked || farewellLine !== null || updatingNow || devHeld()) return
   lastActive = Date.now()
   addAnger(7)
-  if (multi) { complain('shakeMulti', ['我已经够乱了！']); wobbleCards(); return }
+  if (multi) {
+    complain('shakeMulti', ['我已经够乱了！']); wobbleCards()
+    if (multi.asking) return   // 有对话在等你回答：提问的样子不切走
+    shakingUntil = Date.now() + 1200
+    setPose('dizzy', true)
+    clearTimeout(shakeEndTimer)
+    shakeEndTimer = setTimeout(() => multi ? multiPose() : resumeWork(), 1200)   // 停手接着忙；甩到一半只剩一个对话，就回到那个对话的活
+    return
+  }
   const ai = aiActivity()
   if (ai === 'asking') { complain('shakeAsk', ['别晃啦，快回答我呀！']); return }
   show('dizzy', true)   // 已经在晕也再调一次：重新计「晕」的 3 秒，一直甩就一直晕，不会中途闪回待机
