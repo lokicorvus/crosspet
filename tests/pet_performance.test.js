@@ -122,6 +122,16 @@ test('特效按可见内容启停，藏着换卡片不会快进旧动画，画�
   assert.ok(e.run('testBrush.t') > stopped && e.run('testBrush.t') < stopped + 0.15)
   e.run("pose='sleeping'; fxResting=true; applyFxRate()")
   assert.equal(e.run('fxFps'), 5)
+  // 睡着只用定时器：不跟屏幕刷新空转，每秒仍前进约 5 次、不快进
+  assert.equal(e.run('fxRaf'), 0)
+  const asleep = e.run('testBrush.t')
+  e.run('var ticks=0; const move=testBrush.setCurrentTime; testBrush.setCurrentTime=function(t){ticks++;move.call(this,t)}')
+  await e.advance(1000)
+  assert.equal(e.run('ticks'), 5)
+  assert.ok(Math.abs(e.run('testBrush.t') - asleep - 1) < 0.25)
+  assert.equal(e.run('fxRaf'), 0)
+  e.run("pose='idle'; fxResting=false; applyFxRate()")
+  assert.ok(e.run('fxFps === 30 && !!fxRaf'))   // 醒来回到逐帧
   e.run('effects=[testTerminal]; refreshEffects()')
   assert.ok(e.run('!fxClock && !fxRaf'))
   assert.deepEqual(e.errors, [])
@@ -208,7 +218,7 @@ test('终端每三秒只安排一轮淡入，隐藏时停表，卡片移除后�
   assert.deepEqual(p.errors, [])
 })
 
-test('只有 WebView2 的默认待机拆分闪星，保留原路径、坐标系和错开的起点', async () => {
+test('只有 Windows、Mac 的默认待机拆分闪星，保留原路径、坐标系和错开的起点', async () => {
   const e = makePet()
   e.run("init(roster); setCharacter('gpt',true)")
   await e.advance(1000)
@@ -245,5 +255,81 @@ test('只有 WebView2 的默认待机拆分闪星，保留原路径、坐标系�
   assert.ok(e.run("fx.classList.contains('save')"))
   e.run('setPowerSave(false)')
   assert.equal(e.run("fx.classList.contains('save')"), false)
+  assert.deepEqual(e.errors, [])
+})
+
+test('同一种特效只建一次，再用时从头播；升级进度不留', async () => {
+  const e = makePet()
+  e.run("init(roster); setCharacter('gpt',true)")
+  await e.advance(1000)
+  e.run(`
+    // 页面夹具不解析 SVG：写进内容时补一个带动画接口的节点
+    var rewoundOnPage = false, built = 0, fx = $('fx')
+    Object.defineProperty(fx, 'innerHTML', { configurable:true, set(v) {
+      const svg = document.createElement('svg')
+      Object.assign(svg, { t:0, paused:false, pauseAnimations(){this.paused=true}, setCurrentTime(t){this.t=t; rewoundOnPage=fx.children.includes(this)} })
+      built++; this.children = [svg]
+    } })
+    fxPool.clear()
+    drawFx(fx,'甲',false,true); var first = fx.children[0]
+    first.t = 9; first._fxT = 4; first._fxLast = 9
+    drawFx(fx,'乙',false,true)
+    drawFx(fx,'甲',false,true)
+  `)
+  assert.ok(e.run('built === 2 && fx.children.length === 1 && fx.children[0] === first'))
+  assert.ok(e.run('rewoundOnPage'))   // 换下之前就倒带，拆下来以后再倒 WebKit 会算错
+  assert.ok(e.run('first.t === 0 && first.paused && first._fxT === 0 && first._fxLast === 0'))
+  e.run("fxPool.clear(); setFx(pose,true); pose='update'; CrossFx.updateProgress=10; setFx('update',true); CrossFx.updateProgress=20; setFx('update',true)")
+  assert.equal(e.run('fxPool.size'), 1)
+  assert.deepEqual(e.errors, [])
+})
+
+test('Mac 也拆分闪星，Linux 照旧', () => {
+  const e = makePet()
+  assert.equal(e.run("navigator={platform:'MacIntel'}; compositesStars()"), true)
+  assert.equal(e.run("navigator={platform:'Linux x86_64'}; compositesStars()"), false)
+})
+
+test('光晕颜色只写在光晕自己身上，不碰整页的根节点', async () => {
+  const e = makePet()
+  e.run(`
+    var rootWrites = [], auraWrites = []
+    document.documentElement.style.setProperty = k => rootWrites.push(k)
+    $('aura').style.setProperty = k => auraWrites.push(k)
+    init(roster); setCharacter('gpt',true); setPose('thinking',true)
+  `)
+  await e.advance(500)
+  assert.ok(e.run("auraWrites.includes('--aura') && auraWrites.includes('--aura-o')"))
+  assert.equal(e.run("rootWrites.filter(k => k.startsWith('--aura')).length"), 0)
+  assert.deepEqual(e.errors, [])
+})
+
+test('多会话卡片：同一种道具的图反复用，两张同时要就各用各的，卡片撤掉后还能再用', async () => {
+  const e = makePet()
+  e.run("init(roster); setCharacter('gpt',true)")
+  await e.advance(1000)
+  e.run(`
+    var made = 0, rewoundOnPage = []
+    document.createElementNS = (_, tag) => {
+      const s = document.createElement(tag); made++
+      Object.assign(s, { t:0, pauseAnimations(){this.paused=true}, setCurrentTime(t){this.t=t; rewoundOnPage.push(!!this.parentNode)}, querySelectorAll:()=>[], getBBox:()=>({x:0,y:0,width:10,height:10}) })
+      return s
+    }
+    function put(c, p) { c.shownAt = 0; setCardPose(c, p) }
+    var one = newCard(), two = newCard()
+    put(one,'running'); var terminalSvg = one.svg
+    put(two,'running')
+  `)
+  assert.ok(e.run('one.svg !== two.svg && made === 2'))   // 同时显示，不能抢同一张
+  e.run("terminalSvg.t=7; terminalSvg._fxT=3; terminalSvg._fxLast=7; put(one,'reading'); put(one,'running')")
+  assert.ok(e.run('one.svg === terminalSvg && made === 3 && one.el.children.includes(terminalSvg)'))
+  assert.ok(e.run('terminalSvg.t === 0 && terminalSvg.paused && terminalSvg._fxT === 0 && terminalSvg._fxLast === 0'))
+  assert.ok(e.run('rewoundOnPage.length > 0 && rewoundOnPage[0]'))   // 换下之前就倒带
+  e.run("for (let i=0;i<50;i++) { put(one, i%2 ? 'running' : 'reading'); put(two, i%2 ? 'reading' : 'running') }")
+  assert.ok(e.run('made <= 4'))
+  // 撤掉的卡片：图还回去，还没到点的换图作废
+  e.run("setCardPose(two,'searching'); dropCard(one); dropCard(two); var before = made, three = newCard(); put(three,'running')")
+  await e.advance(2000)
+  assert.ok(e.run('made === before && three.svg.parentNode === three.el'))
   assert.deepEqual(e.errors, [])
 })

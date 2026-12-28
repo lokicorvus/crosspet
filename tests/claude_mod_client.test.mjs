@@ -79,6 +79,9 @@ test('turn.step 按模型换角色：kimi / moonshot 认成 kimi，没装 kimi �
   const dm = join(root, 'Library', 'Application Support', 'CrossPet', 'characters', 'minimax')
   await mkdir(dm, { recursive: true }); await writeFile(join(dm, 'character.json'), '{}')
   assert.equal(await step('s-m1', 'MiniMax-M2.5'), 'minimax')
+  const dh = join(root, 'Library', 'Application Support', 'CrossPet', 'characters', 'hunyuan')
+  await mkdir(dh, { recursive: true }); await writeFile(join(dh, 'character.json'), '{}')
+  assert.equal(await step('s-h1', 'hy4.1-flash'), 'hunyuan')
 })
 
 test('用户在 model-characters.json 里指定的先算，角色没装就照内置规则', async () => {

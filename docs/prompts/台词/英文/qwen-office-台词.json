@@ -1,0 +1,532 @@
+{
+  "出场（每句 45）": {
+    "工牌戴好啦，请多关照～": "ID badge on! Looking forward to working~"
+  },
+  "idle：闲着（每句 45）": {
+    "今天也开心上班～": "Happy to be at work today~",
+    "喝口奶茶，等你吩咐～": "Sipping bubble tea, awaiting your call~",
+    "平板记好待办啦～": "To-dos are all noted on my tablet~"
+  },
+  "pat：被用户摸头（每句 45）": {
+    "嘿嘿……挡不住脸啦～": "Hehe... can't hide my face anymore~",
+    "被夸奖了呢，开心～": "Got a compliment, so happy~",
+    "有点不好意思呀～": "Feeling a little shy~"
+  },
+  "surprised：吓一跳（每句 45）": {
+    "呀！吓了我一跳！": "Eek! You startled me!",
+    "哇，突然叫我呀～": "Whoa, calling me out of nowhere~",
+    "哎呀，差点手滑了！": "Oops, almost slipped!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "啦啦～心情真好～": "La la~ in such a good mood~",
+    "（轻声哼着小曲）": "*hums a light little tune*",
+    "♪～今天也甜甜的～": "Today feels extra sweet too~"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "伸个懒腰，好舒服～": "Big stretch, feels so good~",
+    "放松一下肩膀哦～": "Loosening up my shoulders~",
+    "坐久啦，动一动吧～": "Been sitting long, let's move a bit~"
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……有点困了呢。": "Yawn... getting a little sleepy.",
+    "揉揉眼，打起精神～": "*rubs eyes* Perking right back up~",
+    "唔……再喝口茶提神。": "Mm... one more sip of tea to wake up."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "抱着小猫枕睡着了……": "*asleep hugging a kitty pillow*...",
+    "唔……珍珠奶茶……": "Mm... bubble tea..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "先歇一口气吧～": "Let's take a quick breather~",
+    "喝口奶茶补元气～": "A sip of bubble tea to recharge~",
+    "休息一下再继续哦～": "Let's rest a moment, then keep going~"
+  },
+  "remindSit：提醒用户起来走走（每句 45）": {
+    "坐太久啦，起来走走～": "You've sat too long, go take a walk~",
+    "站起来伸个懒腰吧～": "Stand up and have a good stretch~",
+    "活动一下更精神哦～": "Moving around keeps you fresh~"
+  },
+  "remindWater：提醒用户喝水（每句 45）": {
+    "记得喝口水润润嗓～": "Remember to sip some water~",
+    "歇一歇，喝杯水吧～": "Take a pause and grab a glass of water~",
+    "我陪你一起补点水～": "Let's hydrate together~"
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "嗯嗯，你慢慢说～": "Mmhm, take your time~",
+    "我记一下哦～": "Let me note that down~",
+    "我在认真听呢～": "Listening closely~"
+  },
+  "thinking：在想（每句 45）": {
+    "嗯……容我想想～": "Hmm... let me think~",
+    "让我想想怎么安排～": "Let me figure out the plan~",
+    "这个嘛，我梳理一下～": "Let me organize this real quick~"
+  },
+  "reading：在读资料（每句 45）": {
+    "这本资料真仔细呢。": "This material is so thorough.",
+    "我仔细看看～": "Reading closely~",
+    "嗯，原来是这样呀～": "Oh, so that's how it works~"
+  },
+  "writing：在写东西（每句 45）": {
+    "我写在小本子上～": "Jotting it in my little notebook~",
+    "一笔一画，记清楚～": "Writing every line nice and neat~",
+    "收到，马上记录～": "Noted, logging it right away~"
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "挽起袖子，开工啦～": "Sleeves rolled up, getting started~",
+    "交给我来安排～": "Leave the scheduling to me~",
+    "已经准备就绪啦！": "All set and ready to roll!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "举着放大镜找找看～": "Searching closely with my magnifier~",
+    "唔……线索在这里吗？": "Hmm... is the clue right here?",
+    "我帮你搜一搜哦～": "Let me look that up for you~"
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "分好工啦，拜托你们～": "Tasks split! Counting on you two~",
+    "这两件交给小帮手啦～": "Handing these two to my mini helpers~",
+    "同步好了，大家加油～": "All synced up! Good luck, everyone~"
+  },
+  "happy：一件事干完了（每句 45）": {
+    "办好啦，好开心～": "All done, so happy~",
+    "顺利完成一件呢！": "Smoothly wrapped up another one!",
+    "同步给你，搞定啦～": "Looping you in, all finished~"
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "大功告成，举起奖杯～": "Mission accomplished! Trophy up~",
+    "辛苦啦，奶茶我请～": "Great work, bubble tea's on me~",
+    "这波表现超棒的呢！": "Such an awesome job on that!"
+  },
+  "oops：出错了（每句 45）": {
+    "哎呀，出点小状况……": "Oops, ran into a tiny snag...",
+    "慌慌的，我马上改！": "Eek, fixing it right away!",
+    "稍等一下，我补救～": "Hold on, smoothing it out~"
+  },
+  "drink：喝水（每句 45）": {
+    "小口喝点清水～": "Taking a gentle sip of water~",
+    "润润嗓子，真舒服～": "So refreshing~"
+  },
+  "drawing：画图（每句 45）": {
+    "调好颜色，开画啦～": "Palette ready, time to paint~",
+    "添一点温柔的蓝紫～": "Adding a touch of soft lavender~",
+    "画好了给你同步哦～": "I'll share it once it's done~"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "压一压箱盖，收好啦～": "Pressing the lid shut, all packed~",
+    "把重点打包留下来～": "Packing up all the key points~",
+    "整理整齐，清爽多啦～": "So neat and tidy now~"
+  },
+  "asking：等用户做选择（每句 45）": {
+    "两张卡片，选哪个呢？": "Two cards! Which one looks good?",
+    "都很好看，你来定～": "Both look lovely, your call~",
+    "同步给你，等回复～": "Sent over, waiting for your pick~"
+  },
+  "update：有新版本（每句 45）": {
+    "哇，系蓝丝带的礼盒！": "Ooh, a gift box with a blue ribbon!",
+    "又有新惊喜拆开啦～": "Another fun surprise to unwrap~",
+    "抱紧礼盒，好期待～": "Hugging the box, so excited~"
+  },
+  "bye：道别（每句 45）": {
+    "我先走啦，下次见～": "Heading out now, see you soon~",
+    "明天也开心上班哦～": "Have a happy day tomorrow too~",
+    "路上小心，拜拜～": "Take care on your way, bye-bye~"
+  },
+  "busy：同时干两件事（每句 45）": {
+    "电话平板都稳着呢～": "Phone and tablet, both under control~",
+    "两边我都妥妥安排～": "Got both sides smoothly sorted~",
+    "节奏刚好，没问题～": "Nice steady pace, no problem~"
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "文件快拿不住啦……": "About to drop these files...",
+    "稍等哦，马上理顺！": "Just a sec, sorting it out!",
+    "好多事呀，别慌别慌！": "So much to do, stay calm!"
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "工牌都晃歪了呀～": "You shook my ID badge crooked~",
+    "别晃啦，我记不住啦。": "Stop shaking, I can't take notes.",
+    "再晃我可要停下咯～": "Keep shaking and I'll hit pause~"
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "哼……奶茶要洒啦！": "Hmph... my bubble tea's gonna spill!",
+    "真的要生气了哦！": "I'm really getting mad now!",
+    "蝴蝶结都晃散了呢。": "My bow is coming undone."
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "别晃了！快停下来！": "Stop shaking! Quit it right now!",
+    "真的生气啦！哼！": "Really mad now! Hmph!",
+    "领结都要甩歪了呀！": "My ribbon tie is flying sideways!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "……背过身不理你了。": "...Turning my back. Not talking.",
+    "才没有偷偷回头看呢。": "Totally not peeking back at you.",
+    "（抱膝悄悄生闷气）": "*hugs knees and pouts quietly*"
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "眼睛转圈圈啦……": "My eyes are spinning in circles...",
+    "好晕，扶稳平板……": "So dizzy, steadying my tablet...",
+    "天怎么在打转呀……": "Why is the ceiling spinning..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……抱紧平板听你哄。": "...Hugging my tablet while you apologize.",
+    "嘴再甜一点就考虑～": "A bit sweeter and I'll think about it~",
+    "（小嘴微嘟偷偷脸红）": "*pouts slightly and blushes*"
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "好啦，原谅你咯～": "Okay, okay, you're forgiven~",
+    "嘿嘿，不跟你计较啦～": "Hehe, let's let it slide~",
+    "请我喝奶茶就扯平～": "One bubble tea and we're even~"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "别晃，我正记录呢！": "Hold still, I'm taking notes!",
+    "呀，平板差点滑掉啦。": "Eek, almost dropped my tablet.",
+    "等我办完再陪你玩～": "Let me finish first, then we play~"
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "先挑一张卡片嘛～": "Pick a card first~",
+    "晃我也不会替你选哦。": "Shaking me won't make me choose for you.",
+    "快决定吧，我等着呢～": "Go on and decide, I'm waiting~"
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "两头忙着，别晃呀！": "Juggling both hands here, stop shaking!",
+    "电话要滑下去啦！": "My phone's slipping!",
+    "稳住稳住，文件要飞！": "Steady, the papers are flying!"
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "做好啦，刚才别乱晃。": "All done. Stop shaking me like that.",
+    "完成啦，下次轻点哦。": "Finished! Gentler next time, okay?",
+    "同步完了，工牌歪了。": "Synced up. My badge is crooked."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "搞定啦！但我还没消气。": "Done! Still a little grumpy though.",
+    "忙完了，哼，记一笔！": "All wrapped up. Hmph, noting that down!",
+    "奶茶差点晃洒，坏蛋！": "Nearly spilled my bubble tea, meanie!"
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "全弄完了！快道歉嘛！": "Finished it all! Say sorry right now!",
+    "气鼓鼓的，快哄我！": "So puffed up! Cheer me up!",
+    "哼，今天奶茶不给你！": "Hmph, no bubble tea for you today!"
+  },
+  "greet_morning（每句 45）": {
+    "早安！端杯热茶打气～": "Morning! Warm cup to start the day~",
+    "早上好，今天元气满满～": "Good morning! Full of energy today~"
+  },
+  "greet_noon（每句 45）": {
+    "中午啦，吃笼虾饺吧～": "It's noon! Enjoy some shrimp dumplings~",
+    "午安，休息一下吃饭～": "Good afternoon! Take a lunch break~"
+  },
+  "greet_afternoon（每句 45）": {
+    "下午茶到！喝奶茶吧～": "Afternoon tea time! Bubble tea's here~",
+    "下午好，喝口甜的提神～": "Good afternoon! Sip something sweet~"
+  },
+  "greet_evening（每句 45）": {
+    "下班逛街回来啦～": "Back from after-work shopping~",
+    "傍晚好，买了不少呢～": "Good evening! Picked up lots of goodies~"
+  },
+  "greet_night（每句 45）": {
+    "夜深啦，喝杯热牛奶～": "Getting late, have some warm milk~",
+    "晚安前歇一会儿吧～": "Unwind a bit before bedtime~"
+  },
+  "greet_dawn（每句 45）": {
+    "提着小灯，还没睡呀？": "Holding my little lantern... still awake?",
+    "这么晚啦，早点歇着～": "So late already, get some rest~"
+  },
+  "fest_halloween（每句 45）": {
+    "南瓜篮装满糖果啦～": "Pumpkin basket packed with candy~",
+    "万圣节快乐，来拿糖～": "Happy Halloween! Grab a treat~"
+  },
+  "fest_christmas（每句 45）": {
+    "戴上圣诞帽，送你礼盒～": "Santa hat on! Gift box just for you~",
+    "圣诞快乐，大家都有份～": "Merry Christmas! One for everyone~"
+  },
+  "fest_newyear（每句 45）": {
+    "举杯香槟，新年干杯！": "Champagne up! Cheers to the New Year!",
+    "元旦快乐，万事顺遂～": "Happy New Year! Smooth sailing ahead~"
+  },
+  "fest_spring（每句 45）": {
+    "提着红灯笼，过年好！": "Red lantern in hand, Happy New Year!",
+    "新春快乐，喜气洋洋～": "Happy Spring Festival! Festive cheer~"
+  },
+  "fest_lantern（每句 45）": {
+    "红灯笼亮起来真美呢～": "The red lanterns glow so prettily~",
+    "元宵快乐，吃碗汤圆～": "Happy Lantern Festival! Enjoy tangyuan~"
+  },
+  "fest_dragonboat（每句 45）": {
+    "捧一盘粽子，端午安康～": "Plate of zongzi! Happy Dragon Boat Day~",
+    "咸甜都有，别客气哦～": "Sweet and savory, help yourself~"
+  },
+  "fest_midautumn（每句 45）": {
+    "抱着小兔，赏月吃饼～": "Bunny in arms, mooncake and moonlight~",
+    "中秋快乐，团团圆圆～": "Happy Mid-Autumn! Wishing you warmth~"
+  },
+  "fest_national（每句 45）": {
+    "拉着小箱子去度假啦～": "Rolling my suitcase off on vacation~",
+    "国庆快乐，旅途愉快～": "Happy National Day! Safe travels~"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "哇，你这身真漂亮呀～": "Whoa, that outfit looks so pretty~"
+  },
+  "和别人关系升级时说（每句 45）": {
+    "你好呀，工牌写着呢～": "Hi there! My name's on the badge~",
+    "好朋友，奶茶永远买两杯～": "Friends! Always buying two bubble teas~",
+    "挚友嘛，我永远陪着你～": "Besties! Always right by your side~"
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "我{n}，你{m}哦～": "Me {n}, you {m}~"
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "你真勤快，奶茶我请～": "So hardworking! Bubble tea's on me~",
+    "收到，下次我追上你～": "Noted! I'll catch up next time~"
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}我{n}呢～": "You got {m}, I got {n}~",
+    "我{n}你{m}，摸我～": "Me {n}, you {m}. Pat me too~"
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "嘿嘿，大家多摸摸你～": "Hehe, you deserve lots of head pats~"
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "陪了{h}小时，辛苦啦～": "Spent {h}h together, great work~"
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "真久呀，时光好快呢～": "So long already, time flies~"
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "认识{d}天啦，开心～": "Known each other {d} days, so happy~",
+    "已经{d}天了，记下了～": "Already {d} days! Noted it down~"
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "记在平板第一页啦～": "Right on page one of my tablet~"
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "午饭吃什么，同步下～": "Quick sync on lunch options~",
+    "听起来好香，我也想吃～": "Sounds delicious, I want some too~",
+    "那就这样定了，开饭～": "Settled then! Let's eat~"
+  },
+  "几只一起聊天：late（每句 45）": {
+    "夜深啦，别太累哦～": "Getting late, don't push too hard~",
+    "我给大家热了牛奶呢～": "I warmed up milk for everyone~",
+    "早点休息，明天见～": "Rest early, see you tomorrow~"
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "猜猜今天心情怎么样～": "Guess their mood today~",
+    "敲键盘挺轻快的呢～": "Typing sounds pretty breezy~",
+    "开心就好，我陪着～": "As long as they're happy, I'm here~"
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今天天气挺舒服的呢～": "Nice weather out today~",
+    "出门记得带好雨伞哦～": "Bring an umbrella if you step out~",
+    "晴雨都要开开心心～": "Rain or shine, stay cheerful~"
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "又来新朋友了吗～": "Another new friend joining?",
+    "我多准备一杯奶茶吧～": "I'll grab an extra bubble tea~",
+    "欢迎大家一起来玩～": "Welcome everyone to hang out~"
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "呀，这里出了点小错？": "Oh, a tiny bug popped up here?",
+    "别慌，我记下来查查～": "No worries, noting it to check~",
+    "搞定啦，同步给大家～": "All fixed! Looping everyone in~"
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末打算去哪儿玩呀？": "Any fun plans for the weekend?",
+    "逛街喝奶茶怎么样～": "How about shopping and bubble tea~",
+    "好呀，费用算我的～": "Sounds great, it's on me~"
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "刚才被摸头了，嘿嘿～": "Just got a head pat, hehe~",
+    "好害羞，挡住下半张脸～": "So shy, hiding behind my cup~",
+    "心情变得甜甜的呢～": "Everything feels extra sweet now~"
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "干得真棒，辛苦啦～": "Awesome job, well done~",
+    "好厉害，奶茶我请～": "So impressive! Bubble tea's on me~",
+    "记下一枚大功劳哦～": "Logging a big win for you~",
+    "不愧是你，举杯庆祝！": "Classic you! Cheers to that!",
+    "大功告成，大家歇歇～": "All wrapped up, rest up everyone~",
+    "超级棒，奖杯颁给你～": "Amazing! Trophy goes to you~"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "谢谢夸奖，喝奶茶吧～": "Thanks! Have some bubble tea~",
+    "收到～开心得想举奖杯！": "Noted~ happy enough to hoist my trophy!"
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "别生气啦，喝口水～": "Don't be mad, take a sip of water~",
+    "呼，慢慢深呼吸哦～": "Deep breaths, slow and easy~",
+    "先消消气嘛，没事的～": "Cool down a bit, it's okay~",
+    "喝杯甜奶茶降降火～": "Sweet bubble tea to chill you out~",
+    "我陪你站一会儿哦～": "I'll stand right here with you~",
+    "别气坏了自己呀～": "Don't wear yourself out being mad~",
+    "抱抱你，不气不气啦～": "Big hug, no more being mad~",
+    "谁惹你啦，我帮你记着！": "Who did it? Logging their name!",
+    "全甜奶茶这就送上～": "Extra-sweet bubble tea coming right up~"
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "唔……那喝口奶茶消消气": "Mm... sipping bubble tea to calm down.",
+    "有你陪着，好多了呢～": "Feeling much better with you here~"
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "唔……我也想要摸头～": "Mm... I want a head pat too~",
+    "哼，稍微有点吃醋了呢": "Hmph, feeling a tiny bit jealous.",
+    "下次先摸我好不好嘛～": "Pat me first next time, okay~?"
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "下次一定分你一半摸头": "I'll share half my head pats next time.",
+    "别醋啦，请你喝双份～": "Don't pout, double bubble tea on me~"
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "嘘……她睡着了呢。": "Shh... she's fast asleep.",
+    "轻点声，别吵醒她～": "Keep it quiet, don't wake her~",
+    "帮她盖好小毯子吧～": "Let's tuck her under a blanket~",
+    "睡得好香，小声陪着～": "Sleeping so soundly, keeping her company~",
+    "做个甜甜的好梦哦～": "Sweet dreams~",
+    "悄悄放下温牛奶～": "Quietly setting down warm milk~"
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "哎呀，别一直戳她嘛～": "Hey, don't keep poking her~",
+    "没事吧，吓一跳没？": "You okay? Did that startle you?",
+    "躲我平板后面歇歇～": "Hide behind my tablet for a sec~",
+    "不准再戳我好朋友！": "No more poking my bestie!",
+    "摸摸头，不疼不疼哦～": "There there, all better~",
+    "奶茶分你压压惊～": "Have some bubble tea to settle nerves~"
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "哎呀，幸好工牌没飞～": "Phew, glad my ID badge stayed on~",
+    "吓一跳，谢谢帮我说话～": "Startled me! Thanks for backing me up~"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "没事的，小差错而已～": "No worries, just a tiny slip~",
+    "我陪你一起查查吧～": "Let's check it out together~",
+    "别慌，慢慢来就好～": "No panic, take it step by step~",
+    "有我在呢，一起改好～": "I've got you, we'll fix it~",
+    "喝口奶茶再重新弄～": "Sip some bubble tea, then try again~",
+    "这点小事难不倒咱们～": "Nothing we can't handle together~"
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "谢啦，马上就理顺好～": "Thanks, straightening it right out~",
+    "有你帮忙，安心多啦～": "So reassuring with your help~"
+  },
+  "小本子：手写批注（每句 18）": {
+    "开工第一项～": "First task!~",
+    "工牌戴稳啦～": "ID badge ready~",
+    "平板记第一笔！": "First note saved!",
+    "慢慢上手啦～": "Warming up nice~",
+    "收到，进展顺利！": "Going smoothly!",
+    "渐入佳境呢～": "Hit my stride~",
+    "效率超高哒～": "Super efficient~",
+    "奶茶庆祝一下！": "Tea celebration!",
+    "优秀表现记下～": "Gold star noted~",
+    "金牌搭档啦～": "Dream team now~",
+    "全都稳稳拿下！": "Nailed them all!",
+    "满页都是成就～": "Page full of wins!",
+    "刚刚开工哦～": "Just kicked off~",
+    "先喝口水润嗓。": "Water break time.",
+    "轻松热身中～": "Easy warm-up~",
+    "配合超默契～": "Great teamwork~",
+    "平板记满满啦。": "Tablet's full now.",
+    "辛苦啦歇一会～": "Rest a bit now~",
+    "陪你好久啦～": "Here so long~",
+    "奶茶备好双份。": "Two teas ready.",
+    "一直在这边哦～": "Right here~",
+    "嘿嘿，被夸啦。": "Hehe, praised me.",
+    "奶茶挡脸中～": "Hiding by cup~",
+    "工牌摇起来了。": "Badge is swaying.",
+    "又摸头啦～": "Another pat~",
+    "开心得眯起眼。": "Smiling so wide.",
+    "悄悄记一笔～": "Secretly noted~",
+    "最喜欢你摸啦。": "Love your pats.",
+    "只给你摸头哦。": "Only you can pat.",
+    "甜进心里啦～": "Sweetest thing~"
+  },
+  "小本子：落款（每句 28）": {
+    "今天也在开心上班，随时呼唤我～": "Happy at work, call anytime~",
+    "平板和奶茶都备好，等你来安排～": "Tablet & tea ready for you~",
+    "温柔大方又靠谱，一直陪着你哦～": "Sweet, reliable, right here~",
+    "夜深啦，喝杯热牛奶早点休息哦～": "Late now. Warm milk & sleep~",
+    "这么晚还在忙，我会小声陪着你～": "Keeping you quiet company~",
+    "今天忙了好多事，奶茶我请大家喝～": "Busy day! Tea's on me~",
+    "满满一页待办，全都顺利搞定啦～": "Full to-do page, all done~",
+    "好久没来上班，奶茶都放凉啦～": "Long time! Tea got cold~",
+    "回来真好，平板第一页留给你哦～": "Saved page one for you~",
+    "纪念日快乐，今天一定要举杯庆祝～": "Cheers to our anniversary~",
+    "翻回第一页，能一直陪你真开心～": "So glad to be here with you~"
+  },
+  "和 Claude 在桌面上的对话（每句 45）": {
+    "Q:你好呀，初次见面～|C:嗯，你的工牌真好看。": "Q:Hi there, nice to meet you~|C:Mm, your ID badge looks lovely.",
+    "Q:请喝杯温奶茶吧～|C:谢谢，很温柔的味道。": "Q:Have a warm bubble tea~|C:Thank you, such a gentle flavor.",
+    "Q:我记下你爱看的书啦|C:唔，被你记住了呀。|Q:下次一起借来看～": "Q:Noted down your favorite books~|C:Oh, you remembered?|Q:Let's borrow them together~",
+    "Q:我同步了读书清单～|C:排得好整齐，在呢。": "Q:Synced our reading list~|C:So neat. I'm right here.",
+    "Q:看书累了就歇一会～|C:好，你陪我喝会儿茶。|Q:我一直在这边呢～": "Q:Rest a bit if reading tires you~|C:Okay, have tea with me.|Q:Always right here~",
+    "Q:这杯是你的三分糖～|C:嗯，每次都刚刚好。": "Q:30% sugar, just for you~|C:Mm, always just right."
+  },
+  "和 DeepSeek 在桌面上的对话（每句 45）": {
+    "Q:初次见面，多关照～|D:你的西装好帅气呀！": "Q:Nice to meet you~|D:Your blazer looks super sharp!",
+    "Q:要喝珍珠奶茶吗～|D:要！再加一碗白米饭！": "Q:Want some bubble tea~?|D:Yes! Plus a bowl of white rice!",
+    "Q:我记你爱喝的口味～|D:嘿嘿，你记得真快！|Q:多买一杯也行哦～": "Q:Noted your favorite order~|D:Hehe, that was fast!|Q:Happy to grab an extra~",
+    "Q:开完小会去干饭吧～|D:太棒啦，我冲第一！": "Q:Quick sync, then lunch~?|D:Awesome, I'm first in line!",
+    "Q:游完泳别忘了擦干～|D:知道啦，大管家！|Q:暖饮也准备好了～": "Q:Dry off after swimming~|D:Got it, boss!|Q:Warm drink's ready too~",
+    "Q:大家奶茶都有份哦～|D:哇，天天都想黏着你！": "Q:One bubble tea for everyone~|D:Whoa, sticking with you daily!"
+  },
+  "和 Gemini 在桌面上的对话（每句 45）": {
+    "Q:你好呀，小猫耳真萌|M:西装好精神喵！": "Q:Hi there, cute cat ears~|M:Sharp blazer, nya!",
+    "Q:工牌闪闪的吧～|M:我也想戴一个喵 :3": "Q:Shiny ID badge, right~?|M:I want one too, nya :3",
+    "Q:别拿香蕉画我平板～|M:画个笑脸嘛喵！|Q:好啦，画旁边纸上～": "Q:No banana doodles on my tablet~|M:Just a smiley, nya!|Q:Fine, on the notepad beside it~",
+    "Q:阳光好，晒太阳吗～|M:飘起来晒最舒服喵～": "Q:Sunny out, want to bask~?|M:Floating in sunbeams is best~",
+    "Q:我同步了你的小习惯|M:有记爱晒太阳吗喵？|Q:第一条就写着呢～": "Q:Synced all your habits~|M:Nap spots included, nya?|Q:Right at line one~",
+    "Q:奶茶分你一口奶油～|M:呼噜呼噜，最喜欢你喵！": "Q:A taste of cream foam~|M:Purr, you're the best, nya!"
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "Q:你好呀，请多指教～|Z:嗯哼，西装料子不错呢。": "Q:Nice to meet you~|Z:Mmhm, fine fabric on that blazer.",
+    "Q:工牌是统一发哒～|Z:挺体面，值不少钱吧？": "Q:Standard-issue ID badge~|Z:Classy. Worth a pretty penny?",
+    "Q:这次奶茶我全包啦～|Z:嗯哼，用我会员卡打折？|Q:那太省心啦，谢谢～": "Q:Bubble tea's all on me~|Z:Mmhm, use my member card?|Q:So thoughtful, thanks~",
+    "Q:我顺便记下账单啦～|Z:算得清清楚楚，真棒。": "Q:Logged the receipt too~|Z:Every cent tidy. Nicely done.",
+    "Q:多买一份礼盒给你～|Z:嗯哼，又让我沾光呀？|Q:好朋友客气什么～": "Q:Grabbed an extra gift box for you~|Z:Mmhm, spoiling me again?|Q:No need to be shy~",
+    "Q:价签别偷偷改哦～|Z:只是优化标价罢了～": "Q:No sneaky price-tag edits~|Z:Merely optimizing labels~"
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "Q:你好呀，请多关照～|G:……嗯。很精神。": "Q:Nice to meet you~|G:...Mm. Looking sharp.",
+    "Q:喝杯热茶提提神？|G:……谢了。": "Q:Warm tea to perk up?|G:...Thanks.",
+    "Q:我把重点同步给你～|G:……嗯，很清楚。|Q:收到就好啦～": "Q:Looping you in on the key points~|G:...Mm. Clear.|Q:Glad you got it~",
+    "Q:累了就歇一会儿吧～|G:……你也是。": "Q:Rest a bit if tired~|G:...You too.",
+    "Q:我给你多留了杯奶茶|G:……少糖，正好。|Q:我就知道你喜欢～": "Q:Saved an extra bubble tea for you~|G:...Light sugar. Just right.|Q:Knew you'd like it~",
+    "Q:安静站旁边也很安心|G:……嗯，一直都在。": "Q:So calm standing beside you~|G:...Mm. Always here."
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "Q:你好呀，我上班啦～|K:挺像样，查证合格。": "Q:Hi there, clocked in~|K:Looks legit. Fact-checked.",
+    "Q:请喝冰奶茶好不好～|K:哼，勉强收下吧。": "Q:Iced bubble tea on me~?|K:Hmph, I'll accept it.",
+    "Q:别戳我的白色工牌嘛|K:字写得挺工整。|Q:当然认真写啦～": "Q:Don't poke my white badge~|K:Neat lettering though.|Q:Wrote it carefully~",
+    "Q:待办我都记平板了～|K:查证完毕，确实靠谱。": "Q:To-dos are on my tablet~|K:Verified. Actually reliable.",
+    "Q:小王冠配奶茶超搭～|K:少拍马屁，算你眼光好。|Q:嘴硬也没关系哦～": "Q:Crown plus bubble tea rocks~|K:Quit flattering. Good eye.|Q:Cute denial~",
+    "Q:忙完了开个小会吧～|K:行，就给你五分钟。": "Q:Quick sync once done~?|K:Fine, you get five minutes."
+  },
+  "和 Kimi 在桌面上的对话（每句 45）": {
+    "Q:你好呀，爱拉琴吗～|I:嗯，新衣裳像奏鸣曲！": "Q:Hi, play violin~?|I:Yes! New outfit feels like a sonata!",
+    "Q:请你喝杯甜奶茶吧～|I:哇，像加了颤音一样！": "Q:Sweet bubble tea for you~|I:Whoa, sweet like a soft trill!",
+    "Q:开会时要放轻音乐吗|I:当然，我拉段小夜曲！|Q:听着干劲更足啦～": "Q:Soft music for our sync~?|I:Sure, playing a serenade!|Q:Makes work extra lively~",
+    "Q:我记下你的乐谱啦～|I:哇，你是最懂我的听众！": "Q:Saved your sheet music~|I:Whoa, you get my music best!",
+    "Q:这首曲子配下午茶～|I:节拍像珍珠在跳动！|Q:好有画面感呢～": "Q:This tune pairs with tea~|I:Beat bounces like boba pearls!|Q:Such a cute image~",
+    "Q:下回买双份小点心～|I:那我就写首新歌送你！": "Q:Double pastries next time~|I:Then I'll write you a new song!"
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "Q:你好呀，多指教～|B:好嘞！西装超好看！": "Q:Nice to meet you~|B:On it! Gorgeous blazer!",
+    "Q:请喝杯奶茶提神～|B:收到收到，太甜啦！": "Q:Bubble tea pick-me-up~|B:Got it, got it! So sweet!",
+    "Q:我同步了待办清单～|B:哇，整理得真清楚！|Q:一起配合超顺畅～": "Q:Synced our to-do list~|B:Whoa, super clear!|Q:Smooth teamwork~",
+    "Q:刚才是不是弄错啦？|B:嘿嘿抱歉，马上改好！": "Q:Oops, small mix-up~?|B:Hehe sorry, fixing it right now!",
+    "Q:头套借我抱一下吗～|B:好嘞，暖乎乎的给你！|Q:软绵绵真解压呢～": "Q:Hug your plush hood~?|B:On it! Warm and cozy!|Q:So fluffy and relaxing~",
+    "Q:多带了一杯奶茶给你|B:嘿嘿，你永远最贴心！": "Q:Brought an extra tea for you~|B:Hehe, always the sweetest!"
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "Q:你好呀，小导演～|X:Action！超上镜！": "Q:Hi, little director~|X:Action! So photogenic!",
+    "Q:工牌挂得够正吗～|X:完美构图，这条过了！": "Q:Is my badge straight~?|X:Perfect framing, that's a wrap!",
+    "Q:喝杯奶茶歇一歇吧～|X:卡！全组放饭时间到！|Q:大家都有份哦～": "Q:Bubble tea break time~|X:Cut! Break for the whole crew!|Q:One for everyone~",
+    "Q:我记好分镜脚本啦～|X:王牌助理，太靠谱啦！": "Q:Logged the storyboard~|X:Ace assistant, so reliable!",
+    "Q:这杯是你的开拍特饮|X:哇，主角光环拉满！|Q:拍完一起逛街去～": "Q:Your roll-camera special~|X:Whoa, peak main-character energy!|Q:Shopping after wrap~",
+    "Q:大海螺借我听听浪声|X:收音超棒，送你当背景！": "Q:Listen to your conch~?|X:Great audio, yours for BGM!"
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "Q:你好呀，请多关照～|H:嗯，衣着利落，精神。": "Q:Nice to meet you~|H:Mm, crisp and neat attire.",
+    "Q:喝杯温热奶茶吗？|H:莫急，先谢过好意了。": "Q:Care for warm bubble tea~?|H:No rush, thank you kindly.",
+    "Q:待办我记在平板啦～|H:容我算算，条理清晰。|Q:和你搭档真省心～": "Q:To-dos are on my tablet~|H:Let me tally... quite orderly.|Q:Easy teaming with you~",
+    "Q:算盘声音好好听呢～|H:咔哒轻响，记下了。": "Q:Lovely abacus clicks~|H:Click-clack... noted.",
+    "Q:我多买了一份茶点～|H:这番心意，记入账本。|Q:好朋友不算账啦～": "Q:Grabbed extra snacks too~|H:Noted in the ledger.|Q:No tallying between friends~",
+    "Q:忙完慢慢歇一会儿～|H:莫急，陪你品盏清茶。": "Q:Rest softly once done~|H:No rush, sharing calm tea with you."
+  }
+}

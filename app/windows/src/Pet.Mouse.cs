@@ -40,6 +40,7 @@ namespace CrossPet
         bool HandlePointer(Dictionary<string, object> m)
         {
             if (!(m.TryGetValue("pointer", out var pv) && pv is string pointer)) return false;
+            Host.NotePointer(pointer);
             CloseNotebook();   // 在她身上按下（拖、点、右键）：小本子先收起（同 macOS 点面板外面）
             // 拖窗口要进系统的移动循环（松手才返回）、菜单要等弹出：都排到网页控件的回调返回之后
             if (Host.HandleAppClick(pointer, current, m.TryGetValue("onPet", out var onPet) && true.Equals(onPet),

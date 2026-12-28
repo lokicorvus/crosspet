@@ -53,6 +53,12 @@ test('MiniMax：模型名里带 minimax 或老模型 abab 换成 minimax', async
     assert.equal(await hostCharacterFor(provider, model), 'minimax', `${provider}/${model}`)
   }
 })
+test('混元：hy 加数字也算，别的词里带 hy 的不算', async () => {
+  for (const [provider, model] of [['', 'hy4.1-flash'], ['tencent', 'Hy3'], ['openrouter', 'tencent/hy3-preview'], ['', 'hunyuan-t1']]) {
+    assert.equal(await hostCharacterFor(provider, model), 'hunyuan', `${provider}/${model}`)
+  }
+  assert.equal(await hostCharacterFor('some-gateway', 'why3-large'), 'deepseek')
+})
 test('认不出的还是由 DeepSeek 自己来演', async () => {
   assert.equal(await hostCharacterFor('some-gateway', 'mystery-model-1'), 'deepseek')
 })

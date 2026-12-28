@@ -226,6 +226,8 @@ extension App {
         // 辅助窗口刚打开就关闭时，迟到的导航完成回调不能重新初始化主桌宠。
         guard webView === web else { return }
         ready = true
+        importingSave = false
+        js(adoptSaveCode())   // 导入过存档：编号没见过就整份换掉，要在合并备份之前
         js("restoreFriendship(\(savedFriendshipJSON()))")   // 在 init（loadCharacters 里）之前：init 发给设置页的友谊行就是并好的
         js("restoreNotebook(\(savedNotebookJSON()))")       // 小本子同上（init 完页面看要不要补算）
         js(restorePluginsCode())   // 插件启用名单和数据同上，要在 init 建插件管理器之前
@@ -242,7 +244,7 @@ extension App {
         if let side = defaults.string(forKey: "dock"), edgeDockEnabled {   // 上次是贴着边的
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.setDock(side) }
         }
-        js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setGeminiResets(\(geminiResets)); setRandomOutfit(\(randomOutfit)); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
+        js("setLanguage(\(quote(Lang.current))); setAuraMode(\(quote(auraMode))); setShowName(\(showName)); setShowMinis(\(showMinis)); setMinisFrom(\(quote(minisFrom))); setMiniSlots(\(miniSlotsJSON)); setMiniSkip(\(miniSkipJSON)); setAgyQuotaMode(\(quote(agyQuotaMode))); setEggsEnabled(\(eggsEnabled)); setPowerSave(\(powerSave)); setNeverSleep(\(noSleep)); setEdgeDockInteract(\(edgeDockInteract)); setQuotaAggregate(\(quotaAggregate)); setCodexResets(\(codexResets)); setGeminiResets(\(geminiResets)); setRandomOutfit(\(randomOutfit)); setPeakStyle(\(quote(peakStyle))); setQuotaStyle(\(quote(quotaStyle))); setPeakSkins(\(peakSkinsJSON)); \(breakRemindersJS)")
         applySizes(anchor: .corner)   // 解锁过文字大小的：按画布重设窗口，左下角不动（锁着的尺寸不变）
         updatePageHidden()
         startSkinPacks()

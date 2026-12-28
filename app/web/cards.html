@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="zh"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
 <title>CrossPet 卡册</title>
 <meta name="color-scheme" content="dark">
 <link rel="preload" as="image" href="img/cards-bg.webp">
@@ -49,6 +50,8 @@ body { background: none; }   /* 不然会盖住 #desk */
 .pile small { color: var(--muted); font-size: 11.5px; }
 /* 商店：一格一个包，比「我的卡包」小一号 */
 .packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.pack.ask { border-color: var(--accent, #e9c98a); }
+.pack.ask .buy { font-weight: 600; }
 .pack { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
 .pack img { width: 60px; margin-bottom: 3px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
 .pack:hover:not(:disabled) img { transform: translateY(-3px) rotate(-2deg); }
@@ -121,8 +124,27 @@ body { background: none; }   /* 不然会盖住 #desk */
 .face .count { position: absolute; right: 6px; top: 6px; font-size: 10.5px; font-weight: 700; color: #fff; background: rgba(0, 0, 0, .45); padding: 1px 6px; border-radius: 8px; }
 .face .new { position: absolute; right: 6px; top: 6px; font-size: 10px; font-weight: 800; color: #fff; background: #e0303f; padding: 1px 6px; border-radius: 8px; }
 .grid .face { --gs: .5; }
-/* 图鉴和大图是用来看画的：光只留在卡边和卡外，不盖在画面上（开包时照旧） */
+/* 图鉴和大图是用来看画的：光只留在卡边和卡外，不盖在画面上（开包时照旧）；大图另有跟着鼠标的镭射反光，见下面 .foil */
 :is(.grid, #view) .face :is(.inglow, .spark) { display: none; }
+/* 看大图的镭射反光（SSR、UR、LR，loki 2026-12-28 看样品定的弱档）：只在鼠标附近亮，停下就淡掉，不影响看画。
+   foil 彩色斜纹，glit 闪粉，glare 一团柔光；--on 是现在露多少，--mx/--my 是鼠标在卡上的位置（百分比），都由 foilStep 写 */
+.foil, .glit, .glare { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; --at: calc(var(--mx, 50) * 1%) calc(var(--my, 50) * 1%); }
+/* 颜色减淡不能用透明度、遮罩来调强弱：Mac（WebKit）和 Chromium 算法不同，Mac 上会亮一大截、脸冲白。
+   所以这层始终不透明，用盖上去的黑色调（减淡碰到黑色等于没有） */
+.foil { mix-blend-mode: color-dodge; opacity: 1; --dim: rgba(0, 0, 0, calc(1 - var(--on, 0) * var(--f))); background-color: #000;
+  background-image: radial-gradient(ellipse var(--mr) var(--mr) at var(--at), #0000 0, #0006 45%, #000 100%), linear-gradient(var(--dim), var(--dim)), var(--stripe);
+  background-size: 100% 100%, 100% 100%, 190% 190%; background-position: 0 0, 0 0, var(--at); }
+.glare { mix-blend-mode: soft-light; opacity: calc(var(--on, 0) * var(--g)); background: radial-gradient(circle at var(--at), #fff 0, #fff6 22%, transparent 55%); }
+.glit { mix-blend-mode: screen; opacity: calc(var(--on, 0) * var(--s)); background-image: var(--glit); background-size: 180px;
+  -webkit-mask-image: repeating-linear-gradient(115deg, #0003 0 4%, #000 8%, #0003 13%), radial-gradient(circle at var(--at), #000, transparent 55%); -webkit-mask-composite: source-in; -webkit-mask-size: 260% 260%, 100% 100%; -webkit-mask-position: var(--at), 0 0;
+  mask-image: repeating-linear-gradient(115deg, #0003 0 4%, #000 8%, #0003 13%), radial-gradient(circle at var(--at), #000, transparent 55%); mask-composite: intersect; mask-size: 260% 260%, 100% 100%; mask-position: var(--at), 0 0; }
+.t-SSR { --f: .44; --g: .39; --s: .19; --mr: 70%; }
+.t-SSR { --stripe: repeating-linear-gradient(115deg,#000 0 3%,#6b4310 6%,#c08a34 8%,#e8c680 9%,#c08a34 10%,#6b4310 12%,#000 15% 17%); }
+.t-UR { --f: .40; --g: .33; --s: .44; --mr: 78%; }
+.t-UR { --stripe: repeating-linear-gradient(115deg,#b0305e 0,#a8772a 3%,#2f8f68 6%,#2f68ad 9%,#7340b8 12%,#b0305e 15%); }
+/* LR 斜纹偏白、群像脸又小又亮，减淡一强整张脸就成纯白（209 号卡，GPT 2026-12-28 测出）：--f 别超过 .12 */
+.t-LR { --f: .12; --g: .12; --s: .5; --mr: 85%; }
+.t-LR { --stripe: repeating-linear-gradient(115deg,#000 0 1%,#6f6a86 4%,#b9b4cc 6%,#f2eefa 7.5%,#e2c27a 9%,#8a6a2c 11.5%,#000 14% 15%); }
 /* 只关掉屏外卡面的循环特效。翻牌、撕包和提到演出层的卡片不受影响。 */
 .offscreen .face, .offscreen .face * { animation-name: none !important; }
 :is(#grid, #spread) .motion .face, :is(#grid, #spread) .motion .face * { animation-delay: var(--elapsed); }
@@ -143,13 +165,32 @@ body { background: none; }   /* 不然会盖住 #desk */
 /* 暗幕：看大图、开包 */
 .veil { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: rgba(12, 10, 14, .82); opacity: 0; pointer-events: none; transition: opacity .25s; }
 .veil.show { opacity: 1; pointer-events: auto; }
-#view .big { height: min(82vh, 760px); perspective: 900px; }
-#view .big.wide { height: auto; width: min(86vw, 1100px); }
-#view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; }
+#view { overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; }
+#view .big { height: min(82vh, 760px); perspective: 900px; transform-origin: center center; transition: transform .16s cubic-bezier(.2, .8, .2, 1); }
+#view .big.wide { height: auto; width: min(86vw, calc(82vh * 1.5), 1100px); }
+#view.panning .big, #view.instant .big { transition: none; }
+#view .face { height: 100%; transition: transform .12s; transform-style: preserve-3d; cursor: zoom-in; touch-action: none; }
+#view .face > img { -webkit-user-drag: none; user-drag: none; pointer-events: none; }
+#view.zoomed .face { cursor: grab; }
+#view.panning, #view.panning .face { cursor: grabbing; }
 #view .big.wide .face { height: auto; width: 100%; }
 #view .face .tag { font-size: 15px; left: 12px; top: 12px; padding: 4px 8px; }
 #view .face .cap { font-size: 15px; padding: 30px 14px 10px; }
 #view .face .cap span { font-size: 11px; }
+#view .face :is(.tag, .cap, .count, .new) { transition: opacity .18s; }
+#view.clean .face :is(.tag, .cap, .count, .new) { opacity: 0; }
+#viewBar { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 2; display: flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 999px; background: rgba(16, 14, 20, .82); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(0, 0, 0, .4); }
+#viewBar button { height: 28px; min-width: 28px; padding: 0 9px; border-radius: 999px; border: 1px solid transparent; background: transparent; color: var(--ink); font-size: 13px; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+#viewBar button:hover:not(:disabled) { background: var(--hover); border-color: var(--line); }
+#viewBar button:disabled { opacity: .38; cursor: default; }
+#viewBar button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+#viewPct { min-width: 52px; font-size: 12px; font-variant-numeric: tabular-nums; }
+#viewBar .vsep { width: 1px; height: 14px; margin: 0 2px; background: var(--line); }
+#view .vnav { position: fixed; top: 50%; transform: translateY(-50%); z-index: 2; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: rgba(16, 14, 20, .72); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); color: var(--ink); font-size: 22px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+#view .vnav:hover { background: var(--hover); border-color: var(--accent); }
+#view .vnav:active { transform: translateY(-50%) scale(.96); }
+#viewPrev { left: 18px; }
+#viewNext { right: 18px; }
 /* 开包：卡背一张张摊开，点一张翻一张 */
 #spread { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; max-width: 92vw; padding: 24px; }
 #spread .flip { width: clamp(120px, 17vw, 200px); perspective: 900px; cursor: pointer; }
@@ -180,6 +221,9 @@ body { background: none; }   /* 不然会盖住 #desk */
 @keyframes float { from { translate: 0 -7px; } to { translate: 0 7px; } }
 #arena .tilt { position: absolute; inset: 0; }
 #arena canvas { position: absolute; left: -60px; top: -50px; width: 370px; height: 500px; pointer-events: none; }
+/* 平面包图：3D 画出来之前、显卡把 3D 画面丢了之后，都是它 */
+#arena .flat { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; pointer-events: none; }
+#pkTilt:not(.live) canvas, #pkTilt.live .flat { visibility: hidden; }
 #leak { position: absolute; left: 50%; width: 230px; margin-left: -115px; top: calc(50% - 444px); height: 300px; opacity: 0; transform-origin: 50% 100%; pointer-events: none; background: linear-gradient(to top, #fff 0, var(--lc) 18%, transparent 85%); mix-blend-mode: screen; -webkit-mask: repeating-linear-gradient(90deg, #000 0 7px, rgba(0, 0, 0, .25) 7px 19px); mask: repeating-linear-gradient(90deg, #000 0 7px, rgba(0, 0, 0, .25) 7px 19px); filter: blur(1.5px); }
 #swipe { position: absolute; left: 50%; top: calc(50% - 146px); width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; pointer-events: none; background: #fff; box-shadow: 0 0 12px 5px rgba(255, 230, 160, .9); animation: swipe 1.8s ease-in-out infinite; transition: opacity .2s; }
 #arena.dragging #swipe { opacity: 0; }
@@ -189,6 +233,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 #fx { position: fixed; inset: 0; z-index: 40; pointer-events: none; }
 #fx.on { pointer-events: auto; cursor: pointer; }
 #skipFx { position: fixed; right: 16px; top: 16px; z-index: 41; }   /* 在演出层上面，演到哪都点得到 */
+#fx.idle > :not(canvas) { display: none; }   /* 没在演：整层拿掉，不只是透明，免得有的显卡还留着上一帧 */
 #fxDim { position: absolute; inset: 0; background: #05060c; opacity: 0; }
 #fxRays { position: absolute; left: 50%; top: 50%; width: 200vmax; height: 200vmax; margin: -100vmax 0 0 -100vmax; opacity: 0; border-radius: 50%; -webkit-mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); mask: radial-gradient(circle closest-side, #000 0, rgba(0, 0, 0, .55) 14%, transparent 34%); }
 #fxRays.gold { background: repeating-conic-gradient(from 0deg, rgba(255, 214, 120, .5) 0 3deg, transparent 3deg 12deg); }
@@ -275,10 +320,21 @@ body { background: none; }   /* 不然会盖住 #desk */
 </section>
 <div class="card empty hidden" id="empty">还没有卡包</div>
 
-<div class="veil" id="view" role="dialog" aria-label="看大图"><div class="big" id="big"></div></div>
+<div class="veil" id="view" role="dialog" aria-label="看大图" tabindex="-1">
+  <div class="big" id="big"></div>
+  <button type="button" class="vnav hidden" id="viewPrev" aria-label="上一张">‹</button>
+  <button type="button" class="vnav hidden" id="viewNext" aria-label="下一张">›</button>
+  <div id="viewBar">
+    <button type="button" id="viewOut" aria-label="缩小">−</button>
+    <button type="button" id="viewPct" title="还原大小">100%</button>
+    <button type="button" id="viewIn" aria-label="放大">+</button>
+    <span class="vsep" aria-hidden="true"></span>
+    <button type="button" id="viewClean" aria-pressed="false">纯净看图</button>
+  </div>
+</div>
 <div class="veil" id="stage" role="dialog" aria-label="开包"><div id="spread"></div><button class="primary" id="keep">收下</button>
   <div id="arena" class="hidden"><div id="leak"></div><div class="pk" id="pk"><div class="ground"></div><div class="float"><div class="tilt" id="pkTilt"></div></div></div><div id="swipe"></div><div id="tip">沿虚线划开（左右都行），或者点一下</div></div></div>
-<div id="fx" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
+<div id="fx" class="idle" aria-hidden="true"><div id="fxDim"></div><div id="fxRays"></div><div id="fxFaces"></div><canvas id="fxCanvas"></canvas><div id="fxSplash"></div><div id="fxFlash"></div>
   <div id="fxTitle" data-no-lang></div><div id="fxSub" data-no-lang></div><div id="fxHint">点任意处收下</div></div>
 <button id="skipFx" class="hidden">跳过演出</button>
 
@@ -348,6 +404,7 @@ body { background: none; }   /* 不然会盖住 #desk */
      <textarea maxlength="120" id="workNote" rows="2" placeholder="有什么想告诉我们的？"></textarea>
      <div class="submissionActions">
       <span role="alert" id="submissionError"></span>
+      <span role="status" id="warmStatus"></span>
       <button class="primary" type="submit" id="previewBatch">预览投稿</button>
      </div>
     </form>
@@ -379,6 +436,7 @@ body { background: none; }   /* 不然会盖住 #desk */
 <script src="rewards.js"></script>
 <script src="cards-download.js"></script>
 <script src="cards-store.js"></script>
+<script src="save-file.js"></script>
 <script src="cards-view.js"></script>
 <script src="cards-submit.js"></script>
 <script src="cards-community.js"></script>
@@ -427,6 +485,8 @@ function save(next) {
   try { localStorage.setItem(KEY, JSON.stringify(state)) } catch {}
   post({ cardsStore: state })
 }
+// 导入过存档：外壳在 restore 之前调，编号没见过就整份换掉（save-file.js）
+function adoptSave(saved) { SaveFile.adopt(localStorage, saved) }
 function restoreCards(saved) {
   if (TEST) return
   const merged = CardsStore.merge(readStore(), saved) || CardsStore.empty()
@@ -684,7 +744,8 @@ function renderShop() {
   const s = CardsView.shop(state, m, list, Date.now())
   $('dust').textContent = `星屑 ${s.dust}`
   $('claim').disabled = !s.claim.ready
-  $('claimNote').textContent = s.claim.ready ? '可以领了' : `还要 ${s.claim.wait}`
+  $('claim').textContent = `领 ${s.claim.packs} 包`
+  $('claimNote').textContent = s.claim.note
   const box = $('packs')
   if (shopFor !== current) {
     shopFor = current
@@ -696,12 +757,29 @@ function renderShop() {
       b.querySelector('img').src = m.packArt[p.kind] || BACK
       b.querySelector('b').textContent = p.name
       b.querySelector('small').textContent = `${p.size} 张`
-      b.querySelector('.buy').textContent = `买 · ${p.price} 星屑`
+      b.dataset.kind = p.kind
+      b.dataset.price = p.price
       b.onclick = () => buyPack(p.kind, b)
       box.append(b)
     }
   }
   s.packs.forEach((p, i) => { box.children[i].disabled = !p.canBuy })
+  renderAsk()
+}
+// 正在问要不要买的那一格换字、描边，买过的写「接着买」；到时间没再点就变回去
+let buyAsk = null, askTimer = null
+function renderAsk() {
+  for (const b of $('packs').children) {
+    const on = !!buyAsk && b.dataset.kind === buyAsk.kind && !b.disabled
+    b.classList.toggle('ask', on)
+    b.querySelector('.buy').textContent = on && !buyAsk.bought ? '再点一下就买' : `${on ? '接着买' : '买'} · ${b.dataset.price} 星屑`
+  }
+}
+function setAsk(ask) {
+  buyAsk = ask
+  clearTimeout(askTimer)
+  if (ask) askTimer = setTimeout(() => setAsk(null), CardsView.askLasts(ask) - (performance.now() - ask.at))
+  renderAsk()
 }
 
 function buildChips() {
@@ -851,10 +929,13 @@ $('claim').onclick = e => {
 // 买一包存进「我的卡包」，不开；那一叠跳一下，让人看见包去了哪
 function buyPack(kind, btn) {
   if (!current || slipped(kind)) return
+  const r = CardsView.buyClick(buyAsk, kind, performance.now())
+  if (!r.buy) return setAsk(r.ask)
   const next = CardsStore.buy(state, current.list, kind)
-  if (!next) return
+  if (!next) return setAsk(null)
   const before = topOf(btn)
   save(next)
+  setAsk(r.ask)
   render()
   const pile = [...$('mine').children].find(el => el.dataset.kind === kind)
   if (!pile) return
@@ -889,14 +970,18 @@ function showPack(kind, drawn) {
   holder.innerHTML = ''
   for (const el of [$('pk'), $('leak'), holder]) el.getAnimations().forEach(a => a.cancel())
   const canvas = document.createElement('canvas')   // 每包一张新画布：上一包的 WebGL 上下文已经放掉了
-  holder.append(canvas)
+  const art = kind === 'all' ? BACK : current.m.packArt[kind] || BACK, flat = new Image()
+  flat.className = 'flat'; flat.alt = ''; flat.src = art
+  holder.classList.remove('live')
+  holder.append(flat, canvas)
   clearSpread()
+  resetFx()
   $('keep').classList.add('hidden')
   arena.classList.remove('hidden', 'dragging')
   arena.style.setProperty('--lc', LEAK[best][0])
   $('stage').classList.add('show')
   try {
-    pack3d = CardsPack3D.createPack(canvas, { art: kind === 'all' ? BACK : current.m.packArt[kind] || BACK, title: 'CrossPet', sub: packText(kind), hit: arena })
+    pack3d = CardsPack3D.createPack(canvas, { art, live: on => holder.classList.toggle('live', on), title: 'CrossPet', sub: packText(kind), hit: arena })
   } catch (e) {
     console.warn('3D 卡包出错，直接摊开', e)
     holder.replaceChildren()
@@ -1105,6 +1190,7 @@ function resetFx() {
   const sp = $('fxSplash')
   sp.style.clipPath = sp.style.transform = sp.style.filter = sp.style.backgroundImage = ''
   sp.className = ''
+  $('fx').classList.add('idle')
 }
 function waitClick() {
   if (fast) return Promise.resolve()
@@ -1120,6 +1206,7 @@ function waitClick() {
 }
 // 把卡背从摊开的那排里「提起来」放到演出层上
 function lift(slot) {
+  $('fx').classList.remove('idle')
   const r = slot.querySelector('.both').getBoundingClientRect()
   const h = document.createElement('div')
   h.className = 'lift'
@@ -1317,9 +1404,17 @@ function widen(h, card) {
 async function reveal(slot, card) {
   const kind = CardsView.revealKind(card.tier)
   cardSound(kind === 'flip' || kind === 'sparkle' ? kind : 'rise')
-  if (kind === 'ssr') return revealSSR(slot, card)
-  if (kind === 'ur') return revealUR(slot, card)
-  if (kind === 'lr') return revealLR(slot, card)
+  const show = { ssr: revealSSR, ur: revealUR, lr: revealLR }[kind]
+  if (show) {
+    try { await show(slot, card) } catch (e) {   // 演到一半出错：清场、直接翻开，不把金光留在界面上
+      console.warn('翻卡演出出错，直接翻开', e)
+      if (card.tier === 'LR' && card.wide) widenSlot(slot, card)
+      slot.classList.add('open')
+      slot.style.visibility = ''
+      resetFx()
+    }
+    return
+  }
   slot.classList.add('open')
   if (kind === 'sparkle') {
     const b = slot.getBoundingClientRect()
@@ -1328,25 +1423,260 @@ async function reveal(slot, card) {
   await sleep(300)
 }
 
-// ---- 看大图：跟着鼠标倾斜 ----
-function openView(c) {
+// ---- 看大图：1× 跟着鼠标倾斜，放大后支持滚轮/双击/按钮缩放、拖拽平移、纯净看图与左右切卡 ----
+let viewZoom = { scale: 1, x: 0, y: 0 }
+let viewList = [], viewIdx = -1, viewClean = false
+let viewDrag = null, viewSuppressClose = false, viewDownOnFace = false
+let viewGestureStart = 1, viewOpener = null
+
+function viewMetrics() {
+  const big = $('big'), view = $('view')
+  const box = big.querySelector?.('.face') || big
+  const viewW = window.innerWidth || view.clientWidth || 960
+  const viewH = window.innerHeight || view.clientHeight || 700
+  const boxW = box.offsetWidth || big.offsetWidth || 0
+  const boxH = box.offsetHeight || big.offsetHeight || 0
+  // #view 内除 #big 外全部为 position: fixed 脱流元素，1× 中心恒为视口正中，避免过渡动画中读 getBoundingClientRect 漂移
+  return { boxW, boxH, viewW, viewH, cx: viewW / 2, cy: viewH / 2 }
+}
+
+function applyViewZoom(next, instant = false) {
+  viewZoom = next || { scale: CardsView.ZOOM_MIN, x: 0, y: 0 }
+  const zoomed = viewZoom.scale > CardsView.ZOOM_MIN + 0.001
+  const big = $('big'), view = $('view')
+  view.classList.toggle('instant', !!instant)
+  big.style.transform = zoomed ? `translate3d(${viewZoom.x}px, ${viewZoom.y}px, 0) scale(${viewZoom.scale})` : ''
+  view.classList.toggle('zoomed', zoomed)
+  const f = big.querySelector?.('.face')
+  if (f && zoomed) f.style.transform = ''
+  if (zoomed) foilOff()
+  $('viewPct').textContent = `${Math.round(viewZoom.scale * 100)}%`
+  $('viewOut').disabled = !zoomed
+  $('viewPct').disabled = !zoomed
+  $('viewIn').disabled = viewZoom.scale >= CardsView.ZOOM_MAX - 0.001
+}
+
+function syncViewClean() {
+  $('view').classList.toggle('clean', viewClean)
+  $('viewClean').classList.toggle('on', viewClean)
+  $('viewClean').setAttribute?.('aria-pressed', String(viewClean))
+}
+
+function syncViewNav() {
+  const multi = viewList.length > 1
+  $('viewPrev').classList.toggle('hidden', !multi)
+  $('viewNext').classList.toggle('hidden', !multi)
+}
+
+function zoomViewTo(nextScale, cursorX, cursorY, instant = false) {
+  const m = viewMetrics()
+  applyViewZoom(CardsView.zoomAt(viewZoom, nextScale, cursorX ?? m.cx, cursorY ?? m.cy, m.cx, m.cy, m.boxW, m.boxH, m.viewW, m.viewH), instant)
+}
+
+// 镭射反光：现在的位置和亮度慢慢追上目标；鼠标停下 0.6 秒就淡掉，全淡掉后不再占一帧
+const FOIL_IDLE = 600, FOIL_TIERS = ['SSR', 'UR', 'LR']
+let foil = null, foilRaf = 0, foilLast = 0
+function glitter() {   // 闪粉：随机小亮点，第一次用到时画一次
+  const root = document.documentElement
+  if (root.style.getPropertyValue('--glit')) return
+  const cv = document.createElement('canvas'); cv.width = cv.height = 180
+  const g = cv.getContext('2d')
+  for (let i = 0; i < 420; i++) {
+    const d = Math.random() < .15 ? 2.2 : 1.2
+    g.fillStyle = `hsla(${Math.random() * 360}, 70%, ${70 + Math.random() * 25}%, ${.25 + Math.random() * .75})`
+    g.fillRect(Math.random() * 180, Math.random() * 180, d, d)
+  }
+  root.style.setProperty('--glit', `url(${cv.toDataURL()})`)
+}
+function addFoil(f, tier) {
+  foil = null
+  if (!FOIL_TIERS.includes(tier) || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  glitter()
+  f.querySelector('.edge').insertAdjacentHTML('beforebegin', '<i class="foil"></i><i class="glit"></i><i class="glare"></i>')
+  foil = { f, x: 50, y: 50, on: 0, tx: 50, ty: 50, ton: 0, moved: 0 }
+}
+function foilWake() {
+  if (!foilRaf) { foilLast = performance.now(); foilRaf = requestAnimationFrame(foilStep) }
+}
+function foilOff() { if (foil?.ton) { foil.ton = 0; foilWake() } }
+function foilMove(x, y) {   // x、y：鼠标在卡上的位置 0～1，出了卡就淡掉
+  if (!foil) return
+  if (viewClean || x < 0 || x > 1 || y < 0 || y > 1) { foilOff(); return }
+  foil.tx = x * 100; foil.ty = y * 100; foil.ton = 1; foil.moved = performance.now()
+  if (foil.on < .01) { foil.x = foil.tx; foil.y = foil.ty }   // 刚进来：从鼠标这里亮起，不从中间滑过来
+  foilWake()
+}
+function foilStep(t) {
+  foilRaf = 0
+  const c = foil
+  if (!c || !c.f.isConnected) return
+  const dt = Math.max(0, Math.min(50, t - foilLast)), ease = ms => 1 - Math.exp(-dt / ms)
+  foilLast = t
+  if (t - c.moved > FOIL_IDLE) c.ton = 0
+  c.x += (c.tx - c.x) * ease(90); c.y += (c.ty - c.y) * ease(90); c.on += (c.ton - c.on) * ease(c.ton ? 120 : 320)
+  if (!c.ton && c.on < .005) c.on = 0
+  c.f.style.setProperty('--mx', c.x.toFixed(2)); c.f.style.setProperty('--my', c.y.toFixed(2)); c.f.style.setProperty('--on', c.on.toFixed(3))
+  if (c.ton || c.on) foilRaf = requestAnimationFrame(foilStep)
+}
+
+function showViewCard(c) {
   const big = $('big')
   big.className = 'big' + (c.wide ? ' wide' : '')
   big.innerHTML = ''
   const f = face(c, { have: c.have, big: true, wide: c.wide })
+  addFoil(f, c.tier)
   big.append(f)
-  $('view').classList.add('show')
+  viewDrag = null
+  viewSuppressClose = false
+  viewDownOnFace = false
+  $('view').classList.remove('panning', 'instant')
+  applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }, true)
+  syncViewClean()
+  syncViewNav()
 }
-function closeView() { dismiss($('view'), $('big'), () => $('big').replaceChildren()) }
-$('view').onclick = e => { if (!e.target.closest('.face')) closeView() }
+
+function openView(c) {
+  if (!$('view').classList.contains('show')) {
+    const active = document.activeElement
+    viewOpener = active && !active.closest?.('#view') ? active : null
+  }
+  viewList = current ? CardsView.album(current.m, state, filter).filter(x => x.have) : [c]
+  viewIdx = viewList.findIndex(x => x.key === c.key)
+  if (viewIdx < 0) { viewList = [c]; viewIdx = 0 }
+  showViewCard(c)
+  $('view').classList.add('show')
+  $('view').focus?.({ preventScroll: true })
+}
+
+function stepViewCard(delta) {
+  if (viewList.length < 2 || !$('view').classList.contains('show')) return
+  viewIdx = (viewIdx + delta + viewList.length) % viewList.length
+  showViewCard(viewList[viewIdx])
+}
+
+function closeView() {
+  if (viewDrag?.captured) { try { $('view').releasePointerCapture?.(viewDrag.id) } catch {} }
+  viewDrag = null
+  viewSuppressClose = false
+  viewDownOnFace = false
+  $('view').classList.remove('panning', 'zoomed', 'instant')
+  const opener = viewOpener
+  viewOpener = null
+  dismiss($('view'), $('big'), () => { $('big').replaceChildren(); applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }, true) })
+  opener?.focus?.({ preventScroll: true })
+}
+
+$('viewOut').onclick = () => zoomViewTo(CardsView.stepZoom(viewZoom.scale, -1))
+$('viewIn').onclick = () => zoomViewTo(CardsView.stepZoom(viewZoom.scale, 1))
+$('viewPct').onclick = () => applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 })
+$('viewClean').onclick = () => { viewClean = !viewClean; syncViewClean(); if (viewClean) foilOff() }
+$('viewPrev').onclick = () => stepViewCard(-1)
+$('viewNext').onclick = () => stepViewCard(1)
+
+$('view').onclick = e => {
+  const fromFace = viewDownOnFace
+  viewDownOnFace = false
+  if (viewSuppressClose) { viewSuppressClose = false; return }
+  if (fromFace || e.target.closest?.('.face, #viewBar, .vnav')) return
+  closeView()
+}
+$('view').addEventListener('wheel', e => {
+  if (!$('view').classList.contains('show')) return
+  e.preventDefault()
+  const next = CardsView.wheelZoom(viewZoom.scale, e.deltaY, e.deltaMode, e.ctrlKey)
+  if (next === viewZoom.scale) return
+  zoomViewTo(next, e.clientX, e.clientY, true)
+}, { passive: false })
+// macOS WKWebView 双指捏合：拦截整页缩放并直接缩放卡片
+$('view').addEventListener('gesturestart', e => {
+  if (!$('view').classList.contains('show')) return
+  e.preventDefault()
+  viewGestureStart = viewZoom.scale
+})
+$('view').addEventListener('gesturechange', e => {
+  if (!$('view').classList.contains('show')) return
+  e.preventDefault()
+  if (typeof e.scale === 'number' && e.scale > 0) zoomViewTo(viewGestureStart * e.scale, e.clientX, e.clientY, true)
+})
+$('view').addEventListener('dblclick', e => {
+  if (!$('view').classList.contains('show') || !e.target.closest?.('.face')) return
+  if (viewZoom.scale > CardsView.ZOOM_MIN + 0.05) applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 })
+  else zoomViewTo(CardsView.ZOOM_DBL, e.clientX, e.clientY)
+})
+// 惰性指针捕获：仅在真正拖动超过 4px 后才对 #view 调用 setPointerCapture，
+// 避免单击 / 双击放大态卡片时 click 目标被重定向到 #view 而误关闭大图
+$('view').addEventListener('pointerdown', e => {
+  if (!$('view').classList.contains('show') || e.button !== 0) return
+  const onFace = !!e.target.closest?.('.face')
+  viewDownOnFace = onFace
+  if (!onFace || viewZoom.scale <= CardsView.ZOOM_MIN + 0.001) return
+  viewDrag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, x: e.clientX, y: e.clientY, captured: false }
+})
+$('view').addEventListener('pointermove', e => {
+  if (!viewDrag || e.pointerId !== viewDrag.id) return
+  if (!viewDrag.captured) {
+    if (Math.hypot(e.clientX - viewDrag.startX, e.clientY - viewDrag.startY) <= 4) return
+    viewDrag.captured = true
+    $('view').classList.add('panning')
+    try { $('view').setPointerCapture?.(e.pointerId) } catch {}
+  }
+  const dx = e.clientX - viewDrag.x, dy = e.clientY - viewDrag.y
+  viewDrag.x = e.clientX
+  viewDrag.y = e.clientY
+  const m = viewMetrics()
+  applyViewZoom(CardsView.panBy(viewZoom, dx, dy, m.boxW, m.boxH, m.viewW, m.viewH), true)
+})
+function endViewDrag(e) {
+  if (viewDrag && (!e || e.pointerId === undefined || e.pointerId === viewDrag.id)) {
+    if (viewDrag.captured) {
+      viewSuppressClose = true
+      setTimeout(() => { viewSuppressClose = false }, 0)
+      try { $('view').releasePointerCapture?.(viewDrag.id) } catch {}
+    }
+    viewDrag = null
+    $('view').classList.remove('panning')
+  }
+  if (viewDownOnFace) setTimeout(() => { viewDownOnFace = false }, 0)
+}
+$('view').addEventListener('pointerup', endViewDrag)
+$('view').addEventListener('pointercancel', endViewDrag)
 $('view').onmousemove = e => {
-  const f = $('big').querySelector('.face')
+  if (viewDrag || viewZoom.scale > CardsView.ZOOM_MIN + 0.001) return
+  const f = $('big').querySelector?.('.face')
   if (!f) return
   const r = f.getBoundingClientRect()
   const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5
   f.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 14}deg)`
+  foilMove(x + .5, y + .5)
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('view').classList.contains('show')) closeView() })
+$('view').addEventListener('mouseleave', () => {
+  foilOff()
+  if (viewZoom.scale > CardsView.ZOOM_MIN + 0.001) return
+  const f = $('big').querySelector?.('.face')
+  if (f) f.style.transform = ''
+})
+addEventListener('resize', () => {
+  if (!$('view').classList.contains('show') || viewZoom.scale <= CardsView.ZOOM_MIN + 0.001) return
+  const m = viewMetrics()
+  applyViewZoom(CardsView.panBy(viewZoom, 0, 0, m.boxW, m.boxH, m.viewW, m.viewH), true)
+})
+document.addEventListener('keydown', e => {
+  if (!$('view').classList.contains('show')) return
+  if (e.key === 'Escape') { closeView(); return }
+  if (!e.altKey) {
+    if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomViewTo(CardsView.stepZoom(viewZoom.scale, 1)); return }
+    if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomViewTo(CardsView.stepZoom(viewZoom.scale, -1)); return }
+    if (e.key === '0') { e.preventDefault(); applyViewZoom({ scale: CardsView.ZOOM_MIN, x: 0, y: 0 }); return }
+  }
+  if (!(e.altKey || e.ctrlKey || e.metaKey)) {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); stepViewCard(-1); return }
+    if (e.key === 'ArrowRight') { e.preventDefault(); stepViewCard(1); return }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault(); return
+    }
+    if (e.key === ' ' && !document.activeElement?.closest?.('#viewBar, .vnav')) e.preventDefault()
+  }
+})
 // Windows：选图片的窗口关掉后，键盘焦点可能留在外壳上，网页收不到按键。请外壳把焦点交回来
 for (const t of ['change', 'cancel']) $('submissionFile').addEventListener(t, () => post({ cardsFocus: true }))
 // 焦点还是没回来时，外壳把它收到的 Esc 转过来。网页自己也收到了同一下就不重复处理

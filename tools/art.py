@@ -10,7 +10,7 @@
     python3 tools/art.py status [批次]                         看进度
     python3 tools/art.py review <批次> [--no-open]             在浏览器里验收：每版下面点「用这版」，点「通过」「退回」（只在本机开）
 
-角色 = art/角色/<id>.md（角色锁定、参考图、每个姿态她自己的动作），姿态 = art/姿态/<姿态>.md（用途、拼哪几段规则、成对和底图），
+角色 = art/角色/<id>.md（角色锁定（给验收看，不进提示词）、易错点、参考图、每个姿态她自己的动作），姿态 = art/姿态/<姿态>.md（用途、拼哪几段规则、成对和底图），
 规则段落 = art/规则/*.txt。一张图一份提示词；成对的（busy_left → busy_right）后画的那张拿先画好的当底图改，不镜像翻转。
 成品/ 里每画一次存一版（<角色>__<姿态>__v1.png、v2……），旧的不覆盖不挪走。用哪版在验收页上选（状态.json 里的 pick），
 没选就用最新一版；检查、底图、导入都用选中的那版。
@@ -38,12 +38,14 @@ def read_character(cid):
     t = p.read_text()
     meta = dict(re.findall(r"^(角色 id|基于|参考图|换衣底图|允许文字|道具参考图|道具参考姿态): *(.+)$", t, re.M))
     lock = re.search(r"## 角色锁定\s*```text\n(.*?)\n```", t, re.S).group(1).strip()
+    watch = re.search(r"## 易错点\s*```text\n(.*?)\n```", t, re.S)
     outfit = re.search(r"## 换衣\s*```text\n(.*?)\n```", t, re.S)
     props = re.search(r"## 道具参考\s*```text\n(.*?)\n```", t, re.S)
     lines = dict(re.findall(r"^- ([a-z_0-9-]+): *(.+)$", t.split("## 动作", 1)[1], re.M))
     return {
         "id": cid, "name": t.splitlines()[0].lstrip("# ").strip(), "base": meta.get("基于"),
         "refs": [r.strip() for r in meta.get("参考图", "").split(",") if r.strip()], "lock": lock, "lines": lines,
+        "watch": watch.group(1).strip() if watch else "",
         "dress": meta.get("换衣底图", "").strip() or None, "outfit": outfit.group(1).strip() if outfit else "",
         "letters": meta.get("允许文字", "").strip(), "prop_image": meta.get("道具参考图", "").strip(),
         "prop_poses": [x.strip() for x in meta.get("道具参考姿态", "").split(",") if x.strip()],
@@ -256,8 +258,8 @@ def write_prompt(batch, st, item):
     other = {"LEFT": "RIGHT", "RIGHT": "LEFT"}.get(side, "")
     blocks = [rule(r, SIDE=side) for r in pose["rules"]]   # 照姿态写的顺序拼；彩蛋不用「通用」，用自己那段
     if ch["letters"]:   # 衣服上本来就有字的角色：「通用」里的「不许有字」要放行，不然和角色锁定打架
-        blocks = [b.replace("no letters,", f"no letters (except {ch['letters']}),") for b in blocks]
-    blocks.append(ch["lock"])
+        blocks = [b.replace("no letters,", f"no letters (except {ch['letters']}),").replace("frame, text or", f"frame, text (except {ch['letters']}) or") for b in blocks]
+    # 角色锁定不进提示词：长段文字会让模型照字重画、丢掉附件的画风。只留几条「易错点」接在动作后面，锁定全文给验收用
     attach = []
     if pose["base"]:
         src, in_batch = base_source(batch, st, ch["id"], pose["base"])
@@ -274,7 +276,10 @@ def write_prompt(batch, st, item):
         attach.append((ROOT / ch["prop_image"], "道具参考，只看道具"))
         blocks.append(ch["prop_text"])
     out = done_pattern(batch, ch["id"], pose["pose"])
-    blocks.append(f"POSE ({pose['pose']}): {action_line(ch, pose)}\nSave as: {out.name}")
+    blocks.append(f"ACTION ({pose['pose']}): {action_line(ch, pose)}")
+    if ch["watch"]:
+        blocks.append("DON'T GET THESE WRONG:\n" + ch["watch"])
+    blocks.append(f"Save as: {out.name}")
     md = [f"# {ch['name']} · {pose['title']}", "",
           f"- 保存到：`{rel(out)}`：N 换成下一个没用过的数字（还没有就是 v1，已经有 v1、v2 就存 v3）。"
           "**每画一次都存新的一版，不要覆盖、删除、挪走旧的**（PNG，透明背景，生图时开 `transparent_background: true`）",

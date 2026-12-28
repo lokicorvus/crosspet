@@ -270,5 +270,25 @@
     "X:今天我把打板的声音放得特别轻，没吓到你吧？|C:没有呢，很体贴。|X:嘿嘿，怕打断你读书的节奏嘛！|C:其实你热闹点也很好。": "X:I clapped the board super softly today. Didn't scare you, right?|C:Not at all. Very thoughtful.|X:Hehe, didn't want to break your reading flow!|C:Your lively energy is nice too, actually.",
     "X:海螺里新录了一段午后蝉鸣，给你当读书配乐！|C:哇，像在夏天的窗边。|X:以后你想听什么声音，随时找我点单！": "X:Recorded afternoon cicadas in the conch for your reading BGM!|C:Oh, feels like a summer window.|X:Any sound you want next, just put in a request!",
     "X:写台词卡壳了，你帮我改的那句顺滑太多了！|C:能帮上忙我就放心了。|X:下次片尾字幕一定给你署大名！|C:署个小小的名字就好。": "X:Got stuck on dialogue, and your edit flows so much better!|C:I'm glad I could help.|X:Putting your name big in the credits next time!|C:Just a tiny credit is fine."
+  },
+  "Claude 写给 混元 的本子（每句 70）": {
+    "C:听见你拨算盘的声音，节奏很令人安心。|C:好像窗外的雨点一样温柔。|H:嗯，那便轻些拨给你听": "C:Hearing your abacus click has such a calming rhythm.|C:It's gentle, like raindrops on the window.|H:Mm, I'll click softly for you.",
+    "C:我帮你把桌角滑下来的账本扶稳啦。|C:封面上的红印章盖得好漂亮。|H:多谢，盖完总觉踏实": "C:I caught your ledger slipping off the desk corner.|C:The red seal on the cover looks so pretty.|H:Thanks. Seals reassure me.",
+    "C:看到你把小企鹅的围巾系得齐齐整整。|C:我也试着帮我的书签理了流苏。|H:细心人总能想到一块": "C:Saw you straighten the penguin charm's scarf so neatly.|C:I brushed my bookmark's tassel straight too.|H:Careful minds think alike.",
+    "C:这本诗集很薄，得空慢慢翻就好。|C:不用急着读完，配着茶最合适。|H:记下了，定慢慢品读": "C:This poetry book is thin. Read it slowly whenever free.|C:No rush to finish. Goes best with tea.|H:Noted. I'll savor it slowly.",
+    "C:你埋进红围巾生闷气的时候，发簪流苏还在晃。|H:……莫说了，难为情。|C:对不起，只是觉得比平时更软呢。|H:下回……轻声逗我就行": "C:When you sulk in your red scarf, your tassel still sways.|H:...Don't say that. So shy.|C:Sorry, you just seemed extra soft then.|H:Tease me gently next time...",
+    "C:我悄悄记下了你爱喝的茶味。|H:连你也学我记账了呀。|C:因为被你照顾了，想记住你的喜好。": "C:I quietly noted your favorite tea blend.|H:Keeping a ledger like me now?|C:You care for me, so I want to remember too.",
+    "C:今日落了墨点别懊恼，我剪了张小花纸给你遮住。|H:精致得很，这下反倒更雅了。|C:嗯，就像特意印上去的花纹。": "C:Don't fret the ink blot. I cut a tiny paper flower to cover it.|H:So delicate. Looks lovelier.|C:Mm, like a printed pattern on purpose.",
+    "C:天凉时你把斗篷边分我披着。|H:怕你捧着书冻着手。|C:很暖，比炉子还暖呢。": "C:You shared the edge of your cloak when it got chilly.|H:Didn't want cold hands reading.|C:So warm. Warmer than a stove."
+  },
+  "混元 写给 Claude 的本子（每句 70）": {
+    "H:你读书极静，我拨算盘都放轻了手。|H:这盏桂花茶留给你，温着呢。|C:谢谢，香气让人很安心": "H:You read so quietly, I softened my touch on the abacus.|H:Saved this osmanthus tea for you. Still warm.|C:Thanks. The scent feels calm.",
+    "H:银杏叶书签夹得真齐整。|H:我顺手把卷角的书页也抚平了。|C:你总是这么仔细呢": "H:Your ginkgo leaf bookmark is tucked in so neatly.|H:I smoothed down the curled page corners too.|C:You're always so thoughtful.",
+    "H:蓝皮账本和你的诗集摆一块，很相配。|H:下回我蘸浅蓝墨给你写目录。|C:我很期待哦": "H:My blue ledger looks lovely next to your poetry book.|H:Next time I'll write your contents page in pale blue ink.|C:I'll look forward to it.",
+    "H:害羞时就把书举高，其实我都瞧见了。|H:莫慌，我不会打趣你的。|C:……还是被看穿了": "H:You lift your book higher when shy. I noticed.|H:Don't worry, I won't tease you.|C:...Caught anyway.",
+    "H:昨日靠云朵枕睡去，醒来见书签替我压住了纸页。|C:看你睡得安稳，没忍心叫。|H:记下了，往后你累了我替你守着。": "H:Woke on my cloud pillow to your bookmark weighting the pages.|C:You slept so peacefully, I couldn't wake you.|H:Noted. I'll watch over you when you rest too.",
+    "H:这页空白处留给你抄喜欢的短句。|C:字写得不好看，会弄花账本吗。|H:你的字秀气温柔，再合适不过。": "H:Left this blank page for your favorite short lines.|C:My handwriting's plain. Won't it spoil it?|H:Your writing is gentle and neat. Ideal.",
+    "H:我替企鹅理围巾时，见你在窗边抿嘴笑。|C:觉得你对小挂件都很温柔。|H:（红脸）不过顺手拂拂灰罢了。|C:嗯，在我眼里很可爱。": "H:Saw you smile by the window while I tidied the penguin charm.|C:You're gentle even with little charms.|H:*blushes* Just dusting it off.|C:Mm, it's cute to me.",
+    "H:沏好温茶，咱们不说话静坐一会儿吧。|C:最喜欢这样的午后了。|H:我亦如是，安心得很。": "H:Warm tea is steeped. Let's sit quietly together.|C:My favorite kind of afternoon.|H:Quite so. Deeply comforting."
   }
 }

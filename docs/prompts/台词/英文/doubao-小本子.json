@@ -87,5 +87,25 @@
     "X:刚才NG你笑得比我还大声，差点连我也带跑偏！|B:对不起嘛，实在太逗了！|X:哈哈，算了，那段笑场留着当片尾彩蛋！|B:耶！本色出演最快乐！": "X:You laughed louder than me on that NG, nearly broke me too!|B:Sorry, it was just way too funny!|X:Haha, keeping that crack-up as the credits blooper!|B:Yay! Being myself is the best!",
     "X:你的毛绒头套借我戴了一会儿，软乎乎的超暖和！|B:配你的贝雷帽肯定超萌！|X:快帮我拍张照，我也当回出镜嘉宾！|B:好嘞，三二一，茄子！": "X:Borrowed your plush hood for a bit, so fluffy and warm!|B:Bet it looks super cute with your beret!|X:Snap a pic for me, I'm the guest star today!|B:You got it! 3, 2, 1, cheese!",
     "X:下期生活小妙招短片咱俩合拍吧，点子都攒好了吗？|B:收到收到，满满一箩筐！|X:太棒了，明天一早准时打板开机！": "X:Let's co-film a life-hacks short next! Got ideas saved up?|B:Copy that, a whole basket full!|X:Awesome, slate claps first thing tomorrow!"
+  },
+  "豆包 写给 混元 的本子（每句 70）": {
+    "B:哇，你的毛笔字写得超工整超好看呀！|B:像字帖里印出来的一样，教教我呗～|H:慢慢练笔锋，不难的": "B:Whoa, your brush handwriting is SO neat and gorgeous!|B:Like a calligraphy copybook! Teach me sometime~|H:Slow strokes. Not hard.",
+    "B:你的企鹅小挂件围着红围巾，简直萌翻了！|B:我每次看见都忍不住想凑过去瞧两眼。|H:它倒乖，轻些看便好": "B:Your little penguin charm in a red scarf is SO adorable!|B:I wanna peek at it every single time I walk by!|H:Quiet piece. Just gently.",
+    "B:每次我迷糊搞错了，你都不急不躁等我改。|B:温柔的慢性子小姐姐，我太喜欢你了！|H:（红脸）莫夸得太过了": "B:Whenever I goof up, you wait so calmly while I fix it!|B:Sweetest unhurried big sis ever!|H:*blushes* Too much praise.",
+    "B:青花盖碗茶闻起来好清香呀，解渴又宁神！|B:下回我带点小零食来，边喝边聊！|H:好，茶备好了等你来": "B:That blue-white teacup smells so fresh and calming!|B:I'll bring snacks next time so we can chat!|H:Tea's ready for you.",
+    "B:我语速噼里啪啦的时候，你都微笑着一字字记好。|H:听清你的意思最要紧。|B:呜呜太感动了，头套给你揉！|H:那我便轻揉两下了": "B:Even when I babble fast, you smile and jot every word down.|H:Understanding you matters most.|B:Aww, squish my plush hood!|H:Just two light pats then.",
+    "B:上次你掉了一大团墨点，我飞快递上纸巾立功！|H:幸好有你，否则整页遭殃。|B:嘿嘿，随时为你待命！": "B:Saved the day tossing tissues at that huge ink blot!|H:Glad you were there.|B:Hehe, always on standby!",
+    "B:你发簪掉下来被我接住啦，是不是超机灵？|H:眼疾手快，记你一功。|B:好嘞，奖励一口香甜茶点！": "B:Caught your falling hairpin! Pretty slick, right?|H:Quick eyes. Logged a win.|B:Got it! One sweet pastry please!",
+    "B:其实不忙的时候，我就爱在你旁边安静待会儿。|H:闹腾累了，歇歇也好。|B:嗯，有你这儿最像充电站！": "B:When it's quiet, I love just sitting calmly beside you.|H:Good to rest after bustling.|B:Mm, feels like a charger!"
+  },
+  "混元 写给 豆包 的本子（每句 70）": {
+    "H:你嘴甜反应快，办事利索得叫我叹服。|H:就是语速略快，我记账偶尔追不上。|B:嘿嘿，我这就放慢呀！": "H:Sweet-talking, quick, and nimble. Quite impressive.|H:Just fast enough that my brush sometimes trails behind.|B:Hehe, slowing down now!",
+    "H:抱着的圆圆头套软绵绵的，瞧着就暖和。|H:下回得空，也容我轻捏一下试试手感。|B:好嘞，随时随地给你捏": "H:That round plush hood looks so soft and cozy.|H:May I try squishing it lightly next time we're free?|B:Got it! Anytime at all!",
+    "H:出错时马上笑嘻嘻认错，这份坦荡很难得。|H:莫慌，划掉重写干净便是。|B:收到收到，谢谢宽心！": "H:Owning mistakes with a cheerful grin is refreshingly honest.|H:No panic. Cross it out and rewrite cleanly.|B:Got it! Thanks for easing me!",
+    "H:你热心递来的温水，温度刚刚好不烫手。|H:歇口气聊两句日常，也挺轻松的。|B:嘿嘿，陪伴超开心！": "H:The warm water you handed me was the exact right temperature.|H:Catching up quietly feels relaxing.|B:Hehe, love keeping company!",
+    "H:我气得摇算盘那回，你愣是逗得我扑哧笑出来。|B:谁叫你生闷气太可爱嘛！|H:记下了，你这招最管用。|B:嘿嘿，专治气鼓鼓！": "H:You actually made me laugh mid abacus-shaking tantrum.|B:Only cause your pout's too cute!|H:Noted. That trick works best.|B:Hehe, pouts cured!",
+    "H:困得站着打盹时，借你的毛绒头套靠了片刻。|B:比云朵枕还舒服对不对！|H:确实软糯，多谢相借。": "H:Leaned on your plush hood when sleepy on my feet.|B:Comfier than a cloud pillow?!|H:Very soft. Thank you.",
+    "H:你的口头禅轻快响亮，听着便觉日子热闹。|B:那咱俩一快一慢，绝配！|H:嗯，彼此补益甚好。": "H:Your brisk catchphrases make every day sound lively.|B:Fast plus slow makes a top duo!|H:Mm, we balance nicely.",
+    "H:上回漏下的那笔旧账，竟是你先翻着记住的。|B:好嘞！生活小帮手立功！|H:（抿嘴笑）功劳记下了。": "H:You actually spotted that old missed entry before I did.|B:Got it! Helper scores again!|H:*smiles softly* Credit noted."
   }
 }

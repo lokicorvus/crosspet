@@ -637,13 +637,14 @@ except Exception:
     pass
 
 # 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型：
-# 宿主有自家模型的（HOST_DEFAULT_MODEL）由自家角色来演；没有的（WorkBuddy、Hermes、OpenCode、CC GUI）写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
+# 宿主有自家模型的（HOST_DEFAULT_MODEL）由自家角色来演；没有的（Hermes、OpenCode、CC GUI）写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
 MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax")
 # ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
 # 之后的事件按会话 id 查当时记下的模型
+# WorkBuddy 是腾讯自家的：认不出的模型由混元来演（2026-12-28 loki 定）
 # TRAE 的钩子事件里一直没有模型名（2026-11 TRAE CN 3.4 实测），只能按默认：字节自家的豆包
-HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao", "minimax": "minimax"}
+HOST_DEFAULT_MODEL = {"workbuddy": "hunyuan", "zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao", "minimax": "minimax"}
 characters_dir = app_data / "characters"
 
 
@@ -667,6 +668,8 @@ def model_rules(m):
         return "doubao"
     if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
         return "minimax"
+    if any(k in m for k in ("hunyuan", "tencent/hy")) or re.search(r"(^|[^a-z0-9])hy[0-9]", m):
+        return "hunyuan"
     if any(k in m for k in ("grok",)):
         return "grok"
     if any(k in m for k in ("deepseek",)):
@@ -781,6 +784,8 @@ def character_for_url(url: str):
         return "kimi"
     if "x.ai" in u:   # api.x.ai
         return "grok"
+    if "hunyuan" in u:
+        return "hunyuan"
     if "minimax" in u:   # api.minimaxi.com、api.minimax.io 的 Anthropic 兼容接口
         return "minimax"
     return None
@@ -900,10 +905,14 @@ ASKING_NOTIFICATIONS = ("permission_prompt", "elicitation_dialog", "toolpermissi
 
 # Antigravity 没有「压缩上下文」的钩子，压缩时（20～100 秒）也不发别的事件。但压缩就发生在 PreInvocation 之后、
 # 下一次调用模型之前，对话记录里又记着上一次调用用了多少 token：快到上限了，这一次就是去压缩。
-# 上限是本机记录里量的（2026-12）：gemini-4 系列 51.2 万，别的 Gemini 25.6 万；回测 10 次压缩全认出来，
-# 2095 次普通调用误认 4 次（误认了也只演到下一个动作）。Claude 等别家模型没有数据，不猜。
+# 上限是本机记录里量的（2026-12）：gemini-4 / gemini-helium 系列 51.2 万，gemini-3 系列 25.6 万；
+# 只匹配已量过的模型前缀，空模型名、别家模型和未测过的新模型不猜（避免默认按 25.6 万把 51.2 万以上模型误判成压缩）。
 # 只取数字、类型、模型名和正文长度，不留、不写对话内容
 AGY_COMPACT_AT = 0.993
+AGY_COMPACT_LIMITS = (
+    (("gemini-4", "gemini-helium"), 512000),
+    (("gemini-3",), 256000),
+)
 AGY_TAIL = 1024 * 1024
 
 
@@ -932,9 +941,9 @@ def antigravity_compacting() -> bool:
             added += len(str(row.get("content") or ""))
             continue
         model = str(row.get("model") or "").lower()
-        if model and "gemini" not in model:
+        limit = next((cap for prefixes, cap in AGY_COMPACT_LIMITS if any(p in model for p in prefixes)), 0)
+        if not limit:
             return False
-        limit = 512000 if "gemini-4" in model else 256000
         used = sum(int(row.get(k) or 0) for k in ("input_tokens", "cache_read_tokens", "output_tokens"))
         return used + added / 4 >= limit * AGY_COMPACT_AT
     return False

@@ -126,6 +126,11 @@ class CursorBridgeTest(unittest.TestCase):
                 self.assertEqual(self.read(f"{want}-state.json")["pose"], "thinking")
                 self.assertEqual(self.read("cursor-host.json")["character"], want)
 
+    def test_hunyuan_hy_names(self):
+        self.install("hunyuan")
+        self.fire([], "afterAgentThought", conv="hy", model="hy4.1-flash")
+        self.assertEqual(self.read("cursor-host.json")["character"], "hunyuan")
+
     def test_unknown_model_uses_given_character_or_current(self):
         self.install("claude", "gpt")
         # Cursor 自家的 Composer / Auto：认不出，用接入时指定的角色

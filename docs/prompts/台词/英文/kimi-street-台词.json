@@ -1,0 +1,540 @@
+{
+  "出场（每句 45）": {
+    "……来了。耳机戴着，有事直说。": "...I'm here. Earbuds in. Say what you need."
+  },
+  "idle：闲着（每句 45）": {
+    "（手插兜）……别盯着看。": "*hands in pockets* ...Stop staring.",
+    "耳机放着歌，挺安静。": "Music's on. Nice and quiet.",
+    "口罩戴好……嗯，很帅吧。": "Mask on... yeah, looks pretty cool."
+  },
+  "pat：被用户摸头（每句 45）": {
+    "别摸帽子，月饰会歪的。": "Not the hood. The moon charm'll shift.",
+    "嘿嘿……咳，不许摸了！": "Hehe... *ahem*. No more head pats!",
+    "（把帽檐拉低）……随你便。": "*pulls hood low* ...Whatever."
+  },
+  "surprised：吓一跳（每句 45）": {
+    "呀！……咳，没吓到。": "Eek! ...*ahem*. Wasn't scared.",
+    "哇吓死我啦！……风吹的。": "Whoa, you scared me! ...Must be the wind.",
+    "（口罩弹飞半截）……干嘛！": "*mask nearly flies off* ...What was that for!"
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "♪ 嗯……随便哼哼而已。": "...Hmm, just humming whatever.",
+    "（轻抖腿）这鼓点绝了～": "*taps foot* This beat is so good.",
+    "♪ 嘿嘿超好听……咳，一般。": "Hehe, sounds awesome... *ahem*, so-so."
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "（单手插兜）……酸了。": "*one hand in pocket* ...Feeling sore.",
+    "伸个懒腰……别拍。": "Big stretch... don't take a photo.",
+    "呼——肩膀咔咔响。": "Whew... my shoulders just popped."
+  },
+  "yawn：打哈欠（每句 45）": {
+    "……没困，就是眼酸。": "...Not sleepy. Eyes are just tired.",
+    "哈啊……耳机太催眠了。": "Yawn... these earbuds are too chill.",
+    "（捂口罩打哈欠）……哦。": "*yawns behind mask* ...Oh."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "……耳机……zZz……": "...earbuds... zZz...",
+    "别吵……睡在副歌里……": "Shh... napping in the chorus...",
+    "（帽兜盖脸）呼……zZz……": "*hood over face* zZz..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "……没电了，歌都卡了。": "...Out of juice. Even the track's lagging.",
+    "行吧，休息一拍再继续。": "Fine, let's take a beat and rest.",
+    "耳机静音了，歇会儿。": "Earbuds muted. Taking five."
+  },
+  "remindSit：提醒用户起来走走（每句 45）": {
+    "坐太久了，起来走两步吧。": "You've sat too long. Go walk a bit.",
+    "站起来抻抻腿，别窝着。": "Stand up and stretch your legs.",
+    "动一下吧，免得跟弦一样僵": "Move around before you stiffen like a string."
+  },
+  "remindWater：提醒用户喝水（每句 45）": {
+    "……去喝口水，嗓子会干。": "...Go drink some water. Throat gets dry.",
+    "补点水，别一直敲键盘。": "Hydrate. Stop typing nonstop.",
+    "喝水。我才不是关心你。": "Drink water. Not like I care or anything."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "（摘一边耳机）……嗯，说。": "*pulls out one earbud* ...Yeah, go ahead.",
+    "行吧，我听着呢。": "Fine, I'm listening.",
+    "慢点讲，又不是赶节拍。": "Slow down. We're not racing the beat."
+  },
+  "thinking：在想（每句 45）": {
+    "（拉高口罩）……在想。": "*pulls mask up* ...Thinking.",
+    "别催，脑子在打拍子呢。": "Don't rush. My brain's finding the groove.",
+    "嗯……这小节有点意思。": "Hmm... this bar's kinda interesting."
+  },
+  "reading：在读资料（每句 45）": {
+    "……哦，挺长的。": "...Oh. Kind of long.",
+    "行吧，顺便扫两眼。": "Fine, I'll skim it.",
+    "（推帽檐）……看懂了。": "*nudges hood back* ...Got it."
+  },
+  "writing：在写东西（每句 45）": {
+    "……写着呢，别吵。": "...Writing. Quiet.",
+    "手速跟鼓点一样稳。": "Typing steady as a drumbeat.",
+    "行吧，记下了。": "Fine, noted."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "（插兜点头）……跑了。": "*nods, hands in pockets* ...Running it.",
+    "小场面，看我稳稳拿下。": "Easy stage. Watch me nail it.",
+    "耳机一戴，谁也不爱……跑！": "Earbuds in, world out... let's roll!"
+  },
+  "searching：在网上搜（每句 45）": {
+    "（划手机）……查着呢。": "*scrolls phone* ...Searching.",
+    "行吧，全网扒一遍。": "Fine, combing the whole web.",
+    "别急，信号在路上。": "Chill, the signal's coming."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "喂，你们俩，干活。": "Hey, you two. Get to work.",
+    "后排的跟上节拍，别掉队。": "Back row, stay on beat.",
+    "……交给它们，省得我动手。": "...Leaving it to them. Saves me effort."
+  },
+  "happy：一件事干完了（每句 45）": {
+    "（口罩滑下）好耶——咳，行吧": "*mask slips* Yay! ...*ahem*, I mean, fine.",
+    "……一般般，没费什么劲。": "...So-so. Barely broke a sweat.",
+    "搞定啦！……刚不是我喊的。": "All done! ...That wasn't me yelling."
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "……还行吧，正常发挥。": "...Not bad. Just my usual level.",
+    "哇超完美！咳，我是说稳。": "Whoa, spotless! *ahem*, I mean, solid.",
+    "（拉口罩）别夸了，耳朵烫。": "*tugs mask* Stop praising, my ears are hot."
+  },
+  "oops：出错了（每句 45）": {
+    "呜哇乱拍了！咳……不算。": "Whoa, off beat! *ahem*... doesn't count.",
+    "……耳机漏音，刚那句不算。": "...Earbuds leaked. Ignore that.",
+    "小翻车，重来一条就是。": "Tiny slip. Let's run it back."
+  },
+  "drink：喝水（每句 45）": {
+    "（拉下口罩喝水）……解渴。": "*lowers mask to sip* ...Refreshing.",
+    "咕嘟咕嘟……咳，少看我。": "Gulp, gulp... *ahem*, quit staring."
+  },
+  "drawing：画图（每句 45）": {
+    "……涂两笔，凑合看。": "...Quick doodle. Good enough.",
+    "画只酷酷的小月亮给你。": "Drawing a cool little moon for you.",
+    "（哼歌描线）……挺好看吧。": "*hums while sketching* ...Looks nice, right?"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "（按扁琴盒）……塞下了。": "*squishes violin case* ...Fits.",
+    "废话剪掉，只留副歌。": "Cut the filler. Keep the chorus.",
+    "精简一下，节奏更利落。": "Trimming it down for a tighter groove."
+  },
+  "asking：等用户做选择（每句 45）": {
+    "……你定吧，我都行。": "...Your call. I don't care.",
+    "左边还是右边，选一个。": "Left or right? Pick one.",
+    "快点选，这首歌快播完了。": "Pick fast, this track's almost over."
+  },
+  "update：有新版本（每句 45）": {
+    "哦，出新曲库了吗……看看": "Oh, new playlist dropped? ...Let's see.",
+    "哇新东西！咳，随便瞧瞧。": "Whoa, new stuff! *ahem*, just peeking.",
+    "更新了？行吧，跟上潮流。": "An update? Fine, staying current."
+  },
+  "bye：道别（每句 45）": {
+    "……走了。耳机别扯掉。": "...I'm out. Don't yank the earbuds.",
+    "下次见啦！……咳，回见。": "See ya next time! ...*ahem*, later.",
+    "（挥手插兜）……拜。": "*waves, pocket hand* ...Bye."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "……两边都压得住。": "...Got both sides locked down.",
+    "左手手机右手琴盒，稳的。": "Phone in left, violin case in right. Easy.",
+    "双线打碟，小意思。": "Dual-deck DJing. No big deal."
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "呜哇太多啦！咳……没事。": "Whoa, way too much! *ahem*... I'm fine.",
+    "别催！拍子快乱套了！": "Don't rush! The beat's falling apart!",
+    "（口罩滑下）救、救命——": "*mask slips* H-help me out..."
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "……别晃，耳机要掉了。": "...Stop shaking. My earbuds'll fall.",
+    "喂，银链都在乱响了。": "Hey, my chain's rattling everywhere.",
+    "无聊吗？别拿我当节拍器。": "Bored? I'm not your metronome."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "再晃我拉高口罩不理你了。": "Keep shaking and I mask up and mute you.",
+    "……帽子歪了，很烦。": "...Hood's crooked. Annoying.",
+    "哼！一点都不酷了啦！": "Hmph! Not cool at all!"
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "不许晃了！！气死我啦！": "Stop shaking me!! I'm furious!",
+    "（扯下耳机）听我说停下！": "*yanks earbuds* Listen and stop!",
+    "再晃我拿琴盒敲你了！": "One more shake and I swing the violin case!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "（拉紧帽兜）……别搭理我。": "*tightens hood* ...Leave me alone.",
+    "戴上耳机，世界静音。": "Earbuds in. World muted.",
+    "……哼，才没委屈。": "...Hmph. Not upset at all."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "……月亮怎么在转圈。": "...Why's the moon spinning?",
+    "别甩了，歌词全晃糊了……": "Stop... the lyrics are all blurry...",
+    "耳机线……缠成音符了……": "Earbud cords... tangled into notes..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "……哦。那又怎样。": "...Oh. So what?",
+    "（从口罩边偷看）……真的？": "*peeks over mask* ...Really?",
+    "少来这套……再哄一句。": "Quit it... say one more nice thing."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "……行吧，勉强原谅你。": "...Fine. I guess you're forgiven.",
+    "嘿嘿和好啦！咳，下不为例": "Hehe, all good! *ahem*, don't do it again.",
+    "（推口罩）算了，不计较。": "*adjusts mask* Whatever, I'll let it slide."
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "正干活呢，别碰我耳机。": "I'm working. Hands off my earbuds.",
+    "手一抖，音全跑偏了……": "Made my hand slip. Total wrong note...",
+    "别晃了，写完这行再说。": "Hold still till I finish this line."
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "晃我没用，先选一边。": "Shaking won't help. Pick a side first.",
+    "等你定呢，别乱摇。": "Waiting on you. Quit wobbling me.",
+    "快选吧，别打断前奏。": "Just pick. Don't ruin the intro."
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "两头忙着呢，别添乱。": "Juggling tons here. Stop messing around.",
+    "琴盒要甩飞了！住手！": "My violin case is gonna fly! Stop!",
+    "……节奏全被你摇散了。": "...You shook my whole rhythm apart."
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "……搞定。刚才晃得挺烦。": "...Done. That shaking was annoying.",
+    "做完了，下回别乱碰帽子。": "Finished. Don't touch the hood next time.",
+    "哼，差点就被你打乱拍子。": "Hmph. Almost broke my beat back there."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "办完啦……但我还没消气！": "All done... still mad at you though!",
+    "刚才晃得口罩都歪了，哼。": "You shook my mask crooked. Hmph.",
+    "别以为干完活就翻篇了。": "Done doesn't mean we're even."
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "全弄完了！现在好好算账！": "All finished! Now let's talk about earlier!",
+    "耳机线都差点甩断，气死！": "Nearly snapped my earbud cord! So mad!",
+    "……哼，今天别想听我哼歌": "...Hmph. No humming for you today."
+  },
+  "greet_morning（每句 45）": {
+    "……早。耳机刚戴上。": "...Morning. Just put the earbuds in.",
+    "早安呀！咳，我是说……哦。": "Good morning! *ahem*, I mean... 'sup."
+  },
+  "greet_noon（每句 45）": {
+    "中午了，去吃饭吧。": "It's noon. Go grab lunch.",
+    "午休？行吧，放首慢歌。": "Lunch break? Fine, queuing a slow track."
+  },
+  "greet_afternoon（每句 45）": {
+    "下午挺闷……戴耳机撑住。": "Stuffy afternoon... earbuds keep me going.",
+    "来点鼓点提神？行吧。": "Need a beat to wake up? Fine."
+  },
+  "greet_evening（每句 45）": {
+    "傍晚了，天暗得挺酷。": "Evening. The dark sky looks pretty cool.",
+    "……辛苦了。收尾去歇吧。": "...Good work. Wrap up and rest."
+  },
+  "greet_night（每句 45）": {
+    "……夜深了，还听着呢。": "...Getting late. Still listening.",
+    "晚上挺静，适合戴耳机。": "Quiet night. Perfect for earbuds."
+  },
+  "greet_dawn（每句 45）": {
+    "……凌晨了还不睡？挺拼。": "...Still up at dawn? Intense.",
+    "快睡啦！咳……熬夜不好。": "Go to sleep! *ahem*... late nights suck."
+  },
+  "fest_halloween（每句 45）": {
+    "……黑卫衣正好，省得装扮": "...Black hoodie works. Saves a costume.",
+    "不给糖……咳，糖放兜里了": "Trick or... *ahem*, candy's in my pocket."
+  },
+  "fest_christmas（每句 45）": {
+    "……圣诞快乐。别盯口罩看": "...Merry Christmas. Don't stare at the mask.",
+    "雪天挺冷，帽子拉紧点。": "Snowy and cold. Pull the hood tight."
+  },
+  "fest_newyear（每句 45）": {
+    "元旦？哦……新年快乐。": "New Year's Day? Oh... happy New Year.",
+    "新一年也凑合听我的歌吧。": "Stick with my playlist this year too."
+  },
+  "fest_spring（每句 45）": {
+    "过年好！咳……新年快乐。": "Happy Spring Festival! *ahem*... hi.",
+    "烟花声吵？行吧，挺热闹。": "Loud fireworks? Fine, kinda lively."
+  },
+  "fest_lantern（每句 45）": {
+    "灯挺亮的，跟舞台似的。": "Bright lanterns. Almost like a stage.",
+    "……汤圆？盛一碗也行。": "...Tangyuan? Sure, pour me a bowl."
+  },
+  "fest_dragonboat（每句 45）": {
+    "……端午安康。鼓声挺带感": "...Happy Dragon Boat Day. Cool drums.",
+    "甜粽咸粽都行，我无所谓。": "Sweet or savory zongzi, whatever."
+  },
+  "fest_midautumn（每句 45）": {
+    "今晚月亮真亮……跟我帽饰似": "Bright moon tonight... like my moon charm.",
+    "中秋快乐！咳……一般般圆": "Happy Mid-Autumn! *ahem*, moon's okay."
+  },
+  "fest_national（每句 45）": {
+    "放假了？……挺好，歇歇。": "Holiday? ...Nice. Take it easy.",
+    "国庆快乐，我继续听歌。": "Happy National Day. Back to my music."
+  },
+  "conduct（每句 45）": {
+    "（拉口罩）……打拍子，进。": "*tugs mask* ...On my count, drop in.",
+    "DJ 模式的月亮乐团——起！": "DJ mode Moon Band... let's go!"
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "……挺帅的，眼光不错。": "...Looks sharp. Good taste."
+  },
+  "和别人关系升级时说（每句 45）": {
+    "……行吧，算认识了。": "...Fine. Guess we're acquainted.",
+    "耳机分你一只，算好朋友。": "One earbud for you. Friends now.",
+    "好耶挚友！……咳，记下了": "Yay, besties! ...*ahem*, noted."
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "我{n}你{m}。行吧。": "Me {n}, you {m}. Whatever.",
+    "我{n}轮，你{m}。": "I did {n} tasks, you {m}."
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "哦，挺拼的嘛。": "Oh, going hard today.",
+    "……随你，下次追上。": "...Whatever. I'll catch up next time."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}我{n}。随便。": "You got {m}, I got {n}. Whatever."
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "……哼，我才不羡慕。": "...Hmph. Not jealous at all."
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "站{h}小时了。还行。": "Hung out {h}h now. Not bad."
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "挺久的，歌都听好几遍了": "Pretty long. Looped my playlist a bunch."
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "……认识{d}天了。": "...Known each other {d} days now."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "哦，比想象中还顺眼。": "Oh. Easier to be around than I thought."
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "中午了，吃点啥……随便。": "Noon. Whatever's for lunch is fine.",
+    "有热面就行，别问太多。": "Hot noodles work. Don't overthink it.",
+    "行吧，吃完戴耳机歇会儿": "Fine. Earbuds in for a nap after."
+  },
+  "几只一起聊天：late（每句 45）": {
+    "都这么晚了……还不睡？": "This late already... still awake?",
+    "耳机里放着夜曲，凑合熬": "Nocturne's on. Pushing through.",
+    "……快去睡啦，熬夜伤身": "...Go sleep already. Bad for you."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "今天心情？……看不出来。": "Their mood today? ...Can't tell.",
+    "敲键盘挺快的，大概还行": "Typing fast, so probably fine.",
+    "无所谓，我戴耳机陪着。": "Whatever. I'll hang with my earbuds in."
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今天风大，帽兜戴好了。": "Windy today. Hood's staying up.",
+    "阴天挺酷，正好穿黑卫衣": "Cloudy sky's cool. Fits the black hoodie.",
+    "不管晴雨，耳机别淋湿。": "Rain or shine, keep the earbuds dry."
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "哦，又来新的了？随便。": "Oh, another newcomer? Whatever.",
+    "实力咋样，听两拍就知道": "We'll hear how good she is in two beats.",
+    "行吧，舞台大着呢。": "Fine. The stage is plenty big."
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "……这行跑偏了，像走音。": "...This line's off, like a flat note.",
+    "别慌，倒回去重听一遍。": "Don't panic. Rewind and check again.",
+    "搞定啦！……咳，小意思。": "Fixed it! ...*ahem*, no big deal."
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末？……宅着听歌。": "Weekend? ...Staying in with music.",
+    "去街角唱片店晃晃也行。": "Maybe swing by the corner record shop.",
+    "好呀一起去！……我是说哦": "Yes, let's go! ...I mean, sure."
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "……刚被摸头，帽子歪了。": "...Just got patted. Hood's crooked.",
+    "才没开心呢，耳尖烫而已": "Not happy. Just warm ear tips.",
+    "行吧，下回轻点摸。": "Fine. Go lighter next time."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "……还行，节奏挺稳。": "...Not bad. Steady rhythm.",
+    "搞定啦！咳……辛苦。": "Nice! *ahem*... good work.",
+    "哦，挺能干的嘛。": "Oh, pretty capable.",
+    "好帅！……我是说不错。": "So cool! ...I mean, decent.",
+    "（摘耳机鼓掌）……稳。": "*pulls earbud, claps* ...Solid.",
+    "下首副歌送给你啦！": "Next chorus is dedicated to you!"
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "……哦，正常发挥而已。": "...Oh, just my usual level.",
+    "嘿嘿谢啦！……咳，随便。": "Hehe thanks! ...*ahem*, whatever."
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "……气成这样，耳朵嗡嗡。": "...Mad enough to make my ears ring.",
+    "别吵了，耳机都盖不住。": "Too loud. Even my earbuds can't drown it.",
+    "行吧，深呼吸降降噪。": "Fine, breathe deep. Noise-cancel it out.",
+    "喂，消消气，听首歌？": "Hey, cool off. Want a track?",
+    "（递耳机）戴上就不烦了": "*hands earbud* Put this on and chill.",
+    "谁惹你的，别理他就是。": "Whoever it was, just ignore them.",
+    "气鼓鼓的……别气坏啦。": "All puffed up... don't blow a fuse.",
+    "快躲我帽子后面缓口气！": "Hide behind my hood and breathe!",
+    "行吧，替你瞪他一眼。": "Fine, I'll glare at them for you."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "……晃得我耳机都要掉了。": "...Shook my earbuds nearly clean off.",
+    "哼，刚才真不是装生气。": "Hmph. I wasn't faking that anger."
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "……哼，戴耳机假装没看。": "...Hmph. Earbuds in, pretending not to see.",
+    "无所谓……我也想被摸嘛": "Whatever... I want a head pat too.",
+    "（拉高口罩）……偏心。": "*masks up* ...Playing favorites."
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "……下次叫他先摸你就是。": "...Tell them to pat you first next time.",
+    "别醋啦，月饰蹭你一下。": "Don't sulk. Here's a moon charm bump."
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "……睡着了？音量调小点。": "...Asleep? Turning the volume down.",
+    "嘘……别吵醒她。": "Shh... don't wake her up.",
+    "（手插兜轻走）……晚安。": "*tiptoes, hands in pockets* ...Night.",
+    "（拉低帽兜）……睡好。": "*lowers hood* ...Sleep tight.",
+    "我放首轻点的歌陪着她。": "Putting on something soft for her.",
+    "睡得挺香嘛，嘿嘿……嘘": "Sleeping so sound, hehe... shh."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "……又被戳了，真闹。": "...Poked again. So noisy.",
+    "别理他，戴耳机屏蔽。": "Ignore them. Earbuds on, block it out.",
+    "哇吓一跳！……咳，站稳。": "Whoa, jump scare! *ahem*, stand firm.",
+    "敢戳她？我琴盒不轻哦。": "Dare poke her? My violin case isn't light.",
+    "快过来，口罩分你藏一下": "Come here, hide behind my mask.",
+    "没疼吧？哼，记一笔。": "Hurt? Hmph, keeping score."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "……没吓到，风刮的。": "...Wasn't startled. Just the wind.",
+    "不许笑！刚才只是手滑！": "Don't laugh! My hand just slipped!"
+  },
+  "朋友出错了，她说（每句 45）": {
+    "……走音了而已，没事。": "...Just one flat note. No biggie.",
+    "重来一条，小翻车。": "Tiny slip. Run it back.",
+    "行吧，我陪你倒带找。": "Fine, I'll rewind and look with you.",
+    "别懊恼啦！……我是说哦。": "Don't beat yourself up! ...I mean, eh.",
+    "错一拍而已，副歌照样炸": "One missed beat. The chorus still hits.",
+    "（递耳机）听会儿再改。": "*hands earbud* Listen a bit, then fix it."
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "……耳机漏音，刚那句不算": "...Earbuds leaked. That didn't count.",
+    "谢啦，马上调回节拍！": "Thanks, getting back on beat!"
+  },
+  "小本子：手写批注（每句 18）": {
+    "……前奏开始。": "...Intro starts.",
+    "耳机戴好了，走。": "Earbuds in. Go.",
+    "刚热身，一般般。": "Just warming up.",
+    "渐入副歌了……哦": "In the chorus now.",
+    "节奏稳住了，还行": "Steady beat now.",
+    "勉强够格吧。": "Passes, I guess.",
+    "……居然这么多？": "...This many?",
+    "好耶！咳……稳。": "Yay! Uh, solid.",
+    "歌单都播好几轮。": "Looped it plenty.",
+    "这战绩，太酷啦！": "So cool, that run!",
+    "破功了……超厉害": "Dropped the act!",
+    "……记在兜里了。": "...Pocketed that.",
+    "刚起拍，歇会也行": "Early. Rest a bit.",
+    "耳机没电前继续。": "Till battery dies.",
+    "还早，别急。": "Still early. Easy.",
+    "……挺久的，还行": "...Been a while.",
+    "脖子僵了就晃晃。": "Roll a stiff neck.",
+    "歌放完这首再说。": "One more track.",
+    "陪这么久，挺拼。": "Long haul. Props.",
+    "口罩都戴热了……": "Mask got warm...",
+    "谢啦。……风吹的": "Thanks. ...Wind.",
+    "……别碰帽子。": "...Hands off hood.",
+    "月饰会歪的……哦": "Charm'll tilt.",
+    "轻点，随你。": "Gentle, whatever.",
+    "又摸？耳尖烫了。": "Again? Ears hot.",
+    "嘿嘿……咳，不许": "Hehe... no more!",
+    "习惯了，无所谓。": "Used to it now.",
+    "……破功了，挺暖": "...Warm, I admit.",
+    "帽子都快揉松了！": "Mussed my hood!",
+    "只准你摸，记着。": "Only you, got it?"
+  },
+  "小本子：落款（每句 28）": {
+    "耳机戴着，随时接拍。": "Earbuds in, ready on cue.",
+    "……手插兜，凑合待着。": "...Hands in pockets, chill.",
+    "口罩拉好，今天也很酷。": "Mask up. Still cool today.",
+    "夜深了，音量调低点睡吧。": "Late now. Lower it & sleep.",
+    "还在熬？歌快播完了哦。": "Still up? Track's ending.",
+    "……早点歇，别让我担心。": "...Rest early. Don't worry.",
+    "连轴打碟……还挺过瘾。": "Nonstop DJing... kinda fun.",
+    "活干完了，别夸我耳朵烫。": "Done. No praise, ears burn.",
+    "忙成一团，总算卡上拍了。": "Chaotic, still hit the beat.",
+    "好久没来……歌单都长灰了。": "So long... list got dusty.",
+    "……才没想你，耳机漏音。": "...Didn't miss you. Leak.",
+    "回来了？行吧，位置留着。": "Back? Fine, kept your spot.",
+    "……纪念日？哦，挺酷的。": "...Anniversary? Kinda cool.",
+    "翻回第一拍，居然还记得。": "Beat one... still remember.",
+    "以后也一起听歌吧……咳。": "Listen with me more... ah."
+  },
+  "和 Claude 在桌面上的对话（每句 45）": {
+    "I:（插兜）……你看书挺静。|C:嗯，你的新衣裳很好看。": "I:*hands in pockets* ...You read so quietly.|C:Mm, your new outfit looks lovely.",
+    "I:别夸啦！咳……我是说哦。|C:口罩滑下来了哦。|I:……风吹的。": "I:Stop praising! *ahem*... I mean, oh.|C:Your mask slipped down.|I:...It was the wind.",
+    "I:耳机分你一只？听慢歌。|C:好呀，很温柔的曲子。": "I:Want one earbud? Slow track.|C:Yes please, it's so gentle.",
+    "I:帽子里其实全是银头发。|C:藏着也很可爱呢。|I:……别笑，我在装酷。": "I:It's all silver hair under the hood.|C:It's cute tucked away too.|I:...Don't laugh, I'm being cool.",
+    "I:吵到你看书了吗……|C:不会，你哼歌很让人安心。": "I:Am I interrupting your reading...|C:Not at all, your humming is soothing.",
+    "I:我话变少了，是不是很飒|C:嗯，不过笑起来更好看。|I:呜耳朵红了……不算！": "I:I talk less now. Pretty cool, right?|C:Mm, though your smile's nicer.|I:Ears are red... doesn't count!"
+  },
+  "和 DeepSeek 在桌面上的对话（每句 45）": {
+    "I:……走路别晃，耳机要掉。|D:哇你这身好酷像侠客！": "I:...Quit bouncing, my earbuds'll fall.|D:Whoa, you look cool like a rogue!",
+    "I:口罩管装酷，别碰。|D:那吃饭时怎么摘下来呀？|I:……拉到下巴就行。": "I:The mask's for style. No touching.|D:Then how do you eat?|I:...Pull it to my chin.",
+    "I:耳机里放着海浪remix。|D:好听！借我听听看！": "I:Playing a wave remix right now.|D:Ooh! Let me listen!",
+    "I:饭团藏卫衣兜里挺合适。|D:嘿嘿，你终于懂我啦！|I:咳，只是顺手装的。": "I:Onigiri fits right in this pocket.|D:Hehe, you finally get me!|I:*ahem*, just happened to put it there.",
+    "I:游完泳别把水甩我链子上|D:好啦，酷酷的音乐家！": "I:Don't splash water on my chain.|D:Got it, cool musician!",
+    "I:别叫我小可爱，我超冷酷|D:可你刚刚还晃脚哼歌呢！|I:那是耳机漏音啦！": "I:Don't call me cute, I'm ice cold.|D:You were just tapping and humming!|I:That was earbud leak!"
+  },
+  "和 Gemini 在桌面上的对话（每句 45）": {
+    "I:别飘太高，挡我听歌了。|M:借我戴下黑口罩喵！": "I:Don't float so high, blocking my vibe.|M:Let me try the black mask, nya!",
+    "I:帽子上的K字别爪子钩到|M:亮晶晶的好可爱 :3|I:……是酷，不是可爱。": "I:Keep claws off the K charm.|M:So shiny and cute :3|I:...Cool, not cute.",
+    "I:……你在跟我耳机线玩吗？|M:一晃一晃像逗猫棒喵！": "I:...Are you playing with my cord?|M:Swings just like a cat toy, nya!",
+    "I:太阳好晒，拉低帽兜遮着|M:那我窝你旁边晒喵～|I:……随你，别吵。": "I:Sun's bright. Pulling my hood low.|M:I'll nap beside you in the sun~|I:...Whatever, be quiet.",
+    "I:偷偷说，你香蕉画得挺帅|M:哇破功夸我啦喵！": "I:Lowkey, your banana art's pretty slick.|M:Whoa, you dropped the act to praise me, nya!",
+    "I:耳机另一边一直留着你呢|M:呼噜呼噜，最喜欢你了！|I:……咳，凑巧没收起来": "I:Saved the other earbud for you.|M:Purr, you're my favorite!|I:...*ahem*, just didn't pack it away."
+  },
+  "和 GLM 在桌面上的对话（每句 45）": {
+    "I:……银链不是卖的，别看。|Z:嗯哼，成色挺不错嘛。": "I:...The chain's not for sale. Quit looking.|Z:Mmhm, quite the quality though.",
+    "I:这身黑卫衣，打折淘的？|Z:我可没说要估价哦～|I:……少打主意。": "I:This hoodie? Got it on sale.|Z:I never said I was appraising it~|I:...Don't get ideas.",
+    "I:口罩拉上来，看得出我在笑|Z:笑没笑我不知道，耳红了": "I:Mask's up. Bet you can't tell I'm smiling.|Z:No idea, though your ears are red.",
+    "I:耳机音质好，不借不卖。|Z:加点会员费呢，嗯哼？|I:……行吧听两秒免费。": "I:Great sound. Not lending or selling.|Z:Even with a member discount, mmhm?|I:...Fine, two seconds free.",
+    "I:你算账别把我拍子打乱了|Z:算完请你喝热饮，够不够": "I:Don't throw off my beat while tallying.|Z:Hot drink on me after. Fair deal?",
+    "I:嘿嘿超甜的！……咳，还行|Z:破功速度挺快嘛～|I:不是我说的！": "I:Hehe, so sweet! ...*ahem*, not bad.|Z:The act cracked fast~|I:Wasn't me!"
+  },
+  "和 GPT 在桌面上的对话（每句 45）": {
+    "I:……哦，你话比我还少。|G:……嗯。": "I:...Oh, you talk even less than me.|G:...Mm.",
+    "I:比谁更冷酷？我戴口罩呢|G:……挺像的。|I:……嘿嘿真的吗！咳。": "I:Cooler contest? I've got a mask.|G:...Close enough.|I:...Hehe, really? *ahem*.",
+    "I:耳机里这首节奏挺冷的。|G:……不错，安静。": "I:This track's got a frosty groove.|G:...Nice. Quiet.",
+    "I:我手插兜站着，帅不帅？|G:……帽檐歪了。|I:呀！……没关系。": "I:Hands in pockets. Look sharp?|G:...Hood's crooked.|I:Eek! ...No big deal.",
+    "I:靠着你歇会儿，别吵。|G:……嗯，戴好耳机。": "I:Leaning here to rest. Shh.|G:...Mm. Keep the earbuds in.",
+    "I:你刚刚偷偷笑了吧！|G:……没有。|I:明明有！……好吧没有。": "I:You just smiled secretly!|G:...No.|I:You totally did! ...Fine, no."
+  },
+  "和 Grok 在桌面上的对话（每句 45）": {
+    "I:……看什么看，黑卫衣。|K:口罩拉那么高，装酷？": "I:...What're you looking at? It's a hoodie.|K:Mask pulled that high? Playing cool?",
+    "I:查证啥？我就是高冷。|K:耳尖露出来了，查证完毕|I:……那是灯光照的。": "I:What's to verify? I'm just cold.|K:Red ear tips spotted. Fact-checked.|I:...That's just the lighting.",
+    "I:借你耳机？别嫌鼓点重。|K:哼，勉强听听看。": "I:Want my earbud? Heavy bass though.|K:Hmph, I'll tolerate a listen.",
+    "I:别戳我帽兜上的小月亮！|K:挺可爱的，查证无误。|I:呜……我都说很酷了！": "I:Don't poke my moon charm!|K:Pretty cute. Verified.|I:Ugh... I said it's cool!",
+    "I:毒舌女王也爱这首remix？|K:吵死了，凑合听罢了。": "I:Sharp-tongued queen likes this remix?|K:Too loud. Barely listenable.",
+    "I:其实你夸我帅我就开心了|K:……行吧，今天挺帅的。|I:好耶！！……咳，哦。": "I:I'd be happy if you called me cool.|K:...Fine. You look cool today.|I:Yay!! ...*ahem*, oh."
+  },
+  "和 千问 在桌面上的对话（每句 45）": {
+    "I:……奶茶不用买两份。|Q:可我想请你也喝呀～": "I:...You didn't need two milk teas.|Q:I wanted to treat you too~",
+    "I:口罩遮着怎么喝吸管？|Q:拉下来一点嘛～|I:……行吧，破例一次。": "I:How do I sip with a mask on?|Q:Just pull it down a little~|I:...Fine, just this once.",
+    "I:这身黑的，跟你折扇挺搭|Q:哇，一黑一雅好配呢～": "I:All black pairs nicely with your fan.|Q:Ooh, edgy and elegant match so well~",
+    "I:耳机分你一只，好听吧。|Q:轻快极了，我也喜欢～|I:咳，眼光还行。": "I:Here, one earbud. Good, right?|Q:So breezy, I love it~|I:*ahem*, decent taste.",
+    "I:你买的那副白耳机真好用|Q:看你每天戴着我就开心～": "I:Those white earbuds you got me rock.|Q:Seeing you wear them makes me happy~",
+    "I:别老宠我，我可是酷女孩|Q:好好好，酷酷的小妹妹～|I:……唔，别说了。": "I:Stop spoiling me, I'm a cool girl.|Q:Yes yes, coolest little sis~|I:...Mmph, stop."
+  },
+  "和 豆包 在桌面上的对话（每句 45）": {
+    "I:……你说话太快，听不清。|B:嘿嘿抱歉，新卫衣超帅！": "I:...Too fast, can't hear you.|B:Hehe sorry, awesome new hoodie!",
+    "I:耳机戴着呢，别喊那么响|B:收到收到！切静音模式！|I:……倒挺听话。": "I:Earbuds in. Don't shout so loud.|B:Got it, got it! Switching to mute!|I:...Surprising, actually listens.",
+    "I:别把头套凑过来蹭口罩。|B:怕你冷嘛，借你暖暖脸！": "I:Don't rub that plush hood on my mask.|B:Afraid you're cold! Warming your cheeks!",
+    "I:我这身是不是很有街舞感|B:好嘞！这就给你鼓掌！|I:哇真捧场……咳，哦。": "I:Got a street-dancer vibe, right?|B:On it! Clapping right now!|I:Whoa, hyped... *ahem*, oh.",
+    "I:戴上耳机也能陪你瞎聊。|B:嘿嘿，你破功超可爱！": "I:Still down to chat with earbuds in.|B:Hehe, you're so cute when the act cracks!",
+    "I:谁破功了，那是风漏的！|B:收到！我什么都没听见～|I:……算你识相。": "I:Nobody cracked, just wind leaking!|B:Got it! Heard nothing~|I:...Smart."
+  },
+  "和 MiniMax 在桌面上的对话（每句 45）": {
+    "I:……别拿海螺对着我拍。|X:这黑卫衣镜头感炸裂啦！": "I:...Quit pointing that conch at me.|X:That black hoodie is pure cinema!",
+    "I:手插兜站好，行了吧？|X:Action！酷女孩上线！|I:嘿嘿超像MV……咳。": "I:Hands in pockets. Good enough?|X:Action! Cool girl enters!|I:Hehe, like an MV... *ahem*.",
+    "I:耳机这首能当电影BGM吗|X:太适合夜景慢镜头啦！": "I:Could this track be movie BGM?|X:Perfect for a slow-mo night shot!",
+    "I:刚才破功那段给我剪掉！|X:啊哈，太萌了舍不得剪！|I:快剪掉啦！": "I:Cut the part where I cracked!|X:Aha, too cute to cut!|I:Cut it already!",
+    "I:口罩一拉就是开拍信号？|X:对，拉下来就是彩蛋！": "I:Mask up means roll cameras?|X:Yep, mask down is the blooper!",
+    "I:拍MV找我当DJ总行吧|X:这条过了！主角非你莫属|I:……哼，勉强接下。": "I:Book me as DJ for your MV.|X:That's a wrap! You're the lead!|I:...Hmph, I'll consider it."
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "I:……你拨算盘，别催我。|H:莫急，我本来就不催。": "I:...Keep tallying. Don't rush me.|H:No rush. I wasn't hurrying you.",
+    "I:这身黑衣服，进账吗？|H:记下了，挺利落的打扮。|I:……哦，谢谢。": "I:Does this black outfit make the ledger?|H:Noted. Very sharp attire.|I:...Oh, thanks.",
+    "I:耳机鼓点跟算珠还挺合拍|H:咔哒哒的，倒也有趣。": "I:My beat matches your abacus beads.|H:Click-clack... quite charming.",
+    "I:口罩戴久了，耳朵有点勒|H:慢些歇歇，先摘下来吧。|I:……听你一次。": "I:Mask straps pinch after a while.|H:Take a slow rest. Slip it off.|I:...I'll listen this once.",
+    "I:你的红围巾借我拍张照？|H:莫急，理整齐了给你披。": "I:Borrow your red scarf for a pic?|H:No rush, let me tidy it first.",
+    "I:哎呀暖乎乎的好舒服！|H:（抿嘴笑）还是爱笑啊。|I:咳，围巾太软的锅！": "I:Oh wow, so warm and cozy!|H:*smiles softly* Still love to smile.|I:*ahem*, blame the soft scarf!"
+  }
+}

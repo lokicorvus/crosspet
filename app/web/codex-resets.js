@@ -30,13 +30,16 @@
     return { announced, watch, latest, stats, ...(site === 'gpt' ? {} : { site }) }
   }
 
-  // 还有效的宣布：站点没记为已执行，我们也没在宣布之后看到 Codex 额度重置（resetSeenAt：index.html 的 quotaEvent 判出 reset 的时间，秒）
+  // 还有效的宣布（resetSeenAt：index.html 观察到额度重置的时间，秒）
   function liveAnnounced(d, resetSeenAt) {
     const a = d?.announced
-    if (!a || d.latest?.id === a.id || (resetSeenAt && resetSeenAt > a.at)) return null
+    if (!a || d.latest?.id === a.id) return null
+    // Codex 有明确预定时间时，提前看到的额度重置可能是上一次。
+    const scheduledFor = (d.site || 'gpt') === 'gpt' ? a.for : null
+    if (resetSeenAt && resetSeenAt > a.at && (scheduledFor == null || resetSeenAt >= scheduledFor)) return null
     return a
   }
-  // 宣布过、而且已经执行了（站点记为已执行，或我们在宣布之后看到了 Codex 额度重置）
+  // 已经执行的宣布（站点确认，或我们在预告可能生效后看到额度重置）
   const doneAnnounced = (d, resetSeenAt) => !!(d?.announced && !liveAnnounced(d, resetSeenAt))
   const liveWatch = (d, now) => (d?.watch && (!d.watch.expires || d.watch.expires > now) ? d.watch : null)
   // 刚重置过：站点记的最近一次重置在 5 小时内（一个 5 小时额度窗口）。官方常常不提前宣布、直接发「已经重置」（10-20 那次），

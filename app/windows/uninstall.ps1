@@ -66,6 +66,9 @@ try {
         $cardFolder = $null
         try { $cardFolder = (Get-Content -LiteralPath (Join-Path $data 'settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json).cardsFolder } catch { }
         if ($cardFolder) { Write-Host "卡册的卡图还在你选的文件夹里：$cardFolder，不需要的话可以手动删除。" }
+        $skinFolder = $null
+        try { $skinFolder = (Get-Content -LiteralPath (Join-Path $data 'settings.json') -Raw -Encoding UTF8 | ConvertFrom-Json).skinsFolder } catch { }
+        if ($skinFolder) { Write-Host "皮肤还在你选的文件夹里：$skinFolder，不需要的话可以手动删除。" }
         Write-Host 'CrossPet 已卸载：各 AI 的接入都已撤销。角色、设置和本地插件保留在 %LOCALAPPDATA%\CrossPet，不需要的话可以手动删除。' -ForegroundColor Green
     }
 } catch {

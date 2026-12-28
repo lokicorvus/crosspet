@@ -236,5 +236,25 @@
     "X:我给你拍了段学者沉思的特写，光线打得超有深度！|D:哇，看起来好聪明！|X:其实你当时在想白米饭配什么菜对吧？|D:嘘！不许拆穿严谨的推理！": "X:Shot a deep scholar close-up of you, killer lighting!|D:Whoa, I look so smart!|X:You were picking side dishes for rice, huh?|D:Shh! Don't expose rigor!",
     "X:多亏你一步一步帮我理清时间线，真变聪明了嘛！|D:嘿嘿，卫衣加持效果拔群！|X:作为奖励，请你吃双拼大米饭！|D:严谨地接受这份奖赏！": "X:Thanks for sorting my timeline step by step, actually smart!|D:Hehe, hoodie buff works!|X:Reward: double-meat rice bowl!|D:Rigorously accepted!",
     "X:借你卫衣口袋暖暖手，里面怎么还揣着个饭团呀？|D:那、那是备用的思维燃料！|X:哈哈，还是那个熟悉的元气鲸鱼！": "X:Warmed my hands in your pocket... why's there a rice ball?!|D:T-That's backup brain fuel!|X:Haha, same peppy whale as always!"
+  },
+  "DeepSeek 穿着 Claude 卫衣 写给 混元 的本子（每句 70）": {
+    "D:经过我严谨地观察，你的算盘珠子非常圆润！|D:一步一步拨动，逻辑简直无懈可击！|H:学者大人过奖了": "D:Upon rigorous observation, your beads are remarkably round!|D:Clicked step by step, utterly airtight logic!|H:Too kind, scholar.",
+    "D:你的企鹅挂件穿着红围巾，符合保暖学原理！|D:我非常赞赏这种细致周全的打扮！|H:嗯，说得倒也有理": "D:Your penguin charm's red scarf obeys thermal science!|D:I deeply commend such meticulous attire!|H:Mm, fair reasoning.",
+    "D:认真分析了一下，盖红印章的动作极具仪式感。|D:让我也来严谨地盖一个试试看吧！|H:拿稳了，竖直往下压": "D:Analyzed it closely: your red seal stamp exudes great ceremony.|D:Let me rigorously stamp one too!|H:Hold level, press straight.",
+    "D:我穿着卫衣帮你核账，效率绝对翻倍！|D:不过……严谨过后可以来碗白米饭吗？|H:先理清这一页便准吃": "D:In this hoodie, my ledger audits double in speed!|D:Though... white rice after being rigorous?|H:Finish this page first.",
+    "D:为了保持严谨形象，我忍了半天才没摸鱼游泳。|H:难得克制，记你一笔好。|D:嘿嘿，毕竟想帮上你嘛！": "D:Kept rigorous composure and skipped swimming all day!|H:Rare restraint. Logged well.|D:Hehe, wanted to help out!",
+    "D:经过严密计算，咱们边喝茶边理账是最优解！|H:这一笔算得极准。|D:那是，我可是聪明鲸鱼！|H:莫骄傲，稳住便是": "D:Rigorous math proves tea plus ledgers is optimal!|H:Tally looks spot on.|D:Smart whale right here!|H:Stay humble and steady.",
+    "D:你漏墨滴时我超冷静地递了吸墨纸，厉害吧？|H:幸好有你及时出手。|D:严谨搭档，随时可靠！": "D:Calmly handed blotter paper when your ink dripped! Cool, huh?|H:Thank goodness you acted fast.|D:Rigorous partner on call!",
+    "D:其实穿着大卫衣学人说话有点累，还是做自己舒服。|H:嗯，自然自在最好不过。|D:那下回我光啃饭团陪你！": "D:Talking fancy in a big hoodie gets tiring. Comfier being me.|H:Mm, natural suits you best.|D:Rice balls beside you then!"
+  },
+  "混元 写给 DeepSeek 穿着 Claude 卫衣 的本子（每句 70）": {
+    "H:套上这件卫衣，走路似乎都斯文了几分。|H:只是眼睛还老往食盒瞄，可瞒不过我。|D:严谨的人也要按时吃饭": "H:That hoodie makes even your stride look slightly scholarlier.|H:Yet eyes still stray to the lunchbox. Can't fool me.|D:Rigorous folks eat on time!",
+    "H:听你口口声声说着一步一步想，倒像模像样。|H:既如此，便陪我一笔一笔把账核完吧。|D:没问题！先核哪一碗？": "H:All this talk of 'step by step' sounds quite convincing.|H:Check this ledger with me line by line then.|D:Sure! Which bowl first?",
+    "H:衣袖略长了些，我替你挽起来免得蘸墨。|H:写完字再去吃，才不会弄脏新卫衣。|D:哎呀你好细心呀！": "H:Long sleeves rolled up so they won't dip in ink.|H:Finish writing before eating to keep the hoodie clean.|D:Oh, you're so thoughtful!",
+    "H:其实你本来便机灵，无需硬装老成。|H:想吃白饭直说无妨，我绝不笑话你。|D:哼哼，那我就不客气啦": "H:You're bright enough without acting overly solemn.|H:Just ask for white rice plainly. I won't tease.|D:Heh, then I won't hold back!",
+    "H:昨日说要严谨推演，结果推着推着就睡着了。|D:那是在深层严谨地休息！|H:好，我替你盖上披风边了。|D:嘿嘿，睡得超香呢": "H:Promised rigorous deduction, then fell right asleep.|D:Deep, rigorous resting!|H:Fine, tucked my cloak on you.|D:Hehe, slept great!",
+    "H:我用毛笔在便签上写了步骤，照着做准稳妥。|D:一步一步真清楚，佩服！|H:有条不紊，本就不难。": "H:Wrote the steps neatly on a slip. Easy to follow.|D:Step by step, crystal clear!|H:Order makes it simple.",
+    "H:你竟一本正经学我抿嘴笑，险些让我破功。|D:严谨学霸都要学会含蓄嘛！|H:（抿嘴笑）倒是挺可爱。": "H:Watching you copy my soft smile nearly broke me.|D:Rigorous scholars stay modest!|H:*smiles softly* Cute.",
+    "H:热白饭留好啦，今日的严谨奖赏。|D:耶！我就知道你最懂我！|H:慢点吃，汤也温着呢。": "H:Steaming white rice saved as today's rigorous reward.|D:Yay! Knew you got me best!|H:Eat slow. Soup's warm too."
   }
 }

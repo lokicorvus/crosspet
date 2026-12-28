@@ -4,9 +4,15 @@
   {
    "char": "claude",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "claude-saint",

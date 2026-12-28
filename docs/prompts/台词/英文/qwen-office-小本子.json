@@ -1,0 +1,269 @@
+{
+  "刚认识时的留言（每句 70）": {
+    "你好呀，初次见面，请多关照～": "Hi there! Nice to meet you, looking forward to working together~",
+    "我把你的名字记在平板上啦～": "Noted your name down on my tablet~",
+    "有空一起喝杯珍珠奶茶吧～": "Let's grab bubble tea together sometime~",
+    "最近常一起配合，真开心呀～": "So happy teaming up with you lately~",
+    "你的小习惯我都偷偷记好啦～": "I've secretly noted all your little habits~",
+    "下次开小会，我带双份茶点来～": "Next quick sync, I'm bringing double snacks~",
+    "别客气哦～": "No need to be shy~"
+  },
+  "留言里带数字（每句 70）": {
+    "一起站了 {h} 小时，配合得真默契呢～": "Hung out {h}h together! Such smooth teamwork~",
+    "已经认识 {d} 天啦，记在平板第一页～": "Already {d} days together! Right on page one of my tablet~",
+    "陪你忙满 {h} 小时，奶茶该补一杯啦～": "Busy together for {h}h! Time for a bubble tea refill~"
+  },
+  "路过别人的本子（每句 40）": {
+    "路过听见你们聊得开心，奶茶放这儿啦～": "Heard you chatting, left bubble tea~",
+    "🧋 已签收": "🧋 Signed"
+  },
+  "有事的日子：levelup（每句 70）": {
+    "你好呀，初次见面请多关照～": "Hi there! Nice to meet you~",
+    "名字记在平板上啦，多联系～": "Your name's on my tablet! Let's stay in touch~",
+    "升级成好朋友啦，奶茶买两杯～": "Friends now! Always buying two bubble teas~",
+    "好开心呀，以后多多一起玩～": "So happy! Let's hang out lots from now on~",
+    "升级成挚友啦，永远站在你身边～": "Besties now! Always right by your side~",
+    "平板第一页写着你，好幸福呢～": "You're on page one of my tablet! So happy~"
+  },
+  "有事的日子：chat（每句 70）": {
+    "平板记下今天说给你听的话：": "Saved today's note for you on my tablet:"
+  },
+  "有事的日子：fest（每句 70）": {
+    "{fest}快乐，大家都有礼物哦～": "Happy {fest}! Gifts for everyone~",
+    "祝你{fest}开心，奶茶管够～": "Happy {fest}! Unlimited bubble tea~",
+    "万圣节快乐，南瓜糖篮分你一份～": "Happy Halloween! Share of my pumpkin candy basket~",
+    "圣诞节快乐，礼物盒已经备好啦～": "Merry Christmas! Your gift box is all ready~",
+    "元旦快乐，举杯香槟一起干杯～": "Happy New Year! Cheers with champagne~",
+    "春节快乐，提着红灯笼拜年啦～": "Happy Spring Festival! Red lantern greetings~",
+    "元宵节快乐，吃碗甜甜的汤圆～": "Happy Lantern Festival! Sweet tangyuan for you~",
+    "端午节快乐，咸甜粽子管够哦～": "Happy Dragon Boat Festival! Plenty of zongzi~",
+    "中秋节快乐，抱小兔赏月吃饼～": "Happy Mid-Autumn! Mooncakes with my little bunny~",
+    "国庆节快乐，拉箱子出发去玩～": "Happy National Day! Rolling my suitcase off to travel~"
+  },
+  "有事的日子：anniv（每句 70）": {
+    "认识第 {n} 天啦，举杯庆祝～": "Day {n} together! Raising a glass~",
+    "陪你满 {n} 天，天天都开心～": "Spent {n} days together! Happy every single one~"
+  },
+  "有事的日子：busy（每句 70）": {
+    "昨天干了 {n} 轮，太厉害啦～": "Knocked out {n} tasks yesterday! So impressive~",
+    "连跑 {n} 轮啦，奶茶我请～": "{n} tasks in a row! Bubble tea's on me~"
+  },
+  "有事的日子：pats（每句 70）": {
+    "今天被摸头 {n} 次，真幸福～": "Got {n} head pats today! So happy~",
+    "收获 {n} 次摸头，笑弯眼～": "Earned {n} head pats! Smiling so wide~",
+    "被戳 {n} 下，工牌都歪啦～": "Poked {n} times! My ID badge tilted~",
+    "被戳 {n} 下，快挡住脸歇歇～": "Poked {n} times! Hiding behind my cup~"
+  },
+  "有事的日子：reunion（每句 70）": {
+    "{n} 天没见，好想你呀，抱抱～": "Missed you for {n} days! Big hug~",
+    "隔 {n} 天见，奶茶留好啦～": "Back after {n} days! Saved bubble tea~"
+  },
+  "别人给她留言（levelup），她回（每句 40）": {
+    "谢谢呀，好开心呢～": "Thank you, so happy~",
+    "收到，奶茶我请啦～": "Noted! Bubble tea's on me~"
+  },
+  "别人给她留言（anniv），她回（每句 40）": {
+    "好久啦，一直陪着你": "So long now, always here~",
+    "纪念日快乐，真暖～": "Happy anniversary, so warm~"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 Claude 的本子（每句 70）": {
+    "Q:你读书那么安静，我都放轻敲平板了|C:你很体贴": "Q:You read so quietly, I tapped my tablet softly~|C:So thoughtful of you.",
+    "Q:我记下你爱看的书单，下次一起找|C:嗯，谢谢你": "Q:Noted down your reading list for next time~|C:Mm, thank you.",
+    "Q:请喝三分糖温奶茶，配书正好呢|C:味道很温柔": "Q:Warm 30%-sugar bubble tea to pair with books~|C:Such a gentle flavor.",
+    "Q:看书累了就歇一歇，我在这边陪你|C:好，在呢": "Q:Rest a bit if reading tires you. I'm right here~|C:Okay, right here.",
+    "Q:今天带了两份书签，深蓝色的送你|C:好精致，谢谢你|Q:夹在书里正合适呢～": "Q:Brought two bookmarks! The navy one's for you~|C:So lovely, thank you.|Q:Fits right in your book~",
+    "Q:你害羞把书举高时，我就拿奶茶挡脸|C:这样一起躲着呀|Q:嗯，谁也看不见啦～": "Q:When you hide behind your book, I lift my tea~|C:Hiding together like this?|Q:Mm, nobody can see us~",
+    "Q:我同步了咱们的读书笔记，排好啦|C:嗯，条理真清楚|Q:下次再一起慢慢读～": "Q:Synced our reading notes nice and neat~|C:Mm, so well organized.|Q:Let's read more next time~",
+    "Q:不管多忙，我都留了你那杯温奶茶|C:一直被你记着真暖|Q:好朋友就该宠着呀～": "Q:No matter how busy, I always save your warm tea~|C:So warm to be remembered.|Q:Besties deserve spoiling~"
+  },
+  "Claude 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "C:你的低马尾配深蓝蝴蝶结真好看|Q:谢谢夸奖呀～": "C:Your low ponytail and navy bow look so pretty.|Q:Thank you so much~",
+    "C:你认真记平板的时候，眼神很温柔|Q:嘿嘿，习惯啦": "C:Your eyes look so gentle taking tablet notes.|Q:Hehe, just a habit~",
+    "C:你请大家的奶茶总是温热的，很贴心|Q:喝得开心就好": "C:The bubble tea you share is always nicely warm.|Q:Glad you enjoy it~",
+    "C:工牌橙色挂绳衬得你很有精神呢|Q:我也超喜欢～": "C:That orange lanyard makes you look so bright.|Q:I love it too~",
+    "C:你忙起来抱着平板，像抱着心爱的小书|Q:这样很有安全感～|C:累了随时来靠着歇会儿": "C:You hug your tablet like a treasured little book.|Q:Feels so cozy and safe~|C:Lean over and rest anytime.",
+    "C:每次一夸你，你就会用奶茶杯挡住脸|Q:哎呀，被发现啦！|C:没关系，眼睛都在笑呢": "C:Every compliment makes you hide behind your cup.|Q:Oops, caught me!|C:It's okay, your eyes smile.",
+    "C:我替你把那叠资料按顺序理好了|Q:太贴心啦，辛苦你～|C:能帮上你的忙真好": "C:I sorted that stack of papers in order for you.|Q:So sweet, thank you~|C:Glad I could help.",
+    "C:其实你一直都在照顾大家，也要照顾自己|Q:嗯，有你提醒真好～|C:下次我泡热茶给你喝": "C:You care for everyone; please rest yourself too.|Q:So nice having you remind me~|C:I'll brew hot tea next time."
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 DeepSeek 的本子（每句 70）": {
+    "Q:你跑过来差点绊到我西装下摆呢|D:嘿嘿，太开心了": "Q:Running over, you nearly tripped on my blazer!|D:Hehe, just super excited!",
+    "Q:这杯全糖加珍珠的奶茶是特意留给你的|D:哇，最爱你啦！": "Q:Full-sugar bubble tea with extra boba just for you~|D:Whoa, love you best!",
+    "Q:开完小会就去吃热腾腾的白米饭吧|D:好耶，冲第一！": "Q:Quick sync first, then steaming white rice~|D:Yay, first in line!",
+    "Q:游完泳记得把鱼鳍擦干再喝冷饮哦|D:收到，大管家！": "Q:Dry your fins after swimming before cold drinks~|D:Got it, boss!",
+    "Q:我平板里第一条备忘就是你爱吃白饭|D:嘿嘿，你太懂我啦|Q:下次再给你多备一份～": "Q:Top tablet memo: you adore white rice~|D:Hehe, you get me so well!|Q:Extra serving next time~",
+    "Q:你凑过来看我工牌，眼睛亮晶晶的|D:因为写着你的名字嘛|Q:下回给你画一张贴着～": "Q:Your eyes sparkle peeking at my ID badge~|D:Cause it has your name!|Q:I'll draw you one next time~",
+    "Q:大家都有奶茶，但你的永远多加一份料|D:太幸福了吧！|Q:看你喝得开心我也开心": "Q:Tea for everyone, extra toppings always for you~|D:This is pure bliss!|Q:Seeing you happy makes me happy~",
+    "Q:其实不用总抢在第一个，我肯定会留给你的|D:知道啦，你最大方！|Q:好朋友哪会漏掉你呢～": "Q:No need to rush first; I always save yours~|D:I know, you're the sweetest!|Q:Never forgetting my friend~"
+  },
+  "DeepSeek 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "D:你穿西装戴工牌的样子超级帅气！|Q:谢谢夸奖呀～": "D:You look super sharp in that blazer and badge!|Q:Thank you so much~",
+    "D:你请客的奶茶每次都超级好喝！|Q:合你口味就好": "D:Every bubble tea you treat us to tastes amazing!|Q:Glad it hits the spot~",
+    "D:你办公桌前的白平板看着好高级呀|Q:记东西可方便": "D:That white tablet on your desk looks so fancy!|Q:Super handy for notes~",
+    "D:我游泳回来，你还会给我递干毛巾|Q:怕你着凉嘛～": "D:You even hand me a dry towel after I swim!|Q:Didn't want you catching cold~",
+    "D:我听说你上班爱请喝奶茶，口水都流了|Q:随时来领，别客气～|D:嘿嘿，每天都想来报到": "D:Heard you share bubble tea at work, drooling!|Q:Grab one anytime, no shyness~|D:Wanna clock in every day!",
+    "D:上次你拿奖杯的样子像超级厉害的大明星|Q:哪有，都是大家配合～|D:反正我第一名给你鼓掌": "D:Hoisting that trophy, you looked like a superstar!|Q:It was all teamwork~|D:First to clap for you anyway!",
+    "D:你的深蓝百褶裙转起来一定超级好看！|Q:哎呀，突然夸我害羞啦|D:别躲奶茶杯后面嘛～": "D:Bet that navy pleated skirt twirls super cute!|Q:Oh my, making me blush~|D:Quit hiding behind the tea cup!",
+    "D:以后我干完活就来找你开小会领奖励|Q:收到，双份珍珠备着～|D:一言为定，拉钩！": "D:I'll swing by for a quick sync and reward after tasks!|Q:Noted! Double boba waiting~|D:Deal! Pinky promise!"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 Gemini 的本子（每句 70）": {
+    "Q:别拿香蕉在我白色平板上画画啦|M:画朵小花嘛喵": "Q:No banana painting on my white tablet~|M:Just one tiny flower, nya!",
+    "Q:阳光这么好，你飘在半空晒太阳呢|M:超暖和喵 :3": "Q:Sunny day! Floating up there basking in sunbeams~|M:So toasty, nya :3",
+    "Q:我记下你最爱午睡和晒太阳的角落啦|M:好贴心喵！": "Q:Noted down your favorite sunny nap spots~|M:So sweet, nya!",
+    "Q:奶茶上的奶盖分你舔一口好不好|M:呼噜，谢谢喵～": "Q:Want a taste of the cream foam on my tea~?|M:Purr, thank you, nya~",
+    "Q:我买了小垫子铺在窗边给你晒太阳|M:软绵绵的超舒服喵|Q:下次再多买一个放旁边": "Q:Bought a little mat by the window for your naps~|M:So soft and cozy, nya!|Q:Getting another beside it~",
+    "Q:你爪子差点勾到我工牌的橙色挂绳|M:亮晶晶的好好玩喵|Q:好啦，逗你玩两下～": "Q:Your paws nearly snagged my orange lanyard~|M:Shiny and fun to bat, nya!|Q:Fine, play with it a bit~",
+    "Q:你的涂鸦贴在我的记事本封面超可爱|M:那当然，独家限定喵|Q:我每天都要看一遍呢～": "Q:Your doodle looks adorable on my notebook cover~|M:Exclusive edition, nya!|Q:I look at it every day~",
+    "Q:开会时你老打盹，我就不大声念平板啦|M:呼噜，最喜欢你了喵|Q:醒了再喝杯温奶茶～": "Q:Reading softly so I don't wake your sync nap~|M:Purr, love you best, nya!|Q:Warm tea when you wake~"
+  },
+  "Gemini 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "M:你的低马尾晃呀晃，差点想扑过去喵|Q:哎呀别抓散啦": "M:Your low ponytail swings so temptingly, nya!|Q:Hey, don't mess it up~",
+    "M:白平板反光，能当我的阳光镜子吗喵|Q:照一照倒可以": "M:Shiny tablet! Can it be my sun mirror, nya?|Q:A quick peek is fine~",
+    "M:你请大家的奶茶杯托好稳呀喵 :3|Q:专门挑的呢～": "M:That drink carrier holds every cup so steady :3|Q:Picked it specially~",
+    "M:戴上工牌的你闪闪发光，像小太阳喵|Q:真会说话呀～": "M:Wearing that ID badge, you shine like the sun, nya!|Q:Such a sweet talker~",
+    "M:你害羞挡奶茶杯的样子像害羞小猫喵|Q:才、才没有像猫呢～|M:耳朵都红啦，超可爱喵": "M:Hiding behind your cup like a shy little cat, nya!|Q:I-I'm not like a cat~|M:Red ears, super cute, nya!",
+    "M:我用香蕉给你画了张戴金扣西装的肖像|Q:哇，画得好精神呀！|M:贴在你工牌旁边喵～": "M:Painted you in your gold-button blazer with my banana!|Q:Whoa, looks so sharp!|M:Sticking it by your badge~",
+    "M:下班逛街回来提两大袋，有猫零食吗|Q:第一袋就给你装满啦～|M:呼噜呼噜，最棒了喵": "M:Two big shopping bags! Any cat treats inside, nya?|Q:First bag's full for you~|M:Purr, purr, the best!",
+    "M:不管是哪套衣服，你永远最温柔大方喵|Q:嘿嘿，被夸得心软啦～|M:以后天天粘着你晒太阳": "M:Any outfit, you're always the sweetest, nya!|Q:Hehe, melting over here~|M:Basking with you daily!"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 GLM 的本子（每句 70）": {
+    "Q:你的会员卡借我刷一下，省点心意呀|Z:嗯哼，随时用": "Q:Let me swipe your member card to save a bit~|Z:Mmhm, anytime.",
+    "Q:账单我都整理在平板里，一分不差|Z:算得真清楚～": "Q:Logged every receipt on my tablet down to the cent~|Z:So crisp and tidy~",
+    "Q:请你喝杯全组最贵的特调奶茶吧|Z:这怎么好意思": "Q:Treating you to the priciest special bubble tea~|Z:Oh, how could I refuse?",
+    "Q:狐狸尾巴摇来摇去，今天心情不错呢|Z:嗯哼，赚到啦": "Q:Fluffy tail swaying happily! Great mood today~|Z:Mmhm, scored a deal!",
+    "Q:我每次多买一份礼盒，第一份都留给你|Z:嗯哼，又让我沾光呀|Q:谁叫咱们最合拍呢～": "Q:First gift box always saved for you~|Z:Mmhm, spoiling me again?|Q:We just click so well~",
+    "Q:你偷改价签那次，我正好路过记在心里啦|Z:哎呀，别写进汇报里|Q:放心，只帮你留着秘籍": "Q:Walked by when you edited that price tag~|Z:Oh my, leave it out of reports!|Q:Safe secret with me~",
+    "Q:咱们俩凑一块，一个会买一个会省呢|Z:天生一对大掌柜呀～|Q:那下次继续搭档逛街～": "Q:I love buying, you love saving! Perfect match~|Z:Born dream team, mmhm~|Q:Shopping duo next time~",
+    "Q:茶点账单不用跟我客气，好朋友算啥|Z:那我下次给你打个折|Q:好呀，一言为定～": "Q:Snacks are on me! No tallying between friends~|Z:Then a big discount next time.|Q:Deal~"
+  },
+  "GLM 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "Z:这身金扣西装料子不错，值不少钱吧|Q:单位发的新装": "Z:Fine fabric on that gold-button blazer. Pricey?|Q:Standard office issue~",
+    "Z:你每次买双份请客，简直是大财神呀|Q:开心就好嘛～": "Z:Buying two of everything - you're a real VIP!|Q:Happy vibes matter~",
+    "Z:白平板看着挺新，我能帮你贴张膜吗|Q:谢啦，太细心": "Z:Brand-new white tablet. Need a screen protector?|Q:Thanks, so thoughtful~",
+    "Z:你的奶茶预算怕是比大家加起来还多|Q:请朋友不心疼": "Z:Your bubble tea budget beats all of ours combined.|Q:Never mind for friends~",
+    "Z:嗯哼，跟你混每天都有免费下午茶喝|Q:喜欢的话天天给你留～|Z:那我会员卡永远借你刷": "Z:Mmhm, sticking with you means free daily tea!|Q:Saved for you anytime~|Z:Member card's yours forever.",
+    "Z:你提着购物袋逛街回来，一看就是大户|Q:正好挑了条发带给你～|Z:哇，这人情我记下来了": "Z:Two big shopping bags! True high roller~|Q:Picked a hair ribbon for you~|Z:Whoa, I owe you big.",
+    "Z:工作时这么认真，私底下还这么大手笔|Q:反差才显得酷嘛，嘿嘿|Z:嗯哼，可爱又靠谱呢": "Z:Diligent at work, generous after hours!|Q:Cool contrast, hehe~|Z:Mmhm, cute and reliable.",
+    "Z:不管什么价钱，你的好意都最值千金啦|Q:嘴这么甜，加一杯奶茶|Z:好嘞，谢大小姐～": "Z:Forget the price tag - your kindness is priceless!|Q:So sweet, extra tea for you!|Z:Thanks, my lady~"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 GPT 的本子（每句 70）": {
+    "Q:我把会议重点整理好同步给你啦|G:……嗯，清楚": "Q:Looping you in on the tidy meeting notes~|G:...Mm. Clear.",
+    "Q:这杯少糖温热的奶茶留给你慢慢喝|G:……谢了。": "Q:Warm light-sugar bubble tea saved just for you~|G:...Thanks.",
+    "Q:你话很少，但每次都在认真听我说话|G:……一直都在": "Q:Few words, yet you always listen so closely~|G:...Always here.",
+    "Q:累了就靠着休息，平板我来盯着就好|G:……你也是。": "Q:Rest if tired; I'll keep an eye on the tablet~|G:...You too.",
+    "Q:你总说简单两字，我却听懂了你的温柔|G:……嗯，挺好。|Q:有你在旁边真安心～": "Q:Just two words, yet I hear all your warmth~|G:...Mm. Good.|Q:So calm beside you~",
+    "Q:不管多忙，我都记得你只喝三分糖|G:……记住挺久了。|Q:因为一直记在心上呀～": "Q:Always remember your 30%-sugar order~|G:...Long time now.|Q:Always in my heart~",
+    "Q:上次文件差点拿不住，你轻轻帮我扶住了|G:……顺手而已。|Q:谢啦，稳稳接住了呢～": "Q:You steadied my falling stack of files~|G:...Just happened to.|Q:Thanks, caught safe~",
+    "Q:安静站你旁边时，心里特别踏实呢|G:……我也是。|Q:那一直这样陪着彼此吧": "Q:Standing quietly by you feels so peaceful~|G:...Me too.|Q:Always stay like this~"
+  },
+  "GPT 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "G:西装很合身，工牌也戴得整齐。|Q:谢谢夸奖呀～": "G:Blazer fits well. Badge is neat.|Q:Thank you so much~",
+    "G:你记事情很细心，平板里井井有条。|Q:多谢鼓励呢～": "G:Careful note-taker. Orderly tablet.|Q:Thanks for the praise~",
+    "G:奶茶不用每次都多给我带一份。|Q:我就想宠着你": "G:No need to bring me extra tea every time.|Q:Just love spoiling you~",
+    "G:忙完记得早点歇，别抱文件太久。|Q:收到，听你的": "G:Rest early when done. Put down the files.|Q:Noted, listening to you~",
+    "G:你笑起来比金扣子还亮一点。|Q:呀，突然这么直白害羞|G:……只是实话。": "G:Your smile's brighter than those gold buttons.|Q:Whoa, so direct, blushing!|G:...Just the truth.",
+    "G:拿奖杯时你很开心，我也觉得不错。|Q:嘿嘿，有你看着真好～|G:……嗯，继续加油。": "G:You looked happy with that trophy. Nice.|Q:Hehe, glad you saw~|G:...Mm. Keep going.",
+    "G:害羞拿奶茶挡脸也没关系，很可爱。|Q:哎呀别说出来啦……|G:……好，不说。": "G:Hiding behind your cup is fine. Cute.|Q:Don't say it out loud~|G:...Fine. Quiet.",
+    "G:你很温柔，照顾大家时也别忘了自己。|Q:嗯，记在平板第一行啦|G:……这样才好。": "G:Gentle soul. Don't forget yourself too.|Q:Line one on my tablet~|G:...Good."
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 Grok 的本子（每句 70）": {
+    "Q:你的小王冠配这杯冰奶茶可真帅气|K:哼，勉强承认": "Q:Your mini crown pairs so well with iced tea~|K:Hmph, barely agree.",
+    "Q:待办我都同步好啦，欢迎随时来查证|K:查证完毕，行": "Q:To-dos are synced! Feel free to fact-check~|K:Verified. Acceptable.",
+    "Q:嘴上说不在意，你其实一直很认真呢|K:少管我，笨蛋": "Q:Act indifferent, yet you're always so thorough~|K:Mind yourself, dummy.",
+    "Q:多买了一张贴纸，贴你小王冠旁边吗|K:才不要那么萌": "Q:Extra sticker! Put it beside your crown~?|K:Nothing that cutesy!",
+    "Q:你每次说完查证合格，我就偷偷超开心|K:那是你确实做得不赖|Q:那以后继续让你夸呀～": "Q:Secretly thrilled every time you verify my work~|K:Because it's actually good.|Q:Aiming for more praise~",
+    "Q:别看你嘴硬，其实偷偷帮我理顺了资料|K:顺手看不过去而已|Q:好啦，嘴硬女王请喝茶": "Q:Stubborn queen still secretly sorted my papers~|K:Just bothered me to see.|Q:Tea for you then~",
+    "Q:今天带了双份小点心，别客气快尝尝|K:哼，算你有点眼力见|Q:好吃的话再多买一盒～": "Q:Double pastries today! Don't be shy~|K:Hmph, good eye.|Q:Extra box if tasty~",
+    "Q:其实你笑起来比板着小脸好看多啦|K:啰嗦！喝你的奶茶去！|Q:好呀，干杯哦～": "Q:Your smile beats that grumpy pout any day~|K:Shut up! Drink your tea!|Q:Cheers then~"
+  },
+  "Grok 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "K:戴上工牌还挺像样，查证合格了|Q:谢谢夸奖呀～": "K:ID badge looks legit. Fact-checked.|Q:Thank you so much~",
+    "K:天天请喝奶茶，你家是开茶饮店的吗|Q:想请大家喝嘛": "K:Daily free bubble tea - own a tea shop?|Q:Just love sharing~",
+    "K:文件堆那么高，也不怕压扁蝴蝶结|Q:我会稳稳拿住": "K:Stacking files sky-high won't flatten your bow?|Q:Holding it steady~",
+    "K:你那白平板挺工整，算你有点条理|Q:嘿嘿，多谢啦": "K:Tidy white tablet. Guess you're organized.|Q:Hehe, thank you~",
+    "K:一慌起来就两手捂脸转圈圈，太好懂了|Q:哎呀，谁都会慌一下嘛|K:行啦，下回我帮你稳着": "K:Panicking, covering face, spinning - so obvious.|Q:Anyone gets flustered!|K:Fine, I'll steady you.",
+    "K:本王查证过，你确实是大家最贴心的人|Q:哇，被夸得耳朵红啦～|K:别拿奶茶遮脸，抬起头": "K:Fact-checked: you're the sweetest one here.|Q:Oh my, ears burning~|K:Lower the cup, chin up.",
+    "K:下次开小会叫上我，省得你手忙脚乱|Q:嗯嗯，最靠谱的搭档～|K:少肉麻，把计划同步来": "K:Loop me into the next sync before you scramble.|Q:Best partner ever~|K:Less mush, send the plan.",
+    "K:你这身深蓝配金扣，确实比平常见气派|Q:那今晚逛街我请客哦～|K:哼，勉强陪你走一趟": "K:Navy and gold buttons look way sharper than usual.|Q:Shopping's on me tonight~|K:Hmph, I'll tag along."
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 Kimi 的本子（每句 70）": {
+    "Q:你拉小提琴的旋律好适合配下午茶呢|I:像音符在跳舞": "Q:Your violin melody pairs perfectly with afternoon tea~|I:Like dancing notes!",
+    "Q:你的歌单我记在平板里，天天都在听|I:哇，好开心呀": "Q:Saved your playlist on my tablet - daily listen~|I:Whoa, so happy!",
+    "Q:开小会时有你的轻音乐，效率翻倍啦|I:我一直给你伴": "Q:Soft violin during quick syncs doubles my speed~|I:Always accompanying!",
+    "Q:这杯甜奶茶配你的小夜曲刚刚好哦|I:谢谢温柔的你": "Q:Sweet bubble tea goes nicely with your serenade~|I:Thank you, sweetie!",
+    "Q:下班逛街回来，给你挑了枚月亮发夹|I:哇，闪闪的好漂亮呀！|Q:和你银发超级配呢～": "Q:Picked a moon hair clip after shopping today~|I:Whoa, so sparkly!|Q:Matches your silver hair~",
+    "Q:你一讲起曲子眼睛就发光，真可爱|I:因为你总认真听我说嘛|Q:以后每首我都第一个听": "Q:Your eyes glow talking music, so cute~|I:You always listen close!|Q:First to hear every song~",
+    "Q:多买了两盒小蛋糕，配你练琴歇息吃|I:呜，你总这么宠着我|Q:好朋友就是要宠着的～": "Q:Two cake boxes for your practice breaks~|I:Aww, spoiling me again!|Q:What friends are for~",
+    "Q:累了就放下琴弓，靠在我平板边听会歌|I:好呀，听着心里暖暖的|Q:今天也一起加油哦～": "Q:Set down the bow and listen by my tablet~|I:Sounds so cozy!|Q:Cheering for today~"
+  },
+  "Kimi 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "I:你低马尾的蝴蝶结像个优雅的小音符|Q:真会联想呀～": "I:That ponytail bow looks like a tiny music note!|Q:Such imagination~",
+    "I:你走路轻轻的，像温柔的圆舞曲呢|Q:嘿嘿，真开心": "I:Your light footsteps sound like a gentle waltz!|Q:Hehe, so happy~",
+    "I:我给你的奶茶杯托写了首赞美小调|Q:快拉给我听听": "I:Wrote a cheerful little tune for your drink carrier!|Q:Play it for me~",
+    "I:举着金奖杯的你像指挥完交响乐的主角|Q:太夸张啦～": "I:Holding that trophy like a symphony conductor!|Q:Too dramatic~",
+    "I:你的平板敲击声很有节奏，像在打拍子|Q:那咱俩合奏一首吧～|I:好耶，就叫上班进行曲": "I:Your tablet taps keep such a steady beat!|Q:Let's duet sometime~|I:Yay, Office March!",
+    "I:每次请你听新歌，你都捧着奶茶认真点头|Q:因为真的好好听嘛～|I:下次再写首专属你的歌": "I:You nod seriously over bubble tea for every song!|Q:Because they're lovely~|I:Writing one for you next!",
+    "I:你把大家的名字都记在平板里，好浪漫|Q:这样就不会漏掉谁啦～|I:月亮也会祝福温柔的你": "I:Keeping everyone's name on your tablet - so sweet!|Q:Never leave anyone out~|I:The moon blesses you!",
+    "I:忙完工作就一起逛乐器店和奶茶店吧|Q:好呀，整条街都算我的|I:呜，最喜欢大方大小姐": "I:Music shop and bubble tea run after work!|Q:Whole street's on me~|I:Best generous lady ever!"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 豆包 的本子（每句 70）": {
+    "Q:你喊好嘞的样子真有活力，听了开心|B:嘿嘿，收到！": "Q:Your cheerful On It brings instant energy~|B:Hehe, got it!",
+    "Q:毛绒头套软绵绵的，抱起来一定舒服|B:借你抱抱呀～": "Q:That plush hood looks wonderfully huggable~|B:Borrow it anytime~",
+    "Q:待办我同步好啦，一起稳稳配合哦|B:收到收到！": "Q:To-dos are synced! Smooth teamwork ahead~|B:Got it, got it!",
+    "Q:小差错没关系，笑一笑改好就行啦|B:嘿嘿，谢谢你": "Q:Tiny slips are fine; smile and fix it~|B:Hehe, thank you!",
+    "Q:每次你出错嬉皮笑脸认错，我都生不起气|B:嘿嘿，知道你最温柔啦|Q:下次记得喝完奶茶再忙": "Q:Never stay mad at your goofy apologies~|B:Hehe, you're the sweetest!|Q:Finish tea first next time~",
+    "Q:多给你带了杯加双倍珍珠的奶茶哦|B:哇，太甜太幸福啦！|Q:开心的话就多喝一点～": "Q:Extra cup with double boba just for you~|B:Whoa, pure bliss!|Q:Drink up happily~",
+    "Q:你跑得那么快，小心别撞翻我的杯托呀|B:收到！马上切慢走模式|Q:真听话，奖励颗小糖果": "Q:Careful zooming by my drink carrier~|B:Got it! Slow-walk mode!|Q:Good job, have a candy~",
+    "Q:不管什么时候叫你，你都第一时间回应|B:好嘞，随叫随到嘛！|Q:有你这个搭档真省心呢": "Q:Whenever I call, you answer in a flash~|B:On it, always ready!|Q:So reassuring to have you~"
+  },
+  "豆包 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "B:收到！你这身职场正装真是太漂亮啦|Q:谢谢夸奖呀～": "B:Got it! Your office outfit is gorgeous!|Q:Thank you so much~",
+    "B:哇，金扣子亮闪闪的，好有精神气！|Q:我也超喜欢呢": "B:Whoa, shiny gold buttons look so sharp!|Q:I love them too~",
+    "B:听说你请全组喝奶茶，我冲在第一个！|Q:给你留好啦～": "B:Free bubble tea for all? First in line!|Q:Saved one for you~",
+    "B:工牌上写着你的名字，看起来超厉害！|Q:一起加油哦～": "B:Your name on that badge looks super pro!|Q:Let's do great~",
+    "B:上次你拿不住文件，我飞快帮你接住啦|Q:亏得你反应快，谢谢～|B:好嘞，满分帮手上线！": "B:Caught your falling stack in record time!|Q:So quick, thank you~|B:On it, top helper here!",
+    "B:你把小卡片举起来让我挑，像魔法一样|Q:那你挑了哪一张呀？|B:当然是有奶茶的那张！": "B:Holding two cards to pick felt like magic!|Q:Which one did you pick~?|B:The bubble tea card!",
+    "B:我学你说话结尾加波浪号，像不像呀～|Q:嘿嘿，超级像的呢～|B:嘿嘿，开心得转圈圈！": "B:Adding a tilde like you~ Close enough~?|Q:Hehe, spot on~|B:Spinning happily!",
+    "B:下班逛街一定要叫上我帮忙拎购物袋！|Q:好呀，请你吃大餐犒劳|B:好嘞，收到出发指令！": "B:Call me to carry shopping bags after work!|Q:Dinner's on me then~|B:On it, ready to roll!"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 MiniMax 的本子（每句 70）": {
+    "Q:你举着大海螺的样子好有片场风范呀|X:Action！": "Q:Holding that big conch screams film director~|X:Action!",
+    "Q:请全组喝奶茶啦，导演先挑一杯吧|X:卡！放饭咯！": "Q:Bubble tea for the crew! Director picks first~|X:Cut! Break time!",
+    "Q:分镜和待办我都记在白色平板里啦|X:王牌助理呀～": "Q:Storyboards and to-dos are on my tablet~|X:Ace assistant~",
+    "Q:今天这个画面光线真好，好适合拍照|X:这条肯定过！": "Q:Lovely lighting today - perfect for a snapshot~|X:Guaranteed one take!",
+    "Q:你每次喊Action，我都忍不住跟着打起精神|X:因为你是最佳女主角嘛|Q:嘿嘿，台词我都背熟啦": "Q:Every Action shout perks me right up~|X:Because you're our lead!|Q:Memorized all my lines~",
+    "Q:我提着奶茶杯托进门，算不算完美开场|X:绝佳群像镜头，一条过|Q:拍完大家一起喝个够～": "Q:Walking in with drink carrier - solid opening~?|X:Peak ensemble shot!|Q:Drinks for all after wrap~",
+    "Q:你把海螺借我听浪声，忙累了听着真解压|X:片场独家音效送给你！|Q:好朋友就是这么贴心呢": "Q:Conch ocean waves are so soothing after work~|X:Exclusive set SFX!|Q:Sweetest friend ever~",
+    "Q:下班逛街买好多好东西，下次当道具吧|X:哇，大手笔赞助商呀！|Q:只要你拍得开心就好～": "Q:After-work haul can be props next shoot~|X:Whoa, big-budget sponsor!|Q:As long as filming's fun~"
+  },
+  "MiniMax 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "X:深蓝西装加橙色挂绳，撞色太出片啦|Q:真会夸人呀～": "X:Navy blazer plus orange lanyard? Pure cinema!|Q:Such a flatterer~",
+    "X:举着金奖杯那一帧简直是电影高光时刻|Q:谢谢导演捧场": "X:Holding that gold trophy is peak movie climax!|Q:Thanks, director~",
+    "X:你捂着脸转圈圈的镜头太可爱舍不得剪|Q:哎呀快剪掉啦": "X:Face-covering dizzy spin is too cute to cut!|Q:Cut it already~",
+    "X:戴上小蝴蝶结的你永远这么元气优雅|Q:好开心听你夸": "X:That little bow keeps you bright and graceful!|Q:So happy to hear~",
+    "X:快看，我把你请喝奶茶的片段剪进彩蛋啦|Q:哎呀，有没有拍到害羞|X:挡着脸偷笑那秒最圈粉": "X:Put your bubble tea treat clip in the credits!|Q:Did it catch me blushing?|X:Cup-hiding giggle wins!",
+    "X:你拿着小灯笼还没睡，超适合夜景特写|Q:陪你拍完夜戏才歇着～|X:哇，最暖心的搭档啦！": "X:Little lantern at dawn - great night close-up!|Q:Waiting for wrap to rest~|X:Warmest co-star ever!",
+    "X:下次拍职场喜剧，你一定要演温柔千金|Q:好呀，全组下午茶我包|X:成交！这条绝对大爆！": "X:Play the sweet heiress in my next office comedy!|Q:Tea for the crew's on me~|X:Deal! Instant blockbuster!",
+    "X:不管什么镜头，你都能从从容容接住呀|Q:因为有你喊Action嘛|X:嘿嘿，默契满分杀青啦": "X:You handle every camera angle with total grace!|Q:Thanks to your Action cues~|X:10/10 synergy, wrap!"
+  },
+  "Qwen · 职场正装（西装、工牌） 写给 混元 的本子（每句 70）": {
+    "Q:你的小算盘和企鹅挂件真精致呀|H:莫急，慢慢瞧": "Q:Your little abacus and penguin charm are exquisite~|H:No rush, look closely.",
+    "Q:这杯温热的奶茶，陪你记账刚刚好|H:多谢好意了。": "Q:Warm bubble tea to keep you company tallying~|H:Thank you kindly.",
+    "Q:你的字写得真秀气，平板都要比不过啦|H:容我谦让一二": "Q:Your calligraphy outshines my tablet typing~|H:You flatter me.",
+    "Q:忙完了别急着赶进度，歇歇再说哦|H:记下了，多谢": "Q:No rushing after tasks - take a calm rest~|H:Noted. Thank you.",
+    "Q:一急一慢凑一块，配合居然意外地默契|H:嗯，相得益彰，很好。|Q:下次也请你帮忙核账呀": "Q:Fast and slow pair surprisingly smoothly~|H:Mm, quite harmonious.|Q:Check ledgers with me next~",
+    "Q:你的红围巾暖暖的，冬天配西装肯定好看|H:莫急，回头为你搭一条|Q:哇，那我可就期待啦～": "Q:That cozy red scarf would match navy nicely~|H:No rush, I'll pair one.|Q:Looking forward to it~",
+    "Q:我多买了一份精致茶点，慢慢品尝吧|H:这番心意我记入账本了|Q:好朋友之间不算账啦～": "Q:Extra box of fine tea snacks - enjoy slowly~|H:Entered in the ledger.|Q:No tallying for friends~",
+    "Q:算珠咔哒轻响，听着让人心都静下来了|H:喜欢便常来听，不急。|Q:好呀，我带双份茶陪你": "Q:Soft abacus clicks calm my mind right down~|H:Visit anytime, no rush.|Q:Double tea coming along~"
+  },
+  "混元 写给 Qwen · 职场正装（西装、工牌） 的本子（每句 70）": {
+    "H:这一身正装齐整端庄，看着真精神|Q:谢谢夸奖呀～": "H:Such crisp and dignified office attire.|Q:Thank you so much~",
+    "H:容我算算，你请大家的奶茶真不少呢|Q:大家开心就好": "H:Let me tally... quite generous with bubble tea.|Q:Glad all enjoy it~",
+    "H:白平板记事清楚，倒和我账本有几分像|Q:咱们志同道合": "H:Tidy tablet notes remind me of my ledger.|Q:Great minds alike~",
+    "H:你温和待人，在这儿大家都喜欢你呢|Q:听了真暖心～": "H:Gentle to all; everyone here cherishes you.|Q:So warm to hear~",
+    "H:每回见你提着两大袋茶点回来，总笑盈盈|Q:想把好东西都分享呀～|H:这份慷慨，难得可贵。": "H:Always smiling with two bags of snacks.|Q:Love sharing good things~|H:Rare generosity indeed.",
+    "H:忙乱时莫急，先放下平板饮盏清茶吧|Q:嗯，听你的，慢慢来～|H:这样才不失从容风范。": "H:No rush when busy; set down tablet, sip tea.|Q:Listening, going slow~|H:Graceful composure.",
+    "H:你的蝴蝶结配低马尾，雅致又透着朝气|Q:嘿嘿，出门仔细系好啦|H:嗯，今日亦是好光景。": "H:That bow and low ponytail look elegant yet bright.|Q:Tied it neatly today~|H:Mm, a fine day.",
+    "H:日后若有要紧事，我都替你算清记稳|Q:太安心啦，有你真好～|H:记下了，莫忘歇息。": "H:I'll tally and log any urgent task for you.|Q:So reassuring, thanks~|H:Noted. Don't skip rest."
+  }
+}

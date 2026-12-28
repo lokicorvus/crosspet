@@ -1,0 +1,212 @@
+{
+ "about": "混元 · 表情调整。第一张是当前动作，第二张为 V2 定稿。只改变神情。",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "writing",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-常用动作/成品/hunyuan__writing__v2.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "searching",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-常用动作/成品/hunyuan__searching__v3.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "drawing",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-常用动作/成品/hunyuan__drawing__v1.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "asking",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-常用动作/成品/hunyuan__asking__v1.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "update",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-日常与情绪/成品/hunyuan__update__v1.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "roll_call",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-日常与情绪/成品/hunyuan__roll_call__v1.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_morning",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-时段与节日/成品/hunyuan__greet_morning__v1.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_lantern",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-时段与节日/成品/hunyuan__fest_lantern__v2.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_halloween",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-时段与节日/成品/hunyuan__fest_halloween__v1.png",
+     "role": "已画好的动作原图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "V2 定稿画风"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

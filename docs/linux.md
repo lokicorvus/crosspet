@@ -129,7 +129,11 @@ layerrule = no_anim on, match:namespace crosspet-notebook
 - **让开（临时点击穿透）**：鼠标停在她身上时按住 **Ctrl** 或 **Alt**，她会变半透明并让鼠标穿透到后面的窗口。在无法读取全局鼠标位置的 Wayland 环境中，穿透后可能收不到松键通知，约 2.5 秒后自动恢复。
 - **右键**：打开菜单（包含「卡册」，有可领卡包时显示「卡册 ●」；按住 **Shift** 再右键可打开「开发者控制台」和「卡册（测试模式）」）
 - **托盘图标**：支持 Waybar Tray / StatusNotifierItem，可呼出桌宠或打开完整菜单
-- **卡册与弹包下载**：弹包支持 HTTP `Range` 断点续传与 SHA-256 校验，装入数据目录 `cards/<弹>/`；打开卡册时桌宠临时置顶避免被遮挡。Linux 版随源码 / 压缩包自带 `characters/`，皮肤无需按需下载。
+- **卡册与弹包下载**：弹包支持 HTTP `Range` 断点续传与 SHA-256 校验，装入数据目录 `cards/<弹>/`；打开卡册时桌宠临时置顶避免被遮挡。卡册大图支持缩放、拖动、纯净看图和左右切卡；社区创作投稿页选完图后会把焦点交回网页，按 `Esc` 可直接关闭投稿框。Linux 版随源码 / 压缩包自带 `characters/`，皮肤无需按需下载。
+- **本地插件与节日集合（1.4.5+）**：支持设置 → 通用 → 本地插件（`plugins/` 放 `plugin.js`，启用状态与数据备份在 `plugins-state.json`，`./update.sh` 更新时完整保留）、声明式插件面板和右键「插件」分组子菜单（`menuGroup`）。节日当天右键「集合！」会切换为节日按钮并同步刷新托盘菜单；皮肤未画节日装时自动借用原版节日立绘。
+- **贴边互动与 Gemini 额度缓存（1.4.6+）**：贴边时支持摸头、戳一下走出来演动作并冒气泡与小道具（主桌宠与多桌宠同伴均可），可在设置中开关「贴边时允许互动与气泡」。Gemini 额度会缓存至 `agy-quota-last.json` 供重启后先显示，Antigravity 启动时 30 秒内仅重试 hub 快速拉取。已在 **Arch Linux Hyprland**、**Kubuntu 26.04.1 LTS（KDE Plasma / KWin Wayland，含官方 WorkBuddy 5.11.8 `.deb`）** 及 **Arch Linux 虚拟机（XFCE、Openbox、labwc、KWin Wayland）** 完成 1.4.6 端到端实测。
+- **存档导出 / 导入**：设置 → 通用 → 高级支持把小本子、卡册、好感度、改名和换装导出/导入为三端通用 JSON 文件；导入前自动备份至 `backups/`，支持断电续做与失败回滚。
+- **外壳代码结构**：`app/linux/app.py` 已按功能拆分为 `app/linux/app_*.py`（`app_characters.py`、`app_cards.py`、`app_companions.py`、`app_dock.py`、`app_feedback.py`、`app_integrations.py`、`app_layer.py`、`app_menu.py`、`app_notebook.py`、`app_quota.py`、`app_save.py`、`app_settings.py`、`app_state.py`、`app_click.py`、`app_helpers.py`），与 macOS `App+*.swift` 和 Windows `Pet.*.cs` 一一对应。
 - **提示音与抽卡音效**：使用系统 `pw-play` / `paplay` / `aplay` 播放，优先级为「等你选择 > 任务完成 > 抽卡音效」；设置 → 通用 → 声音中可开关与试听。
 - **自动收起与 Hermes 兜底角色**：支持「所有 AI 关闭后自动收起」（`followAgentVisibility`，手动隐藏优先级更高）与「Hermes 认不出模型时」（写入 `hermes-fallback.json`）。
 
@@ -139,6 +143,8 @@ layerrule = no_anim on, match:namespace crosspet-notebook
 |---|---|
 | 配置、日志、自定义角色 | `~/.local/share/crosspet/`（可通过 `CROSSPET_DATA_DIR` 或 `XDG_DATA_HOME` 修改） |
 | 卡册存档 / 弹包 | `~/.local/share/crosspet/cards.json`、`~/.local/share/crosspet/cards/<弹>/` |
+| 本地插件与状态备份 | `~/.local/share/crosspet/plugins/`、`~/.local/share/crosspet/plugins-state.json` |
+| 存档导入前自动备份 | `~/.local/share/crosspet/backups/` |
 | Hermes 未识别模型兜底角色 | `~/.local/share/crosspet/hermes-fallback.json` |
 | 程序映射表（窗口 class → 角色） | `~/.local/share/crosspet/linux-apps.json` |
 | 运行日志 | `~/.local/share/crosspet/linux.log` |

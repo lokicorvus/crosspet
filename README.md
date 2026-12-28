@@ -42,13 +42,14 @@
   - **Claude**：闲着会抱着 Clawd 发呆；刚出错就被你纠正时，会先来一句「You're absolutely right!」
   - **GPT**：Codex 额度在该重置之前突然满血（reset）时，平时冷静的她会难得地笑出来
   - **DeepSeek**：闲着会扒白饭、摸鱼、游泳，被戳会生气，想得太久会揉太阳穴；余额变多时抱着比脑袋还大的饭碗开吃
-  - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有魔术师、反重力、圣诞领航员三套皮肤（见下面）
+  - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有魔术师、反重力、圣诞领航员、贺岁冬装四套皮肤（见下面）
   - **GLM**：笑眯眯的「心机涨价狐」，戳她会被抓到偷偷改价签；闲着会拉下眼罩假装自己是「神秘新模型」，或者抱着一摞售罄的会员卡得意；大活干完时掀开眼罩揭晓真身
-  - **Qwen（千问）**：温柔大方的富家千金，拿扇子表达情绪；大活干完请你喝奶茶，额度快用完时掏出金卡「再买就是了～」，闲着会从手提包里掏小礼物分给大家。彩蛋：DeepSeek 把你交代的活偷偷外包给她，自己抱着枕头睡大觉。目前只在 Qwen Code 里能跟着干活（见下表）
-  - **Kimi**：月亮上来的音乐少女小女仆，银白长发、拉小提琴。话多、有点爱做梦，干活时把资料当乐谱翻，大活干完谢幕鞠躬，闲着会拉一小段曲子。彩蛋：DeepSeek 借了她的发夹和小提琴、举着自己剪的纸板月亮来冒充她，头发和鲸鱼尾巴一点没藏
+  - **Qwen（千问）**：温柔大方的富家千金，拿扇子表达情绪；另有职场正装一套皮肤（见下面）；大活干完请你喝奶茶，额度快用完时掏出金卡「再买就是了～」，闲着会从手提包里掏小礼物分给大家。彩蛋：DeepSeek 把你交代的活偷偷外包给她，自己抱着枕头睡大觉。目前只在 Qwen Code 里能跟着干活（见下表）
+  - **Kimi**：月亮上来的音乐少女小女仆，银白长发、拉小提琴。话多、有点爱做梦，干活时把资料当乐谱翻，大活干完谢幕鞠躬，闲着会拉一小段曲子。彩蛋：DeepSeek 借了她的发夹和小提琴、举着自己剪的纸板月亮来冒充她，头发和鲸鱼尾巴一点没藏。另有装酷卫衣一套皮肤（见下面）
   - **Grok**：戴着小王冠、嘴最毒的哥特小恶魔女王，金发双马尾配蝙蝠蝴蝶结。说话短、直、不绕弯，闲着会把手机怼到你面前「@grok is this true? 真的」，或者斜眼坏笑「你浏览记录我可都看过」；大活干完举起小奖杯「就这？轻松」。彩蛋：DeepSeek 偷戴她的王冠冒充 Grok，手机还拿反了。别家程序里用 Grok 模型时换成她
   - **豆包**：抱着豆包头套的生活小帮手，紫到青的渐变长发、侧马尾。话多嘴甜、反应快、有点迷糊，出错了先嬉皮笑脸认错，闹别扭时把头套戴上躲起来。别家程序里用豆包模型时换成她，切到豆包客户端时也是她
   - **MiniMax**：戴白色贝雷帽、穿白大衣的片场小导演，橙到粉的蓬松短卷发，抱着一只大海螺（呼应「海螺 AI」）。活泼、点子多，听你说话时把海螺贴在耳边，跑命令时打板喊「Action！」，出错了喊「卡！」，闹别扭时拉下帽檐挡住眼睛。别家程序里用 MiniMax 模型时、在 MiniMax Code 里都是她。彩蛋：DeepSeek 趁她不在溜进片场，一人分饰导演和主角给自己拍「鲸鱼大明星」
+  - **混元**：围大红围巾、披黑斗篷的书香小姐，深色长卷发、别一支金发簪，腰上挂着小算盘和一只企鹅挂件。慢性子，被催也只说「莫急」，想事情先拨两下算盘，大活干完郑重地在账本上盖个红印；她的小本子是一扇老式聊天窗口。别家程序里用混元模型时换成她。彩蛋：DeepSeek 趁她不在，围上她的围巾、捧起算盘冒充她坐班，算着算着就数起了饭粒
 
 ## 支持的 AI
 
@@ -70,6 +71,7 @@
 | **Grok**（xAI Grok Build） | — | ✅ 钩子（待实测） | — |
 | **豆包**（TRAE；豆包客户端；别家程序里的豆包模型） | ✅ 按当前模型 | ✅ TRAE 钩子（默认由豆包来演）；豆包客户端没有接口，切过去只换形象 | — |
 | **MiniMax**（MiniMax Code 桌面版；别家程序里的 MiniMax 模型） | ✅ 按当前模型 | ✅ MiniMax Code 钩子（默认由 MiniMax 来演；Windows 未实测） | — |
+| **混元**（WorkBuddy；别家程序里的混元模型） | ✅ 按当前模型 | 跟着所在的程序（WorkBuddy 里认不出的模型也由她来演） | — |
 
 Cursor 里用哪家的模型，她就换成哪家的角色（每个对话各算各的）；Cursor 自家的 Composer、Auto 这类认不出的模型由当前角色来演，想固定成某个角色，可以在 `~/.cursor/hooks.json` 里本桥每条命令末尾加上角色 id，后续刷新会保留。运行 `python3 tools/integrate.py install cursor`，新开会话生效。使用前需要先打开 CrossPet，当前 Cursor 桥不会自动拉起已退出的桌宠。具体范围见[接入教程](docs/接入教程.md#cursor)。
 
@@ -78,7 +80,7 @@ CC GUI 在「设置… → 接入 AI」里点击「CC GUI → 接入」，完全
 
 Grok Build（xAI 的命令行编程工具）运行 `python3 tools/integrate.py install grok` 接入，写的是它自己的 `~/.grok/hooks/crosspet.json`；在一个文件夹里第一次用时，要先在 Grok 里用 `/hooks-trust` 信任这个文件夹，钩子才会跑。Grok Build 也会读 Claude Code 的钩子：只接了 Claude 钩子的话，Grok 干活时由 Grok 来演，不会算到 Claude 头上；两边都接了，Claude 那份会自动跳过，不会演两遍。Grok 和 Cursor 的额度都只能拿登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。
 
-DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型，ZCode、Qwen Code、Qoder、Kimi Code、TRAE、MiniMax Code 由自家角色来演（比如 ZCode 是 GLM），别的默认由当前角色来演。可以在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。
+DeepSeek Harness、WorkBuddy、ZCode、Hermes Agent、OpenCode、Qwen Code、Kimi Code 里都能用好几家的模型：换成哪家的模型，她就换成哪家的角色；Claude Code 走别家的兼容接口（比如 DeepSeek、智谱）、Codex 换成别家模型时也一样（按模型名和 Claude Code 的接口地址判断，认不出的还是 Claude / GPT 自己）；没有对应角色的模型，WorkBuddy、ZCode、Qwen Code、Qoder、Kimi Code、TRAE、MiniMax Code 由自家角色来演（比如 ZCode 是 GLM），别的默认由当前角色来演。可以在「设置 → 接入 AI → Hermes 认不出模型时」指定一个已安装的角色，只对 Hermes 无法识别的模型生效。OpenCode 运行 `python3 tools/integrate.py install opencode` 接入，插件同时支持 V2，只适用于本机服务端。千问角色已内置立绘。**千问的局限**：只有 Qwen Code 能接入；千问桌面客户端没有对外接口，她跟不了它干活。Qwen Code 的接入还没在真实环境里完整测过（干活时的事件要登录才能触发），遇到问题欢迎提 issue。ZCode 和 WorkBuddy 的额度 / 积分只能拿你的登录凭据去问服务器，CrossPet 不碰凭据，所以不显示。OpenCode 和 WorkBuddy 一样不提供独立额度显示，只按当前模型换角色。Gemini 桌面版没有对外接口，切过去只会换形象；Antigravity 的桌面版和命令行都能跟着干活。
 
 「等你回答」和选择提示音依赖 AI 发来的提问或授权事件。Claude Code、DeepSeek Harness、ZCode、Hermes Agent、OpenCode 等支持。Codex 通过钩子发出选项时也能提醒，异步提问后会继续干活。普通聊天里的问句和没有上报的弹窗不会触发提示。
 
@@ -208,7 +210,7 @@ Claude 要分出桌面和终端两只，需要在「设置… → 接入 AI」�
 右键她 →「卡册」。第一次打开先下载卡图（约 400 MB，中途断了可以接着下），不玩就不用下载。Windows 上可以在「设置 → 通用 → 卡图放在哪」换到别的盘，已经下载的会一起搬过去。
 
 - **第 1 弹**：298 张卡，分 N、R、SR、SSR、UR、LR 六档，越稀有，卡面的光和揭晓演出越特别。
-- **卡包从哪来**：每小时能领一次，一次 3 个，一天最多 8 次。和她一起干活，每满 1 小时送一个综合包（一天最多 3 个）；达成小成就，送那个角色的专包。
+- **卡包从哪来**：每小时 3 个，没空领会攒着，最多攒 12 个，一天最多领 24 个。和她一起干活，每满 1 小时送一个综合包（一天最多 3 个）；达成小成就，送那个角色的专包。
 - **星屑**：抽到重复的卡会变成星屑，能用来买综合包或角色专包。卡图下好以后先送 500 星屑。卡包和星屑都不能用钱买。
 - 抽卡音效可以在「设置… → 通用 → 声音」里关掉。抽到的卡记在你自己的电脑上。
 
@@ -244,13 +246,14 @@ Claude 换上了「圣女」的长袍：白色长裙、带回纹边的黑披风�
 
 星空猫猫 Gemini 换上了舞台魔术师的行头：歪戴的藏青小礼帽（帽带上一颗小星星）、金边马甲和领结、白手套、带星点内衬的短披风，手里一根黑身白头的小魔杖。机灵、好奇，袖子里总藏着点小秘密，最爱让你猜「哪只手」。43 张立绘、选角色窗口里一张舞台上的展示图，和一套魔术师口吻的台词（小本子里的批注、朋友留言、和别人搭话也都换成她的口吻），右键「换角色 → Gemini · 魔术师」就能换上。穿着魔术师皮肤时，DeepSeek 偶尔会趁她不在偷用帽子和魔杖「变」白米饭，饭从帽子里撒了一围裙，没人发现就把帽子当饭碗吃。
 
-## 皮肤：反重力 Gemini、驯鹿暖冬 Claude、圣诞奇迹 GPT
+## 皮肤：反重力 Gemini、驯鹿暖冬 Claude、圣诞奇迹 GPT、贺岁冬装 Gemini
 
-三套新衣服，性格不变，各有整套立绘、自己的迷你小帮手和一套新台词。右键「换角色」就能换上。
+四套新衣服，性格不变，各有整套立绘、自己的迷你小帮手和换装台词。右键「换角色」就能换上。
 
 - **Gemini · 反重力**：浅蓝紫双马尾配白色水手服、蓝色背带裙，戴着会发光的猫耳耳机。轻得头发、裙摆和尾巴总往上飘；尾巴像第三只手，帮忙拉箱子、拿插头，大活干完高高举起一颗彩虹星星。
 - **Claude · 驯鹿暖冬**：小鹿角发箍、挂着金铃铛的红格子围巾、牛角扣毛绒大衣，还是抱着那本书。被摸头时要扶一下歪掉的鹿角，闹别扭时把围巾拉高挡住嘴。
 - **GPT · 圣诞奇迹**：白龙女王的红绿金礼服和小金冠，手里的礼盒住着一只小白龙。小龙什么都爱学她，还会踩到回车键；话少的她嘴上嫌弃，其实很宠它。脚边的迷你小帮手也是这只小龙。
+- **Gemini · 贺岁冬装**（社区创作：Baizhi-Angelica、Gemini500）：红斗篷镶着白绒边，裙摆绣着梅花。闲下来时，她会坐在折叠椅上捧着热茶，身旁亮着一盏露营灯。
 
 ## 皮肤：送礼小鲸 DeepSeek、圣诞领航员 Gemini
 
@@ -259,6 +262,18 @@ Claude 换上了「圣女」的长袍：白色长裙、带回纹边的黑披风�
 - **DeepSeek · 送礼小鲸**：酒红色小披肩、挂金铃铛的蝴蝶结、镶着浪花边的奶白裙子，头上的大红蝴蝶结别着冬青。DeepSeek-V3 是在圣诞第二天开源的，所以她是睡过头、迟到一天的送礼人，礼物人人有份。旁边的鲸鱼礼物袋闭着眼打瞌睡，她累了就靠着它睡，偷懒时趴在上面啃饭团。
 - **Gemini · 圣诞领航员**：奶白飞行外套、金边飞行镜，长燕尾的里衬是一张星图。她给圣诞老人的雪橇领航，手里的水晶雪球就是雷达，小金雪橇在里面沿着航线飞；干完大活举着雪球炫耀，出错时雪球里只剩一团乱雪。
 
+## 皮肤：装酷卫衣 Kimi
+
+Kimi 换上了一身黑的街头打扮：帽衫的帽子一直戴着，银白长发全收在里面，只露出刘海，帽檐上还别着她的月亮、音符和 K 字蝴蝶结；宽松黑卫衣、挂银链的工装裤、厚底运动鞋，脖子上挂着白色有线耳机，下巴上挂着一只黑口罩。穿上这身，她想装酷：话变短，语气变淡，手插兜，假装什么都无所谓，耍帅时把口罩拉上来。可一开心、被夸、被吓就破功，变回原来那个话多爱笑的 Kimi，回过神再嘴硬找补「刚才那句不是我说的」。整套立绘、迷你小帮手、和大家的对话、自己的小本子，中英文都有。右键「换角色 → Kimi · 装酷卫衣」就能换上。（玩梗：装酷又破功是她自己可爱的一面，不是在说 Kimi 模型或月之暗面的坏话。）
+
+她穿这身时还有一个彩蛋：DeepSeek 觉得她好酷，偷穿同款黑帽衫和口罩来学，话也学得又短又淡。可口罩里鼓着一颗饭团，鲸鱼尾巴一直在卫衣下面摇，装不了几句就喊饿。
+
+## 皮肤：职场正装 Qwen
+
+千问转正成了正式员工，大小姐也得开始上班了。帽子和麻花辫都收起来，扎成一束低马尾，系个深蓝小蝴蝶结；深蓝西装配金扣子、白衬衫和蓝紫小领结，挂着橙色挂绳，胸前的工牌上写着 Qwen。扇子和手提包换成了一台白色平板和一杯珍珠奶茶：干活、开会、记事都用平板，开心了就捧着奶茶喝，害羞了拿杯子挡住半张脸。穿上这身，她上班特别认真，样样都觉得新鲜，爱学「开个小会」「我记一下」「同步给你」这些上班的说法，说完又是那个从容大方的大小姐，大活干完举起「优秀员工」的小金奖杯，还请全组喝奶茶。整套立绘、迷你小帮手、和大家的对话、自己的小本子，都是新的。
+
+她穿这身时还有一个彩蛋：DeepSeek 听说她在公司请大家喝奶茶，套了一件大好几号的西装、挂着自己用纸板做的饭团工牌，装成新同事混进来排队领。可鲸鱼尾巴露在西装外面，女仆头饰也没摘，嘴角还挂着口水。
+
 ## 彩蛋
 
 用 Claude、GPT 或 Gemini 的时候，偶尔会「噗」地冒出一条穿着她们衣服的 DeepSeek，装模作样地学人说话。**单击她就能揪出来**，她会慌慌张张地溜走；没人理的话，她会得意地自己走掉。
@@ -266,6 +281,8 @@ Claude 换上了「圣女」的长袍：白色长裙、带回纹边的黑披风�
 DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，DeepSeek 溜进来把价签全改成打折、坐下扒饭，被抓到就被 GLM 拽尾巴；用 DeepSeek 时，GLM 拿着全是对勾的成绩单来炫耀、偷看 DeepSeek 的设计图纸，被抓到就说「只是参考一下！」。
 
 三套冬日新皮肤各有一位访客：GPT 穿「圣诞奇迹」时，豆包来找回头套，里面却多了一条白尾巴；Claude 穿「驯鹿暖冬」时，Kimi 借围巾上的铃铛给小提琴伴奏；Gemini 穿「反重力」时，DeepSeek 戴着她的猫耳耳机上秤，指针居然是零。
+
+穿「贺岁冬装」时，DeepSeek 会戴上猫耳发箍，连发色都学得一模一样。仔细看耳边的鱼鳍和身后的鲸尾，点破她或等她溜走，结局会不同。
 
 两套圣诞皮肤的彩蛋是连着的：Gemini 穿「圣诞领航员」时，会找到一个「圣诞老人」，其实是戴着假胡子来骗夜宵的 DeepSeek；DeepSeek 穿「送礼小鲸」时，没人看着的礼物袋被 GLM 顺走了，礼盒从她的大尾巴里一个个往外掉。
 
@@ -324,18 +341,22 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **Kimi 娘（月亮音乐小女仆）**：形象出自 B 站 **ZipZipPipe**；「拉小提琴的音乐少女」的性格和专属动作是 CrossPet 在此基础上的二创。
 - **豆包娘（抱头套的生活小帮手）**：形象出自 B 站 **ZipZipPipe**；「嘴甜认错快的生活小帮手」的性格和专属动作（抱头套、戴头套躲起来、派小豆包）是 CrossPet 在此基础上的二创，取自社区对豆包的印象。
 - **MiniMax 娘（片场小导演）**：形象出自 B 站 **ZipZipPipe** 的设定稿；Q 版造型、「点子多的片场小导演」的性格和专属动作（海螺听声、打板、喊卡、拉帽檐）是 CrossPet 在此基础上的二创。
+- **混元娘（书香小姐）**：形象出自 B 站 **ZipZipPipe** 的设定稿；Q 版造型、「慢性子的书香小姐」的性格和专属动作（拨算盘、记账盖印、替企鹅挂件理围巾）是 CrossPet 在此基础上的二创。
 - **Gemini 娘**、**Claude 娘**：参考社区流行的 AI 娘设定（如 [ai-school-op](https://github.com/lshhhhhhh/ai-school-op)、[openpet-ai-girls](https://github.com/AwesomeHou/openpet-ai-girls)）。
-- 「Claude」「GPT」「ChatGPT」「Codex」「DeepSeek」「Gemini」「Antigravity」「GLM」「ZCode」「WorkBuddy」「Hermes」「Qwen」「Grok」「xAI」「Kimi」「豆包」「TRAE」「MiniMax」「海螺 AI」是各自公司的商标，本项目仅用于指代对应产品。
+- 「Claude」「GPT」「ChatGPT」「Codex」「DeepSeek」「Gemini」「Antigravity」「GLM」「ZCode」「WorkBuddy」「Hermes」「Qwen」「Grok」「xAI」「Kimi」「豆包」「TRAE」「MiniMax」「海螺 AI」「混元」「腾讯」是各自公司的商标，本项目仅用于指代对应产品。
 
 - **穿 Claude 卫衣的大肥鱼**、**睡衣 / 冬装 / 毛衣的大肥鱼**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **降智龙崽**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣女 Claude**：CrossPet 在「Claude 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **魔术师 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **贺岁冬装 Gemini**：由 [Baizhi-Angelica](https://github.com/Baizhi-Angelica) 和 [Gemini500](https://github.com/Gemini500) 基于 Gemini 娘设计制作，源自 [hagemi-pet-agy 冬装](https://github.com/KCFindstr/hagemi-pet-agy/pull/26)，按 CC BY-NC-SA 4.0 授权。
 - **反重力 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤；造型和服装参考「谷歌gemini吧」的「Gemini 4 Carbon」设定图（作者同意非商用使用），感谢原作者。
 - **驯鹿暖冬 Claude**：CrossPet 在「Claude 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣诞奇迹 GPT**：CrossPet 在「御姐白龙」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **送礼小鲸 DeepSeek**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣诞领航员 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
+- **装酷卫衣 Kimi**：CrossPet 在「Kimi 娘」基础上的二创皮肤；街头穿搭参考了一张网络梗图（作者不详），感谢原作者。
+- **职场正装 Qwen**：CrossPet 在「千问娘」基础上的二创皮肤。
 
 感谢为 CrossPet 出过力的朋友：[@windyduan](https://github.com/windyduan) 在 [#7](https://github.com/lokicorvus/crosspet/pull/7) 里提出并仔细测量了桌宠常驻时的耗电问题，1.3.0 的省电改动就是顺着这个思路做的。[@SkywingJam](https://github.com/SkywingJam) 在 [#9](https://github.com/lokicorvus/crosspet/pull/9) 里发现 macOS 切换桌面后特效会闪，并录屏逐帧对照、写了 WebKit 回归测试，1.3.2 据此修好了特效时钟。他还贡献了额度小窗的「合并显示各家额度」（[#11](https://github.com/lokicorvus/crosspet/pull/11)），这是 CrossPet 第一份直接合并的外部代码；之后又修好了 macOS 重启后不记得角色的问题（[#13](https://github.com/lokicorvus/crosspet/pull/13)）、全屏后切换桌面她会消失的问题（[#15](https://github.com/lokicorvus/crosspet/pull/15)），还细致排查了 DeepSeek 双币种余额（[#10](https://github.com/lokicorvus/crosspet/issues/10)）。[@chin190](https://github.com/chin190) 在 [#16](https://github.com/lokicorvus/crosspet/issues/16) 里提出了 Codex 重置提醒，连跑通的演示、数据接口说明和几种呈现方案都准备好了，1.3.6 据此做出了这个功能；1.3.7 之前他又在 Windows 上实测，定位了预测窗口写法变成 `within 24h` 后她会说出英文的问题。多桌宠的思路来自 [@coco2listen](https://github.com/coco2listen) 的 [#33](https://github.com/lokicorvus/crosspet/pull/33)（认不出来源的会话怎么算、很久没动静的会话怎么处理）和 [@GongShun-123](https://github.com/GongShun-123) 在 Windows 上的 [#20](https://github.com/lokicorvus/crosspet/pull/20)。「我们的小本子」每个角色一套自己风格的样式，这个想法来自 [@OvCherryBlossomRain](https://github.com/OvCherryBlossomRain) 在 [#46](https://github.com/lokicorvus/crosspet/pull/46) 里给七个角色各做一套主题的悬停菜单。[@Ink-Stained-Clouds](https://github.com/Ink-Stained-Clouds) 在 [#45](https://github.com/lokicorvus/crosspet/pull/45) 里查出没装 Git Bash 时 Windows 钩子会拦住 Claude 读文件，并给出了直接调 Python、写记录不久等的修法。[@TianlinglingOvO](https://github.com/TianlinglingOvO) 在 [#44](https://github.com/lokicorvus/crosspet/issues/44) 里定位了 Claude Code 增强版 mod 一直显示「还没收到过它的消息」的原因。[@ShiningCrevice](https://github.com/ShiningCrevice) 在 [#48](https://github.com/lokicorvus/crosspet/issues/48) 里把 Windows 偶尔弹出 `git.exe` 0xc0000142 错误窗口的原因一路查到 CrossPet 强行结束 Codex，并给出了先让它自己退出的修法。[@msksbr515](https://github.com/msksbr515) 在 [#51](https://github.com/lokicorvus/crosspet/pull/51) 里把 CrossPet 搬到了 Linux，并负责维护。[@Julian-Yu](https://github.com/Julian-Yu) 在 [#57](https://github.com/lokicorvus/crosspet/pull/57) 里接入了 Qoder。
 

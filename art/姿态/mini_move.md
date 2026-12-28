@@ -1,8 +1,8 @@
 # mini_move · 迷你小帮手 · 移动 3 帧
 
-用途: 她干活或待机时小帮手绕着她移动，换帧轮播。怎么动按原版角色分三种，由角色文件 `## 动作` 里的 `mini_move` 那一行定：fly（gpt，扇翅膀飞）、swim（deepseek，像小鲸鱼在空中游）、pounce（gemini、glm，像猫 / 狐狸一蹿一蹿地跳）。其他角色用跑步（mini_more 的跑步 3 帧），不出这张。一张横图一排三个，程序按透明区域切开。
+用途: 飞行、扑跳等专属移动的三帧横图。先看 `app/web/mini-helper.js` 的 `moveOf`，角色文件的 `mini_move` 描述只用于绘图。地面移动（包括 DeepSeek）平时用 `mini_more` 上排的跑步帧，忙碌用 `mini_carry`，常规批次不用另出移动表。需要单独展示地面步态时，沿用本角色或同皮肤的 `mini_more`，不拿历史试画的特殊移动图换衣。
 规则: 迷你-移动
 底图: mini_more
 默认动作: Running to the right in three frames of one stride, the same tiny helper as the first attachment.
 
-不是桌宠动作，机检的全身立绘规则不适用，人工验收。底图是 mini_more 那张（loki 选的那版），三帧要和它里面的小人一模一样，只有动作在变。飞 / 游的身体是横的，切图按头宽对齐大小。
+不是桌宠动作，机检的全身立绘规则不适用，人工验收。三帧要和底图里的小人一模一样，只有动作在变。横向伸展的姿势切图按头宽对齐大小。

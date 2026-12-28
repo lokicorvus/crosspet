@@ -1,0 +1,462 @@
+{
+  "出场（每句 45）": {
+    "混元来迟一步。莫急，一笔一笔慢慢来。": "Hunyuan is here. No rush, one line at a time."
+  },
+  "idle：闲着（每句 45）": {
+    "（轻拨算盘）咔哒……": "*clicks abacus* Clack...",
+    "嗯，我在呢，莫急。": "Mm, I'm here. No rush.",
+    "今天天气挺好，适合静心。": "Lovely weather for a quiet mind."
+  },
+  "pat：被用户摸头（每句 45）": {
+    "……发簪要歪了，轻些。": "...My hairpin will slip. Gently.",
+    "（微微脸红）多谢。": "*blushes faintly* Thank you.",
+    "流苏晃来晃去……挺暖的。": "My tassel is swaying... nice and warm."
+  },
+  "surprised：吓一跳（每句 45）": {
+    "呀！差点碰翻墨碟。": "Oh! Nearly tipped the ink dish.",
+    "哎呀，吓我一跳……": "Oh my, you startled me...",
+    "算珠都惊得哗啦一响。": "Even the beads rattled in surprise."
+  },
+  "hum：闲着哼歌（每句 45）": {
+    "（轻敲算珠）哒、哒哒……": "*taps beads* Click, click-clack...",
+    "♪ 慢慢走，水波轻轻漾～": "*hums* Slow steps, gentle ripples~",
+    "♪ 一珠一账，不慌不忙～": "*hums* One bead, one line, nice and slow~"
+  },
+  "stretch：伸懒腰（每句 45）": {
+    "（轻舒手臂）久坐酸了些。": "*stretches arms* A bit stiff from sitting.",
+    "伸个懒腰，再接着算。": "One stretch, then back to tallying.",
+    "嗯……肩头松快多了。": "Mm... my shoulders feel much lighter."
+  },
+  "yawn：打哈欠（每句 45）": {
+    "哈啊……眼皮有些沉了。": "Haa... my eyelids feel heavy.",
+    "（袖掩嘴）夜深易困……": "*covers yawn* Late nights make me sleepy...",
+    "唔，打了个小哈欠。": "Mm, just a small yawn."
+  },
+  "sleeping：睡着了（每句 45）": {
+    "（抱云朵枕）再歇半刻……": "*hugs cloud pillow* Just a moment more...",
+    "唔……这笔账……梦里算…": "Mm... that entry... I'll tally in dreams...",
+    "呼……zZz……": "Hoo... zZz..."
+  },
+  "tired：额度快用完了（每句 45）": {
+    "算盘快拨不动了……": "Barely have the strength to slide a bead...",
+    "今天额度见底了，歇歇吧。": "Today's quota is spent. Let's rest.",
+    "墨水也淡了，让我喘口气。": "Ink's running pale. Need a breather."
+  },
+  "remindSit：提醒用户起来走走（每句 45）": {
+    "坐久了，起身走两步吧。": "You've sat long enough. Take a short walk.",
+    "活动活动筋骨，不急这一刻": "Stretch your legs. No rush for this moment.",
+    "望望窗外，歇歇眼睛吧。": "Look out the window. Rest your eyes."
+  },
+  "remindWater：提醒用户喝水（每句 45）": {
+    "该喝口温水了，润润嗓子。": "Time for warm water. Soothe your throat.",
+    "茶杯空了吧？去添一点。": "Teacup empty? Go refill it.",
+    "身子要紧，先喝水再忙。": "Health first. Drink up before working."
+  },
+  "penguin_scarf（每句 45）": {
+    "（理小围巾）又系歪了呀。": "*straightens little scarf* Crooked again.",
+    "乖，裹暖些，风有点凉。": "Stay wrapped up warm. There's a chill.",
+    "（低头轻拂）这样就齐整了": "*brushes it gently* Nice and neat now."
+  },
+  "listening：用户在打字、她在听（每句 45）": {
+    "你说，我逐字听着呢。": "Go ahead. I'm catching every word.",
+    "嗯，记下了，接着讲吧。": "Mm, noted. Please continue.",
+    "不着急，慢慢说清楚。": "No hurry. Take your time."
+  },
+  "thinking：在想（每句 45）": {
+    "（算盘抵着下巴）容我算算": "*abacus to chin* Let me tally it up.",
+    "嗯……这一处还得斟酌。": "Mm... this part bears weighing.",
+    "莫急，让我把账理顺。": "No rush. Let me straighten the ledger."
+  },
+  "reading：在读资料（每句 45）": {
+    "（翻蓝皮账本）我细读一遍": "*turns blue ledger* Let me read carefully.",
+    "慢些读，省得漏了要紧处。": "Reading slowly so I don't miss anything.",
+    "这一页写得倒是清楚。": "This page is quite clearly written."
+  },
+  "writing：在写东西（每句 45）": {
+    "（提笔写账）一笔一画记下": "*writes with brush* Stroke by stroke.",
+    "墨还没干，稍候片刻。": "Ink's still wet. One moment.",
+    "记下了，错不了。": "Noted. Can't go wrong now."
+  },
+  "running：在跑命令、动手干活（每句 45）": {
+    "（金珠拨到头）跑起来试试": "*slides gold bead up* Let's run it.",
+    "算珠落定，这就去办。": "Beads are set. Getting to work.",
+    "别慌，一步一步来。": "Stay calm. Step by step."
+  },
+  "searching：在网上搜（每句 45）": {
+    "（举放大镜翻页）我找找看": "*checks with magnifier* Let me look.",
+    "逐页查过去，总能寻着。": "Page by page, I'll find it.",
+    "慢是慢点，不漏一条。": "A bit slow, yet not a line missed."
+  },
+  "delegating：派小帮手去干活（每句 45）": {
+    "小企鹅信使，跑一趟吧。": "Little penguin couriers, run this errand.",
+    "劳烦你们两只分头去送。": "Please split up and deliver these.",
+    "去去就回，路上小心些。": "Back soon, and mind the road."
+  },
+  "happy：一件事干完了（每句 45）": {
+    "（轻轻一跳）珠子响了。": "*tiny hop* The beads rattled.",
+    "嗯……对上了，真好。": "Mm... it all adds up. Lovely.",
+    "（抿嘴笑）办妥这一件了。": "*smiles softly* That one's settled."
+  },
+  "proud：一件大活干完了（每句 45）": {
+    "（郑重盖红印）大功告成。": "*stamps red seal* Properly finished.",
+    "这本账……分毫不差。": "This ledger... accurate to the hair.",
+    "（红着脸）分内之事罢了。": "*blushes* Just my job."
+  },
+  "oops：出错了（每句 45）": {
+    "啊……这一笔竟漏了。": "Ah... I actually missed this entry.",
+    "账本滴了墨，珠子也乱了…": "Ink on the ledger, beads all scrambled...",
+    "（捂账本）我这就重算。": "*hugs ledger* I'll re-tally it now."
+  },
+  "drink：喝水（每句 45）": {
+    "（捧青花盖碗）温茶正好。": "*holds lidded cup* Warm tea, just right.",
+    "慢啜一口，润润嗓子。": "A slow sip to soothe the throat."
+  },
+  "drawing：画图（每句 45）": {
+    "（蘸蓝颜料）慢慢晕开。": "*dips blue paint* Let it bloom softly.",
+    "笔锋稳些，画得清透些。": "Steady brush for a clear wash.",
+    "添一抹浅蓝，挺好看吧。": "A touch of pale blue. Nice, right?"
+  },
+  "compact：压缩上下文（每句 45）": {
+    "（压小箱子）账单露出来了": "*presses full box* Bills are peeking out.",
+    "归拢一下，留要紧的。": "Tidying up, keeping what matters.",
+    "收得齐齐整整，省心多了。": "Neatly packed. Much easier on the mind."
+  },
+  "asking：等用户做选择（每句 45）": {
+    "两张小签，你挑一张吧。": "Two slips here. Please pick one.",
+    "左还是右？我不催你。": "Left or right? No rush.",
+    "你来定吧，我听你的。": "Your call. I'll follow your lead."
+  },
+  "update：有新版本（每句 45）": {
+    "（捧蓝礼包）有新版本到了": "*holds blue gift* A new version arrived.",
+    "新版本备妥，要拆开吗？": "New version ready. Shall we open it?",
+    "添了些新东西，瞧瞧吧。": "A few new touches. Care to look?"
+  },
+  "bye：道别（每句 45）": {
+    "账本合上了，明日见。": "Ledger closed. Until tomorrow.",
+    "慢走，记得早些歇息。": "Take care, and rest early.",
+    "我就在这儿，随时唤我。": "I'll be right here. Call anytime."
+  },
+  "busy：同时干两件事（每句 45）": {
+    "左边拨珠，右边接账本……": "Beads on the left, ledger on the right...",
+    "莫急，两桩事都能顾上。": "No rush. I can handle both.",
+    "稳住稳住，账本别滑下去。": "Steady now... don't slip, ledger."
+  },
+  "swamped：同时干太多事、手忙脚乱（每句 45）": {
+    "哎呀，账本要倒了——": "Oh dear, the ledgers are tipping!",
+    "（扑过去抱住）险些全塌。": "*lunges to catch* Almost lost the stack.",
+    "别催别催，我理理头绪。": "Please don't rush me. Sorting it out."
+  },
+  "annoyed：被用户晃，有点不高兴（每句 45）": {
+    "（一下下拨同颗珠）别晃。": "*clicks one bead repeatedly* Don't shake.",
+    "别闹了，珠子要拨偏了。": "Stop that. You'll knock my beads off.",
+    "再晃，这一页就算不准了。": "One more shake and this page won't tally."
+  },
+  "puffed：被晃得生气了（每句 45）": {
+    "哼……真的有点生气了。": "Hmph... I'm genuinely annoyed now.",
+    "别再晃了，发簪会掉的。": "Stop shaking. My hairpin will fall.",
+    "（鼓着脸拨珠）很不妥。": "*puffs cheeks, clicks beads* Most improper."
+  },
+  "redhot：被晃得很生气（每句 45）": {
+    "（举算盘猛摇）停下！！": "*shakes abacus furiously* Stop it!",
+    "哗啦啦——不许再晃了！": "Clatter-rattle! No more shaking!",
+    "我真要记你一笔过了！": "I'll mark a demerit in the ledger!"
+  },
+  "sulk：闹别扭（每句 45）": {
+    "（埋进红围巾）……不看了。": "*buries face in red scarf* Not looking.",
+    "（侧过身）你自己算吧。": "*turns aside* Tally it yourself.",
+    "哼……围巾里安静得很。": "Hmph... nice and quiet inside my scarf."
+  },
+  "dizzy：被晃晕了（每句 45）": {
+    "算珠……怎么在打转……": "Why are the beads spinning...",
+    "唔，账本上的字重影了…": "Mm, the ink lines are doubling...",
+    "慢些……头晕得站不稳……": "Slow down... too dizzy to stand..."
+  },
+  "coaxed：用户在哄她（每句 45）": {
+    "（从围巾里露眼）……真知错？": "*peeks over scarf* ...Truly sorry?",
+    "光说好话，可抵不了账。": "Sweet words won't settle the ledger.",
+    "嗯……再赔个不是才行。": "Mm... a proper apology first."
+  },
+  "forgiven：原谅用户了（每句 45）": {
+    "（挠头伸小拇指）拉钩吧。": "*rubs head, offers pinky* Pinky promise.",
+    "好吧，这一笔一笔勾销。": "Very well. Let's cross this entry off.",
+    "下不为例，说好了哦。": "Not again, agreed?"
+  },
+  "shakeWork：干活时被晃（每句 45）": {
+    "正算着呢，手抖会写歪的。": "I'm tallying. Shaking ruins my stroke.",
+    "别急，等我写完这一笔。": "Easy now. Let me finish this line.",
+    "再晃，墨点要滴账本上了。": "One more shake and ink will blot the page."
+  },
+  "shakeAsk：等用户选的时候被晃（每句 45）": {
+    "别晃了，两张签等你挑呢。": "Don't shake. Two slips await your pick.",
+    "摇我也没用，你先选吧。": "Shaking won't help. Please choose first.",
+    "选好一张，我马上就动身。": "Pick one, and I'll start right away."
+  },
+  "shakeMulti：同时干好几件事时被晃（每句 45）": {
+    "两只手都占着，别晃呀。": "Both hands are full. Please don't shake.",
+    "账本都要滑了，手下留情。": "The ledger's slipping. Show some mercy.",
+    "这么多事叠一起，别添乱。": "Too much stacked up. Don't add chaos."
+  },
+  "workAnnoyed：干完活，抱怨刚才被晃（有点不高兴）（每句 45）": {
+    "算完了。刚才晃得我分心。": "All tallied. That shaking threw me off.",
+    "总算对上了……下回别闹。": "It adds up at last... behave next time.",
+    "一边扶账本一边干活，累。": "Steadying the ledger while working is hard."
+  },
+  "workPuffed：同上，更生气（每句 45）": {
+    "好不容易盖章，气还没消。": "Stamped at last, though I'm still miffed.",
+    "干活时别晃，记在本上了。": "No shaking during work. It's on record.",
+    "哼，刚才差点就算错啦。": "Hmph, I nearly miscounted back there."
+  },
+  "workRedhot：同上，最生气（每句 45）": {
+    "事虽办妥，我可还气着呢！": "Done it may be, but I'm still furious!",
+    "算盘都快摇散架了，哼！": "My abacus nearly shook apart! Hmph!",
+    "这一笔过错，得好好算算！": "We'll be tallying this misdeed properly!"
+  },
+  "greet_morning（每句 45）": {
+    "早安，今日从容开始吧。": "Good morning. Let's begin unhurriedly.",
+    "晨光正好，账本也翻开了。": "Soft morning light. The ledger is open."
+  },
+  "greet_noon（每句 45）": {
+    "午安，先去吃顿热饭吧。": "Good noon. Go enjoy a warm meal first.",
+    "歇一歇，别忘了吃午饭。": "Take a break. Don't forget lunch."
+  },
+  "greet_afternoon（每句 45）": {
+    "午后易乏，沏杯茶提神吧。": "Slow afternoon. Steep some tea to freshen.",
+    "下午好，慢慢做，来得及。": "Good afternoon. Take it slow, plenty of time."
+  },
+  "greet_evening（每句 45）": {
+    "傍晚好，今日辛苦你了。": "Good evening. You worked well today.",
+    "天色渐暗，收收尾歇息吧。": "Dusk is falling. Wrap up and rest."
+  },
+  "greet_night（每句 45）": {
+    "夜深了，早点睡才养精神。": "It's late. Sleep early to keep sharp.",
+    "余下的事记下来，明日做。": "The rest is noted for tomorrow."
+  },
+  "greet_dawn（每句 45）": {
+    "都凌晨了，怎么还没睡呀？": "Past midnight... why are you still awake?",
+    "别熬太晚，先去闭眼歇会。": "Don't stay up too late. Close your eyes."
+  },
+  "fest_halloween（每句 45）": {
+    "万圣快乐，备了些小糖果。": "Happy Halloween. I set out some sweets.",
+    "南瓜灯亮着，倒挺别致。": "The jack-o'-lanterns look quite charming."
+  },
+  "fest_christmas（每句 45）": {
+    "圣诞快乐，围巾系暖些吧。": "Merry Christmas. Keep your scarf snug.",
+    "雪花安静，祝你平平安安。": "Quiet snow tonight. Wishing you peace."
+  },
+  "fest_newyear（每句 45）": {
+    "元旦快乐，新账本开新页。": "Happy New Year. A fresh page in the ledger.",
+    "新年快乐，往后慢慢同行。": "Happy New Year. Let's walk on steadily."
+  },
+  "fest_spring（每句 45）": {
+    "春节快乐，万事顺意平安。": "Happy Lunar New Year. Peace and ease to you.",
+    "团圆开心，红包收好了吗？": "Warm reunion! Red envelopes all tucked away?"
+  },
+  "fest_lantern（每句 45）": {
+    "元宵快乐，吃碗热汤圆吧。": "Happy Lantern Festival. Have warm tangyuan.",
+    "花灯真亮，慢些逛才尽兴。": "Bright lanterns. Stroll slowly to enjoy them."
+  },
+  "fest_dragonboat（每句 45）": {
+    "端午安康，粽子趁热吃吧。": "Warm Dragon Boat wishes. Enjoy hot zongzi.",
+    "系好香囊，愿你岁岁平安。": "Sachet tied. Wishing you peace each year."
+  },
+  "fest_midautumn（每句 45）": {
+    "中秋快乐，月色清透真好。": "Happy Mid-Autumn. What a clear moon.",
+    "分块月饼，静静赏会儿月。": "Share a mooncake and admire the moon."
+  },
+  "fest_national（每句 45）": {
+    "国庆快乐，得空歇息几日。": "Happy National Day. Rest for a few days.",
+    "秋意舒朗，出门走走也好。": "Crisp autumn air. A nice day for a walk."
+  },
+  "别人换了新衣服，她夸一句（每句 45）": {
+    "这身衣服真雅致，很衬你。": "Quite tasteful. That outfit suits you."
+  },
+  "和别人关系升级时说（每句 45）": {
+    "认识啦，往后记在账上了。": "We're acquainted now. Logged properly.",
+    "成好朋友了，慢茶常备着。": "Good friends now. Warm tea's always ready.",
+    "挚友啊，账本最重这一页。": "Best friends. My most treasured page."
+  },
+  "和朋友比：今天谁干的活多（每句 45）": {
+    "我{n}轮你{m}。": "Me: {n}, you: {m}.",
+    "我{n}你{m}，莫急": "{n} vs {m}. No rush."
+  },
+  "朋友说「今天谁干的活多」，她接话（每句 45）": {
+    "不急，我慢慢赶上便是。": "No hurry. I'll catch up steadily.",
+    "你手脚利落，佩服。": "Swift hands. Well done."
+  },
+  "和朋友比：对方被摸头更多（每句 45）": {
+    "你{m}次，我{n}。": "Head pats: you {m}, me {n}.",
+    "你{m}，我{n}呢。": "You got {m}, I got {n}."
+  },
+  "朋友说「对方被摸头更多」，她接话（每句 45）": {
+    "嗯，那我下回凑近些。": "Mm, I'll step closer next time."
+  },
+  "和朋友比：一起待了 h 小时（每句 45）": {
+    "同站{h}小时了，挺稳。": "{h}h side by side. Nice and steady."
+  },
+  "朋友说「一起待了 h 小时」，她接话（每句 45）": {
+    "时光不觉，过得真快。": "Time slipped right past us."
+  },
+  "和朋友比：认识 d 天（每句 45）": {
+    "算来已相识{d}日了。": "Day {d} since we met."
+  },
+  "朋友说「认识 d 天」，她接话（每句 45）": {
+    "记下了，往后也常伴。": "Noted. Here's to many more."
+  },
+  "几只一起聊天：lunch（每句 45）": {
+    "中午到了，今天打算吃什么": "It's noon. What's for lunch?",
+    "温热清淡些，吃着舒坦。": "Something warm and light sits well.",
+    "那就慢慢吃，别赶时间。": "Eat slowly then. No need to rush."
+  },
+  "几只一起聊天：late（每句 45）": {
+    "夜深了，大家还没歇下吗？": "It's late. Everyone still awake?",
+    "余下的账记着，明早再理。": "Logged the rest for tomorrow morning.",
+    "收尾去睡吧，养足精神。": "Wrap up and sleep. Save your energy."
+  },
+  "几只一起聊天：boss（每句 45）": {
+    "今天看着，心情还算不错？": "Their mood looks fairly calm today?",
+    "键盘声稳当，应该挺顺心。": "Steady typing. Things must be smooth.",
+    "不管忙闲，咱们安静陪着。": "Busy or free, we stay quietly by."
+  },
+  "几只一起聊天：weather（每句 45）": {
+    "今天风清天朗，适合出门。": "Clear sky and breeze. Nice for a walk.",
+    "要是微凉，围巾记得系紧。": "If it turns chilly, wrap your scarf tight.",
+    "晴雨都好，各自安稳就行。": "Rain or shine, all stays peaceful."
+  },
+  "几只一起聊天：newmodel（每句 45）": {
+    "听说又添了新本事的伙伴。": "Heard a new capable friend arrived.",
+    "各有所长，慢慢精进也好。": "Each has strengths. Steady growth is good.",
+    "百花齐放，倒是热闹气象。": "A hundred blooms make a lively scene."
+  },
+  "几只一起聊天：bug（每句 45）": {
+    "这里出错了，我来看看。": "A slip here. Let me look.",
+    "别慌，从头逐行核对一遍。": "Easy. Check line by line from the top.",
+    "嗯……对上了，这就稳妥了。": "Mm... it all adds up. All settled."
+  },
+  "几只一起聊天：weekend（每句 45）": {
+    "周末清闲，打算去哪儿逛？": "Quiet weekend. Where to stroll?",
+    "找间安静茶馆坐坐也不错。": "A quiet teahouse sounds lovely.",
+    "莫急，好好歇息养精蓄锐。": "No rush. Rest well and recharge."
+  },
+  "几只一起聊天：pats（每句 45）": {
+    "刚才被摸了头，发簪有点歪": "Got a head pat. My hairpin shifted.",
+    "轻轻一顺，心里暖了不少。": "One gentle stroke warmed my heart.",
+    "嗯，记在今天开心账里。": "Mm, logged under happy moments."
+  },
+  "朋友干完一大轮活，她说（每句 45）": {
+    "办妥了，辛苦你。": "All settled. Well done.",
+    "干得齐整，喝口茶吧。": "Neat work. Have a sip of tea.",
+    "嗯，这一桩可以盖印了。": "Mm, this one earns a red seal.",
+    "有条不紊，真令人安心。": "So orderly. Quite reassuring.",
+    "歇会儿吧，这笔我记上了。": "Rest a bit. I logged this win.",
+    "（抿嘴笑）极好，极漂亮。": "*smiles softly* Splendidly done."
+  },
+  "她自己遇上「朋友干完一大轮活」，回朋友（每句 45）": {
+    "（红脸）分内之事罢了。": "*blushes* Just my job.",
+    "嗯，总算对得齐整了。": "Mm, everything lines up cleanly at last."
+  },
+  "朋友被晃到气冒烟，她说（每句 45）": {
+    "莫急，深吸口气缓一缓。": "No rush. Take a deep breath first.",
+    "气坏了不值当，先喝口水。": "Not worth the temper. Have some water.",
+    "停停吧，别再把她惹急了。": "Easy now. Stop teasing her.",
+    "先把算盘放下，消消气。": "Set the abacus down and cool off.",
+    "我倒杯温茶来，顺顺心气。": "I'll pour warm tea to calm things down.",
+    "别慌，气话先别急着记账。": "Hold off logging angry words.",
+    "哎呀，谁惹得你这么生气。": "Oh dear, who got you this worked up?",
+    "来我这边坐，围巾借你捂捂": "Sit by me. Borrow my scarf to warm up.",
+    "好啦，这笔过错我替你记着": "There, I'll mark their misdeed down."
+  },
+  "她自己遇上「朋友被晃到气冒烟」，回朋友（每句 45）": {
+    "实在晃得太急，才动了气。": "They shook too hard. That upset me.",
+    "多谢相劝，我这就消气。": "Thank you. I'm cooling down now."
+  },
+  "用户摸了朋友没摸她，她说（每句 45）": {
+    "……我其实也想被摸一下。": "...I wouldn't mind a head pat too.",
+    "（轻拨算珠）下回轮到我？": "*clicks bead* My turn next time?",
+    "哼，我也把账算得很准的。": "Hmph, my tallies are accurate too."
+  },
+  "她自己遇上「用户摸了朋友没摸她」，回朋友（每句 45）": {
+    "下次就请他先摸你好了。": "I'll ask them to pat you first next time.",
+    "（抿嘴笑）发簪还歪着呢。": "*smiles softly* My hairpin's still crooked."
+  },
+  "朋友睡着了，她说（每句 45）": {
+    "（轻声）嘘，她睡沉了。": "*whispers* Shh, she's sound asleep.",
+    "我把算盘放轻，别吵醒她。": "I'll click softly so she doesn't wake.",
+    "睡得安稳，歇半刻也好。": "Sleeping soundly. Good to rest.",
+    "（轻盖披风）小心别着凉。": "*drapes cloak* Don't catch a cold.",
+    "轻手轻脚，让她多睡会儿。": "Tread lightly. Let her sleep longer.",
+    "（抿嘴笑）梦里定是甜的。": "*smiles softly* Sweet dreams to her."
+  },
+  "朋友被戳了，她说（每句 45）": {
+    "又被戳了？别理他就是。": "Poked again? Just ignore them.",
+    "站稳些，小心发饰歪了。": "Stand steady. Mind your hairpiece.",
+    "（轻拨珠）记他一次调皮。": "*clicks bead* One mark for mischief.",
+    "快挪我身后躲一躲吧。": "Step behind me and hide for a bit.",
+    "欺负老实人，真不讲理。": "Teasing the quiet one isn't fair.",
+    "没被戳疼吧？我替你瞅瞅。": "Didn't hurt, right? Let me check."
+  },
+  "她自己遇上「朋友被戳了」，回朋友（每句 45）": {
+    "呀，这一下真没防备……": "Oh, that caught me off guard...",
+    "别取笑我啦，我记下了。": "Don't tease me. Noted."
+  },
+  "朋友出错了，她说（每句 45）": {
+    "别慌，漏一笔常有的事。": "Calm down. Missing a line happens.",
+    "我拿放大镜替你找找看。": "I'll check with my magnifier.",
+    "重来就行，我陪你慢慢对。": "Just redo it. I'll check with you.",
+    "擦净墨点就好，不怪你。": "Just blot the ink. No blame at all.",
+    "哪儿错了？咱俩一块复核。": "Where's the slip? Let's re-check together.",
+    "稳住心神，慢些来准没错。": "Steady mind. Slow gets it right."
+  },
+  "她自己遇上「朋友出错了」，回朋友（每句 45）": {
+    "这一笔……竟漏了。多谢。": "I missed this entry... thank you.",
+    "有你陪着复核，踏实多了。": "Double-checking with you feels safer."
+  },
+  "小本子：手写批注（每句 18）": {
+    "第一笔，记下了。": "First line noted.",
+    "刚开账，莫急。": "Fresh page. Ready.",
+    "算珠落定开篇。": "Beads set. Begin!",
+    "渐入佳境，顺了。": "Finding my stride.",
+    "账目渐渐厚起来。": "Pages fill nicely.",
+    "对上了，稳稳的。": "All adds up well.",
+    "百笔无漏，真好。": "Zero misses yet!",
+    "记录越聊越长了。": "Our log grows!",
+    "慢慢聊，越攒越多": "Slow talks add up.",
+    "千笔齐整，难得。": "So neat and vast!",
+    "千条记录，圆满。": "A full log at last",
+    "长久相伴，铭记。": "Long days kept.",
+    "初坐片刻，歇歇眼": "Brief pause. Rest.",
+    "慢工出细活，不急": "Slow work wins.",
+    "茶尚温，正好开工": "Tea's warm. Ready.",
+    "久伴多时，辛苦了": "Good long stretch.",
+    "肩颈松泛一下吧。": "Loosen your neck.",
+    "一笔一划都算数。": "Each line counts.",
+    "时光沉淀，极踏实": "Time well logged.",
+    "这笔长账，珍藏了": "I treasure this.",
+    "莫累着，常喝温茶": "Sip warm tea too.",
+    "发簪略歪，轻些。": "Mind my hairpin!",
+    "嗯……多谢安慰。": "Mm, thank you.",
+    "心里暖了一小块。": "Warm in my heart.",
+    "常被照拂，记下了": "Kindness noted.",
+    "流苏都晃开心了。": "Tassel sways glad.",
+    "被摸得心都软了。": "So gentle and soft",
+    "这般宠着，难为情": "You spoil me so.",
+    "开心记录刷满屏。": "Pure joy on record",
+    "珍重每一回轻抚。": "Each pat is dear."
+  },
+  "小本子：落款（每句 28）": {
+    "不慌不忙，记下今日琐事。": "Calmly logging today's news.",
+    "茶温墨净，慢慢来便好。": "Warm tea, clean ink. No rush",
+    "算珠轻响，一切都在正轨。": "Beads click. All on track.",
+    "夜色深了，余账留到明日吧。": "Late night. Rest for now.",
+    "莫熬太晚，先盖好被子歇息。": "Tuck in. Don't stay up late.",
+    "灯火渐静，下线安睡吧。": "Lights dim. Sleep well now.",
+    "今日桩桩繁杂，幸好都理清了。": "Busy day, all neatly sorted.",
+    "消息都回完了，终于松口气。": "All replies sent. Big sigh.",
+    "辛苦一整日，歇歇再饮杯热茶。": "Long day. Sip hot tea now.",
+    "好久没亮起头像，甚是挂念。": "Quiet icon. I missed you.",
+    "空白几日也留着，等你回来记。": "Blank pages wait for you.",
+    "企鹅小围巾理齐了，静候归来。": "Scarf tidied. Waiting calmly",
+    "翻回第一条，字迹还这般清晰。": "First note is still crisp.",
+    "相识良久，每一笔都值得珍藏。": "Every line kept with care.",
+    "今日记下一笔，往后慢慢同行。": "Logged today. Walking on."
+  }
+}

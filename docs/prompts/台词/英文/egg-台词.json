@@ -200,6 +200,27 @@
     "找不到啦！我自己连一个白米饭座！": "Can't find it! I'll make a White Rice constellation!",
     "看，这几颗连起来，就是白米饭座！": "Look, connect these stars and boom: White Rice!"
   },
+  "egg-deepseek-winter · pop：溜进来（每句 60）": {
+    "嘘——趁她不在，红斗篷借本鱼穿穿！": "Shh! Borrowing her red capelet while she's away!",
+    "锵锵！贺岁冬装猫猫来讨红包和年夜饭咯！": "Ta-da! Festive kitty's here for red envelopes and dinner!"
+  },
+  "egg-deepseek-winter · pretend：装样子（每句 60）": {
+    "喵、喵喵！恭喜发财，红包和大米饭拿来喵！": "Nya, nya! Happy New Year! Hand over red envelopes & rice!",
+    "（偷偷扶歪了的猫耳发箍）这身红毛领暖烘烘的～": "*fixes crooked cat ears* This fur-trimmed cape is so cozy!",
+    "才不是撑圆了！是、是斗篷毛领本来就蓬松！": "Not chubby! The cape's fur trim is just super fluffy!",
+    "年夜饭准备好了吗喵？本猫要吃三大碗白米饭！": "Dinner ready, nya? This kitty wants three bowls of rice!"
+  },
+  "egg-deepseek-winter · caught：被发现（每句 60）": {
+    "哇啊！鲸鱼尾巴和鱼鳍耳朵露出来了？！不许看！": "Whoa! My whale tail and fin ears showed?! Don't look!",
+    "才不是冒牌货！才没有胖到把猫耳发箍挤歪！": "Not a fake! I'm NOT too chubby for this cat headband!"
+  },
+  "egg-deepseek-winter · bye：被发现后走（每句 60）": {
+    "猫耳发箍也还她～明年本鱼再来蹭红包，溜了溜了！": "Ears back too! I'll score red envelopes next year! Bye!"
+  },
+  "egg-deepseek-winter · escape：得手走人（每句 60）": {
+    "没人发现～裹紧红斗篷抱走白米饭，完美收工！": "Nobody noticed! Snug in her cape with white rice, yay!",
+    "（裹着斗篷抱紧饭碗蹦走）暖和又有饭吃，赚大啦！": "*skips off hugging rice* Cozy cape and white rice, score!"
+  },
   "egg-doubao · pop：溜进来（每句 60）": {
     "锵锵！我是万能助手小豆包，嘿嘿～": "Ta-da! I'm Doubao, your all-purpose helper! Hehe!",
     "好嘞！贴心豆包上线，今天来帮主人！": "You got it! Helpful Doubao is here to assist today!",
@@ -493,5 +514,73 @@
   "egg-glm-heist · escape：得手走人（每句 60）": {
     "嗯哼，袋子先借走啦，会员积分加倍哦～": "Mm-hm, borrowing the sack! Double VIP points for you~",
     "多谢款待，回头再来光顾这位小鲸鱼哟～": "Much obliged! I'll drop by the little whale's again~"
+  },
+  "egg-hunyuan · pop：溜进来（每句 60）": {
+    "嘘——红围巾一围，今天换我坐班啦！": "Shh... one red scarf on, and I'm taking this shift!",
+    "（绕围巾）小声点，我来替混元值一会儿！": "*wraps scarf* Keep it quiet! Covering for Hunyuan a bit!",
+    "住同一屋檐下，切过来串个班很正常嘛！": "Under the same roof, swapping in for a shift is normal!"
+  },
+  "egg-hunyuan · pretend：装样子（每句 60）": {
+    "莫急莫急快点快点！那个，什么时候开饭？": "No rush, no rush, hurry up! Uh, when's dinner?",
+    "（拨珠子）容我算算，今儿吃了几碗白饭？": "*clicks beads* Tally it up... how many rice bowls today?",
+    "这晃来晃去的？那是红围巾的流苏啦！": "That wagging thing? Just my red scarf's tassel!",
+    "嗯……对上了！此乃上好大米之颗数！": "Mm... adds up! Verily, the exact count of fine rice!"
+  },
+  "egg-hunyuan · caught：被发现（每句 60）": {
+    "（捂算盘）哎呀，珠子上怎么粘着饭粒！": "*hides abacus* Whoa, why is rice stuck on the beads?!",
+    "哇，发簪怎么歪了？慢、慢工真的好难！": "Ah, my hairpin tilted! G-going slow is really hard!",
+    "记、记下了！被抓包这一笔不许入账！": "N-noted! Getting caught does NOT go in the ledger!"
+  },
+  "egg-hunyuan · bye：被发现后走（每句 60）": {
+    "（双手递回）围巾算盘发簪，物归原主！": "*hands back neatly* Scarf, abacus, hairpin - returned!",
+    "嘿嘿，切回来啦，别告诉混元我玩过算盘！": "Hehe, switching back! Don't tell Hunyuan I played with it!"
+  },
+  "egg-hunyuan · escape：得手走人（每句 60）": {
+    "哼哼，没被识破！本小姐先去扒白米饭啦！": "Heh, never caught! Off to shovel some white rice!",
+    "算盘借走一下，嗯……分内之事，拜拜！": "Borrowing the abacus! Mm... just my job! Bye-bye!"
+  },
+  "egg-deepseek-cool · pop：溜进来（每句 60）": {
+    "Kimi这身太帅啦，我也试试！": "Kimi looks super cool! Gotta try it!",
+    "帽兜一戴，我就是最酷鲸鱼！": "Hood up, coolest whale in town!"
+  },
+  "egg-deepseek-cool · pretend：装样子（每句 60）": {
+    "……嗯。没事别盯着我看。": "...Yeah. Stop staring.",
+    "还行吧。尾巴？风吹的。": "Whatever. Tail wagging? Just the wind.",
+    "口罩鼓？……才不是饭团。": "Bumpy mask? ...Totally not a rice ball.",
+    "（憋不住摇尾巴）……挺饿。": "*tail wags* ...Kinda hungry."
+  },
+  "egg-deepseek-cool · caught：被发现（每句 60）": {
+    "唔！被发现了，饭粒没掉吧？": "Mmph! Busted! Did I drop any rice?",
+    "（捂住嘴）嚼嚼……真香！": "*covers mouth* Nom nom... SO good!"
+  },
+  "egg-deepseek-cool · bye：被发现后走（每句 60）": {
+    "口罩叠好还你啦，还是Kimi酷。": "Folded the mask back! Kimi's cooler.",
+    "嘿嘿，下次穿裙子陪你干活！": "Hehe, back in my maid dress next time!"
+  },
+  "egg-deepseek-cool · escape：得手走人（每句 60）": {
+    "没人发现吧？饭团归我啦！": "Nobody saw, right? Rice ball's mine!",
+    "（踮脚溜走）……回见，我饿了！": "*tiptoes away* ...Later, I'm starving!"
+  },
+  "egg-deepseek-office · pop：溜进来（每句 60）": {
+    "听说请奶茶，我也混进来啦！": "Heard there's free bubble tea, so I snuck in!",
+    "工牌挂好，我是新同事鲸鱼！": "Badge on! I'm the new whale coworker!"
+  },
+  "egg-deepseek-office · pretend：装样子（每句 60）": {
+    "您好，我来按顺序领奶茶。": "Good afternoon. Here in line for the team tea.",
+    "（严肃点头）请问有白米饭吗？": "*nods seriously* Excuse me, is there white rice?",
+    "规矩排队……吸溜，好香呀。": "Waiting politely... *slurp*, smells so good.",
+    "尾巴在摇？只是在表示敬意！": "Tail wagging? Just showing professional respect!"
+  },
+  "egg-deepseek-office · caught：被发现（每句 60）": {
+    "呜！吸管刚咬上就被抓包了！": "Mmph! Just bit the straw and got busted!",
+    "（捂住工牌）别翻过去看背面！": "*covers badge* Don't flip it to the back!"
+  },
+  "egg-deepseek-office · bye：被发现后走（每句 60）": {
+    "纸板工牌还你，还是奶茶好喝。": "Cardboard badge back! That tea was SO good.",
+    "嘿嘿，下次光明正大来找Qwen！": "Hehe, I'll visit Qwen openly next time!"
+  },
+  "egg-deepseek-office · escape：得手走人（每句 60）": {
+    "两杯到手！趁没人发现快溜！": "Got two cups! Gotta run before anyone sees!",
+    "（踮脚抱杯）回见，太甜啦！": "*tiptoes with cups* Later, so sweet!"
   }
 }

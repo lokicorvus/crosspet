@@ -5,6 +5,5 @@ FORMAT RULES (every image):
 - No text, no letters, no speech bubbles, no floating symbols (no ?, !, hearts, Zzz, sweat-drop icons in the air, motion lines). Sweat drops and blush ON the face are fine.
 - Exactly one character, full body, centered; head near the top and feet near the bottom; she fills about 90% of the image height, the same scale as the reference, with a clear band of empty background above the highest point of her head (hats, crowns and ahoge included).
 - Props she carries must TOUCH her or her hands; nothing floats detached in the air (the app deletes detached pieces).
-- A continuous closed dark outline around the whole silhouette.
-- Same art style as the references: clean lineart, flat two-tone cel shading, soft palette, chibi about 2.5 heads tall, big head, round soft shapes.
+- Same art style, proportions, line weight and colors as the attached references: copy how they are drawn.
 - Square image, 1024x1024 or larger. One image per file, saved under the exact path given.

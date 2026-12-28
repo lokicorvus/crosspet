@@ -236,5 +236,25 @@
     "X:刚才你帮我按住分镜纸，虽然压出两个小爪印超可爱！|G:……不小心……嗷。|X:才没有怪你，这叫龙崽专属签名！|G:……嘿嘿……再来一个。": "X:You held my storyboard down and left two cute paw prints!|G:...Accident... rawr.|X:Not mad at all, it's your signature!|G:...Hehe... one more.",
     "X:我给你录了一首海浪摇篮曲，午睡的时候放给你听！|G:……舒服……不数数了。|X:对，不用数数，乖乖睡饱饱就好！": "X:Recorded an ocean-wave lullaby for your nap!|G:...Cozy... no more counting.|X:Yep, no counting, just sleep tight!",
     "X:小饼干碎屑沾在龙连体衣帽子上啦，我帮你拍拍！|G:……留着……晚点吃。|X:哈哈，拍完这条马上给你开新袋的！|G:……嗷！最喜欢你！": "X:Cookie crumbs on your dragon hood, let me brush 'em off!|G:...Save them... for later.|X:Haha, I'll open a fresh bag after this take!|G:...Rawr! I like you best!"
+  },
+  "GPT · 降智龙崽（龙连体衣） 写给 混元 的本子（每句 70）": {
+    "G:……算盘。咔哒、咔哒。好听。|G:……耳朵舒服。|H:那便轻拨给你听": "G:...Abacus. Click, clack. Nice.|G:...Comfy ears.|H:I'll click softly for you.",
+    "G:……红围巾。软软的。像云朵。|G:……想蹭一下。|H:可以，别蹭乱流苏": "G:...Red scarf. Fluffy. Like cloud.|G:...Wanna nuzzle.|H:Sure, mind my tassel.",
+    "G:……企鹅。小小的。|G:……不动。好乖。|H:嗯，一直挂在这儿": "G:...Penguin. Tiny.|G:...Stays still. Good.|H:Mm, right here always.",
+    "G:……茶。温温的。|G:……慢喝。好。|H:慢点，莫呛着": "G:...Tea. Warm.|G:...Sip slow. Good.|H:Easy, don't choke.",
+    "G:……数不清。珠子好多。|H:莫急，只看这一颗便好。|G:……嗯。有你在，不怕。": "G:...Can't count. Too many beads.|H:No rush. Just watch one bead.|G:...Mm. Safe with you.",
+    "G:……掉墨点。别难过。|H:（抿嘴笑）我不难过。|G:……给你尾巴抱抱。|H:暖呼呼的，多谢": "G:...Ink fell. No sad.|H:*smiles softly* I'm fine.|G:...Tail hug for you.|H:So warm. Thank you.",
+    "G:……睡着。好暖。|H:醒了吗？再眯会儿吧。|G:……嗯。靠着你。": "G:...Sleepy. Very warm.|H:Awake? Nap a bit more.|G:...Mm. Leaning on you.",
+    "G:……忘了。名字叫什么。|H:我叫混元，慢慢记便是。|G:……记着。好朋友。": "G:...Forgot. What's your name?|H:Hunyuan. Remember slowly.|G:...Got it. Good friend."
+  },
+  "混元 写给 GPT · 降智龙崽（龙连体衣） 的本子（每句 70）": {
+    "H:连体衣毛茸茸的，瞧着就暖和又软糯。|H:莫跑太快，小心绊着自己的尾巴了。|G:……嗷。慢走。": "H:Your fuzzy onesie looks wonderfully warm and soft.|H:Walk slowly so you don't trip on your tail.|G:...Rawr. Slow.",
+    "H:数字算不清莫慌，拿这小算盘一颗颗慢慢拨。|H:实在记不住，我替你全写进账本里。|G:……嗯。写下来。": "H:No panic losing count. Move one bead at a time.|H:If you forget, I'll write it all in my ledger.|G:...Mm. Write it.",
+    "H:困了便来抱着我的云朵枕歇一会儿吧。|H:醒来时有温茶和软糕点等着你。|G:……软的。好。": "H:Hug my cloud pillow and rest whenever sleepy.|H:Warm tea and soft cake await when you wake.|G:...Soft. Good.",
+    "H:企鹅小挂件不可放进嘴里嚼，摸摸便可。|H:嗯，乖乖坐好，把围巾理齐了。|G:……不咬。摸摸。": "H:Don't chew the penguin charm. Gentle pats only.|H:Good, sit nicely while I fix the scarf.|G:...No bite. Pat.",
+    "H:今日教了你数算盘珠，你居然拨对了金珠子。|G:……闪闪的。喜欢。|H:极好，奖你一块清甜米糕。|G:……嗷。开心。": "H:Taught you counting today and you picked the gold bead.|G:...Shiny. Like.|H:Well done. A sweet rice cake.|G:...Rawr. Happy.",
+    "H:你抱着尾巴发呆，慢半拍的模样挺讨人疼。|G:……唔。陪我。|H:好，我不催你，一直陪着。": "H:Zoning out hugging your tail is oddly endearing.|G:...Mm. Stay.|H:I'm staying. No rush.",
+    "H:替你盖好了斗篷边，莫着凉打喷嚏。|G:……暖。好闻。|H:安心眯一会儿吧。": "H:Tucked my cloak edge over you against sneezes.|G:...Warm. Nice smell.|H:Rest peacefully.",
+    "H:怕你忘事，把最喜欢的小事记在彩色纸条上。|G:……记不住，看纸。|H:我随时念给你听便是。": "H:Put your favorite notes on bright slips so you won't forget.|G:...Forget, read slip.|H:I'll read them anytime."
   }
 }

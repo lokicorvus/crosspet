@@ -18,12 +18,13 @@ namespace CrossPet
         readonly Dictionary<string, string> seen = new Dictionary<string, string>();   // 源文件 → 上次处理过的「时间:大小」
         volatile string[] dirs = new string[0];
         DateTime nextScan = DateTime.MinValue;
-        int scanning;
+        int scanning, syncing;
 
         readonly Action<string> log;
         public PackagedState(string local, string state, Action<string> log = null) { packages = Path.Combine(local, "Packages"); this.state = state; this.log = log; }
 
-        /// <summary>每次轮询调一次：包目录有几百个，隔 30 秒在后台找一遍；找到的目录每次都看</summary>
+        /// <summary>每次轮询调一次：包目录有几百个，隔 30 秒在后台找一遍；找到的目录每次都看。
+        /// 抄也在后台：轮询在界面线程上，和拖动、右键共用，硬盘慢或文件被占住时会卡住她（1.4.5 有商店版 Codex 的用户反馈拖不动）。上一次没抄完就不再开</summary>
         public void Tick(DateTime now)
         {
             if (now >= nextScan && Interlocked.Exchange(ref scanning, 1) == 0)
@@ -31,7 +32,8 @@ namespace CrossPet
                 nextScan = now.AddSeconds(30);
                 Task.Run(() => { try { Scan(); } finally { Interlocked.Exchange(ref scanning, 0); } });
             }
-            Sync();
+            if (dirs.Length > 0 && Interlocked.Exchange(ref syncing, 1) == 0)
+                Task.Run(() => { try { Sync(); } finally { Interlocked.Exchange(ref syncing, 0); } });
         }
 
         internal void Scan()

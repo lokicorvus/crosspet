@@ -198,6 +198,22 @@
     "干活的时候晃了我一路喵！！": "You shook me the entire task nya!!",
     "哈——！（炸毛）活干完了，现在挠你！": "Hisss! *poofs up* Done! Now scratch time!"
   },
+  "穿「贺岁冬装」：被夸、关系升级（每句 45）": {
+    "红裘加身，暖和极了喵！": "Cozy in this crimson fur cloak nya!",
+    "冬日也别忘了小鱼干喵～": "Don't forget dried fish in winter~",
+    "添衣见客，幸会大号猫猫喵": "Warm coat on! Hi there, big kitty nya",
+    "好朋友！借你一角斗篷取暖": "Besties! Share my warm cloak corner?",
+    "挚友！围炉烤鱼一起过冬喵": "Soulmates! Fireside grilled fish nya!"
+  },
+  "穿「贺岁冬装」：greet_night（每句 45）": {
+    "外面好冷，靠着大背包眯一会儿 :3": "So cold out, curling up on my bag :3",
+    "夜深了喵，钻进暖斗篷小睡一下～": "Past midnight, snuggling in my cloak~"
+  },
+  "穿「贺岁冬装」：闲着哼歌（每句 45）": {
+    "♪ 捧着热可可，呼——真暖和喵～": "Sipping hot cocoa, so toasty nya~",
+    "热茶冒着白气，哼着小曲好惬意 :3": "Steaming tea and a cozy little hum :3",
+    "♪ 暖乎乎的冬日热饮，啦啦喵～": "Warm winter drink, la la la nya~"
+  },
   "别人换了新衣服，她夸一句（每句 45）": {
     "新衣服！借我穿喵！": "New outfit! Let me borrow it nya!"
   },
@@ -791,5 +807,25 @@
   "穿「圣诞领航员」：float（每句 45）": {
     "燕尾一展，轻飘飘浮起来啦～": "Coattails spread, floating light as air~",
     "踏出雪橇反重力，超轻盈喵！": "Stepping off the sleigh, anti-gravity!"
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:慢些飘，发簪快被风带歪|M:抱歉抱歉，飞太低了喵。": "H:Float slower, the breeze tilts my pin.|M:Oops, sorry! Flying too low nya.",
+    "H:那根香蕉……真的能画画？|M:能呀，给你画颗星喵！": "H:That banana... really paints?|M:Sure does! Here's a star nya!",
+    "H:你晒太阳时会不会打盹？|M:会呀，呼噜呼噜的～|H:倒很惬意。": "H:Do you nap in the sunlight?|M:Yep, purring all afternoon~|H:Sounds quite pleasant.",
+    "H:这枚圆牌不是玩的，别拨|M:就碰一下嘛 :3": "H:My disc medallion isn't a toy.|M:Just one tiny tap :3",
+    "H:记下了，你最爱躺窗台边|M:那儿太阳最暖和喵！": "H:Noted: favorite spot is the windowsill.|M:Sun's warmest right there!",
+    "H:容我算算这团墨怎么擦|M:变个魔法盖住它喵！|H:不了，还是拭净好。": "H:Let me tally it up to blot this ink.|M:Just magic it away nya!|H:No, better wiped clean.",
+    "H:你飘着偷看我账本了|M:字太工整，没忍住喵！": "H:Floating up to peek at my ledger?|M:So neat, couldn't resist!",
+    "H:算盘珠子不是给你滚的|M:哒哒哒超解压喵！|H:……好吧，轻些玩。": "H:Abacus beads aren't for rolling.|M:Clack-clack feels great nya!|H:...Fine, gently.",
+    "H:你今天尾巴摇得挺欢|M:因为晒饱太阳啦 :3": "H:Your tail's swishing happily today.|M:Got a full sun charge :3",
+    "H:借我一片浅黄颜料蘸笔吧|M:拿香蕉直接涂呀喵！": "H:May I borrow pale yellow pigment?|M:Paint right with the banana!",
+    "H:企鹅挂件的小围巾有点歪|M:我来我来……歪更大了喵": "H:The penguin charm's scarf is tilted.|M:I got it... oops, worse nya.",
+    "H:账上画的那颗小星是你？|M:嘿嘿，被抓包啦！|H:挺好看，留着吧。": "H:Was that your little star in my margin?|M:Hehe, caught me!|H:It's sweet. Leave it.",
+    "H:我写慢了，你竟没催我|M:看你拨算盘很有节奏喵。": "H:Surprised you didn't rush my writing.|M:Nice rhythm watching your beads!",
+    "H:（红脸）说我围巾像云朵|M:红云朵，暖呼呼的 :3|H:……嘴甜。": "H:*blushes* Calling my scarf a cloud?|M:A cozy red cloud :3|H:...Smooth talker.",
+    "H:发簪流苏老被你钩到|M:赔你一缕阳光好不好喵": "H:You keep snagging my tassel.|M:Trade you a sunbeam nya?",
+    "H:困了别悬半空睡，会冷|M:抱你斗篷边睡就暖啦喵": "H:Don't nap midair, you'll get cold.|M:I'll snuggle your cloak edge!",
+    "H:账本里这页给你留白画画|M:哇！那我画两只小猫！": "H:Left a blank page for your doodles.|M:Ooh! I'll draw two kitties!",
+    "H:你闹归闹，倒很细心|M:哼哼，夸我我飘更高喵！|H:莫撞到顶啦。": "H:Playful, yet surprisingly thoughtful.|M:Praise makes me float higher!|H:Mind the ceiling."
   }
 }

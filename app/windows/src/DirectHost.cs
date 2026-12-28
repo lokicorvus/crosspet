@@ -89,7 +89,22 @@ namespace CrossPet
             if (on == watched.Contains(this)) return;
             watched = on ? watched.Concat(new[] { this }).ToArray() : watched.Where(w => w != this).ToArray();
             pointerTimer.IsEnabled = hoverTimer.IsEnabled = measureTimer.IsEnabled = watched.Length > 0;
+            lag.Reset();
             cursorNear = false;
+        }
+
+        // ---------------- 反馈用：点不到、拖不动时看卡在哪一步 ----------------
+        static readonly System.Diagnostics.Stopwatch clock = System.Diagnostics.Stopwatch.StartNew();
+        static readonly UiLag lag = new UiLag();
+        string lastPointer = "没有", lastDrag = "没有";
+        /// <summary>网页交来了一次按下（click / drag / menu）</summary>
+        public void NotePointer(string what) => lastPointer = $"{DateTime.Now:HH:mm:ss} {what}";
+        public string DescribePointer()
+        {
+            var ex = IsHandleCreated ? Native.GetWindowLong(Handle, Native.GWL_EXSTYLE) : 0;
+            var rects = string.Join(" ", hitRects.Take(6).Select(r => $"{r.X},{r.Y} {r.Width}×{r.Height}"));
+            return $"能点的 {hitRects.Count} 块（{rects}）；鼠标在上面 {(MouseOverHit ? "是" : "否")}，穿透 {((ex & WS_EX_TRANSPARENT) != 0 ? "是" : "否")}，让开 {(yielding ? "是" : "否")}，一直穿透 {(forcePassThrough ? "是" : "否")}"
+                + $"\n上次收到点击 {lastPointer}；上次拖动 {lastDrag}\n界面{lag.Describe(clock.ElapsedMilliseconds)}";
         }
 
         static DispatcherTimer Clock(int ms, Action<DirectHost> tick)
@@ -115,6 +130,7 @@ namespace CrossPet
 
         static void PollPointer()
         {
+            lag.Beat(clock.ElapsedMilliseconds);
             if (!GetCursorPos(out var point)) return;
             bool left = (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0;
             bool ctrl = YieldRule.OnlyCtrl(vk => (GetAsyncKeyState(vk) & 0x8000) != 0);
@@ -298,8 +314,11 @@ namespace CrossPet
         /// <summary>开始拖窗口（网页报了 pointer: 'drag'）：交给系统的移动循环，松手才返回。拖动中 LocationChanged 照常来</summary>
         public void DragMove()
         {
+            var from = Location; var since = clock.ElapsedMilliseconds;
+            var held = (Forms.Control.MouseButtons & Forms.MouseButtons.Left) != 0;   // 轮到这里时已经松手：太慢了，拖不起来
             ReleaseCapture();
             SendMessage(Handle, 0xA1 /* WM_NCLBUTTONDOWN */, (IntPtr)2 /* HTCAPTION */, IntPtr.Zero);
+            lastDrag = $"{DateTime.Now:HH:mm:ss} 挪了 {Location.X - from.X},{Location.Y - from.Y}，{clock.ElapsedMilliseconds - since} 毫秒{(held ? "" : "，开始时已经松手")}";
         }
 
         /// <summary>窗口所在屏幕的系统缩放（1 = 100%）</summary>

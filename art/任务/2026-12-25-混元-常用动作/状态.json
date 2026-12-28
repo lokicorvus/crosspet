@@ -1,0 +1,187 @@
+{
+ "about": "penguin_scarf：penguin_scarf · 给企鹅正围巾；thinking：thinking · 思考；reading：reading · 读文件；writing：writing · 写代码；searching：searching · 搜索；running：running · 跑命令；drawing：drawing · 画图；listening：listening · 倾听；asking：asking · 等你回答；happy：happy · 完成；idle-2：idle-2 · 待机第二张；idle-3：idle-3 · 待机第三张；idle-blink：idle-blink · 待机·眨眼；delegating：delegating · 派小帮手",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "penguin_scarf",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "char": "hunyuan",
+   "pose": "thinking",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "char": "hunyuan",
+   "pose": "reading",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "writing",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "searching",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "char": "hunyuan",
+   "pose": "running",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 3
+  },
+  {
+   "char": "hunyuan",
+   "pose": "drawing",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "listening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "asking",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "happy",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "idle-2",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "idle-3",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "idle-blink",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "delegating",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

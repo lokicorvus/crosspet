@@ -715,5 +715,25 @@
   "穿「圣诞奇迹」：原谅用户了（每句 45）": {
     "……下不为例。": "...Not again.",
     "看在小龙份上，原谅你了。": "For its sake, you're forgiven."
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:初次见面，我性子慢些|G:……嗯。稳重就好。": "H:First meeting. I move a little slowly.|G:...Mm. Steady is good.",
+    "H:算盘声音若嫌吵，请直说|G:不吵。": "H:Tell me if my abacus feels loud.|G:Not loud.",
+    "H:茶泡好了，温热不烫口|G:……谢了。|H:不客气，慢喝。": "H:Tea's ready. Warm, not scalding.|G:...Thanks.|H:Drink slowly.",
+    "H:你话极少，倒省了不少墨|G:……嗯，简洁。": "H:Few words... saves plenty of ink.|G:...Mm. Concise.",
+    "H:嗯，今日事项我已记下了|G:效率不错。": "H:Mm, today's tasks are all logged.|G:Efficient.",
+    "H:这方蓝墨借你一用吗？|G:……不必，看着就好。|H:好，有需再唤。": "H:Care to borrow this blue ink?|G:...No need. Nice to look at.|H:Call if you need it.",
+    "H:你替我接住了滑落的账本|G:太沉了，放好。": "H:You caught my slipping ledger.|G:Too heavy. Place it flat.",
+    "H:盖章声响，你倒没吓一跳|G:……习惯了。|H:那便好。": "H:My seal stamp didn't startle you.|G:...Used to it.|H:Good to know.",
+    "H:企鹅挂件歪了，我扶正它|G:……挺可爱。": "H:The penguin charm tilted. Fixing it.|G:...Cute.",
+    "H:今日这一页对得一丝不差|G:不错，可靠。": "H:Today's page tallies perfectly.|G:Good. Reliable.",
+    "H:外头风凉，围巾借你一角|G:……不用，龙不怕冷。": "H:Chilly outside. Share my scarf?|G:...No need. Dragons handle cold.",
+    "H:你的白发和我的冰蓝挺配|G:……嗯，干净。|H:（红脸）多谢。": "H:Your white hair matches my ice-blue.|G:...Mm. Clean.|H:*blushes* Thank you.",
+    "H:算错漏笔时，你帮我复核|G:……偶尔漏一笔，正常。": "H:Thanks for checking my missed entry.|G:...Happens sometimes.",
+    "H:你竟记得我爱喝哪味茶|G:……看多了就记住了。|H:记下了，多谢。": "H:You remembered my favorite tea.|G:...Noticed after a while.|H:Noted. Thank you.",
+    "H:站累了，一起靠着休息吧|G:……嗯，半刻就好。": "H:Tired of standing? Let's lean and rest.|G:...Mm. Just a moment.",
+    "H:你极少夸人，刚刚算夸吗|G:……算。": "H:You rarely praise. Did that count?|G:...Yes.",
+    "H:我摇算盘发脾气，很吓人？|G:……不。像猫挠门。": "H:Is shaking my abacus scary?|G:...No. Like a kitten scratching.",
+    "H:新本子留第一页给你签名|G:（提笔写一字）……好了。|H:极工整，收好。": "H:First page of the new ledger for you.|G:*writes one stroke* ...Done.|H:So crisp. Kept safe."
   }
 }

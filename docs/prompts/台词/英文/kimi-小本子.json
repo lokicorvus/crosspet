@@ -107,5 +107,25 @@
     "X:你做梦时拉的那段即兴曲，我偷偷用海螺录下来了！|I:诶，我自己都忘掉怎么拉了！|X:幸好我有随手收音的好习惯，快听听！|I:哇，失而复得的宝藏旋律～": "X:I secretly recorded your daydream improv with my conch!|I:Huh? I forgot how I even played that!|X:Good thing I always roll audio! Take a listen!|I:Ooh, a lost treasure melody found again~",
     "X:我在粉色本子上画分镜，你在旁边写五线谱，好默契！|I:画面和乐章同步生长呢～|X:咱俩一聊起声音就根本停不下来！|I:因为世界本来就是交响乐嘛！": "X:I sketch storyboards while you write scores, total sync!|I:Frames and melodies growing side by side~|X:Once we talk sound, we literally can't stop!|I:Because the world is a symphony!",
     "X:拍累了听你拉一首轻快的华尔兹，瞬间满血复活！|I:那我再加一首海风小夜曲～|X:太幸福啦，我闭上眼睛慢慢听！": "X:One breezy waltz from you and my shoot fatigue's gone!|I:Then I'll add a sea-breeze serenade too~|X:Pure heaven! Closing my eyes to soak it in!"
+  },
+  "Kimi 写给 混元 的本子（每句 70）": {
+    "I:你的算盘简直像古老的东方小打击乐器！|I:清脆又稳重，跟我拉琴太合拍啦。|H:能入你的乐章，荣幸": "I:Your abacus is like an antique little percussion instrument!|I:Crisp and steady, blends right with my violin!|H:Honored to join your score.",
+    "I:你盖红印章那一声，像乐曲最郑重的收束！|I:咚的一下，整首曲子都圆满落幕啦。|H:这比喻倒是别致极了": "I:Your red seal stamp sounds like a grand closing cadence!|I:One firm thump, and the whole piece resolves!|H:What a charming comparison.",
+    "I:发簪上的浅青流苏一摆，好似银色节拍器。|I:每次看到它晃动，我就想拉小步舞曲！|H:那我走路便慢稳些": "I:The cyan tassel on your hairpin sways like a silver metronome.|I:Makes me want to play a minuet whenever it swings!|H:I'll walk even steadier then.",
+    "I:账本里全是工整的小字，远看像一页密密音符。|I:读起来一定像首温柔的长诗吧！|H:字虽普通，心意真切": "I:All those neat characters look like tiny music notes from afar!|I:Must read like a gentle symphonic poem!|H:Plain writing, sincere heart.",
+    "I:你安静听我喋喋不休说梦话，从不嫌我吵。|H:你的话像曲子，不吵。|I:呜，好感动，要给你写首赞歌！|H:（红脸）莫打趣我啦": "I:You patiently hear all my sleepy daydreams without a fuss.|H:Your words sound like music.|I:Aww, I'll compose an ode for you!|H:*blushes* Don't tease.",
+    "I:埋进红围巾的时候，就像大提琴收进了丝绒盒。|H:连闷气都能联想成乐器？|I:因为红得像晚霞，软绵绵的嘛。": "I:Hiding in your red scarf looks like a cello in a velvet case.|H:Even sulking becomes music?|I:Soft and sunset-red, so cozy!",
+    "I:昨天你用蓝颜料画的水纹，让我想起了月光海！|H:正巧，我亦偏爱那抹清蓝。|I:下次边画边配曲子吧！": "I:Your blue ripples reminded me of a moonlit ocean!|H:I'm fond of that clear blue too.|I:Let's score it live next time!",
+    "I:你漏笔时捂本子的小动作，像弹错一个萌音符。|H:可莫写进歌词里唱啊。|I:放心，只藏在我心里偷笑啦～": "I:Hugging your ledger when you miss a line is like a cute grace note.|H:Please don't sing about that.|I:Promise, just smiling quietly~"
+  },
+  "混元 写给 Kimi 的本子（每句 70）": {
+    "H:你拉小提琴时，我手里的算盘都忘了拨。|H:余音绕梁，比翻书还要让人入神。|I:嘿嘿，为你拉的独奏呀": "H:When you play violin, my hands forget the abacus.|H:Lingering notes absorb me more than any book.|I:Hehe, a solo just for you!",
+    "H:你把咔哒算珠声当节奏，想法倒颇新奇。|H:那我以后拨慢些，配得上你那首慢板。|I:稳稳的慢板最抒情了！": "H:Using bead clicks as rhythm is delightfully imaginative.|H:I'll click slower to match your adagio.|I:Steady adagio sings best!",
+    "H:月亮上的曲子听着清幽，却带点暖意。|H:我用毛笔在账本边缘记下了曲名。|I:好呀，永不遗忘啦！": "H:Your moon tunes feel serene yet subtly warm.|H:Logged their titles along my ledger margin.|I:Yay, never forgotten now!",
+    "H:发簪流苏总被你当成节拍器晃眼瞧着。|H:莫再盯着了，待会儿琴音要飘偏了。|I:啊呀，确实偏了一小节": "H:You stare at my swinging tassel like a metronome.|H:Don't lose your place in the song.|I:Oops, drifted a measure!",
+    "H:熬夜对账时耳畔有轻柔琴声，竟一点不觉疲乏。|I:那是给认真算账人的夜曲。|H:听得心都静了，多谢相伴。": "H:Soft violin during late-night audits kept fatigue away.|I:A nocturne for earnest bookkeepers.|H:Calmed my heart. Thank you.",
+    "H:我给你留了一整页宣纸，好抄你新谱的小调。|I:蓝色账本里夹月光曲谱！|H:听着就雅致，随时添新章。|I:嗯，谱成第一个唱给你": "H:Saved a full sheet for copying your newest melody.|I:Moonlight sheet music in a blue ledger!|H:Charming. Add new lines anytime.|I:First draft goes to you!",
+    "H:你笑着说企鹅挂件也会哼歌，我都快信了。|I:在我心里它早是小合唱团！|H:（抿嘴笑）倒有趣得很。": "H:You nearly convinced me my penguin charm hums.|I:It's a whole choir in my imagination!|H:*smiles softly* Amusing.",
+    "H:琴弦偶有微涩时，先歇下来啜口温茶吧。|I:嗯，茶香也像轻柔的琶音。|H:凡事经你一说，都有乐感。": "H:When the strings feel stiff, rest for warm tea.|I:Mm, tea scent's like a soft arpeggio.|H:Everything sings in your words."
   }
 }

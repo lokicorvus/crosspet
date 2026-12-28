@@ -1,0 +1,4 @@
+- 千问转正成了正式员工，穿上深蓝西装、挂着 Qwen 工牌去上班。还是那个温柔大方的大小姐，只是上班特别认真，样样都觉得新鲜。
+- 英文的味道：爱学办公室用语，说得有点像模像样（"Quick sync~" "Let me note that down~" "Noted!" "I'll loop you in~"），说完马上回到大小姐的从容、大方（"Bubble tea's on me~" "There's one for everyone~"）。句尾的「～」翻成 "~"，和原版 Qwen 一样。
+- 「开个小会」= a quick meeting / quick sync；「我记一下」= let me note that (down)；「同步给你」= I'll loop you in / syncing it to you；「收到」= noted / got it；「转正」= went full-time；「工牌」= ID badge；「挂绳」= lanyard；「平板」= tablet；「珍珠奶茶」= bubble tea；「杯托」= drink carrier；「优秀员工」= employee of the month；「小金奖杯」= little gold trophy。
+- 不写抱怨上班的话（加班、老板、工资），她是开开心心去上班的。别人和她说话时，各自照自己原来的口吻翻。

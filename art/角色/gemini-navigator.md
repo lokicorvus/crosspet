@@ -28,6 +28,16 @@ Palette: cream white, crimson, gold, midnight blue, with her own blue-violet and
 How she shows emotion: cat body language (ears perk or flatten, tail puffs, curls or droops) and the way she treats her globe. The smug ":3" smile with one tiny fang is her resting face, but every action needs its own expression.
 ```
 
+## 易错点
+
+```text
+- Heterochromia: the eye on the viewer's LEFT is pink-magenta, the one on the viewer's RIGHT is amber-gold. Never swap them.
+- The star hairclip is on the viewer's RIGHT; the goggles rest on her hair in front of the cat ears and never cover the clip.
+- One fluffy tail, on the viewer's RIGHT.
+- Only ever ONE snow globe, always held or touching her. If the action does not mention it, it is put away.
+- The tip of the ahoge is the highest point; no hand, hat or prop goes above it.
+```
+
 ## 动作
 
 没写的姿态用 Gemini 的。水晶雪球只在动作里写到时才拿。
@@ -65,7 +75,7 @@ How she shows emotion: cat body language (ears perk or flatten, tail puffs, curl
 - annoyed: The globe is tucked under one arm and the other hand is on her hip. A puffy frown, eyes half-lidded and looking sideways at the viewer, ears turned back, tail tip flicking.
 - puffed: Both fists on her hips, cheeks round like balloons, brows down, one boot stamping, ears flat out to the sides, tail fluffed to twice its size.
 - redhot: Bright red face, mouth wide open in an angry shout with fangs showing, both arms flailing at her sides below her head, ears flat back, tail bristling, one boot stomping.
-- sulk: Crouching and turned away, hugging her knees, the coat tails spread on the ground around her like a blanket so the star map shows. She glances back over her shoulder with teary eyes and a pout; ears drooping. This pose overrides the standing rule.
+- sulk: Crouching and turned away, hugging her knees, the coat tails spread on the ground around her like a blanket so the star map shows. She glances back over her shoulder with teary eyes and a pout; ears drooping.
 - coaxed: Being patted while still pretending to sulk: head turned away with a stubborn pout, arms loosely crossed, one eye closed and the other peeking back at the viewer, light blush. Her tail gives her away: it stands straight up with a happy hooked tip. No visible patting hand.
 - forgiven: A peace offering: she holds the globe out toward the viewer with both hands at chest height, letting them look at it, her face half turned away with pink cheeks, a shy crooked smile with one fang, eyes looking at the viewer, tail curled.
 - bye: Heading off on tonight's flight: body turned a little to one side, face toward the viewer, waving big with one hand beside her head. In her other hand, a small brown leather flight bag held low. A bright open smile, tail giving a wave too.

@@ -65,8 +65,12 @@ namespace CrossPet
         // ---------------- 启动 ----------------
         public void Start()
         {
+            StartSkinFolder();   // 皮肤换了位置：先确认那边还在、接上，不在就先用数据目录
             try { PackStore.Recover(Store.Data); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }   // 上次换皮肤换到一半停了：先把旧的挪回来
+            if (Store.SkinsRoot != Store.Data)
+                try { PackStore.Recover(Store.SkinsRoot); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }
             StartCardFolder();
+            LoadAgyLast();
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 
@@ -144,6 +148,7 @@ namespace CrossPet
             var first = new DispatcherTimer { Interval = TimeSpan.FromSeconds(20) };
             first.Tick += (_, __) => { first.Stop(); _ = CheckForUpdate(); };
             first.Start();
+            After(60000, CleanUpdates);   // 等安装器收尾、新版稳定跑起来
         }
 
         static void Every(TimeSpan t, Action a)
@@ -176,7 +181,8 @@ namespace CrossPet
                     if (!a.IsSuccess) { Store.Log("桌宠页面加载失败: " + a.WebErrorStatus); return; }
                     LoadCharacters();
                     // 不再 setShellPrepares(true)：副桌宠换成 DirectHost 后一秒开一只不卡，一起预开好几只反而卡（试验 C：同时开 6 只停 206ms，1.3.9-test.13 集合时主桌宠卡很久）
-                    await core.ExecuteScriptAsync($"restoreFriendship({SavedFriendshipJson()}); restoreNotebook({SavedNotebookJson()}); restorePlugins({Store.PluginStateArg()}); setLanguage({Q(Lang.Current)}); init({ManifestJson}); setCharacter({Q(current)}, true); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setEggsEnabled({(EggsEnabled ? "true" : "false")}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setQuotaAggregate({(QuotaAggregate ? "true" : "false")}); setCodexResets({(CodexResets ? "true" : "false")}); setGeminiResets({(GeminiResets ? "true" : "false")}); setRandomOutfit({(RandomOutfit ? "true" : "false")}); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)}); setPeakSkins({Store.Json.Serialize(PeakSkins)}); setPointerBridge(true); {BreakRemindersJs}");
+                    importingSave = false;
+                    await core.ExecuteScriptAsync(AdoptSaveCode() + $"restoreFriendship({SavedFriendshipJson()}); restoreNotebook({SavedNotebookJson()}); restorePlugins({Store.PluginStateArg()}); setLanguage({Q(Lang.Current)}); init({ManifestJson}); setCharacter({Q(current)}, true); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setEggsEnabled({(EggsEnabled ? "true" : "false")}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setEdgeDockInteract({(EdgeDockInteract ? "true" : "false")}); setQuotaAggregate({(QuotaAggregate ? "true" : "false")}); setCodexResets({(CodexResets ? "true" : "false")}); setGeminiResets({(GeminiResets ? "true" : "false")}); setRandomOutfit({(RandomOutfit ? "true" : "false")}); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)}); setPeakSkins({Store.Json.Serialize(PeakSkins)}); setPointerBridge(true); {BreakRemindersJs}");
                     if (Store.Settings.TryGetValue("dock", out var dk) && dk is string side && EdgeDockEnabled) After(1500, () => SetDock(side));   // 上次是贴着边的
                     // 刚更新完（上次打开的是别的版本）：让她说一声
                     var last = Store.Settings.TryGetValue("lastVersion", out var lv) ? lv as string : null;
@@ -254,11 +260,13 @@ namespace CrossPet
                     }
                     catch { }
                 };
+                ApplyPendingSave();   // 上次导入存档到一半断电的：接着做完
                 core.Navigate(Store.PageUrl("index.html"));
             }
             catch (Exception e)
             {
                 Store.Log("WebView2 初始化失败: " + e);
+                if (SessionEnd.Ending) return;   // 关机时本来就开不起来；弹窗还会挡住退出
                 MessageBox.Show("桌宠画面启动失败：\n" + e.Message + "\n\n日志：" + Path.Combine(Store.Data, "windows.log"), "CrossPet");
             }
         }
@@ -270,6 +278,7 @@ namespace CrossPet
         {
             Store.Log("WebView2 进程崩溃: " + kind);
             if (kind == CoreWebView2ProcessFailedKind.GpuProcessExited) return;
+            if (SessionEnd.Ending) { Store.Log("正在关机，不重开网页"); return; }
             CompanionsMainCrashed();   // 多桌宠：额外那几只全部关掉，页面重新载入完按重新算的完整列表再开，不留残窗
             crashes.RemoveAll(t => (DateTime.UtcNow - t).TotalMinutes > 10);
             if (crashes.Count >= 3) { Store.Log("10 分钟内崩溃太多次，不再自动恢复"); return; }

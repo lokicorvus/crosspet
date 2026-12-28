@@ -4,93 +4,171 @@
   {
    "char": "claude",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "claude-saint",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "deepseek",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "deepseek-hoodie",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "warn",
+     "msg": "人物比待机图大 11%（桌面上会忽大忽小）"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "deepseek-knit",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "deepseek-pajamas",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "deepseek-winter",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "gemini",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "glm",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "gpt",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "gpt-onesie",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
   },
   {
    "char": "grok",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   },
   {
    "char": "qwen",
    "pose": "friend_up",
-   "state": "待画",
+   "state": "待验收",
    "notes": [],
-   "checks": []
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
   }
  ]
 }

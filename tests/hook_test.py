@@ -198,7 +198,7 @@ class HookModelHostTests(unittest.TestCase):
             self.assertEqual(self.read('qoder-host.json')['character'], who, event)
     # 有自家模型的宿主，认不出的模型由自家角色来演（#108）；自家角色没装才由当前角色来演
     def test_unknown_model_goes_to_the_hosts_own_character(self):
-        own = {'zcode': 'glm', 'qwen': 'qwen', 'qoder': 'qwen', 'kimi': 'kimi', 'trae': 'doubao', 'minimax': 'minimax'}
+        own = {'workbuddy': 'hunyuan', 'zcode': 'glm', 'qwen': 'qwen', 'qoder': 'qwen', 'kimi': 'kimi', 'trae': 'doubao', 'minimax': 'minimax'}
         for who in set(own.values()):
             self.add_character(who)
         for host, who in own.items():
@@ -207,11 +207,20 @@ class HookModelHostTests(unittest.TestCase):
                 self.assertEqual(self.read(f'{host}-host.json')['character'], who)
                 self.assertEqual(self.read(f'{who}-state.json')['event'], 'SessionStart')
     def test_unknown_model_without_own_character_goes_to_current(self):
-        for host in ('zcode', 'workbuddy', 'opencode'):   # zcode：GLM 没装；另两个没有自家角色
+        for host in ('zcode', 'workbuddy', 'opencode'):   # GLM、混元没装；OpenCode 没有自家角色
             with self.subTest(host):
                 self.fire(host, {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
                 self.assertIsNone(self.read(f'{host}-host.json')['character'])
                 self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
+    # 混元 2026 年起的模型名是 Hy3、hy4.1-flash（WorkBuddy 实际报的），不带 hunyuan；腾讯云托管的别家模型不能算她
+    def test_hunyuan_model_names(self):
+        for who in ('hunyuan', 'deepseek'):
+            self.add_character(who)
+        for model, who in (('hunyuan-turbos-latest', 'hunyuan'), ('Hy3', 'hunyuan'), ('hy3-preview', 'hunyuan'), ('tencent/hy3-20260706', 'hunyuan'),
+                           ('hy4.1-flash', 'hunyuan'), ('openrouter/hy5', 'hunyuan'), ('why3-large', None), ('hyper-1', None),
+                           ('tencent/deepseek-v3', 'deepseek'), ('tencent-other', None)):
+            self.fire('opencode', {'hook_event_name': 'SessionStart', 'session_id': model, 'model': model})
+            self.assertEqual(self.read('opencode-host.json')['character'], who, model)
     # MiniMax Code：宿主名就是角色名（同 qwen），按模型选角色；角色没装（立绘还没导入）时由当前角色来演
     def test_minimax_code_plays_minimax_and_keeps_models_apart(self):
         self.add_character('minimax')

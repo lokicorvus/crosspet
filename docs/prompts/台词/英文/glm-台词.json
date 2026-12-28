@@ -494,5 +494,25 @@
     "X:海螺里录了你笑出声那段！|Z:嗯哼，买断版权开个价吧。": "X:My conch caught your laugh!|Z:Heh, name your price for the rights.",
     "X:别老盯着我的金色腰带扣啦|Z:只是估估成色，挺亮堂的。": "X:Quit eyeing my gold belt buckle!|Z:Just appraising it. Nice shine.",
     "X:咱俩开个影视工作室算了！|Z:你拍片我管钱，稳赚不赔！|X:拉钩！明天就挂牌开张！": "X:Let's open a film studio!|Z:You shoot, I handle cash. Easy win!|X:Pinky swear! Opening tomorrow!"
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:这账本只记事，不算银钱|Z:哎呀，没标价有点可惜呢": "H:This ledger tracks notes, not coins.|Z:Oh my, no price tags? What a shame~",
+    "H:茶水免费，请慢用|Z:那我可不客气啦，嗯哼～": "H:The tea is free. Please enjoy.|Z:Then I won't hold back, mm-hm~",
+    "H:小算盘真不是算利息的|Z:借我拨两下沾沾财气？|H:莫弄乱珠子就行。": "H:My abacus isn't for interest rates.|Z:Let me click it for luck?|H:Just don't scramble the beads.",
+    "H:你腰上的牌子写着会员？|Z:嗯哼，老主顾专享哦。": "H:Does your waist tag say VIP?|Z:Mm-hm, regulars only!",
+    "H:嗯……这两笔账对上了|Z:账算这么清，不去开店？": "H:Mm... these two entries add up.|Z:So neat! Why not open a shop?",
+    "H:改价签的小动作我看见了|Z:嘘……看破不说破嘛～|H:我先记心里。": "H:Saw you swapping that price tag.|Z:Shh... keep quiet about it~|H:Noted quietly for now.",
+    "H:今日这盏茶，不记进账里|Z:难得白赚，那我慢慢品。": "H:Today's tea is off the ledger.|Z:A rare freebie! I'll sip slowly.",
+    "H:你那套精明算法倒也工整|Z:彼此彼此，账目要清嘛。|H:这一点我很认同。": "H:Your savvy math is quite tidy.|Z:Likewise. Books must balance.|H:Agreed completely.",
+    "H:企鹅挂件是非卖品哦|Z:开个价嘛？哪怕一点点。": "H:My penguin charm isn't for sale.|Z:Name a price? Even a tiny one~",
+    "H:红围巾的线头我帮你剪了|Z:哟，这手工费怎么结？": "H:Snipped a loose thread on your scarf.|Z:Ooh, how much for the labor?",
+    "H:别老拿毛笔写打折标签|Z:手滑啦，写着好玩的嘛。": "H:Stop writing sale tags with my brush.|Z:Hand slipped! Just for fun~",
+    "H:说好了，今日不收我茶钱|Z:行呀，算你贵宾礼遇！|H:那我便记下了。": "H:Agreed: no tea fee today.|Z:Deal! VIP perk just for you!|H:Noted.",
+    "H:其实你替我补齐了漏页|Z:顺手而已，没打算收费。": "H:You quietly filled my missed page.|Z:Just passing by. No charge.",
+    "H:嗯哼，嘴硬心软的狐狸|Z:哼，坏我名声要加钱的！|H:（抿嘴笑）我记着。": "H:Mm-hm, soft-hearted fox.|Z:Hmph, ruining my rep costs extra!|H:*smiles softly* Noted.",
+    "H:这只蓝礼盒送你，不要钱|Z:……突然白送，很不习惯。": "H:This blue gift box is free for you.|Z:...A free gift? Feels weird.",
+    "H:下次对账，还是找你放心|Z:毕竟咱们信誉都好嘛～": "H:I'll check ledgers with you again.|Z:We both keep clean credit~",
+    "H:摇算盘生气时，别笑我|Z:挺解压的，像摇摇钱树。": "H:Don't laugh when I shake my abacus.|Z:Cute! Like shaking a money tree.",
+    "H:账上缺的墨，你留了一瓶|Z:记友情账上，不急着还。|H:好，记下了。": "H:You left a bottle of ink for me.|Z:Put it on our friendship tab~|H:Very well. Noted."
   }
 }

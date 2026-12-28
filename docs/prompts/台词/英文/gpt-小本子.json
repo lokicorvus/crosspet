@@ -207,5 +207,25 @@
     "X:刚才我贝雷帽戴歪了，是你悄悄伸手帮我扶正的对吧？|G:……挡住眼睛了。|X:嘿嘿，你其实超温柔的，我都记本子啦！|G:……少写点废话。": "X:My beret was crooked. You quietly fixed it, right?|G:...Blocked your eyes.|X:Hehe, you're so gentle! Writing it down!|G:...Write less nonsense.",
     "X:通宵剪片的时候，谢谢你一直安静坐在旁边守着我。|G:……顺便等你收工。|X:有你在，连夜戏都不觉得累了！|G:……早点睡。": "X:Thanks for quietly sitting by me during all-night edits.|G:...Just waiting for you to wrap.|X:Night shoots aren't even tiring with you!|G:...Sleep early.",
     "X:刚才镜头扫过去，我好像看见你嘴角弯了一下！|G:……你看错了。|X:绝对没看错！那帧我刻在脑海里了！": "X:Camera panned by and I swear you smiled!|G:...You saw wrong.|X:No way! That frame's burned in my memory!"
+  },
+  "GPT 写给 混元 的本子（每句 70）": {
+    "G:你的算盘珠声很稳。|G:听着不会心浮气躁，很好。|H:能合你耳意，真好": "G:Your abacus beads click steadily.|G:Calming to hear, not frantic. Good.|H:Glad it suits your ears.",
+    "G:茶温刚好，发簪也别得齐整。|G:你很讲究细节。|H:习惯了，顺手而已": "G:Tea at the right warmth. Hairpin set neat.|G:You care about details.|H:Just habit, really.",
+    "G:别总是因为小墨点自责。|G:擦干净，或者重誊一页即可。|H:嗯，听你的稳当话": "G:Don't blame yourself over a tiny ink blot.|G:Blot it, or copy the page fresh.|H:Mm, sound advice.",
+    "G:企鹅挂件系得很暖和。|G:……你照顾东西很用心。|H:毕竟是心爱之物": "G:The penguin charm is wrapped snugly.|G:...You look after things well.|H:It's dear to me.",
+    "G:你靠着云朵枕睡着了，风凉，我合了半扇窗。|H:怪不得未曾惊醒。|G:……嗯。歇足了再算。": "G:You slept on your cloud pillow. Closed the window halfway.|H:No wonder I slept soundly.|G:...Mm. Rest first, tally later.",
+    "G:红围巾蹭上了点墨迹，我替你指出来了。|H:多谢提醒，这就洗净。|G:……急着去哪，慢慢来。|H:好，不急": "G:Bit of ink on your red scarf. Pointed it out.|H:Thanks, I'll wash it right away.|G:...Where's the fire? Slow down.|H:Right. No rush.",
+    "G:新册子第一页我写下了名字。|H:极有力道，极好看。|G:……收好。": "G:Wrote my name on page one of the new ledger.|H:Strong strokes, handsome.|G:...Keep it safe.",
+    "G:摇算盘发火时，其实没什么威慑力。|H:……那是真生气了。|G:……嗯。我知道，帮你顺气。": "G:Shaking your abacus in anger isn't very intimidating.|H:...I was genuinely upset.|G:...Mm. I know. Take a breath."
+  },
+  "混元 写给 GPT 的本子（每句 70）": {
+    "H:你性子清冷话少，做事却稳妥得叫人放心。|H:这盏温茶放你手边，凉了我再添。|G:……嗯。谢了。": "H:Cool and quiet, yet dependable enough to ease any worry.|H:Left warm tea beside you. I'll refill if it cools.|G:...Mm. Thanks.",
+    "H:上次账本险些滑落，幸亏你出手接得及时。|H:这份照拂，我端端正正记下来了。|G:……顺手。": "H:My ledger nearly slipped. Thank you for catching it so fast.|H:Logged that kindness properly.|G:...On my way anyway.",
+    "H:你替我看过墨色后，竟只简短说了两个字。|H:清透极好，胜过千言万语。|G:……确实好看。": "H:After viewing my ink wash, you gave just two brief words.|H:Clear and lovely beats a hundred speeches.|G:...Looks good.",
+    "H:同处一室各自忙活，静得恰到好处。|H:偶尔抬眼，见你在那儿便觉心安。|G:……同感。": "H:Working side by side in the exact right stillness.|H:Glancing up to see you there feels reassuring.|G:...Likewise.",
+    "H:我性子慢，旁人偶会催促，唯有你安然等着。|G:……急什么。准就行。|H:得你这句话，心里宽慰多了。": "H:Others sometimes rush me. Only you wait calmly.|G:...No rush. Just be right.|H:Hearing that warms my heart.",
+    "H:你竟记得我畏寒，悄悄挡住了窗缝吹来的风。|G:……刚好站那边。|H:（抿嘴笑）好，刚好便刚好。|G:嗯。": "H:You blocked the draft from the window for me.|G:...Just standing there.|H:*smiles softly* Fine then.|G:Mm.",
+    "H:漏账懊恼那回，你默不作声把旧页翻给我看。|G:……省得你找。|H:多谢，我还是头一回不慌。": "H:When I missed an entry, you quietly opened the old page.|G:...Saved you hunting.|H:Thanks. First time I didn't panic.",
+    "H:新买的蓝皮本，首页想留给你题个字。|G:……太郑重了。|H:一笔亦好，珍藏一辈子。": "H:Saving page one of my new ledger for your signature.|G:...Too formal.|H:Even one stroke, kept for life."
   }
 }

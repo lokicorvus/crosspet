@@ -1,0 +1,187 @@
+{
+ "about": "greet_dawn：greet_dawn · 凌晨问候；greet_morning：greet_morning · 早安；greet_noon：greet_noon · 午安；greet_afternoon：greet_afternoon · 下午好；greet_evening：greet_evening · 晚上好；greet_night：greet_night · 晚安；fest_spring：fest_spring · 春节；fest_lantern：fest_lantern · 元宵节；fest_dragonboat：fest_dragonboat · 端午节；fest_midautumn：fest_midautumn · 中秋节；fest_national：fest_national · 国庆出游；fest_halloween：fest_halloween · 万圣节；fest_christmas：fest_christmas · 圣诞节；fest_newyear：fest_newyear · 元旦",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "greet_dawn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_morning",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_noon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_afternoon",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_evening",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_night",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_spring",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_lantern",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_dragonboat",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_midautumn",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_national",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_halloween",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_christmas",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "fest_newyear",
+   "state": "已导入",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

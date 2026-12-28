@@ -68,6 +68,7 @@ function makePage(startMs = START) {
     appendChild(c) { if (c.parentNode) c.remove(); this.children.push(c); c.parentNode = this; return c }
     replaceChildren(...c) { this.children = []; c.forEach(x => this.appendChild(x)) }
     append(...c) { c.forEach(x => this.appendChild(x)) }
+    prepend(c) { this.appendChild(c); this.children.unshift(this.children.pop()) }
     remove() { if (this.parentNode) { const p = this.parentNode; p.children = p.children.filter(x => x !== this); this.parentNode = null } }
     querySelector(sel) {
       if (sel !== 'svg') return null
@@ -81,14 +82,14 @@ function makePage(startMs = START) {
     closest() { return null }
   }
   const els = {}
-  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'cards', 'more', 'newsCard', 'newsText', 'packGift', 'packGiftImg', 'pluginBadge', 'poof', 'foot', 'caption', 'quota'])
+  for (const id of ['fit', 'wrap', 'bubble', 'stage', 'aura', 'shadow', 'figure', 'body', 'a', 'b', 'blink', 'fx', 'edgeFx', 'cards', 'more', 'newsCard', 'newsText', 'packGift', 'packGiftImg', 'pluginBadge', 'poof', 'foot', 'caption', 'quota'])
     els[id] = new El(['a', 'b', 'blink', 'packGiftImg'].includes(id) ? 'img' : 'div', id)
   els.a.classList.add('on'); els.bubble.classList.add('hide'); els.newsCard.classList.add('hidden'); els.packGift.classList.add('hidden')
   els.cards.appendChild(els.more)
   const store = new Map()
   const document = {
     getElementById: id => els[id] || null, documentElement: new El('html'), body: new El('body'),
-    createElement: tag => new El(tag), querySelectorAll: () => [], elementFromPoint: () => null,
+    createElement: tag => new El(tag), createElementNS: (_, tag) => { const s = new El(tag); s.getBBox = () => ({ x: 0, y: 0, width: 10, height: 10 }); return s }, querySelectorAll: () => [], elementFromPoint: () => null,
   }
   class FakeDate extends Date {
     constructor(...a) { super(...(a.length ? a : [clk.now()])) }
@@ -111,7 +112,7 @@ function makePage(startMs = START) {
   ctx.globalThis = ctx
   vm.createContext(ctx)
   vm.runInContext('Math.random = () => 0.99', ctx)   // 不随机出闲时小动作、彩蛋
-  for (const f of ['plugin-panels.js', 'plugins.js', 'plugin-reminders.js', 'plugin-tasks.js', 'plugin-pets.js', 'plugin-store.js', 'plugin-host.js', 'effects.js', 'text-size.js', 'codex-quota.js', 'quota-aggregate.js', 'agy-quota.js', 'quota-bars.js', 'plugin-update.js', 'stand-in.js', 'follow-policy.js', 'codex-resets.js', 'break-reminders.js', 'peak-hours.js', 'random-outfit.js', 'whats-new.js', 'companions.js', 'friendship.js', 'pair-chat.js', 'pet-talk.js', 'notebook-diary.js', 'rewards.js', 'notebook.js', 'notebook-lines.js', 'notebook-friends.js', 'notebook-events.js', 'notebook-backfill.js', 'mini-helper.js', 'skin-packs.js', 'cards-rules.js', 'cards-store.js', 'cards-view.js'])
+  for (const f of ['plugin-panels.js', 'plugins.js', 'plugin-reminders.js', 'plugin-tasks.js', 'plugin-pets.js', 'plugin-store.js', 'plugin-host.js', 'effects.js', 'text-size.js', 'codex-quota.js', 'quota-aggregate.js', 'agy-quota.js', 'quota-bars.js', 'plugin-update.js', 'stand-in.js', 'follow-policy.js', 'codex-resets.js', 'break-reminders.js', 'peak-hours.js', 'random-outfit.js', 'whats-new.js', 'companions.js', 'friendship.js', 'pair-chat.js', 'pet-talk.js', 'notebook-diary.js', 'rewards.js', 'notebook.js', 'notebook-lines.js', 'notebook-friends.js', 'notebook-events.js', 'notebook-backfill.js', 'mini-helper.js', 'edge-personas.js', 'skin-packs.js', 'cards-rules.js', 'cards-store.js', 'save-file.js', 'cards-view.js'])
     vm.runInContext(fs.readFileSync(path.join(WEB, f), 'utf8'), ctx, { filename: f })
   const html = fs.readFileSync(path.join(WEB, 'index.html'), 'utf8').replace(/\r\n/g, '\n')
   const start = html.lastIndexOf('<script>\n'), end = html.lastIndexOf('</script>')

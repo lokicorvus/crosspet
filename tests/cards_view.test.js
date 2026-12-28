@@ -57,7 +57,25 @@ test('shop：综合包始终标 100；星屑够才能买', () => {
   assert.deepEqual(a.packs[0], { kind: 'all', name: '综合包', size: 3, price: 100, canBuy: true })
   assert.deepEqual(a.packs.find(p => p.kind === 'claude'), { kind: 'claude', name: 'Claude 专包', size: 5, price: 300, canBuy: false })
   assert.equal(a.dust, 150)
-  assert.deepEqual(a.claim, { ready: false, at: at(12, 20, 10), wait: '45 分' })
+  assert.deepEqual(a.claim, { ready: false, packs: 3, note: '还要 45 分，没空领会攒着，最多 12 包' })
+})
+test('领包一行：写清能领几包、还要多久；每句都有英文', () => {
+  const m = V.model(set, '../', names), list = R.cardList(data)
+  const row = (n, last, now) => V.shop({ ...S.empty(), claims: { day: '2026-12-20', n, last } }, m, list, now).claim
+  const rows = [row(2, at(12, 20, 9), at(12, 20, 11, 15)), row(2, at(12, 20, 9), at(12, 20, 15)), row(7, at(12, 20, 9), at(12, 20, 11)), row(8, at(12, 20, 9), at(12, 20, 15)), row(1, at(12, 20, 9), at(12, 20, 9, 15))]
+  assert.deepEqual(rows, [
+    { ready: true, packs: 6, note: '再过 45 分，多 3 包，最多攒 12 包' },
+    { ready: true, packs: 12, note: '攒满了，领走才会接着攒' },
+    { ready: true, packs: 3, note: '领完这些，今天的就领完了' },
+    { ready: false, packs: 3, note: '今天的 24 包领完了，零点后再来' },
+    { ready: false, packs: 3, note: '还要 45 分，没空领会攒着，最多 12 包' },
+  ])
+  const vm = require('node:vm'), fs = require('node:fs'), box = vm.createContext({})
+  vm.runInContext(fs.readFileSync(require.resolve('../app/web/en.js'), 'utf8').replace(/^\s*const EN\b/m, 'EN'), box)
+  const Lang = require('../app/web/lang.js')
+  Lang.useEnglish(box.EN)
+  for (const r of rows) for (const s of [r.note, `领 ${r.packs} 包`]) assert.doesNotMatch(Lang.english(s), /[一-龥]/)
+  assert.equal(Lang.english(rows[0].note), '3 more in 45 min, saves up to 12')
 })
 test('waitText', () => {
   assert.equal(V.waitText(2 * 3_600_000 + 15 * 60_000), '2 小时 15 分')
@@ -120,4 +138,64 @@ test('badge：没看过的送的包也标点', () => {
   assert.equal(V.badge(s, now), false)
   assert.equal(V.badge(s, now, { all: 0, pets: {} }), false)
   assert.equal(V.badge(s, now, { all: 1, pets: {} }), true)
+})
+
+test('大图缩放：clampPan 在 1× 归零，放大后按视口尺寸限制平移边界', () => {
+  assert.deepEqual(V.clampPan(1, 50, -30, 380, 570, 960, 700), { x: 0, y: 0 })
+  // 1.5× 竖卡宽 570 < 880 保持水平居中，高 855 > 580 允许竖向拖到上下边
+  const p1 = V.clampPan(1.5, 120, 999, 380, 570, 960, 700)
+  assert.equal(p1.x, 0)
+  assert.equal(p1.y, (570 * 1.5 - 700) / 2 + 60)
+  // 3× 宽高都超出视口：四向均可拖到边缘
+  const p2 = V.clampPan(3, -9999, -9999, 380, 570, 960, 700)
+  assert.equal(p2.x, -((380 * 3 - 960) / 2 + 40))
+  assert.equal(p2.y, -((570 * 3 - 700) / 2 + 60))
+})
+
+test('大图缩放：zoomAt 保持指针下方图像点不动，接近 1× 自动吸附归零', () => {
+  const cx = 480, cy = 350, boxW = 380, boxH = 570, viewW = 960, viewH = 700
+  // 指针在中心偏右下 (580, 450)：缩放到 3× 时，未超边界前的平移应把该点留在原位
+  const z = V.zoomAt({ scale: 1, x: 0, y: 0 }, 3, 580, 450, cx, cy, boxW, boxH, viewW, viewH)
+  assert.equal(z.scale, 3)
+  assert.equal(z.x, -130) // maxX = (1140-960)/2 + 40 = 130，dx - dx*3 = -200 被夹紧至 -130
+  assert.equal(z.y, -200) // maxY = (1710-700)/2 + 60 = 565，dy - dy*3 = -200 精准锚定
+  assert.deepEqual(V.zoomAt(z, 1.01, 580, 450, cx, cy, boxW, boxH, viewW, viewH), { scale: 1, x: 0, y: 0 })
+  assert.equal(V.zoomAt(z, 9, cx, cy, cx, cy, boxW, boxH, viewW, viewH).scale, V.ZOOM_MAX)
+})
+
+test('大图缩放：panBy 与 stepZoom 档位切换', () => {
+  assert.deepEqual(V.panBy({ scale: 1, x: 0, y: 0 }, 40, 40, 380, 570, 960, 700), { scale: 1, x: 0, y: 0 })
+  const moved = V.panBy({ scale: 3, x: 0, y: 0 }, 50, -80, 380, 570, 960, 700)
+  assert.deepEqual(moved, { scale: 3, x: 50, y: -80 })
+  assert.equal(V.stepZoom(1, 1), 1.5)
+  assert.equal(V.stepZoom(1.5, 1), 2)
+  assert.equal(V.stepZoom(2.5, 1), 3)
+  assert.equal(V.stepZoom(4, 1), 4)
+  assert.equal(V.stepZoom(2.5, -1), 2)
+  assert.equal(V.stepZoom(1, -1), 1)
+})
+
+test('大图缩放：wheelZoom 归一化按行/按页滚动并提高触控板捏合灵敏度', () => {
+  assert.equal(V.wheelZoom(1.5, 0, 0, false), 1.5)
+  // 按行滚动（deltaMode=1，-3 行 = -96px）应有明显放大而非几乎不动
+  const byLine = V.wheelZoom(1, -3, 1, false)
+  assert.ok(byLine > 1.2 && byLine < 1.3, `expected ~1.235, got ${byLine}`)
+  // 按页滚动（deltaMode=2）同样受单次上限保护
+  const byPage = V.wheelZoom(1, -1, 2, false)
+  assert.ok(byPage > 1.4 && byPage < 1.55, `expected ~1.486, got ${byPage}`)
+  // 触控板双指捏合（ctrlKey=true）小幅度 deltaY 灵敏度高于普通滚轮
+  const pinch = V.wheelZoom(1, -10, 0, true)
+  const normal = V.wheelZoom(1, -10, 0, false)
+  assert.ok(pinch > normal + 0.05)
+})
+
+test('买包先问一次：双击、换一种、隔太久都不买；接着买同一种不再问', () => {
+  const asked = at => ({ kind: 'gpt', at, bought: false }), bought = at => ({ kind: 'gpt', at, bought: true })
+  assert.deepEqual(V.buyClick(null, 'gpt', 1000), { buy: false, ask: asked(1000) })
+  assert.deepEqual(V.buyClick(asked(1000), 'gpt', 1200), { buy: false, ask: asked(1000) })
+  assert.deepEqual(V.buyClick(asked(1000), 'gpt', 1000 + V.ASK_MS), { buy: false, ask: asked(1000 + V.ASK_MS) })
+  assert.deepEqual(V.buyClick(asked(1000), 'gpt', 2000), { buy: true, ask: bought(2000) })
+  assert.deepEqual(V.buyClick(bought(2000), 'gpt', 2100), { buy: true, ask: bought(2100) })
+  assert.deepEqual(V.buyClick(bought(2000), 'claude', 2500), { buy: false, ask: { kind: 'claude', at: 2500, bought: false } })
+  assert.deepEqual(V.buyClick(bought(2000), 'gpt', 2000 + V.REPEAT_MS), { buy: false, ask: asked(2000 + V.REPEAT_MS) })
 })

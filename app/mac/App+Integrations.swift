@@ -13,7 +13,7 @@ extension App {
         ("deepseek", "DeepSeek Harness", "工作状态 + 余额；完全退出再打开 Harness 生效"),
         ("antigravity", "Antigravity", "桌面版和命令行都有效"),
         ("gemini", "Gemini CLI", "Gemini 桌面 App 没有接口"),
-        ("workbuddy", "WorkBuddy", "按当前模型换角色"),
+        ("workbuddy", "WorkBuddy", "按当前模型换角色，认不出的模型由混元来演"),
         ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演"),
         ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
         ("cursor", "Cursor", "按当前模型换角色；认不出的模型由当前角色来演"),
@@ -91,6 +91,7 @@ extension App {
 
     func watchClaudeConfig() {
         refreshSeen()
+        watchAntigravity()
         guard ready, let stamp = (try? FileManager.default.attributesOfItem(atPath: claudeSettingsURL.path))?[.modificationDate] as? Date,
               stamp != claudeConfigStamp else { return }
         claudeConfigStamp = stamp
@@ -281,6 +282,10 @@ extension App {
                 let on = value as? Bool ?? true
                 defaults.set(on, forKey: "edgeDock")
                 if !on { undock() }
+            case "edgeDockInteract":
+                let on = value as? Bool ?? true
+                defaults.set(on, forKey: "edgeDockInteract")
+                js("setEdgeDockInteract(\(on))")
             case "hermesFallback":
                 if let id = value as? String, id.isEmpty || characterIds.contains(id) {
                     do { try JSONEncoder().encode(["character": id]).write(to: hermesFile, options: .atomic) }
@@ -326,6 +331,8 @@ extension App {
             js("setName(\(quote(id)), \(quote(displayNames[id] ?? id)))")
             companionsJS("setName(\(quote(id)), \(quote(displayNames[id] ?? id)))")
             pushSettings()
+        case "importSave":   // 对比完点了「换成这份」
+            if let save = msg["save"] as? [String: Any] { importSave(save) }
         case "feedback":   // 反馈页的 get / collect / send（App+Feedback.swift）
             if let m = msg["msg"] { handleFeedback(m) }
         case "action":
@@ -339,6 +346,9 @@ extension App {
             case "openCodexResets": NSWorkspace.shared.open(URL(string: "https://codex-resets.com")!)
             case "openGeminiResets": NSWorkspace.shared.open(URL(string: "https://gemini-resets.com")!)
             case "openData": NSWorkspace.shared.open(root)
+            case "exportSave": exportSave()
+            case "importSave": pickSave()
+            case "openBackups": openBackups()
             case "openReleases": NSWorkspace.shared.open(URL(string: "https://github.com/lokicorvus/crosspet/releases")!)
             case "devConsole": openDevConsole()
             default: break

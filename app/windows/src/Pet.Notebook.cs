@@ -68,6 +68,7 @@ namespace CrossPet
         static string NotebookFile => Path.Combine(Store.Data, "notebook.json");
         static void SaveNotebookFile(Dictionary<string, object> store)
         {
+            if (importingSave) return;
             try { Store.WriteJson(NotebookFile, store); } catch (Exception e) { Store.Log("保存小本子备份失败: " + e.Message); }
         }
         /// <summary>交给 restoreNotebook 的参数：文件里的 JSON 对象，没有 / 坏了就是 null</summary>

@@ -66,7 +66,23 @@ extension App {
     // 令牌在哪：2.34 起（2026-11 实测 2.34.0）不再写在启动参数里，改写进 ~/.gemini/antigravity/daemon/hub_<端口>.json
     // （pid、httpsPort、httpPort、csrfToken；2.42 起 httpsPort 是 0，只开 HTTP）；更早的版本在 language_server 的 --csrf_token 参数里。两种都认，新的优先。
 
-    enum AgyWhy { case now, turnEnd, tick }
+    enum AgyWhy { case now, turnEnd, tick, launch }   // launch：Antigravity 刚打开（见 watchAntigravity），只问它的服务，不找 agy 命令行
+
+    /// 存下来的上次额度还能不能用：最多 7 天前的（周额度早重置过了，再旧的没有意义）
+    static func agySaved(_ raw: [String: Any]?, now: Date = Date()) -> (quota: [String: Any], at: Date)? {
+        guard let q = raw?["quota"] as? [String: Any], q["text"] is String, let t = raw?["at"] as? Double else { return nil }
+        let age = now.timeIntervalSince1970 - t
+        return age >= -60 && age < 7 * 86400 ? (q, Date(timeIntervalSince1970: t)) : nil
+    }
+
+    /// 每 3 秒看一眼 daemon 目录（只取两个修改时间）。变了 = Antigravity 刚打开或刚关掉：马上问，30 秒内没问到就接着试。
+    /// 不然要等下一次定时（最长 60 秒），打开一会儿就关的话一次都问不到
+    func watchAntigravity() {
+        guard ready, defaults.bool(forKey: "agyQuota") else { return }
+        let stamp = Self.agyDaemonDirs.map { stateModified(at: $0.path) }
+        if stamp != agyDaemonStamp { agyDaemonStamp = stamp; agyLaunchUntil = Date().addingTimeInterval(30) }
+        if Date() < agyLaunchUntil { refreshAntigravityQuota(.launch) }
+    }
 
     static var agyCachedCliBinary: String?
     static let agyDaemonDir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".gemini/antigravity/daemon")
@@ -85,6 +101,7 @@ extension App {
         case .now: return true
         case .turnEnd: return since >= 20
         case .tick: return agyCliTickDue(since: since, busyAgo: busyAgo)
+        case .launch: return false
         }
     }
 
@@ -194,13 +211,13 @@ extension App {
 
     func refreshAntigravityQuota(_ why: AgyWhy = .now) {
         guard ready, defaults.bool(forKey: "agyQuota"), !agyInFlight else { return }
-        if why == .tick && (screensAsleep || userHidden) { return }
+        if (why == .tick || why == .launch) && (screensAsleep || userHidden) { return }
         agyInFlight = true
         let cached = agyRoute
         let cliDue = Self.agyCliDue(why, since: Date().timeIntervalSince(agyCliAt), busyAgo: agyBusyAt.map { Date().timeIntervalSince($0) })
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
-            let server = Self.antigravityHub(dirs: Self.agyDaemonDirs, alive: Self.pidAlive) ?? Self.antigravityServer()
+            let server = Self.antigravityHub(dirs: Self.agyDaemonDirs, alive: Self.pidAlive) ?? (why == .launch ? nil : Self.antigravityServer())   // 旧版没有 hub 文件，要列一遍进程：30 秒里反复试时不做
             let finishMissingOrFailed: (Bool) -> Void = { hasServer in
                 DispatchQueue.main.async {
                     if !hasServer { self.agyUnreadSince = nil } else if self.agyUnreadSince == nil { self.agyUnreadSince = Date() }
@@ -256,6 +273,7 @@ extension App {
                     }
                     self.agyInFlight = false
                     self.agyUnreadSince = nil
+                    self.agyLaunchUntil = .distantPast
                     guard defaults.bool(forKey: "agyQuota") else { return }   // 查的途中关掉了额度显示
                     self.agyLast = (q, Date())
                     self.agyLiveFromCli = false

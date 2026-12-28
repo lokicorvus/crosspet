@@ -70,3 +70,20 @@ test('live_has_no_note', () => assert.equal(view(sample(), 'week', now).note, un
 test('unread_says_so_in_both_modes', () => {
   for (const mode of ['week', 'cg']) assert.deepEqual(view({ unread: true }, mode, now), { text: '暂时读不到额度', low: false })
 })
+
+// 桌宠重启后先交上次存下的：可能是前几天的，只写时刻会看错
+test('stale_from_another_day_shows_date', () => {
+  const at = now - 2 * 86400
+  assert.equal(view({ ...sample(), source: 'stale', at }, 'week', now).note, `${md(at)} 的数据`)
+})
+test('stale_cg_past_reset_rebuilds_text', () => {
+  const q = { ...sample({ five: { left: 0.05, reset: now - 60 } }), text: 'Gemini 5小时 剩余 5% · 15:35 重置 ｜ Claude/GPT 5小时 剩余 100%', low: true, source: 'stale', at: now - 7200 }
+  const v = view(q, 'cg', now)
+  assert.equal(v.text, `Gemini 本周 剩余 95% · ${md(now + 3 * 86400)} 重置 ｜ Claude/GPT 5小时 剩余 100% · ${hm(now - 7200)} 的数据`)
+  assert.equal(v.low, false)
+  assert.equal(v.bars[0].left, 1)
+})
+test('stale_cg_weekly_low_still_wins', () => {
+  const v = view({ ...sample({ five: { left: 0.5, reset: now - 60 }, week: { left: 0.02 } }), source: 'stale', at: now - 60 }, 'cg', now)
+  assert.ok(v.text.startsWith('Gemini 本周 剩余 2% · '), v.text); assert.equal(v.low, true)
+})

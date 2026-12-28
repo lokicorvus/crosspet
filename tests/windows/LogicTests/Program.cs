@@ -60,13 +60,33 @@ static class Program
             Check("商店版状态：没变就不重抄，日志只记一次", s.Sync() == 0 && log.Count == 1);
             Put(priv, "claude-state.json", "b", 30);
             Check("商店版状态：变了就再抄", s.Sync() == 1 && Real("claude-state.json") == "b");
+            Put(priv, "claude-state.json", "c", 40);
+            var now = DateTime.UtcNow; s.Tick(now);
+            for (int i = 0; i < 100 && Real("claude-state.json") != "c"; i++) System.Threading.Thread.Sleep(20);
+            Check("商店版状态：轮询时在后台抄", Real("claude-state.json") == "c");
         }
         finally { try { Directory.Delete(local, true); } catch { } }
+    }
+
+    static void UiLagTests()
+    {
+        var l = new UiLag();
+        for (long t = 0; t < 3000; t += 30) l.Beat(t);
+        Check("界面卡顿：正常走不算", l.Describe(3000) == "最近 10 分钟没卡过");
+        l.Beat(3500); l.Beat(3530); l.Beat(4530);
+        Check("界面卡顿：记次数、最久、最近", l.Describe(6530) == "最近 10 分钟卡了 2 次，最久 1000 毫秒，最近一次 2 秒前（1000 毫秒）");
+        l.Beat(4530 + 3_600_000);
+        Check("界面卡顿：睡眠醒来不算，十分钟前的不留", l.Describe(4530 + 3_600_000) == "最近 10 分钟没卡过");
+        l.Reset(); l.Beat(9_000_000);
+        Check("界面卡顿：停过再开不算", l.Describe(9_000_000) == "最近 10 分钟没卡过");
+        for (int i = 1; i <= 60; i++) l.Beat(9_000_000 + i * 300);
+        Check("界面卡顿：最多记 50 次", l.Describe(9_018_000).Contains("50 次以上"));
     }
 
     static int Main()
     {
         ResourceSyncTests.Run(Check);
+        DataFolderTests.Run(Check);
         var apps = new Dictionary<string, object> {
             ["claude.exe"] = "claude", ["cursor.exe"] = "cursor", ["codex.exe"] = "gpt",
             ["ChatGPT.exe"] = "gpt", ["disabled.exe"] = "", ["my-browser.exe"] = "browser",
@@ -94,8 +114,12 @@ static class Program
             .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
         Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
             && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        // 国内版 5.13 的窗口属于 WorkBuddy-app.exe，WorkBuddy.exe 只是启动器（2026-12-28 真机）：两个都要认
+        Check("WorkBuddy：启动器和真正的窗口都认得，混元闲着时点她能打开它", new[] { "workbuddy.exe", "workbuddy-app.exe" }.All(x => bundled.TryGetValue(x, out var h) && (string)h == "workbuddy"
+            && RunningClient.Of(x, "workbuddy", true) == "workbuddy" && DesktopApps.Candidates("hunyuan", null, bundled).Contains(x)));
         PluginStateTests();
         PackagedStateTests();
+        UiLagTests();
         Check("传统快捷方式匹配可执行文件", DesktopApps.MatchRank(browser, "Browser", "my-browser.exe", "", "Vendor.Browser") == 0);
         Check("过滤同程序的其他配置快捷方式", DesktopApps.MatchRank(browser, "Profile 2", "my-browser.exe", "--profile=2", "Vendor.Profile2") == int.MaxValue);
         Check("打包应用精确匹配显示名", DesktopApps.MatchRank(Apps("gpt", "codex"), "ChatGPT", null, null, "Vendor!App") == 0
@@ -335,6 +359,27 @@ static class Program
         var newPkg = Make(Path.Combine(cache, "v1.3.4", "CrossPet"), "characters", "web", "integrations", "tools", "python");
         File.WriteAllText(Path.Combine(newPkg, "install.ps1"), "");
         Check("修复包：挑版本最新的完整安装包（不完整的跳过）", InstallCheck.RepairPackage(cache) == newPkg);
+        // 用过的安装包：新版启动后清掉
+        string Touch(string file) { Directory.CreateDirectory(Path.GetDirectoryName(file)); File.WriteAllText(file, "x"); return file; }
+        string Left(string dir) => string.Join(",", Directory.GetFileSystemEntries(dir).Select(Path.GetFileName).OrderBy(x => x, StringComparer.Ordinal));
+        string Pack(string root, string ver) { var p = Make(Path.Combine(root, ver, "CrossPet"), InstallCheck.Required); Touch(Path.Combine(p, "install.ps1")); Touch(Path.Combine(root, ver, "CrossPet-Windows.zip")); return p; }
+        var zipUpd = Path.Combine(icRoot, "zip-update");
+        Check("清理安装包：没有文件夹时不出错", InstallCheck.CleanUpdates(zipUpd, "1.4.6", false, full) == 0);
+        Pack(zipUpd, "v1.4.4"); Pack(zipUpd, "v1.4.6-beta.1"); var nowPkg = Pack(zipUpd, "v1.4.6"); Pack(zipUpd, "v1.4.10"); Touch(Path.Combine(zipUpd, "我的文件", "a.txt"));
+        Check("清理安装包：正从里面运行时不动", InstallCheck.CleanUpdates(zipUpd, "1.4.6", false, nowPkg) == 0 && Directory.Exists(Path.Combine(zipUpd, "v1.4.4")));
+        Check("清理安装包：没有出错", InstallCheck.CleanUpdates(zipUpd, "1.4.6", false, full) == 0);
+        Check("清理安装包：旧版删掉，更新的（可能正在下载）和不认识的不动", Left(zipUpd) == "v1.4.10,v1.4.6,我的文件" && Left(Path.Combine(zipUpd, "v1.4.10")) == "CrossPet,CrossPet-Windows.zip");
+        Check("清理安装包：压缩包版留着当前版本用来修复，压缩包删掉", Left(Path.Combine(zipUpd, "v1.4.6")) == "CrossPet" && InstallCheck.Missing(nowPkg).Count == 0 && File.Exists(Path.Combine(nowPkg, "install.ps1")));
+        Directory.Delete(Path.Combine(nowPkg, "python"));
+        InstallCheck.CleanUpdates(zipUpd, "1.4.6", false, full);
+        Check("清理安装包：当前版本那份不完整就不留", !Directory.Exists(Path.Combine(zipUpd, "v1.4.6")));
+        var setupUpd = Path.Combine(icRoot, "setup-update");
+        foreach (var v in new[] { "v1.4.5", "v1.4.6" }) { Touch(Path.Combine(setupUpd, v, "CrossPet-Windows-Setup.exe")); Touch(Path.Combine(setupUpd, v, "setup.log")); }
+        InstallCheck.CleanUpdates(setupUpd, "1.4.6", true, full);
+        Check("清理安装包：安装版只留当前版本的安装日志", Left(setupUpd) == "v1.4.6" && Left(Path.Combine(setupUpd, "v1.4.6")) == "setup.log");
+        Directory.Delete(Path.Combine(setupUpd, "v1.4.6"), true); Touch(Path.Combine(setupUpd, "v1.4.5", "CrossPet-Windows-Setup.exe"));
+        InstallCheck.CleanUpdates(setupUpd, "1.4.6", true, full);
+        Check("清理安装包：清空后外面的文件夹也删掉", !Directory.Exists(setupUpd));
         // 从哪儿打开的（#28）：解压出来的安装包问要不要安装；还在压缩包里说先解压；开发时的编译目录照常启动
         var pkgDir = Make(Path.Combine(icRoot, "Downloads", "CrossPet"), "characters", "web", "integrations", "tools", "python");
         File.WriteAllText(Path.Combine(pkgDir, "install.ps1"), "");
@@ -668,6 +713,7 @@ static class Program
         PetPollingTests.Run(Check);
         PackTests.Run(Check);
         CardFolderTests.Run(Check);
+        SaveFileTests.Run(Check);
 
         // DeepSeek Harness Web（dsh web）：零硬编码端口、本机反代 clientUrl、多实例选择、安全校验、标题兜底与 ClientSnapshot.AddWeb
         {

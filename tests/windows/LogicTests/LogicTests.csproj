@@ -28,6 +28,7 @@
     <Compile Include="../../../app/windows/src/StateFiles.cs" />
     <Compile Include="../../../app/windows/src/DesktopApps.cs" />
     <Compile Include="../../../app/windows/src/PackagedState.cs" />
+    <Compile Include="../../../app/windows/src/UiLag.cs" />
     <Compile Include="../../../app/windows/src/YieldRule.cs" />
     <Compile Include="../../../app/windows/src/ProcessStop.cs" />
     <Compile Include="../../../app/windows/src/NotebookScan.cs" />
@@ -36,6 +37,8 @@
     <Compile Include="../../../app/windows/src/ResourceSync.cs" />
     <Compile Include="../../../app/windows/src/PackStore.cs" />
     <Compile Include="../../../app/windows/src/CardFolder.cs" />
+    <Compile Include="../../../app/windows/src/DataFolder.cs" />
+    <Compile Include="../../../app/windows/src/SaveFile.cs" />
     <Compile Include="../../../app/windows/src/PluginState.cs" />
     <Compile Include="../../../app/windows/src/VersionRule.cs" />
     <Compile Include="../../../app/windows/src/WebApps.cs" />

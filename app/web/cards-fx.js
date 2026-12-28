@@ -15,6 +15,7 @@
     // 只看商店或图鉴时，不分配铺满整个 Retina 窗口的粒子画布。
     cv.width = cv.height = 0
     addEventListener('resize', fit)
+    cv.addEventListener('contextrestored', fit)   // 显卡重启后缩放会丢，不重设的话高分屏上只清得掉左上一块，粒子留在画面上
   }
   function fit() {
     if (!cx) return

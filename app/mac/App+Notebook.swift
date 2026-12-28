@@ -15,6 +15,7 @@ extension App {
     var notebookFile: URL { root.appendingPathComponent("notebook.json") }
 
     func saveNotebookFile(_ store: [String: Any]) {
+        guard !importingSave else { return }
         guard let data = try? JSONSerialization.data(withJSONObject: store, options: [.sortedKeys]) else { return }
         try? data.write(to: notebookFile, options: .atomic)
     }

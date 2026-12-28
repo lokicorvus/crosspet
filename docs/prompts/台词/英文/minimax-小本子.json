@@ -73,5 +73,25 @@
   "别人给她留言（anniv），她回（每句 40）": {
     "时间飞快，纪念日快乐！": "Time flies! Happy anniversary!",
     "胶片翻不完，继续拍呀！": "Endless film reel - keep rolling!"
+  },
+  "MiniMax 写给 混元 的本子（每句 70）": {
+    "X:你的青蓝长发配上红围巾，镜头里美翻啦！|X:不用加滤镜，直接就是古风大片主角！|H:过奖，日常装束罢了": "X:Blue hair with that red scarf looks stunning on camera!|X:Zero filter needed. Instant period-drama lead!|H:Too kind. Just daily wear.",
+    "X:拨算盘配红印章，这组动作设计太有质感了！|X:清脆又庄重，简直是声音设计范本！|H:多谢，用顺手便如此": "X:Abacus click into red seal stamp... pure cinematic blocking!|X:Crisp and solemn, textbook sound design!|H:Thanks. Just habit.",
+    "X:云朵抱枕抱在怀里睡觉的样子，软萌极了！|X:我悄悄把音量调轻，怕吵着你美梦。|H:有劳，醒来确实神清": "X:Snoozing with your cloud pillow looks SO adorable!|X:Turned down the audio so I wouldn't wake you.|H:Kind of you. Slept well.",
+    "X:那只圆滚滚的企鹅挂件太抢镜啦！|X:小红围巾轻轻一晃，可爱度直接拉满！|H:嗯，它常伴在我腰间": "X:That round penguin charm steals every frame!|X:Tiny red scarf swaying equals max cuteness!|H:Mm, always at my waist.",
+    "X:你安静盖印那瞬间，光影刚刚好打在发簪流苏上！|H:你眼神倒是格外锐利。|X:那必须，王牌小导演嘛！": "X:Light hit your tassel just right when you stamped that seal!|H:Sharp eyes you have.|X:Of course! Top mini-director!",
+    "X:下次咱们合作拍个喝茶理账的治愈小短片吧！|H:不急，慢火细熬才出味道。|X:好嘞，完全听主演的！|H:（抿嘴笑）有劳导演": "X:Let's film a cozy tea-and-ledger short next!|H:No rush. Good work simmers slow.|X:Aye, following the star's lead!|H:*smiles softly* Thank you.",
+    "X:你漏笔懊恼时捂住账本，我赶紧把镜头移开了！|H:还好没录下来，谢了。|X:保护搭档形象是第一要务！": "X:Panning away fast when you hugged your ledger over a slip!|H:Glad that wasn't caught. Thanks.|X:Protecting co-stars is rule one!",
+    "X:其实我急躁时，听听你那句莫急就稳下来了。|H:心定下来，事自然顺。|X:收到，铭记在粉色本子！": "X:Hearing your 'No rush' steadies me whenever I get frantic.|H:Calm heart, smooth work.|X:Logged in my pink notebook!"
+  },
+  "混元 写给 MiniMax 的本子（每句 70）": {
+    "H:你那声Action喊得响亮，我算珠差点跳起来。|H:虽热闹些，倒也让人精神一振。|X:嘿嘿，提神效果满分！": "H:Your 'Action!' nearly jumped my beads off the rods.|H:Lively as it is, it wakes the room right up.|X:Hehe, top wake-up call!",
+    "H:凑近海螺果真能听见海声，奇妙得很。|H:下回我静心记账时，借来放桌角听听。|X:随时借你当天然白噪音": "H:I truly heard the sea inside your conch. Quite marvelous.|H:May I keep it on my desk while tallying sometime?|X:Natural white noise anytime!",
+    "H:把我的算盘咔哒声收进片子里，真是好主意。|H:若觉得不够齐整，我再替你重拨一遍。|X:原汁原味才最棒呢！": "H:Sampling my abacus clicks for your film was clever.|H:Happy to re-click cleanly if needed.|X:Raw and real sounds best!",
+    "H:场记本与我蓝皮账本摆一块，一粉一蓝挺相配。|H:各自记着各自的故事，倒很有趣。|X:咱们都是记录派！耶！": "H:Pink slate and blue ledger look charming side by side.|H:Each keeps its own stories. Quite delightful.|X:Team Record-Keepers! Yay!",
+    "H:我郑重盖下红印章那回，你偷偷举海螺拍了下来。|X:绝佳高光特写，必须留念！|H:莫笑话我太过郑重便好。|X:超帅的，一点不笑！": "H:You snuck a shot with your conch when I stamped my seal.|X:Top highlight close-up! Had to!|H:Just don't tease me.|X:No teasing, super cool!",
+    "H:你拍的小企鹅信使送信短片，画质倒是灵动。|X:小家伙们配合得超默契！|H:替它们谢过导演夸奖。": "H:Your short clip of the penguin couriers looked lively.|X:Those little pros nailed it!|H:Thanks on their behalf.",
+    "H:我生气摇算盘那段，说好藏私不准播出的。|X:放心，锁进绝密花絮箱啦！|H:嗯……那便暂且信你。": "H:Agreed my angry abacus rattle stays off the air.|X:Locked in the secret blooper vault!|H:Mm... trusting you for now.",
+    "H:若哪日拍部慢节奏短片，记得留茶盏镜头给我。|X:主角非你莫属，慢慢拍！|H:（抿嘴笑）恭候开机。": "H:Save a teacup shot for me if you shoot a slow film.|X:Leading role is yours, no rush!|H:*smiles softly* I'll wait."
   }
 }

@@ -126,5 +126,25 @@
     "X:把你温柔的笑声采样做成片尾彩蛋了，听着就心情好！|Q:哎呀，怪不好意思的呢～|X:大家听了都说像喝了暖暖的桂花茶！|Q:那我以后常来给你配音～": "X:Made your gentle laugh an outro easter egg, instant mood lift!|Q:Oh my, now I'm blushing.|X:Everyone said it feels like warm osmanthus tea!|Q:Then I'll drop by to voice-act more often~",
     "X:拍完夜戏能喝到你留的热饮，感觉瞬间不累了！|Q:保温杯一直给你温着呢～|X:以后我的首映礼，C位永远留给你！|Q:一言为定，我带花篮去～": "X:Having your hot drink after a night shoot melts all fatigue away!|Q:I always keep the thermos warm for you.|X:Front-row center is yours at every premiere!|Q:It's a promise. I'll bring flower baskets.",
     "X:咱俩的闺蜜采风Vlog什么时候开拍呀？|Q:随时都可以，扇子带了两把～|X:太好啦，顺便把沿途的风声全录下来！": "X:When do we start filming our bestie location-scouting vlog?|Q:Anytime you like, I packed two fans~|X:Awesome! I'll record the breeze all along the way!"
+  },
+  "千问 写给 混元 的本子（每句 70）": {
+    "Q:你的蓝皮账本配青花盖碗，真像画里的人～|Q:下回我带些玫瑰酥饼来配你的茶。|H:有劳破费，静候佳音": "Q:Blue ledger with that porcelain teacup... straight from a painting~|Q:I'll bring rose pastries for your tea next time.|H:Too generous. I'll wait.",
+    "Q:算珠拨起来叮叮脆脆的，听着让人心安～|Q:别太辛苦，累了就喝口温茶歇歇。|H:多谢体贴，我会留神": "Q:Your crisp bead clicks feel so soothing~|Q:Don't overdo it. Sip warm tea when tired.|H:Thank you. I'll mind it.",
+    "Q:红围巾衬得你气色极好，流苏也精致～|Q:我在铺子里瞧见条同款的，险些买下。|H:这一条便够暖了，谢啦": "Q:That red scarf flatters you so well, tassel and all~|Q:Nearly bought a matching one at the shop!|H:One keeps me warm. Thanks.",
+    "Q:你那份不紧不慢的定力，我最是欣赏呢～|Q:旁人越急，越显得你稳如泰山。|H:（红脸）过奖了": "Q:I adore your calm, unhurried poise~|Q:The faster others rush, the steadier you look.|H:*blushes* Far too kind.",
+    "Q:上次那把蓝水纹素扇，朋友们看了都夸雅致～|H:合你心意我便欢喜了。|Q:嗯，特意珍藏在最喜欢的盒里！": "Q:Everyone praised that blue-ripple fan you painted~|H:Glad you like it.|Q:Mm, kept safe in my favorite box!",
+    "Q:你替我理顺的礼单井井有条，半点不乱～|H:不过按序理了一遍罢了。|Q:有你在真是省心极了～|H:以后随时拿来便是": "Q:My gift list is spotless thanks to you~|H:Merely sorted it in order.|Q:So effortless with you around~|H:Bring it anytime.",
+    "Q:若哪日觉得账本太沉，我就给你备两个软垫～|H:倒也没那么娇贵……|Q:好嘛，那是我想宠着你呀～": "Q:If your ledgers feel heavy, I'll buy two silk cushions~|H:Hardly that delicate...|Q:Fine, I just love spoiling you~",
+    "Q:看你对企鹅挂件轻声叮嘱，心里软成一片～|H:莫笑我自言自语才好。|Q:哪里会笑，温柔极了呢～": "Q:Watching you whisper to your penguin charm melts my heart~|H:Please don't laugh at me.|Q:Never! It's pure sweetness~"
+  },
+  "混元 写给 千问 的本子（每句 70）": {
+    "H:你什么都爱备两份，倒叫我常得你的好处。|H:这份厚意我一笔一笔记在账里。|Q:跟我还客气什么呀～": "H:Buying two of everything means I'm always spoiled.|H:I log every kindness carefully.|Q:No need to be polite with me~",
+    "H:喝着你请的香浓奶茶，算珠拨得都轻快了。|H:只是不宜常饮，怕贪甜误了喝茶。|Q:那就换成清茶配点心～": "H:Your creamy milk tea makes my beads click lighter.|H:Best not too often, lest sweetness spoil my tea.|Q:Light tea and snacks then~",
+    "H:扇面上的淡彩画得很雅，与我新墨挺配。|H:下回我蘸浅蓝颜料回赠一把素扇。|Q:好呀，一定随身带着～": "H:Soft colors on your fan suit my fresh ink well.|H:I'll paint a pale-blue fan in return next time.|Q:Lovely! I'll carry it always~",
+    "H:见你大方摇扇笑眯眯的，心里也亮堂许多。|H:和你同坐饮茶，是最惬意的事。|Q:我也是呢，真舒心～": "H:Your gentle smile and swaying fan brighten the room.|H:Sharing tea with you is my favorite quiet joy.|Q:Mine too! So cozy~",
+    "H:你连小企鹅都想给添条新围巾，实在贴心。|Q:成双成对多喜庆呀～|H:可莫宠坏了，它只是挂件。|Q:好看就行嘛，我乐意～": "H:Even wanting a spare scarf for my penguin charm.|Q:Matching pairs are festive~|H:It's only a charm, you know.|Q:Cute is enough! I love it~",
+    "H:那回墨渍弄脏了桌面，你递来绣花手帕垫着。|Q:小事一桩，洗净就好～|H:手帕我洗熨齐整，今日奉还。": "H:You slipped your embroidered hanky under my ink spill.|Q:Nothing much! Just washes out~|H:Washed and pressed, returned.",
+    "H:你总说情谊账不必还，我却更想常念你的好。|Q:那多陪我逛街喝茶便是～|H:一言为定，慢步随你行。": "H:You say friendship needs no ledger, yet I like remembering.|Q:Just stroll and sip tea with me~|H:Agreed. Walking at your pace.",
+    "H:得闲时画了一幅山水小签，夹进你折扇盒里。|Q:好清雅，我舍不得用啦～|H:留着赏玩也好，谢你常顾。": "H:Painted a tiny landscape slip for your fan box.|Q:Too graceful! I'll treasure it~|H:Keep it to admire. Thank you."
   }
 }

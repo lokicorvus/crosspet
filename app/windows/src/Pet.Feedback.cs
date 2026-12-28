@@ -128,7 +128,7 @@ namespace CrossPet
                                 var on = Forms.Screen.AllScreens.Any(sc => sc.WorkingArea.IntersectsWith(new System.Drawing.Rectangle(r.Left + 40, r.Top + 40, Math.Max(1, r.Right - r.Left - 80), Math.Max(1, r.Bottom - r.Top - 80))));
                                 rect = $"位置 {r.Left},{r.Top} {r.Right - r.Left}×{r.Bottom - r.Top}{(on ? "" : "（不在任何屏幕里）")}；";
                             }
-                            o[id] = $"{rect}显示中 {(Host?.Visible == true && !concealed ? "是" : "否")}，透明度 {Num(Math.Round((Host?.Alpha ?? 0) / 255.0, 2))}，置顶 {(Host?.Topmost == true ? "是" : "否")}；层级 {LayerMode}；贴边 {dock ?? "无"}{(dock != null ? (dockOut ? "·跑出来了" : "·缩着") : "")}；大小 {(int)(Scale * 100)}%；网页 {(ready ? "就绪" : "没就绪")}";
+                            o[id] = $"{rect}显示中 {(Host?.Visible == true && !concealed ? "是" : "否")}，透明度 {Num(Math.Round((Host?.Alpha ?? 0) / 255.0, 2))}，置顶 {(Host?.Topmost == true ? "是" : "否")}；层级 {LayerMode}；贴边 {dock ?? "无"}{(dock != null ? (dockOut ? "·跑出来了" : "·缩着") : "")}；大小 {(int)(Scale * 100)}%；网页 {(ready ? "就绪" : "没就绪")}" + (Host != null ? "\n" + Host.DescribePointer() : "");
                             break;
                         case "displays": o[id] = DisplaysSummary(); break;
                         case "dpi":

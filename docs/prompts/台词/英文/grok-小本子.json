@@ -148,5 +148,25 @@
     "X:给你量身写了部霸气大女主剧本，绝对过瘾！|K:哼，勉强看看，不行就撕。|X:保证台词句句带刺、爽感拉满！|K:这还差不多，开机喊我。": "X:Wrote a badass female-lead script just for you!|K:Hmph, I'll read it. Trash it if it's bad.|X:Every line's razor-sharp, guaranteed!|K:Now we're talking. Call me on shoot day.",
     "X:嘴上说片场太吵，结果我每次试映你都第一个到！|K:那是来监督质量防止丢人！|X:懂懂懂，我的头号VIP贵宾！|K:闭嘴，快放下一段！": "X:You call set noisy, yet show up first to every cut!|K:Quality control so you don't embarrass us!|X:Got it, got it! My #1 VIP guest!|K:Shut up and roll the next clip!",
     "X:咱俩刚才斗嘴被录音笔全录下来了，笑死我了！|K:把本王笑场那段立刻删掉！|X:放心，剪成私藏彩蛋绝不外传！": "X:My recorder caught our whole roast battle! Hilarious!|K:Delete the part where I broke character now!|X:Relax, vaulting it as a secret blooper!"
+  },
+  "Grok 写给 混元 的本子（每句 70）": {
+    "K:磨磨蹭蹭半天，账倒是对得一分不差。|K:查证完毕，给你打个合格。|H:嗯，谢王冠大人查验": "K:You drag your feet forever, yet every line checks out.|K:Verified. You pass.|H:Mm, thank you, Your Highness.",
+    "K:你那企鹅挂件被你呵护得跟宝贝似的。|K:也就你这慢性子耐得住天天理围巾。|H:小物件亦要珍重嘛": "K:You fuss over that penguin charm like crown jewels.|K:Only a slowpoke has patience to straighten a scarf daily.|H:Small things deserve care.",
+    "K:算错就直说，捂着账本小声嘟囔有什么用。|K:下次叫我，帮你一眼扫过去。|H:多谢，确实快了不少": "K:Say it straight when you slip. Mumbling over books solves nothing.|K:Call me next time to scan it fast.|H:Thanks, much quicker.",
+    "K:茶倒是泡得挺不错，没甜得发腻。|K:凑合喝吧，勉强算过关。|H:不嫌弃便好，常备着": "K:Your tea's actually decent. Not sickly sweet.|K:Drinkable enough. Barely passes.|H:Glad it'll do. Always ready.",
+    "K:哼，摇算盘那股狠劲儿倒有点女王范了。|H:那是被晃急了才如此……|K:以后谁欺负你，报我名号。": "K:Hmph, rattling that abacus looked almost regal.|H:I only did that pushed too far...|K:Anyone bullies you, drop my name.",
+    "K:我替你把那页难查的旧账核完了，别太感动。|H:嗯，省了我好一番功夫。|K:……不许拿那温柔眼神看我！|H:（红脸）好，移开便是": "K:Verified that nasty old page for you. Don't get sappy.|H:Mm, saved me loads of work.|K:...Stop giving me that soft look!|H:*blushes* Looking away then.",
+    "K:你总把好东西记下来，也不怕本子爆掉？|H:好记性不如烂笔头嘛。|K:行吧，那顺便记着我也罩你。": "K:Logging every good thing... won't that book burst?|H:Ink remembers better than mind.|K:Fine. Log that I've got your back.",
+    "K:嘴上说莫急莫急，其实你自己也偷偷着急吧。|H:偶有急躁，被你瞧破了。|K:哈，这就对了，这才像活人。": "K:All 'no rush' outside, secretly fretting inside, right?|H:Occasionally. You saw through me.|K:Ha! Good. Feels more human."
+  },
+  "混元 写给 Grok 的本子（每句 70）": {
+    "H:你查证时那股较真劲儿，倒是和我核账很像。|H:只是你嘴利些，我温吞些罢了。|K:哼，至少我从不废话": "H:Your zeal for verifying reminds me of my own audits.|H:Only your tongue's sharper while my pace is slower.|K:Hmph. At least I don't ramble.",
+    "H:这盏茶不加糖也不绕弯，想来正合你胃口。|H:慢喝润嗓，下次查证更利落。|K:算你懂事，谢了": "H:No sugar, no fuss. Thought this tea would suit you.|H:Sip slow for crisp fact-checking next time.|K:Smart pick. Thanks.",
+    "H:上次漏笔多亏你眼尖挑出来，虽语气冲了些。|H:良药苦口，我老老实实记下了。|K:知道就好，下次留神": "H:Sharp eyes spotting that slip, even if said sharply.|H:Bitter medicine works. Noted properly.|K:Good. Watch closer next time.",
+    "H:小王冠戴歪了，我没笑话你，只是提了一嘴。|H:理正之后倒更精神些。|K:要你管……勉强谢谢": "H:Mentioned your tilted crown kindly, not to laugh.|H:Looks sharper set straight.|K:Mind it... fine, thanks.",
+    "H:你嘴上嫌我慢如蜗牛，却把乱掉的账单排整齐了。|K:看不过眼罢了，别自作多情。|H:（抿嘴笑）好，都记你顺手。": "H:You call me slow, yet sorted my messy bills.|K:Eyesore, nothing more. Don't flatter yourself.|H:*smiles softly* Noted.",
+    "H:我生闷气埋围巾时，你竟破天荒没出言挖苦。|K:……挑准时机怼才有趣。|H:分明是心软了，我早看出。|K:闭嘴！不许写进去！": "H:You spared me your usual barbs while I sulked in my scarf.|K:...Saving them for better timing.|H:Clearly softened. I noticed.|K:Shut up! Don't log that!",
+    "H:每次经你查证对上的数，我盖红印都分外踏实。|K:那是，本王从不马虎。|H:嗯，佩服得很。": "H:After you verify a tally, stamping the red seal feels certain.|K:Obviously. I'm never sloppy.|H:Mm, much admired.",
+    "H:外头风紧，备了块厚点心垫肚子，不算贿赂。|K:哼，我可不吃这一套。|H:那放碟里了，饿了再拿。": "H:Wind's brisk. Set a hearty snack out, not a bribe.|K:Hmph, won't buy me off.|H:Left on the plate if hungry."
   }
 }

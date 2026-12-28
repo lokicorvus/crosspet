@@ -8,7 +8,7 @@ namespace CrossPet
     static class DesktopApps
     {
         /// <summary>能用好几家模型的程序，没有会话时默认由谁演</summary>
-        public static readonly Dictionary<string, string> HostDefaults = new Dictionary<string, string> { ["zcode"] = "glm", ["qwen"] = "qwen", ["qoder"] = "qwen", ["trae"] = "doubao", ["minimax"] = "minimax" };
+        public static readonly Dictionary<string, string> HostDefaults = new Dictionary<string, string> { ["workbuddy"] = "hunyuan", ["zcode"] = "glm", ["qwen"] = "qwen", ["qoder"] = "qwen", ["trae"] = "doubao", ["minimax"] = "minimax" };
 
         // 有客户端归属时按客户端找；没有归属（例如手动集合）才用角色的桌面程序，
         // 后面再接默认由她演的宿主（GLM 自己没有桌面程序，开 ZCode）。

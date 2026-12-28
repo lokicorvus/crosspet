@@ -10,7 +10,7 @@ function page() {
   const body = { left: 10, top: 20, width: 4, height: 2 }
   const caption = { left: 8, top: 30, width: 12, height: 5 }
   const ctx = {
-    active: { src: 'idle', complete: true }, tucked: false,
+    active: { src: 'idle', complete: true }, tucked: false, edgeInteract: null,
     shownRect: () => body, toCanvas: r => r, getComputedStyle: () => ({}),
     $: id => ['body', 'caption'].includes(id) && {
       classList: { contains: () => false }, getBoundingClientRect: () => id === 'body' ? body : caption

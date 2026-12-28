@@ -169,7 +169,7 @@ want codex "接入 Codex（写入 ~/.codex/hooks.json）？" && python3 "$INTEGR
 want deepseek "接入 DeepSeek Harness 桌面版（安装插件，显示余额）？" && python3 "$INTEGRATE" install deepseek || true
 want antigravity "接入 Antigravity（写入 ~/.gemini/config/hooks.json）？" && python3 "$INTEGRATE" install antigravity || true
 want gemini "接入 Gemini CLI（写入 ~/.gemini/settings.json）？" && python3 "$INTEGRATE" install gemini || true
-want workbuddy "接入 WorkBuddy（腾讯，按当前模型换角色）？" && python3 "$INTEGRATE" install workbuddy || true
+want workbuddy "接入 WorkBuddy（腾讯，按当前模型换角色，认不出的模型由混元来演）？" && python3 "$INTEGRATE" install workbuddy || true
 want zcode "接入 ZCode（智谱，写入 ~/.zcode/cli/config.json）？" && python3 "$INTEGRATE" install zcode || true
 want hermes "接入 Hermes Agent（装插件到 ~/.hermes/plugins/crosspet）？" && python3 "$INTEGRATE" install hermes || true
 want qwen "接入 Qwen Code（阿里，写入 ~/.qwen/settings.json）？" && python3 "$INTEGRATE" install qwen || true

@@ -176,7 +176,7 @@ extension App {
     /// 本身不对应角色、而是能用好几家模型的 App：切过去时按它的接入写的 <宿主>-host.json 换角色，
     /// 当前模型没有对应角色时不换（hostCharacter 返回宿主名，不是角色）
     func hostApp(_ bundle: String) -> String? {
-        if bundle.hasPrefix("com.workbuddy.") { return "workbuddy" }
+        if Self.isWorkBuddy(bundle) { return "workbuddy" }
         if bundle == "dev.zcode.app" { return "zcode" }
         if bundle == "com.todesktop.230313mzl4w4u92" { return "cursor" }
         if bundle == "cn.trae.app" { return "trae" }   // TRAE 国内版
@@ -184,6 +184,13 @@ extension App {
         if Self.isQoder(bundle) { return "qoder" }
         if bundle == "com.minimax.agent" || bundle == "com.minimax.agent.cn" { return "minimax" }   // MiniMax Code 桌面版
         return nil
+    }
+
+    /// WorkBuddy 桌面版。国内版是 com.tencent.workbuddy.mac（5.13.2 实测），国际版按 com.workbuddy. 开头认。
+    /// 国内版包里还带着修复工具、更新进度、文件浏览器、子进程这些小程序（com.workbuddy.repair、com.tencent.workbuddy.mac.helper……），都不算
+    static func isWorkBuddy(_ bundle: String) -> Bool {
+        let b = bundle.lowercased()
+        return b == "com.tencent.workbuddy.mac" || (b.hasPrefix("com.workbuddy.") && !["helper", "repair"].contains { b.contains($0) })
     }
 
     /// Qoder 桌面版。国际版是 com.qoder.app，国内版是 com.qodercn.app；IDE 没装过，按名字里带 qoder 认（推测）。
@@ -206,7 +213,7 @@ extension App {
         guard let c = obj["character"] as? String, characterIds.contains(c) else { return id }   // 认不出的模型（写的 null）：不换人
         return c
     }
-    static let hostDefaults = ["zcode": "glm", "qwen": "qwen", "qoder": "qwen", "trae": "doubao", "minimax": "minimax"]
+    static let hostDefaults = ["workbuddy": "hunyuan", "zcode": "glm", "qwen": "qwen", "qoder": "qwen", "trae": "doubao", "minimax": "minimax"]
 
     // 菜单和控制台都能直接 reload；统一在导航开始时撤销旧页面上的异步选择。
     // didFinish 仍按原流程恢复角色、清空 stamps 并重新跟随前台，不改 pendingSwitch 的调度。

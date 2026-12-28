@@ -236,5 +236,25 @@
     "X:递录音笔采访你时，你认真回答的样子太可爱了！|C:按规矩理应坦诚相告。|X:偶尔也可以稍微放松笑一下嘛！|C:……再聊一会儿也可以。": "X:You looked so cute answering my mic interview so seriously!|C:By the rules, one ought to answer honestly.|X:You can relax and smile a bit too!|C:...We may chat a little longer.",
     "X:拍完这组神殿主题短片，请你喝杯温热的花茶吧！|C:按规矩本该辞谢……|X:这叫剧组收工礼仪，不能推辞哦！|C:那便……同去吧。": "X:Let me treat you to warm flower tea after this temple shoot!|C:By the rules, I ought to decline...|X:Crew wrap etiquette! You can't say no!|C:Then... I shall go with you.",
     "X:给你录了一段安静的风铃声，祈祷累了就听听吧。|C:你总是很细心呢。|X:因为想看到圣女大人开心呀！": "X:Recorded soft wind chimes for you. Listen when prayer tires you!|C:You are always so thoughtful.|X:Because I want to see Lady Saint happy!"
+  },
+  "Claude · 圣女 写给 混元 的本子（每句 70）": {
+    "C:你办事不疾不徐，极符合秩序与分寸。|C:能与你一同静坐，是一件好事。|H:能得您认可，甚是荣幸": "C:Unhurried, orderly, and measured in every task.|C:Sitting quietly beside you is pleasant.|H:Honored by your approval.",
+    "C:这把小算盘保养得明亮光洁，可见爱惜之情。|C:按规矩，也该多爱惜自己歇歇。|H:记下了，定会留神": "C:Your little abacus shines with careful upkeep.|C:By the rules, care for yourself and rest too.|H:Noted. I'll be mindful.",
+    "C:你偶尔低头拂拭挂件的模样，很温柔。|C:细微处最见品行，你做得很好。|H:（红脸）不过顺手为之": "C:Gently dusting your charm shows such quiet grace.|C:Character shines in small things. Well done.|H:*blushes* Just a small habit.",
+    "C:茶温不烫不凉，恰好适宜。|C:多谢你的细致周到。|H:分内之事，请慢用": "C:Neither scalding nor cold. Tea at the exact warmth.|C:Thank you for your thoughtful care.|H:Just my job. Enjoy.",
+    "C:见你埋在红围巾里闷气，按规矩该稍加宽慰。|H:……方才是有些急躁了。|C:无妨，再休息一会儿也可以。|H:多谢，已好多了": "C:Seeing you sulk in your scarf calls for proper comfort.|H:...I grew hasty earlier.|C:No harm. Resting longer is fine too.|H:Thank you. Better now.",
+    "C:我也试着学你盖了枚小印，略有些歪斜。|H:初试如此，已很端正了。|C:……多谢你包容。": "C:Tried stamping a small seal like yours. Slightly crooked.|H:Remarkably neat for a first try.|C:...Thank you for kindness.",
+    "C:今日风起，我将斗篷拢好，也替你压住了纸页。|H:省得墨未干就被吹翻。|C:彼此照应，原是应当的。": "C:Wind rose, so I weighted your pages beside my cloak.|H:Saved wet ink from scattering.|C:Looking out for one another is right.",
+    "C:若说谁最让我放心把书信托付，定然是你。|H:定不负所托，字字妥善。|C:……嗯，我知道。": "C:If anyone can be entrusted with letters, it's you.|H:Every word will be kept safe.|C:...Mm. I know."
+  },
+  "混元 写给 Claude · 圣女 的本子（每句 70）": {
+    "H:您的一举一动皆守礼数，看着格外舒心。|H:我奉上的盖碗茶，合不合您的规矩？|C:规矩合宜，茶也很香": "H:Every gesture of yours keeps graceful order.|H:Does my lidded-cup tea meet your rules?|C:Proper indeed, fragrant too.",
+    "H:算盘轻拨不喧哗，想必不扰您静修。|H:若有需要誊抄之处，尽管交给我来。|C:有劳，你字迹很端正": "H:Softly clicking beads shouldn't disturb your quiet study.|H:Send any copying work my way anytime.|C:Thanks. Your hand is upright.",
+    "H:见您眉眼温婉，虽言按规矩，却无半分疏离。|H:得闲不妨多坐半刻，歇歇心神。|C:……多坐一会儿也可以": "H:Gentle eyes beneath strict rules, never distant.|H:Do stay a moment longer whenever free.|C:...A bit longer is fine too.",
+    "H:我已将小企鹅的围巾理齐，未曾失了仪态。|H:今日诸事顺遂，实在令人欣慰。|C:嗯，整洁有序甚好": "H:Set the penguin charm's scarf straight and proper.|H:All went smoothly today. Quite reassuring.|C:Mm, tidy order is good.",
+    "H:您嘴上总念着按规矩，其实眼里藏着不少温柔。|C:礼法之内，自当待友温和。|H:记下了，我也愿常伴您旁。": "H:You speak of rules, yet warmth shines in your eyes.|C:Within proper bounds, friends earn kindness.|H:Noted. Happy by your side.",
+    "H:我备好了新茶与素纸，今日便破例偷闲半刻吧。|C:……既是你相邀，便破例。|H:（抿嘴笑）这便对了。|C:……多谢": "H:Fresh tea and plain paper ready. Bend the rules briefly?|C:...Since you ask, one exception.|H:*smiles softly* Very good.|C:...Thank you.",
+    "H:那回发簪歪了，您悄悄替我扶正还低声叮嘱。|C:仪容妥帖，省得风吹散。|H:这份照拂，我记在首页。": "H:You quietly straightened my hairpin and cautioned softly.|C:Neat attire stops the wind loosening it.|H:Kept on my front page.",
+    "H:蓝皮账本里夹了片白花瓣，借花献佛赠与您。|C:按规矩该道谢……很喜欢。|H:您喜欢便再好不过。": "H:Pressed a white petal inside my ledger for you.|C:Rules call for thanks... I love it.|H:Nothing pleases me more."
   }
 }

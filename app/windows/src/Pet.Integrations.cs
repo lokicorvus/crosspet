@@ -67,6 +67,7 @@ namespace CrossPet
         {
             RefreshSeen();
             if (!ready) return;
+            WatchAntigravity();
             DateTime stamp;
             try { var fi = new FileInfo(ClaudeSettings); if (!fi.Exists) return; stamp = fi.LastWriteTimeUtc; } catch { return; }
             if (stamp == claudeConfigStamp) return;
@@ -126,7 +127,7 @@ namespace CrossPet
             ("deepseek", "DeepSeek Harness", "工作状态 + 余额（桌面版 / Web 版）"),
             ("antigravity", "Antigravity", "桌面版和命令行都有效"),
             ("gemini", "Gemini CLI", null),
-            ("workbuddy", "WorkBuddy", "按当前模型换角色，没有对应角色的模型由当前角色来演"),
+            ("workbuddy", "WorkBuddy", "按当前模型换角色，认不出的模型由混元来演"),
             ("zcode", "ZCode（智谱）", "按会话的模型换角色，认不出的模型由 GLM 来演"),
             ("hermes", "Hermes Agent", "按当前模型换角色；新开的会话生效"),
             ("cursor", "Cursor", "按当前模型换角色，认不出的模型由当前角色来演；新开的对话生效"),
@@ -159,14 +160,14 @@ namespace CrossPet
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
                 ["followAgentVisibility"] = FollowAgentVisibility,
                 ["hermesFallback"] = HermesFallback(),
-                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["edgeDockInteract"] = EdgeDockInteract, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
                 ["cardSounds"] = CardSounds, ["taskSound"] = Store.Flag("taskSound"), ["askSound"] = Store.Flag("askSound"),
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
                 // 多桌宠（设置页「角色」页）：开关、她们什么时候去休息、固定主桌宠、友谊（主桌宠页面最后一次发来的）
                 ["appClick"] = Store.AppClick, ["appTargets"] = VisibleAppTargets(), ["multiPets"] = MultiPetsOn, ["petsRest"] = PetsRest, ["mainPet"] = MainPet, ["soloPet"] = SoloPet, ["friendship"] = friendshipRows ?? new object[0],
                 ["hotkeys"] = new[] { new Dictionary<string, object> { ["id"] = "off", ["label"] = "不用快捷键" } }.Concat(HotkeyChoices.Select(h => new Dictionary<string, object> { ["id"] = h.id, ["label"] = h.label })).ToList(), ["aiAutostart"] = AIAutostart, ["character"] = current, ["updating"] = updating,
-                ["cardFolder"] = CardFolderState(),
+                ["cardFolder"] = CardFolderState(), ["skinFolder"] = SkinFolderState(),
                 ["skinPacks"] = skinPacks, ["skinRows"] = skinRows,   // 还没下载的皮肤和进度（设置页用 skin-packs.js 并进衣服列表）
                 ["characters"] = Characters().Select(c =>
                 {
@@ -211,7 +212,7 @@ namespace CrossPet
                     return;
                 case "get":
                     if (integrated == null) RefreshIntegrated();
-                    MeasureCards();
+                    MeasureCards(); MeasureSkins();
                     break;
                 case "set":
                     var key = msg.TryGetValue("key", out var k) ? k as string : null;
@@ -281,7 +282,7 @@ namespace CrossPet
                             break;
                         case "agyQuota":
                             Store.Settings[key] = on; Store.SaveSettings();
-                            if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
+                            if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; SaveAgyLast(); agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
                             break;
                         case "followAgentVisibility":
                             Store.Settings[key] = on; Store.SaveSettings();
@@ -301,6 +302,7 @@ namespace CrossPet
                             if (!on) QuotaJS("deepseek", "setQuota('deepseek', null)");
                             break;
                         case "edgeDock": Store.Settings["edgeDock"] = on; Store.SaveSettings(); if (!on) Undock(); break;
+                        case "edgeDockInteract": Store.Settings["edgeDockInteract"] = on; Store.SaveSettings(); Js($"setEdgeDockInteract({(on ? "true" : "false")})"); break;
                         case "login": if (on != LoginEnabled) ToggleLogin(); break;
                         case "character": if (value is string id) { PickedByHand(); SwitchTo(id, "manual", "settings"); } break;
                     }
@@ -342,6 +344,9 @@ namespace CrossPet
                         IntegrationTargets.Any(x => x.id == target) && (action == "install" || action == "uninstall"))
                         Integrate(action, target, IntegrationTargets.First(x => x.id == target).label);
                     break;
+                case "importSave":   // 对比完点了「换成这份」
+                    if (msg.TryGetValue("save", out var sv) && sv is Dictionary<string, object> save) ImportSave(save);
+                    break;
                 case "feedback":   // 反馈页的 get / collect / send（Pet.Feedback.cs）；和设置状态无关，不用往回推
                     if (msg.TryGetValue("msg", out var fm) && fm is Dictionary<string, object> fmsg) HandleFeedback(fmsg);
                     return;
@@ -357,7 +362,11 @@ namespace CrossPet
                         case "openCodexResets": Open("https://codex-resets.com"); break;
                         case "openGeminiResets": Open("https://gemini-resets.com"); break;
                         case "openData": Open(Store.Data); break;
+                        case "exportSave": ExportSave(); break;
+                        case "importSave": PickSave(); break;
+                        case "openBackups": OpenBackups(); break;
                         case "openCardFolder": case "changeCardFolder": case "resetCardFolder": CardFolderAction((string)an); break;
+                        case "openSkinFolder": case "changeSkinFolder": case "resetSkinFolder": SkinFolderAction((string)an); break;
                         case "openReleases": Open("https://github.com/lokicorvus/crosspet/releases"); break;
                         case "devConsole": OpenDev(); break;
                     }

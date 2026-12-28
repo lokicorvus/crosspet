@@ -60,6 +60,7 @@ namespace CrossPet
         static string CardsFile => Path.Combine(Store.Data, "cards.json");
         static void SaveCardsFile(Dictionary<string, object> store)
         {
+            if (importingSave) return;
             try { Store.WriteJson(CardsFile, store); } catch (Exception e) { Store.Log("保存卡册备份失败: " + e.Message); }
         }
         /// <summary>交给 restoreCards 的参数：文件里的 JSON 对象，没有 / 坏了就是 null</summary>
@@ -131,7 +132,7 @@ namespace CrossPet
             if (m.TryGetValue("cardsReady", out var r) && r is bool ready && ready)
             {
                 var states = cardsPackStates.Keys.OrderBy(k => k, StringComparer.Ordinal).Select(k => $"; packState({Store.Json.Serialize(cardsPackStates[k])})");
-                run($"restoreCards({SavedCardsJson()}); setCards({Store.Json.Serialize(CardsPayload())})" + string.Concat(states));
+                run(AdoptSaveCode() + $"restoreCards({SavedCardsJson()}); setCards({Store.Json.Serialize(CardsPayload())})" + string.Concat(states));
             }
             if (!cardsTest && m.TryGetValue("cardsStore", out var cs) && cs is Dictionary<string, object> store) SaveCardsFile(store);   // 测试模式不写真存档
             if (m.TryGetValue("cardsIndex", out var ci) && ci is bool index && index) FetchCardsIndex();

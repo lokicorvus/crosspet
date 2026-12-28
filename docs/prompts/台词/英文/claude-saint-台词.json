@@ -386,5 +386,13 @@
     "D:这题我会！卫衣加成！|C:……请先举手再答。": "D:I know this one! Hoodie boost!|C:...Please raise your hand first.",
     "C:卫衣就送您吧，合乎规矩。|D:圣女大人最好了！": "C:Keep the hoodie. It is by the book.|D:Lady Saint is the absolute best!",
     "D:穿着你的卫衣好安心|C:……那就准许一直穿着。": "D:Wearing your hoodie feels so cozy!|C:...Then you are permitted to keep it on."
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:您今日这身衣裳真端正|C:按规矩穿戴罢了。": "H:Your attire looks very dignified today.|C:Dressed simply by the rules.",
+    "H:茶已备好，不合礼数处请说|C:周到得很，无需拘束。|H:那就请慢用。": "H:Tea's ready. Tell me if anything's amiss.|C:Very thoughtful. Be at ease.|H:Please enjoy slowly.",
+    "H:算盘声在殿里可算失礼？|C:不失礼，声音很清静。": "H:Are abacus clicks unseemly here?|C:Not at all. Quite serene.",
+    "H:小企鹅的围巾理齐了些|C:嗯，仪容整洁很好。|H:您也爱整洁。": "H:Tidied the penguin charm's scarf.|C:Mm, neat appearance is proper.|H:You value order too.",
+    "H:按规矩，该休息喝口茶了|C:……嗯，再坐一会儿也行": "H:By the rules, time for tea and rest.|C:...Mm, sitting a bit more is fine.",
+    "H:我把您的批注都誊清了|C:极好……谢谢你惦记。|H:分内之事，别见外": "H:Copied your notes out cleanly.|C:Excellent... thank you.|H:Just my job."
   }
 }

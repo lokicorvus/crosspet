@@ -18,9 +18,9 @@
   const AI_NAMES = { codex: 'Codex', 'claude-hooks': 'Claude Code', 'claude-mod': 'Claude Code（增强版）', deepseek: 'DeepSeek Harness', antigravity: 'Antigravity',
     gemini: 'Gemini CLI', qwen: 'Qwen Code', qoder: 'Qoder', kimi: 'Kimi Code', workbuddy: 'WorkBuddy', zcode: 'ZCode', hermes: 'Hermes Agent', grok: 'Grok Build', opencode: 'OpenCode', trae: 'TRAE', ccgui: 'CC GUI', minimax: 'MiniMax Code' }
   const QUOTA_NAMES = { gpt: 'GPT（Codex）额度', gemini: 'Gemini（Antigravity）额度', deepseek: 'DeepSeek 余额', claude: 'Claude 额度' }
-  // 接入 → 它的状态写在哪个角色名下（多模型宿主认不出的模型写 current）、轮次和换模型记录用的宿主名（<宿主>-turns.json / -host.json）
+  // 接入 → 它的状态写在哪个角色名下（多模型宿主认不出的模型写自家角色，没有自家角色的写 current）、轮次和换模型记录用的宿主名（<宿主>-turns.json / -host.json）
   const STATE_OF = { codex: 'gpt', 'claude-hooks': 'claude', 'claude-mod': 'claude', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini',
-    qwen: 'qwen', qoder: 'qwen', kimi: 'kimi', workbuddy: 'current', zcode: 'glm', hermes: 'current', grok: 'grok', opencode: 'current', trae: 'doubao', ccgui: 'current', minimax: 'minimax' }
+    qwen: 'qwen', qoder: 'qwen', kimi: 'kimi', workbuddy: 'hunyuan', zcode: 'glm', hermes: 'current', grok: 'grok', opencode: 'current', trae: 'doubao', ccgui: 'current', minimax: 'minimax' }
   const HOST_OF = { codex: 'gpt', 'claude-hooks': 'claude', 'claude-mod': 'claude', deepseek: 'deepseek', antigravity: 'gemini', gemini: 'gemini',
     qwen: 'qwen', qoder: 'qoder', kimi: 'kimi', workbuddy: 'workbuddy', zcode: 'zcode', hermes: 'hermes', grok: 'grok', opencode: 'opencode', trae: 'trae', ccgui: 'ccgui', minimax: 'minimax' }
   const DIAG_HEADING = { codex: '[Codex]', 'claude-hooks': '[Claude]', 'claude-mod': '[Claude]', deepseek: '[DeepSeek Harness]', gemini: '[Gemini CLI]',

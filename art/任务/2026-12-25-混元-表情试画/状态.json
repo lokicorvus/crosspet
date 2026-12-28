@@ -1,0 +1,74 @@
+{
+ "about": "混元表情试画。与当前动作并排看眉眼和嘴角，保留原动作与定稿画风，不替换原版本。",
+ "items": [
+  {
+   "char": "hunyuan",
+   "pose": "reading",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-常用动作/成品/hunyuan__reading__v2.png",
+     "role": "动作底图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "混元 V2 画风"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "char": "hunyuan",
+   "pose": "running",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-常用动作/成品/hunyuan__running__v3.png",
+     "role": "动作底图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "混元 V2 画风"
+    }
+   ],
+   "version": 2
+  },
+  {
+   "char": "hunyuan",
+   "pose": "greet_night",
+   "state": "待验收",
+   "notes": [],
+   "checks": [
+    {
+     "level": "ok",
+     "msg": "机检通过"
+    }
+   ],
+   "references": [
+    {
+     "path": "art/任务/2026-12-25-混元-时段与节日/成品/hunyuan__greet_night__v2.png",
+     "role": "动作底图"
+    },
+    {
+     "path": "art/原图/hunyuan/idle/v1.png",
+     "role": "混元 V2 画风"
+    }
+   ],
+   "version": 1
+  }
+ ]
+}

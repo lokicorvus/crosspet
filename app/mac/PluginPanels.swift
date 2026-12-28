@@ -17,7 +17,7 @@ final class PluginPanels: NSObject, NSWindowDelegate, WKScriptMessageHandler, WK
     }
 
     private weak var app: App?
-    private var entries: [(String, String)] = []
+    private var entries: [(key: String, label: String, group: String)] = []
     private(set) var windows: [String:Panel] = [:]
 
     init(_ app: App) { self.app = app; super.init() }
@@ -31,11 +31,22 @@ final class PluginPanels: NSObject, NSWindowDelegate, WKScriptMessageHandler, WK
         guard !entries.isEmpty else { return }
         let item = NSMenuItem(title: "插件", action: nil, keyEquivalent: "")
         let children = NSMenu()
-        for (key, label) in entries {
-            let command = NSMenuItem(title: label, action: #selector(run(_:)), keyEquivalent: "")
-            command.representedObject = key
+        var submenus: [String: NSMenu] = [:]
+        for entry in entries {
+            let command = NSMenuItem(title: entry.label, action: #selector(run(_:)), keyEquivalent: "")
+            command.representedObject = entry.key
             command.target = self
-            children.addItem(command)
+            if entry.group.isEmpty { children.addItem(command); continue }
+            let sub: NSMenu
+            if let existing = submenus[entry.group] { sub = existing }
+            else {
+                sub = NSMenu()
+                submenus[entry.group] = sub
+                let holder = NSMenuItem(title: entry.group, action: nil, keyEquivalent: "")
+                holder.submenu = sub
+                children.addItem(holder)
+            }
+            sub.addItem(command)
         }
         item.submenu = children
         menu.addItem(item)
@@ -79,7 +90,7 @@ final class PluginPanels: NSObject, NSWindowDelegate, WKScriptMessageHandler, WK
         if op == "menu" {
             entries = (msg["entries"] as? [[String:Any]] ?? []).compactMap { e in
                 guard let key = e["key"] as? String, let label = e["label"] as? String else { return nil }
-                return (key, label)
+                return (key, label, e["group"] as? String ?? "")
             }
             return
         }

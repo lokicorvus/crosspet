@@ -79,3 +79,8 @@ test('小本子：新角色的本子和别人本子里的她都不出错', () =>
 test('小本子补算：MiniMax 的模型名记到 minimax（和钩子同一套）', () => {
   for (const m of ['MiniMax-M2.5', 'minimax/minimax-m2', 'abab6.5s-chat']) assert.equal(BF.characterForModel(m), 'minimax', m)
 })
+
+test('小本子补算：混元的模型名（hy 加数字）记到 hunyuan', () => {
+  for (const m of ['hunyuan-t1', 'Hy3', 'hy4.1-flash', 'tencent/hy3']) assert.equal(BF.characterForModel(m), 'hunyuan', m)
+  assert.notEqual(BF.characterForModel('why3-large'), 'hunyuan')
+})

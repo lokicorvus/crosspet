@@ -3,6 +3,9 @@
 //   node tools/en_lines.js brief <id>   生成给 Gemini 的说明 docs/prompts/台词/英文/<id>-*-给Gemini.md
 //   node tools/en_lines.js check <id>   检查交回的 docs/prompts/台词/英文/<id>-*.json
 //   node tools/en_lines.js build        把 英文/ 里所有 JSON 合成 app/web/en-lines.js（改了译文就跑一次）
+//   node tools/en_lines.js brief-extra <id>   新角色上线后，别人那几份里多出来的、和她有关的句子（她和别人的对话、留言、她的彩蛋），
+//                                             出一份 <id>-补译-给Gemini.md；交回的存成 <id>-补译.json
+//   node tools/en_lines.js merge-extra <id>   把 <id>-补译.json 分进各自那份（claude-小本子.json 这些），再跑 check、build
 // 中文从 character.json 和 app/web 里取：她自己说的话、她和每个角色的桌面对话、小本子里的留言。
 // <id> 是角色、性格不一样的皮肤（口吻表里那几套），egg（所有彩蛋角色），或 common（不属于哪个角色的：没有专属台词时用的那套、桌宠自己拼的几句）
 const fs = require('fs'), path = require('path')
@@ -15,7 +18,7 @@ const flat = v => typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(fla
 
 // 一句只翻一次：按这个顺序，前面的角色翻过的（她们之间的对话、通用的话）后面不再出
 const moods = () => Object.fromEntries(read(path.join(DIR, '口吻表.md')).split('## 性格不一样的皮肤')[1].split('\n').map(l => l.split('|').map(s => s.trim())).filter(c => /^[a-z]+-[a-z]+$/.test(c[1] || '')).map(c => [c[1], { name: c[2], voice: c[3] }]))
-const ORDER = ['claude', 'deepseek', 'gpt', 'gemini', 'glm', 'grok', 'qwen', 'kimi', 'doubao', 'minimax', ...Object.keys(moods()), 'egg', 'common']
+const ORDER = ['claude', 'deepseek', 'gpt', 'gemini', 'glm', 'grok', 'qwen', 'kimi', 'doubao', 'minimax', 'hunyuan', ...Object.keys(moods()), 'egg', 'common']
 function parts(id) {
   const seen = new Set()
   for (const x of ORDER.includes(id) ? ORDER.slice(0, ORDER.indexOf(id)) : ORDER) collect(x, seen)
@@ -153,6 +156,49 @@ function check(id) {
   return bad
 }
 
+// 新角色加进来以后，排在她前面的角色那几份会多出和她有关的句子（一句只翻一次，归在先出现的那份里）。
+// 只收和她有关的：组名或句子里有她的名字 / id，或对话里有她的字母；别的漏翻不在这里管
+function extraGroups(id) {
+  const { c, V } = parts(id), me = V[id], out = []
+  for (const x of ORDER) {
+    if (x === id) continue
+    for (const [name, groups] of parts(x).files) {
+      const f = path.join(OUT, `${x}-${name}.json`)
+      const got = fs.existsSync(f) ? Object.assign({}, ...Object.values(JSON.parse(read(f)))) : {}
+      for (const g of groups) {
+        const mine = s => g.title.includes(c.name) || g.title.includes(id) || s.includes(c.name) || new RegExp(`(^|\\|)${me.letter}:`).test(s)
+        const list = g.list.filter(s => !(typeof got[s] === 'string' && got[s].trim()) && mine(s))
+        if (list.length) out.push({ file: `${x}-${name}`, title: g.title + (g.title.includes('每句') ? '' : `（每句 ${g.max}）`), list })
+      }
+    }
+  }
+  return out
+}
+
+function briefExtra(id) {
+  const { c, V } = parts(id), groups = extraGroups(id)
+  const letters = Object.entries(V).filter(([k, v]) => v.letter && !k.includes('-')).map(([k, v]) => `- ${v.letter} = ${v.name}：${v.voice}`).join('\n')
+    + '\n\n性格不一样的皮肤（字母用原角色的，口吻按皮肤）：\n\n' + Object.entries(V).filter(([k]) => k.includes('-')).map(([k, v]) => `- ${v.name}：${v.voice}`).join('\n')
+  const json = '{\n' + groups.map(g => `  ${JSON.stringify(g.file + ' · ' + g.title)}: {\n` + g.list.map(s => `    ${JSON.stringify(s)}: ""`).join(',\n') + '\n  }').join(',\n') + '\n}'
+  const fill = { 名字: c.name + ' 和大家', id, 第几份: '（补译：她和别人的对话、留言、彩蛋）', 存到: `docs/prompts/台词/英文/${id}-补译.json`, 口吻: V[id].voice, 设定: read(path.join(DIR, '英文设定', id + '.md')).trim(), JSON: json,
+    别人: `\n对话里的人（字母 = 是谁）：\n\n${letters}\n\n彩蛋那几组是别的角色来冒充 ${c.name}，是谁见上面口吻里的说明。Gemini 的「喵」、GLM 的「嗯哼」这类口癖，换成英语里自然、统一的一种说法，别句句都加。` }
+  const out = path.join(OUT, `${id}-补译-给Gemini.md`)
+  fs.writeFileSync(out, read(path.join(DIR, '模板/英文台词.md')).replace(/\{\{(.+?)\}\}/g, (m, k) => { if (!(k in fill)) throw new Error('模板里有不认识的 ' + m); return fill[k] })
+    .replace(/这份由 `node tools\/en_lines.js brief [^`]+`/, `这份由 \`node tools/en_lines.js brief-extra ${id}\``))
+  console.log(`${path.relative(ROOT, out)}：${groups.length} 组 ${groups.reduce((a, g) => a + g.list.length, 0)} 条`)
+}
+
+function mergeExtra(id) {
+  const got = JSON.parse(read(path.join(OUT, `${id}-补译.json`))), touched = new Set()
+  for (const [key, lines] of Object.entries(got)) {
+    const [file, ...rest] = key.split(' · '), title = rest.join(' · '), f = path.join(OUT, `${file}.json`)
+    const j = fs.existsSync(f) ? JSON.parse(read(f)) : {}
+    j[title] = { ...(j[title] || {}), ...lines }
+    fs.writeFileSync(f, JSON.stringify(j, null, 2) + '\n'); touched.add(file)
+  }
+  console.log(`分进了：${[...touched].join('、')}`)
+}
+
 // 对话拆成一句一句；{n}、{h} 这些换成 lang.js 认的 {0#}，{fest} 换成 {0}
 function build() {
   const out = {}
@@ -174,6 +220,8 @@ if (require.main === module) {
 const [cmd, id] = process.argv.slice(2)
 if (cmd === 'brief' && id) brief(id)
 else if (cmd === 'check' && id) { const bad = check(id); console.log(bad.length ? bad.join('\n') : '通过'); process.exit(bad.length ? 1 : 0) }
+else if (cmd === 'brief-extra' && id) briefExtra(id)
+else if (cmd === 'merge-extra' && id) mergeExtra(id)
 else if (cmd === 'build') { const s = build(); fs.writeFileSync(path.join(ROOT, 'app/web/en-lines.js'), s); console.log(`app/web/en-lines.js：${s.split('\n').length - 4} 句`) }
 else { console.log('node tools/en_lines.js brief|check <角色 id>'); process.exit(1) }
 }

@@ -152,6 +152,19 @@ namespace CrossPet
             return best;
         }
 
+        /// <summary>存下来的上次额度还能不能用：最多 7 天前的（周额度早重置过了，再旧的没有意义）。和 macOS 的 agySaved 一样</summary>
+        public static (Dictionary<string, object> quota, DateTime at)? Saved(Dictionary<string, object> raw, DateTime nowUtc)
+        {
+            try
+            {
+                if (raw == null || !(raw.TryGetValue("quota", out var qv) && qv is Dictionary<string, object> q) || !(q.TryGetValue("text", out var t) && t is string) || !raw.TryGetValue("at", out var a) || a == null) return null;
+                var at = DateTimeOffset.FromUnixTimeSeconds(Convert.ToInt64(a)).UtcDateTime;
+                var age = (nowUtc - at).TotalSeconds;
+                return age >= -60 && age < 7 * 86400 ? (q, at) : ((Dictionary<string, object>, DateTime)?)null;
+            }
+            catch { return null; }
+        }
+
         static bool TryInt(object v, out int n)
         {
             n = 0;

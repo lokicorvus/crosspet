@@ -504,5 +504,25 @@
     "X:给你写了霸气反派大女主戏|K:哼，勉强接了，片酬免谈。": "X:Wrote you a badass villainess lead!|K:Hmph, fine. I'll do it for free.",
     "X:咱俩斗嘴录下来肯定超下饭|K:删掉我笑场那段，不然没完": "X:Our banter would be peak entertainment!|K:Cut my blooper reel or else.",
     "X:收工啦，一起去喝一杯？|K:本王请客，别磨蹭！|X:耶！就知道你最好啦！": "X:That's a wrap! Grab a drink?|K:Queen's treat. Don't stall!|X:Yay! Knew you were the best!"
+  },
+  "和 混元 在桌面上的对话（每句 45）": {
+    "H:莫急，容我逐条算给你听|K:太慢了，直接说结论。": "H:No rush. Let me tally each point.|K:Too slow. Give me the verdict.",
+    "H:这笔数据确是查实过的|K:哼，拿证据我来查证。": "H:These figures have been confirmed.|K:Hmph. Show proof. I'll verify.",
+    "H:小算盘不是摆设，有用处|K:古老了点，能准就行。|H:准头一向不错。": "H:My abacus isn't just for show.|K:Old-school, fine if accurate.|H:It rarely misses.",
+    "H:你王冠戴得有些歪了呢|K:要你管，这就是风格。": "H:Your little crown is tilted.|K:Mind yourself. It's called style.",
+    "H:账本摊开了，请过目查验|K:……行吧，勉强合格。": "H:Ledger's open. Please inspect.|K:...Fine. Barely passes.",
+    "H:茶水备好了，润润嘴吧|K:毒舌不需要润嗓子。|H:还是温着放这儿。": "H:Tea's ready. Soothe your throat.|K:Sharp tongues don't need tea.|H:I'll leave it warm here.",
+    "H:你骂得直，倒省了绕弯子|K:总比吞吞吐吐强吧？": "H:Blunt words save beating around.|K:Better than mumbling, right?",
+    "H:上次漏笔，多亏你挑出来|K:哼，查证可是我的本职。|H:受教了，记下了。": "H:Thanks for catching my missed line.|K:Hmph, verifying is my job.|H:Much learned. Noted.",
+    "H:你嘴上嫌慢，其实一直在等|K:……少胡说，顺路罢了。": "H:You grumble, yet you always wait.|K:...Nonsense. Just passing by.",
+    "H:红围巾蹭到你披风了吗？|K:没，挺暖的……别扯走。": "H:My scarf brushing your cape?|K:No, it's warm... don't pull back.",
+    "H:这企鹅挂件可别拿去玩|K:谁稀罕你那小摆件。": "H:Don't toy with my penguin charm.|K:Who cares about your trinket?",
+    "H:对上了，连你也挑不出刺|K:难得，给你记个赞。|H:（抿嘴笑）多谢。": "H:Adds up. Even you can't fault it.|K:Rare win. One point to you.|H:*smiles softly* Thank you.",
+    "H:你偷偷把账本理整齐了|K:放得太乱，看着烦而已。": "H:You neatly stacked my ledgers.|K:Mess annoyed me, that's all.",
+    "H:嘴硬心软，我早就记下了|K:把那页撕了，听见没！|H:不撕，收严实了。": "H:Sharp tongue, soft heart. Noted.|K:Tear that page out right now!|H:Never. Tucked safely away.",
+    "H:我气得摇算盘时你倒安静|K:……吵归吵，懒得火上浇油": "H:You stay quiet when I rattle mad.|K:...No point fanning the fire.",
+    "H:被你查证完，心里踏实多|K:哼，知道我厉害就好。": "H:Once you verify, I rest easy.|K:Hmph. Glad you know I'm good.",
+    "H:累了便歇会儿，别老逞强|K:管好你自己吧，慢性子。": "H:Rest when tired. Don't push.|K:Worry about yourself, slowpoke.",
+    "H:分你一块点心，不算查证|K:……就一块，谢了。|H:盘里还有，慢吃。": "H:A snack for you, no audit needed.|K:...Just one. Thanks.|H:More on the plate. Enjoy."
   }
 }
