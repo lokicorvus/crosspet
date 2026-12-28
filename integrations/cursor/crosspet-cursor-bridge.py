@@ -4,6 +4,7 @@ import ctypes
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -150,7 +151,7 @@ def model_rules(m):
         return "doubao"
     if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
         return "minimax"
-    if any(k in m for k in ("hunyuan", "hy3", "tencent/hy")):
+    if any(k in m for k in ("hunyuan", "tencent/hy")) or re.search(r"(^|[^a-z0-9])hy[0-9]", m):
         return "hunyuan"
     if any(k in m for k in ("grok",)):
         return "grok"

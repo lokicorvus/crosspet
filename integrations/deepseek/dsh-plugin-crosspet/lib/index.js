@@ -68,7 +68,7 @@ function modelRules(m) {
   if (['kimi', 'moonshot'].some(k => m.includes(k))) return 'kimi'
   if (['doubao'].some(k => m.includes(k))) return 'doubao'
   if (['minimax'].some(k => m.includes(k)) || ['abab'].some(k => m.startsWith(k))) return 'minimax'
-  if (['hunyuan', 'hy3', 'tencent/hy'].some(k => m.includes(k))) return 'hunyuan'
+  if (['hunyuan', 'tencent/hy'].some(k => m.includes(k)) || /(^|[^a-z0-9])hy[0-9]/.test(m)) return 'hunyuan'
   if (['grok', 'x-ai', 'xai'].some(k => m.includes(k))) return 'grok'
   if (['claude', 'anthropic'].some(k => m.includes(k))) return 'claude'
   if (['gemini', 'google', 'vertex'].some(k => m.includes(k))) return 'gemini'

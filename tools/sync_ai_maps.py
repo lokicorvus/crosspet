@@ -52,7 +52,7 @@ def python_test(rule, v):
         parts.append(f"{v} in {tup(rule['equals'])}")
     if rule["input"]:
         parts.append(f"any(k in tool_input for k in {tup(rule['input'])})")
-    assert not rule["regex"], "Python 这边还没用到 regex"
+    parts += [f're.search(r"{r}", {v})' for r in rule["regex"]]
     return " or ".join(parts)
 
 

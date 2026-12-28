@@ -212,11 +212,12 @@ class HookModelHostTests(unittest.TestCase):
                 self.fire(host, {'hook_event_name': 'SessionStart', 'session_id': 's1', 'model': 'HungerG', 'source': 'startup'})
                 self.assertIsNone(self.read(f'{host}-host.json')['character'])
                 self.assertEqual(self.read('current-state.json')['event'], 'SessionStart')
-    # 混元 2026 年起的模型名是 Hy3，不带 hunyuan；腾讯云托管的别家模型不能算她
+    # 混元 2026 年起的模型名是 Hy3、hy4.1-flash（WorkBuddy 实际报的），不带 hunyuan；腾讯云托管的别家模型不能算她
     def test_hunyuan_model_names(self):
         for who in ('hunyuan', 'deepseek'):
             self.add_character(who)
         for model, who in (('hunyuan-turbos-latest', 'hunyuan'), ('Hy3', 'hunyuan'), ('hy3-preview', 'hunyuan'), ('tencent/hy3-20260706', 'hunyuan'),
+                           ('hy4.1-flash', 'hunyuan'), ('openrouter/hy5', 'hunyuan'), ('why3-large', None), ('hyper-1', None),
                            ('tencent/deepseek-v3', 'deepseek'), ('tencent-other', None)):
             self.fire('opencode', {'hook_event_name': 'SessionStart', 'session_id': model, 'model': model})
             self.assertEqual(self.read('opencode-host.json')['character'], who, model)
