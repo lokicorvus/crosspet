@@ -382,6 +382,39 @@
   REACT_BACK.poke[KS] = B('……没吓到，风刮的。|不许笑！刚才只是手滑！')
   REACT_BACK.oops[KS] = B('……耳机漏音，刚那句不算|谢啦，马上调回节拍！')
 
+  // ---- 皮肤：Qwen · 职场正装（2026-12-28，Gemini 写）：刚转正的大小姐，认真又新鲜，爱学上班的说法，说完又从容大方 ----
+  const QO = 'qwen-office'
+  DATA.rounds[QO] = ["我{n}轮，你{m}轮～", "我{n}，你{m}哦～"]
+  DATA.pats[QO] = ["你{m}我{n}呢～", "我{n}你{m}，摸我～"]
+  DATA.together[QO] = ["一起站了{h}小时啦～", "陪了{h}小时，辛苦啦～"]
+  DATA.known[QO] = ["认识{d}天啦，开心～", "已经{d}天了，记下了～"]
+  DATA_REPLY.rounds[QO] = ["你真勤快，奶茶我请～", "收到，下次我追上你～"]
+  DATA_REPLY.pats[QO] = ["嘿嘿，大家多摸摸你～"]
+  DATA_REPLY.together[QO] = ["真久呀，时光好快呢～"]
+  DATA_REPLY.known[QO] = ["记在平板第一页啦～"]
+  const QO_TOPICS = {
+    lunch: ["午饭吃什么，同步下～", "听起来好香，我也想吃～", "那就这样定了，开饭～"],
+    late: ["夜深啦，别太累哦～", "我给大家热了牛奶呢～", "早点休息，明天见～"],
+    boss: ["猜猜今天心情怎么样～", "敲键盘挺轻快的呢～", "开心就好，我陪着～"],
+    weather: ["今天天气挺舒服的呢～", "出门记得带好雨伞哦～", "晴雨都要开开心心～"],
+    newmodel: ["又来新朋友了吗～", "我多准备一杯奶茶吧～", "欢迎大家一起来玩～"],
+    bug: ["呀，这里出了点小错？", "别慌，我记下来查查～", "搞定啦，同步给大家～"],
+    weekend: ["周末打算去哪儿玩呀？", "逛街喝奶茶怎么样～", "好呀，费用算我的～"],
+    pats: ["刚才被摸头了，嘿嘿～", "好害羞，挡住下半张脸～", "心情变得甜甜的呢～"],
+  }
+  for (const t of TOPICS) if (QO_TOPICS[t.id]) [t.open[QO], t.follow[QO], t.close[QO]] = QO_TOPICS[t.id]
+  REACT.done[QO] = R(null, "干得真棒，辛苦啦～|好厉害，奶茶我请～|记下一枚大功劳哦～", "不愧是你，举杯庆祝！|大功告成，大家歇歇～|超级棒，奖杯颁给你～")
+  REACT.redhot[QO] = R("别生气啦，喝口水～|呼，慢慢深呼吸哦～|先消消气嘛，没事的～", "喝杯甜奶茶降降火～|我陪你站一会儿哦～|别气坏了自己呀～", "抱抱你，不气不气啦～|谁惹你啦，我帮你记着！|全甜奶茶这就送上～")
+  REACT.jealous[QO] = R(null, null, "唔……我也想要摸头～|哼，稍微有点吃醋了呢|下次先摸我好不好嘛～")
+  REACT.sleep[QO] = R(null, "嘘……她睡着了呢。|轻点声，别吵醒她～|帮她盖好小毯子吧～", "睡得好香，小声陪着～|做个甜甜的好梦哦～|悄悄放下温牛奶～")
+  REACT.poke[QO] = R(null, "哎呀，别一直戳她嘛～|没事吧，吓一跳没？|躲我平板后面歇歇～", "不准再戳我好朋友！|摸摸头，不疼不疼哦～|奶茶分你压压惊～")
+  REACT.oops[QO] = R(null, "没事的，小差错而已～|我陪你一起查查吧～|别慌，慢慢来就好～", "有我在呢，一起改好～|喝口奶茶再重新弄～|这点小事难不倒咱们～")
+  REACT_BACK.done[QO] = B("谢谢夸奖，喝奶茶吧～|收到～开心得想举奖杯！")
+  REACT_BACK.redhot[QO] = B("唔……那喝口奶茶消消气|有你陪着，好多了呢～")
+  REACT_BACK.jealous[QO] = B("下次一定分你一半摸头|别醋啦，请你喝双份～")
+  REACT_BACK.poke[QO] = B("哎呀，幸好工牌没飞～|吓一跳，谢谢帮我说话～")
+  REACT_BACK.oops[QO] = B("谢啦，马上就理顺好～|有你帮忙，安心多啦～")
+
   const api = { DATA, DATA_REPLY, TOPICS, GROUP_CHANCE, dataExchanges, groupPick, REACT, REACT_PAIR, REACT_BACK, MIN_LEVEL, react }
   root.PetTalk = api
   if (typeof module !== 'undefined') module.exports = api

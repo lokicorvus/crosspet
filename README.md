@@ -44,7 +44,7 @@
   - **DeepSeek**：闲着会扒白饭、摸鱼、游泳，被戳会生气，想得太久会揉太阳穴；余额变多时抱着比脑袋还大的饭碗开吃
   - **Gemini**：生图时拿香蕉当画笔（Nano Banana）；闲着会反重力飘起来。另有魔术师、反重力、圣诞领航员、贺岁冬装四套皮肤（见下面）
   - **GLM**：笑眯眯的「心机涨价狐」，戳她会被抓到偷偷改价签；闲着会拉下眼罩假装自己是「神秘新模型」，或者抱着一摞售罄的会员卡得意；大活干完时掀开眼罩揭晓真身
-  - **Qwen（千问）**：温柔大方的富家千金，拿扇子表达情绪；大活干完请你喝奶茶，额度快用完时掏出金卡「再买就是了～」，闲着会从手提包里掏小礼物分给大家。彩蛋：DeepSeek 把你交代的活偷偷外包给她，自己抱着枕头睡大觉。目前只在 Qwen Code 里能跟着干活（见下表）
+  - **Qwen（千问）**：温柔大方的富家千金，拿扇子表达情绪；另有职场正装一套皮肤（见下面）；大活干完请你喝奶茶，额度快用完时掏出金卡「再买就是了～」，闲着会从手提包里掏小礼物分给大家。彩蛋：DeepSeek 把你交代的活偷偷外包给她，自己抱着枕头睡大觉。目前只在 Qwen Code 里能跟着干活（见下表）
   - **Kimi**：月亮上来的音乐少女小女仆，银白长发、拉小提琴。话多、有点爱做梦，干活时把资料当乐谱翻，大活干完谢幕鞠躬，闲着会拉一小段曲子。彩蛋：DeepSeek 借了她的发夹和小提琴、举着自己剪的纸板月亮来冒充她，头发和鲸鱼尾巴一点没藏。另有装酷卫衣一套皮肤（见下面）
   - **Grok**：戴着小王冠、嘴最毒的哥特小恶魔女王，金发双马尾配蝙蝠蝴蝶结。说话短、直、不绕弯，闲着会把手机怼到你面前「@grok is this true? 真的」，或者斜眼坏笑「你浏览记录我可都看过」；大活干完举起小奖杯「就这？轻松」。彩蛋：DeepSeek 偷戴她的王冠冒充 Grok，手机还拿反了。别家程序里用 Grok 模型时换成她
   - **豆包**：抱着豆包头套的生活小帮手，紫到青的渐变长发、侧马尾。话多嘴甜、反应快、有点迷糊，出错了先嬉皮笑脸认错，闹别扭时把头套戴上躲起来。别家程序里用豆包模型时换成她，切到豆包客户端时也是她
@@ -268,6 +268,12 @@ Kimi 换上了一身黑的街头打扮：帽衫的帽子一直戴着，银白长
 
 她穿这身时还有一个彩蛋：DeepSeek 觉得她好酷，偷穿同款黑帽衫和口罩来学，话也学得又短又淡。可口罩里鼓着一颗饭团，鲸鱼尾巴一直在卫衣下面摇，装不了几句就喊饿。
 
+## 皮肤：职场正装 Qwen
+
+千问转正成了正式员工，大小姐也得开始上班了。帽子和麻花辫都收起来，扎成一束低马尾，系个深蓝小蝴蝶结；深蓝西装配金扣子、白衬衫和蓝紫小领结，挂着橙色挂绳，胸前的工牌上写着 Qwen。扇子和手提包换成了一台白色平板和一杯珍珠奶茶：干活、开会、记事都用平板，开心了就捧着奶茶喝，害羞了拿杯子挡住半张脸。穿上这身，她上班特别认真，样样都觉得新鲜，爱学「开个小会」「我记一下」「同步给你」这些上班的说法，说完又是那个从容大方的大小姐，大活干完举起「优秀员工」的小金奖杯，还请全组喝奶茶。整套立绘、迷你小帮手、和大家的对话、自己的小本子，都是新的。
+
+她穿这身时还有一个彩蛋：DeepSeek 听说她在公司请大家喝奶茶，套了一件大好几号的西装、挂着自己用纸板做的饭团工牌，装成新同事混进来排队领。可鲸鱼尾巴露在西装外面，女仆头饰也没摘，嘴角还挂着口水。
+
 ## 彩蛋
 
 用 Claude、GPT 或 Gemini 的时候，偶尔会「噗」地冒出一条穿着她们衣服的 DeepSeek，装模作样地学人说话。**单击她就能揪出来**，她会慌慌张张地溜走；没人理的话，她会得意地自己走掉。
@@ -350,6 +356,7 @@ DeepSeek 和 GLM 是对手，会趁对方不在上门捣乱：用 GLM 时，Deep
 - **送礼小鲸 DeepSeek**：CrossPet 在「大肥鱼」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **圣诞领航员 Gemini**：CrossPet 在「Gemini 娘」基础上的二创皮肤，同样按 CC BY-NC-SA 4.0 授权。
 - **装酷卫衣 Kimi**：CrossPet 在「Kimi 娘」基础上的二创皮肤；街头穿搭参考了一张网络梗图（作者不详），感谢原作者。
+- **职场正装 Qwen**：CrossPet 在「千问娘」基础上的二创皮肤。
 
 感谢为 CrossPet 出过力的朋友：[@windyduan](https://github.com/windyduan) 在 [#7](https://github.com/lokicorvus/crosspet/pull/7) 里提出并仔细测量了桌宠常驻时的耗电问题，1.3.0 的省电改动就是顺着这个思路做的。[@SkywingJam](https://github.com/SkywingJam) 在 [#9](https://github.com/lokicorvus/crosspet/pull/9) 里发现 macOS 切换桌面后特效会闪，并录屏逐帧对照、写了 WebKit 回归测试，1.3.2 据此修好了特效时钟。他还贡献了额度小窗的「合并显示各家额度」（[#11](https://github.com/lokicorvus/crosspet/pull/11)），这是 CrossPet 第一份直接合并的外部代码；之后又修好了 macOS 重启后不记得角色的问题（[#13](https://github.com/lokicorvus/crosspet/pull/13)）、全屏后切换桌面她会消失的问题（[#15](https://github.com/lokicorvus/crosspet/pull/15)），还细致排查了 DeepSeek 双币种余额（[#10](https://github.com/lokicorvus/crosspet/issues/10)）。[@chin190](https://github.com/chin190) 在 [#16](https://github.com/lokicorvus/crosspet/issues/16) 里提出了 Codex 重置提醒，连跑通的演示、数据接口说明和几种呈现方案都准备好了，1.3.6 据此做出了这个功能；1.3.7 之前他又在 Windows 上实测，定位了预测窗口写法变成 `within 24h` 后她会说出英文的问题。多桌宠的思路来自 [@coco2listen](https://github.com/coco2listen) 的 [#33](https://github.com/lokicorvus/crosspet/pull/33)（认不出来源的会话怎么算、很久没动静的会话怎么处理）和 [@GongShun-123](https://github.com/GongShun-123) 在 Windows 上的 [#20](https://github.com/lokicorvus/crosspet/pull/20)。「我们的小本子」每个角色一套自己风格的样式，这个想法来自 [@OvCherryBlossomRain](https://github.com/OvCherryBlossomRain) 在 [#46](https://github.com/lokicorvus/crosspet/pull/46) 里给七个角色各做一套主题的悬停菜单。[@Ink-Stained-Clouds](https://github.com/Ink-Stained-Clouds) 在 [#45](https://github.com/lokicorvus/crosspet/pull/45) 里查出没装 Git Bash 时 Windows 钩子会拦住 Claude 读文件，并给出了直接调 Python、写记录不久等的修法。[@TianlinglingOvO](https://github.com/TianlinglingOvO) 在 [#44](https://github.com/lokicorvus/crosspet/issues/44) 里定位了 Claude Code 增强版 mod 一直显示「还没收到过它的消息」的原因。[@ShiningCrevice](https://github.com/ShiningCrevice) 在 [#48](https://github.com/lokicorvus/crosspet/issues/48) 里把 Windows 偶尔弹出 `git.exe` 0xc0000142 错误窗口的原因一路查到 CrossPet 强行结束 Codex，并给出了先让它自己退出的修法。[@msksbr515](https://github.com/msksbr515) 在 [#51](https://github.com/lokicorvus/crosspet/pull/51) 里把 CrossPet 搬到了 Linux，并负责维护。[@Julian-Yu](https://github.com/Julian-Yu) 在 [#57](https://github.com/lokicorvus/crosspet/pull/57) 里接入了 Qoder。
 

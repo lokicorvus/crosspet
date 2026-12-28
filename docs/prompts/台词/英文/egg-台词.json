@@ -560,5 +560,27 @@
   "egg-deepseek-cool · escape：得手走人（每句 60）": {
     "没人发现吧？饭团归我啦！": "Nobody saw, right? Rice ball's mine!",
     "（踮脚溜走）……回见，我饿了！": "*tiptoes away* ...Later, I'm starving!"
+  },
+  "egg-deepseek-office · pop：溜进来（每句 60）": {
+    "听说请奶茶，我也混进来啦！": "Heard there's free bubble tea, so I snuck in!",
+    "工牌挂好，我是新同事鲸鱼！": "Badge on! I'm the new whale coworker!"
+  },
+  "egg-deepseek-office · pretend：装样子（每句 60）": {
+    "您好，我来按顺序领奶茶。": "Good afternoon. Here in line for the team tea.",
+    "（严肃点头）请问有白米饭吗？": "*nods seriously* Excuse me, is there white rice?",
+    "规矩排队……吸溜，好香呀。": "Waiting politely... *slurp*, smells so good.",
+    "尾巴在摇？只是在表示敬意！": "Tail wagging? Just showing professional respect!"
+  },
+  "egg-deepseek-office · caught：被发现（每句 60）": {
+    "呜！吸管刚咬上就被抓包了！": "Mmph! Just bit the straw and got busted!",
+    "（捂住工牌）别翻过去看背面！": "*covers badge* Don't flip it to the back!"
+  },
+  "egg-deepseek-office · bye：被发现后走（每句 60）": {
+    "纸板工牌还你，还是奶茶好喝。": "Cardboard badge back! That tea was SO good.",
+    "嘿嘿，下次光明正大来找Qwen！": "Hehe, I'll visit Qwen openly next time!"
+  },
+  "egg-deepseek-office · escape：得手走人（每句 60）": {
+    "两杯到手！趁没人发现快溜！": "Got two cups! Gotta run before anyone sees!",
+    "（踮脚抱杯）回见，太甜啦！": "*tiptoes with cups* Later, so sweet!"
   }
 }
