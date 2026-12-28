@@ -30,6 +30,7 @@
 - 改进：本地插件的设置可以用滑条和开关，设置页能直接打开插件面板，右键菜单可以分组，插件也能收到副桌宠说的话（感谢 @Julian-Yu，#119）
 - 改进（Linux）：将 `app/linux/app.py` 按功能拆分为 `app/linux/app_*.py`，与 macOS / Windows 外壳结构一一对应（响应 #64）
 - 修复（Linux）：跟进 1.4.5 与最新 `dev`：卡册社区投稿选图后交回键盘焦点、按 Esc 可直接关闭，支持本地联调变量；节日集合按钮变化时同步刷新托盘菜单；导入存档关闭卡册后不再残留窗口引用；补充本地插件与存档保留回归测试
+- 改进（Linux）：跟进 1.4.6：Antigravity 启动后 hub 就绪前 30 秒内每 3 秒仅重试 hub（不扫全进程/不起 CLI），读到后立即停用；WorkBuddy 识别补齐 `is_workbuddy` 过滤 helper / update / office 子进程并兼容 `workbuddy-app`、`com.tencent.workbuddy.*`，更新 `install.sh` 接入提示（相关小修复见 #127、#128）
 
 ## 1.4.5 · 两套圣诞新皮肤、节日集合、社区创作（2026-12-23）
 

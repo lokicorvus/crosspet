@@ -224,9 +224,21 @@ class AppCharactersMixin:
             bad in s for bad in ("qoderwork", "installer", "helper", "computer", "connector", "dock")
         )
 
+    @staticmethod
+    def is_workbuddy(ident: str) -> bool:
+        s = ident.lower()
+        if any(bad in s for bad in ("helper", "repair", "update", "office", "gpu", "renderer", "crashpad", "installer")):
+            return False
+        return (
+            s in ("workbuddy", "workbuddy-ai", "workbuddy ai", "workbuddy-app")
+            or s.startswith("com.workbuddy.")
+            or s.startswith("com.tencent.workbuddy.")
+            or s == "com.tencent.workbuddy"
+        )
+
     def host_app(self, ident: str) -> str | None:
         s = ident.lower()
-        if s in ("workbuddy", "workbuddy-ai", "workbuddy ai") or s.startswith("com.workbuddy."):
+        if self.is_workbuddy(s):
             return "workbuddy"
         if s in ("zcode", "dev.zcode.app"):
             return "zcode"

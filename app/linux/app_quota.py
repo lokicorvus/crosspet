@@ -74,11 +74,16 @@ class AppQuotaMixin:
         hub = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs())
         sig = (hub.pid, hub.https, hub.http) if hub is not None else None
         if sig == self._agy_hub_sig:
+            # 刚打开时 hub 文件可能先写出来、服务还在启动：30 秒内没问到就每 3 秒只再问一次 hub
+            if sig is not None and not self.agy_live and time.monotonic() < getattr(self, "agy_launch_until", 0.0):
+                self.refresh_antigravity_quota("launch")
             return
         self._agy_hub_sig = sig
         if sig is not None:
+            self.agy_launch_until = time.monotonic() + 30.0
             self.refresh_antigravity_quota("daemon")
         else:
+            self.agy_launch_until = 0.0
             self.agy_live = False
             self.agy_unread_since = None
             self._push_agy_stale()
@@ -166,10 +171,10 @@ class AppQuotaMixin:
     def refresh_antigravity_quota(self, why: str = "now") -> None:
         if not self.ready or not self.config.get_bool("agyQuota", False):
             return
-        if why == "tick" and (self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)):
+        if why in ("tick", "launch") and (self.screens_asleep or self.user_hidden or getattr(self, "agent_standby", False)):
             return
         since = time.monotonic() - self.agy_live_at
-        if why in ("now", "daemon"):
+        if why in ("now", "daemon", "launch"):
             due = True
         elif why == "turnEnd":
             due = since >= 1.5
@@ -191,7 +196,10 @@ class AppQuotaMixin:
         self.agy_live_at = time.monotonic()
 
         def worker() -> None:
-            svc = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs()) or AntigravityQuota.antigravity_server()
+            # 刚打开 30 秒内反复试时只看 hub 文件，不去扫一遍全部进程或起 agy 命令行
+            svc = AntigravityQuota.antigravity_hub(AntigravityQuota.daemon_dirs()) or (
+                None if why == "launch" else AntigravityQuota.antigravity_server()
+            )
             parsed: dict[str, Any] | None = None
             route: tuple[str, int] | None = None
             note = ""
@@ -211,7 +219,7 @@ class AppQuotaMixin:
             if parsed is None:
                 cli_since = time.monotonic() - getattr(self, "agy_cli_at", -1e9)
                 busy_ago = (time.time() - self.agy_busy_at) if self.agy_busy_at is not None else None
-                cli_due = AntigravityQuota.agy_cli_due(why, cli_since, busy_ago)
+                cli_due = False if why == "launch" else AntigravityQuota.agy_cli_due(why, cli_since, busy_ago)
                 if cli_due:
                     # 没找到 agy 也算问过一次：找它要起登录 shell，不能每次都来一遍
                     self.agy_cli_at = time.monotonic()
@@ -239,6 +247,7 @@ class AppQuotaMixin:
                     now_ts = time.time()
                     self.agy_route = (svc.pid, route) if (svc is not None and route is not None) else None
                     self.agy_unread_since = None
+                    self.agy_launch_until = 0.0
                     self.agy_last = (parsed, now_ts)
                     self._save_agy_last()
                     self.agy_source = "cli" if via_cli else "daemon"
