@@ -12,7 +12,7 @@ import gi
 from gi.repository import GLib
 
 from .app_helpers import _app_dep, _clock, _hm
-from .paths import app_log
+from .paths import _atomic_write_text, app_log
 from .quota import AntigravityQuota, CodexQuotaSource
 
 
@@ -49,6 +49,24 @@ class AppQuotaMixin:
             if isinstance(sid, int) and sid > 0:
                 box.append(sid)
                 timers.append(sid)
+
+    # 只有 Antigravity 开着才问得到，所以存一份，桌宠重启后也能先显示
+    def _load_agy_last(self) -> None:
+        try:
+            raw = json.loads((self.root / "agy-quota-last.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return
+        self.agy_last = AntigravityQuota.saved(raw, time.time())
+
+    def _save_agy_last(self) -> None:
+        path = self.root / "agy-quota-last.json"
+        try:
+            if self.agy_last is None:
+                path.unlink(missing_ok=True)
+            else:
+                _atomic_write_text(path, json.dumps({"quota": self.agy_last[0], "at": self.agy_last[1]}, ensure_ascii=False))
+        except OSError as exc:
+            _app_dep("app_log", app_log)(f"保存 Gemini 额度失败：{exc!r}")
 
     def _check_antigravity_daemon(self) -> None:
         if not self.ready or not self.config.get_bool("agyQuota", False):
@@ -222,6 +240,7 @@ class AppQuotaMixin:
                     self.agy_route = (svc.pid, route) if (svc is not None and route is not None) else None
                     self.agy_unread_since = None
                     self.agy_last = (parsed, now_ts)
+                    self._save_agy_last()
                     self.agy_source = "cli" if via_cli else "daemon"
                     self.agy_live = True
                     self.quota_js("gemini", f"setQuota('gemini', {json.dumps(parsed, ensure_ascii=False)})")

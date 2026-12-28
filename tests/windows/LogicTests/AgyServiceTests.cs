@@ -16,6 +16,11 @@ static class AgyServiceTests
         check("连法顺序：在听的端口两种协议都试", Names(AntigravityQuota.Routes(null, null, 8, new[] { 8, 9 })) == "http 8,https 8,https 9,http 9");
 
         var t = new DateTime(2026, 12, 19, 12, 0, 0);
+        Dictionary<string, object> Kept(object at) => new Dictionary<string, object> { ["quota"] = new Dictionary<string, object> { ["text"] = "本周 剩余 5%" }, ["at"] = at };
+        var u = new DateTimeOffset(DateTime.SpecifyKind(t, DateTimeKind.Utc)).ToUnixTimeSeconds(); var tu = DateTime.SpecifyKind(t, DateTimeKind.Utc);
+        check("上次的额度：7 天内的能用，时间对得上", AntigravityQuota.Saved(Kept(u - 86400), tu)?.at == tu.AddDays(-1) && AntigravityQuota.Saved(Kept((int)(u - 6 * 86400)), tu) != null);
+        check("上次的额度：太旧的、将来的、坏的不用", AntigravityQuota.Saved(Kept(u - 8 * 86400), tu) == null && AntigravityQuota.Saved(Kept(u + 3600), tu) == null
+            && AntigravityQuota.Saved(null, tu) == null && AntigravityQuota.Saved(Kept("x"), tu) == null && AntigravityQuota.Saved(new Dictionary<string, object> { ["at"] = u }, tu) == null);
         check("读不到：满一分钟才说", !AntigravityQuota.UnreadDue(null, t) && !AntigravityQuota.UnreadDue(t, t.AddSeconds(30)) && AntigravityQuota.UnreadDue(t, t.AddSeconds(60)));
 
         (Dictionary<string, object> q, AntigravityQuota.Route route, List<string> tried, bool looked, bool leaked) Ask(string mode, AntigravityQuota.Route cached = null)

@@ -67,6 +67,7 @@ namespace CrossPet
         {
             RefreshSeen();
             if (!ready) return;
+            WatchAntigravity();
             DateTime stamp;
             try { var fi = new FileInfo(ClaudeSettings); if (!fi.Exists) return; stamp = fi.LastWriteTimeUtc; } catch { return; }
             if (stamp == claudeConfigStamp) return;
@@ -281,7 +282,7 @@ namespace CrossPet
                             break;
                         case "agyQuota":
                             Store.Settings[key] = on; Store.SaveSettings();
-                            if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
+                            if (on) _ = RefreshGeminiQuota(AgyWhy.Now); else { agyLast = null; SaveAgyLast(); agyLiveFromCli = false; QuotaJS("gemini", "setQuota('gemini', null)"); }
                             break;
                         case "followAgentVisibility":
                             Store.Settings[key] = on; Store.SaveSettings();

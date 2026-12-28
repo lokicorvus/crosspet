@@ -91,6 +91,7 @@ extension App {
 
     func watchClaudeConfig() {
         refreshSeen()
+        watchAntigravity()
         guard ready, let stamp = (try? FileManager.default.attributesOfItem(atPath: claudeSettingsURL.path))?[.modificationDate] as? Date,
               stamp != claudeConfigStamp else { return }
         claudeConfigStamp = stamp

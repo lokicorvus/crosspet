@@ -211,6 +211,7 @@ class CrossPetApp(
         self.agy_route: tuple[int, tuple[str, int]] | None = None   # 上次通的连法（进程号，(协议, 端口)）
         self.agy_unread_since: float | None = None   # 服务开着却读不到，从什么时候开始的
         self.agy_last: tuple[dict[str, Any], float] | None = None
+        self._load_agy_last()
         self.agy_live = False
         self.agy_live_at = 0.0
         self.agy_cli_at = -1e9

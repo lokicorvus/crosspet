@@ -71,7 +71,15 @@ final class App: NSObject, NSApplicationDelegate, WKNavigationDelegate {
     var agyRoute: (pid: Int32, route: AgyRoute)?   // 上次通的连法
     var agyUnreadSince: Date?   // 服务开着却读不到额度，从什么时候开始的（见 agyUnreadDue）
     var agyTurnEnd: DispatchWorkItem?   // Antigravity 回完一轮后要查的那次额度
-    var agyLast: (quota: [String: Any], at: Date)?   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
+    /// 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）。
+    /// 只有 Antigravity 开着才问得到，所以存一份，桌宠重启后也能先显示（见 agySaved）
+    var agyLast: (quota: [String: Any], at: Date)? = App.agySaved(defaults.dictionary(forKey: "agyQuotaLast")) {
+        didSet {
+            if let l = agyLast { defaults.set(["quota": l.quota, "at": l.at.timeIntervalSince1970], forKey: "agyQuotaLast") } else { defaults.removeObject(forKey: "agyQuotaLast") }
+        }
+    }
+    var agyDaemonStamp: [Date?] = []        // Antigravity 放服务信息的目录上次改动的时间：变了就是刚打开或刚关掉
+    var agyLaunchUntil = Date.distantPast   // 刚打开：到这时候为止，没问到就隔几秒再问
     var agyInFlight = false
     var agyLiveFromCli = false
     var agyCliAt = Date.distantPast

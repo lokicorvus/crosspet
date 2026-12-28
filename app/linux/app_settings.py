@@ -396,6 +396,7 @@ class AppSettingsMixin:
                         self.refresh_antigravity_quota("now")
                     else:
                         self.agy_last = None
+                        self._save_agy_last()
                         self.agy_source = None
                         self.agy_live = False
                         self.agy_pending_force = False

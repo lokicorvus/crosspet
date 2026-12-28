@@ -21,9 +21,9 @@ namespace CrossPet
         public static string LastNote = "还没查过";
 
         /// <summary>serverUnread：Antigravity 的服务开着，但问不到额度（命令行也没问到）</summary>
-        public static async Task<(Dictionary<string, object> quota, bool usedCli, bool serverUnread)> Read(bool allowCli = true, bool keepCliNote = false)
+        public static async Task<(Dictionary<string, object> quota, bool usedCli, bool serverUnread)> Read(bool allowCli = true, bool keepCliNote = false, bool hubOnly = false)
         {
-            var server = FindHub() ?? FindServer();
+            var server = FindHub() ?? (hubOnly ? null : FindServer());   // 旧版没有 hub 文件，要列一遍进程：刚打开那 30 秒反复试时不做
             var note = "";
             if (server != null)
             {
@@ -62,17 +62,22 @@ namespace CrossPet
             return (null, false, unread);
         }
 
+        public static string[] DaemonDirs()
+        {
+            var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            return new[]
+            {
+                System.IO.Path.Combine(profile, ".gemini", "antigravity", "daemon"),
+                System.IO.Path.Combine(profile, ".gemini", "antigravity-cli", "daemon"),
+            };
+        }
+
         /// <summary>新版：读 daemon\hub_*.json（桌面版和 CLI 目录都扫），只认进程还活着的、取最新改过的（挑法在 PickHub）</summary>
         static Service FindHub()
         {
             try
             {
-                var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-                var dirs = new[]
-                {
-                    System.IO.Path.Combine(profile, ".gemini", "antigravity", "daemon"),
-                    System.IO.Path.Combine(profile, ".gemini", "antigravity-cli", "daemon"),
-                };
+                var dirs = DaemonDirs();
                 var files = new List<(object, DateTime)>();
                 foreach (var dir in dirs)
                 {

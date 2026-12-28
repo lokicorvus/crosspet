@@ -496,6 +496,16 @@ class AntigravityQuota:
         return None
 
     @staticmethod
+    def saved(raw: Any, now: float) -> tuple[dict[str, Any], float] | None:
+        """存下来的上次额度还能不能用：最多 7 天前的。和 macOS 的 agySaved 一样。"""
+        if not isinstance(raw, dict):
+            return None
+        q, at = raw.get("quota"), raw.get("at")
+        if not isinstance(q, dict) or not isinstance(q.get("text"), str) or isinstance(at, bool) or not isinstance(at, (int, float)):
+            return None
+        return (q, float(at)) if -60 <= now - at < 7 * 86400 else None
+
+    @staticmethod
     def unread_due(since: float | None, now: float) -> bool:
         """服务开着却一直读不到：满一分钟才说（它刚启动时本来就要等几秒）。"""
         return since is not None and now - since >= 60.0

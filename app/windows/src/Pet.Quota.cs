@@ -93,33 +93,63 @@ namespace CrossPet
             QuotaJS("gpt", $"setCodexQuota({Store.Json.Serialize(p)})");   // 多桌宠：额外那只是 GPT、显示额度：也拿一份
         }
         int agyTurnEnds;   // Antigravity 回完了几轮（Poll 里等 1.5 秒再查额度，只认最后一次）
-        enum AgyWhy { Now, TurnEnd, Tick }
+        enum AgyWhy { Now, TurnEnd, Tick, Launch }   // Launch：Antigravity 刚打开（见 WatchAntigravity），只问它的服务，不找 agy 命令行
         bool askingGemini, agyLiveFromCli;
         DateTime? agyUnreadSince;   // 服务开着却读不到额度，从什么时候开始的（见 UnreadDue）
         int agyCliFails;   // agy 命令行连着几次没问到：越多隔得越久（见 CliDue）
         DateTime agyCliAt = DateTime.MinValue;
         DateTime? agyBusyAt;
         Dictionary<string, object> agyLast; DateTime agyLastAt;   // 最后一次问到的 Gemini 额度：Antigravity 关了 / 问不到时接着显示它，并标上时间（同 codexLast）
+        // 只有 Antigravity 开着才问得到，所以存一份，桌宠重启后也能先显示。能不能用见 AntigravityQuota.Saved
+        static string AgyLastFile => Path.Combine(Store.Data, "agy-quota-last.json");
+        void LoadAgyLast()
+        {
+            var s = AntigravityQuota.Saved(Store.ReadJson(AgyLastFile), DateTime.UtcNow);
+            if (s != null) { agyLast = s.Value.quota; agyLastAt = s.Value.at.ToLocalTime(); }
+        }
+        void SaveAgyLast()
+        {
+            try
+            {
+                if (agyLast == null) File.Delete(AgyLastFile);
+                else Store.WriteJson(AgyLastFile, new Dictionary<string, object> { ["quota"] = agyLast, ["at"] = new DateTimeOffset(agyLastAt).ToUnixTimeSeconds() });
+            }
+            catch (Exception e) { Store.Log("保存 Gemini 额度失败: " + e.Message); }
+        }
+
+        DateTime?[] agyDaemonStamp = new DateTime?[0];   // Antigravity 放服务信息的目录上次改动的时间：变了就是刚打开或刚关掉
+        DateTime agyLaunchUntil = DateTime.MinValue;     // 刚打开：到这时候为止，没问到就隔几秒再问
+        /// <summary>每 3 秒看一眼 daemon 目录（只取两个修改时间）。变了 = Antigravity 刚打开或刚关掉：马上问，30 秒内没问到就接着试。
+        /// 不然要等下一次定时（最长 60 秒），打开一会儿就关的话一次都问不到。和 macOS 的 watchAntigravity 一样</summary>
+        void WatchAntigravity()
+        {
+            if (!ready || !Store.Flag("agyQuota")) return;
+            var stamp = AntigravityQuota.DaemonDirs().Select(d => { try { return Directory.Exists(d) ? Directory.GetLastWriteTimeUtc(d) : (DateTime?)null; } catch { return null; } }).ToArray();
+            if (!stamp.SequenceEqual(agyDaemonStamp)) { agyDaemonStamp = stamp; agyLaunchUntil = DateTime.UtcNow.AddSeconds(30); }
+            if (DateTime.UtcNow < agyLaunchUntil) _ = RefreshGeminiQuota(AgyWhy.Launch);
+        }
+
         async Task RefreshGeminiQuota(AgyWhy why = AgyWhy.Now)
         {
             if (askingGemini) return;
-            if (why == AgyWhy.Tick && (userHidden || agentStandby || sessionLocked)) return;
+            if ((why == AgyWhy.Tick || why == AgyWhy.Launch) && (userHidden || agentStandby || sessionLocked)) return;
             var sinceCli = (DateTime.UtcNow - agyCliAt).TotalSeconds;
             double? busyAgo = agyBusyAt.HasValue ? (DateTime.UtcNow - agyBusyAt.Value).TotalSeconds : (double?)null;
             var whyStr = why == AgyWhy.Now ? "now" : why == AgyWhy.TurnEnd ? "turnEnd" : "tick";
-            var allowCli = AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo, agyCliFails);
+            var allowCli = why != AgyWhy.Launch && AntigravityQuota.CliDue(whyStr, sinceCli, busyAgo, agyCliFails);
             var keepCliNote = !allowCli && agyLiveFromCli && agyLast != null;
             askingGemini = true;
             try
             {
-                var (q, usedCli, unread) = await Task.Run(() => AntigravityQuota.Read(allowCli, keepCliNote));   // 进程查询 / 查找命令比较慢，放到后台
+                var (q, usedCli, unread) = await Task.Run(() => AntigravityQuota.Read(allowCli, keepCliNote, why == AgyWhy.Launch));   // 进程查询 / 查找命令比较慢，放到后台
                 if (usedCli) { agyCliAt = DateTime.UtcNow; agyCliFails = q == null ? agyCliFails + 1 : 0; }
                 else if (q != null) agyCliFails = 0;
                 agyUnreadSince = unread ? agyUnreadSince ?? DateTime.UtcNow : (DateTime?)null;
                 if (!Store.Flag("agyQuota")) return;   // 查的途中关掉了额度显示
                 if (q != null)
                 {
-                    agyLast = q; agyLastAt = DateTime.Now;
+                    agyLaunchUntil = DateTime.MinValue;
+                    agyLast = q; agyLastAt = DateTime.Now; SaveAgyLast();
                     agyLiveFromCli = usedCli;
                 }
                 else

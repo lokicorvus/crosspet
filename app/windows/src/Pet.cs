@@ -70,6 +70,7 @@ namespace CrossPet
             if (Store.SkinsRoot != Store.Data)
                 try { PackStore.Recover(Store.SkinsRoot); } catch (Exception e) { Store.Log("恢复皮肤包失败: " + e.Message); }
             StartCardFolder();
+            LoadAgyLast();
             Store.SyncResources();
             current = Store.Settings.TryGetValue("character", out var c) && c is string s ? s : "claude";
 
