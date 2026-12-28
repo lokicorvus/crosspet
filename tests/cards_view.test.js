@@ -57,7 +57,25 @@ test('shop：综合包始终标 100；星屑够才能买', () => {
   assert.deepEqual(a.packs[0], { kind: 'all', name: '综合包', size: 3, price: 100, canBuy: true })
   assert.deepEqual(a.packs.find(p => p.kind === 'claude'), { kind: 'claude', name: 'Claude 专包', size: 5, price: 300, canBuy: false })
   assert.equal(a.dust, 150)
-  assert.deepEqual(a.claim, { ready: false, at: at(12, 20, 10), wait: '45 分' })
+  assert.deepEqual(a.claim, { ready: false, packs: 3, note: '还要 45 分，没空领会攒着，最多 12 包' })
+})
+test('领包一行：写清能领几包、还要多久；每句都有英文', () => {
+  const m = V.model(set, '../', names), list = R.cardList(data)
+  const row = (n, last, now) => V.shop({ ...S.empty(), claims: { day: '2026-12-20', n, last } }, m, list, now).claim
+  const rows = [row(2, at(12, 20, 9), at(12, 20, 11, 15)), row(2, at(12, 20, 9), at(12, 20, 15)), row(7, at(12, 20, 9), at(12, 20, 11)), row(8, at(12, 20, 9), at(12, 20, 15)), row(1, at(12, 20, 9), at(12, 20, 9, 15))]
+  assert.deepEqual(rows, [
+    { ready: true, packs: 6, note: '再过 45 分，多 3 包，最多攒 12 包' },
+    { ready: true, packs: 12, note: '攒满了，领走才会接着攒' },
+    { ready: true, packs: 3, note: '领完这些，今天的就领完了' },
+    { ready: false, packs: 3, note: '今天的 24 包领完了，零点后再来' },
+    { ready: false, packs: 3, note: '还要 45 分，没空领会攒着，最多 12 包' },
+  ])
+  const vm = require('node:vm'), fs = require('node:fs'), box = vm.createContext({})
+  vm.runInContext(fs.readFileSync(require.resolve('../app/web/en.js'), 'utf8').replace(/^\s*const EN\b/m, 'EN'), box)
+  const Lang = require('../app/web/lang.js')
+  Lang.useEnglish(box.EN)
+  for (const r of rows) for (const s of [r.note, `领 ${r.packs} 包`]) assert.doesNotMatch(Lang.english(s), /[一-龥]/)
+  assert.equal(Lang.english(rows[0].note), '3 more in 45 min, saves up to 12')
 })
 test('waitText', () => {
   assert.equal(V.waitText(2 * 3_600_000 + 15 * 60_000), '2 小时 15 分')
@@ -169,4 +187,15 @@ test('大图缩放：wheelZoom 归一化按行/按页滚动并提高触控板捏
   const pinch = V.wheelZoom(1, -10, 0, true)
   const normal = V.wheelZoom(1, -10, 0, false)
   assert.ok(pinch > normal + 0.05)
+})
+
+test('买包先问一次：双击、换一种、隔太久都不买；接着买同一种不再问', () => {
+  const asked = at => ({ kind: 'gpt', at, bought: false }), bought = at => ({ kind: 'gpt', at, bought: true })
+  assert.deepEqual(V.buyClick(null, 'gpt', 1000), { buy: false, ask: asked(1000) })
+  assert.deepEqual(V.buyClick(asked(1000), 'gpt', 1200), { buy: false, ask: asked(1000) })
+  assert.deepEqual(V.buyClick(asked(1000), 'gpt', 1000 + V.ASK_MS), { buy: false, ask: asked(1000 + V.ASK_MS) })
+  assert.deepEqual(V.buyClick(asked(1000), 'gpt', 2000), { buy: true, ask: bought(2000) })
+  assert.deepEqual(V.buyClick(bought(2000), 'gpt', 2100), { buy: true, ask: bought(2100) })
+  assert.deepEqual(V.buyClick(bought(2000), 'claude', 2500), { buy: false, ask: { kind: 'claude', at: 2500, bought: false } })
+  assert.deepEqual(V.buyClick(bought(2000), 'gpt', 2000 + V.REPEAT_MS), { buy: false, ask: asked(2000 + V.REPEAT_MS) })
 })

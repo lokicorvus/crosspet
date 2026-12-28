@@ -7,20 +7,22 @@ const at = (m, d, h = 12) => new Date(2026, m - 1, d, h).getTime()
 const seeded = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
 
 const H = 3_600_000
-test('claim：一次给 3 包，之后 1 小时内不能再领', () => {
+// 刚在 t 领空了、今天还没算次数的存档
+const drained = t => ({ ...S.empty(), claims: { day: null, n: 0, last: t } })
+test('claim：第一次直接领攒满的 12 包，之后 1 小时内不能再领', () => {
   const a = S.claim(S.empty(), at(12, 20, 9))
-  assert.equal(S.packsLeft(a), 3)
+  assert.equal(S.packsLeft(a), 12)
   assert.equal(S.claim(a, at(12, 20, 10) - 1), null)
   assert.equal(S.nextClaimAt(a, at(12, 20, 9) + H / 2), at(12, 20, 10))
-  assert.equal(S.packsLeft(S.claim(a, at(12, 20, 10))), 6)
+  assert.equal(S.packsLeft(S.claim(a, at(12, 20, 10))), 15)
 })
-test('claim：一天最多 8 次（24 包），第二天零点以后才能再领', () => {
-  let s = S.empty()
+test('claim：每小时领，一天最多 24 包，第二天零点以后才能再领', () => {
+  let s = drained(at(12, 20, 7))
   for (let h = 8; h < 16; h++) s = S.claim(s, at(12, 20, h))
   assert.equal(S.packsLeft(s), 24)
   assert.equal(S.claim(s, at(12, 20, 21)), null)
   assert.equal(S.nextClaimAt(s, at(12, 20, 21)), at(12, 21, 0))
-  assert.equal(S.packsLeft(S.claim(s, at(12, 21, 0))), 27)
+  assert.equal(S.packsLeft(S.claim(s, at(12, 21, 0))), 36)
 })
 test('claim：晚上领过，过了零点还要等满 1 小时', () => {
   const s = S.claim(S.empty(), at(12, 20, 23) + H / 2)
@@ -32,14 +34,39 @@ test('claim：系统时间往回调，不能领', () => {
   assert.equal(S.claim(s, at(12, 10, 12)), null)
   assert.equal(S.claim(s, at(12, 20, 10)), null)
 })
-test('claim：很久没来也只给这一次的 3 包', () => {
-  const s = S.claim(S.empty(), at(12, 1, 12))
-  assert.equal(S.packsLeft(S.claim(s, at(12, 31, 12))), 6)
+test('claim：没领的攒着，最多 12 包；很久没来也是 12 包，领完重新攒', () => {
+  const s = drained(at(12, 1, 12))
+  assert.deepEqual([13, 14, 15, 16, 17, 23].map(h => S.packsLeft(S.claim(s, at(12, 1, h)))), [3, 6, 9, 12, 12, 12])
+  const late = S.claim(s, at(12, 31, 12))
+  assert.equal(S.packsLeft(late), 12)
+  assert.equal(S.nextClaimAt(late, at(12, 31, 12)), at(12, 31, 13))
+})
+test('claim：不满一小时的零头留着', () => {
+  const s = S.claim(drained(at(12, 20, 9)), at(12, 20, 11) + H / 2)
+  assert.equal(S.packsLeft(s), 6)
+  assert.equal(S.nextClaimAt(s, at(12, 20, 11) + H / 2), at(12, 20, 12))
+})
+test('claim：今天只剩 1 份能领，攒的其余留到明天，不多给', () => {
+  const s = { ...S.empty(), claims: { day: '2026-12-20', n: 7, last: at(12, 20, 12) } }
+  const a = S.claim(s, at(12, 20, 22))
+  assert.equal(S.packsLeft(a), 3)
+  assert.equal(S.claim(a, at(12, 20, 23)), null)
+  assert.equal(S.packsLeft(S.claim(a, at(12, 21, 0))), 15)
+})
+test('claim：一天来两次、隔 4 小时，领满 24 包', () => {
+  const a = S.claim(S.claim(drained(at(12, 19, 20)), at(12, 20, 9)), at(12, 20, 13))
+  assert.equal(S.packsLeft(a), 24)
+})
+test('claim：1.4.5 的存档接着算，刚领过的不会多给', () => {
+  const old = { v: 1, packs: { got: 6, used: 0 }, claims: { day: '2026-12-20', n: 2, last: at(12, 20, 9) }, sets: {} }
+  const s = S.merge(old, null)
+  assert.equal(S.claim(s, at(12, 20, 10) - 1), null)
+  assert.equal(S.packsLeft(S.claim(s, at(12, 20, 12))), 15)
 })
 test('open：用掉一包，抽 3 张，第一次抽到算新卡，不给星屑', () => {
   const s = S.claim(S.empty(), at(12, 20))
   const r = S.open(s, 'CP-T', list, 'all', seeded(1))
-  assert.equal(S.packsLeft(r.state), 2)
+  assert.equal(S.packsLeft(r.state), 11)
   assert.equal(r.drawn.length, 3)
   const first = r.drawn[0]
   assert.equal(first.isNew, true)

@@ -50,6 +50,8 @@ body { background: none; }   /* 不然会盖住 #desk */
 .pile small { color: var(--muted); font-size: 11.5px; }
 /* 商店：一格一个包，比「我的卡包」小一号 */
 .packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); gap: 10px; padding: 0 16px 16px; }
+.pack.ask { border-color: var(--accent, #e9c98a); }
+.pack.ask .buy { font-weight: 600; }
 .pack { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px 9px; border-radius: 12px; text-align: center; }
 .pack img { width: 60px; margin-bottom: 3px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 6px; box-shadow: 0 4px 10px rgba(0, 0, 0, .18); transition: transform .25s var(--ease); }
 .pack:hover:not(:disabled) img { transform: translateY(-3px) rotate(-2deg); }
@@ -719,7 +721,8 @@ function renderShop() {
   const s = CardsView.shop(state, m, list, Date.now())
   $('dust').textContent = `星屑 ${s.dust}`
   $('claim').disabled = !s.claim.ready
-  $('claimNote').textContent = s.claim.ready ? '可以领了' : `还要 ${s.claim.wait}`
+  $('claim').textContent = `领 ${s.claim.packs} 包`
+  $('claimNote').textContent = s.claim.note
   const box = $('packs')
   if (shopFor !== current) {
     shopFor = current
@@ -731,12 +734,29 @@ function renderShop() {
       b.querySelector('img').src = m.packArt[p.kind] || BACK
       b.querySelector('b').textContent = p.name
       b.querySelector('small').textContent = `${p.size} 张`
-      b.querySelector('.buy').textContent = `买 · ${p.price} 星屑`
+      b.dataset.kind = p.kind
+      b.dataset.price = p.price
       b.onclick = () => buyPack(p.kind, b)
       box.append(b)
     }
   }
   s.packs.forEach((p, i) => { box.children[i].disabled = !p.canBuy })
+  renderAsk()
+}
+// 正在问要不要买的那一格换字、描边，买过的写「接着买」；到时间没再点就变回去
+let buyAsk = null, askTimer = null
+function renderAsk() {
+  for (const b of $('packs').children) {
+    const on = !!buyAsk && b.dataset.kind === buyAsk.kind && !b.disabled
+    b.classList.toggle('ask', on)
+    b.querySelector('.buy').textContent = on && !buyAsk.bought ? '再点一下就买' : `${on ? '接着买' : '买'} · ${b.dataset.price} 星屑`
+  }
+}
+function setAsk(ask) {
+  buyAsk = ask
+  clearTimeout(askTimer)
+  if (ask) askTimer = setTimeout(() => setAsk(null), CardsView.askLasts(ask) - (performance.now() - ask.at))
+  renderAsk()
 }
 
 function buildChips() {
@@ -886,10 +906,13 @@ $('claim').onclick = e => {
 // 买一包存进「我的卡包」，不开；那一叠跳一下，让人看见包去了哪
 function buyPack(kind, btn) {
   if (!current || slipped(kind)) return
+  const r = CardsView.buyClick(buyAsk, kind, performance.now())
+  if (!r.buy) return setAsk(r.ask)
   const next = CardsStore.buy(state, current.list, kind)
-  if (!next) return
+  if (!next) return setAsk(null)
   const before = topOf(btn)
   save(next)
+  setAsk(r.ask)
   render()
   const pile = [...$('mine').children].find(el => el.dataset.kind === kind)
   if (!pile) return

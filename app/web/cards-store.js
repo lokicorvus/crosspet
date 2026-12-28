@@ -7,13 +7,14 @@
 // 存档：{ v: 1, packs: { got, used }（综合包）, petPacks: { [角色]: { got, used } }（专包，买过才有）, dust: { got, used },
 //         gift: 见面礼送了多少星屑（0 = 还没送），
 //         bonus: { all, pets: { [角色]: n } }（和桌宠一起挣到的包，累计数，照小本子的账同步过来，只增不减，见 rewards.js），
-//         claims: { day: 'YYYY-MM-DD' | null, n: 这天领了几次, last: 上次领的时间(ms) },
+//         claims: { day: 'YYYY-MM-DD' | null, n: 这天领了几份, last: 从什么时候开始攒(ms)，0 = 还没领过 },
 //         sets: { [弹]: { owned: { [卡号]: 张数 } } } }
 ;(function (root) {
   const Rules = root.CardsRules || (typeof require === 'function' ? require('./cards-rules.js') : null)
-  // 领包：隔 1 小时能领一次、一次 3 包，一天最多 8 次（24 包）；没领的不往后攒（2026-12-19 loki 定）
+  // 领包：每小时攒一份（3 包），没领的最多攒 4 份（12 包），攒满就停；一天最多领 8 份（24 包）（2026-12-28 loki 定，原来不攒）
   const CLAIM_PACKS = 3
   const CLAIMS_PER_DAY = 8
+  const CLAIM_STOCK = 4
   const CLAIM_GAP = 3_600_000
   // 见面礼：每人一次，以后出新弹不再送（2026-12-19 loki 定）。单独记，不加进 dust.got：合并、恢复、补送多少次都只算一份
   const GIFT = 500
@@ -47,8 +48,8 @@
     return { state: { ...s, bonus: { all, pets } }, gained }
   }
 
-  // 下一次能领的时间（不大于 nowMs 就是现在能领）：离上次满 CLAIM_GAP；今天领满 CLAIMS_PER_DAY 次就等到明天零点。
-  // 系统时间往回调（now 比上次领的还早）也得等到上次领的时间 + CLAIM_GAP，多领不到
+  // 下一次能领的时间（不大于 nowMs 就是现在能领）：攒满一份；今天领满 CLAIMS_PER_DAY 份就等到明天零点。
+  // 系统时间往回调（now 比上次领的还早）也得等到 last + CLAIM_GAP，多领不到
   function nextClaimAt(s, nowMs) {
     const c = s.claims
     let t = c.last ? c.last + CLAIM_GAP : 0
@@ -56,12 +57,21 @@
     return t
   }
 
-  // 领一次：给 CLAIM_PACKS 包；还不能领返回 null
+  // 现在能领几份。stock：攒了几份；left：今天还能领几份；n：两个里少的那个。没领过的当攒满了。
+  // from：从什么时候开始攒的，攒满以后多等的时间不算；领走 n 份就往后挪 n 小时，不满一小时的零头、今天领不下的都留着
+  function claimable(s, nowMs) {
+    const c = s.claims, full = CLAIM_STOCK * CLAIM_GAP
+    const from = c.last ? Math.max(c.last, nowMs - full) : nowMs - full
+    const today = c.day === dayOf(nowMs) ? c.n : 0
+    const stock = Math.max(0, Math.floor((nowMs - from) / CLAIM_GAP)), left = Math.max(0, CLAIMS_PER_DAY - today)
+    return { n: Math.min(stock, left), stock, left, from, today }
+  }
+
+  // 把攒的都领走；还不能领返回 null
   function claim(s, nowMs) {
-    if (nextClaimAt(s, nowMs) > nowMs) return null
-    const today = dayOf(nowMs)
-    const n = s.claims.day === today ? s.claims.n + 1 : 1
-    return { ...s, packs: { ...s.packs, got: s.packs.got + CLAIM_PACKS }, claims: { day: today, n, last: nowMs } }
+    const { n, from, today } = claimable(s, nowMs)
+    if (!n) return null
+    return { ...s, packs: { ...s.packs, got: s.packs.got + n * CLAIM_PACKS }, claims: { day: dayOf(nowMs), n: today + n, last: from + n * CLAIM_GAP } }
   }
 
   function setOf(s, set) { return own(s.sets, set) || { owned: {} } }
@@ -199,7 +209,7 @@
       petPacks[kind] = { got: Math.max(p.got, q.got), used: Math.max(p.used, q.used) }
     }
     const bonus = (takeBonus(x, y.bonus) || { state: x }).state.bonus
-    // 领包记录：取晚的那天；同一天领的次数取多的。上次领的时间取晚的
+    // 领包记录：取晚的那天；同一天领的份数取多的。从什么时候开始攒取晚的
     const p = x.claims, q = y.claims
     const day = !p.day ? q.day : !q.day ? p.day : (p.day > q.day ? p.day : q.day)
     const n = Math.max(p.day === day ? p.n : 0, q.day === day ? q.n : 0)
@@ -208,7 +218,7 @@
       dust: { got: Math.max(x.dust.got, y.dust.got), used: Math.max(x.dust.used, y.dust.used) }, gift: Math.max(x.gift, y.gift), bonus, claims, sets }
   }
 
-  const api = { CLAIM_PACKS, CLAIMS_PER_DAY, CLAIM_GAP, GIFT, empty, giveGift, dayOf, packsLeft, takeBonus, nextClaimAt, claim, priceOf, canBuy, buy, canOpen, openList, open, dustOf, progress, merge }
+  const api = { CLAIM_PACKS, CLAIMS_PER_DAY, CLAIM_STOCK, CLAIM_GAP, GIFT, empty, giveGift, dayOf, packsLeft, takeBonus, nextClaimAt, claimable, claim, priceOf, canBuy, buy, canOpen, openList, open, dustOf, progress, merge }
   root.CardsStore = api
   if (typeof module !== 'undefined') module.exports = api
 })(typeof window !== 'undefined' ? window : globalThis)

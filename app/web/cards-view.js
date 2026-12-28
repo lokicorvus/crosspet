@@ -70,11 +70,23 @@
     return { total: packs.reduce((a, p) => a + p.n, 0), openable: packs.reduce((a, p) => a + (p.canOpen ? p.n : 0), 0), packs }
   }
 
+  // 领包一行：按钮写现在能领几包，旁边写还要多久、最多攒多少
+  function claimRow(state, nowMs) {
+    const { n, stock, left, from } = Store.claimable(state, nowMs), one = Store.CLAIM_PACKS
+    const max = Store.CLAIM_STOCK * one
+    const wait = waitText(from + (stock + 1) * Store.CLAIM_GAP - nowMs)
+    const note = !left ? `今天的 ${Store.CLAIMS_PER_DAY * one} 包领完了，零点后再来`
+      : !n ? `还要 ${wait}，没空领会攒着，最多 ${max} 包`
+      : stock >= Store.CLAIM_STOCK ? `攒满了，领走才会接着攒`
+      : n === left ? '领完这些，今天的就领完了'
+      : `再过 ${wait}，多 ${one} 包，最多攒 ${max} 包`
+    return { ready: n > 0, packs: (n || 1) * one, note }
+  }
+
   // 商店：领包一行、星屑，和一格一格能买的卡包（综合包在前，价钱都是星屑）
   function shop(state, m, list, nowMs) {
-    const at = Store.nextClaimAt(state, nowMs), ready = at <= nowMs
     const packs = Rules.packKinds(list).map(kind => ({ kind, name: packName(kind, m.names), size: Rules.packSize(kind), price: Store.priceOf(kind), canBuy: Store.canBuy(state, list, kind) }))
-    return { dust: Store.dustOf(state), claim: { ready, at, wait: ready ? '' : waitText(at - nowMs) }, packs }
+    return { dust: Store.dustOf(state), claim: claimRow(state, nowMs), packs }
   }
 
   const GLOW = ['R', 'SR', 'SSR']
@@ -106,6 +118,17 @@
   function slipClick(guard, what, nowMs) {
     if (!guard || nowMs - guard.at >= SLIP_MS) return { blocked: false, guard: null }
     return { blocked: what !== guard.what, guard: { ...guard, at: nowMs } }
+  }
+
+  // 买包先问一次：星屑花了不退，怕手滑买错角色（1.4.5 用户反馈）。点第一下只问，ASK_MS 内再点同一种才买；
+  // 接着买同一种不再问，离上次买过了 REPEAT_MS、或换一种就重新问（2026-12-28 loki 定）。
+  // 双击算一下：离第一下不到 ASK_MIN 的不算。ask：null 是没在问，否则 { kind, at: 开始问 / 上次买的时间(ms), bought }
+  const ASK_MS = 4000, ASK_MIN = 350, REPEAT_MS = 10_000
+  const askLasts = ask => (ask.bought ? REPEAT_MS : ASK_MS)
+  function buyClick(ask, kind, nowMs) {
+    const gap = ask && ask.kind === kind ? nowMs - ask.at : Infinity
+    if (!ask || gap >= askLasts(ask)) return { buy: false, ask: { kind, at: nowMs, bought: false } }
+    return !ask.bought && gap < ASK_MIN ? { buy: false, ask } : { buy: true, ask: { kind, at: nowMs, bought: true } }
   }
 
   // 看大图缩放与拖拽平移（纯数学，cards.html 检视卡片用）
@@ -160,7 +183,7 @@
     return s * Math.exp(-px * rate)
   }
 
-  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge, slipStart, slipClick,
+  const api = { cardName, model, album, waitText, myPacks, shop, packGlow, backGlow, revealKind, badge, slipStart, slipClick, ASK_MS, REPEAT_MS, askLasts, buyClick,
     ZOOM_MIN, ZOOM_MAX, ZOOM_DBL, clampPan, zoomAt, panBy, stepZoom, wheelZoom }
   root.CardsView = api
   if (typeof module !== 'undefined') module.exports = api
