@@ -142,7 +142,8 @@ body { background: none; }   /* 不然会盖住 #desk */
 .t-SSR { --stripe: repeating-linear-gradient(115deg,#000 0 3%,#6b4310 6%,#c08a34 8%,#e8c680 9%,#c08a34 10%,#6b4310 12%,#000 15% 17%); }
 .t-UR { --f: .40; --g: .33; --s: .44; --mr: 78%; }
 .t-UR { --stripe: repeating-linear-gradient(115deg,#b0305e 0,#a8772a 3%,#2f8f68 6%,#2f68ad 9%,#7340b8 12%,#b0305e 15%); }
-.t-LR { --f: .44; --g: .41; --s: .55; --mr: 85%; }
+/* LR 斜纹偏白、群像脸又小又亮，减淡一强整张脸就成纯白（209 号卡，GPT 2026-12-28 测出）：--f 别超过 .12 */
+.t-LR { --f: .12; --g: .12; --s: .5; --mr: 85%; }
 .t-LR { --stripe: repeating-linear-gradient(115deg,#000 0 1%,#6f6a86 4%,#b9b4cc 6%,#f2eefa 7.5%,#e2c27a 9%,#8a6a2c 11.5%,#000 14% 15%); }
 /* 只关掉屏外卡面的循环特效。翻牌、撕包和提到演出层的卡片不受影响。 */
 .offscreen .face, .offscreen .face * { animation-name: none !important; }
