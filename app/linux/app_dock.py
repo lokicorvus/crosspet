@@ -80,7 +80,9 @@ class AppDockMixin:
         if mon is None:
             return
         side = self.dock
-        self.hit_rects = []
+        hover_only = self.dock_tucked and not self.dock_out
+        if not hover_only:
+            self.hit_rects = []
         self.hit_rects_at = 0.0
         vf = mon.work_area
         f = dock_clamp_y(self.surface.rect, vf)
