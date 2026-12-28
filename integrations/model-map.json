@@ -6,7 +6,7 @@
     {"character": "kimi", "contains": ["kimi", "moonshot"]},
     {"character": "doubao", "contains": ["doubao"], "note": "火山方舟的 doubao-seed-…、doubao-1.5-pro-…"},
     {"character": "minimax", "contains": ["minimax"], "prefix": ["abab"], "note": "abab6.5s-chat 是它的老模型"},
-    {"character": "hunyuan", "contains": ["hunyuan"], "note": "腾讯混元：hunyuan-t1、hunyuan-turbos、tencent/hunyuan-…；只认 hunyuan，不认 tencent（腾讯云也托管 DeepSeek）"},
+    {"character": "hunyuan", "contains": ["hunyuan", "hy3", "tencent/hy"], "note": "腾讯混元：hunyuan-t1、hunyuan-turbos、tencent/hunyuan-…，2026 年起改叫 Hy：hy3、hy3-preview、tencent/hy3；不认光一个 tencent（腾讯云也托管 DeepSeek）"},
     {"character": "grok", "contains": ["grok"], "also": {"harness": {"contains": ["x-ai", "xai"]}}},
     {"character": "deepseek", "contains": ["deepseek"], "first": ["harness"]},
     {"character": "claude", "contains": ["claude", "anthropic"], "also": {"mod": {"contains": ["opus", "sonnet", "haiku"]}}},

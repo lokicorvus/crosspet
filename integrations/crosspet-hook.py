@@ -637,13 +637,14 @@ except Exception:
     pass
 
 # 多模型宿主（WorkBuddy、ZCode、Hermes Agent、Qwen Code、Qoder、Kimi Code、OpenCode、MiniMax Code）：事件里带当前模型名就按它选角色；认不出的模型：
-# 宿主有自家模型的（HOST_DEFAULT_MODEL）由自家角色来演；没有的（WorkBuddy、Hermes、OpenCode、CC GUI）写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
+# 宿主有自家模型的（HOST_DEFAULT_MODEL）由自家角色来演；没有的（Hermes、OpenCode、CC GUI）写给「当前角色」（current），桌宠用正在显示的角色演，不换人。当前角色另外记在 <宿主>-host.json，
 # 桌宠切到这个程序的窗口时按它换角色
 MULTI_MODEL_HOSTS = ("workbuddy", "zcode", "hermes", "qwen", "qoder", "kimi", "opencode", "trae", "ccgui", "minimax")
 # ZCode 默认用智谱的 GLM；Qwen Code、Qoder默认用千问的Qwen；Kimi Code 默认用Kimi的Kimi。它们只在会话开始时告诉模型名，
 # 之后的事件按会话 id 查当时记下的模型
+# WorkBuddy 是腾讯自家的：认不出的模型由混元来演（2026-12-28 loki 定）
 # TRAE 的钩子事件里一直没有模型名（2026-11 TRAE CN 3.4 实测），只能按默认：字节自家的豆包
-HOST_DEFAULT_MODEL = {"zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao", "minimax": "minimax"}
+HOST_DEFAULT_MODEL = {"workbuddy": "hunyuan", "zcode": "glm", "qwen": "qwen", "qoder": "qwen", "kimi": "kimi", "trae": "doubao", "minimax": "minimax"}
 characters_dir = app_data / "characters"
 
 
@@ -667,7 +668,7 @@ def model_rules(m):
         return "doubao"
     if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
         return "minimax"
-    if any(k in m for k in ("hunyuan",)):
+    if any(k in m for k in ("hunyuan", "hy3", "tencent/hy")):
         return "hunyuan"
     if any(k in m for k in ("grok",)):
         return "grok"

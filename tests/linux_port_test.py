@@ -1282,6 +1282,7 @@ class V142SyncTests(unittest.TestCase):
         self.assertEqual(linux_app.CrossPetApp.SEEN_KEYS.get("qoder"), "qoder")
         self.assertEqual(linux_app.CrossPetApp.SEEN_KEYS.get("minimax"), "minimax")
         self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("qoder"), "qwen")
+        self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("workbuddy"), "hunyuan")
         self.assertEqual(linux_app.CrossPetApp.HOST_DEFAULTS.get("minimax"), "minimax")
         self.assertIn("agy", linux_app.CrossPetApp.AGY_CLASSES)
 

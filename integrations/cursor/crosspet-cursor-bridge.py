@@ -150,7 +150,7 @@ def model_rules(m):
         return "doubao"
     if any(k in m for k in ("minimax",)) or m.startswith(("abab",)):
         return "minimax"
-    if any(k in m for k in ("hunyuan",)):
+    if any(k in m for k in ("hunyuan", "hy3", "tencent/hy")):
         return "hunyuan"
     if any(k in m for k in ("grok",)):
         return "grok"

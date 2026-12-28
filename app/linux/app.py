@@ -108,7 +108,7 @@ class CrossPetApp(
     REPO_SLUG = "lokicorvus/crosspet"
     FEEDBACK_ENDPOINT = "https://open.feishu.cn/open-apis/bot/v2/hook/854f8a9a-d3f4-4705-b6f8-15cc007f714b"
     BREAK_CHOICES = (30, 45, 60, 90, 120)
-    HOST_DEFAULTS = {"zcode": "glm", "qwen": "qwen", "qoder": "qwen", "trae": "doubao", "minimax": "minimax"}
+    HOST_DEFAULTS = {"workbuddy": "hunyuan", "zcode": "glm", "qwen": "qwen", "qoder": "qwen", "trae": "doubao", "minimax": "minimax"}
     CLAUDE_DESKTOP_CLASSES = frozenset({"claude", "claude-desktop", "com.anthropic.claudefordesktop"})
     CODEX_CLASSES = frozenset({"codex", "chatgpt", "openai-codex"})
     AGY_CLASSES = frozenset({"antigravity", "antigravity ide", "google-antigravity", "google-antigrav", "agy"})

@@ -143,7 +143,7 @@ test('WorkBuddy 的诊断：带方括号的那几行也切出来', () => {
 })
 
 test('多模型宿主的状态段：状态按角色、轮次和换模型记录按宿主名', () => {
-  assert.ok(P.sectionsFor('action', 'workbuddy').includes('state:current|workbuddy'))
+  assert.ok(P.sectionsFor('action', 'workbuddy').includes('state:hunyuan|workbuddy'))
   assert.ok(P.sectionsFor('action', 'codex').includes('state:gpt|gpt'))
   assert.ok(P.sectionsFor('action', 'zcode').includes('state:glm|zcode'))
   assert.ok(P.sectionsFor('action', 'claude-hooks').includes('state:claude|claude'))

@@ -2863,7 +2863,7 @@ function applyCharState(id, s) {
   s = Companions.endedByQuit(s, clientQuitAt)
   noteTaskSound(id, s)
   trackAgentState(id, s)
-  // 多模型宿主里没有对应角色的模型（WorkBuddy 的混元、Kimi……）：由主桌宠（当前角色）来演。
+  // 多模型宿主里没有对应角色的模型（OpenCode、Hermes 里认不出的）：由主桌宠（当前角色）来演。
   // 要先于 playsByClient 判断：外壳不转发 current@* 文件，换成角色名再判会被当成「改由按客户端那份演」吞掉（设计第一节：未知模型算主桌宠占着的客户端）
   if (id === 'current') playCharState(charId, s)
   // 多桌宠打开、这个角色有按客户端的状态：主桌宠改由 applyClientState 只演她占着的那个客户端（按角色的这份谁最后写就是谁的）
