@@ -58,7 +58,7 @@
 /* 衣服放在立绘旁边：换的时候一眼能看到换成什么样，不用上下滚 */
 .wardrobe .hero-text { width: calc(100% - var(--art-w) + 22px); }
 #heroCredit { position: absolute; z-index: 1; left: 22px; bottom: 10px; max-width: calc(100% - 270px); font-size: 11.5px; opacity: .75; }   /* 社区皮肤的作者 */
-#heroCredit:empty { display: none; }
+#heroCredit:empty, body:not(.look):not(.wardrobe) #heroCredit { display: none; }   /* 别的页顶部矮，放不下，会撞上按钮 */
 .wardrobe .hero h1 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .hero-text.renaming h1, .hero-text.renaming .sub { display: none; }
 .outfits { display: none; flex-wrap: wrap; max-width: 206px; gap: 7px; margin: 16px -4px 0; padding: 3px 4px; max-height: 216px; overflow-y: auto; }
@@ -212,7 +212,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; max-width: 90%; }
 #toast.show { opacity: .92; translate: 0 0; }
 html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
-@media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
+@media (max-width: 470px) { .wardrobe #heroCredit { max-width: calc(100% - var(--art-w) + 22px); bottom: 6px; } .wardrobe #heroCredit:not(:empty) + .hero-text { padding-bottom: 38px; } .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
 #userPluginsCard > .label { padding: 4px 16px 0 }
 #userPluginsCard > .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45 }
 #userPluginList { padding: 0 16px 12px; overflow-wrap: anywhere }
