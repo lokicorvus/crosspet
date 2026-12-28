@@ -256,12 +256,19 @@ namespace CrossPet
                 if (!Directory.Exists(there)) continue;
                 if (File.Exists(Path.Combine(install, "characters", name, "character.json")) || PackStore.StampedVersion(d) != null || SameTree(d, there)) PackStore.TryDelete(d);
             }
-            foreach (var junk in new[] { "Thumbs.db", "desktop.ini" }) try { File.Delete(Path.Combine(aside, junk)); } catch { }
+            // 直接放在 characters 下的文件（随程序装的 LICENSE.md 等）不是角色：安装包里有的、和那边一样的也删
+            foreach (var f in Directory.GetFiles(aside))
+            {
+                var name = Path.GetFileName(f);
+                if (name == "Thumbs.db" || name == "desktop.ini" || File.Exists(Path.Combine(install, "characters", name)) || SameFile(f, Path.Combine(real, name)))
+                    try { File.Delete(f); } catch { }
+            }
             RemoveEmpty(aside);
             if (!Directory.Exists(aside)) return;
+            var clash = Directory.GetDirectories(aside).Length > 0;
             var kept = Path.Combine(Path.GetDirectoryName(aside), "characters-kept-" + DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
             PackStore.Move(aside, kept);
-            log?.Invoke("有同名但不一样的角色，没有覆盖，数据目录那份留在 " + kept);
+            log?.Invoke((clash ? "有同名但不一样的角色，没有覆盖，数据目录那份留在 " : "数据目录的 characters 里有另外放的文件，留在 ") + kept);
         }
 
         static bool SameTree(string a, string b)
@@ -269,12 +276,14 @@ namespace CrossPet
             try
             {
                 var root = Full(a);
-                return Directory.GetFiles(root, "*", SearchOption.AllDirectories).All(f =>
-                {
-                    var other = Path.Combine(b, f.Substring(root.Length + 1));
-                    return File.Exists(other) && new FileInfo(other).Length == new FileInfo(f).Length && File.ReadAllBytes(other).SequenceEqual(File.ReadAllBytes(f));
-                });
+                return Directory.GetFiles(root, "*", SearchOption.AllDirectories).All(f => SameFile(f, Path.Combine(b, f.Substring(root.Length + 1))));
             }
+            catch { return false; }
+        }
+
+        static bool SameFile(string a, string b)
+        {
+            try { return File.Exists(b) && new FileInfo(b).Length == new FileInfo(a).Length && File.ReadAllBytes(b).SequenceEqual(File.ReadAllBytes(a)); }
             catch { return false; }
         }
 

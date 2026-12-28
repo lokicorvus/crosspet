@@ -74,6 +74,16 @@ static class DataFolderTests
         check("盘回来了：自动接上，自己做的角色还在", Start(usb) && DataFolder.IsLink(Here()) && Read(Here("my-skin", "idle.webp")) == new string('s', 4000));
         check("盘回来了：没插盘时做的也带过去，内置的不留多余的一份", Read(Usb("made-offline", "idle.webp")) == "没插盘时做的" && Kept().Length == 0 && !Directory.Exists(P("data", "characters.old")));
 
+        // 随程序装的 LICENSE.md 直接放在 characters 下，不是角色：别为它留一份、误报有同名角色（1.4.6 虚拟机实测）
+        Write(P("app", "characters", "LICENSE.md"), "新版说明"); Write(Usb("LICENSE.md"), "旧版说明"); Write(Usb("一样的.txt"), "同");
+        Unplug(); Start(usb); Write(Here("LICENSE.md"), "新版说明"); Write(Here("一样的.txt"), "同"); Plug();
+        check("盘回来了：只剩随程序装的和两边一样的散文件，不多留一份", Start(usb) && Kept().Length == 0 && !Directory.Exists(P("data", "characters.old")));
+        Unplug(); Start(usb); Write(Here("LICENSE.md"), "新版说明"); Write(Here("我的笔记.txt"), "自己写的"); Plug();
+        var said = "";
+        check("盘回来了：自己放的散文件留着，不说成同名角色", DataFolder.Start(data, usb, install, t => said += t) && Kept().Length == 1
+            && Read(Path.Combine(Kept()[0], "我的笔记.txt")) == "自己写的" && !File.Exists(Path.Combine(Kept()[0], "LICENSE.md")) && !said.Contains("同名"));
+        foreach (var k in Kept()) Directory.Delete(k, true);
+
         // 两边都有同名、内容不同的自制角色：都不能丢
         Unplug(); Start(usb); Write(Here("my-skin", "idle.webp"), "另一个版本"); Plug();
         check("同名但不一样：用硬盘上的，另一份留在数据目录", Start(usb) && Read(Here("my-skin", "idle.webp")) == new string('s', 4000)
