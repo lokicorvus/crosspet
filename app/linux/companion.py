@@ -532,7 +532,7 @@ class Companion:
             ("摸摸头", lambda _i: self.js("handleClick('pat')")),
             ("戳一下", lambda _i: self.js("handleClick('poke')")),
             ("我们的小本子", lambda _i: self.app.open_notebook(self.character, self.surface.rect, self.id)),
-            ("让她先回去", lambda _i: self.app.js(f"sendCompanionHome({_js_quote(self.id)})")),
+            ("让她先回去", lambda _i: self.app.js(f"sendHome({_js_quote(self.id)})")),
         ):
             item = Gtk.MenuItem(label=label)
             item.connect("activate", cb)

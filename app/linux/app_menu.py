@@ -109,8 +109,15 @@ class AppMenuMixin:
                 cname = self.display_names.get(cid, cid)
                 skins = self.skin_choices.get(cid) or []
                 if skins:
+                    is_current = cid == self.current_id
                     char_item = _app_dep("Gtk", Gtk).CheckMenuItem(label=cname)
-                    char_item.set_active(cid == self.current_id)
+                    char_item.set_active(is_current)
+
+                    def _keep_checked(item: Any, expected: bool = is_current) -> None:
+                        if hasattr(item, "get_active") and item.get_active() != expected:
+                            item.set_active(expected)
+
+                    char_item.connect("activate", _keep_checked)
                     outfit_sub = _app_dep("Gtk", Gtk).Menu()
                     outfits = [("", self.base_outfit.get(cid) or "原版")] + skins
                     for sid, title in outfits:
