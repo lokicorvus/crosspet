@@ -86,7 +86,7 @@ namespace CrossPet
             if (HostRoutesChanged(files)) FollowForeground("host");
             else if (WebForegroundChanged()) FollowForeground("web");
             var latestActive = (id: (string)null, ts: 0.0);
-            // current：多模型宿主（WorkBuddy）里没有对应角色的模型，由当前角色来演；它只有状态，没有额度
+            // current：多模型宿主（OpenCode、Hermes……）里没有对应角色的模型，由当前角色来演；它只有状态，没有额度
             foreach (var id in Characters().Select(c => c.id).Concat(new[] { "current" }))
                 foreach (var kind in new[] { "state", "quota", "sessions" })   // sessions：好几个对话同时干活时各自的状态
                 {

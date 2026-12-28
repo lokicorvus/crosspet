@@ -810,7 +810,7 @@ def workbuddy(install: bool) -> None:
             return
         for d in dirs:
             merge_hooks(d / "settings.json", REPO / "integrations/workbuddy/hooks.json")
-        print("  → 完全退出再打开 WorkBuddy 生效；用 GPT / Claude / Gemini / DeepSeek 时换成对应角色，其他模型由当前角色来演")
+        print("  → 完全退出再打开 WorkBuddy 生效；按当前模型换成对应角色，认不出的模型由混元来演（还没装这个角色时由当前角色来演）")
     else:
         for d in dirs:
             remove_hooks(d / "settings.json")

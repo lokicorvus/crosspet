@@ -114,6 +114,9 @@ static class Program
             .EnumerateObject().ToDictionary(p => p.Name, p => (object)p.Value.GetString());
         Check("双击 Kimi 打开 Kimi Code 桌面版", DesktopApps.Candidates("kimi", null, bundled).SequenceEqual(new[] { "kimi code.exe" })
             && DesktopApps.Candidates("kimi", "kimi", bundled).SequenceEqual(new[] { "kimi code.exe" }));
+        // 国内版 5.13 的窗口属于 WorkBuddy-app.exe，WorkBuddy.exe 只是启动器（2026-12-28 真机）：两个都要认
+        Check("WorkBuddy：启动器和真正的窗口都认得，混元闲着时点她能打开它", new[] { "workbuddy.exe", "workbuddy-app.exe" }.All(x => bundled.TryGetValue(x, out var h) && (string)h == "workbuddy"
+            && RunningClient.Of(x, "workbuddy", true) == "workbuddy" && DesktopApps.Candidates("hunyuan", null, bundled).Contains(x)));
         PluginStateTests();
         PackagedStateTests();
         UiLagTests();
