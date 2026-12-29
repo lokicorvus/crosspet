@@ -392,6 +392,8 @@ test('设置的步长、整数、联动、翻译和恢复默认值使用同一�
   assert.ok(!info().fields.some(f=>f.id==='n'))
   e.run("Lang.current='en';pluginManager.language()")
   assert.equal(info().fields[0].label,'Enable')
+  e.run("Lang.current='ja';pluginManager.language()")   // 插件没写日文：先用英文
+  assert.equal(info().fields[0].label,'Enable')
   assert.equal((await e.run("ctx.request('config.reset')")).ok,true)
   assert.deepEqual(info().config,{on:true,n:3,x:0.3})
   assert.deepEqual(value(e,'log'),[7,0.7,false,true,3,0.3])

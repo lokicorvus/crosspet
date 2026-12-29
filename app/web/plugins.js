@@ -146,7 +146,7 @@
       const config = values(p)
       const lang = host.read?.('locale.current') || 'zh-Hans'
       const local = text => typeof text==='string' || !text ? text :
-        text[lang] ?? text['zh-Hans'] ?? text.en ?? text['zh-Hant']
+        text[lang] ?? (lang==='ja' ? text.en : undefined) ?? text['zh-Hans'] ?? text.en ?? text['zh-Hant'] ?? text.ja
       return fields(p).filter(f=>!f.visibleWhen || (Object.hasOwn(config,f.visibleWhen.id) &&
         config[f.visibleWhen.id]===f.visibleWhen.value)).map(f=>({
         ...f,label:local(f.label),description:local(f.description),group:local(f.group)
@@ -316,7 +316,8 @@
           if (p.stopped) return null
           const item=[...p.items].find(x=>x.kind==='locale.strings' && x.spec.id===key)
           const strings=item?.spec.strings
-          return strings?.[host.read('locale.current')] ?? strings?.['zh-Hans'] ?? key
+          const lang = host.read('locale.current')   // 插件没写日文时先用英文
+          return strings?.[lang] ?? (lang==='ja' ? strings?.en : undefined) ?? strings?.['zh-Hans'] ?? key
         },
       })
     }

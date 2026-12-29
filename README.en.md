@@ -13,7 +13,7 @@
 
 A small desktop pet for people who work with AI. **Switch to another AI and she turns into that AI's character. When the AI gets to work, she acts out what it's doing.**
 
-The app is available in English and Japanese, including the characters' lines. It follows your system language, or you can choose one in Settings → General → Language. The pictures on this page still show the Chinese version.
+The app is available in English and Japanese (translated by [こねくたん](https://github.com/Connectan)), including the characters' lines. It follows your system language, or you can choose one in Settings → General → Language. The pictures on this page still show the Chinese version.
 
 ![Claude, GPT, DeepSeek, Gemini and GLM, with usage or balance shown under some name tags](docs/images/characters.webp)
 
