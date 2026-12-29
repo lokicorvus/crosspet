@@ -106,6 +106,30 @@ class HookOrderIsolationTest(unittest.TestCase):
         self.send("UserPromptSubmit", tid="C2", agent_id="agent1")
         self.assertEqual(self.send("PreToolUse", tid="C2", agent_id="agent1")["pose"], "reading")
 
+    def test_kimi_main_agent_stop_ends_the_turn(self):
+        self.install_character("kimi")
+        # Kimi Code 的主代理也带 agent_id，值固定是 "main"；只有 Stop 这类事件带 turn_id，UserPromptSubmit、PreToolUse 不带
+        for turn in ("1", "2"):
+            with self.subTest(turn=turn):
+                self.send("UserPromptSubmit", host="kimi", tid=None, agent_id="main")
+                working = self.send("PreToolUse", host="kimi", tid=None, agent_id="main")
+                self.assertNotIn("child", working)
+                state = self.send("Stop", host="kimi", tid=turn, agent_id="main")
+                self.assertEqual((state["event"], state["pose"], state["turn"]), ("Stop", "happy", turn))
+                self.assertNotIn("child", state)
+                rec = self.read("kimi-turns.json")["s1"]
+                self.assertEqual((rec["turn"], rec["done"], rec["children"]), (turn, True, {}))
+
+    def test_real_child_stop_does_not_end_the_turn(self):
+        self.install_character("kimi")
+        for host in ("kimi", "gpt", "claude"):
+            with self.subTest(host=host):
+                self.send("UserPromptSubmit", host=host)
+                self.send("UserPromptSubmit", host=host, tid="C1", agent_id="agent-0")
+                state = self.send("Stop", host=host, tid="C1", agent_id="agent-0")
+                self.assertEqual((state["event"], state["pose"], state["child"]), ("SubagentStop", "thinking", True))
+                self.assertFalse(self.read(f"{host}-turns.json")["s1"]["done"])
+
     def test_explicit_old_parent_is_rejected_on_first_child_event(self):
         self.send("UserPromptSubmit")
         self.send("Stop")
