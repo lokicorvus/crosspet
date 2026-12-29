@@ -39,7 +39,7 @@
     }
   }
   const labelOK = v => typeof v === 'string' || (object(v) && Object.keys(v).length>0 &&
-    Object.entries(v).every(([k,x])=>['zh-Hans','zh-Hant','en'].includes(k) && typeof x==='string'))
+    Object.entries(v).every(([k,x])=>['zh-Hans','zh-Hant','en','ja'].includes(k) && typeof x==='string'))
   function settingOK(s) {
     const numeric = s.type==='integer' || s.type==='number' || s.type==='range'
     const condition = s.visibleWhen

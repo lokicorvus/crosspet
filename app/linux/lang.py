@@ -17,13 +17,13 @@ _file: Path | None = None
 
 
 def setup(web_dir: Path, choice: str | None) -> None:
-    global _file, _choice, _TABLE, _EN
+    global _file, _choice, _TABLE
     new_file = Path(web_dir) / "zh-hant.js"
     if new_file != _file:
         _TABLE = None
-        _EN = None
+        _DICTS.clear()
     _file = new_file
-    _choice = choice if choice in ("zh-Hans", "zh-Hant", "en") else "auto"
+    _choice = choice if choice in ("zh-Hans", "zh-Hant", "en", "ja") else "auto"
 
 
 def choice() -> str:
@@ -42,12 +42,14 @@ def current() -> str:
 
 
 def for_system(tag: str) -> str:
-    """跟随系统：中文用对应的简体 / 繁体（粤语没写简体的算繁体），别的语言都用英文，读不到就用简体。三个外壳同一套规则。"""
+    """跟随系统：中文用对应的简体 / 繁体（粤语没写简体的算繁体），日文用日文，别的语言都用英文，读不到就用简体。三个外壳同一套规则。"""
     s = re.split(r"[.@]", tag.lower().replace("_", "-"))[0]  # zh_CN.UTF-8 → zh-cn
     if s in ("", "c", "posix") or s.startswith("yue-hans"):  # C / POSIX = 没设语言
         return "zh-Hans"
     if s.startswith(("zh-hant", "zh-tw", "zh-hk", "zh-mo", "yue")):
         return "zh-Hant"
+    if s == "ja" or s.startswith("ja-"):
+        return "ja"
     return "zh-Hans" if s == "zh" or s.startswith("zh-") else "en"
 
 
@@ -79,18 +81,20 @@ def convert(s: str) -> str:
     return "".join(out)
 
 
-_EN: tuple[dict[str, str], list[tuple[re.Pattern, list[str], str]]] | None = None
+_DICTS: dict[str, tuple[dict[str, str], list[tuple[re.Pattern, list[str], str]]]] = {}
+# 日文盖在英文上面，日文还没翻的先显示英文
+_FILES = {"en": ("en.js",), "ja": ("en.js", "ja.js")}
 _SLOT = re.compile(r"\{(\d)(#?)\}")
 
 
-def _english_table():
-    global _EN
-    if _EN is None:
-        exact, forms = {}, []
-        try:
-            table = json.loads((_file.parent / "en.js").read_text(encoding="utf-8").split("\n", 1)[1])  # 第一行是 JS 赋值，后面是 JSON
-        except Exception:
-            table = {}
+def _dict(lang: str):
+    if lang not in _DICTS:
+        exact, forms, table = {}, [], {}
+        for name in _FILES[lang]:
+            try:
+                table.update(json.loads((_file.parent / name).read_text(encoding="utf-8").split("\n", 1)[1]))  # 第一行是 JS 赋值，后面是 JSON
+            except Exception:
+                pass
         for k in sorted(table, key=lambda x: (-len(_SLOT.sub("", x)), x)):
             slots = list(_SLOT.finditer(k))
             if not slots:
@@ -101,15 +105,24 @@ def _english_table():
                 pattern += re.escape(k[at : m.start()]) + ("([0-9.,:/]+)" if m[2] else "(.+?)")
                 at = m.end()
             forms.append((re.compile(pattern + re.escape(k[at:]), re.S), [m[1] for m in slots], table[k]))
-        _EN = (exact, forms)
-    return _EN
+        _DICTS[lang] = (exact, forms)
+    return _DICTS[lang]
 
 
 def english(s: str) -> str:
     """英文：web/en.js，规则和 lang.js 的 english() 一致；查不到的照旧显示简体"""
+    return _lookup(s, "en", "; ")
+
+
+def japanese(s: str) -> str:
+    """日文：web/ja.js，规则同上；日文没有的用英文"""
+    return _lookup(s, "ja", "；")
+
+
+def _lookup(s: str, lang: str, semi: str) -> str:
     if not re.search("[㐀-鿿]", s):
         return s
-    exact, forms = _english_table()
+    exact, forms = _dict(lang)
     core = s.strip()
     if core in exact:
         return exact[core]
@@ -117,12 +130,12 @@ def english(s: str) -> str:
         m = pattern.fullmatch(core)
         if m:
             for i, n in enumerate(idx):
-                out = out.replace("{%s}" % n, english(m[i + 1].strip()))
+                out = out.replace("{%s}" % n, _lookup(m[i + 1].strip(), lang, semi))
             return out
-    for sep, join in (("\n", "\n"), ("；", "; "), (" · ", " · ")):
+    for sep, join in (("\n", "\n"), ("；", semi), (" · ", " · ")):
         if sep in s:
             cut = s.split(sep)
-            done = [english(x) for x in cut]
+            done = [_lookup(x, lang, semi) for x in cut]
             if done != cut:
                 return join.join(done)
     return s
@@ -132,7 +145,7 @@ def t(s: str) -> str:
     if not s:
         return s
     lang = current()
-    return convert(s) if lang == "zh-Hant" else english(s) if lang == "en" else s
+    return convert(s) if lang == "zh-Hant" else english(s) if lang == "en" else japanese(s) if lang == "ja" else s
 
 
 def menu(m):

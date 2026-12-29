@@ -14,5 +14,6 @@ yue-Hans-CN zh-Hans
 en-US en
 en-CN en
 en en
-ja-JP en
+ja-JP ja
+ja ja
 fr-FR en

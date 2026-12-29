@@ -404,7 +404,7 @@ class AppSettingsMixin:
             elif key == "hideHotkey" and isinstance(val, str) and val in ("off", "p", "h"):
                 self.config.set("hideHotkey", val)
                 self._register_hotkey()
-            elif key == "language" and val in ("auto", "zh-Hans", "zh-Hant", "en"):
+            elif key == "language" and val in ("auto", "zh-Hans", "zh-Hant", "en", "ja"):
                 self.config.set("language", val)
                 lang.setup(self.root / "web", val)
                 self.js(f"setLanguage({_js_quote(lang.current())})")
