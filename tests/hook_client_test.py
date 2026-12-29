@@ -13,7 +13,7 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 HOOK = REPO / 'integrations/crosspet-hook.py'
 # 跑测试的终端本身可能就在 Claude Code / Grok Build 里，这些环境变量会被子进程继承，先清掉
-INHERITED = ('CLAUDE_CODE_ENTRYPOINT', 'GROK_HOOK_EVENT', 'ANTHROPIC_MODEL', 'ANTHROPIC_BASE_URL')
+INHERITED = ('CLAUDE_CODE_ENTRYPOINT', 'GROK_HOOK_EVENT', 'ANTHROPIC_MODEL', 'ANTHROPIC_BASE_URL', 'CROSSPET_CLIENT')
 
 
 class HookClientBase(unittest.TestCase):
@@ -28,13 +28,15 @@ class HookClientBase(unittest.TestCase):
         self.transcript.write_text('')
     def tearDown(self):
         self.tmp.cleanup()
-    def fire(self, host, event, entrypoint=None):
+    def fire(self, host, event, entrypoint=None, extra_env=None, extra_args=()):
         env = {k: v for k, v in os.environ.items() if k not in INHERITED}
         env.update(CROSSPET_DATA_DIR=str(self.data), CROSSPET_STATE_DIR=str(self.state),
                    CODEX_HOME=str(Path(self.tmp.name, 'no-codex')))
         if entrypoint:
             env['CLAUDE_CODE_ENTRYPOINT'] = entrypoint
-        p = subprocess.run([sys.executable, str(HOOK), host], input=json.dumps(event).encode(),
+        if extra_env:
+            env.update(extra_env)
+        p = subprocess.run([sys.executable, str(HOOK), host, *extra_args], input=json.dumps(event).encode(),
                            capture_output=True, env=env, timeout=10)
         out = p.stderr.decode('utf-8', 'replace')
         self.assertNotIn('Traceback', out)
@@ -237,6 +239,128 @@ class AntigravitySubagentTests(HookClientBase):
 
     def test_message_to_subagent_is_delegating(self):
         self.assertEqual(self.agy('PostToolUse', 'main', 'send_message')['pose'], 'delegating')
+
+
+class CustomClientTests(HookClientBase):
+    def add_character(self, cid):
+        d = self.data / 'characters' / cid
+        d.mkdir(parents=True, exist_ok=True)
+        (d / 'character.json').write_text('{"name": "X"}', encoding='utf-8')
+        (d / 'idle.webp').write_bytes(b'x')
+
+    def test_isolated_from_codex_and_claude_code(self):
+        for cid in ('gpt', 'claude', 'gemini'):
+            self.add_character(cid)
+        codex_home = Path(self.tmp.name, 'no-codex')
+        # 仅先由自定义客户端上报：不碰 Codex / Claude Code 的心跳、宿主路由、计数和事件账本
+        self.fire(
+            'gpt',
+            {
+                'hook_event_name': 'PreToolUse',
+                'session_id': 'pi-s1',
+                'model': 'claude-sonnet-4-6',   # 传了 CROSSPET_CLIENT 后直接按第一个参数演，不按模型改角
+                'tool_name': 'Bash',
+                'cwd': str(codex_home / 'memories'),
+                'transcript_path': str(Path(self.tmp.name, 'missing.jsonl')),
+            },
+            extra_env={'CROSSPET_CLIENT': 'pi', 'ANTHROPIC_MODEL': 'claude-opus'},
+        )
+        own = self.read('gpt@pi-state.json')
+        self.assertIsNotNone(own)
+        self.assertEqual((own['pose'], own['client'], own['originClient'], own['source'], own['host']),
+                         ('running', 'pi', 'pi', 'pi', 'pi'))
+        self.assertTrue((self.state / 'seen-pi').exists())
+        self.assertFalse((self.state / 'seen-gpt').exists())
+        self.assertIsNone(self.read('gpt-host.json'))
+        self.assertIsNone(self.read('gpt-models.json'))
+        self.assertIsNone(self.read('gpt-turn-tools.json'))
+        self.assertIsNotNone(self.read('pi-turn-tools.json'))
+        self.assertFalse((self.data / 'events' / 'codex.jsonl').exists())
+        self.assertEqual(self.ledger('pi')[-1]['client'], 'pi')
+
+        # 与 Codex 和 Claude Code 并发交错干活：各自状态、会话卡片、计数、账本和快工具捎带完全独立
+        self.fire('gpt', {'hook_event_name': 'PreToolUse', 'session_id': 'codex-s1', 'turn_id': 'T1',
+                          'cwd': '/tmp', 'model': 'gpt-5', 'tool_name': 'Read',
+                          'transcript_path': str(self.transcript)})
+        self.fire('claude', {'hook_event_name': 'PreToolUse', 'session_id': 'claude-s1', 'tool_name': 'Edit'})
+        self.fire('gpt', {'hook_event_name': 'PostToolUse', 'session_id': 'pi-s1', 'tool_name': 'Bash'},
+                  extra_env={'CROSSPET_CLIENT': 'pi'})
+        self.fire('gpt', {'hook_event_name': 'PostToolUse', 'session_id': 'codex-s1', 'turn_id': 'T1',
+                          'cwd': '/tmp', 'model': 'gpt-5', 'tool_name': 'Read',
+                          'transcript_path': str(self.transcript)})
+
+        self.assertEqual(self.read('gpt@pi-state.json').get('after'), 'running')
+        self.assertEqual(self.read('gpt@codex-state.json').get('after'), 'reading')
+        self.assertEqual(self.read('claude@claude-cli-state.json')['pose'], 'writing')
+        gpt_sessions = self.read('gpt-sessions.json')
+        self.assertEqual(gpt_sessions['pi-s1']['client'], 'pi')
+        self.assertEqual(gpt_sessions['codex-s1']['client'], 'codex')
+        self.assertEqual(self.read('claude-sessions.json')['claude-s1']['client'], 'claude-cli')
+        self.assertEqual(self.ledger('codex')[-1]['client'], 'codex')
+        self.assertEqual(self.ledger('claude-hooks')[-1]['client'], 'claude-cli')
+        self.assertEqual(self.ledger('pi')[-1]['client'], 'pi')
+
+    def test_same_session_role_switch_retires_old_character_only(self):
+        for cid in ('gpt', 'claude', 'gemini'):
+            self.add_character(cid)
+        # Codex 占着 gpt 的一个会话，不能被 pi 换角色误删
+        self.fire('gpt', {'hook_event_name': 'PreToolUse', 'session_id': 'codex-s1', 'turn_id': 'T1',
+                          'cwd': '/tmp', 'model': 'gpt-5', 'tool_name': 'Read',
+                          'transcript_path': str(self.transcript)})
+        self.fire('gpt', {'hook_event_name': 'PreToolUse', 'session_id': 'pi-s1', 'tool_name': 'Bash'},
+                  extra_env={'CROSSPET_CLIENT': 'pi'})
+        self.assertIn('pi-s1', self.read('gpt-sessions.json'))
+        self.assertIn('codex-s1', self.read('gpt-sessions.json'))
+
+        # 同一会话从 gpt 换到 claude：旧角色 gpt 名下只清掉 pi-s1，Codex 的 codex-s1 留着
+        self.fire('claude', {'hook_event_name': 'PreToolUse', 'session_id': 'pi-s1', 'tool_name': 'Read'},
+                  extra_env={'CROSSPET_CLIENT': 'pi'})
+        self.assertNotIn('pi-s1', self.read('gpt-sessions.json'))
+        self.assertIn('codex-s1', self.read('gpt-sessions.json'))
+        self.assertEqual(self.read('claude-sessions.json')['pi-s1']['client'], 'pi')
+
+        # 再换到 gemini：claude 名下的 pi-s1 也被清掉
+        self.fire('gemini', {'hook_event_name': 'PreToolUse', 'session_id': 'pi-s1', 'tool_name': 'find'},
+                  extra_env={'CROSSPET_CLIENT': 'pi'})
+        self.assertNotIn('pi-s1', self.read('claude-sessions.json'))
+        self.assertEqual(self.read('gemini-sessions.json')['pi-s1']['client'], 'pi')
+
+    def test_missing_invalid_or_reserved_custom_client_keeps_default_behavior(self):
+        self.add_character('gpt')
+        bad_values = (None, '', 'Pi', 'my_ai', 'pi/1', '../pi', 'codex', 'claude-cli',
+                      'claude-desktop', 'claude-hooks', 'antigravity', 'deepseek', 'opencode', 'current')
+        for val in bad_values:
+            with self.subTest(client=val):
+                extra_env = {'CROSSPET_CLIENT': val} if val is not None else None
+                self.fire('gpt', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'turn_id': 'T1',
+                                  'cwd': '/tmp', 'model': 'gpt-5', 'tool_name': 'Read',
+                                  'transcript_path': str(self.transcript)}, extra_env=extra_env)
+                own = self.read('gpt@codex-state.json')
+                self.assertEqual((own['client'], own['source']), ('codex', 'codex'))
+                self.assertEqual(self.read('gpt-sessions.json')['s1']['client'], 'codex')
+                self.assertEqual(self.read('gpt-host.json')['character'], 'gpt')
+                self.assertEqual(self.ledger('codex')[-1]['client'], 'codex')
+                if val:
+                    self.assertFalse((self.state / f'seen-{val}').exists())
+
+    def test_find_tool_exact_match_only(self):
+        self.fire('gemini', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'tool_name': 'find'},
+                  extra_env={'CROSSPET_CLIENT': 'my-agent-1'})
+        self.assertEqual(self.read('gemini@my-agent-1-state.json')['pose'], 'reading')
+
+        self.fire('gemini', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'tool_name': 'FIND'},
+                  extra_env={'CROSSPET_CLIENT': 'my-agent-1'})
+        self.assertEqual(self.read('gemini@my-agent-1-state.json')['pose'], 'reading')
+
+        self.fire('gemini', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'tool_name': 'find_by_name'},
+                  extra_env={'CROSSPET_CLIENT': 'my-agent-1'})
+        self.assertEqual(self.read('gemini@my-agent-1-state.json')['pose'], 'reading')
+
+        for tool in ('pathfinder', 'find_and_delete', 'my_finder'):
+            with self.subTest(tool=tool):
+                self.fire('gemini', {'hook_event_name': 'PreToolUse', 'session_id': 's1', 'tool_name': tool},
+                          extra_env={'CROSSPET_CLIENT': 'my-agent-1'})
+                self.assertEqual(self.read('gemini@my-agent-1-state.json')['pose'], 'running')
 
 
 if __name__ == '__main__':
