@@ -263,7 +263,7 @@ namespace CrossPet
                             if (value is string ps && (ps == "bar" || ps == "text" || ps == "off")) { Store.Settings["peakStyle"] = ps; Store.SaveSettings(); Js($"setPeakStyle({Q(ps)})"); }
                             break;
                         case "language":
-                            if (value is string lg && (lg == "auto" || lg == "zh-Hans" || lg == "zh-Hant" || lg == "en")) { Store.Settings["language"] = lg; Store.SaveSettings(); Js($"setLanguage({Q(Lang.Current)})"); CompanionsJs($"setLanguage({Q(Lang.Current)})"); }
+                            if (value is string lg && (lg == "auto" || lg == "zh-Hans" || lg == "zh-Hant" || lg == "en" || lg == "ja")) { Store.Settings["language"] = lg; Store.SaveSettings(); Js($"setLanguage({Q(Lang.Current)})"); CompanionsJs($"setLanguage({Q(Lang.Current)})"); }
                             break;
                         case "powerSave": Store.Settings["powerSave"] = on; Store.SaveSettings(); Js($"setPowerSave({(on ? "true" : "false")})"); break;
                         case "noSleep": Store.Settings["noSleep"] = on; Store.SaveSettings(); Js($"setNeverSleep({(on ? "true" : "false")})"); break;

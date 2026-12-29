@@ -14,8 +14,8 @@ namespace CrossPet
     /// 网页里的字由 lang.js 管，这里只管菜单、弹窗、窗口标题</summary>
     static class Lang
     {
-        /// <summary>设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en</summary>
-        public static string Choice => Store.Settings != null && Store.Settings.TryGetValue("language", out var v) && v is string s && (s == "zh-Hans" || s == "zh-Hant" || s == "en") ? s : "auto";
+        /// <summary>设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en / ja</summary>
+        public static string Choice => Store.Settings != null && Store.Settings.TryGetValue("language", out var v) && v is string s && (s == "zh-Hans" || s == "zh-Hant" || s == "en" || s == "ja") ? s : "auto";
 
         /// <summary>实际用的</summary>
         public static string Current
@@ -51,6 +51,7 @@ namespace CrossPet
         {
             if (string.IsNullOrEmpty(s)) return s;
             if (Current == "en") return English(s);
+            if (Current == "ja") return Japanese(s);
             if (Current != "zh-Hant") return s;
             Load();
             var sb = new StringBuilder(s.Length);
@@ -65,54 +66,68 @@ namespace CrossPet
             return sb.ToString();
         }
 
-        static Dictionary<string, string> exact;
-        static List<(Regex re, List<string> idx, string outp)> forms;
-
-        static void LoadEnglish()
+        /// <summary>一种语言的词典：整句 + 句式</summary>
+        sealed class Dict
         {
-            if (exact != null) return;
-            exact = new Dictionary<string, string>(); forms = new List<(Regex, List<string>, string)>();
+            public readonly Dictionary<string, string> Exact = new Dictionary<string, string>();
+            public readonly List<(Regex re, List<string> idx, string outp)> Forms = new List<(Regex, List<string>, string)>();
+        }
+        static Dict en, ja;
+
+        /// <summary>后面的文件盖住前面的</summary>
+        static Dict LoadDict(params string[] files)
+        {
+            var d = new Dict();
             try
             {
-                var text = File.ReadAllText(Path.Combine(Store.Install, "web", "en.js"), Encoding.UTF8);
-                var table = (Dictionary<string, object>)Store.Json.DeserializeObject(text.Substring(text.IndexOf('\n') + 1));   // 第一行是 JS 赋值，后面是 JSON
+                var table = new Dictionary<string, object>();
+                foreach (var f in files)
+                {
+                    var text = File.ReadAllText(Path.Combine(Store.Install, "web", f), Encoding.UTF8);
+                    foreach (var kv in (Dictionary<string, object>)Store.Json.DeserializeObject(text.Substring(text.IndexOf('\n') + 1))) table[kv.Key] = kv.Value;   // 第一行是 JS 赋值，后面是 JSON
+                }
                 var slot = new Regex(@"\{(\d)(#?)\}");
                 foreach (var k in table.Keys.OrderByDescending(x => slot.Replace(x, "").Length).ThenBy(x => x, StringComparer.Ordinal))
                 {
                     var slots = slot.Matches(k);
-                    if (slots.Count == 0) { exact[k] = (string)table[k]; continue; }
+                    if (slots.Count == 0) { d.Exact[k] = (string)table[k]; continue; }
                     var pattern = new StringBuilder("^"); var idx = new List<string>(); var at = 0;
                     foreach (Match m in slots)
                     {
                         pattern.Append(Regex.Escape(k.Substring(at, m.Index - at))).Append(m.Groups[2].Length > 0 ? "([0-9.,:/]+)" : "(.+?)");
                         idx.Add(m.Groups[1].Value); at = m.Index + m.Length;
                     }
-                    forms.Add((new Regex(pattern + Regex.Escape(k.Substring(at)) + @"\z", RegexOptions.Singleline), idx, (string)table[k]));
+                    d.Forms.Add((new Regex(pattern + Regex.Escape(k.Substring(at)) + @"\z", RegexOptions.Singleline), idx, (string)table[k]));
                 }
             }
-            catch (Exception e) { Store.Log("读英文词典失败: " + e.Message); }
+            catch (Exception e) { Store.Log("读词典失败（" + string.Join("、", files) + "）: " + e.Message); }
+            return d;
         }
 
         /// <summary>英文：web\en.js，规则和 lang.js 的 english() 一致；查不到的照旧显示简体</summary>
-        public static string English(string s)
+        public static string English(string s) => Lookup(s, en ?? (en = LoadDict("en.js")), "; ");
+
+        /// <summary>日文：web\ja.js 盖在英文上面，日文还没翻的先显示英文</summary>
+        public static string Japanese(string s) => Lookup(s, ja ?? (ja = LoadDict("en.js", "ja.js")), "；");
+
+        static string Lookup(string s, Dict dict, string semi)
         {
             if (!s.Any(c => c >= '\u3400' && c <= '\u9fff')) return s;
-            LoadEnglish();
             var core = s.Trim();
-            if (exact.TryGetValue(core, out var hit)) return hit;
-            foreach (var f in forms)
+            if (dict.Exact.TryGetValue(core, out var hit)) return hit;
+            foreach (var f in dict.Forms)
             {
                 var m = f.re.Match(core);
                 if (!m.Success) continue;
                 var r = f.outp;
-                for (var i = 0; i < f.idx.Count; i++) r = r.Replace("{" + f.idx[i] + "}", English(m.Groups[i + 1].Value.Trim()));
+                for (var i = 0; i < f.idx.Count; i++) r = r.Replace("{" + f.idx[i] + "}", Lookup(m.Groups[i + 1].Value.Trim(), dict, semi));
                 return r;
             }
-            foreach (var (sep, join) in new[] { ("\n", "\n"), ("；", "; "), (" · ", " · ") })
+            foreach (var (sep, join) in new[] { ("\n", "\n"), ("；", semi), (" · ", " · ") })
             {
                 if (!s.Contains(sep)) continue;
                 var cut = s.Split(new[] { sep }, StringSplitOptions.None);
-                var done = cut.Select(English).ToArray();
+                var done = cut.Select(x => Lookup(x, dict, semi)).ToArray();
                 if (!done.SequenceEqual(cut)) return string.Join(join, done);
             }
             return s;

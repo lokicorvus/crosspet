@@ -665,6 +665,7 @@ class AppAndCompanionV143Tests(unittest.TestCase):
             ({"LANG": "zh_CN.UTF-8"}, "zh-Hans"),
             ({"LANG": "zh_TW.UTF-8"}, "zh-Hant"),
             ({"LANG": "de_DE@euro"}, "en"),
+            ({"LANG": "ja_JP.UTF-8"}, "ja"),
             ({"LANG": "en_US.UTF-8", "LANGUAGE": "zh_CN:en"}, "zh-Hans"),
             ({"LANG": "C.UTF-8"}, "zh-Hans"),
             ({"LANG": "POSIX"}, "zh-Hans"),

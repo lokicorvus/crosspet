@@ -3,21 +3,22 @@ import Cocoa
 /// 显示语言。代码里只写简体，繁体在显示时按 web/zh-hant.js 转（规则和 app/web/lang.js 一致：从左往右，先找最长的词，再逐字）。
 /// 网页里的字由 lang.js 管，这里只管菜单、弹窗、窗口标题
 enum Lang {
-    /// 设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en
+    /// 设置里选的：auto（跟随系统）/ zh-Hans / zh-Hant / en / ja
     static var choice: String {
         let v = defaults.string(forKey: "language") ?? "auto"
-        return ["zh-Hans", "zh-Hant", "en"].contains(v) ? v : "auto"
+        return ["zh-Hans", "zh-Hant", "en", "ja"].contains(v) ? v : "auto"
     }
     /// 实际用的
     static var current: String {
         if choice != "auto" { return choice }
         return forSystem(Locale.preferredLanguages.first ?? "")
     }
-    /// 跟随系统：中文用对应的简体 / 繁体（粤语没写简体的算繁体），别的语言都用英文，读不到就用简体。三个外壳同一套规则
+    /// 跟随系统：中文用对应的简体 / 繁体（粤语没写简体的算繁体），日文用日文，别的语言都用英文，读不到就用简体。三个外壳同一套规则
     static func forSystem(_ tag: String) -> String {
         let s = tag.lowercased().replacingOccurrences(of: "_", with: "-")
         if s.isEmpty || s.hasPrefix("yue-hans") { return "zh-Hans" }
         if ["zh-hant", "zh-tw", "zh-hk", "zh-mo", "yue"].contains(where: { s.hasPrefix($0) }) { return "zh-Hant" }
+        if s == "ja" || s.hasPrefix("ja-") { return "ja" }
         return s == "zh" || s.hasPrefix("zh-") ? "zh-Hans" : "en"
     }
 
@@ -33,14 +34,22 @@ enum Lang {
         return (chars, p, p.keys.map(\.count).max() ?? 1)
     }()
 
-    static func t(_ s: String) -> String { current == "zh-Hant" ? convert(s) : current == "en" ? english(s) : s }
+    static func t(_ s: String) -> String { current == "zh-Hant" ? convert(s) : current == "en" ? english(s) : current == "ja" ? japanese(s) : s }
 
+    private typealias Dict = (exact: [String: String], forms: [(re: NSRegularExpression, idx: [String], out: String)])
     /// 英文：web/en.js，规则和 lang.js 的 english() 一致
-    private static let en: (exact: [String: String], forms: [(re: NSRegularExpression, idx: [String], out: String)]) = {
-        let file = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CrossPet/web/en.js")
-        guard let text = try? String(contentsOf: file, encoding: .utf8), let nl = text.firstIndex(of: "\n"),   // 第一行是 JS 赋值，后面是 JSON
-              let table = (try? JSONSerialization.jsonObject(with: Data(text[nl...].utf8))) as? [String: String],
-              let slot = try? NSRegularExpression(pattern: "\\{(\\d)(#?)\\}") else { return ([:], []) }
+    private static let en = load(["en.js"])
+    /// 日文：web/ja.js 盖在英文上面，日文还没翻的先显示英文
+    private static let ja = load(["en.js", "ja.js"])
+    private static func load(_ files: [String]) -> Dict {
+        let web = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("CrossPet/web")
+        var table: [String: String] = [:]
+        for f in files {
+            guard let text = try? String(contentsOf: web.appendingPathComponent(f), encoding: .utf8), let nl = text.firstIndex(of: "\n"),   // 第一行是 JS 赋值，后面是 JSON
+                  let t = (try? JSONSerialization.jsonObject(with: Data(text[nl...].utf8))) as? [String: String] else { continue }
+            table.merge(t) { $1 }
+        }
+        guard let slot = try? NSRegularExpression(pattern: "\\{(\\d)(#?)\\}") else { return ([:], []) }
         var exact: [String: String] = [:], forms: [(key: String, size: Int, re: NSRegularExpression, idx: [String], out: String)] = []
         for (k, v) in table {
             let ns = k as NSString, slots = slot.matches(in: k, range: NSRange(location: 0, length: ns.length))
@@ -56,21 +65,23 @@ enum Lang {
         }
         forms.sort { $0.size != $1.size ? $0.size > $1.size : $0.key < $1.key }
         return (exact, forms.map { ($0.re, $0.idx, $0.out) })
-    }()
+    }
 
-    static func english(_ s: String) -> String {
+    static func english(_ s: String) -> String { lookup(s, en, "; ") }
+    static func japanese(_ s: String) -> String { lookup(s, ja, "；") }
+    private static func lookup(_ s: String, _ dict: Dict, _ semi: String) -> String {
         guard s.range(of: "[㐀-鿿]", options: .regularExpression) != nil else { return s }
         let core = s.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let hit = en.exact[core] { return hit }
+        if let hit = dict.exact[core] { return hit }
         let ns = core as NSString
-        for f in en.forms {
+        for f in dict.forms {
             guard let m = f.re.firstMatch(in: core, range: NSRange(location: 0, length: ns.length)) else { continue }
             var got: [String: String] = [:]
-            for (i, n) in f.idx.enumerated() { got[n] = english(ns.substring(with: m.range(at: i + 1)).trimmingCharacters(in: .whitespaces)) }
+            for (i, n) in f.idx.enumerated() { got[n] = lookup(ns.substring(with: m.range(at: i + 1)).trimmingCharacters(in: .whitespaces), dict, semi) }
             return got.reduce(f.out) { $0.replacingOccurrences(of: "{\($1.key)}", with: $1.value) }
         }
-        for (sep, join) in [("\n", "\n"), ("；", "; "), (" · ", " · ")] where s.contains(sep) {
-            let cut = s.components(separatedBy: sep), done = cut.map(english)
+        for (sep, join) in [("\n", "\n"), ("；", semi), (" · ", " · ")] where s.contains(sep) {
+            let cut = s.components(separatedBy: sep), done = cut.map { lookup($0, dict, semi) }
             if done != cut { return done.joined(separator: join) }
         }
         return s

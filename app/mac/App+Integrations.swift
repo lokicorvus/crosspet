@@ -234,7 +234,7 @@ extension App {
             case "hideHotkey":
                 if let v = value as? String { defaults.set(v, forKey: "hideHotkey"); registerHotKey() }
             case "language":
-                if let v = value as? String, ["auto", "zh-Hans", "zh-Hant", "en"].contains(v) {
+                if let v = value as? String, ["auto", "zh-Hans", "zh-Hant", "en", "ja"].contains(v) {
                     defaults.set(v, forKey: "language"); js("setLanguage(\(quote(Lang.current)))"); companionsJS("setLanguage(\(quote(Lang.current)))")
                     settingsWindow?.title = Lang.t("CrossPet 设置")
                     statusItem?.button?.toolTip = Lang.t("CrossPet：单击把她叫到最前面，右键打开菜单")

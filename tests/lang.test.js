@@ -98,6 +98,32 @@ test('英文：小本子里通用的批注、留言、提示和桌宠自己拼�
   assert.deepEqual(all.map(fill).filter(s => HAN.test(english(s))), [])
 })
 
+// 日文
+const dictOf = f => JSON.parse(web(f).split('\n').slice(1).join('\n'))
+test('日文：格式和占位符对得上，两份词典不重复', () => {
+  const JA = dictOf('ja.js'), JL = dictOf('ja-lines.js')
+  for (const [k, v] of [...Object.entries(JA), ...Object.entries(JL)]) {
+    assert.ok(typeof v === 'string' && v.trim(), k)
+    const slots = s => [...new Set([...s.matchAll(/\{(\d)#?\}/g)].map(m => m[1]))].sort().join()
+    assert.equal(slots(v), slots(k), k)
+  }
+  assert.deepEqual(Object.keys(JL).filter(k => k in JA), [])
+})
+test('日文：整句、句式、拆开查；没翻的显示英文，英文不受影响', t => {
+  const { japanese, useJapanese } = require('../app/web/lang.js')
+  const JA = { ...dictOf('ja-lines.js'), ...dictOf('ja.js') }, all = { ...dictOf('en-lines.js'), ...EN }
+  useEnglish(all, NEWS.LIST)
+  useJapanese({ ...all, ...JA }, NEWS.LIST)
+  for (const [a, b] of [['设置…', '設定…'], ['3 分钟前', '3 分前'], ['混元', 'Hunyuan'], ['混元：你定吧', 'Hunyuan：決めていいよ'], ['退出 CrossPet', 'CrossPet を終了'],
+    ['5小时 剩余 50% · 10:00 重置', '5時間 残り 50% · 10:00 リセット'], ['职场正装 Qwen', 'お仕事スーツ Qwen']]) assert.equal(japanese(a), b)
+  assert.equal(english('设置…'), 'Settings…')
+  assert.equal(english('职场正装 Qwen'), 'Office Wear Qwen')
+  useJapanese({ ...all, ...JA, '还没翻成日文的一句': 'Not in Japanese yet' }, [])
+  assert.equal(japanese('还没翻成日文的一句'), 'Not in Japanese yet')
+  const miss = Object.keys(all).filter(k => !(k in JA))
+  if (miss.length) t.diagnostic(`还差 ${miss.length} 条日文（先显示英文）：${miss.slice(0, 5).join(' / ')}`)
+})
+
 test('设置页和卡册都引共用样式 ui-base.css，设置页的颜色变量只在那里定义', () => {
   for (const f of ['settings.html', 'cards.html']) assert.match(web(f), /href="ui-base\.css"/, f)
   assert.match(web('ui-base.css'), /--accent:/)

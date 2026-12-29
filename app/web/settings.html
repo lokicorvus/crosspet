@@ -223,7 +223,7 @@ button.qq-copy.copied { border-color: var(--ok); background: color-mix(in srgb, 
 .pixel-heart.on .s, .pixel-heart.q1 .s, .pixel-heart.q2 .s, .pixel-heart.q3 .s { fill: #fff; fill-opacity: .75; }
 #toast { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 6px 14px; border-radius: 8px; font-size: 12px; opacity: 0; translate: 0 8px; transition: opacity .2s, translate .3s var(--ease); pointer-events: none; max-width: 90%; }
 #toast.show { opacity: .92; translate: 0 0; }
-html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
+html:is(.en, .ja) .tabs button { padding: 5px 8px; font-size: 12.5px; }
 @media (max-width: 470px) { .tabs button { padding: 5px 8px; } .hero-pet { right: 0; } .hero { --art-h: 330px; } .outfits button { width: 48px; height: 72px; } .outfits { max-height: 166px; } .rename { max-width: 180px; } .item { flex-wrap: wrap; } .item .label { flex: 1 1 215px; } .item .ctl { margin-left: auto; } }
 #userPluginsCard > .label { padding: 4px 16px 0 }
 #userPluginsCard > .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45 }
@@ -396,7 +396,7 @@ html.en .tabs button { padding: 5px 8px; font-size: 12.5px; }
 <div class="card" data-tab="general" data-only="language">
   <h2>语言 / Language</h2>
   <div class="item"><div class="label">显示语言<small>界面和她们说的话都会换</small></div>
-    <div class="ctl"><select id="language" aria-label="显示语言"><option value="auto">跟随系统</option><option value="zh-Hans" data-no-lang>简体中文</option><option value="zh-Hant" data-no-lang>繁體中文</option><option value="en" data-no-lang>English</option></select></div></div>
+    <div class="ctl"><select id="language" aria-label="显示语言"><option value="auto">跟随系统</option><option value="zh-Hans" data-no-lang>简体中文</option><option value="zh-Hant" data-no-lang>繁體中文</option><option value="en" data-no-lang>English</option><option value="ja" data-no-lang>日本語</option></select></div></div>
 </div>
 
 <div class="card" data-tab="general">
