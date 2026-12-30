@@ -139,6 +139,24 @@ const cases = [
     assert.ok(p.run("$('body').classList.contains('edge-pat')"), '自定义角色应平滑退回默认 edge-pat')
   }],
 
+  ['同边探头和收回时，立绘的弹簧位移不应再让舞台反向滑动', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("setTucked('right', false)")
+    // 模拟预读好的两张图。探头动画第一帧向右移 8px，立绘右边从 260 变成 268。
+    p.run(`
+      $('a').naturalWidth = $('b').naturalWidth = 100
+      shownRect = () => ({ left: !tucked ? 80 : tuckedPeek ? 168 : 160, top: 100, width: 100, height: 160 })
+    `)
+    for (const peek of [true, false]) {
+      p.run(`setTucked('right', ${peek})`)
+      assert.equal(p.run("$('body').classList.contains('edge-hover-go')"), peek)
+      assert.ok(!p.run("$('stage').style.transition"), '同边换图不应移动舞台，否则鼠标留在最右端也会掉出命中区')
+    }
+    p.run('setTucked(null)')
+    assert.ok(p.run("$('stage').style.transition"), '回到桌面时仍应滑动舞台')
+  }],
+
   ['贴边互动（开关关）：保持极致安静，不冒气泡不演动画，但仍记摸头次数', async () => {
     const p = makePage()
     await setupMain(p, ['gpt'])
