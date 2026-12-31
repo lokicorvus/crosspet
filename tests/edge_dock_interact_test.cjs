@@ -40,6 +40,32 @@ function companionCalls(p, fn) {
 }
 
 const cases = [
+  ['混元在桌面缩到 95%，左右贴边、探头和贴边互动保持原大小，换角色不沿用', async () => {
+    const p = makePage()
+    const poses = Object.fromEntries(['idle', 'pat', 'writing', 'edge_left', 'edge_left_peek', 'edge_right', 'edge_right_peek'].map(k => [k, [k + '.webp']]))
+    const scale = () => Number(p.run("$('body').style.scale") || 1)
+    p.run(`init(${JSON.stringify({ characters: { hunyuan: { name: '混元', poses, lines: {} }, claude: MANIFEST.characters.claude } })})`)
+    p.run("setCharacter('hunyuan', true)")
+    await p.advance(800)
+    assert.equal(scale(), 0.95)
+    p.run("show('writing', true)")
+    assert.equal(scale(), 0.95)
+    for (const side of ['left', 'right']) {
+      p.run(`setTucked('${side}')`)
+      assert.equal(scale(), 1)
+      p.run(`setTucked('${side}', true)`)
+      assert.equal(scale(), 1)
+      p.run("handleClick('pat')")
+      assert.equal(p.state().pose, 'pat')
+      assert.equal(scale(), 1)
+      p.run('setTucked(null)')
+      assert.equal(scale(), 0.95)
+    }
+    p.run("setCharacter('claude', true)")
+    await p.advance(800)
+    assert.equal(scale(), 1)
+  }],
+
   ['贴边原地摸头（开关开）：不拉出窗口，原地切探头图 + 边缘蹭蹭动画 + 边缘气泡 + 爱心特效；中途移开鼠标不打断，结束后收回', async () => {
     const p = makePage()
     await setupMain(p, [])
@@ -101,6 +127,73 @@ const cases = [
     p.run("show('surprised', true)")
     await p.advance(300)
     assert.doesNotMatch(p.run("$('fx').innerHTML"), /ei ei-/)
+  }],
+
+  ['关点击特效只去掉小道具，保留动作、气泡、记账与同名的非点击特效', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("setClickEffects(false); handleClick('poke')")
+    await p.advance(350)
+    assert.equal(p.state().pose, 'surprised')
+    assert.equal(p.state().bubble, '别戳啦！')
+    assert.equal(p.run("notebookFor('claude').pokes"), 1)
+    assert.ok(p.run("$('fx').classList.contains('hide')"))
+    await p.advance(5000)
+    p.run("show('surprised', true)")
+    await p.advance(350)
+    assert.ok(!p.run("$('fx').classList.contains('hide')"))
+    assert.match(p.run("$('fx').innerHTML"), /<svg/)
+    p.run("setClickEffects(true); handleClick('pat')")
+    await p.advance(350)
+    assert.match(p.run("$('fx').innerHTML"), /ei ei-/)
+    p.run("setClickEffects(false)")
+    assert.ok(p.run("$('fx').classList.contains('hide')"))
+    assert.equal(p.state().pose, 'pat')
+  }],
+
+  ['点完马上关闭特效，延迟渲染也不能再挂回去；AI 工作照旧', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("handleClick('pat'); setClickEffects(false)")
+    await p.advance(350)
+    assert.ok(p.run("$('fx').classList.contains('hide')"))
+    p.run("show('reading', true)")
+    await p.advance(350)
+    assert.ok(!p.run("$('fx').classList.contains('hide')"))
+    assert.match(p.run("$('fx').innerHTML"), /<svg/)
+  }],
+
+  ['摸头唤醒、哄她也算点击，平常打哈欠仍有特效', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("setClickEffects(false); show('sleeping', true); handleClick('pat')")
+    await p.advance(350)
+    assert.equal(p.state().pose, 'yawn')
+    assert.ok(p.state().fxHidden)
+    p.run("addAnger(30); handleClick('pat')")
+    await p.advance(350)
+    assert.equal(p.state().pose, 'forgiven')
+    assert.ok(p.state().fxHidden)
+    p.run("show('yawn',true)")
+    await p.advance(350)
+    assert.ok(!p.state().fxHidden)
+  }],
+
+  ['贴边关点击特效仍能摸头和聊天，聊天触发的同款道具不受影响', async () => {
+    const p = makePage()
+    await setupMain(p, [])
+    p.run("setTucked('right'); handleClick('pat'); setClickEffects(false)")
+    assert.equal(p.run("$('edgeFx').children.length"), 0)
+    p.run("handleClick('poke')")
+    await p.advance(350)
+    assert.equal(p.run("$('edgeFx').children.length"), 0)
+    assert.ok(p.run("$('fx').classList.contains('hide')"))
+    assert.equal(p.state().pose, 'surprised')
+    assert.equal(p.state().bubble, '别戳啦！')
+    p.run("chat('hi', 'surprised', null, 3000)")
+    assert.equal(p.run("$('edgeFx').children.length"), 1)
+    p.run("setClickEffects(true); handleClick('pat')")
+    assert.equal(p.run("$('edgeFx').children.length"), 1)
   }],
 
   ['不同角色专属贴边动作：Gemini 呼噜/炸毛、GLM 狐影匿藏、自定义角色退回默认', async () => {

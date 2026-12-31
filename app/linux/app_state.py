@@ -81,6 +81,7 @@ class AppStateMixin:
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setEggsEnabled({str(self.eggs_enabled).lower()}); "
             f"setPowerSave({str(self.power_save).lower()}); "
+            f"setClickEffects({str(self.click_effects).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
             f"setEdgeDockInteract({str(self.edge_dock_interact).lower()}); "
             f"setQuotaAggregate({str(self.quota_aggregate).lower()}); "

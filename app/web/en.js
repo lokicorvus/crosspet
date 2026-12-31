@@ -227,6 +227,8 @@ globalThis.EN =
 "关着时，10 分钟没动静、AI 会话结束时她会睡着": "When off, she falls asleep after 10 quiet minutes or when the AI session ends",
 "省电模式": "Power saver",
 "小特效慢一点，笔记本用电池时可以开": "Slower effects, handy on battery",
+"点击特效": "Click effects",
+"摸头、戳一下时显示小道具。卡顿时可以关掉": "Show little props when you pat or poke. Turn this off if it lags.",
 "身边的小特效刷新慢一点、闲着时更快停下；人物动作照旧": "Effects around her refresh slower and stop sooner when idle. Her own poses don't change",
 "提醒你": "Reminders",
 "久坐提醒": "Stand up",

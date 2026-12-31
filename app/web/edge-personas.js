@@ -243,7 +243,7 @@
       motion: p.motions[k] || PROFILES._default.motions[k],
       bubble: 'edge-bub-' + (p.bubble || 'spring'),
       poses: p.poses[k] || PROFILES._default.poses[k] || [],
-      svg: svgOf(persona, k),
+      get svg() { return svgOf(persona, k) },
     }
   }
 

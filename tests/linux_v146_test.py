@@ -61,6 +61,20 @@ def _make_app(root: Path) -> linux_app.CrossPetApp:
 
 
 class EdgeDockInteractSettingTests(unittest.TestCase):
+    def test_click_effects_default_on_and_sync_to_all_pets(self):
+        with tempfile.TemporaryDirectory() as td:
+            inst = _make_app(Path(td))
+            inst.companions = {"gemini@antigravity": mock.Mock()}
+            inst.skin_choices = {}
+            inst.base_outfit = {}
+            self.assertTrue(inst.click_effects)
+            inst.handle_settings({"cmd": "set", "key": "clickEffects", "value": False})
+            self.assertFalse(inst.click_effects)
+            self.assertFalse(linux_paths.ConfigStore(Path(td) / "config.json").get_bool("clickEffects", True))
+            self.assertTrue(inst.edge_dock_interact)
+            self.assertIn("setClickEffects(false)", inst.js_calls)
+            self.assertIn("setClickEffects(false)", inst.companions_js.call_args[0][0])
+
     def test_edge_dock_interact_persists_and_syncs_companions(self):
         with tempfile.TemporaryDirectory() as td:
             inst = _make_app(Path(td))

@@ -253,6 +253,7 @@ class AppSettingsMixin:
             "language": lang.choice(),
             "lang": lang.current(),
             "powerSave": self.power_save,
+            "clickEffects": self.click_effects,
             "noSleep": self.no_sleep,
             "taskSound": self.config.get_bool("taskSound", False),
             "askSound": self.config.get_bool("askSound", False),
@@ -422,6 +423,10 @@ class AppSettingsMixin:
                 on = bool(val)
                 self.config.set("powerSave", on)
                 self.js(f"setPowerSave({str(on).lower()})")
+            elif key == "clickEffects":
+                on = bool(val)
+                self.config.set(key, on)
+                self.js(f"setClickEffects({str(on).lower()})")
             elif key == "noSleep":
                 on = bool(val)
                 self.config.set("noSleep", on)

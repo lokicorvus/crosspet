@@ -477,6 +477,18 @@ const cases = [
     p.push({})
     assert(p.$('sitEvery').value === '45' && p.$('waterEvery').value === '60', '默认值不对：' + p.$('sitEvery').value + ' ' + p.$('waterEvery').value)
   }],
+  ['通用页的点击特效独立于省电模式和贴边互动，旧外壳不显示', p => {
+    const box = p.q('input[data-key=clickEffects]')
+    assert(box && box.closest('.card').dataset.tab === 'general', '缺少通用页点击特效开关')
+    p.push({})
+    assert(hidden(box.closest('.item')), '旧外壳不支持时隐藏')
+    p.push({ clickEffects: true, powerSave: true, edgeDock: false })
+    assert(!hidden(box.closest('.item')) && box.checked, '不应依赖贴边开关')
+    click(box)
+    assert(JSON.stringify(p.posted.at(-1)) === JSON.stringify({ cmd: 'set', key: 'clickEffects', value: false }))
+    p.push({ clickEffects: false, powerSave: false })
+    assert(!box.checked && !hidden(box.closest('.item')), '关闭后仍可重新开启')
+  }],
   ['贴边时允许互动与气泡：跟在贴边开关下面，关贴边或老外壳时收起，切换发 set edgeDockInteract', p => {
     const row = p.$('edgeDockInteractRow'), box = p.q('input[data-key=edgeDockInteract]')
     assert(row && box, '没有贴边探出开关')

@@ -160,7 +160,7 @@ namespace CrossPet
                 ["gptQuota"] = Store.Flag("gptQuota"), ["agyQuota"] = Store.Flag("agyQuota"), ["agyQuotaMode"] = AgyQuotaMode, ["gptQuotaNote"] = codexNote,
                 ["followAgentVisibility"] = FollowAgentVisibility,
                 ["hermesFallback"] = HermesFallback(),
-                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["edgeDockInteract"] = EdgeDockInteract, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["noSleep"] = NoSleep,
+                ["login"] = LoginEnabled, ["edgeDock"] = EdgeDockEnabled, ["edgeDockInteract"] = EdgeDockInteract, ["dsQuota"] = DsQuotaEnabled, ["quotaAggregate"] = QuotaAggregate, ["codexResets"] = CodexResets, ["geminiResets"] = GeminiResets, ["randomOutfit"] = RandomOutfit, ["peakStyle"] = PeakStyle, ["quotaStyle"] = QuotaStyle, ["peakSkins"] = PeakSkins, ["appVersion"] = Store.Version, ["whatsNewSeen"] = Store.Settings.TryGetValue("whatsNewSeen", out var wns) && wns is string ws ? ws : Store.Version, ["language"] = Lang.Choice, ["lang"] = Lang.Current, ["powerSave"] = PowerSave, ["clickEffects"] = ClickEffects, ["noSleep"] = NoSleep,
                 ["cardSounds"] = CardSounds, ["taskSound"] = Store.Flag("taskSound"), ["askSound"] = Store.Flag("askSound"),
                 ["sitRemind"] = Store.Flag("sitRemind"), ["sitEvery"] = BreakEvery("sitEvery", 45), ["waterRemind"] = Store.Flag("waterRemind"), ["waterEvery"] = BreakEvery("waterEvery", 60),
                 ["hideHotkey"] = HideHotkey, ["hotkeyFailed"] = hotkeyFailed,
@@ -266,6 +266,7 @@ namespace CrossPet
                             if (value is string lg && (lg == "auto" || lg == "zh-Hans" || lg == "zh-Hant" || lg == "en" || lg == "ja")) { Store.Settings["language"] = lg; Store.SaveSettings(); Js($"setLanguage({Q(Lang.Current)})"); CompanionsJs($"setLanguage({Q(Lang.Current)})"); }
                             break;
                         case "powerSave": Store.Settings["powerSave"] = on; Store.SaveSettings(); Js($"setPowerSave({(on ? "true" : "false")})"); break;
+                        case "clickEffects": Store.Settings["clickEffects"] = on; Store.SaveSettings(); Js($"setClickEffects({(on ? "true" : "false")})"); break;
                         case "noSleep": Store.Settings["noSleep"] = on; Store.SaveSettings(); Js($"setNeverSleep({(on ? "true" : "false")})"); break;
                         case "sitRemind": case "waterRemind": Store.Settings[key] = on; Store.SaveSettings(); Js(BreakRemindersJs); break;
                         case "sitEvery": case "waterEvery":

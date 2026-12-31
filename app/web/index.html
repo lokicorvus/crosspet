@@ -948,7 +948,7 @@ function clearEdgeInteract(clearBubble = false) {
   if (clearBubble && prev?.line && bubbleSays(prev.line)) say('')
   if (tucked) setPose(`edge_${tucked}${tuckedPeek ? '_peek' : ''}`)
 }
-function playEdgeInteract(kind, line, ms, preferredPose = null) {
+function playEdgeInteract(kind, line, ms, preferredPose = null, byClick = false) {
   if (!tucked || !edgeDockInteract || egg || farewellLine !== null || updatingNow) return false
   const dur = Math.max(1200, Number(ms) || 4000)
   const prev = edgeInteract
@@ -959,7 +959,7 @@ function playEdgeInteract(kind, line, ms, preferredPose = null) {
   const candidates = [...(preferredPose ? [preferredPose] : []), ...(spec.poses || [])]
   const exprPose = candidates.find(p => p && hasPose(p)) || null
   const usePose = exprPose || `edge_${tucked}_peek`
-  edgeInteract = { kind, motion: spec.motion, pose: usePose, expr: !!exprPose, line: typeof line === 'string' ? line : '', timer: null }
+  edgeInteract = { kind, byClick, motion: spec.motion, pose: usePose, expr: !!exprPose, line: typeof line === 'string' ? line : '', timer: null }
   const cl = document.documentElement.classList
   cl.add('edge-interact')
   cl.toggle('edge-pose', !!exprPose)
@@ -980,9 +980,12 @@ function playEdgeInteract(kind, line, ms, preferredPose = null) {
   }
   if (exprPose && !prev?.expr) edgeStep(true)   // 已经在外面、接着又摸一下：原地换动作，不重新走一遍
   else { edgeStepAnim?.cancel(); edgeStepAnim = null }
-  spawnEdgeFx(spec.svg)
   const cur = edgeInteract
-  setTimeout(() => { if (edgeInteract === cur) placeEdgeFx() }, 180)   // 新立绘换上了再量，道具这时还没冒出来
+  // 闲聊也会用 poke 动作，只有点她时才受「点击特效」控制。
+  spawnEdgeFx(byClick && !clickEffects ? '' : spec.svg)
+  if ($('edgeFx').children.length) setTimeout(() => {
+    if (edgeInteract === cur && $('edgeFx').children.length) placeEdgeFx()
+  }, 180)   // 新立绘换上了再量，道具这时还没冒出来
   cur.timer = setTimeout(() => {
     if (edgeInteract !== cur) return
     if (!cur.expr) { clearEdgeInteract(true); return }
@@ -1109,14 +1112,30 @@ function drawFx(fx, inner, stars, keep) {
   if (keep && fx.children.length) fxPool.set(key, [...fx.children])
 }
 // 点她换来的姿态（摸头、戳一下）用她自己的小道具（edge-personas.js，和贴边时同一批）；AI 事件换来的同名姿态照旧
-let clickFx = null   // { kind, pose }
+let deskClick = null   // 本次点击想演的动作，插件可能改成另一个动作，或跳过这次反应
+let clickFx = null     // 当前姿态由哪次点击触发
+let clickEffects = true
+function clearClickEffects() {
+  const fx = $('fx')
+  fx.classList.add('hide')
+  swapFx(fx)
+}
+function setClickEffects(on) {
+  clickEffects = on !== false
+  if (!clickEffects && (clickFx || edgeInteract?.byClick)) {
+    clearClickEffects()
+    if (edgeInteract?.byClick) $('edgeFx').replaceChildren()
+  }
+}
 // instant：同一个姿态里只是数字变了（比如更新进度），直接换掉，不淡出淡入；as：这个姿态改用别的特效（见 chat）
 function setFx(p, instant, as) {
   const fx = $('fx'), owner = charId, poseAt = p, generation = characterGeneration
-  if (clickFx?.pose !== p) clickFx = null
-  const props = clickFx && !as && !char()?.fx?.[p] && globalThis.EdgePersonas?.deskSvgOf(owner, clickFx.kind)
+  const clicked = clickFx || edgeInteract?.byClick
+  if (clicked && !clickEffects) { clearClickEffects(); return }
   const render = () => {
     if (owner !== charId || generation !== characterGeneration || pose !== poseAt || multi) return
+    if (clicked && !clickEffects) return   // 淡出这 220ms 内可能刚关掉
+    const props = clicked?.pose === p && !as && !char()?.fx?.[p] && globalThis.EdgePersonas?.deskSvgOf(owner, clicked.kind)
     if (props) {   // 同样只建一次；这些图不用特效时钟，装回去时 CSS 动画自己从头播
       const kept = fxPool.get(props)
       if (kept) swapFx(fx, kept)
@@ -1145,7 +1164,10 @@ function setPose(p, instant) {
   if (p === 'sleeping' && (neverSleep || festive)) p = quota[charId]?.low ? 'tired' : 'idle'   // 设置里关了睡觉：AI 会话结束、闲太久都不睡，醒着待机
   if (tucked) p = edgeInteract?.pose || `edge_${tucked}${tuckedPeek ? '_peek' : ''}`   // 缩在边上：平时扒着，悬停探头，边缘互动时斜探出真实表现立绘
   if (p === pose) return
+  // 混元的长发和围巾比较宽。沿脚底缩放，不覆盖动作的 transform；贴边时保留原来的切口和点击范围。
+  $('body').style.scale = charId === 'hunyuan' && !tucked ? '0.95' : ''
   const from = pose
+  clickFx = deskClick
   const shown = lookOf(p, mods?.presentation(p,from)), dressed = shown !== p && shown === festiveLook(p)
   pose = p; poseSince = Date.now()
   if (p === 'sleeping') noteSlept()
@@ -3730,6 +3752,7 @@ function chat(line, look, fx, ms) {
     clearTimeout(pending); clearTimeout(revertTimer)
     shownAt = Date.now()
     setPose(look)
+    clickFx = null   // 聊天可能沿用刚才被戳时的表情
     setFx(look, false, typeof fx === 'string' ? fx : 'none')
     revertTimer = characterTimeout(() => { if (pose === look) setPose(restPose()) }, CHAT_MS)
   }
@@ -3876,14 +3899,16 @@ function petClick(kind) {
     const lines = linesOf(reaction) || linesOf(edgeKind === 'poke' ? 'surprised' : 'pat')
     const line = lines ? pick(lines) : ''
     const ms = mods?.timing(reaction, TRANSIENT[reaction] || 4000) ?? (TRANSIENT[reaction] || 4000)
-    playEdgeInteract(edgeKind, line, ms, edgeKind === 'poke' && reaction !== 'surprised' ? reaction : null)
+    playEdgeInteract(edgeKind, line, ms, edgeKind === 'poke' && reaction !== 'surprised' ? reaction : null, true)
     return
   }
-  if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦',{forPose:true}); return }
-  if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
-  if (pose !== reaction) clickFx = { kind, pose: reaction }
-  if (mods) mods.ordinary(kind,reaction)
-  else show(reaction,true)
+  deskClick = { kind, pose: reaction }
+  try {
+    if (pose === 'sleeping') { show('yawn', true); say('唔…你回来啦',{forPose:true}); return }
+    if (kind === 'pat' && (sulking || angerNow() >= 20)) { coaxHer(); return }   // 生着气的时候摸她 = 哄她
+    if (mods) mods.ordinary(kind,reaction)
+    else show(reaction,true)
+  } finally { deskClick = null }
 }
 
 // 双击主桌宠开哪个客户端：固定了她演所有 AI 时，开最近有动静的那个

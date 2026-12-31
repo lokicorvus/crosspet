@@ -341,7 +341,7 @@ namespace CrossPet
             {
                 case "size": foreach (var c in companions.Values) c.ApplySizes(Anchor.Bottom); break;
                 case "textSize": case "textLinked": foreach (var c in companions.Values) c.ApplySizes(Anchor.Feet); break;
-                case "showName": case "showMinis": case "minisFrom": case "miniSlots": case "miniSkip": case "agyQuotaMode": case "aura": case "powerSave": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
+                case "showName": case "showMinis": case "minisFrom": case "miniSlots": case "miniSkip": case "agyQuotaMode": case "aura": case "powerSave": case "clickEffects": case "noSleep": case "quotaStyle": case "peakStyle": CompanionsJs(CompanionLookJs); break;
                 case "edgeDock": if (!EdgeDockEnabled) foreach (var c in companions.Values) c.Undock(); break;
                 case "edgeDockInteract": CompanionsJs(CompanionLookJs); break;
             }
@@ -349,7 +349,7 @@ namespace CrossPet
 
         /// <summary>额外那只的外观设置（共用的那几项）。合并额度表只在主桌宠身上，所以她的关着</summary>
         internal string CompanionLookJs =>
-            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setEdgeDockInteract({(EdgeDockInteract ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
+            $"setLanguage({Q(Lang.Current)}); setAuraMode({Q(AuraMode)}); setShowName({(ShowName ? "true" : "false")}); setShowMinis({(ShowMinis ? "true" : "false")}); setMinisFrom({Q(MinisFrom)}); setMiniSlots({Store.Json.Serialize(MiniSlots)}); setMiniSkip({Store.Json.Serialize(MiniSkip)}); setAgyQuotaMode({Q(AgyQuotaMode)}); setPowerSave({(PowerSave ? "true" : "false")}); setClickEffects({(ClickEffects ? "true" : "false")}); setNeverSleep({(NoSleep ? "true" : "false")}); setEdgeDockInteract({(EdgeDockInteract ? "true" : "false")}); setQuotaAggregate(false); setPeakStyle({Q(PeakStyle)}); setQuotaStyle({Q(QuotaStyle)})";
 
         void CompanionsJs(string code) { foreach (var c in AllCompanions) c.Js(code); }
 

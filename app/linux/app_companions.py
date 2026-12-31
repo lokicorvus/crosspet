@@ -272,7 +272,7 @@ class AppCompanionsMixin:
         elif key in ("textSize", "textLinked"):
             for c in self.companions.values():
                 c.apply_sizes(anchor="feet")
-        elif key in ("showName", "showMinis", "minisFrom", "miniSlots", "miniSkip", "agyQuotaMode", "aura", "powerSave", "noSleep", "quotaStyle", "peakStyle"):
+        elif key in ("showName", "showMinis", "minisFrom", "miniSlots", "miniSkip", "agyQuotaMode", "aura", "powerSave", "clickEffects", "noSleep", "quotaStyle", "peakStyle"):
             self.companions_js(self.companion_look_js)
         elif key == "edgeDock" and not self.edge_dock_enabled:
             for c in self.companions.values():
@@ -292,6 +292,7 @@ class AppCompanionsMixin:
             f"setMiniSkip({json.dumps(self.mini_skip, ensure_ascii=False)}); "
             f"setAgyQuotaMode({_js_quote(self.agy_quota_mode)}); "
             f"setPowerSave({str(self.power_save).lower()}); "
+            f"setClickEffects({str(self.click_effects).lower()}); "
             f"setNeverSleep({str(self.no_sleep).lower()}); "
             f"setEdgeDockInteract({str(self.edge_dock_interact).lower()}); "
             f"setQuotaAggregate(false); "

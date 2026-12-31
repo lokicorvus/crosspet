@@ -61,6 +61,7 @@ extension App {
     var randomOutfit: Bool { defaults.bool(forKey: "randomOutfit") }   // 随机换衣服（默认关，判断在网页层 random-outfit.js）
     /// 省电模式（默认关）：特效每秒 15 帧、闲着 10 秒就停（平时 30 帧、30 秒）
     var powerSave: Bool { defaults.bool(forKey: "powerSave") }
+    var clickEffects: Bool { defaults.object(forKey: "clickEffects") as? Bool ?? true }
     /// 不睡觉（默认关）：闲太久、AI 会话结束都不睡，判断在网页（setNeverSleep）
     var noSleep: Bool { defaults.bool(forKey: "noSleep") }
     /// 久坐、喝水提醒（默认关）：间隔只认设置页的几个选项，别的值退回默认；计时和判断在网页（break-reminders.js）

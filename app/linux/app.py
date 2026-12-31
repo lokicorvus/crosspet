@@ -616,6 +616,10 @@ class CrossPetApp(
         return self.config.get_bool("powerSave", False)
 
     @property
+    def click_effects(self) -> bool:
+        return self.config.get_bool("clickEffects", True)
+
+    @property
     def no_sleep(self) -> bool:
         return self.config.get_bool("noSleep", False)
 
