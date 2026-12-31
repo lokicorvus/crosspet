@@ -629,11 +629,12 @@ def turn_gate(owner: str, sid: str, tid: str, name: str, child: bool) -> tuple:
     return allow, str(rec.get("turn") or tid)
 
 
+# 有 agent_id 的是子代理的事件；Kimi Code 的主代理也带这个字段，值固定是 "main"
+is_child = str(event.get("agent_id") or "main") != "main"
 turn_id = str(event.get("turn_id") or "")
 turn_sid = str(event.get("session_id") or event.get("sessionId") or event.get("conversationId") or "")
 effective_turn = turn_id
 if turn_id and turn_sid:
-    is_child = bool(event.get("agent_id"))
     try:
         allowed, effective_turn = turn_gate(source_host, turn_sid, turn_id, name, is_child)
     except Exception:
@@ -1139,7 +1140,7 @@ if not turn_sid:
     state["client"] = client
 if noted:
     state["recent"] = [{"event": noted, "ts": state["ts"], "turn": effective_turn}]
-if event.get("agent_id"):
+if is_child:
     state["child"] = True   # 子任务自己在干活：主对话还在压缩，不能因此当成压完了
 if pose == "asking" and tool in ASYNC_ASKING_TOOLS:
     state["asyncAskTs"] = state["ts"]
