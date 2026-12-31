@@ -417,12 +417,18 @@ if not custom_client and character == "ccgui":
         ledger("dropped", "ccgui-disconnected")
         sys.exit(0)
 
+def turn_id_text(value) -> str:
+    # Kimi Code 从数字 0 开始计轮。把 0 当成缺失会绕过轮次检查，让子代理的 Stop 提前结束主轮次。
+    return str(value) if value or type(value) is int else ""
+
+
+turn_id = turn_id_text(event.get("turn_id"))
 _sid = str(event.get("session_id") or event.get("sessionId") or event.get("conversationId") or "")
 _call = event.get("toolCall") if isinstance(event.get("toolCall"), dict) else {}
 ledger_info.update(ev=str(event.get("hook_event_name") or (sys.argv[2] if len(sys.argv) > 2 else ""))[:60],
                    tool=str(event.get("tool_name") or _call.get("name", "")).lower()[:60],
                    sid=hashlib.sha1(_sid.encode("utf-8")).hexdigest()[:6] if _sid else "",
-                   turn=bool(event.get("turn_id")), client=detect_client(character))
+                   turn=bool(turn_id), client=detect_client(character))
 _prev_excepthook = sys.excepthook
 
 
@@ -600,7 +606,7 @@ def turn_gate(owner: str, sid: str, tid: str, name: str, child: bool) -> tuple:
         key = json.dumps([str(event.get("agent_id")), tid])
         binding = children.get(key)
         binding = binding if isinstance(binding, dict) else {}
-        explicit_parent = str(event.get("parent_turn_id") or event.get("root_turn_id") or "")
+        explicit_parent = turn_id_text(event.get("parent_turn_id")) or turn_id_text(event.get("root_turn_id"))
         parent = str(binding.get("turn") or explicit_parent or rec.get("turn") or "")
         allow = not rec.get("done") and not binding.get("done") and parent == rec.get("turn", "")
         if explicit_parent and explicit_parent != rec.get("turn"):
@@ -631,7 +637,6 @@ def turn_gate(owner: str, sid: str, tid: str, name: str, child: bool) -> tuple:
 
 # 有 agent_id 的是子代理的事件；Kimi Code 的主代理也带这个字段，值固定是 "main"
 is_child = str(event.get("agent_id") or "main") != "main"
-turn_id = str(event.get("turn_id") or "")
 turn_sid = str(event.get("session_id") or event.get("sessionId") or event.get("conversationId") or "")
 effective_turn = turn_id
 if turn_id and turn_sid:

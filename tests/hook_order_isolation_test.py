@@ -120,6 +120,27 @@ class HookOrderIsolationTest(unittest.TestCase):
                 rec = self.read("kimi-turns.json")["s1"]
                 self.assertEqual((rec["turn"], rec["done"], rec["children"]), (turn, True, {}))
 
+    def test_kimi_zero_turn_is_separate_for_main_and_child(self):
+        self.install_character("kimi")
+        # 主代理和子代理各自从数字 0 开始，提交提示时还没有轮次号。
+        self.send("UserPromptSubmit", host="kimi", tid=None, agent_id="main")
+        child = self.send("Stop", host="kimi", tid=0, agent_id="worker")
+        self.assertEqual((child["event"], child["child"]), ("SubagentStop", True))
+        self.assertFalse(self.read("kimi-turns.json")["s1"]["done"])
+
+        main = self.send("Stop", host="kimi", tid=0, agent_id="main")
+        self.assertEqual((main["event"], main["turn"]), ("Stop", "0"))
+        self.assertNotIn("child", main)
+        self.assertTrue(self.read("kimi-turns.json")["s1"]["done"])
+        self.assertEqual(self.send("Stop", host="kimi", tid="0", agent_id="main"), main)
+
+    def test_late_child_of_turn_zero_cannot_join_next_turn(self):
+        before = self.send("UserPromptSubmit", tid=1)
+        for key in ("parent_turn_id", "root_turn_id"):
+            with self.subTest(key=key):
+                late = self.send("PreToolUse", tid="C1", agent_id=key, **{key: 0})
+                self.assertEqual(late, before)
+
     def test_real_child_stop_does_not_end_the_turn(self):
         self.install_character("kimi")
         for host in ("kimi", "gpt", "claude"):
