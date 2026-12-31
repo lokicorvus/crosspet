@@ -2176,7 +2176,8 @@ function setTucked(side, peek = false) {
   const sameSide = !!side && side === was
   preloadEdges()
   if (side) preloadEdgeInteractPoses()
-  const before = shownRect()
+  // 同边探头时切口没变。把探头首帧的位移再反向补到舞台上，会让贴着屏幕边的鼠标短暂落出命中区。
+  const before = sameSide ? null : shownRect()
   tucked = side; tuckedPeek = !!side && !!peek
   if (!sameSide) clearEdgeInteract(false)   // 真正进入贴边或回到桌面时清理边缘互动；同边悬停切换不打断正在演的边缘互动
   globalThis.PluginPets?.changed()
@@ -2203,7 +2204,7 @@ function setTucked(side, peek = false) {
     clearTimeout(thinkTimer); clearTimeout(pending); clearTimeout(revertTimer)
     pose = null; show(restPose(), true)
   }
-  slideFrom(before, edge)
+  if (before) slideFrom(before, edge)
   if (!!side !== !!was) { repaintNow(); repaintSoon() }
 }
 // 透明窗口里藏起额度、名牌时，WebKit 偶尔少擦一行像素（页面有缩放时重绘范围取整），留下一条横线：
