@@ -73,3 +73,24 @@ test('文字款：只写现在是高峰还是空闲', () => {
   assert.deepStrictEqual(P.statusText(GLM, bj('2026-10-19T10:00:00')), { kind: 'valley', text: '空闲' })
   assert.deepStrictEqual(P.statusText(GLM, bj('2026-10-19T15:00:00')), { kind: 'peak', text: '高峰' })
 })
+
+test('法定节假日：DeepSeek 全天空闲，GLM 照常', () => {
+  const t = bj('2027-01-01T14:00:00')   // 元旦，周五
+  assert.strictEqual(P.periodAt(DS, t).kind, 'valley')
+  assert.deepStrictEqual(P.segments(DS, t).map(s => [s.kind, s.from, s.to]), [['valley', 0, 1440]])
+  assert.strictEqual(P.statusText(DS, t).text, '空闲')
+  assert.strictEqual(P.periodAt(GLM, t).kind, 'peak')
+  assert.strictEqual(P.periodAt(DS, bj('2027-01-04T09:00:00')).kind, 'peak')   // 节后第一个工作日
+  assert.strictEqual(P.periodAt(DS, bj('2027-02-04T17:59:00')).kind, 'peak')   // 春节前一天
+  assert.strictEqual(P.periodAt(DS, bj('2027-02-14T10:00:00')).kind, 'valley') // 周日补班，仍是周末
+  assert.strictEqual(P.periodAt(DS, bj('2027-10-08T10:00:00')).kind, 'peak')
+})
+
+test('春节长假从头到尾是同一段，假期中间不会再换一次衣服', () => {
+  const ch = { peak: 'a', valley: 'b' }, first = P.decide(DS, bj('2027-02-04T18:00:00'), ch, null)
+  for (let t = bj('2027-02-04T18:00:00'); t < bj('2027-02-15T09:00:00'); t += 6 * 3600e3) {
+    assert.deepStrictEqual(P.periodAt(DS, t), { kind: 'valley', start: bj('2027-02-04T18:00:00'), until: bj('2027-02-15T09:00:00') })
+    assert.strictEqual(P.decide(DS, t, ch, first.key).skin, null)
+  }
+  assert.strictEqual(P.decide(DS, bj('2027-02-15T09:00:00'), ch, first.key).skin, 'a')
+})
