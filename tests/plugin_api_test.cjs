@@ -253,7 +253,7 @@ test('自定提醒、既有提醒间隔和节能上限',async()=>{
 })
 
 // 直接执行交给 AI 的文档里的脚本。文档和入口改变时，三端的示例不能悄悄失效。
-const guide=fs.readFileSync(path.join(WEB,'../../docs/插件.md'),'utf8')
+const guide=fs.readFileSync(path.join(WEB,'../../docs/插件.md'),'utf8').replace(/\r\n/g, "\n")
 const examples=Array.from(guide.matchAll(/```js\n([\s\S]+?)\n```/g),m=>m[1])
 test('开发文档覆盖公开名称，五个示例可独立运行、撤销',async()=>{
   assert.equal(examples.length,5)

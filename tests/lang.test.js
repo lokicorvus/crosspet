@@ -1,6 +1,6 @@
 // 繁体显示：转换表和三个外壳共用的转换规则
 const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path')
-const lines = fs.readFileSync(path.join(__dirname, '../app/web/zh-hant.js'), 'utf8').split('\n')
+const lines = fs.readFileSync(path.join(__dirname, '../app/web/zh-hant.js'), 'utf8').replace(/\r\n/g, "\n").split('\n')
 const table = JSON.parse(lines[1])
 const { convert, useTable } = require('../app/web/lang.js')
 useTable(table)
@@ -26,7 +26,7 @@ test('桌宠、设置、小本子都接上了', () => {
 })
 
 // 英文
-const web = f => fs.readFileSync(path.join(__dirname, '../app/web', f), 'utf8')
+const web = f => fs.readFileSync(path.join(__dirname, '../app/web', f), 'utf8').replace(/\r\n/g, "\n")
 const EN = JSON.parse(web('en.js').split('\n').slice(1).join('\n'))
 const { english, useEnglish } = require('../app/web/lang.js')
 const NEWS = require('../app/web/whats-new.js')
