@@ -1,7 +1,8 @@
 import assert from "node:assert/strict"
+import { spawnSync } from "node:child_process"
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { isAbsolute, join } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 import test from "node:test"
 
@@ -297,7 +298,24 @@ test("全局表单和关闭后的事件不转发", async (t) => {
   assert.deepEqual(await f.events(), [])
 })
 
+function resolvePython() {
+  if (process.env.CROSSPET_PYTHON) return process.env.CROSSPET_PYTHON
+  const candidates = process.platform === "win32"
+    ? [["python"], ["py", "-3"], ["python3"]]
+    : [["python3"], ["python"]]
+  for (const [command, ...args] of candidates) {
+    // 跳过 Windows Store 空壳，并把 py 启动器解析成可直接 spawn 的路径。
+    const probe = spawnSync(command, [...args, "-X", "utf8", "-c", "import sys; print(sys.executable)"], {
+      encoding: "utf8", timeout: 5000, windowsHide: true,
+    })
+    const executable = probe.stdout?.trim()
+    if (probe.status === 0 && executable && isAbsolute(executable)) return executable
+  }
+  throw new Error("找不到可用的 Python 3 解释器；请设置 CROSSPET_PYTHON 为可执行文件路径")
+}
+
 test("V2 插件到真实公共钩子的端到端链路", async (t) => {
+  const python = resolvePython()
   const root = await mkdtemp(join(tmpdir(), "crosspet-opencode-e2e-"))
   const data = join(root, "data")
   const state = join(root, "state")
@@ -311,7 +329,7 @@ test("V2 插件到真实公共钩子的端到端链路", async (t) => {
   const env = {
     CROSSPET_DATA_DIR: data,
     CROSSPET_STATE_DIR: state,
-    CROSSPET_PYTHON: "python3",
+    CROSSPET_PYTHON: python,
     CROSSPET_HOOK: fileURLToPath(new URL("../integrations/crosspet-hook.py", import.meta.url)),
   }
   for (const [key, value] of Object.entries(env)) {
